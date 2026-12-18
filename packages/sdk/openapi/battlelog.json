@@ -4612,6 +4612,12 @@
                       "normalAttacks": {
                         "type": "number"
                       },
+                      "attacks": {
+                        "type": "number"
+                      },
+                      "attacksReceived": {
+                        "type": "number"
+                      },
                       "spellsUsed": {
                         "type": "number"
                       },
@@ -4699,6 +4705,9 @@
                       "trueDamageTaken": {
                         "type": "number"
                       },
+                      "periodicDamageDealt": {
+                        "type": "number"
+                      },
                       "stigmaDamageDealt": {
                         "type": "number"
                       },
@@ -4709,6 +4718,9 @@
                         "type": "number"
                       },
                       "activeHealing": {
+                        "type": "number"
+                      },
+                      "estimatedGroupHealing": {
                         "type": "number"
                       },
                       "armorPierces": {
@@ -4844,6 +4856,8 @@
                       "turnsLost",
                       "steps",
                       "normalAttacks",
+                      "attacks",
+                      "attacksReceived",
                       "spellsUsed",
                       "spellsUsedMap",
                       "isDead",
@@ -4872,10 +4886,12 @@
                       "rageDamageDealt",
                       "trueDamageDealt",
                       "trueDamageTaken",
+                      "periodicDamageDealt",
                       "stigmaDamageDealt",
                       "stigmaDamageTaken",
                       "passiveHealing",
                       "activeHealing",
+                      "estimatedGroupHealing",
                       "armorPierces",
                       "criticalHits",
                       "reducedArmor",
@@ -6457,6 +6473,12 @@
                 "normalAttacks": {
                   "type": "number"
                 },
+                "attacks": {
+                  "type": "number"
+                },
+                "attacksReceived": {
+                  "type": "number"
+                },
                 "spellsUsed": {
                   "type": "number"
                 },
@@ -6544,6 +6566,9 @@
                 "trueDamageTaken": {
                   "type": "number"
                 },
+                "periodicDamageDealt": {
+                  "type": "number"
+                },
                 "stigmaDamageDealt": {
                   "type": "number"
                 },
@@ -6554,6 +6579,9 @@
                   "type": "number"
                 },
                 "activeHealing": {
+                  "type": "number"
+                },
+                "estimatedGroupHealing": {
                   "type": "number"
                 },
                 "armorPierces": {
@@ -6689,6 +6717,8 @@
                 "turnsLost",
                 "steps",
                 "normalAttacks",
+                "attacks",
+                "attacksReceived",
                 "spellsUsed",
                 "spellsUsedMap",
                 "isDead",
@@ -6717,10 +6747,12 @@
                 "rageDamageDealt",
                 "trueDamageDealt",
                 "trueDamageTaken",
+                "periodicDamageDealt",
                 "stigmaDamageDealt",
                 "stigmaDamageTaken",
                 "passiveHealing",
                 "activeHealing",
+                "estimatedGroupHealing",
                 "armorPierces",
                 "criticalHits",
                 "reducedArmor",
@@ -7326,6 +7358,12 @@
                 "normalAttacks": {
                   "type": "number"
                 },
+                "attacks": {
+                  "type": "number"
+                },
+                "attacksReceived": {
+                  "type": "number"
+                },
                 "spellsUsed": {
                   "type": "number"
                 },
@@ -7413,6 +7451,9 @@
                 "trueDamageTaken": {
                   "type": "number"
                 },
+                "periodicDamageDealt": {
+                  "type": "number"
+                },
                 "stigmaDamageDealt": {
                   "type": "number"
                 },
@@ -7423,6 +7464,9 @@
                   "type": "number"
                 },
                 "activeHealing": {
+                  "type": "number"
+                },
+                "estimatedGroupHealing": {
                   "type": "number"
                 },
                 "armorPierces": {
@@ -7558,6 +7602,8 @@
                 "turnsLost",
                 "steps",
                 "normalAttacks",
+                "attacks",
+                "attacksReceived",
                 "spellsUsed",
                 "spellsUsedMap",
                 "isDead",
@@ -7586,10 +7632,12 @@
                 "rageDamageDealt",
                 "trueDamageDealt",
                 "trueDamageTaken",
+                "periodicDamageDealt",
                 "stigmaDamageDealt",
                 "stigmaDamageTaken",
                 "passiveHealing",
                 "activeHealing",
+                "estimatedGroupHealing",
                 "armorPierces",
                 "criticalHits",
                 "reducedArmor",
@@ -8363,6 +8411,12 @@
                 "normalAttacks": {
                   "type": "number"
                 },
+                "attacks": {
+                  "type": "number"
+                },
+                "attacksReceived": {
+                  "type": "number"
+                },
                 "spellsUsed": {
                   "type": "number"
                 },
@@ -8450,6 +8504,9 @@
                 "trueDamageTaken": {
                   "type": "number"
                 },
+                "periodicDamageDealt": {
+                  "type": "number"
+                },
                 "stigmaDamageDealt": {
                   "type": "number"
                 },
@@ -8460,6 +8517,9 @@
                   "type": "number"
                 },
                 "activeHealing": {
+                  "type": "number"
+                },
+                "estimatedGroupHealing": {
                   "type": "number"
                 },
                 "armorPierces": {
@@ -8595,6 +8655,8 @@
                 "turnsLost",
                 "steps",
                 "normalAttacks",
+                "attacks",
+                "attacksReceived",
                 "spellsUsed",
                 "spellsUsedMap",
                 "isDead",
@@ -8623,10 +8685,12 @@
                 "rageDamageDealt",
                 "trueDamageDealt",
                 "trueDamageTaken",
+                "periodicDamageDealt",
                 "stigmaDamageDealt",
                 "stigmaDamageTaken",
                 "passiveHealing",
                 "activeHealing",
+                "estimatedGroupHealing",
                 "armorPierces",
                 "criticalHits",
                 "reducedArmor",

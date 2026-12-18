@@ -20,8 +20,6 @@ type CombatProfileWarrior = Pick<
   | "lightningDamage"
   | "thirdAttDamage"
   | "trueDamageDealt"
-  | "rageDamageDealt"
-  | "stigmaDamageDealt"
   | "spellsUsedMap"
 >;
 
@@ -106,7 +104,6 @@ export const combatProfileCalculator = (() => {
       totalControlTaken += userWarrior.turnsLost;
 
       addDamageBreakdown(damageMix, userWarrior);
-      addBreakdownValue(mitigationMix, "blockedDamage", blockedDamage);
       addBreakdownValue(mitigationMix, "blocks", userWarrior.blocks);
       addBreakdownValue(mitigationMix, "evasions", userWarrior.evasions);
       addSpellUsage(spellUsage, userWarrior.spellsUsedMap);
@@ -221,8 +218,6 @@ export const combatProfileCalculator = (() => {
     addBreakdownValue(damageMix, "lightning", userWarrior.lightningDamage);
     addBreakdownValue(damageMix, "third", userWarrior.thirdAttDamage);
     addBreakdownValue(damageMix, "true", userWarrior.trueDamageDealt);
-    addBreakdownValue(damageMix, "rage", userWarrior.rageDamageDealt);
-    addBreakdownValue(damageMix, "stigma", userWarrior.stigmaDamageDealt);
   }
 
   function addSpellUsage(

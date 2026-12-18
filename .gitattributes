@@ -59,6 +59,10 @@ apps/wiki/src/lib/skills/skill-effect-templates.ts size-limit-exempt
 # table of row keys, so it stays whole
 packages/battle-ui/src/lib/battle-message.ts size-limit-exempt
 
+# One reference table of every Margonem combat log key and how the processor
+# reads it; a split would scatter keys that are looked up together.
+packages/battle-processor/COMBAT_LOG_KEYS.md size-limit-exempt
+
 # The realtime v1 protocol declares every frame, command, and event schema in
 # one canonical contract module, so it stays whole
 packages/protocol/src/realtime/protocol.ts size-limit-exempt

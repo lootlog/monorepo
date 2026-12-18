@@ -167,6 +167,8 @@ export const battleWarriors = pgTable(
     turnsLost: integer("turnsLost").default(0).notNull(),
     steps: integer("steps").default(0).notNull(),
     normalAttacks: integer("normalAttacks").default(0).notNull(),
+    attacks: integer("attacks").default(0).notNull(),
+    attacksReceived: integer("attacksReceived").default(0).notNull(),
     spellsUsed: integer("spellsUsed").default(0).notNull(),
     spellsUsedMap: jsonb("spellsUsedMap")
       .$type<Record<string, number>>()
@@ -206,11 +208,15 @@ export const battleWarriors = pgTable(
     rageDamageDealt: integer("rageDamageDealt").default(0).notNull(),
     trueDamageDealt: integer("trueDamageDealt").default(0).notNull(),
     trueDamageTaken: integer("trueDamageTaken").default(0).notNull(),
+    periodicDamageDealt: integer("periodicDamageDealt").default(0).notNull(),
     stigmaDamageDealt: integer("stigmaDamageDealt").default(0).notNull(),
     stigmaDamageTaken: integer("stigmaDamageTaken").default(0).notNull(),
 
     passiveHealing: integer("passiveHealing").default(0).notNull(),
     activeHealing: integer("activeHealing").default(0).notNull(),
+    estimatedGroupHealing: integer("estimatedGroupHealing")
+      .default(0)
+      .notNull(),
 
     armorPierces: integer("armorPierces").default(0).notNull(),
     criticalHits: integer("criticalHits").default(0).notNull(),

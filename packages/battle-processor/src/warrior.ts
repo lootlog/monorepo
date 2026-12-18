@@ -6,6 +6,8 @@ export type Warrior = {
   turnsLost: number;
   steps: number;
   normalAttacks: number;
+  attacks: number;
+  attacksReceived: number;
   spellsUsed: number;
   spellsUsedMap: Record<string, number>;
   originalId: string;
@@ -40,10 +42,12 @@ export type Warrior = {
   rageDamageDealt: number;
   trueDamageDealt: number;
   trueDamageTaken: number;
+  periodicDamageDealt: number;
   stigmaDamageDealt: number;
   stigmaDamageTaken: number;
   passiveHealing: number;
   activeHealing: number;
+  estimatedGroupHealing: number;
   armorPierces: number;
   criticalHits: number;
   reducedArmor: number;
@@ -115,6 +119,8 @@ const createWarrior = (data: BattleWarriorSnapshot): Warrior => ({
   turnsLost: 0,
   steps: 0,
   normalAttacks: 0,
+  attacks: 0,
+  attacksReceived: 0,
   spellsUsed: 0,
   spellsUsedMap: {},
   originalId: data.originalId.toString(),
@@ -149,10 +155,12 @@ const createWarrior = (data: BattleWarriorSnapshot): Warrior => ({
   rageDamageDealt: 0,
   trueDamageDealt: 0,
   trueDamageTaken: 0,
+  periodicDamageDealt: 0,
   stigmaDamageDealt: 0,
   stigmaDamageTaken: 0,
   passiveHealing: 0,
   activeHealing: 0,
+  estimatedGroupHealing: 0,
   armorPierces: 0,
   criticalHits: 0,
   reducedArmor: 0,

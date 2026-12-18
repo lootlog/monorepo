@@ -9,6 +9,7 @@ import {
 
 type VisibleStatDefinition = BattleStatDefinition & {
   label: string;
+  description: string;
 };
 
 export type VisibleStatCategory = {
@@ -120,6 +121,7 @@ export const getVisibleStats = ({
         stats: filteredStats.map((stat) => ({
           ...stat,
           label: t(stat.labelKey),
+          description: t(stat.descriptionKey),
         })),
       };
     })

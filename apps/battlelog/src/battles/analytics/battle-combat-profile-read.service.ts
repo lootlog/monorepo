@@ -47,8 +47,6 @@ const userColumns = {
   lightningDamage: battleWarriors.lightningDamage,
   thirdAttDamage: battleWarriors.thirdAttDamage,
   trueDamageDealt: battleWarriors.trueDamageDealt,
-  rageDamageDealt: battleWarriors.rageDamageDealt,
-  stigmaDamageDealt: battleWarriors.stigmaDamageDealt,
   spellsUsedMap: battleWarriors.spellsUsedMap,
 };
 

@@ -2847,6 +2847,10 @@ components:
                 type: number
               normalAttacks:
                 type: number
+              attacks:
+                type: number
+              attacksReceived:
+                type: number
               spellsUsed:
                 type: number
               spellsUsedMap:
@@ -2905,6 +2909,8 @@ components:
                 type: number
               trueDamageTaken:
                 type: number
+              periodicDamageDealt:
+                type: number
               stigmaDamageDealt:
                 type: number
               stigmaDamageTaken:
@@ -2912,6 +2918,8 @@ components:
               passiveHealing:
                 type: number
               activeHealing:
+                type: number
+              estimatedGroupHealing:
                 type: number
               armorPierces:
                 type: number
@@ -3005,6 +3013,8 @@ components:
               - turnsLost
               - steps
               - normalAttacks
+              - attacks
+              - attacksReceived
               - spellsUsed
               - spellsUsedMap
               - isDead
@@ -3033,10 +3043,12 @@ components:
               - rageDamageDealt
               - trueDamageDealt
               - trueDamageTaken
+              - periodicDamageDealt
               - stigmaDamageDealt
               - stigmaDamageTaken
               - passiveHealing
               - activeHealing
+              - estimatedGroupHealing
               - armorPierces
               - criticalHits
               - reducedArmor
@@ -3495,6 +3507,10 @@ components:
                 type: number
               normalAttacks:
                 type: number
+              attacks:
+                type: number
+              attacksReceived:
+                type: number
               spellsUsed:
                 type: number
               spellsUsedMap:
@@ -3553,6 +3569,8 @@ components:
                 type: number
               trueDamageTaken:
                 type: number
+              periodicDamageDealt:
+                type: number
               stigmaDamageDealt:
                 type: number
               stigmaDamageTaken:
@@ -3560,6 +3578,8 @@ components:
               passiveHealing:
                 type: number
               activeHealing:
+                type: number
+              estimatedGroupHealing:
                 type: number
               armorPierces:
                 type: number
@@ -3653,6 +3673,8 @@ components:
               - turnsLost
               - steps
               - normalAttacks
+              - attacks
+              - attacksReceived
               - spellsUsed
               - spellsUsedMap
               - isDead
@@ -3681,10 +3703,12 @@ components:
               - rageDamageDealt
               - trueDamageDealt
               - trueDamageTaken
+              - periodicDamageDealt
               - stigmaDamageDealt
               - stigmaDamageTaken
               - passiveHealing
               - activeHealing
+              - estimatedGroupHealing
               - armorPierces
               - criticalHits
               - reducedArmor
@@ -4283,6 +4307,10 @@ components:
                 type: number
               normalAttacks:
                 type: number
+              attacks:
+                type: number
+              attacksReceived:
+                type: number
               spellsUsed:
                 type: number
               spellsUsedMap:
@@ -4341,6 +4369,8 @@ components:
                 type: number
               trueDamageTaken:
                 type: number
+              periodicDamageDealt:
+                type: number
               stigmaDamageDealt:
                 type: number
               stigmaDamageTaken:
@@ -4348,6 +4378,8 @@ components:
               passiveHealing:
                 type: number
               activeHealing:
+                type: number
+              estimatedGroupHealing:
                 type: number
               armorPierces:
                 type: number
@@ -4441,6 +4473,8 @@ components:
               - turnsLost
               - steps
               - normalAttacks
+              - attacks
+              - attacksReceived
               - spellsUsed
               - spellsUsedMap
               - isDead
@@ -4469,10 +4503,12 @@ components:
               - rageDamageDealt
               - trueDamageDealt
               - trueDamageTaken
+              - periodicDamageDealt
               - stigmaDamageDealt
               - stigmaDamageTaken
               - passiveHealing
               - activeHealing
+              - estimatedGroupHealing
               - armorPierces
               - criticalHits
               - reducedArmor
@@ -5734,6 +5770,10 @@ components:
                       type: number
                     normalAttacks:
                       type: number
+                    attacks:
+                      type: number
+                    attacksReceived:
+                      type: number
                     spellsUsed:
                       type: number
                     spellsUsedMap:
@@ -5792,6 +5832,8 @@ components:
                       type: number
                     trueDamageTaken:
                       type: number
+                    periodicDamageDealt:
+                      type: number
                     stigmaDamageDealt:
                       type: number
                     stigmaDamageTaken:
@@ -5799,6 +5841,8 @@ components:
                     passiveHealing:
                       type: number
                     activeHealing:
+                      type: number
+                    estimatedGroupHealing:
                       type: number
                     armorPierces:
                       type: number
@@ -5892,6 +5936,8 @@ components:
                     - turnsLost
                     - steps
                     - normalAttacks
+                    - attacks
+                    - attacksReceived
                     - spellsUsed
                     - spellsUsedMap
                     - isDead
@@ -5920,10 +5966,12 @@ components:
                     - rageDamageDealt
                     - trueDamageDealt
                     - trueDamageTaken
+                    - periodicDamageDealt
                     - stigmaDamageDealt
                     - stigmaDamageTaken
                     - passiveHealing
                     - activeHealing
+                    - estimatedGroupHealing
                     - armorPierces
                     - criticalHits
                     - reducedArmor

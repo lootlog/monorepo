@@ -7,6 +7,7 @@ export type BattleStatValue = BattleWarrior[keyof BattleWarrior];
 export type BattleStatDefinition = {
   key: NumericWarriorStat;
   labelKey: string;
+  descriptionKey: string;
   color?: string;
   format?: (value: BattleStatValue) => string;
 };
@@ -30,10 +31,14 @@ export type BattleStatCategoryDefinition = {
 
 const createStatDefinition = (
   key: BattleStatDefinition["key"],
-  options: Omit<BattleStatDefinition, "key" | "labelKey"> = {},
+  options: Omit<
+    BattleStatDefinition,
+    "key" | "labelKey" | "descriptionKey"
+  > = {},
 ): BattleStatDefinition => ({
   key,
   labelKey: `battleUi.oneVsOne.stats.${String(key)}`,
+  descriptionKey: `battleUi.oneVsOne.descriptions.${String(key)}`,
   ...options,
 });
 
@@ -53,6 +58,8 @@ export const STAT_CATEGORIES: BattleStatCategoryDefinition[] = [
       createStatDefinition("spellsUsed", {
         color: BATTLE_TEXT_COLORS.turn.spell,
       }),
+      createStatDefinition("attacks"),
+      createStatDefinition("attacksReceived"),
     ],
   },
   {
@@ -94,6 +101,9 @@ export const STAT_CATEGORIES: BattleStatCategoryDefinition[] = [
       }),
       createStatDefinition("reflectedDamage", {
         color: BATTLE_TEXT_COLORS.damage.reflected,
+      }),
+      createStatDefinition("periodicDamageDealt", {
+        color: BATTLE_TEXT_COLORS.damage.poison,
       }),
       createStatDefinition("damageDealtAfterDefensive"),
       createStatDefinition("damageDealtAfterDefensivePercentage", {
@@ -256,6 +266,9 @@ export const STAT_CATEGORIES: BattleStatCategoryDefinition[] = [
         color: BATTLE_TEXT_COLORS.healing.passive,
       }),
       createStatDefinition("activeHealing", {
+        color: BATTLE_TEXT_COLORS.healing.active,
+      }),
+      createStatDefinition("estimatedGroupHealing", {
         color: BATTLE_TEXT_COLORS.healing.active,
       }),
     ],

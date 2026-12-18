@@ -1,3 +1,4 @@
+import { readLostTurnWarriorName } from "@lootlog/battle-processor/battle-log";
 import {
   BATTLE_HP_TIMELINE_EVENT_LAYER_DEFINITIONS,
   DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG,
@@ -189,7 +190,8 @@ const isActionForLayer = (
     case "stun":
       return (
         action.actionType.includes("stun") ||
-        (action.actionType === "txt" && action.param.includes("utrata tury"))
+        (action.actionType === "txt" &&
+          readLostTurnWarriorName(action.param) !== null)
       );
     case "freeze":
       return action.actionType.includes("freeze");
