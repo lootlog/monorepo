@@ -1,3 +1,4 @@
+import { minBy } from "es-toolkit";
 import { normalizeNpcIcon } from "./npc-icon.js";
 
 type NpcTypeValues<TNpcType extends string> = {
@@ -60,6 +61,10 @@ export const getNpcTypeStrengthRank = (type: string | null | undefined) => {
 
   return rank === -1 ? NPC_TYPES_STRONGEST_FIRST.length : rank;
 };
+
+export const strongestNpc = <Npc extends { type: string | null }>(
+  npcs: readonly Npc[],
+): Npc | undefined => minBy(npcs, ({ type }) => getNpcTypeStrengthRank(type));
 
 export type NpcStrength = Readonly<{
   type: string | null | undefined;

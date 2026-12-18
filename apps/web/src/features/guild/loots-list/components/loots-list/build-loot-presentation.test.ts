@@ -27,7 +27,19 @@ const firstPlayer = {
   hpp: null,
 } satisfies LootPresentationData["players"][number];
 
+const heroNpc = {
+  id: 1,
+  name: "Hero",
+  wt: 80,
+  lvl: 100,
+  prof: null,
+  icon: "her/hero.gif",
+  type: "HERO",
+  margonemType: null,
+} satisfies LootPresentationData["npcs"][number];
+
 const loot = {
+  source: "FIGHT",
   items: [firstItem, { ...firstItem, id: 2, hid: "shield" }],
   players: [firstPlayer, { ...firstPlayer, id: "second", name: "Second" }],
   npcs: [],
@@ -58,5 +70,31 @@ describe("loot presentation ownership", () => {
 
     expect(result.itemsByPlayer.first).toEqual(loot.items);
     expect(result.unassignedItems).toEqual([]);
+  });
+
+  it("keeps the recipient's catch chance only while it was not certain", () => {
+    const mage = { ...firstPlayer, prof: "MAGE" as const };
+    const mageWand = { ...firstItem, prof: ["MAGE" as const] };
+
+    const result = buildLootData({
+      ...loot,
+      npcs: [heroNpc],
+      items: [
+        mageWand,
+        { ...mageWand, id: 2, hid: "shield", prof: [] },
+        { ...mageWand, id: 3, hid: "axe", prof: ["WARRIOR" as const] },
+      ],
+      players: [
+        { ...mage, id: "first" },
+        { ...mage, id: "second" },
+        { ...firstPlayer, id: "third", prof: "WARRIOR" },
+      ],
+      lootShare: { second: ["sword"], third: ["shield", "axe"] },
+    });
+
+    expect(Object.fromEntries(result.catchChances)).toEqual({
+      sword: 0.5,
+      shield: 1 / 3,
+    });
   });
 });

@@ -10,6 +10,8 @@ import { ItemStackBadge } from "@/features/guild/loots-list/components/loots-lis
 import { ItemStackExpanded } from "@/features/guild/loots-list/components/loots-list/item-stack-expanded";
 import { Check } from "lucide-react";
 import { useItemStackExpansion } from "./use-item-stack-expansion";
+import type { CatchChances } from "./build-loot-presentation";
+import { ItemWithCatchChance } from "./item-with-catch-chance";
 
 const sortByRarity = (items: Item[]): Item[] =>
   [...items].sort(
@@ -21,6 +23,7 @@ export type DecorateLootItem = (item: Item, tile: ReactNode) => ReactNode;
 type Props = {
   playerId: Loot["players"][number]["id"];
   items: Item[];
+  catchChances: CatchChances;
   watchContext: WatchedItemScope;
   selectedItemNames: string[];
   decorateItem?: DecorateLootItem;
@@ -29,6 +32,7 @@ type Props = {
 export const ItemStack: FC<Props> = ({
   playerId,
   items,
+  catchChances,
   watchContext,
   selectedItemNames,
   decorateItem,
@@ -49,13 +53,22 @@ export const ItemStack: FC<Props> = ({
       />
     );
 
-    return decorateItem ? decorateItem(firstItem, tile) : tile;
+    return (
+      <ItemWithCatchChance chance={catchChances.get(firstItem.hid)}>
+        {decorateItem ? decorateItem(firstItem, tile) : tile}
+      </ItemWithCatchChance>
+    );
   }
 
   const sorted = sortByRarity(items);
   const topItem = sorted[0] ?? firstItem;
 
   const remainingCount = sorted.length - 1;
+  const stackChances = new Set(items.map(({ hid }) => catchChances.get(hid)));
+
+  const stackChance =
+    stackChances.size === 1 ? catchChances.get(topItem.hid) : undefined;
+
   const hasItemFilter = selectedItemNames.length > 0;
   const selectedNames = new Set(selectedItemNames);
   const hasSelectedItem = items.some((item) => selectedNames.has(item.name));
@@ -110,6 +123,7 @@ export const ItemStack: FC<Props> = ({
           <ItemStackExpanded
             decorateItem={decorateItem}
             items={sorted}
+            catchChances={catchChances}
             anchorRect={anchorRect}
             watchContext={watchContext}
             selectedItemNames={selectedItemNames}
@@ -119,5 +133,9 @@ export const ItemStack: FC<Props> = ({
     </div>
   );
 
-  return decorateItem ? decorateItem(topItem, stack) : stack;
+  return (
+    <ItemWithCatchChance chance={stackChance}>
+      {decorateItem ? decorateItem(topItem, stack) : stack}
+    </ItemWithCatchChance>
+  );
 };

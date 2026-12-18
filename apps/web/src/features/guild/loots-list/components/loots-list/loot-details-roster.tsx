@@ -26,8 +26,13 @@ export const LootDetailsRoster = ({
   const titleId = useId();
   const watchContext: WatchedItemScope = { world: loot.world };
 
-  const { recipients, unassignedItems, bystanders, isSnapshotUnavailable } =
-    buildLootRoster(loot);
+  const {
+    recipients,
+    unassignedItems,
+    bystanders,
+    catchChances,
+    isSnapshotUnavailable,
+  } = buildLootRoster(loot);
 
   const showLootsFor = (playerName: string) =>
     onShowPlayerLoots ? () => onShowPlayerLoots(playerName) : undefined;
@@ -46,6 +51,7 @@ export const LootDetailsRoster = ({
               key={player.key}
               player={player}
               watchContext={watchContext}
+              catchChances={catchChances}
               onShowLoots={showLootsFor(player.name)}
               renderItemAction={(item) => (
                 <LootDrawButton loot={loot} item={item} canVoid={canDraw} />
