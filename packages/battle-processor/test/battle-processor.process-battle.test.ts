@@ -5,6 +5,7 @@ import {
   processBattleWithStatisticsParity,
   duel,
   duelist,
+  findWarrior,
 } from "./battle-processor.fixtures.js";
 
 describe("BattleProcessor", () => {
@@ -228,7 +229,7 @@ describe("BattleProcessor", () => {
       );
     });
 
-    it("should sum -dmga with post-defense damage taken by the defender", () => {
+    it("should count -dmga as unavoidable damage on both sides", () => {
       const battleData: BattlePayload = {
         accountId: "test-account",
         characterId: "1",
@@ -266,13 +267,14 @@ describe("BattleProcessor", () => {
       const warrior2 = result.warriors.find((w) => w.name === "Warrior2");
       const turn = result.battleTimeline[0];
 
-      expect(warrior1?.damageDealt).toBe(20755);
+      expect(warrior1?.damageDealt).toBe(22892);
+      expect(warrior1?.trueDamageDealt).toBe(2137);
       expect(warrior1?.damageDealtAfterDefensive).toBe(22891);
       expect(warrior2?.damageTaken).toBe(22891);
       expect(warrior2?.meleeDamageTaken).toBe(20754);
-      expect(warrior2?.auxiliaryDamageTaken).toBe(2137);
-      expect(warrior2?.flatDamageTaken).toBe(22891);
-      expect(warrior2?.maxHp).toBe(228910);
+      expect(warrior2?.trueDamageTaken).toBe(2137);
+      expect(warrior2?.auxiliaryDamageTaken).toBe(0);
+      expect(warrior2?.flatDamageTaken).toBe(20754);
       expect(turn?.deltas.damage).toBe(22891);
       expect(turn?.deltas.byWarrior["1"]?.damageDealt).toBe(22891);
       expect(turn?.deltas.byWarrior["2"]?.damageTaken).toBe(22891);
@@ -551,6 +553,179 @@ describe("BattleProcessor", () => {
         name: "TopTank",
         value: 1000,
       });
+    });
+
+    it("should count healing from vampirism and ignore the heal after the battle", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=50.00;2=100.00;+dmg=100;vamp_time=40;-dmg=100",
+          "0;0;winner=Attacker",
+          "1;0;afterheal=20000",
+        ]),
+      );
+
+      const attacker = findWarrior(result, "Attacker");
+
+      expect(attacker?.activeHealing).toBe(40);
+      expect(attacker?.passiveHealing).toBe(0);
+    });
+
+    it("should count skill damage as damage that landed", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=95.00;tspell=Gniew bogów;skillId=108;+oth_dmg=500,a,Defender(95.00%)",
+          "1=100.00;2=94.00;+dmg=300;-dmg=100",
+        ]),
+      );
+
+      const attacker = findWarrior(result, "Attacker");
+
+      expect(attacker?.damageDealt).toBe(800);
+      expect(attacker?.damageDealtAfterDefensive).toBe(600);
+      expect(attacker?.damageDealtAfterDefensivePercentage).toBe(75);
+    });
+
+    it("should not count a counterattack as a turn, even inside a double attack", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=100.00;tspell=Podwójne trafienie;skillId=239",
+          "1=100.00;2=90.00;+dmgd=100;-contra;-dmgd=100",
+          "2=91.00;0;heal=10",
+          "2=91.00;1=95.00;+dmg=50;-dmg=50",
+          "1=95.00;2=81.00;+dmgd=100;-dmgd=100",
+          "2=82.00;0;heal=10",
+          "2=82.00;1=90.00;+dmg=50;-dmg=50",
+        ]),
+      );
+
+      const attacker = findWarrior(result, "Attacker");
+      const defender = findWarrior(result, "Defender");
+
+      expect(attacker?.turns).toBe(1);
+      expect(attacker?.normalAttacks).toBe(0);
+      expect(defender?.counters).toBe(1);
+      expect(defender?.turns).toBe(1);
+      expect(defender?.normalAttacks).toBe(1);
+    });
+
+    it("should not count a counter lost to a curse as a lost turn", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=90.00;+dmg=100;-contra;-dmg=100",
+          "0;0;txt=Defender - utrata tury",
+          "2=90.00;1=95.00;+dmg=50;-dmg=50",
+        ]),
+      );
+
+      const defender = findWarrior(result, "Defender");
+
+      expect(defender?.turnsLost).toBe(0);
+      expect(defender?.turns).toBe(1);
+    });
+
+    it("should count a double attack cut short by a lost turn as one turn", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=100.00;tspell=Podwójne trafienie;skillId=239",
+          "1=100.00;2=90.00;+dmgd=100;-legbon_glare;-dmgd=100",
+          "0;0;txt=Attacker - utrata tury",
+          "1=100.00;2=80.00;+dmgd=100;-dmgd=100",
+        ]),
+      );
+
+      const attacker = findWarrior(result, "Attacker");
+
+      expect(attacker?.turnsLost).toBe(1);
+      expect(attacker?.normalAttacks).toBe(1);
+      expect(attacker?.turns).toBe(2);
+    });
+
+    it("should estimate max hp from the typical hit instead of the most rounded one", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=100.00;tspell=Szybki cios;skillId=38",
+          "1=100.00;2=99.88;+dmg=124;-dmg=124",
+          "1=100.00;2=79.88;+dmg=20000;-dmg=20000",
+        ]),
+      );
+
+      expect(findWarrior(result, "Defender")?.maxHp).toBe(100_000);
+    });
+
+    it("should read lost turns and surrenders from English worlds", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "0;0;txt=Attacker - lost a turn (stun reduction 25%)",
+          "0;0;txt=Defender has surrendered.",
+        ]),
+      );
+
+      expect(findWarrior(result, "Attacker")?.turnsLost).toBe(1);
+      expect(findWarrior(result, "Defender")?.surrendered).toBe(true);
+    });
+
+    it("should not estimate max hp from a hit on a warrior whose hp was never reported", () => {
+      const result = processBattleWithStatisticsParity(
+        duel(["1=100.00;2=60.00;+dmg=10000;-dmg=10000"]),
+      );
+
+      expect(findWarrior(result, "Defender")?.maxHp).toBe(0);
+    });
+
+    it("should count every hit attempt as an attack and leave skill casts out", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "1=100.00;2=100.00;tspell=Szybki cios;skillId=38",
+          "1=100.00;2=90.00;+crit;+dmg=1000;-dmg=1000",
+          "1=100.00;2=90.00;+dmg=1000;-evade;-dmg=0",
+        ]),
+      );
+
+      expect(findWarrior(result, "Attacker")?.attacks).toBe(2);
+      expect(findWarrior(result, "Defender")?.attacksReceived).toBe(2);
+      expect(findWarrior(result, "Defender")?.attacks).toBe(0);
+    });
+
+    it("should estimate group healing from the weakened share and the missing hp", () => {
+      const result = processBattleWithStatisticsParity(
+        duel([
+          "2=100.00;1=100.00;tspell=Szybki cios;skillId=38",
+          "2=100.00;1=60.00;+dmg=40000;-dmg=40000",
+          "1=72.00;1=72.00;tspell=Fala leczenia;skillId=199;healall_per=30,60",
+        ]),
+      );
+
+      expect(findWarrior(result, "Attacker")?.estimatedGroupHealing).toBe(
+        12_000,
+      );
+      expect(findWarrior(result, "Ally")?.estimatedGroupHealing).toBe(0);
+      expect(findWarrior(result, "Attacker")?.activeHealing).toBe(0);
+    });
+
+    it("should credit periodic damage to the opponent only in a one on one battle", () => {
+      const moves = ["2=90.00;0;poison=500,12", "2=85.00;0;wound=250"];
+
+      const oneOnOne = processBattleWithStatisticsParity({
+        ...duel(moves),
+        events: [
+          {
+            ev: 1000,
+            f: {
+              w: {
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
+              },
+              m: moves,
+            },
+          },
+        ],
+      });
+
+      const group = processBattleWithStatisticsParity(duel(moves));
+
+      expect(findWarrior(oneOnOne, "Attacker")?.periodicDamageDealt).toBe(750);
+      expect(findWarrior(oneOnOne, "Defender")?.damageTaken).toBe(750);
+      expect(findWarrior(group, "Attacker")?.periodicDamageDealt).toBe(0);
     });
   });
 });

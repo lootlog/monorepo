@@ -8,6 +8,8 @@ import { OneVsOneStatValueCell } from "./one-vs-one-stat-value-cell";
 import type { OneVsOneStatsRow } from "./one-vs-one-stats-rows";
 import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { formatNumber } from "@lootlog/domain/locale";
+import { BattleStatLabel } from "@lootlog/battle-ui/components/battle-stat-label";
+import { withStatRate } from "@lootlog/battle-ui/lib/battle-stat-rate";
 
 type BattleWarrior = Battle["warriors"][number];
 
@@ -105,7 +107,11 @@ export const getOneVsOneStatsColumns = ({
       return (
         <OneVsOneStatValueCell
           compact={compact}
-          label={formatValue(value, row.stat.format, booleanLabels)}
+          label={withStatRate(
+            formatValue(value, row.stat.format, booleanLabels),
+            warrior,
+            row.stat.key,
+          )}
           opposingValue={opposingWarrior[row.stat.key]}
           side={side}
           value={value}
@@ -145,7 +151,10 @@ export const getOneVsOneStatsColumns = ({
               whiteSpace: "normal",
             }}
           >
-            {row.stat.label}
+            <BattleStatLabel
+              label={row.stat.label}
+              description={row.stat.description}
+            />
           </TableCell>
         );
       },

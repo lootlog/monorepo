@@ -28,10 +28,6 @@ export const UserSidebarNav = () => {
       path: item.href,
       group: item.group,
       isHighlighted: item.id === "user-wrapped",
-      badge:
-        item.id === "user-battles"
-          ? { content: t("layout.navigation.beta"), variant: "default" }
-          : undefined,
     };
   });
 

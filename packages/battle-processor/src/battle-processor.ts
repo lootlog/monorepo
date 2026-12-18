@@ -107,6 +107,8 @@ export class BattleProcessor {
       totals.recordMove(move);
     }
 
+    totals.applyEstimates();
+
     const outcome = resolveBattleOutcome({
       roster,
       lastHp: totals.lastHp,

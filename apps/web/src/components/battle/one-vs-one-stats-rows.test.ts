@@ -12,7 +12,9 @@ const categories: VisibleStatCategory[] = [
       {
         key: "woundDamageTaken",
         labelKey: "battleUi.oneVsOne.stats.woundDamageTaken",
+        descriptionKey: "battleUi.oneVsOne.descriptions.woundDamageTaken",
         label: "Głęboka rana",
+        description: "Życie utracone przez głęboką ranę.",
       },
     ],
   },

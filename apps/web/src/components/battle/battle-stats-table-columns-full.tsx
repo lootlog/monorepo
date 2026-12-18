@@ -12,6 +12,7 @@ import {
   BATTLE_TEXT_COLORS,
 } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { formatNumber } from "@lootlog/domain/locale";
+import { withStatRate } from "@lootlog/battle-ui/lib/battle-stat-rate";
 
 export type BattleStatsExpansionType =
   | "damage"
@@ -85,7 +86,11 @@ export const getBattleStatsTableColumns = ({
               onToggleExpansion(row.original.originalId, expansionType)
             }
           >
-            {formatNumber(row.original[accessorKey])}
+            {withStatRate(
+              formatNumber(row.original[accessorKey]),
+              row.original,
+              accessorKey,
+            )}
           </BattleStatsExpandButton>
         </div>
       );
@@ -106,7 +111,11 @@ export const getBattleStatsTableColumns = ({
     enableSorting: true,
     cell: ({ row }) => (
       <div className="pr-1 text-right tabular-nums">
-        {formatNumber(row.original[accessorKey])}
+        {withStatRate(
+          formatNumber(row.original[accessorKey]),
+          row.original,
+          accessorKey,
+        )}
         {suffix}
       </div>
     ),

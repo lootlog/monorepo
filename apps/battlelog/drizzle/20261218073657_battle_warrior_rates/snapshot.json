@@ -1,0 +1,130 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "29787155-7be8-45f7-b363-5b69761d4df3",
+  "prevIds": ["25bb64e1-287d-4ff9-81d8-b9a40ab8fe0e"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "battle_warriors", "attacks"],
+      "writes": [
+        "s|col|public.battle_warriors.attacks",
+        "n|col|public.battle_warriors.attacks",
+        "e|col|public.battle_warriors.attacks"
+      ],
+      "reads": ["n|tbl|public.battle_warriors", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "battle_warriors",
+        "attacksReceived"
+      ],
+      "writes": [
+        "s|col|public.battle_warriors.attacksReceived",
+        "n|col|public.battle_warriors.attacksReceived",
+        "e|col|public.battle_warriors.attacksReceived"
+      ],
+      "reads": ["n|tbl|public.battle_warriors", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "battle_warriors",
+        "periodicDamageDealt"
+      ],
+      "writes": [
+        "s|col|public.battle_warriors.periodicDamageDealt",
+        "n|col|public.battle_warriors.periodicDamageDealt",
+        "e|col|public.battle_warriors.periodicDamageDealt"
+      ],
+      "reads": ["n|tbl|public.battle_warriors", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "battle_warriors",
+        "estimatedGroupHealing"
+      ],
+      "writes": [
+        "s|col|public.battle_warriors.estimatedGroupHealing",
+        "n|col|public.battle_warriors.estimatedGroupHealing",
+        "e|col|public.battle_warriors.estimatedGroupHealing"
+      ],
+      "reads": ["n|tbl|public.battle_warriors", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "battle_warriors",
+        "name": "attacks",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "battle_warriors",
+        "name": "attacksReceived",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "battle_warriors",
+        "name": "periodicDamageDealt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "battle_warriors",
+        "name": "estimatedGroupHealing",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

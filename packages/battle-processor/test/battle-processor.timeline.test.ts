@@ -91,7 +91,7 @@ describe("BattleProcessor", () => {
                 },
               },
               m: [
-                "1=100;2=90;+dmga=40;-dmga=35;+absorb=20;-absorb=10;+absorbm=15;-absorbm=5;heal_target=30",
+                "1=100;2=90;+dmgo=40;-dmgo=35;+absorb=20;-absorb=10;+absorbm=15;-absorbm=5;heal_target=30",
               ],
             },
           },

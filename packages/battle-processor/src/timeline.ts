@@ -8,6 +8,7 @@ import {
   parseActionValue,
   parseNamedWarrior,
   parseSignedActionValue,
+  readLostTurnWarriorName,
   type ParsedMove,
 } from "./battle-log.js";
 import type { WarriorRoster } from "./warrior.js";
@@ -117,6 +118,7 @@ const createEmptyDelta = (): BattleTimelineWarriorDelta => ({
 });
 
 const HEALING_WITHOUT_AMOUNT = new Set([
+  "afterheal",
   "healall_per",
   "heal_per",
   "heal_per-allies",
@@ -483,7 +485,7 @@ export class TimelineRecorder {
       case "system":
         if (
           context.actionType === "txt" &&
-          context.param.includes("utrata tury")
+          readLostTurnWarriorName(context.param)
         ) {
           row.flags.add("stun");
         }

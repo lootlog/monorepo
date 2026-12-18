@@ -52,6 +52,7 @@ const ACTION_CATEGORIES = new Map<string, BattleActionCategory>([
     "heal_per-allies",
     "hp_per-allies",
     "vamp",
+    "vamp_time",
     "antidote",
     "legbon_lastheal",
     "legbon_holytouch_heal",
@@ -154,7 +155,6 @@ const ACTION_CATEGORIES = new Map<string, BattleActionCategory>([
     "+spell-taken_dmg-all",
     "spell-taken_dmg",
     "+spell-vamp_time",
-    "vamp_time",
     "aura-ac",
     "aura-ac_per",
     "aura-resall",
@@ -203,6 +203,7 @@ const ACTION_CATEGORIES = new Map<string, BattleActionCategory>([
     "active_decblock_per-enemies",
     "alllowdmg",
     "lowheal_per-enemies",
+    "active_restoration_enemy",
     "+lowheal2turns",
     "poison_lowdmg_per-enemies",
     "-poison_lowdmg_per",
@@ -280,7 +281,10 @@ const ACTION_CATEGORIES = new Map<string, BattleActionCategory>([
 export type DamageKey = {
   side: "dealt" | "taken";
   stat: NumericWarriorStat | null;
+  unavoidable: boolean;
 };
+
+const UNAVOIDABLE_FAMILY = "a";
 
 const DAMAGE_FAMILIES = new Map<
   string,
@@ -289,22 +293,24 @@ const DAMAGE_FAMILIES = new Map<
   ["", ["meleeDamage", "meleeDamageTaken"]],
   ["d", ["distanceDamage", "distanceDamageTaken"]],
   ["o", ["auxiliaryDamage", "auxiliaryDamageTaken"]],
-  ["a", ["auxiliaryDamage", "auxiliaryDamageTaken"]],
+  [UNAVOIDABLE_FAMILY, ["trueDamageDealt", "trueDamageTaken"]],
   ["f", ["fireDamage", "fireDamageTaken"]],
   ["c", ["frostDamage", "frostDamageTaken"]],
   ["l", ["lightningDamage", "lightningDamageTaken"]],
 ]);
 
 export const readDamageKey = (actionType: string): DamageKey | null => {
-  if (actionType === "+thirdatt")
-    return { side: "dealt", stat: "thirdAttDamage" };
-
-  if (actionType === "-thirdatt") {
-    return { side: "taken", stat: "thirdAttDamageTaken" };
+  if (actionType === "+thirdatt") {
+    return { side: "dealt", stat: "thirdAttDamage", unavoidable: false };
   }
 
-  if (actionType === "+of_dmg")
-    return { side: "dealt", stat: "auxiliaryDamage" };
+  if (actionType === "-thirdatt") {
+    return { side: "taken", stat: "thirdAttDamageTaken", unavoidable: false };
+  }
+
+  if (actionType === "+of_dmg") {
+    return { side: "dealt", stat: "auxiliaryDamage", unavoidable: false };
+  }
 
   const match = /^([+-])dmg(.*)$/.exec(actionType);
 
@@ -312,10 +318,11 @@ export const readDamageKey = (actionType: string): DamageKey | null => {
 
   const [, sign, suffix = ""] = match;
   const family = DAMAGE_FAMILIES.get(suffix);
+  const unavoidable = suffix === UNAVOIDABLE_FAMILY;
 
   return sign === "+"
-    ? { side: "dealt", stat: family?.[0] ?? null }
-    : { side: "taken", stat: family?.[1] ?? null };
+    ? { side: "dealt", stat: family?.[0] ?? null, unavoidable }
+    : { side: "taken", stat: family?.[1] ?? null, unavoidable };
 };
 
 export const ACTOR_DAMAGE_TAKEN = new Map<string, NumericWarriorStat | null>([

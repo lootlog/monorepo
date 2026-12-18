@@ -98,7 +98,8 @@ Skill rows usually look like this:
 
 Important: `tspell` is not a stable skill id. Use `skillId` for identity and
 follow-up behavior. The processor currently treats `skillId` `97` and `239` as
-skills with two follow-up attacks; other skills consume one follow-up attack.
+skills with two follow-up attacks; other skills consume one follow-up attack,
+and a spell the actor casts on itself has none.
 
 ## Damage Keys
 
@@ -118,7 +119,6 @@ their flat warrior fields stay in their dedicated buckets.
 | `+dmgd`     | `distanceDamage`  | Ranged/physical distance damage.                                                                 |
 | `+dmg`      | `meleeDamage`     | Physical/melee damage in current processor naming.                                               |
 | `+dmgo`     | `auxiliaryDamage` | Auxiliary/offhand/additional damage.                                                             |
-| `+dmga`     | `auxiliaryDamage` | Auxiliary taken/damage family observed in R2 logs.                                               |
 | `+dmgf`     | `fireDamage`      | Fire damage.                                                                                     |
 | `+dmgc`     | `frostDamage`     | Cold/frost damage.                                                                               |
 | `+dmgl`     | `lightningDamage` | Lightning damage.                                                                                |
@@ -126,10 +126,13 @@ their flat warrior fields stay in their dedicated buckets.
 | `+of_dmg`   | `auxiliaryDamage` | Off-hand damage added to the same attack.                                                        |
 | `+dmg…`     | none              | Margonem treats every `+dmg…` key as attack damage; an unlisted suffix counts only in the total. |
 
-`+rage` ("Wściekłość: atak +X") and `+taken_dmg` ("Piętno bestii: atak +X")
-are attack bonuses already inside the attack the row reports. They keep their
-`rageDamageDealt`, `stigmaDamageDealt`, and `stigmaDamageTaken` buckets, but
-the timeline counts them as buffs, not as a second damage instance.
+`+rage` ("Wściekłość: atak +X") is already inside the `+dmg…` strength the row
+reports. `+taken_dmg` ("Piętno bestii: atak +X") is not: it lands on top of
+the weapon damage as unavoidable `-dmga` damage (a pierced hit takes its full
+`+dmg…` strength and the `-dmga` value as well). Both keep their
+`rageDamageDealt`, `stigmaDamageDealt`, and `stigmaDamageTaken` buckets, which
+hold the announced bonus, and the timeline counts them as buffs, not as a
+second damage instance.
 
 ### Taken / Post-Defense Damage
 
@@ -137,12 +140,17 @@ These keys increase actor `damageDealtAfterDefensive`. If a defender exists,
 they also increase defender `damageTaken`, the listed taken family, and
 `flatDamageTaken`.
 
+`-dmga` is unavoidable damage (`obrażenia nieuchronne`): the landed part of
+beast stigma (`+taken_dmg`) and crush (`+crush…`). No defense applies to it,
+so it also counts as actor `damageDealt` and `trueDamageDealt`, and it stays
+out of `flatDamageTaken`. Margonem never sends a `+dmga` key.
+
 | Key         | Family                 |
 | ----------- | ---------------------- |
 | `-dmgd`     | `distanceDamageTaken`  |
 | `-dmg`      | `meleeDamageTaken`     |
 | `-dmgo`     | `auxiliaryDamageTaken` |
-| `-dmga`     | `auxiliaryDamageTaken` |
+| `-dmga`     | `trueDamageTaken`      |
 | `-dmgf`     | `fireDamageTaken`      |
 | `-dmgc`     | `frostDamageTaken`     |
 | `-dmgl`     | `lightningDamageTaken` |
@@ -179,17 +187,21 @@ Example:
 The processor reads the first value as `2817`. The `20` means the wound was
 weakened by 20%; it stays in the raw timeline action param.
 
+The log does not say who applied the effect. In a battle between exactly two
+warriors it can only be the opponent, so these values also add up to the
+opponent's `periodicDamageDealt`. In any other battle it stays 0.
+
 ## Other Damage
 
 `+oth_dmg=value,class,Name(hp%)` is damage a warrior other than the row's
 target took, rendered as "-value obrażeń otrzymał(a) Name".
 
-| Named warrior               | Processor behavior                                                                                                |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| the actor or its team       | reflected by the target: named `damageTaken`, `trueDamageTaken`, `reflectedDamageTaken`; target `reflectedDamage` |
-| an opponent, in a spell row | spell damage: actor `damageDealt`, `trueDamageDealt`; named `damageTaken`, `trueDamageTaken`                      |
-| an opponent, otherwise      | an extra hit such as a wide swing: actor `damageDealt`, `damageDealtAfterDefensive`; named `damageTaken`          |
-| not found                   | spell rows go to the row's target, other rows are reflected onto the actor                                        |
+| Named warrior               | Processor behavior                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| the actor or its team       | reflected by the target: named `damageTaken`, `trueDamageTaken`, `reflectedDamageTaken`; target `reflectedDamage`         |
+| an opponent, in a spell row | spell damage: actor `damageDealt`, `damageDealtAfterDefensive`, `trueDamageDealt`; named `damageTaken`, `trueDamageTaken` |
+| an opponent, otherwise      | an extra hit such as a wide swing: actor `damageDealt`, `damageDealtAfterDefensive`; named `damageTaken`                  |
+| not found                   | spell rows go to the row's target, other rows are reflected onto the actor                                                |
 
 ## Defense, Mitigation, And Counters
 
@@ -208,8 +220,19 @@ the attack miss, and treats block separately: it cuts main-weapon damage by
 | `-pierceb`    | none                                                       | `pierceBlock`, `mitigation` |
 | `-contra`     | defender `counters`                                        | `counter`                   |
 
+Every row that carries a damage key and has a target other than the actor is
+one hit attempt: actor `attacks`, target `attacksReceived`. Evaded and blocked
+hits, counterattacks, and follow-up hits of a skill count; the skill
+declaration row does not. Critical hit, pierce, evade, block, and counter rates
+are counts divided by these totals.
+
 `-contra` is intentionally not counted as mitigation. It means counterattack,
 not prevented damage.
+
+The counterattack is the defender's next row: an attack, a step, or a lost
+turn when the defender is cursed. It happens outside the turn order, so it
+adds to neither `turns`, `normalAttacks`, nor `turnsLost`, and it does not end
+a multi-attack turn it interrupts.
 
 If a block-like key has no value, for example `-blok`, the event still counts as
 a block, but `blockedDamage` increases by `0`.
@@ -223,11 +246,11 @@ not prevented damage.
 | Key                     | Processor aggregate                                                |
 | ----------------------- | ------------------------------------------------------------------ |
 | `heal`                  | actor `passiveHealing`; a negative value is lost life, not healing |
-| `afterheal`             | actor `passiveHealing`                                             |
+| `afterheal`             | none: life restored after the battle, not healing during it        |
 | `bandage`, `npc_heal`   | actor `activeHealing`                                              |
-| `vamp`                  | actor `activeHealing` (life drained from the target)               |
+| `vamp`, `vamp_time`     | actor `activeHealing` (life drained from the target)               |
 | `heal_target`           | target `activeHealing`; actor `healingDone` in timeline analytics  |
-| `healall_per`           | healing flag only; the value is a percentage                       |
+| `healall_per`           | `estimatedGroupHealing` of every living teammate (estimate, below) |
 | `legbon_lastheal`       | `value,Name`: the named warrior's last-heal count and value        |
 | `legbon_holytouch_heal` | holy-touch heal value                                              |
 
@@ -241,6 +264,15 @@ Example:
 ```
 
 This is a self/passive healing tick for warrior `617`, not a targeted attack.
+
+`healall_per=30,60` heals every living teammate by 30% of their own maximum
+HP, weakened by 60%, so by 12%. The log gives no amount. The caster's HP on the
+same row already includes the heal, and on real logs the caster's HP rises by
+the applied share (median error 0, 89% of casts within 0.5 percentage points).
+The processor adds `min(applied share, missing HP share)` for each teammate and
+multiplies the total by the estimated `maxHp` at the end of the battle. The
+result stays apart from `activeHealing` because it depends on that estimate; a
+warrior without an estimated `maxHp` gets 0.
 
 ## Absorption Keys
 
@@ -294,7 +326,8 @@ kept in the raw action param.
 | `removestun-allies`      | control-removal metadata                                                                   |
 | `removeslow-allies`      | control-removal metadata                                                                   |
 | `txt=Name - utrata tury` | increments matching warrior `turns` and `turnsLost`; timeline marks control-like turn loss |
-| `txt=Name poddał walkę`  | marks surrender if the text matches the supported pattern                                  |
+| `txt=Name - lost a turn` | the same row on a world that runs in English                                               |
+| `txt=Name poddał walkę`  | marks surrender; `txt=Name has surrendered.` on a world that runs in English               |
 
 The processor normalizes warrior names for `txt` matching, so Polish diacritics
 are tolerated in name comparisons.
@@ -386,7 +419,7 @@ maps them into a stable warrior metric:
 | offensive flags         | `+of_crit`, `+of_wound`                                                                 | visible marker metadata                                   |
 | slow/crit modifiers     | `+critslow_per`, `+critsa_per`                                                          | recognized as control/buff metadata depending key         |
 | active/aura modifiers   | `active_decblock_per`, `active_absorbdest_per`, `aura-sa_per`, `aura-adddmg2_per-meele` | recognized metadata                                       |
-| damage modifiers        | `alllowdmg`, `lowheal_per-enemies`, `healall_per`, `achpp_per`                          | recognized category metadata                              |
+| damage modifiers        | `alllowdmg`, `lowheal_per-enemies`, `active_restoration_enemy`, `achpp_per`             | recognized category metadata                              |
 | unsupported future keys | any unknown action                                                                      | surfaced in `actionCoverage.unknown`                      |
 
 Unknown keys should not be silently ignored in audits. The processor returns
@@ -528,6 +561,10 @@ Use this excerpt:
 
 - no direct actor or target;
 - processor finds warrior by name and increments `turns` and `turnsLost`;
+- worlds that run in English send `txt=Name - lost a turn` and
+  `txt=Name has surrendered.`, and both languages are read;
+- when it cuts a multi-attack turn short (glare on a non-final attack), the
+  turn is already counted, so only `turnsLost` increases;
 - timeline marks this as a notable control/lost-turn event.
 
 ### Cleanse row

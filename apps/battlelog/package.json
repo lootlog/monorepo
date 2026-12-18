@@ -25,6 +25,7 @@
     "db:pull": "bunx drizzle-kit pull --config drizzle.config.ts",
     "db:migrate:deploy": "bun src/database/migrate.ts",
     "db:studio": "bunx drizzle-kit studio",
+    "battles:reprocess": "bun src/battles/reprocess/reprocess-battles.ts",
     "test:integration": "bun test .integration."
   },
   "dependencies": {

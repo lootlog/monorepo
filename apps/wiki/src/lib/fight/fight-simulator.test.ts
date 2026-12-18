@@ -1964,10 +1964,9 @@ describe("fightBattleLog", () => {
     const [hunter, warrior] = result.fighters;
 
     expect(battle.outcome.winningTeam).toBe((result.winner ?? -1) + 1);
-    expect(
-      (battle.warriors[0]?.damageDealtAfterDefensive ?? 0) +
-        (battle.warriors[0]?.trueDamageDealt ?? 0),
-    ).toBe(hunter?.damageDealt);
+    expect(battle.warriors[0]?.damageDealtAfterDefensive).toBe(
+      hunter?.damageDealt,
+    );
     expect(battle.warriors[0]?.damageDealt).toBeGreaterThan(
       hunter?.damageDealt ?? 0,
     );

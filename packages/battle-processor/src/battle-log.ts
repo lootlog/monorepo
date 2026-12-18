@@ -158,6 +158,16 @@ export const parseNamedWarrior = (
   };
 };
 
+const LOST_TURN_TEXT = /^(.+) - (?:utrata tury|lost a turn)/;
+
+const SURRENDER_TEXT = /^(.+?) (?:poddał walkę|has surrendered)/;
+
+export const readLostTurnWarriorName = (text: string): string | null =>
+  LOST_TURN_TEXT.exec(text)?.[1]?.trim() ?? null;
+
+export const readSurrenderedWarriorName = (text: string): string | null =>
+  SURRENDER_TEXT.exec(text)?.[1]?.trim() ?? null;
+
 export const calculateBattleDuration = (
   events: readonly BattleEvent[],
 ): number => {
