@@ -1,5 +1,5 @@
 import { Users } from "lucide-react";
-import { PlayerSearchTile } from "@/components/tiles/player-search-tile";
+import { CharacterAvatar } from "@/components/filters/character-avatar";
 import {
   SearchCombobox,
   type SearchComboboxOption,
@@ -45,13 +45,7 @@ export const LootPlayerFilters = ({
         player.lvl > 0
           ? t("loots.searchCommand.level", { level: player.lvl })
           : undefined,
-      icon: (
-        <PlayerSearchTile
-          icon={player.icon}
-          name={player.name}
-          className="mr-0 h-9 w-6 bg-[length:24px_36px]"
-        />
-      ),
+      icon: <CharacterAvatar icon={player.icon} />,
     };
   });
 
