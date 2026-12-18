@@ -216,16 +216,6 @@
   }
 }
 
-/* Input focus glow */
-.rias input:focus-visible,
-.rias textarea:focus-visible,
-.rias select:focus-visible,
-.rias [role="combobox"]:focus-visible {
-  box-shadow:
-    0 0 0 2px oklch(0.52 0.22 15 / 0.25),
-    0 0 14px oklch(0.45 0.18 15 / 0.2);
-}
-
 /* Tooltip & Popover */
 .rias [data-slot="tooltip-content"] {
   border-color: oklch(0.4 0.12 15 / 0.5);
@@ -284,16 +274,6 @@
     oklch(0.18 0.03 230) 100%
   );
   background-size: 200% 100%;
-}
-
-/* Input focus glow */
-.rukia input:focus-visible,
-.rukia textarea:focus-visible,
-.rukia select:focus-visible,
-.rukia [role="combobox"]:focus-visible {
-  box-shadow:
-    0 0 0 2px oklch(0.72 0.14 220 / 0.3),
-    0 0 16px oklch(0.6 0.12 220 / 0.2);
 }
 
 /* Tooltip & Popover frost border */
