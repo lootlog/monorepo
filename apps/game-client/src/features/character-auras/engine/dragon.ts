@@ -1,5 +1,5 @@
 import { clamp } from "es-toolkit";
-import type { Brush } from "./decor";
+import type { Brush, TipFrame } from "./decor";
 import { rgba, type Rgb } from "./math";
 import type { EmitterSpec } from "./particles";
 import { pixelDisc, pixelLine, plot, softEllipse } from "./paint";
@@ -333,4 +333,9 @@ export function pushOutOfBox(
     else if (nearest === top) seg.y = y - margin;
     else seg.y = y + h + margin;
   }
+}
+
+export function drawTipClouds({ b, L, R, B }: TipFrame): void {
+  drawClouds(b, L + 8, B + 3, 9);
+  drawClouds(b, R - 8, B + 3, 9);
 }

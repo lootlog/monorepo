@@ -1,6 +1,5 @@
-import { sprite } from "../decor";
 import { rgba, TAU, type Rgb } from "../math";
-import { pixelEllipse, pixelLine, plot } from "../paint";
+import { pixelEllipse, pixelLine, plot, sprite } from "../paint";
 import { groundRadius } from "../placement";
 import { wash } from "../sky";
 import { span, type AuraKit } from "./kit";

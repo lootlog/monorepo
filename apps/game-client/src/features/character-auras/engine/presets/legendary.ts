@@ -3,6 +3,27 @@ import { heartbeat, noise1 } from "../math";
 import { breathe, type AuraPreset } from "./preset";
 
 export const LEGENDARY_AURAS = {
+  shadowcat: {
+    id: "shadowcat",
+    tier: "legendary",
+    description:
+      "Kot czai się przy butach, skacze za fioletowym ognikiem i wraca na drzemkę.",
+    particles: ["#eee1ff", "#ae76ff", "#42256b"],
+    rim: "#9464db",
+    haze: "#341451",
+    darkHaze: true,
+    near: 0.38,
+    far: 0.15,
+    inner: 0,
+    pulse: breathe(6, 0.16),
+    emitters: [],
+    fx: ["shadowcat"],
+    burst: null,
+    cycle: 8,
+    tip: "shadowcat",
+    nick: ["#eee1ff", "#ae76ff", "#452174"],
+    tones: ["#eee1ff", "#ae76ff", "#351548"],
+  },
   divine: {
     id: "divine",
     tier: "legendary",
