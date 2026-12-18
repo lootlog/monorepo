@@ -1,8 +1,9 @@
-import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
+import { BattleWarriorLine } from "@/components/battle/battle-warrior-line";
 import { TileChevron } from "@/components/common/tile-chevron";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { upperFirst } from "es-toolkit";
+import { formatCharacterLabel } from "@lootlog/domain/profession";
 import { RelativeTime } from "@/components/common/relative-time";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
@@ -28,16 +29,15 @@ export function DashboardRecentBattle({
   actions: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { rightTeam, duel } = getBattleTeams(battle);
+  const { rightTeam, userWarrior, duel } = getBattleTeams(battle);
+  const [soloOpponent] = rightTeam;
 
-  const opponents = rightTeam
-    .map(({ name, lvl }) => `${name} (${lvl})`)
-    .join(", ");
+  const opponents = rightTeam.map(formatCharacterLabel).join(", ");
 
   return (
     <li
       className={cn(
-        "flex min-w-0 items-stretch",
+        "@container flex min-w-0 items-stretch",
         LIST_TILE_HOVER_CLASS,
         LIST_TILE_RULE_CLASS,
       )}
@@ -48,16 +48,36 @@ export function DashboardRecentBattle({
         className={cn(getListTileLinkClassName(true), "group/tile")}
       >
         <BattleResultStatus result={getBattleResult(battle)} />
-        <div className="min-w-0 flex-1">
-          <BattleListWarriorName
-            name={opponents || t("statistics.recentBattles.unknownOpponent")}
-            warrior={duel?.right}
-            opponent={duel?.left}
-            className="truncate text-sm font-semibold"
-          />
-          <p className="mt-1 truncate text-xs text-muted-foreground">
-            {upperFirst(battle.world)} ·{" "}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 @lg:flex-row @lg:items-center @lg:gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {userWarrior && (
+              <BattleWarriorLine
+                warrior={userWarrior}
+                opposingWarrior={duel?.right}
+              />
+            )}
+            {rightTeam.length === 1 && soloOpponent ? (
+              <BattleWarriorLine
+                warrior={soloOpponent}
+                opposingWarrior={duel?.left}
+              />
+            ) : (
+              <p
+                className="flex min-h-7 items-center pl-9 text-sm font-semibold"
+                title={opponents}
+              >
+                <span className="truncate">
+                  {opponents || t("statistics.recentBattles.unknownOpponent")}
+                </span>
+              </p>
+            )}
+          </div>
+          <p className="flex shrink-0 gap-x-1 pl-9 text-xs leading-tight text-muted-foreground @lg:flex-col @lg:items-end @lg:gap-y-0.5 @lg:pl-0">
             <RelativeTime at={battle.createdAt} now={now} />
+            <span aria-hidden className="@lg:hidden">
+              ·
+            </span>
+            <span>{upperFirst(battle.world)}</span>
           </p>
         </div>
         <TileChevron />
