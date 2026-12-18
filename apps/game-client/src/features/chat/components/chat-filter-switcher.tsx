@@ -25,7 +25,7 @@ export function ChatFilterSwitcher({ value, onValueChange, unread }: Props) {
   ] as const;
 
   return (
-    <div className="ll:-mt-px ll:flex ll:shrink-0 ll:items-center ll:gap-1 ll:border-y ll:border-x-0 ll:border-separator">
+    <div className="ll:flex ll:shrink-0 ll:items-center ll:gap-1 ll:border-b ll:border-x-0 ll:border-t-0 ll:border-separator">
       <SegmentedControl<ChatFilter>
         value={value}
         onValueChange={onValueChange}
