@@ -111,7 +111,9 @@ export const wornSkillWeapons = (
   const has = (weapon: SkillWeapon, isMet: boolean) => (isMet ? [weapon] : []);
 
   const damageSlots: readonly EquipmentSlotId[] =
-    secondaryType === "HELP_WEAPON" ? ["weapon", "secondary"] : ["weapon"];
+    secondaryType === "HELP_WEAPON" || secondaryType === "ORB_WEAPON"
+      ? ["weapon", "secondary"]
+      : ["weapon"];
 
   const weaponStats = new Set(
     damageSlots.flatMap((slotId) =>
