@@ -30,7 +30,7 @@ export const EventParticipantTile = ({
         aria-label={t("events.ranking.openMemberStats", {
           memberName: member.name,
         })}
-        className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="absolute inset-0 focus-ring-inset"
       />
       <div className="pointer-events-none relative flex min-w-0 items-center px-3 py-2.5">
         <span className="pointer-events-auto inline-flex max-w-full min-w-0">

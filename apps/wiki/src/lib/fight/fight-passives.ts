@@ -3,7 +3,6 @@ import { chance } from "./fight-hit-effects";
 import type { Rolls } from "./fight-random";
 import { addBuff } from "./fight-skills";
 import {
-  clamp,
   healthShare,
   MELEE,
   roll,
@@ -11,6 +10,7 @@ import {
   type FighterState,
   type Profession,
 } from "./fight-state";
+import { clamp } from "es-toolkit";
 
 const DISTANCE: ReadonlySet<Profession> = new Set(["h", "t"]);
 

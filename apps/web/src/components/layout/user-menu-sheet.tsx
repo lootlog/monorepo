@@ -75,7 +75,7 @@ export const UserMenuSheet = ({ title }: { title: ReactNode }) => {
           render={
             <button
               type="button"
-              className="flex h-14 w-full items-center gap-3 rounded-lg px-3 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              className="flex h-14 w-full items-center gap-3 rounded-lg px-3 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/35 focus-ring motion-reduce:transition-none"
             />
           }
         >

@@ -30,6 +30,9 @@
     "react-hooks/exhaustive-deps": "warn",
     // React Compiler safely skips unsupported RHF and TanStack APIs.
     "react/incompatible-library": "off",
-    "lootlog/no-unreasoned-state-sync": "error"
+    "lootlog/no-unreasoned-state-sync": "error",
+    "lootlog/no-forward-ref": "error",
+    "lootlog/no-product-locale-literal": "error",
+    "lootlog/prefer-shared-hook": "error"
   }
 }

@@ -43,7 +43,7 @@ export function BuildSearchList() {
               to="/simulator/build-finder/results/$runId"
               params={{ runId: entry.id }}
               resetScroll={false}
-              className="flex h-full flex-col gap-1 rounded-lg px-3 py-2.5 pr-9 outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-muted"
+              className="flex h-full flex-col gap-1 rounded-lg px-3 py-2.5 pr-9 focus-ring transition-colors hover:bg-muted/50 aria-[current=page]:bg-muted"
             >
               <span className="flex items-center gap-2 text-sm font-medium">
                 <BuildSearchHeadline entry={entry} />

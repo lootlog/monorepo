@@ -26,7 +26,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useLocalStorage, useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "usehooks-ts";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 const HIDE_ZERO_STATS_STORAGE_KEY = "lootlog-battle-hide-zero-stats-v1";
 
@@ -55,6 +57,7 @@ export function useBattleDetailView({
   const [hideZeros, setHideZeros] = useLocalStorage(
     HIDE_ZERO_STATS_STORAGE_KEY,
     true,
+    Schema.Boolean,
   );
 
   const [selectedTurn, setSelectedTurn] = useState(requestedSearchTurn);

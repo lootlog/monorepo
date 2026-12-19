@@ -97,7 +97,7 @@ export const GuildDocHistoryDialog = ({
       >
         <button
           type="button"
-          className="absolute inset-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute inset-0 rounded-md focus-ring"
           aria-label={versionLabel}
           onClick={() => setSelectedHistoryId(history.id)}
         />

@@ -31,7 +31,7 @@ export function WikiNotificationRow({
         {...link}
         onClick={onNavigate}
         className={cn(
-          "flex items-start gap-3 rounded-lg p-2 outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+          "flex items-start gap-3 rounded-lg p-2 focus-ring hover:bg-muted focus-visible:bg-muted",
           isUnread && "bg-primary/6",
         )}
       >

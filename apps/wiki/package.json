@@ -15,6 +15,7 @@
     "deploy:version:develop": "wrangler versions upload dist/server/index.js --config wrangler.jsonc --env develop --assets dist/client",
     "cloudflare:typegen": "wrangler types",
     "lint": "oxlint . --deny-warnings",
+    "doctor": "react-doctor .",
     "build-finder-benchmark": "bun scripts/build-finder-benchmark.ts",
     "skills:generate": "bun scripts/generate-skills.ts",
     "reference-builds": "bun scripts/reference-builds.ts",

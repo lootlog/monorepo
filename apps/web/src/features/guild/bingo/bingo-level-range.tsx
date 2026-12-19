@@ -2,6 +2,7 @@ import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { clamp } from "es-toolkit";
 
 const parseLevel = (raw: string): number | null => {
   const trimmed = raw.trim();
@@ -10,9 +11,7 @@ const parseLevel = (raw: string): number | null => {
 
   const value = Number(trimmed);
 
-  return Number.isFinite(value)
-    ? Math.max(1, Math.min(500, Math.trunc(value)))
-    : null;
+  return Number.isFinite(value) ? clamp(Math.trunc(value), 1, 500) : null;
 };
 
 type BingoLevelRangeProps = {

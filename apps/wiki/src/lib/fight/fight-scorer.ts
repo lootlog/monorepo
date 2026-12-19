@@ -13,6 +13,7 @@ import type {
   FightSettleJob,
   FightTallyJob,
 } from "./fight-score.worker";
+import { clamp } from "es-toolkit";
 
 export type FightScorer = (
   fighters: Fighters,
@@ -33,7 +34,7 @@ type Pending = {
 export const startFightScorer = (
   signal: AbortSignal,
   onLearning: (isLearning: boolean) => void,
-  size = Math.min(MAX_WORKERS, Math.max(1, navigator.hardwareConcurrency - 1)),
+  size = clamp(navigator.hardwareConcurrency - 1, 1, MAX_WORKERS),
 ) => {
   const waiting: Pending[] = [];
   const working = new Map<number, Pending>();

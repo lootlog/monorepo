@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -28,13 +29,14 @@ import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import {
   calculateUptimePercentage,
+  infrastructureStatusQuery,
   type OverallStatus,
 } from "@lootlog/domain/infrastructure-status";
 import { COMMUNITY_LINKS } from "@lootlog/domain/public-sites";
-import { useInfrastructureStatus } from "@/hooks/use-infrastructure-status";
 import { StatusIncidentsList } from "./status-incidents-list";
 import { StatusServiceRow } from "./status-service-row";
 import { StatusUptimeBar } from "./status-uptime-bar";
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 const OVERALL_SURFACE_CLASSES: Record<OverallStatus, string> = {
   operational: "border-signal-ready/30 bg-signal-ready/8",
@@ -60,7 +62,7 @@ const OVERALL_BADGE_VARIANTS: Record<
   major_outage: "alert",
 };
 
-const updatedAtFormatter = new Intl.DateTimeFormat("pl-PL", {
+const updatedAtFormatter = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
@@ -91,8 +93,9 @@ function renderOverallIcon(status: OverallStatus) {
 export function StatusPageContent() {
   const { t } = useTranslation();
 
-  const { data, isPending, isFetching, isError, refetch } =
-    useInfrastructureStatus();
+  const { data, isPending, isFetching, isError, refetch } = useQuery(
+    infrastructureStatusQuery(),
+  );
 
   const operationalCount = data
     ? data.services.filter((service) => service.status === "operational").length

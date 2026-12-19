@@ -4,7 +4,7 @@ import { cn } from "cn";
 
 const variantClassNames = {
   bar: "text-sm font-medium outline-none transition-colors after:pointer-events-none after:absolute after:inset-x-1 after:inset-y-3 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring",
-  menu: "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  menu: "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium focus-ring transition-colors [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 };
 
 const stateClassNames = {

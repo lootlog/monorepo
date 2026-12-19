@@ -43,7 +43,7 @@ export function EquipmentSetDock() {
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="flex h-16 w-full items-center gap-3 px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:hidden"
+          className="flex h-16 w-full items-center gap-3 px-4 text-left focus-ring-inset md:hidden"
         >
           <span className="flex shrink-0 flex-col">
             <span className="text-sm font-semibold text-foreground">

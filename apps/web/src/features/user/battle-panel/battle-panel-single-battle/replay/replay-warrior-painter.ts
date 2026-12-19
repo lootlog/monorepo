@@ -19,6 +19,7 @@ import {
   easeOutCubic,
   getEventProgress,
 } from "./replay-motion";
+import { clamp } from "es-toolkit";
 
 type WarriorPose = {
   readonly x: number;
@@ -519,7 +520,7 @@ export const paintWarriorOverlays = (
     const spriteWidth = (sprite?.frameWidth ?? scene.frameWidth) * scale;
     const x = snap(pose.x, scene.unit);
     const headY = snap(pose.feetY - spriteHeight, scene.unit);
-    const barWidth = Math.max(24, Math.min(54, spriteWidth * 0.86));
+    const barWidth = clamp(spriteWidth * 0.86, 24, 54);
     const barLeft = Math.round(x - barWidth / 2);
     const barTop = Math.round(headY - barHeight - 4);
     const visibility = pose.opacity * (1 - pose.deathFade);

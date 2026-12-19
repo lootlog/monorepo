@@ -79,7 +79,7 @@ export const EventRankingPoints = ({
               <button
                 type="button"
                 aria-label={t("events.points.history")}
-                className="ml-auto flex min-h-9 items-center justify-end gap-1 rounded-md px-1 text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+                className="ml-auto flex min-h-9 items-center justify-end gap-1 rounded-md px-1 text-sm focus-ring transition-colors hover:bg-muted/50"
               />
             }
           />

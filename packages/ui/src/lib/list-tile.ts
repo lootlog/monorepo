@@ -22,7 +22,7 @@ export const LIST_TILE_HOVER_CLASS =
 
 export const getListTileLinkClassName = (hasActions: boolean) =>
   cn(
-    "flex min-w-0 flex-1 items-center gap-3 self-stretch py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+    "flex min-w-0 flex-1 items-center gap-3 self-stretch py-3 focus-ring-inset",
     LIST_TILE_INSET_CLASS,
     hasActions && "pr-1 sm:pr-1",
   );

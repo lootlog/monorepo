@@ -3,7 +3,6 @@ import {
   type QuickFilterColor,
 } from "./quick-filter-colors";
 import { isEqual } from "es-toolkit";
-import { useLocalStorage } from "usehooks-ts";
 import {
   lootsSearchParams,
   useLootsFilters,
@@ -15,16 +14,49 @@ import {
   type QuickFilterIcon,
 } from "./quick-filter-icons";
 import { useLootFilterFields } from "./use-loot-filter-fields";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
+import { optionalOrUndefined } from "@lootlog/schema/stored-value";
 
 type Conditions = Partial<Omit<LootsFilters, "search">>;
 
-type SavedFilter = {
-  id: string;
-  label: string;
-  icon?: QuickFilterIcon;
-  color?: QuickFilterColor;
-  filters: Conditions;
-};
+const StoredText = optionalOrUndefined(Schema.String);
+
+const StoredTexts = optionalOrUndefined(
+  Schema.mutable(Schema.Array(Schema.String)),
+);
+
+const SavedFilters = Schema.mutable(
+  Schema.Array(
+    Schema.Struct({
+      id: Schema.String,
+      label: Schema.String,
+      icon: StoredText,
+      color: StoredText,
+      filters: Schema.Struct({
+        npcTypes: StoredTexts,
+        npcs: StoredTexts,
+        npcLevelMin: StoredText,
+        npcLevelMax: StoredText,
+        rarities: StoredTexts,
+        professions: StoredTexts,
+        itemLevelMin: StoredText,
+        itemLevelMax: StoredText,
+        hid: StoredText,
+        itemNames: StoredTexts,
+        players: StoredTexts,
+        playerLevelMin: StoredText,
+        playerLevelMax: StoredText,
+      }),
+    }),
+  ),
+);
+
+const QuickFilterOrder = Schema.mutable(Schema.Array(Schema.String));
+
+const NO_SAVED_FILTERS: typeof SavedFilters.Type = [];
+
+const NO_QUICK_FILTER_ORDER: string[] = [];
 
 export const quickFilterConditions = (filters: Conditions): Conditions =>
   Object.fromEntries(
@@ -42,14 +74,16 @@ export const useLootFiltersSidebar = () => {
 
   const fields = useLootFilterFields(filters, setFilters);
 
-  const [customFilters, setCustomFilters] = useLocalStorage<SavedFilter[]>(
+  const [customFilters, setCustomFilters] = useLocalStorage(
     "loots-custom-quick-filters",
-    [],
+    NO_SAVED_FILTERS,
+    SavedFilters,
   );
 
-  const [order, setOrder] = useLocalStorage<string[]>(
+  const [order, setOrder] = useLocalStorage(
     "loots-quick-filter-order",
-    [],
+    NO_QUICK_FILTER_ORDER,
+    QuickFilterOrder,
   );
 
   const ranks = new Map(order.map((id, index) => [id, index]));

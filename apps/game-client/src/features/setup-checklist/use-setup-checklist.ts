@@ -3,7 +3,7 @@ import { useSocket } from "@/contexts/socket-context";
 import { getSetupChecklist } from "@/features/setup-checklist/setup-checklist-steps";
 import { isSignInRequired, useLoginState } from "@/hooks/auth/use-login-state";
 import { useLootlogCharactersConfig } from "@/hooks/api/use-lootlog-characters-config";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { storageKey } from "@/lib/storage-key";
 import { useGameStore } from "@/store/game.store";

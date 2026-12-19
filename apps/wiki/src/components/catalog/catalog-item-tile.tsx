@@ -32,7 +32,7 @@ export function CatalogItemTile({
       render={
         <Link
           {...itemPageLink(item, upgrade)}
-          className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="block rounded-md focus-ring"
         />
       }
     />

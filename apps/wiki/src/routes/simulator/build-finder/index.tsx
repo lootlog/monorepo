@@ -20,13 +20,6 @@ type BuildFinderSearch = { for?: "opponent"; against?: "references" };
 
 export const Route = createFileRoute("/simulator/build-finder/")({
   component: BuildFinderRoute,
-  head: () =>
-    wikiPageHead({
-      path: "/simulator/build-finder",
-      title: t("buildFinder.title"),
-      description: t("buildFinder.description"),
-      noindex: true,
-    }),
   validateSearch: (search: {
     for?: unknown;
     against?: unknown;
@@ -34,6 +27,13 @@ export const Route = createFileRoute("/simulator/build-finder/")({
     for: search.for === "opponent" ? search.for : undefined,
     against: search.against === "references" ? search.against : undefined,
   }),
+  head: () =>
+    wikiPageHead({
+      path: "/simulator/build-finder",
+      title: t("buildFinder.title"),
+      description: t("buildFinder.description"),
+      noindex: true,
+    }),
 });
 
 function BuildFinderRoute() {

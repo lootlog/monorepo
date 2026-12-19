@@ -3,7 +3,7 @@ import { BROWSER_LAYOUT } from "@/components/layout/wiki-layout-options";
 import { startTransition } from "react";
 import { NpcResults } from "@/components/npcs/npc-results";
 import { NpcsFilterPanel } from "@/components/npcs/npcs-filter-panel";
-import { useDebouncedQuery } from "@/hooks/use-debounced-query";
+import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
 import { t } from "@/i18n/messages";
 import {
   npcResultsQueryOptions,
@@ -106,6 +106,8 @@ const activeFilters = (search: NpcsSearch): ActiveFilter[] => {
 export const Route = createFileRoute("/npcs/")({
   staticData: { wikiLayout: BROWSER_LAYOUT },
   component: NpcsRoute,
+  validateSearch: validateNpcsSearch,
+  search: { middlewares: [stripSearchParams(EMPTY_NPCS_SEARCH)] },
   loaderDeps: ({ search }) => ({ params: toNpcCatalogParams(search) }),
   loader: ({ deps, context: { queryClient } }) =>
     prefetchPageQueries(
@@ -117,8 +119,6 @@ export const Route = createFileRoute("/npcs/")({
       title: t("meta.npcsTitle"),
       description: t("meta.npcsDescription"),
     }),
-  validateSearch: validateNpcsSearch,
-  search: { middlewares: [stripSearchParams(EMPTY_NPCS_SEARCH)] },
 });
 
 function NpcsRoute() {

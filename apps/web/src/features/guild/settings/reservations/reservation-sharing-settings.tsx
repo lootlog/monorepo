@@ -41,9 +41,6 @@ const SHARE_TILE_CLASS = cn(
   LIST_TILE_INSET_CLASS,
 );
 
-const REMOVE_BUTTON_CLASS =
-  "text-muted-foreground hover:bg-destructive/10 hover:text-destructive";
-
 export function ReservationSharingSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -191,9 +188,8 @@ export function ReservationSharingSettings() {
                   trigger={
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="ghost-destructive"
                       size="icon-sm"
-                      className={REMOVE_BUTTON_CLASS}
                       aria-label={t(
                         "settings.reservations.sharing.disconnectOrganization",
                         { name: share.partner.name },
@@ -247,9 +243,8 @@ export function ReservationSharingSettings() {
                   trigger={
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="ghost-destructive"
                       size="icon-sm"
-                      className={REMOVE_BUTTON_CLASS}
                       aria-label={t(
                         "settings.reservations.sharing.revokeInvitation",
                       )}

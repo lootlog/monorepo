@@ -49,7 +49,7 @@ export const SortableColumnHeader = ({
     <button
       type="button"
       className={cn(
-        "flex w-full cursor-pointer select-none items-center gap-1 rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "flex w-full cursor-pointer select-none items-center gap-1 rounded-sm focus-ring transition-colors hover:text-foreground",
         sortDirection && "text-foreground",
         JUSTIFY_BY_ALIGN[align],
         className,

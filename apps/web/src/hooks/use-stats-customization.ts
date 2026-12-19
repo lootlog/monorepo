@@ -1,9 +1,9 @@
-import { useLocalStorage } from "usehooks-ts";
-import type {
-  CategoryCustomization,
+import {
   StatsCustomizationConfig,
+  type CategoryCustomization,
 } from "@/types/stats-customization.types";
 import type { BattleStatCategoryDefinition } from "@lootlog/battle-ui/lib/battle-stat-definitions";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 
 const STORAGE_KEY = "lootlog-battle-stats-customization-v2";
 
@@ -33,6 +33,7 @@ export const useStatsCustomization = (
   const [config, setConfig] = useLocalStorage<StatsCustomizationConfig>(
     STORAGE_KEY,
     createDefaultConfig(defaultCategories),
+    StatsCustomizationConfig,
   );
 
   const updateCategoryOrder = (newOrder: string[]) => {

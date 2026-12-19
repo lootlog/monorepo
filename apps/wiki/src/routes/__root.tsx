@@ -27,6 +27,21 @@ import appCss from "@/styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
+    loader: async () => {
+      const [config, storedTheme] = await Promise.all([
+        getRuntimeConfig(),
+        getStoredTheme(),
+      ]);
+
+      return {
+        config,
+        storedTheme,
+        documentTheme: getDocumentTheme(
+          storedTheme.selection,
+          storedTheme.customTheme,
+        ),
+      };
+    },
     head: ({ loaderData }) => ({
       meta: [
         {
@@ -64,21 +79,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           : []),
       ],
     }),
-    loader: async () => {
-      const [config, storedTheme] = await Promise.all([
-        getRuntimeConfig(),
-        getStoredTheme(),
-      ]);
-
-      return {
-        config,
-        storedTheme,
-        documentTheme: getDocumentTheme(
-          storedTheme.selection,
-          storedTheme.customTheme,
-        ),
-      };
-    },
     staleTime: Number.POSITIVE_INFINITY,
     shellComponent: RootDocument,
     notFoundComponent: WikiNotFound,

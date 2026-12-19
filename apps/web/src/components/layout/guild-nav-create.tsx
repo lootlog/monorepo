@@ -58,7 +58,7 @@ export const GuildNavCreate: FC<GuildNavCreateProps> = ({
               aria-label={t("ui.tooltips.createLootlog")}
               className={cn(
                 DASHED_TILE_CLASS,
-                "cursor-pointer transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                "cursor-pointer transition-colors hover:border-primary hover:text-primary focus-ring motion-reduce:transition-none",
               )}
               onClick={open}
             >

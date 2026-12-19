@@ -194,9 +194,6 @@ export type Combatant = {
   readonly passives: PassiveEffects;
 };
 
-export const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
 export type Element = "fire" | "frost" | "light";
 
 export type DamageOverTime = {

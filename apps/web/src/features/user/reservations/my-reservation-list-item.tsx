@@ -148,9 +148,8 @@ export function MyReservationListItem({
                 trigger={
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="ghost-destructive"
                     size="icon-sm"
-                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     loading={cancelPending}
                     aria-label={t("reservations.my.cancel", {
                       spot: reservation.spotName,

@@ -200,7 +200,7 @@ export const StatsRanking = () => {
                       to="/$guildId/stats/members/$memberId"
                       params={{ guildId, memberId: String(member.member.id) }}
                       aria-labelledby={contentId}
-                      className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      className="absolute inset-0 focus-ring-inset"
                     />
                     <div
                       id={contentId}

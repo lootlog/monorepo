@@ -42,7 +42,7 @@ export function NewItemsCard({
       <article className="flex h-full flex-col">
         <Link
           {...link}
-          className="group/card flex items-center gap-4 p-3 pr-4 outline-none transition-colors hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none"
+          className="group/card flex items-center gap-4 p-3 pr-4 focus-ring-inset transition-colors hover:bg-accent/30 motion-reduce:transition-none"
         >
           {media}
           <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -80,7 +80,7 @@ export function NewItemsCard({
               <Link
                 {...link}
                 aria-label={t("home.allItemsOf", { name: title })}
-                className="grid size-9 place-items-center rounded-lg border-2 border-border bg-muted/30 text-xs font-medium text-muted-foreground tabular-nums outline-none transition-[color,border-color] duration-150 hover:border-primary/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                className="grid size-9 place-items-center rounded-lg border-2 border-border bg-muted/30 text-xs font-medium text-muted-foreground tabular-nums focus-ring transition-[color,border-color] duration-150 hover:border-primary/60 hover:text-foreground motion-reduce:transition-none"
               >
                 {t("home.moreItems", { count: itemCount - shownCount })}
               </Link>

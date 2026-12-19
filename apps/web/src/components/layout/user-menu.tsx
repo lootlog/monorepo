@@ -64,7 +64,7 @@ export const UserMenu = ({ title }: { title: ReactNode }) => {
             type="button"
             className={cn(
               BAR_GRID,
-              "group/user-menu cursor-pointer bg-sidebar text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-popup-open:bg-sidebar-accent/45",
+              "group/user-menu cursor-pointer bg-sidebar text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/35 focus-ring-inset data-popup-open:bg-sidebar-accent/45",
             )}
           >
             <span className={AVATAR_CELL}>

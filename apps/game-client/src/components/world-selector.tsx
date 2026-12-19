@@ -8,7 +8,7 @@ import { useGetWorldsByGuildId } from "@lootlog/client/main";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
 import { type FC, useEffect } from "react";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";

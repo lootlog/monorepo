@@ -33,7 +33,7 @@ export function CalculatorNav() {
                     to="/calculators/$calculator"
                     params={{ calculator: id }}
                     resetScroll={false}
-                    className="flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-150 not-aria-[current=page]:hover:bg-accent/50 not-aria-[current=page]:hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none lg:whitespace-normal aria-[current=page]:bg-primary/12 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                    className="flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground focus-ring transition-colors duration-150 not-aria-[current=page]:hover:bg-accent/50 not-aria-[current=page]:hover:text-foreground motion-reduce:transition-none lg:whitespace-normal aria-[current=page]:bg-primary/12 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
                   >
                     <Icon aria-hidden="true" className="size-4 shrink-0" />
                     {t(labelKey)}

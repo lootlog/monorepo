@@ -1,7 +1,11 @@
-import { useLocalStorage, useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "usehooks-ts";
 import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 const ALWAYS = "all";
+
+const StoredViewMode = Schema.Literals(["list", "grid"]);
 
 export const useViewMode = (
   storageKey: string,
@@ -12,6 +16,7 @@ export const useViewMode = (
   const [storedViewMode, setViewMode] = useLocalStorage<ViewMode>(
     storageKey,
     defaultValue,
+    StoredViewMode,
   );
 
   const canChooseViewMode = useMediaQuery(gridMediaQuery);

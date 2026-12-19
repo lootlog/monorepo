@@ -9,6 +9,7 @@ import {
   formatPercentage,
 } from "./member-kills-view-model";
 import { formatDuration } from "@/utils/date/format-duration";
+import { clamp } from "es-toolkit";
 
 type MemberSummaryStripProps = {
   contextStats: MemberStatsSummary;
@@ -23,7 +24,7 @@ const ShareDetail = ({ share, label }: { share: number; label: string }) => (
     >
       <span
         className="absolute inset-y-0 left-0 rounded-full bg-primary"
-        style={{ width: `${Math.min(100, Math.max(0, share))}%` }}
+        style={{ width: `${clamp(share, 0, 100)}%` }}
       />
     </span>
     <span className="truncate">{label}</span>

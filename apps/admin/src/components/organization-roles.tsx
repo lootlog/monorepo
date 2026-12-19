@@ -45,7 +45,7 @@ export function OrganizationRoles({
                 </span>
               ) : (
                 <details className="group">
-                  <summary className="w-fit cursor-pointer rounded-control text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <summary className="w-fit cursor-pointer rounded-control text-sm focus-ring">
                     {text.permissionsCount(role.permissions.length)}
                   </summary>
                   <span className="mt-2 flex flex-wrap gap-1">

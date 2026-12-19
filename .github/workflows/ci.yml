@@ -89,6 +89,7 @@ jobs:
       - run: bun run format:check
       - run: bun run knip
       - run: bun run lint:ratchet
+      - run: bun run duplication:ratchet
       # The root is not a workspace, so Turbo never lints the CI planning scripts or lint plugins.
       - name: Lint repository scripts
         run: bunx oxlint scripts tools/oxlint/lootlog tools/oxlint/comments tools/oxlint/find-diagnostics.ts

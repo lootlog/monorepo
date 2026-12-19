@@ -200,213 +200,205 @@ const MultiSelectResults = ({
   );
 };
 
-export const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
-  (
-    {
-      options,
-      onValueChange,
-      variant,
-      defaultValue = [],
-      value,
-      placeholder,
-      maxCount = 3,
-      modalPopover = false,
-      commandSearch = false,
-      controlledSearch = false,
-      onSearchChange,
-      searchValue,
-      loading = false,
-      errorMessage,
-      searchPlaceholder,
-      emptyMessage,
-      minimumSearchLength = 1,
-      disabled = false,
-      className,
-      ...props
-    },
-    ref,
-  ) => {
-    const { t } = useTranslation();
-    const [internalValue, setInternalValue] = React.useState(defaultValue);
-    const [open, setOpen] = React.useState(false);
-    const [inputValue, setInputValue] = React.useState(searchValue ?? "");
-    const selectedValues = resolveValue(value, internalValue);
+export const MultiSelect = ({
+  options,
+  onValueChange,
+  variant,
+  defaultValue = [],
+  value,
+  placeholder,
+  maxCount = 3,
+  modalPopover = false,
+  commandSearch = false,
+  controlledSearch = false,
+  onSearchChange,
+  searchValue,
+  loading = false,
+  errorMessage,
+  searchPlaceholder,
+  emptyMessage,
+  minimumSearchLength = 1,
+  disabled = false,
+  className,
+  ...props
+}: MultiSelectProps) => {
+  const { t } = useTranslation();
+  const [internalValue, setInternalValue] = React.useState(defaultValue);
+  const [open, setOpen] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState(searchValue ?? "");
+  const selectedValues = resolveValue(value, internalValue);
 
-    const [optionCache, setOptionCache] = React.useState(
-      () => new Map<string, MultiSelectOption>(),
-    );
+  const [optionCache, setOptionCache] = React.useState(
+    () => new Map<string, MultiSelectOption>(),
+  );
 
-    const mergeOptions = () => {
-      const currentOptions = new Map(optionCache);
+  const mergeOptions = () => {
+    const currentOptions = new Map(optionCache);
 
-      for (const option of options) {
-        currentOptions.set(option.value, option);
-      }
-
-      const optionsChanged = Array.from(currentOptions.values()).some(
-        (option) => {
-          const cached = optionCache.get(option.value);
-
-          return cached?.label !== option.label || cached?.icon !== option.icon;
-        },
-      );
-
-      return { currentOptions, optionsChanged };
-    };
-
-    const { currentOptions, optionsChanged } = mergeOptions();
-
-    if (optionsChanged) {
-      setOptionCache(currentOptions);
+    for (const option of options) {
+      currentOptions.set(option.value, option);
     }
 
-    const [previousSearch, setPreviousSearch] = React.useState({
-      open,
-      searchValue,
-    });
+    const optionsChanged = Array.from(currentOptions.values()).some(
+      (option) => {
+        const cached = optionCache.get(option.value);
 
-    const synchronizeSearch = () => {
-      if (
-        previousSearch.open !== open ||
-        previousSearch.searchValue !== searchValue
-      ) {
-        setPreviousSearch({ open, searchValue });
-
-        if (!open) {
-          setInputValue(searchValue ?? "");
-        }
-      }
-    };
-
-    synchronizeSearch();
-
-    const resolvedLabels = resolveLabels({
-      placeholder,
-      searchPlaceholder,
-      emptyMessage,
-      defaultPlaceholder: t("common.selectOptions"),
-      defaultSearchPlaceholder: t("common.search"),
-      defaultEmptyMessage: t("common.noResults"),
-    });
-
-    const hasSearch = commandSearch || controlledSearch;
-
-    const shouldPromptForSearch =
-      controlledSearch && inputValue.length < minimumSearchLength;
-
-    const visibleOptions = shouldPromptForSearch || errorMessage ? [] : options;
-
-    const selectedOptions = selectedValues.map(
-      (selectedValue) =>
-        currentOptions.get(selectedValue) ?? {
-          label: selectedValue,
-          value: selectedValue,
-        },
+        return cached?.label !== option.label || cached?.icon !== option.icon;
+      },
     );
 
-    const promptLabel =
-      minimumSearchLength > 1
-        ? t("common.searchMinimumCharacters", { count: minimumSearchLength })
-        : t("common.startTypingToSearch");
+    return { currentOptions, optionsChanged };
+  };
 
-    const resultsEmptyLabel = shouldPromptForSearch
-      ? promptLabel
-      : resolvedLabels.emptyMessage;
+  const { currentOptions, optionsChanged } = mergeOptions();
 
-    const updateValue = (nextValue: string[]) => {
-      if (value === undefined) {
-        setInternalValue(nextValue);
+  if (optionsChanged) {
+    setOptionCache(currentOptions);
+  }
+
+  const [previousSearch, setPreviousSearch] = React.useState({
+    open,
+    searchValue,
+  });
+
+  const synchronizeSearch = () => {
+    if (
+      previousSearch.open !== open ||
+      previousSearch.searchValue !== searchValue
+    ) {
+      setPreviousSearch({ open, searchValue });
+
+      if (!open) {
+        setInputValue(searchValue ?? "");
       }
+    }
+  };
 
-      onValueChange(nextValue);
-    };
+  synchronizeSearch();
 
-    const optionValues = visibleOptions.map((option) => option.value);
+  const resolvedLabels = resolveLabels({
+    placeholder,
+    searchPlaceholder,
+    emptyMessage,
+    defaultPlaceholder: t("common.selectOptions"),
+    defaultSearchPlaceholder: t("common.search"),
+    defaultEmptyMessage: t("common.noResults"),
+  });
 
-    const openCombobox = () => {
-      if (!disabled) {
-        setOpen(true);
-      }
-    };
+  const hasSearch = commandSearch || controlledSearch;
 
-    return (
-      <Combobox
-        multiple
-        value={selectedValues}
-        onValueChange={updateValue}
-        open={open}
-        onOpenChange={setOpen}
-        inputValue={inputValue}
-        onInputValueChange={(nextInputValue) => {
-          setInputValue(nextInputValue);
+  const shouldPromptForSearch =
+    controlledSearch && inputValue.length < minimumSearchLength;
 
-          if (controlledSearch) {
-            onSearchChange?.(nextInputValue);
-          }
-        }}
-        items={optionValues}
-        filteredItems={controlledSearch ? optionValues : undefined}
-        itemToStringLabel={(optionValue) =>
-          currentOptions.get(optionValue)?.label ?? optionValue
+  const visibleOptions = shouldPromptForSearch || errorMessage ? [] : options;
+
+  const selectedOptions = selectedValues.map(
+    (selectedValue) =>
+      currentOptions.get(selectedValue) ?? {
+        label: selectedValue,
+        value: selectedValue,
+      },
+  );
+
+  const promptLabel =
+    minimumSearchLength > 1
+      ? t("common.searchMinimumCharacters", { count: minimumSearchLength })
+      : t("common.startTypingToSearch");
+
+  const resultsEmptyLabel = shouldPromptForSearch
+    ? promptLabel
+    : resolvedLabels.emptyMessage;
+
+  const updateValue = (nextValue: string[]) => {
+    if (value === undefined) {
+      setInternalValue(nextValue);
+    }
+
+    onValueChange(nextValue);
+  };
+
+  const optionValues = visibleOptions.map((option) => option.value);
+
+  const openCombobox = () => {
+    if (!disabled) {
+      setOpen(true);
+    }
+  };
+
+  return (
+    <Combobox
+      multiple
+      value={selectedValues}
+      onValueChange={updateValue}
+      open={open}
+      onOpenChange={setOpen}
+      inputValue={inputValue}
+      onInputValueChange={(nextInputValue) => {
+        setInputValue(nextInputValue);
+
+        if (controlledSearch) {
+          onSearchChange?.(nextInputValue);
         }
-        disabled={disabled}
-        modal={modalPopover}
+      }}
+      items={optionValues}
+      filteredItems={controlledSearch ? optionValues : undefined}
+      itemToStringLabel={(optionValue) =>
+        currentOptions.get(optionValue)?.label ?? optionValue
+      }
+      disabled={disabled}
+      modal={modalPopover}
+    >
+      <ComboboxChips
+        {...props}
+        className={cn(
+          "group min-h-9 w-full cursor-text rounded-lg border-input bg-background px-2.5 py-1 text-foreground focus-within:ring-2 focus-within:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          className,
+        )}
+        aria-disabled={disabled}
       >
-        <ComboboxChips
-          ref={ref}
-          {...props}
-          className={cn(
-            "group min-h-9 w-full cursor-text rounded-lg border-input bg-background px-2.5 py-1 text-foreground focus-within:ring-2 focus-within:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50",
-            className,
-          )}
-          aria-disabled={disabled}
-        >
-          <SelectedValueChips
-            options={selectedOptions}
-            maxCount={maxCount}
-            variant={variant}
+        <SelectedValueChips
+          options={selectedOptions}
+          maxCount={maxCount}
+          variant={variant}
+        />
+        <ComboboxChipsInput
+          disabled={disabled}
+          onClick={openCombobox}
+          onFocus={openCombobox}
+          placeholder={getInputPlaceholder({
+            hasSelection: selectedValues.length > 0,
+            hasSearch,
+            placeholder: resolvedLabels.placeholder,
+            searchPlaceholder: resolvedLabels.searchPlaceholder,
+          })}
+          aria-label={resolvedLabels.searchPlaceholder}
+          className="min-w-20"
+        />
+        {selectedValues.length > 0 ? (
+          <ComboboxClear disabled={disabled} aria-label={t("common.clear")} />
+        ) : null}
+        <ComboboxTrigger
+          disabled={disabled}
+          aria-label={resolvedLabels.placeholder}
+        />
+      </ComboboxChips>
+      <ComboboxContent
+        className="min-w-64 max-w-[min(24rem,calc(100vw-2rem))] border-border"
+        onWheel={(event) => event.stopPropagation()}
+      >
+        {errorMessage ? (
+          <div role="alert" className="px-3 py-3 text-sm text-destructive">
+            {errorMessage}
+          </div>
+        ) : (
+          <MultiSelectResults
+            options={visibleOptions}
+            loading={loading}
+            loadingLabel={t("common.loading")}
+            emptyLabel={resultsEmptyLabel}
           />
-          <ComboboxChipsInput
-            disabled={disabled}
-            onClick={openCombobox}
-            onFocus={openCombobox}
-            placeholder={getInputPlaceholder({
-              hasSelection: selectedValues.length > 0,
-              hasSearch,
-              placeholder: resolvedLabels.placeholder,
-              searchPlaceholder: resolvedLabels.searchPlaceholder,
-            })}
-            aria-label={resolvedLabels.searchPlaceholder}
-            className="min-w-20"
-          />
-          {selectedValues.length > 0 ? (
-            <ComboboxClear disabled={disabled} aria-label={t("common.clear")} />
-          ) : null}
-          <ComboboxTrigger
-            disabled={disabled}
-            aria-label={resolvedLabels.placeholder}
-          />
-        </ComboboxChips>
-        <ComboboxContent
-          className="min-w-64 max-w-[min(24rem,calc(100vw-2rem))] border-border"
-          onWheel={(event) => event.stopPropagation()}
-        >
-          {errorMessage ? (
-            <div role="alert" className="px-3 py-3 text-sm text-destructive">
-              {errorMessage}
-            </div>
-          ) : (
-            <MultiSelectResults
-              options={visibleOptions}
-              loading={loading}
-              loadingLabel={t("common.loading")}
-              emptyLabel={resultsEmptyLabel}
-            />
-          )}
-        </ComboboxContent>
-      </Combobox>
-    );
-  },
-);
-
-MultiSelect.displayName = "MultiSelect";
+        )}
+      </ComboboxContent>
+    </Combobox>
+  );
+};

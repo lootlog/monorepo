@@ -28,7 +28,7 @@ export function UserOrganizations({
           <Link
             to="/organizations/$guildId"
             params={{ guildId: organization.id }}
-            className="flex min-w-0 items-center gap-3 rounded-lg border border-border p-3 outline-none hover:bg-secondary/40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 items-center gap-3 rounded-lg border border-border p-3 focus-ring hover:bg-secondary/40"
           >
             <UserAvatar name={organization.name} image={organization.icon} />
             <span className="grid min-w-0 flex-1">

@@ -96,7 +96,7 @@ export const MemberIdentity = ({
             aria-label={display === "avatar" ? name : undefined}
             className={cn(
               layout,
-              "pointer-events-auto cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "pointer-events-auto cursor-pointer text-left focus-ring",
               display === "avatar"
                 ? "rounded-full hover:brightness-110"
                 : "group/member rounded-sm",

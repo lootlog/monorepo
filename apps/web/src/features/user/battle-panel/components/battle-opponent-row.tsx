@@ -34,7 +34,7 @@ export const BattleOpponentRow = ({
       <Link
         {...link}
         className={cn(
-          "flex min-h-12 min-w-0 items-center gap-3 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "flex min-h-12 min-w-0 items-center gap-3 py-1.5 focus-ring-inset",
           LIST_TILE_HOVER_CLASS,
           LIST_TILE_INSET_CLASS,
         )}

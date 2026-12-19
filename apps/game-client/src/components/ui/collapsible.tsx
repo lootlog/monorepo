@@ -1,12 +1,13 @@
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import * as React from "react";
 import { cn } from "cn";
 import { useAnimationEffects } from "@/hooks/use-animation-effects";
 
-const CollapsibleContent = React.forwardRef<
-  HTMLDivElement,
-  BaseCollapsible.Panel.Props
->(({ className, children, ...props }, ref) => {
+const CollapsibleContent = ({
+  className,
+  children,
+  ref,
+  ...props
+}: BaseCollapsible.Panel.Props) => {
   const animationEffectsEnabled = useAnimationEffects();
 
   return (
@@ -23,9 +24,7 @@ const CollapsibleContent = React.forwardRef<
       <div className="ll:pt-2 ll:pb-4 ll:px-3">{children}</div>
     </BaseCollapsible.Panel>
   );
-});
-
-CollapsibleContent.displayName = "CollapsibleContent";
+};
 
 const Collapsible = BaseCollapsible.Root;
 

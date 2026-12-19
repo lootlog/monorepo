@@ -14,12 +14,14 @@ import {
 } from "@lootlog/ui/components/drawer";
 import { Sheet, SheetContent, SheetTitle } from "@lootlog/ui/components/sheet";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
-import { useLocalStorage, useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "usehooks-ts";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { cn } from "cn";
 import { LootDetailsDialog } from "@/features/guild/loots-list/components/loots-list/loot-details-dialog";
 import { useTranslation } from "react-i18next";
 import { LOOTS_FILTERS_OPEN_KEY } from "./loots-list-layout";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 export const LootsListPage: React.FC = () => {
   const { t } = useTranslation();
@@ -29,6 +31,7 @@ export const LootsListPage: React.FC = () => {
   const [isFiltersOpen, setIsFiltersOpen] = useLocalStorage(
     LOOTS_FILTERS_OPEN_KEY,
     true,
+    Schema.Boolean,
   );
 
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);

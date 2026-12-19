@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
-import { useCopyToClipboard } from "usehooks-ts";
+import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 
 type UseBattleTableActionsParams = {
   clearSelection: () => void;
@@ -26,7 +26,7 @@ export const useBattleTableActions = ({
 }: UseBattleTableActionsParams) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [, copy] = useCopyToClipboard();
+  const { copy } = useClipboardCopy();
 
   const {
     handleShare,

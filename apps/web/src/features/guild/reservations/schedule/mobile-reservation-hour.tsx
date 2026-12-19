@@ -40,7 +40,7 @@ export function MobileReservationHour({
       <button
         type="button"
         className={cn(
-          "relative min-w-0 flex-1 cursor-crosshair bg-background text-left outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed",
+          "relative min-w-0 flex-1 cursor-crosshair bg-background text-left focus-ring-inset hover:bg-muted/30 disabled:cursor-not-allowed",
           SCHEDULE_HALF_HOUR_RULE_CLASS,
           !isSelectable && SCHEDULE_PAST_CLASS,
         )}

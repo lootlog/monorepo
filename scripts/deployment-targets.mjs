@@ -37,7 +37,7 @@ const isolatedWorkspaceTestShards = new Map([
 
 const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
 
-const checkTasks = ["lint", "typecheck", "test:e2e", "build"];
+const checkTasks = ["lint", "typecheck", "doctor", "test:e2e", "build"];
 
 const globalDockerInputs = new Set([
   ".github/deployment-targets.json",

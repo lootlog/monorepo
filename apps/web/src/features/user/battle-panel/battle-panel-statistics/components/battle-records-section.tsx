@@ -43,7 +43,7 @@ export function BattleRecordsSection({
       <Link
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.battleId }}
-        className="rounded-sm underline decoration-muted-foreground/60 underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-sm underline decoration-muted-foreground/60 underline-offset-4 focus-ring hover:text-foreground"
       >
         {t("battlePanel.statistics.records.openBattle")}
       </Link>

@@ -24,7 +24,7 @@ export const TableCellLink = ({
     title={primary ? label : undefined}
     tabIndex={primary ? 0 : -1}
     className={cn(
-      "flex min-h-14 w-full min-w-0 items-center px-2 text-inherit outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+      "flex min-h-14 w-full min-w-0 items-center px-2 text-inherit focus-ring-inset",
       className,
     )}
   >

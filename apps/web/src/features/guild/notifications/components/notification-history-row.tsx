@@ -37,7 +37,7 @@ export function NotificationHistoryRow({
       <button
         type="button"
         className={cn(
-          "flex w-full items-center gap-3 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none",
+          "flex w-full items-center gap-3 py-3 text-left focus-ring-inset motion-reduce:transition-none",
           LIST_TILE_HOVER_CLASS,
           LIST_TILE_INSET_CLASS,
         )}

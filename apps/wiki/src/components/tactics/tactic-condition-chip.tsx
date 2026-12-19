@@ -17,7 +17,7 @@ import { tacticConditionText } from "./tactic-condition-text";
 import { DROP_ATTRIBUTE, sameDropTarget, useTacticDnd } from "./tactic-dnd";
 
 export const TACTIC_BLOCK_CLASS =
-  "inline-flex h-8 cursor-grab items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ring-1 select-none [-webkit-touch-callout:none] hover:-translate-y-px hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing motion-safe:transition";
+  "inline-flex h-8 cursor-grab items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ring-1 select-none [-webkit-touch-callout:none] hover:-translate-y-px hover:shadow-md focus-ring active:cursor-grabbing motion-safe:transition";
 
 export function TacticConditionChip({
   at,

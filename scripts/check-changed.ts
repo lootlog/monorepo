@@ -206,6 +206,9 @@ export function planChecks(input: {
 
   steps.push(step("knip", ["bun", "run", "knip"]));
   steps.push(step("lint ratchet", ["bun", "run", "lint:ratchet"]));
+  steps.push(
+    step("duplication ratchet", ["bun", "run", "duplication:ratchet"]),
+  );
 
   if (ciPlan.runClientCheck) {
     steps.push(
@@ -252,7 +255,7 @@ export function planChecks(input: {
 
   if (ciPlan.packages.length > 0) {
     leftToCi.push(
-      `full test, test:e2e and build of ${ciPlan.packages.length} packages`,
+      `full test, test:e2e, doctor and build of ${ciPlan.packages.length} packages`,
     );
   }
 

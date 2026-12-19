@@ -5,7 +5,7 @@ import { useCountdown } from "@/hooks/utils/use-countdown";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, ImageOff, RefreshCw } from "lucide-react";
-import { useCopyToClipboard } from "usehooks-ts";
+import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { Button } from "@lootlog/ui/components/button";
 
 import {
@@ -36,7 +36,7 @@ export const StatsCardSettingsSection = ({
   guild,
 }: StatsCardSettingsSectionProps) => {
   const { t } = useTranslation();
-  const [, copyToClipboard] = useCopyToClipboard();
+  const { copy: copyToClipboard } = useClipboardCopy();
   const [previewToken, setPreviewToken] = useState(() => Date.now());
   const [isCopying, setIsCopying] = useState(false);
   const [imageError, setImageError] = useState(false);

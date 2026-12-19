@@ -2,6 +2,7 @@ import { Option, Schema } from "effect";
 import { useSyncExternalStore } from "react";
 import { EQUIPMENT_SET_NAME_MAX_LENGTH } from "@lootlog/schema/equipment-sets";
 import { t } from "@/i18n/messages";
+import { createStoredText } from "@/lib/stored-text";
 import type { FightSide } from "./fight-run";
 
 const STORAGE_KEY = "lootlog-wiki-fight-names";
@@ -10,25 +11,9 @@ type FighterNames = Record<FightSide, string>;
 
 const NO_CUSTOM_NAMES = "{}";
 
-const listeners = new Set<() => void>();
+const stored = createStoredText(STORAGE_KEY);
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-};
-
-const readStored = () => {
-  try {
-    return localStorage.getItem(STORAGE_KEY) ?? NO_CUSTOM_NAMES;
-  } catch {
-    return NO_CUSTOM_NAMES;
-  }
-};
+const readStored = () => stored.read() ?? NO_CUSTOM_NAMES;
 
 const decodeCustomNames = Schema.decodeUnknownOption(
   Schema.fromJsonString(
@@ -52,19 +37,14 @@ export const renameFighter = (side: FightSide, name: string) => {
   const trimmed = name.trim().slice(0, EQUIPMENT_SET_NAME_MAX_LENGTH);
   const { [side]: _previous, ...others } = custom;
 
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(trimmed === "" ? others : { ...others, [side]: trimmed }),
-    );
-  } catch {}
-
-  for (const listener of listeners) listener();
+  stored.write(
+    JSON.stringify(trimmed === "" ? others : { ...others, [side]: trimmed }),
+  );
 };
 
 export const useCustomFighterNames = () =>
   parseCustomNames(
-    useSyncExternalStore(subscribe, readStored, () => NO_CUSTOM_NAMES),
+    useSyncExternalStore(stored.subscribe, readStored, () => NO_CUSTOM_NAMES),
   );
 
 export const useFighterNames = (): FighterNames => {

@@ -1,40 +1,35 @@
-import * as React from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
 import { cn } from "cn";
 
-const Avatar = React.forwardRef<HTMLSpanElement, AvatarPrimitive.Root.Props>(
-  ({ className, ...props }, ref) => (
-    <AvatarPrimitive.Root
-      ref={ref}
-      className={cn(
-        "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
-        className,
-      )}
-      {...props}
-    />
-  ),
+const Avatar = ({ className, ref, ...props }: AvatarPrimitive.Root.Props) => (
+  <AvatarPrimitive.Root
+    ref={ref}
+    className={cn(
+      "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
+      className,
+    )}
+    {...props}
+  />
 );
 
-Avatar.displayName = "Avatar";
-
-const AvatarImage = React.forwardRef<
-  HTMLImageElement,
-  AvatarPrimitive.Image.Props
->(({ className, ...props }, ref) => (
+const AvatarImage = ({
+  className,
+  ref,
+  ...props
+}: AvatarPrimitive.Image.Props) => (
   <AvatarPrimitive.Image
     ref={ref}
     className={cn("aspect-square h-full w-full", className)}
     {...props}
   />
-));
+);
 
-AvatarImage.displayName = "AvatarImage";
-
-const AvatarFallback = React.forwardRef<
-  HTMLSpanElement,
-  AvatarPrimitive.Fallback.Props
->(({ className, ...props }, ref) => (
+const AvatarFallback = ({
+  className,
+  ref,
+  ...props
+}: AvatarPrimitive.Fallback.Props) => (
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
@@ -43,8 +38,6 @@ const AvatarFallback = React.forwardRef<
     )}
     {...props}
   />
-));
-
-AvatarFallback.displayName = "AvatarFallback";
+);
 
 export { Avatar, AvatarImage, AvatarFallback };

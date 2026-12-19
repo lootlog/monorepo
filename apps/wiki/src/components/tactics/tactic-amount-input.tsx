@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Input } from "@lootlog/ui/components/input";
+import { clamp } from "es-toolkit";
 
 type TacticAmountInputProps = {
   value: number;
@@ -22,7 +23,7 @@ export function TacticAmountInput({
     setDraft(null);
 
     if (draft !== null && draft !== "" && Number.isFinite(next)) {
-      onChange(Math.min(max, Math.max(0, Math.round(next))));
+      onChange(clamp(Math.round(next), 0, max));
     }
   };
 

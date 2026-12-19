@@ -51,7 +51,7 @@ export function WikiUserMenu() {
           <button
             type="button"
             aria-label={t("userMenu.open", { name: user.name })}
-            className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="shrink-0 rounded-full focus-ring"
           />
         }
       >

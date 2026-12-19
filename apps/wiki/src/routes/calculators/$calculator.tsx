@@ -35,7 +35,6 @@ const CALCULATORS: Record<
 
 export const Route = createFileRoute("/calculators/$calculator")({
   component: CalculatorRoute,
-  validateSearch: validateCalculatorPrefill,
   params: {
     parse: ({ calculator: id }) => {
       const calculator = findCalculator(id);
@@ -56,6 +55,7 @@ export const Route = createFileRoute("/calculators/$calculator")({
     },
     stringify: ({ calculator }) => ({ calculator }),
   },
+  validateSearch: validateCalculatorPrefill,
   head: ({ params }) => {
     const path = `/calculators/${params.calculator}`;
     const calculator = findCalculator(params.calculator);

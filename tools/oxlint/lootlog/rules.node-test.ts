@@ -3,11 +3,14 @@ import { resolve } from "node:path";
 
 import { RuleTester } from "oxlint/plugins-dev";
 
+import { noForwardRefRule } from "./rules/no-forward-ref.ts";
 import { noPollingLoopInTestsRule } from "./rules/no-polling-loop-in-tests.ts";
+import { noProductLocaleLiteralRule } from "./rules/no-product-locale-literal.ts";
 import { noRealTimeWaitInTestsRule } from "./rules/no-real-time-wait-in-tests.ts";
 import { noTestTimeoutOrUnreasonedSkipRule } from "./rules/no-test-timeout-or-unreasoned-skip.ts";
 import { noUnreasonedStateSyncRule } from "./rules/no-unreasoned-state-sync.ts";
 import { noWallClockInTestsRule } from "./rules/no-wall-clock-in-tests.ts";
+import { preferSharedHookRule } from "./rules/prefer-shared-hook.ts";
 import { requireSuppressionReasonRule } from "./rules/require-suppression-reason.ts";
 
 RuleTester.describe = describe;
@@ -224,4 +227,68 @@ tester.run("lootlog/no-unreasoned-state-sync", noUnreasonedStateSyncRule, {
     },
   ],
   invalid: [],
+});
+
+tester.run("lootlog/no-forward-ref", noForwardRefRule, {
+  valid: [
+    {
+      code: "const Field = ({ ref, ...props }: FieldProps) => <input ref={ref} {...props} />;",
+      filename: sourceFile,
+    },
+  ],
+  invalid: [
+    {
+      code: "const Field = forwardRef<HTMLInputElement, FieldProps>((props, ref) => <input ref={ref} {...props} />);",
+      filename: sourceFile,
+      errors: 1,
+    },
+    {
+      code: "const Field = React.forwardRef((props, ref) => <input ref={ref} {...props} />);",
+      filename: sourceFile,
+      errors: 1,
+    },
+  ],
+});
+
+tester.run("lootlog/no-product-locale-literal", noProductLocaleLiteralRule, {
+  valid: [
+    {
+      code: "const formatter = new Intl.NumberFormat(PRODUCT_LOCALE);",
+      filename: sourceFile,
+    },
+    {
+      code: 'expect(label).toBe(new Intl.NumberFormat("pl-PL").format(1));',
+      filename: testFile,
+    },
+  ],
+  invalid: [
+    {
+      code: 'const formatter = new Intl.NumberFormat("pl-PL");',
+      filename: sourceFile,
+      errors: 1,
+    },
+  ],
+});
+
+tester.run("lootlog/prefer-shared-hook", preferSharedHookRule, {
+  valid: [
+    {
+      code: 'import { useMediaQuery } from "usehooks-ts";',
+      filename: sourceFile,
+    },
+    {
+      code: 'import { useLocalStorage as useStoredValue } from "usehooks-ts";',
+      filename: resolve(
+        import.meta.dirname,
+        "../../../packages/ui/src/hooks/use-local-storage.ts",
+      ),
+    },
+  ],
+  invalid: [
+    {
+      code: 'import { useLocalStorage, useMediaQuery } from "usehooks-ts";',
+      filename: sourceFile,
+      errors: 1,
+    },
+  ],
 });

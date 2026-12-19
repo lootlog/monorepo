@@ -15,6 +15,7 @@ import { webAppOrigin } from "@lootlog/schema/api-services";
 import { portalText as t } from "@/lib/translations";
 
 export function KeySession({ authClient }: { authClient: LootlogAuthClient }) {
+  // oxlint-disable-next-line react-hooks-js/hooks -- KeysPage creates the auth client once in a state initializer, so this hook is the same function on every render
   const session = authClient.useSession();
   const signIn = useDiscordSignIn(authClient);
   const { logout, isPending: isLoggingOut } = useLogout(authClient);

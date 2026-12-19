@@ -74,7 +74,7 @@ export function FightLengthChart({
                 })}
                 onClick={() => onSelect({ from: bucket.from, to: bucket.to })}
                 className={cn(
-                  "flex h-full min-w-0 flex-1 cursor-pointer flex-col-reverse rounded-t-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-full min-w-0 flex-1 cursor-pointer flex-col-reverse rounded-t-xs focus-ring hover:bg-accent/50",
                   isSelected && "bg-accent",
                   selected && !isSelected && "opacity-45",
                 )}

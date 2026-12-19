@@ -15,7 +15,7 @@ interface PinnedEventsBannerProps {
 }
 
 const rowClassName =
-  "outline-none transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+  "focus-ring-inset transition-colors hover:bg-primary/10 focus-visible:bg-primary/10";
 
 const chevronClassName =
   "size-3.5 shrink-0 text-muted-foreground opacity-0 transition-[opacity,translate,color] duration-200 ease-emphasized group-hover/event:translate-x-0.5 group-hover/event:text-primary group-hover/event:opacity-100 group-focus-visible/event:opacity-100 motion-reduce:transition-none";

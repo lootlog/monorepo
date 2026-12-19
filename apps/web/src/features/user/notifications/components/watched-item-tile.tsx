@@ -120,8 +120,7 @@ export const WatchedItemTile = ({
                 <Button
                   type="button"
                   size="icon-sm"
-                  variant="ghost"
-                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  variant="ghost-destructive"
                   aria-label={t(
                     "settings.userNotifications.actions.removeWatch",
                     {

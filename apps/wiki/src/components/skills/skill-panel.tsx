@@ -6,6 +6,7 @@ import type { SkillDefinition, SkillState } from "@/lib/skills/skill-tree";
 import { SkillEffectList } from "./skill-effect-list";
 import { SkillIcon } from "./skill-icon";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
+import { clamp } from "es-toolkit";
 
 const weaponNames = (weapons: SkillDefinition["weapons"]) =>
   weapons.map((weapon) => t(`skills.weapons.${weapon}`)).join(", ");
@@ -38,7 +39,7 @@ export function SkillPanel({
   };
 
   const slideTo = (target: number) => {
-    const learned = Math.min(Math.max(target, range.min), range.max);
+    const learned = clamp(target, range.min, range.max);
 
     onPreviewChange(learned === target ? undefined : target);
 

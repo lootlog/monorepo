@@ -206,8 +206,7 @@ export function useMobileDaySchedule({
     [],
   );
 
-  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- clearLongPress cancels the callback-owned timer; cleanup removes all four touch listeners.
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- touch listeners and long-press timer for day swiping on the grid
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup, lootlog/no-unreasoned-state-sync -- touch listeners and long-press timer for day swiping on the grid; clearLongPress cancels the callback-owned timer; cleanup removes all four touch listeners
   useEffect(() => {
     const grid = gridRef.current;
 

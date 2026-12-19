@@ -67,7 +67,7 @@ export const EventRankingTiles = ({
                 aria-label={t("events.ranking.openMemberStats", {
                   memberName: getRankingMemberName(ranking, t),
                 })}
-                className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className="absolute inset-0 focus-ring-inset"
               />
               <div
                 className={cn(

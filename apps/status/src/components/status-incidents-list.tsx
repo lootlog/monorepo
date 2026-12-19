@@ -5,8 +5,9 @@ import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import type { StatusIncident } from "@lootlog/domain/infrastructure-status";
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
-const timestampFormatter = new Intl.DateTimeFormat("pl-PL", {
+const timestampFormatter = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",

@@ -4,9 +4,9 @@ import type { FC } from "react";
 const signed = (number: number) => (number > 0 ? `+${number}` : `${number}`);
 
 const diffTone = (diff: readonly number[]) => {
-  if (diff.every((number) => number >= 0)) return "text-emerald-400";
+  if (diff.every((number) => number >= 0)) return "text-signal-ready";
 
-  if (diff.every((number) => number <= 0)) return "text-red-400";
+  if (diff.every((number) => number <= 0)) return "text-destructive";
 
   return "text-muted-foreground";
 };

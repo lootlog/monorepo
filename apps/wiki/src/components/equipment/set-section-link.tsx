@@ -7,7 +7,7 @@ function SetSectionAnchor({ className, ...props }: ComponentProps<"a">) {
     <a
       {...props}
       className={cn(
-        "group/section flex rounded-md px-3 py-2 text-left text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:bg-accent aria-[current=page]:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50 motion-reduce:transition-none",
+        "group/section flex rounded-md px-3 py-2 text-left text-muted-foreground focus-ring-inset transition-colors hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50 motion-reduce:transition-none",
         className,
       )}
     />

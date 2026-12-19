@@ -7,6 +7,7 @@ import type {
   MemberSummaryResponseDto,
   RoleResponseDto,
 } from "@lootlog/client/main";
+import { clamp } from "es-toolkit";
 
 export type ActiveChatMention = {
   start: number;
@@ -129,7 +130,7 @@ export const getActiveChatMention = ({
     return null;
   }
 
-  const safeCaretIndex = Math.max(0, Math.min(caretIndex, message.length));
+  const safeCaretIndex = clamp(caretIndex, 0, message.length);
   let mentionStart = safeCaretIndex - 1;
 
   while (mentionStart >= 0) {

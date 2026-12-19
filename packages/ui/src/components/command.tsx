@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
-import { Search, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 
 import { cn } from "cn";
 import { useUiLabels } from "@lootlog/ui/components/ui-labels";
@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@lootlog/ui/components/dialog";
-import { Input } from "@lootlog/ui/components/input";
 
 function Command({
   className,
@@ -99,28 +98,6 @@ function CommandInput({
     </div>
   );
 }
-
-const CommandInputRaw = React.forwardRef<
-  React.ElementRef<typeof Input>,
-  React.ComponentPropsWithoutRef<typeof Input>
->(({ className, ...props }, ref) => (
-  <div
-    data-slot="command-input-wrapper"
-    className="flex h-9 items-center gap-2 border-b px-3"
-  >
-    <Search className="size-4 shrink-0 opacity-50" />
-    <Input
-      ref={ref}
-      className={cn(
-        "h-10 w-full rounded-md border-none !bg-transparent p-0 py-3 text-sm outline-hidden placeholder:text-muted-foreground focus-visible:ring-transparent disabled:cursor-not-allowed disabled:opacity-50",
-        className,
-      )}
-      {...props}
-    />
-  </div>
-));
-
-CommandInputRaw.displayName = "CommandInputRaw";
 
 function CommandList({
   className,

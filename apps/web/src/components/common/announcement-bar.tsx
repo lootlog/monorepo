@@ -3,7 +3,8 @@ import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
 import { X } from "lucide-react";
-import { useLocalStorage } from "usehooks-ts";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 type AnnouncementBarProps = {
   dismissedStorageKey: string;
@@ -33,6 +34,7 @@ export const AnnouncementBar = ({
   const [isDismissed, setIsDismissed] = useLocalStorage(
     dismissedStorageKey,
     false,
+    Schema.Boolean,
   );
 
   const { t } = useTranslation();

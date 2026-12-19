@@ -25,7 +25,7 @@ const BATTLE_INFO_TAG_CLASS_NAME =
   "max-w-[92px] min-w-0 justify-center truncate";
 
 const BATTLE_INFO_TAG_ACTION_CLASS_NAME =
-  "pointer-events-auto cursor-pointer transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "pointer-events-auto cursor-pointer transition-colors hover:border-foreground/40 hover:text-foreground focus-ring";
 
 const handleFilterBadgeKeyDown = (
   event: KeyboardEvent<HTMLElement>,

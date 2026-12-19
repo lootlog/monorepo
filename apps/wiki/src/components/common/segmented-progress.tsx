@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 type SegmentedProgressProps = {
   label: string;
   segmentCount: number;
@@ -12,7 +14,7 @@ export function SegmentedProgress({
   const count = Math.max(1, segmentCount);
 
   const segments = Array.from({ length: count }, (_, index) =>
-    Math.min(1, Math.max(0, share * count - index)),
+    clamp(share * count - index, 0, 1),
   );
 
   return (

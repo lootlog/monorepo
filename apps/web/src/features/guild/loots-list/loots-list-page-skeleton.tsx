@@ -1,4 +1,4 @@
-import { useLocalStorage, useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "usehooks-ts";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { FilterBar } from "@/components/common/filter-bar";
 import { InlineSearchFieldSkeleton } from "@/components/common/inline-search-field-skeleton";
@@ -13,11 +13,19 @@ import {
   LOOTS_FILTERS_OPEN_KEY,
   LOOTS_VIEW_MODE_KEY,
 } from "./loots-list-layout";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 export const LootsListPageSkeleton = () => {
   const isMobile = useIsMobile();
   const usesOverlayFilters = !useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
-  const [isFiltersOpen] = useLocalStorage(LOOTS_FILTERS_OPEN_KEY, true);
+
+  const [isFiltersOpen] = useLocalStorage(
+    LOOTS_FILTERS_OPEN_KEY,
+    true,
+    Schema.Boolean,
+  );
+
   const isPanelDocked = !usesOverlayFilters && isFiltersOpen;
 
   const { viewMode, canChooseViewMode } = useViewMode(

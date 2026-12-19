@@ -215,10 +215,9 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
               <TooltipTrigger
                 render={
                   <Button
-                    variant="ghost"
+                    variant="ghost-destructive"
                     aria-label={t("settings.userNotifications.dm.deactivate")}
                     size="sm"
-                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     disabled={isDmActionPending}
                     onClick={handleDisableDm}
                     loading={isDisablePending}

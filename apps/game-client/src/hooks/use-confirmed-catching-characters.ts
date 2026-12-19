@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
 
 const confirmedCharactersSchema = Schema.Record(Schema.String, Schema.Boolean);

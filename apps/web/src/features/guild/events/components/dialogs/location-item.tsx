@@ -57,7 +57,7 @@ export const LocationItem = ({
           onMove(offset);
           requestAnimationFrame(() => handle.current?.focus());
         }}
-        className="-my-1 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground/50 outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+        className="-my-1 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground/50 focus-ring active:cursor-grabbing"
       >
         <GripVertical aria-hidden className="size-3" />
       </button>
@@ -108,13 +108,13 @@ export const LocationItem = ({
         <Pencil className="size-3" />
       </Button>
       <Button
-        variant="ghost"
+        variant="ghost-destructive"
         size="icon-sm"
         type="button"
         aria-label={t("events.locations.delete")}
         icon=<Trash2 className="size-3" />
         onClick={() => handleDeleteLocation(location.id)}
-        className="rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+        className="rounded"
         disabled={deletionDisabled}
         loading={isDeleting}
       />

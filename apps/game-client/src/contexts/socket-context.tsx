@@ -181,8 +181,7 @@ export const SocketProvider = ({
     setSocketState({ connected, joined, joinedGuilds });
   }, [connected, joined, joinedGuilds, setSocketState]);
 
-  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- The join callback sets retryTimer only before cleanup, which clears it.
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- joins the gateway with the current character and retries failed joins
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup, lootlog/no-unreasoned-state-sync -- joins the gateway with the current character and retries failed joins; the join callback sets retryTimer only before cleanup, which clears it
   useEffect(() => {
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;

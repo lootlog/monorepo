@@ -20,6 +20,7 @@ import {
   type PingIconName,
   type PingTone,
 } from "./ping-presentation";
+import { clamp } from "es-toolkit";
 
 const MAIN_MAP_CANVAS_ID = "GAME_CANVAS";
 
@@ -589,7 +590,7 @@ export class MapPingController {
       return;
     }
 
-    const radius = Math.min(14, Math.max(6, normalSize * 1.75));
+    const radius = clamp(normalSize * 1.75, 6, 14);
 
     for (const ping of this.activePings.values()) {
       if (ping.mapId !== currentMapId) {

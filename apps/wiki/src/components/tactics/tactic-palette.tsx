@@ -198,7 +198,7 @@ export function TacticPalette({
                     }
                   }}
                   onClick={() => onTemplate(template)}
-                  className="flex cursor-grab flex-col gap-0.5 rounded-lg border border-dashed border-border bg-muted/30 p-2 text-left select-none [-webkit-touch-callout:none] hover:-translate-y-px hover:border-primary/60 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50 motion-safe:transition"
+                  className="flex cursor-grab flex-col gap-0.5 rounded-lg border border-dashed border-border bg-muted/30 p-2 text-left select-none [-webkit-touch-callout:none] hover:-translate-y-px hover:border-primary/60 hover:shadow-md focus-ring active:cursor-grabbing disabled:pointer-events-none disabled:opacity-50 motion-safe:transition"
                 >
                   <span className="text-sm font-medium">{name}</span>
                   <span className="text-xs text-pretty text-muted-foreground">

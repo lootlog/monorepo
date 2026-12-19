@@ -22,14 +22,15 @@ import {
 import type { ChatMentionContext } from "@/features/chat/chat-mentions.helpers";
 import { cn } from "cn";
 import {
-  forwardRef,
   useImperativeHandle,
   useRef,
   type KeyboardEvent,
+  type Ref,
 } from "react";
 import type { LexicalEditor } from "lexical";
 
 type ChatInputEditorProps = {
+  ref?: Ref<ChatInputEditorHandle>;
   autoFocus?: boolean;
   caretIndex: number;
   commandHints?: ChatCommandHints;
@@ -62,26 +63,21 @@ const initialConfig = {
   },
 };
 
-export const ChatInputEditor = forwardRef<
-  ChatInputEditorHandle,
-  ChatInputEditorProps
->(function ChatInputEditor(
-  {
-    autoFocus,
-    caretIndex,
-    commandHints,
-    disabled,
-    message,
-    mentionContext,
-    placeholder,
-    className,
-    onChange,
-    onCaretChange,
-    onKeyDown,
-    size = "sm",
-  },
+export const ChatInputEditor = ({
+  autoFocus,
+  caretIndex,
+  commandHints,
+  disabled,
+  message,
+  mentionContext,
+  placeholder,
+  className,
+  onChange,
+  onCaretChange,
+  onKeyDown,
+  size = "sm",
   ref,
-) {
+}: ChatInputEditorProps) => {
   const lexicalEditorRef = useRef<LexicalEditor>(null);
   const commandPrefix = getChatCommandPrefix(message);
   const hiddenPrefix = commandPrefix?.text ?? "";
@@ -201,4 +197,4 @@ export const ChatInputEditor = forwardRef<
       </div>
     </LexicalComposer>
   );
-});
+};

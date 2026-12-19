@@ -103,7 +103,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
             <button
               type="button"
               aria-labelledby={contentId}
-              className="absolute inset-0 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="absolute inset-0 focus-ring-inset focus-visible:z-10"
             />
           }
         />

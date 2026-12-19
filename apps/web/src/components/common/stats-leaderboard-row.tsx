@@ -102,7 +102,7 @@ export const StatsLeaderboardRow = ({
           <Link
             {...link}
             aria-labelledby={contentId}
-            className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            className="absolute inset-0 focus-ring-inset"
           />
           <span className="pointer-events-none relative flex min-w-0 flex-1">
             {content}

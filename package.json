@@ -86,6 +86,7 @@
     "doctor": "turbo run doctor",
     "check:changed": "bun scripts/check-changed.ts",
     "lint:ratchet": "bun scripts/lint-ratchet.ts",
+    "duplication:ratchet": "bun scripts/duplication-ratchet.ts",
     "render-metrics": "bun apps/game-client/src/scripts/render-metrics.ts",
     "knip": "POSTGRESQL_CONNECTION_URI=postgresql://knip:knip@127.0.0.1:1/knip knip",
     "knip:fix": "POSTGRESQL_CONNECTION_URI=postgresql://knip:knip@127.0.0.1:1/knip knip --fix",

@@ -55,7 +55,7 @@ export const ScoringSimulatorTimelineResults = ({
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpandedId(expanded ? "" : participant.id)}
-              className="flex w-full items-center gap-3 p-2.5 text-left hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="flex w-full items-center gap-3 p-2.5 text-left hover:bg-muted/30 focus-ring-inset"
             >
               <span className="min-w-0 flex-1 truncate text-sm font-medium">
                 {participant.name}

@@ -1,14 +1,15 @@
-import { forwardRef } from "react";
 import { cn } from "cn";
 
 export interface EmergencyExitIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
 }
 
-export const EmergencyExitIcon = forwardRef<
-  SVGSVGElement,
-  EmergencyExitIconProps
->(({ size = 24, className, ...props }, ref) => {
+export const EmergencyExitIcon = ({
+  size = 24,
+  className,
+  ref,
+  ...props
+}: EmergencyExitIconProps) => {
   return (
     <svg
       ref={ref}
@@ -34,6 +35,4 @@ export const EmergencyExitIcon = forwardRef<
       <path d="M18 4l3 3-3 3" />
     </svg>
   );
-});
-
-EmergencyExitIcon.displayName = "EmergencyExitIcon";
+};

@@ -1,6 +1,7 @@
 import type { Timer } from "@/api/timers.api";
 import type { TimerSoundSettings } from "@/lib/settings-persistence/use-sound-settings";
 import { getTimerEpoch } from "./utils/timers-utils";
+import { clamp } from "es-toolkit";
 
 export type TimerSoundPreferences = {
   windowSoon: boolean;
@@ -116,7 +117,7 @@ export const createTimerSoundScheduler = (
         playCrossedEvents();
         arm();
       },
-      Math.min(Math.max(0, nextAt - Date.now()), MAX_TIMEOUT_MS),
+      clamp(nextAt - Date.now(), 0, MAX_TIMEOUT_MS),
     );
   };
 

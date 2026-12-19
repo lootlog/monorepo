@@ -35,7 +35,7 @@ export function MobileNavigation({ ariaLabel, items }: MobileNavigationProps) {
               {
                 "aria-current": active ? "page" : undefined,
                 className: cn(
-                  "flex size-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-2xs font-medium leading-tight outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "flex size-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-2xs font-medium leading-tight focus-ring-inset",
                   active ? "text-primary" : "text-muted-foreground",
                 ),
               },

@@ -54,7 +54,7 @@ export const TopBarHeading = ({ heading, titleRef }: TopBarHeadingProps) => {
             <Link
               to={page.path}
               search={page.search}
-              className="flex h-8 min-w-0 max-w-48 items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              className="flex h-8 min-w-0 max-w-48 items-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground focus-ring transition-colors hover:bg-accent/50 hover:text-foreground motion-reduce:transition-none"
             >
               {index === 0 && SectionIcon && (
                 <SectionIcon

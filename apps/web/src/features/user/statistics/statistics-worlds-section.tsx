@@ -5,12 +5,7 @@ import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import type { StatisticsSearch } from "./statistics-search";
 import { StatisticsDelta } from "./statistics-delta";
-import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
-
-const shareFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
-  style: "percent",
-  maximumFractionDigits: 1,
-});
+import { formatShare } from "@lootlog/domain/locale";
 
 type StatisticsWorldsSectionProps = {
   worlds: UserKillAnalyticsResponseDto["worlds"];
@@ -36,7 +31,7 @@ export function StatisticsWorldsSection({
           title={upperFirst(world.world)}
           subtitle={
             <span className="flex items-center gap-2">
-              {shareFormatter.format(world.share / 100)}
+              {formatShare(world.share / 100)}
               <StatisticsDelta
                 delta={world.deltaKills}
                 percent={world.deltaPercent}
