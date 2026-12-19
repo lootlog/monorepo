@@ -1,3 +1,4 @@
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LOOT_CREATE_DEBUG_PREFIX } from "@/lib/loot-create-debug";
 import { useDialogStore } from "@/store/game-store/dialog.store";
@@ -42,7 +43,9 @@ describe("DialogProcessor", () => {
       },
     ]);
 
-    processor.handle({ d: ["show", "dialog", "404"] });
+    processor.handle(
+      decodeGameEvent({ d: [0, "dialog", "404", 1, "reply", { extra: true }] }),
+    );
 
     expect(useDialogStore.getState().npcContext).toEqual({
       npcId: 404,

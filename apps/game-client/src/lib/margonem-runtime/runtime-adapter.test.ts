@@ -53,8 +53,6 @@ describe("runtime adapter normalization", () => {
     mutableGameNpc.nick = "Changed by Margonem";
 
     expect(npc).toEqual({
-      actions: undefined,
-      groupId: undefined,
       icon: "npc.gif",
       id: 501,
       level: 300,

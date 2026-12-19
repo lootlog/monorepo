@@ -2,7 +2,7 @@ import { recordKeys } from "@/utils/record-keys";
 import type { GameNpc } from "@lootlog/margonem/npcs";
 import { create } from "zustand";
 
-export type GameNpcWithLocation = Omit<GameNpc, "tpl"> & {
+export type GameNpcWithLocation = Omit<GameNpc, "tpl" | "actions" | "grp"> & {
   location: string;
   notificationSentAt: number | null;
   entranceClosesAt?: number;

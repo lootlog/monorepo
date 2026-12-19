@@ -510,8 +510,6 @@ export class RuntimeStateProjection {
       y !== undefined
     ) {
       return {
-        actions: entry.actions,
-        groupId: entry.grp ?? entry.group,
         icon,
         id: entry.id,
         isHeroFromEvent: template?.isHeroFromEvent,

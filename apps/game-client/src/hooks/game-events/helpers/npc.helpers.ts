@@ -1,17 +1,16 @@
 import type { GameNpcWithLocation } from "@/store/npc-detector.store";
-import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { NpcTpl } from "@lootlog/margonem/npc-tpl-manager";
 
 export const composeNpcFromEvent = (
-  {
-    killSeconds: _killSeconds,
-    ...npc
-  }: NonNullable<GameEvent["npcs"]>[number] & { x: number; y: number },
+  npc: Pick<GameNpcWithLocation, "id" | "x" | "y" | "resp_rand">,
   tpl: Omit<NpcTpl, "id">,
   icon: string,
   location: string,
 ): GameNpcWithLocation => ({
-  ...npc,
+  id: npc.id,
+  x: npc.x,
+  y: npc.y,
+  resp_rand: npc.resp_rand,
   icon,
   nick: tpl.nick,
   prof: tpl.prof,

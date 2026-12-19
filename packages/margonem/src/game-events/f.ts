@@ -32,12 +32,12 @@ export type F = {
   close?: number;
   endBattle?: number;
   m?: string[];
-  mi?: number[];
+  mi?: unknown;
   auto?: "0" | "1";
   battleground?: string;
-  current?: number;
+  current?: unknown;
   init?: "1";
-  move?: number;
-  myteam?: number;
+  move?: unknown;
+  myteam?: unknown;
   w?: W;
 };

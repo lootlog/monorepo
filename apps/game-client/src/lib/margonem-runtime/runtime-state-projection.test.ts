@@ -12,6 +12,7 @@ import {
   SiRuntimeAdapter,
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
+import { decodeGameEvent } from "./decode-game-event";
 import { parseRuntimeFacts } from "./runtime-event-parser";
 import { runtimeOtherHandles } from "./runtime-other-handles";
 import { RuntimeStateProjection } from "./runtime-state-projection";
@@ -221,6 +222,20 @@ describe("RuntimeStateProjection", () => {
     expect(useNpcsStore.getState().getNpc(501)).toBeUndefined();
   });
 
+  it("leaves the previous map even when visibility is unavailable", () => {
+    const projection = new RuntimeStateProjection({ adapter: createAdapter() });
+    projection.bootstrap();
+    projection.apply(
+      createEnvelope(
+        decodeGameEvent({ town: { id: 11, name: "Next", visibility: null } }),
+      ),
+    );
+    expect(useGameStore.getState().game?.map).toMatchObject({
+      id: 11,
+      name: "Next",
+    });
+  });
+
   it("does not borrow a location from a later native map when processing queued events", () => {
     const adapter = createAdapter();
     const projection = new RuntimeStateProjection({ adapter });
@@ -360,6 +375,51 @@ describe("RuntimeStateProjection", () => {
     },
   );
 
+  it("keeps live detections and timer inputs when NPC packets contain malformed rows", () => {
+    const adapter = createAdapter();
+    const projection = new RuntimeStateProjection({ adapter });
+    projection.bootstrap();
+
+    const spawn = createEnvelope(
+      decodeGameEvent({
+        npcs: [
+          null,
+          {
+            id: 502,
+            icon: "elite.gif",
+            nick: "Elite",
+            prof: "m",
+            type: 2,
+            wt: 25,
+            lvl: 90,
+            x: 4,
+            y: 5,
+            group: null,
+          },
+        ],
+      }),
+    );
+
+    projection.apply(spawn);
+    expect(useNpcsStore.getState().getNpc(502)).toMatchObject({
+      name: "Elite",
+      weight: 25,
+      x: 4,
+      y: 5,
+    });
+
+    const deletion = projection.captureIngress(
+      createEnvelope(
+        decodeGameEvent({
+          npcs_del: [null, { id: 502, respBaseSeconds: 120 }],
+        }),
+      ),
+    );
+
+    expect(deletion.ingress.npcsById[502]?.name).toBe("Elite");
+    expect(deletion.raw?.npcs_del).toEqual([{ id: 502, respBaseSeconds: 120 }]);
+  });
+
   it("builds NPCs from templates and icons carried by the event", () => {
     const adapter = createAdapter();
     const projection = new RuntimeStateProjection({ adapter });
@@ -384,8 +444,6 @@ describe("RuntimeStateProjection", () => {
     );
 
     expect(useNpcsStore.getState().getNpc(502)).toEqual({
-      actions: undefined,
-      groupId: undefined,
       icon: "new-npc.gif",
       id: 502,
       level: 301,
@@ -616,9 +674,20 @@ describe("RuntimeStateProjection", () => {
 
     adapter.getOtherHandle.mockReturnValue(undefined);
     projection.apply(
-      createEnvelope({ other: { 11: create("Enemy"), 12: create("Gone") } }),
+      createEnvelope(
+        decodeGameEvent({
+          other: {
+            11: create("Enemy"),
+            12: { ...create("Gone"), rights: "unused" },
+          },
+        }),
+      ),
     );
-    projection.apply(createEnvelope({ other: { 12: { del: 1 } } }));
+    expect(useOthersStore.getState().getOther("12")?.name).toBe("Gone");
+    projection.apply(
+      createEnvelope(decodeGameEvent({ other: { 12: { del: 1 }, 13: null } })),
+    );
+    expect(useOthersStore.getState().getOther("12")).toBeUndefined();
 
     const handle = { ...create("Enemy"), id: "11" };
     adapter.getOtherHandle.mockImplementation((id) =>
@@ -831,6 +900,26 @@ describe("RuntimeStateProjection", () => {
     expect(usePartyStore.getState().members).toBe(reported);
   });
 
+  it.each([{}, { members: null }])(
+    "clears the previous party after disband %j",
+    (party) => {
+      const projection = new RuntimeStateProjection({
+        adapter: createAdapter(),
+      });
+
+      projection.bootstrap();
+      const member = { account: 201, icon: "a.gif", nick: "Member" };
+      projection.apply(
+        createEnvelope(
+          decodeGameEvent({ party: { members: { 101: member } } }),
+        ),
+      );
+      expect(usePartyStore.getState().members).toHaveLength(1);
+      projection.apply(createEnvelope(decodeGameEvent({ party })));
+      expect(usePartyStore.getState().members).toEqual([]);
+    },
+  );
+
   describe("social relations", () => {
     const clanGame = Object.freeze({
       ...game,
@@ -887,25 +976,36 @@ describe("RuntimeStateProjection", () => {
       useSocialRelationsStore.setState({ characters: {}, clans: {} });
     });
 
+    it("applies AFK and clears the previous clan when the game reports no clan", () => {
+      const projection = startProjection();
+      projection.apply(
+        createEnvelope(decodeGameEvent({ h: { stasis: 1, clan: null } })),
+      );
+      expect(useGameStore.getState().game?.hero.stasis).toBe(true);
+      expect(useGameStore.getState().game?.hero.clan).toBeUndefined();
+    });
+
     it("keeps the friends list for the character that received it", () => {
       const projection = startProjection();
 
       projection.apply(
-        createEnvelope({
-          friends: [
-            "55",
-            "Friend",
-            "f.gif",
-            "1",
-            "0",
-            "m",
-            "Map",
-            "1",
-            "1",
-            "online",
-            "",
-          ],
-        }),
+        createEnvelope(
+          decodeGameEvent({
+            friends: [
+              55,
+              { label: "Friend" },
+              "f.gif",
+              "1",
+              "0",
+              "m",
+              "Map",
+              "1",
+              "1",
+              "online",
+              "",
+            ],
+          }),
+        ),
       );
 
       expect(relationsOf("55")).toEqual(["friend"]);

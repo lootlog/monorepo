@@ -1,1 +1,1 @@
-export type D = [string?, string?, string?, ...string[]];
+export type D = [unknown?, unknown?, string?, ...unknown[]];

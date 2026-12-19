@@ -1,7 +1,4 @@
 export type Npcs = {
-  actions?: number;
-  group?: number;
-  grp?: number;
   icon?: string | Readonly<{ id: number }>;
   id: number;
   killSeconds?: number;

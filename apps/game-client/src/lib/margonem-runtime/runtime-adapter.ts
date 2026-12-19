@@ -86,8 +86,6 @@ export function normalizeNpcTemplateId(tpl: number | undefined): number | null {
 
 export function normalizeNpc(npc: GameNpc): RuntimeNpc {
   return Object.freeze({
-    actions: npc.actions,
-    groupId: npc.grp,
     icon: normalizeNpcIcon(npc.icon),
     id: npc.id,
     isHeroFromEvent: npc.isHeroFromEvent,

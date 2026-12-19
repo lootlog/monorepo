@@ -19,15 +19,15 @@ export type OtherCreate = {
   icon: string;
   x: number;
   y: number;
-  dir: number;
-  stasis: number;
-  stasis_incoming_seconds: number;
-  rights: number;
+  dir?: number;
+  stasis?: number;
+  stasis_incoming_seconds?: unknown;
+  rights?: unknown;
   lvl: number;
-  oplvl: number;
+  oplvl?: unknown;
   prof: string;
-  attr: number;
-  is_blessed: number;
+  attr?: unknown;
+  is_blessed?: unknown;
   relation: number;
   clan?: { id: number; name: string };
   pet?: { name: string; outfit: string; elite: number; action: number };
@@ -37,7 +37,9 @@ export type OtherCreate = {
   sex?: boolean;
 };
 
-export type OtherUpdate = Partial<Omit<OtherCreate, "action">>;
+export type OtherUpdate = Partial<
+  Pick<OtherCreate, "x" | "y" | "dir" | "stasis" | "lvl" | "relation" | "clan">
+>;
 
 export type OtherEntry =
   | OtherMovement

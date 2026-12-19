@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { useLootStore } from "@/store/game-store/loot.store";
 import { useLogsStore } from "@/store/logs.store";
 import { ChatEventProcessor } from "./chat-event-processor";
@@ -65,9 +66,27 @@ describe("ChatEventProcessor", () => {
     expect(fetchImplementation).not.toHaveBeenCalled();
   });
 
-  it("updates loot and clears tracked id after success", async () => {
+  it("updates loot and clears the tracked id despite unrelated channel updates and incomplete messages", async () => {
     useLootStore.setState({ lastLootId: 55 });
-    await processor.handle(createChatEvent("Podział łupów: zwycięstwo"));
+    await processor.handle(
+      decodeGameEvent({
+        chat: {
+          channels: {
+            local: { blockadeLeftSeconds: 60 },
+            system: {
+              archivedIds: [10],
+              msg: [
+                { id: 10 },
+                {
+                  sender: { nick: "unknown" },
+                  msg: "Podział łupów: zwycięstwo",
+                },
+              ],
+            },
+          },
+        },
+      }),
+    );
 
     expect(useLootStore.getState().lastLootId).toBeNull();
     const [url, options] = fetchImplementation.mock.calls[0] ?? [];

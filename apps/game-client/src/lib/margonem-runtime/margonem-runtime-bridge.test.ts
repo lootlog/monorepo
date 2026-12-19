@@ -1,3 +1,4 @@
+import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import { RuntimeEventPipeline } from "./runtime-event-pipeline";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -170,6 +171,8 @@ describe("MargonemRuntimeBridge", () => {
         },
       },
       npcs_del: [null],
+      npcs: [{ id: 5 }, { nick: "private-name" }],
+      unknownAddonKey: "private-value",
       h: { stasis: 1 },
       f: { m: [42] },
     };
@@ -185,12 +188,25 @@ describe("MargonemRuntimeBridge", () => {
     expect(applied).toHaveBeenCalledTimes(2);
 
     for (const [envelope] of applied.mock.calls) {
-      expect(envelope.facts.map(({ kind }) => kind)).toEqual(["afk"]);
-      expect(envelope.raw).toEqual({ h: packet.h });
+      expect(envelope.facts.map(({ kind }) => kind)).toEqual([
+        "npc-upsert",
+        "afk",
+      ]);
+      expect(envelope.raw).toEqual({ h: packet.h, npcs: [{ id: 5 }] });
     }
 
+    const report = () =>
+      createDiagnosticsReport({ bridgeHealth: bridge.getHealth() });
+
+    const diagnostics = report();
+    expect(diagnostics).toMatch(/rejected sections: .*npcs_del=2/);
+    expect(diagnostics).toContain("adjusted sections: npcs=2");
+    expect(diagnostics).not.toMatch(
+      /private-name|private-value|unknownAddonKey/,
+    );
     pipeline.cleanup();
     bridge.cleanup();
+    expect(report()).not.toContain("npcs_del=2");
   });
 
   it("delivers distinct applied packets that share an event id", () => {

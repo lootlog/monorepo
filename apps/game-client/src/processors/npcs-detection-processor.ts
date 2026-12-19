@@ -298,7 +298,7 @@ export class NpcsDetectionProcessor {
     return {
       composedNpc: {
         ...composeNpcFromEvent(
-          { ...npc, x, y },
+          { id: npc.id, resp_rand: npc.resp_rand, x, y },
           tpl,
           icon,
           useGameStore.getState().game?.map.name ?? "",
@@ -344,8 +344,6 @@ export class NpcsDetectionProcessor {
       if (!detection) continue;
 
       const composedNpc: GameNpcWithLocation = {
-        actions: npc.actions,
-        grp: npc.groupId,
         icon: npc.icon,
         id: npc.id,
         location: useGameStore.getState().game?.map.name ?? "",
