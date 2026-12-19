@@ -48,7 +48,7 @@ export function FightAnalysis({
             <div className="flex h-72 min-h-0 flex-col xl:h-64">{fights}</div>
             {replay}
           </div>
-          <div className="flex min-w-0 flex-col xl:sticky xl:top-[calc(var(--page-column-top)-1px)] xl:pt-px xl:max-h-[calc(100dvh-var(--page-column-top)+1px)] xl:overflow-y-auto xl:border-l xl:border-border xl:[scrollbar-width:thin]">
+          <div className="flex min-w-0 flex-col xl:sticky xl:top-[calc(var(--page-column-top)-1px)] xl:max-h-[calc(100dvh-var(--page-column-top)+1px)] xl:overflow-y-auto xl:border-t xl:border-l xl:border-border xl:[scrollbar-width:thin]">
             <div
               key={resultKey}
               aria-busy={isBusy}
