@@ -12,7 +12,7 @@ import {
   requiredWithFallback,
 } from "@lootlog/schema/stored-value";
 
-export const BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAME = "h-36";
+export const BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAME = "h-38.25";
 
 type BattleHpTimelineSettingsState = {
   layers: BattleHpTimelineLayerConfig;
