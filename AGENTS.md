@@ -269,6 +269,9 @@ Before calling a change complete, account for every applicable item:
 - Treat `apps/web` as client-rendered and meet WCAG 2.2 AA, including keyboard
   use, visible focus, reduced motion, semantic names, and responsive core
   workflows.
+- Switching accounts in Margonem reloads the game page and reconnects the
+  Game client. When reviewing session changes, require a reachable path that
+  preserves the same page before assuming in-memory work survives a switch.
 - Keep Margonem globals behind the approved bridge and adapters. Isolate
   observers so one failure cannot affect the game or another observer.
 - In `apps/game-client`, the Lootlog stylesheet is matched against every

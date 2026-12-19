@@ -26,15 +26,23 @@ type MemberDisplayRole = Pick<
   "position" | "color"
 > & { memberId: number };
 
-export const topMemberDisplayRoles = (
-  roles: MemberDisplayRole[],
-  memberId: number,
-) => {
-  const displayRole = getMemberDisplayRole(
-    roles.filter((role) => role.memberId === memberId),
-  );
+export const displayRolesByMember = (roles: MemberDisplayRole[]) => {
+  const result = new Map<
+    number,
+    Array<{ position: number; color: number | null }>
+  >();
 
-  return displayRole
-    ? [{ position: displayRole.position ?? 0, color: displayRole.color }]
-    : [];
+  for (const [memberId, candidates] of Map.groupBy(
+    roles,
+    (role) => role.memberId,
+  )) {
+    const role = getMemberDisplayRole(candidates);
+
+    if (role)
+      result.set(memberId, [
+        { position: role.position ?? 0, color: role.color },
+      ]);
+  }
+
+  return result;
 };

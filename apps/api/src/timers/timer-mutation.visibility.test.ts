@@ -303,6 +303,24 @@ it.each([
         allowed ? expect.objectContaining({ canRestore: true }) : undefined,
       );
 
+      if (tierOnly) {
+        await boundary.run(
+          database.insert(timerHistoryEntryTable).values({
+            ...deletion,
+            id: undefined,
+            timerKey: "999:hidden",
+            npcId: 999,
+            npc: { id: 999, name: "Hidden", lvl: 999, type: "HERO" },
+          }),
+        );
+
+        expect(
+          await boundary.run(
+            timerHistory.getRecentHistory(access, timer.world, 1),
+          ),
+        ).toMatchObject([{ id: deletion.id, canRestore: true }]);
+      }
+
       const restored = await boundary.run(
         restore(access, deletion.id).pipe(Effect.result),
       );

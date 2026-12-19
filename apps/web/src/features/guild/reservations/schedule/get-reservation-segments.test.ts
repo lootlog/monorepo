@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getReservationSegments } from "./get-reservation-segments";
 import type { NormalizedReservation } from "./normalize-reservation";
 
@@ -35,6 +35,49 @@ const createReservation = (
 });
 
 describe("getReservationSegments", () => {
+  it.each(["2027-03-28", "2027-10-31"])(
+    "keeps late bookings on their local clock row on %s",
+    (day) => {
+      vi.stubEnv("TZ", "Europe/Warsaw");
+
+      try {
+        const startsAt = new Date(day + "T23:00");
+        const endsAt = new Date(day + "T23:30");
+        expect(
+          getReservationSegments(
+            [createReservation(1, startsAt, endsAt)],
+            new Date(day + "T00:00"),
+          ),
+        ).toMatchObject([{ startHour: 23, durationHours: 0.5 }]);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
+  it("keeps both bookings accessible when the clock repeats the same hour", () => {
+    vi.stubEnv("TZ", "Europe/Warsaw");
+
+    try {
+      const bookings = ["+02:00", "+01:00"].map((offset, index) =>
+        createReservation(
+          index + 1,
+          new Date("2027-10-31T02:15" + offset),
+          new Date("2027-10-31T02:45" + offset),
+        ),
+      );
+
+      expect(
+        getReservationSegments(bookings, new Date("2027-10-31T00:00")),
+      ).toMatchObject([
+        { startHour: 2.25, lane: 0, laneCount: 2 },
+        { startHour: 2.25, lane: 1, laneCount: 2 },
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("splits multi-day reservations into visible day segments", () => {
     const weekStart = new Date(2026, 0, 5);
 

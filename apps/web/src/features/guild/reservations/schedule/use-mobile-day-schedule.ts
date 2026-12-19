@@ -1,3 +1,4 @@
+import { minutesOfDay, scheduleRange } from "./schedule-time";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
@@ -67,8 +68,7 @@ export function useMobileDaySchedule({
   const now = new Date(useMinuteTimestamp());
   const isToday = date.toDateString() === now.toDateString();
 
-  const nowTop =
-    ((now.getHours() * 60 + now.getMinutes()) / 60) * MIN_ROW_HEIGHT;
+  const nowTop = (minutesOfDay(now) / 60) * MIN_ROW_HEIGHT;
 
   const updateSelection = (nextSelection: DaySelection | null) => {
     selectionRef.current = nextSelection;
@@ -445,17 +445,16 @@ export function useMobileDaySchedule({
       minuteStep,
     );
 
-    const startMinutes =
-      range.startsAt.getHours() * 60 + range.startsAt.getMinutes();
-
-    const durationMinutes =
-      (range.endsAt.getTime() - range.startsAt.getTime()) / 60_000;
+    const { startHour, durationHours } = scheduleRange(
+      range.startsAt,
+      range.endsAt,
+    );
 
     return {
       left: LABEL_COLUMN_WIDTH + 1,
       right: 1,
-      top: (startMinutes / 60) * MIN_ROW_HEIGHT + 1,
-      height: Math.max(24, (durationMinutes / 60) * MIN_ROW_HEIGHT - 2),
+      top: startHour * MIN_ROW_HEIGHT + 1,
+      height: Math.max(24, durationHours * MIN_ROW_HEIGHT - 2),
     };
   })();
 

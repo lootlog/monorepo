@@ -2,7 +2,7 @@ import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
   memberDisplayRolesQuery,
-  topMemberDisplayRoles,
+  displayRolesByMember,
 } from "#src/members/member-display-role";
 import { roundEventDisplayValue } from "#src/events/round-event-display-value";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -74,6 +74,8 @@ export const makeEventRankingRead = (
           ? []
           : yield* memberDisplayRolesQuery(database, memberIds);
 
+      const rolesByMember = displayRolesByMember(roles);
+
       return rows.map(({ ranking, member }) => ({
         ...ranking,
         member: {
@@ -81,7 +83,7 @@ export const makeEventRankingRead = (
           name: member.name,
           avatar: member.avatar,
           userId: member.userId,
-          roles: topMemberDisplayRoles(roles, member.id),
+          roles: rolesByMember.get(member.id) ?? [],
         },
       }));
     }).pipe(

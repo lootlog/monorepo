@@ -1,8 +1,8 @@
 export class FederationSequence {
   private contiguous: number | undefined;
   private readonly ahead = new Set<number>();
-  private required: number | undefined;
-  private deadline: number | undefined;
+  private readonly deadlines = new Map<number, number>();
+  private highest = 0;
 
   constructor(private readonly reorderWindowMs: number) {}
 
@@ -21,7 +21,7 @@ export class FederationSequence {
 
     this.require(published, now);
 
-    return this.required === undefined ? "intact" : "pending";
+    return this.deadlines.size === 0 ? "intact" : "pending";
   }
 
   observe(sequence: number, now: number): boolean {
@@ -34,36 +34,38 @@ export class FederationSequence {
       while (this.ahead.delete(this.contiguous + 1)) this.contiguous++;
     } else {
       this.ahead.add(sequence);
-      this.require(sequence - 1, now);
+      this.require(sequence, now);
     }
 
-    if (this.required === undefined || this.contiguous < this.required)
-      return false;
-    this.required = undefined;
-    this.deadline = undefined;
+    if (!this.deadlines.size) return false;
+
+    for (const required of this.deadlines.keys()) {
+      if (required > this.contiguous) return false;
+      this.deadlines.delete(required);
+    }
 
     return true;
   }
 
   expired(now: number): boolean {
-    if (this.deadline === undefined || now < this.deadline) return false;
-    this.rebase(
-      Math.max(this.contiguous ?? 0, this.required ?? 0, ...this.ahead),
-    );
+    const deadline = this.deadlines.values().next().value;
+
+    if (deadline === undefined || now < deadline) return false;
+    this.rebase(this.highest);
 
     return true;
   }
 
   private require(sequence: number, now: number): void {
-    if (this.contiguous !== undefined && this.contiguous >= sequence) return;
-    this.required = Math.max(this.required ?? 0, sequence);
-    this.deadline ??= now + this.reorderWindowMs;
+    if (sequence <= this.highest || sequence <= (this.contiguous ?? 0)) return;
+    this.highest = sequence;
+    this.deadlines.set(sequence, now + this.reorderWindowMs);
   }
 
   private rebase(sequence: number): void {
     this.contiguous = sequence;
     this.ahead.clear();
-    this.required = undefined;
-    this.deadline = undefined;
+    this.highest = sequence;
+    this.deadlines.clear();
   }
 }

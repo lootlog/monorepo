@@ -1,3 +1,4 @@
+import { minutesOfDay } from "./schedule-time";
 import {
   RESERVATION_START_GRACE_MS,
   validateReservationTime,
@@ -35,7 +36,7 @@ const alignDateToStep = (
   direction: "ceil" | "floor",
 ) => {
   const alignedDate = new Date(date);
-  const totalMinutes = alignedDate.getHours() * 60 + alignedDate.getMinutes();
+  const totalMinutes = minutesOfDay(alignedDate);
 
   const hasSubMinutePart =
     alignedDate.getSeconds() > 0 || alignedDate.getMilliseconds() > 0;
