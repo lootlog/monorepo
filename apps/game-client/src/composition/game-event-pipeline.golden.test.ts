@@ -446,26 +446,46 @@ describe("game event pipeline golden replay", () => {
     dispatcher.cleanup();
   });
 
-  it("submits fight loot arriving immediately after the final packet", async () => {
-    resetPipelineState();
-    useBattleStore.setState({ battleState: "in-battle" });
-    const dispatcher = createDispatcher();
-    pipelineWindow.successData = vi.fn<() => string>(() => "game-result");
-    margonemRuntimeBridge.install();
-    dispatcher.register();
+  it.each([
+    {
+      arrivalDelay: 60_000,
+      expectedLoots: [{ body: { npcs: [{ id: 100, name: "Boss" }] } }],
+    },
+    { arrivalDelay: 60_001, expectedLoots: [] },
+  ])(
+    "uses packet arrival time for fight loot arriving after $arrivalDelay ms despite a processing pause",
+    async ({ arrivalDelay, expectedLoots }) => {
+      resetPipelineState();
+      useBattleStore.setState({ battleState: "in-battle" });
+      const dispatcher = createDispatcher();
+      pipelineWindow.successData = vi.fn<() => string>(() => "game-result");
+      margonemRuntimeBridge.install();
+      dispatcher.register();
 
-    dispatchRuntimeEvents([finalFightEvent, fightLootEvent]);
+      const now = 1_800_000_000_000;
+      const clock = vi.spyOn(Date, "now").mockReturnValue(now);
 
-    await vi.waitFor(() => expect(requestsFor("/loots")).toHaveLength(1));
-    expect(requestsFor("/loots")[0]?.body).toEqual(
-      expect.objectContaining({
-        npcs: [expect.objectContaining({ id: 100, name: "Boss" })],
-      }),
-    );
-    await vi.waitFor(() => expect(requestsFor("/kills")).toHaveLength(1));
+      const unsubscribe = runtimeEventPipeline.subscribeProjected(() => {
+        clock.mockReturnValue(now + arrivalDelay + 61_000);
+      });
 
-    dispatcher.cleanup();
-  });
+      try {
+        pipelineWindow.successData?.(finalFightEvent);
+        clock.mockReturnValue(now + arrivalDelay);
+        pipelineWindow.successData?.(fightLootEvent);
+        runtimeEventPipeline.flush();
+      } finally {
+        unsubscribe();
+        clock.mockRestore();
+      }
+
+      await useLootStore.getState().pendingLoot;
+      await vi.waitFor(() => expect(requestsFor("/kills")).toHaveLength(1));
+      expect(requestsFor("/loots")).toMatchObject(expectedLoots);
+
+      dispatcher.cleanup();
+    },
+  );
 
   it("keeps the loot and NPC location after a partial town update", async () => {
     resetPipelineState();

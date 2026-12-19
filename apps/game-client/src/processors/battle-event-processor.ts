@@ -200,6 +200,7 @@ export class BattleEventProcessor {
   handle(
     event: GameEvent,
     ingress?: RuntimeIngressSnapshot,
+    observedAt?: number,
   ): Promise<void> | void {
     this.observeMatchmaking(event);
 
@@ -259,7 +260,8 @@ export class BattleEventProcessor {
     battleStore.applyBatch({
       battleState: "idle",
       battleWarriors,
-      unclaimedLootBattleEndedAt: ending === "ended" ? Date.now() : null,
+      unclaimedLootBattleEndedAt:
+        ending === "ended" ? (observedAt ?? Date.now()) : null,
     });
 
     if (!capture) return interrupted;

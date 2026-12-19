@@ -69,12 +69,14 @@ export class EventDispatcher {
   };
 
   handleEnvelope = (envelope: RuntimeEventEnvelope): void => {
-    for (const fact of envelope.facts) this.handleFact(fact, envelope.ingress);
+    for (const fact of envelope.facts)
+      this.handleFact(fact, envelope.ingress, envelope.observedAt);
   };
 
   private handleFact(
     fact: RuntimeFact,
     ingress?: RuntimeEventEnvelope["ingress"],
+    observedAt?: number,
   ): void {
     const event = fact.event;
 
@@ -94,7 +96,7 @@ export class EventDispatcher {
     }
 
     if (fact.kind === "battle") {
-      runSafe("battle", () => this.battle.handle(event, ingress));
+      runSafe("battle", () => this.battle.handle(event, ingress, observedAt));
     }
 
     if (fact.kind === "map") {
@@ -111,7 +113,7 @@ export class EventDispatcher {
     if (fact.kind === "loot") {
       if (event.loot?.source === "fight") {
         runSafe("loot-from-battle", () =>
-          this.loot.handleLootFromBattle(event, ingress),
+          this.loot.handleLootFromBattle(event, ingress, observedAt),
         );
       } else if (event.loot?.source === "dialog") {
         runSafe("dialog-loot", () =>
