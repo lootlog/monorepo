@@ -1,8 +1,8 @@
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@lootlog/ui/components/popover";
 import { cn } from "cn";
 import type { FC } from "react";
 
@@ -17,8 +17,9 @@ export const BattleStatLabel: FC<BattleStatLabelProps> = ({
   description,
   label,
 }) => (
-  <Tooltip>
-    <TooltipTrigger
+  <Popover>
+    <PopoverTrigger
+      openOnHover
       render={
         <button
           type="button"
@@ -31,8 +32,13 @@ export const BattleStatLabel: FC<BattleStatLabelProps> = ({
         </button>
       }
     />
-    <TooltipContent side="right" className="max-w-72 text-pretty">
+    <PopoverContent
+      side="bottom"
+      align="start"
+      collisionPadding={8}
+      className="w-auto max-w-72 px-3 py-1.5 text-xs text-pretty"
+    >
       {description}
-    </TooltipContent>
-  </Tooltip>
+    </PopoverContent>
+  </Popover>
 );

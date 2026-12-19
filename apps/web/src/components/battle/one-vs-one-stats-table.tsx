@@ -257,9 +257,9 @@ export function OneVsOneStatsTable({
           }}
         >
           <colgroup>
-            <col style={{ width: compact ? "128px" : "180px" }} />
-            <col style={{ width: compact ? "94px" : "120px" }} />
-            <col style={{ width: compact ? "94px" : "120px" }} />
+            <col style={{ width: compact ? "120px" : "180px" }} />
+            <col style={{ width: compact ? "98px" : "120px" }} />
+            <col style={{ width: compact ? "98px" : "120px" }} />
           </colgroup>
           <TanStackTableHeader
             table={table}
