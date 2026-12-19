@@ -183,86 +183,113 @@ const optionalNumber = (value: unknown): value is number | undefined =>
 const optionalString = (value: unknown): value is string | undefined =>
   value === undefined || string(value);
 
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native row fields have unknown types until checked by their specific guard.
+type PacketRow = Record<string, unknown>;
+
 function repairPatch<T>(
   valid: Guard<T>,
-  required: readonly string[],
+  invalidField: (row: PacketRow) => (keyof T & string) | undefined,
+  required?: keyof T,
 ): Decoder<T> {
-  return (value) => {
-    if (!isGamePacket(value)) return undefined;
+  return (row) => {
+    if (!isGamePacket(row)) return undefined;
+    let clean = row;
 
-    const clean = Object.fromEntries(
-      Object.entries(value).filter(([, field]) => field !== null),
-    );
-
-    if (valid(clean)) return clean;
-
-    const base = Object.fromEntries(required.map((key) => [key, value[key]]));
-
-    if (!valid(base)) return undefined;
-
-    for (const [key, field] of Object.entries(clean)) {
-      if (!valid({ ...base, [key]: field })) delete clean[key];
+    for (
+      let key = invalidField(clean);
+      key !== undefined;
+      key = invalidField(clean)
+    ) {
+      if (key === required || !Object.hasOwn(clean, key)) return undefined;
+      const { [key]: _, ...rest } = clean;
+      clean = rest;
     }
 
     return valid(clean) ? clean : undefined;
   };
 }
 
-function warrior(value: unknown): value is W[string] {
-  return (
-    isGamePacket(value) &&
-    optionalNumber(value.id) &&
-    optionalNumber(value.originalId) &&
-    optionalString(value.name) &&
-    optionalNumber(value.lvl) &&
-    optionalString(value.prof) &&
-    (value.hpp === undefined || numeric(value.hpp)) &&
-    (value.hp === undefined ||
-      (isGamePacket(value.hp) &&
-        (value.hp.hpp === undefined || numeric(value.hp.hpp)))) &&
-    optionalString(value.icon) &&
-    optionalNumber(value.team) &&
-    optionalNumber(value.wt) &&
-    optionalNumber(value.type)
-  );
+function invalidWarriorField(value: PacketRow) {
+  if (!optionalNumber(value.id)) return "id";
+
+  if (!optionalNumber(value.originalId)) return "originalId";
+
+  if (!optionalString(value.name)) return "name";
+
+  if (!optionalNumber(value.lvl)) return "lvl";
+
+  if (!optionalString(value.prof)) return "prof";
+
+  if (value.hpp !== undefined && !numeric(value.hpp)) return "hpp";
+
+  if (
+    value.hp !== undefined &&
+    (!isGamePacket(value.hp) ||
+      (value.hp.hpp !== undefined && !numeric(value.hp.hpp)))
+  )
+    return "hp";
+
+  if (!optionalString(value.icon)) return "icon";
+
+  if (!optionalNumber(value.team)) return "team";
+
+  if (!optionalNumber(value.wt)) return "wt";
+
+  if (!optionalNumber(value.type)) return "type";
+
+  return undefined;
 }
 
-const warriors = decodeDictionary(warrior, repairPatch(warrior, []));
+function warrior(value: unknown): value is W[string] {
+  return isGamePacket(value) && invalidWarriorField(value) === undefined;
+}
 
-const fight = rowDecoder(
-  {},
-  {
-    init: (v: unknown): v is "1" => v === "1",
-    auto: (v: unknown): v is "0" | "1" => v === "0" || v === "1",
-    m: strings,
-    close: number,
-    endBattle: number,
-    battleground: string,
-    w: dictionary(warrior),
-  },
+const warriors = decodeDictionary(
+  warrior,
+  repairPatch(warrior, invalidWarriorField),
 );
 
-const decodeFight: Decoder<GameEvent["f"]> = (value) => {
-  if (fight.valid(value)) return value;
+const fightFields = {
+  init: (v: unknown): v is "1" => v === "1",
+  auto: (v: unknown): v is "0" | "1" => v === "0" || v === "1",
+  m: strings,
+  close: number,
+  endBattle: number,
+  battleground: string,
+};
 
+const fight = rowDecoder({}, fightFields);
+
+const decodeFight: Decoder<GameEvent["f"]> = (value) => {
   if (!isGamePacket(value)) return undefined;
+  const rawWarriors = value.w;
+
+  const w =
+    rawWarriors === undefined ? undefined : warriors.decode(rawWarriors);
+
+  if (fight.valid(value)) {
+    if (w === rawWarriors) return value;
+
+    if (w) return { ...value, w };
+  }
+
+  return repairFight(value, w);
+};
+
+function repairFight(value: PacketRow, w: W | undefined) {
   const clean = { ...value };
+
+  if (w) clean.w = w;
+  else delete clean.w;
 
   if (value.init === 1) clean.init = "1";
 
   if (value.auto === 0 || value.auto === 1) clean.auto = String(value.auto);
 
-  if (value.w !== undefined) {
-    const w = warriors.decode(value.w);
-
-    if (w) clean.w = w;
-    else delete clean.w;
-  }
-
   const data = fight.repair(clean);
 
   return data && Object.keys(data).length ? data : undefined;
-};
+}
 
 const match = fields(
   {
@@ -359,24 +386,46 @@ function npcIcon(value: unknown): value is Npcs[number]["icon"] {
   );
 }
 
-const npcEntry: Guard<Npcs[number]> = (npc): npc is Npcs[number] =>
-  isGamePacket(npc) &&
-  number(npc.id) &&
-  npcIcon(npc.icon) &&
-  optionalNumber(npc.tpl) &&
-  optionalNumber(npc.x) &&
-  optionalNumber(npc.y) &&
-  optionalNumber(npc.killSeconds) &&
-  optionalNumber(npc.level) &&
-  optionalNumber(npc.lvl) &&
-  optionalString(npc.nick) &&
-  optionalString(npc.prof) &&
-  optionalNumber(npc.resp_rand) &&
-  optionalNumber(npc.type) &&
-  optionalNumber(npc.warrior_type) &&
-  optionalNumber(npc.wt);
+function invalidNpcField(npc: PacketRow) {
+  if (!number(npc.id)) return "id";
 
-const npcs = listDecoder(npcEntry, repairPatch(npcEntry, ["id"]));
+  if (!npcIcon(npc.icon)) return "icon";
+
+  if (!optionalNumber(npc.tpl)) return "tpl";
+
+  if (!optionalNumber(npc.x)) return "x";
+
+  if (!optionalNumber(npc.y)) return "y";
+
+  if (!optionalNumber(npc.killSeconds)) return "killSeconds";
+
+  if (!optionalNumber(npc.level)) return "level";
+
+  if (!optionalNumber(npc.lvl)) return "lvl";
+
+  if (!optionalString(npc.nick)) return "nick";
+
+  if (!optionalString(npc.prof)) return "prof";
+
+  if (!optionalNumber(npc.resp_rand)) return "resp_rand";
+
+  if (!optionalNumber(npc.type)) return "type";
+
+  if (!optionalNumber(npc.warrior_type)) return "warrior_type";
+
+  if (!optionalNumber(npc.wt)) return "wt";
+
+  return undefined;
+}
+
+function npcEntry(value: unknown): value is Npcs[number] {
+  return isGamePacket(value) && invalidNpcField(value) === undefined;
+}
+
+const npcs = listDecoder(
+  npcEntry,
+  repairPatch(npcEntry, invalidNpcField, "id"),
+);
 
 const deletions = decodeRows({ id: number }, { respBaseSeconds: number });
 

@@ -107,10 +107,12 @@ const remote = (
 });
 
 describe("loot split model", () => {
-  it("ignores a solo loot, which has nobody to wait for", () => {
+  it("keeps the idle split snapshot stable throughout a solo fight", () => {
     const solo = groupLoot(FIRST_ITEMS, { [HERO]: member("cashtelan", "p") });
 
-    expect(open(EMPTY_LOOT_SPLIT_STATE, solo).splits).toEqual([]);
+    const started = open(EMPTY_LOOT_SPLIT_STATE, { f: { init: "1" } });
+    expect(started).toBe(EMPTY_LOOT_SPLIT_STATE);
+    expect(open(started, solo)).toBe(EMPTY_LOOT_SPLIT_STATE);
   });
 
   it("opens a group split keyed by its smallest item id, with the party it fought with", () => {

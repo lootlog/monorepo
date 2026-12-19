@@ -1,3 +1,6 @@
+import { NpcType } from "@/api/npcs.api";
+import type { RuntimeNpc } from "@/lib/margonem-runtime/runtime.types";
+import { getNpcType } from "@lootlog/domain/npc-type";
 import type { GameNpcWithLocation } from "@/store/npc-detector.store";
 import type { NpcTpl } from "@lootlog/margonem/npc-tpl-manager";
 
@@ -21,3 +24,13 @@ export const composeNpcFromEvent = (
   location,
   notificationSentAt: null,
 });
+
+export const getRuntimeNpcType = (data: RuntimeNpc): NpcType =>
+  getNpcType(NpcType, {
+    wt: data.weight,
+    prof: data.profession,
+    type: data.type,
+    icon: data.icon,
+    isHeroFromEvent: data.isHeroFromEvent,
+    name: data.name,
+  });

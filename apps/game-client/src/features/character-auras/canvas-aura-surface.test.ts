@@ -14,6 +14,8 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
   const drawables: RuntimeDrawable[] = [];
   const sprites = new Map<number, HTMLCanvasElement>();
   let frameX = 0;
+  const sampled: number[] = [];
+  const getOffset = vi.fn(() => [0, 0]);
 
   const spriteOf = (order: number) => {
     const key = ownSprites ? order : 0;
@@ -35,8 +37,10 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     imgLoaded: true,
     fh: 48,
     getOrder: () => order,
-    drawIcon: (context: CanvasRenderingContext2D) =>
-      context.drawImage(spriteOf(order), frameX, 0, 32, 48, x, 100, 32, 48),
+    drawIcon: (context: CanvasRenderingContext2D) => {
+      sampled.push(order);
+      context.drawImage(spriteOf(order), frameX, 0, 32, 48, x, 100, 32, 48);
+    },
   });
 
   let onDraw: (() => void) | null = null;
@@ -52,7 +56,7 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
   testRuntimeWindow.Engine = {
     apiData: { CALL_DRAW_ADD_TO_RENDERER: DRAW_EVENT },
     renderer: { add: (drawable: RuntimeDrawable) => drawables.push(drawable) },
-    map: { d: { id: 1 }, getOffset: () => [0, 0] },
+    map: { d: { id: 1 }, getOffset },
     hero: { ...character(100, 0), d: { id: 0 } },
     others: {
       getById: (id: string) => character(othersX[id] ?? 100, Number(id)),
@@ -61,6 +65,8 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
 
   return {
     canvas,
+    sampled,
+    getOffset,
     walk() {
       frameX = 32;
     },
@@ -121,8 +127,14 @@ it("draws only the auras nearest the hero while others are limited, and all agai
     ]),
   );
 
+  vi.stubGlobal("checkBattleWindowActive", () => true);
+  expect(game.playFrame(context)).toBe(0);
+  expect(game.getOffset).not.toHaveBeenCalled();
+
+  vi.stubGlobal("checkBattleWindowActive", () => false);
   game.playFrame(context);
 
+  expect(game.sampled.toSorted()).toEqual([0, 1, 2, 3, 4]);
   expect(game.characterOrders()).toEqual([2, 3, 4]);
 
   canvasAuraRenderer.setOthersLimit(null);

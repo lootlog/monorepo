@@ -119,15 +119,20 @@ export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
     }),
   removeNpc: (npcId: number | number[]) =>
     set((state) => {
-      const npcIds = new Set(Array.isArray(npcId) ? npcId : [npcId]);
-      const hasNpcToRemove = state.npcs.some((npc) => npcIds.has(npc.id));
+      const ids = Array.isArray(npcId) ? npcId : [npcId];
 
-      const hasAnimationToRemove = [...npcIds].some(
-        (currentNpcId) =>
-          state.activeDetectionAnimations[currentNpcId] !== undefined,
+      const hasAnimationToRemove = ids.some(
+        (id) => state.activeDetectionAnimations[id] !== undefined,
       );
 
-      if (!hasNpcToRemove && !hasAnimationToRemove) return state;
+      if (!hasAnimationToRemove && !state.npcs.length) return state;
+      const npcIds = new Set(ids);
+
+      if (
+        !hasAnimationToRemove &&
+        !state.npcs.some((npc) => npcIds.has(npc.id))
+      )
+        return state;
 
       const activeDetectionAnimations = {
         ...state.activeDetectionAnimations,

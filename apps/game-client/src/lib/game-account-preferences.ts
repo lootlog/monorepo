@@ -32,15 +32,13 @@ export const createDetectorSettings = (): DetectorSettings => {
   return cloneDetector(defaultDetectorSettings);
 };
 
+export const readDetectorSettings = (
+  preferences?: GameAccountDetectorPreferences | null,
+) => preferences?.detector ?? defaultDetectorSettings;
+
 export const getEffectiveDetectorSettings = (
   preferences?: GameAccountDetectorPreferences | null,
-) => {
-  if (!preferences) {
-    return cloneDetector(defaultDetectorSettings);
-  }
-
-  return cloneDetector(preferences.detector);
-};
+) => cloneDetector(readDetectorSettings(preferences));
 
 export const isNotificationPreferencesReady = (
   preferences?: GameAccountNotificationPreferences | null,

@@ -15,6 +15,8 @@ import {
   type RuntimeStateProjection,
 } from "./runtime-state-projection";
 
+const DRAIN_BUDGET_MS = 3;
+
 const MAX_PENDING_EVENTS = 1_000;
 
 const MAX_PENDING_FACTS = 10_000;
@@ -160,8 +162,18 @@ export class RuntimeEventPipeline {
 
     const eventsToProcess = this.getPendingEventCount();
 
+    const deadline =
+      eventsToProcess > 1 ? performance.now() + DRAIN_BUDGET_MS : 0;
+
     for (let index = 0; index < eventsToProcess && this.ready; index += 1) {
       this.processNext();
+
+      if (index + 1 < eventsToProcess && performance.now() >= deadline) break;
+    }
+
+    if (this.queueHead >= MAX_PENDING_EVENTS) {
+      this.queue.splice(0, this.queueHead);
+      this.queueHead = 0;
     }
 
     if (this.ready && this.getPendingEventCount() > 0) this.scheduleDrain();

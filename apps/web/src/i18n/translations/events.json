@@ -272,6 +272,7 @@
       "unassigned": "nieprzypisana",
       "uncovered": "nieobstawiona",
       "unassignedTooltip": "Czas od kiedy nikt nie jest przypisany do tej mapy",
+      "estimatedTooltip": "Przybliżony czas od wykrycia braku aktywnego gracza na mapie. Serwer jeszcze nie potwierdził początku przerwy.",
       "uncoveredTooltip": "Czas od kiedy mapa nie jest aktywnie obserwowana"
     }
   },

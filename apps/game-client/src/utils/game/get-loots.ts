@@ -6,33 +6,22 @@ export const getLoot = (
   items: ItemEvent = {},
   loot: LootEvent,
 ): CreateLootDtoLootsItem[] => {
-  const lootItemKeys = new Set(Object.keys(loot.states ?? {}));
+  const { states } = loot;
 
-  const loots = Object.entries(items).reduce(
-    (acc: CreateLootDtoLootsItem[], [key, item]) => {
-      if (!lootItemKeys.has(key)) return acc;
+  if (!states) return [];
+  const loots: CreateLootDtoLootsItem[] = [];
 
-      const { hid, icon, name, pr, prc, stat, cl, tpl, loc, own } = item;
-      const rarity = itemStatValue(stat, "rarity");
+  for (const key of Object.keys(items)) {
+    if (!Object.hasOwn(states, key)) continue;
+    const item = items[key];
 
-      if (rarity && (loc === "l" || loc === "k") && rarity !== "common") {
-        acc.push({
-          id: tpl,
-          hid,
-          icon,
-          name,
-          own,
-          pr,
-          prc,
-          stat,
-          cl,
-        });
-      }
+    if (!item || (item.loc !== "l" && item.loc !== "k")) continue;
+    const rarity = itemStatValue(item.stat, "rarity");
 
-      return acc;
-    },
-    [],
-  );
+    if (!rarity || rarity === "common") continue;
+    const { hid, icon, name, pr, prc, stat, cl, tpl, own } = item;
+    loots.push({ id: tpl, hid, icon, name, own, pr, prc, stat, cl });
+  }
 
   return loots;
 };

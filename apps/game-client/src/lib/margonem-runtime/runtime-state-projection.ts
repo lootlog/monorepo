@@ -84,21 +84,29 @@ const EMPTY_NPCS: Readonly<Record<number, RuntimeNpc>> = Object.freeze({});
 
 const EMPTY_OTHERS: Readonly<Record<string, RuntimeOther>> = Object.freeze({});
 
-function captureBattlePlayers(warriors: NonNullable<GameEvent["f"]>["w"]) {
-  if (!warriors) return EMPTY_OTHERS;
+function captureNpcs(event: GameEvent) {
+  if (!event.npcs_del?.length && !event.d) return EMPTY_NPCS;
+  const { npcsById } = useNpcsStore.getState();
 
-  const players = useOthersStore.getState().othersById;
-  let captured: Record<string, RuntimeOther> | undefined;
+  if (!event.npcs?.length && !event.town && event.t !== "reload")
+    return npcsById;
+  const captured: Record<number, RuntimeNpc> = {};
 
-  for (const id of Object.keys(warriors)) {
-    const player = players[id];
+  for (const { id } of event.npcs_del ?? []) {
+    const npc = npcsById[id];
 
-    if (!player) continue;
-    captured ??= {};
-    captured[id] = player;
+    if (npc) captured[id] = npc;
   }
 
-  return captured ? Object.freeze(captured) : EMPTY_OTHERS;
+  const dialogNpcId = Number(event.d?.[2]);
+
+  if (Number.isSafeInteger(dialogNpcId) && dialogNpcId > 0) {
+    const npc = npcsById[dialogNpcId];
+
+    if (npc) captured[dialogNpcId] = npc;
+  }
+
+  return Object.freeze(captured);
 }
 
 function patchHero(
@@ -242,28 +250,13 @@ export class RuntimeStateProjection {
     if (!needsGame && !event.d && !event.f?.w && facts === envelope.facts)
       return envelope;
 
-    const npcsById: Record<number, RuntimeNpc> = {};
-
-    for (const deletion of event.npcs_del ?? []) {
-      const npc = useNpcsStore.getState().getNpc(deletion.id);
-
-      if (npc) npcsById[deletion.id] = npc;
-    }
-
-    const dialogNpcId = Number(event.d?.[2]);
-
-    if (Number.isSafeInteger(dialogNpcId) && dialogNpcId > 0) {
-      const npc = useNpcsStore.getState().getNpc(dialogNpcId);
-
-      if (npc) npcsById[dialogNpcId] = npc;
-    }
-
     const ingress: RuntimeIngressSnapshot = Object.freeze({
       game: needsGame ? useGameStore.getState().game : null,
       intent: envelope.ingress.intent,
-      npcsById:
-        Object.keys(npcsById).length > 0 ? Object.freeze(npcsById) : EMPTY_NPCS,
-      othersById: captureBattlePlayers(event.f?.w),
+      npcsById: captureNpcs(event),
+      othersById: event.f?.w
+        ? useOthersStore.getState().othersById
+        : EMPTY_OTHERS,
     });
 
     return Object.freeze({ ...envelope, facts, ingress });

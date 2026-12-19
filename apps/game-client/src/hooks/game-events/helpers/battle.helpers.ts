@@ -3,7 +3,12 @@ import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
 import type { BattleWarriorsWithAccountId } from "@/store/game-store/battle.store";
-import { type W, isCompleteBattleWarrior } from "@lootlog/margonem/game-events";
+import {
+  type GameEvent,
+  type W,
+  type WarriorSnapshot,
+  isCompleteBattleWarrior,
+} from "@lootlog/margonem/game-events";
 
 export const parseNumericHpValue = (value: unknown) => {
   if (typeof value === "number") return value;
@@ -60,6 +65,33 @@ const getModernHpPercentage = (
   return undefined;
 };
 
+function mergeWarrior(
+  key: string,
+  warrior: W[string],
+  base: WarriorSnapshot,
+  accountId: number | undefined,
+  modernHpPercentage: number | undefined,
+  isNpc: boolean,
+): BattleWarriorsWithAccountId[string] {
+  return {
+    originalId: warrior.originalId ?? base.originalId,
+    name: warrior.name ?? base.name,
+    prof: warrior.prof ?? base.prof,
+    icon: warrior.icon ?? base.icon,
+    lvl: warrior.lvl ?? base.lvl,
+    team: warrior.team ?? base.team,
+    hp: warrior.hp ?? base.hp,
+    accountId,
+    id: warrior.id ?? base.id ?? Number(key),
+    wt: warrior.wt ?? base.wt ?? 0,
+    type: warrior.type ?? base.type ?? (isNpc ? 2 : 0),
+    hpp:
+      modernHpPercentage ??
+      parseNumericHpValue(warrior.hpp ?? base.hpp) ??
+      undefined,
+  };
+}
+
 export const mergeBattleWarriorPatches = (
   warriors: Readonly<W>,
   currentWarriors: BattleWarriorsWithAccountId,
@@ -77,31 +109,28 @@ export const mergeBattleWarriorPatches = (
     const currentWarrior = currentWarriors[key];
     const modernHpPercentage = getModernHpPercentage(warrior, currentWarrior);
 
+    const isNpc = key.startsWith("-");
+
     const accountId =
-      currentWarrior?.accountId ?? resolveAccountId(key, ingress);
+      currentWarrior?.accountId ??
+      (isNpc ? undefined : resolveAccountId(key, ingress));
 
-    const merged = currentWarrior ? { ...currentWarrior, ...warrior } : warrior;
+    const base = currentWarrior ?? warrior;
 
-    if (!isCompleteBattleWarrior(merged)) continue;
+    if (!isCompleteBattleWarrior(base)) continue;
 
-    const mergedWarrior: BattleWarriorsWithAccountId[string] = {
-      originalId: merged.originalId,
-      name: merged.name,
-      prof: merged.prof,
-      icon: merged.icon,
-      lvl: merged.lvl,
-      team: merged.team,
-      hp: merged.hp,
+    const mergedWarrior = mergeWarrior(
+      key,
+      warrior,
+      base,
       accountId,
-      id: merged.id ?? Number(key),
-      wt: merged.wt ?? 0,
-      type: merged.type ?? (key.startsWith("-") ? 2 : 0),
-      hpp: modernHpPercentage ?? parseNumericHpValue(merged.hpp) ?? undefined,
-    };
+      modernHpPercentage,
+      isNpc,
+    );
 
     mergedWarriors[key] = mergedWarrior;
 
-    if (key.startsWith("-")) {
+    if (isNpc) {
       const runtimeId = mergedWarrior.originalId;
 
       mergedWarrior.mapNpc =
@@ -130,3 +159,30 @@ function resolveAccountId(
 
   return Number.isFinite(accountId) ? accountId : undefined;
 }
+
+export type BattleData = NonNullable<GameEvent["f"]>;
+
+export const getBattleEnding = (
+  battleData: BattleData,
+  startsBattle: boolean,
+): "ended" | "left" | null => {
+  if (battleData.endBattle === 1) return "ended";
+
+  return battleData.close !== undefined && !startsBattle ? "left" : null;
+};
+
+export const restartsCapturedBattle = (
+  battleData: BattleData,
+  capturedTurns: readonly string[],
+  warriors: BattleWarriorsWithAccountId,
+): boolean => {
+  if (capturedTurns.length > 0) {
+    const turns = battleData.m ?? [];
+
+    return capturedTurns.every((turn, index) => turns[index] === turn);
+  }
+
+  return Object.keys(warriors).every(
+    (key) => !key.startsWith("-") || battleData.w?.[key] !== undefined,
+  );
+};

@@ -5,6 +5,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
 import { MapCoverageTimer } from "./map-coverage-timer";
+import type { WindowStatus } from "../../hooks/use-window-status";
 import type { MapStatus } from "./map-status";
 
 await initializeTestTranslations();
@@ -23,6 +24,19 @@ const createGap = (
   durationSeconds: null,
 });
 
+const timer = (
+  status: MapStatus,
+  activeGap: CoverageGap | null,
+  windowStatus: WindowStatus = "OPEN",
+) => (
+  <MapCoverageTimer
+    mapId="map-1"
+    status={status}
+    activeGap={activeGap}
+    windowStatus={windowStatus}
+  />
+);
+
 describe("MapCoverageTimer", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -38,15 +52,6 @@ describe("MapCoverageTimer", () => {
   it("counts from confirmed gaps and stops when coverage returns", () => {
     const gap = createGap("previous", "UNCOVERED", "2026-08-12T12:05:00.000Z");
 
-    const timer = (status: MapStatus, activeGap: CoverageGap | null) => (
-      <MapCoverageTimer
-        mapId="map-1"
-        status={status}
-        activeGap={activeGap}
-        windowStatus="OPEN"
-      />
-    );
-
     const { container, rerender } = render(timer("ASSIGNED_UNKNOWN", gap));
     expect(container.textContent).toBe("00:05:00");
     rerender(timer("ASSIGNED_PRESENT", gap));
@@ -54,9 +59,9 @@ describe("MapCoverageTimer", () => {
     rerender(timer("ASSIGNED_UNKNOWN", { ...gap }));
     expect(container.textContent).toBe("");
     rerender(timer("ASSIGNED_ABSENT", gap));
-    expect(container.textContent).toBe("");
+    expect(container.textContent).toBe("≈00:00:00");
     rerender(timer("ASSIGNED_ABSENT", null));
-    expect(container.textContent).toBe("");
+    expect(container.textContent).toBe("≈00:00:00");
 
     const current = createGap(
       "current",
@@ -85,6 +90,31 @@ describe("MapCoverageTimer", () => {
     expect(container.textContent).toBe("00:00:01");
   });
 
+  it("estimates only continuous observed absence and switches to the confirmed start", () => {
+    const { container, rerender } = render(timer("ASSIGNED_ABSENT", null));
+    act(() => vi.advanceTimersByTime(2000));
+    expect(container.textContent).toBe("≈00:00:02");
+    rerender(timer("ASSIGNED_AFK", null, "OVERDUE"));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.textContent).toBe("≈00:00:03");
+    rerender(timer("ASSIGNED_UNKNOWN", null));
+    expect(container.textContent).toBe("");
+    rerender(timer("ASSIGNED_AFK", null));
+    expect(container.textContent).toBe("≈00:00:00");
+    rerender(timer("ASSIGNED_AFK", null, "NONE"));
+    expect(container.textContent).toBe("");
+    act(() => vi.advanceTimersByTime(1000));
+    rerender(timer("ASSIGNED_ABSENT", null));
+    expect(container.textContent).toBe("≈00:00:00");
+    rerender(
+      timer(
+        "ASSIGNED_ABSENT",
+        createGap("fresh", "UNCOVERED", "2026-08-12T12:09:00.000Z"),
+      ),
+    );
+    expect(container.textContent).toBe("00:01:04");
+  });
+
   it("uses one clock interval for all active timer subscribers", () => {
     const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
 
@@ -94,7 +124,7 @@ describe("MapCoverageTimer", () => {
       <MapCoverageTimer
         mapId="map-1"
         status="ASSIGNED_ABSENT"
-        activeGap={gap}
+        activeGap={null}
         windowStatus="OPEN"
       />,
     );

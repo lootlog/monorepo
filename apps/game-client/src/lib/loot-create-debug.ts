@@ -4,14 +4,16 @@ import { isObjectRecord } from "@lootlog/schema/records";
 export const LOOT_CREATE_DEBUG_PREFIX = "[DEBUG-loot-create]";
 
 export type LootCreateDebugContext = {
-  attemptId: string;
+  attemptId?: string;
   source: "dialog" | "fight";
 };
 
 export const createLootDebugContext = (
   source: LootCreateDebugContext["source"],
 ): LootCreateDebugContext => ({
-  attemptId: crypto.randomUUID(),
+  attemptId: useSettingsStore.getState().lootDebugLoggingEnabled
+    ? crypto.randomUUID()
+    : undefined,
   source,
 });
 

@@ -30,71 +30,86 @@ function createEnvelope(sequence: number): RuntimePacketEnvelope {
 }
 
 describe("RuntimeEventPipeline", () => {
-  it("drains every queued event in one task after Margonem returns", () => {
-    const order: string[] = [];
-    const scheduled: Array<() => void> = [];
-    let applied: RuntimePacketHandler | undefined;
+  it.for([
+    { costMs: 0, tasks: 1 },
+    { costMs: 5, tasks: 2 },
+  ])(
+    "dispatches packets in order after Margonem returns across $tasks task(s)",
+    ({ costMs, tasks }, { onTestFinished }) => {
+      let now = 0;
+      const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+      onTestFinished(() => {
+        clock.mockRestore();
+      });
+      const order: string[] = [];
+      const scheduled: Array<() => void> = [];
+      let applied: RuntimePacketHandler | undefined;
 
-    const projection = {
-      apply: vi.fn<(envelope: RuntimeEventEnvelope) => void>(
-        (envelope: RuntimeEventEnvelope) => {
-          order.push(`project:${envelope.sequence}`);
+      const projection = {
+        apply: vi.fn<(envelope: RuntimeEventEnvelope) => void>(
+          (envelope: RuntimeEventEnvelope) => {
+            order.push(`project:${envelope.sequence}`);
+          },
+        ),
+        captureIngress: vi.fn<RuntimeStateProjection["captureIngress"]>(
+          (envelope: RuntimeEventEnvelope) => {
+            order.push(`ingress:${envelope.sequence}`);
+
+            return envelope;
+          },
+        ),
+      };
+
+      const pipeline = new RuntimeEventPipeline({
+        bridge: {
+          subscribeApplied: (handler) => {
+            applied = handler;
+
+            return vi.fn<() => void>();
+          },
         },
-      ),
-      captureIngress: vi.fn<RuntimeStateProjection["captureIngress"]>(
-        (envelope: RuntimeEventEnvelope) => {
-          order.push(`ingress:${envelope.sequence}`);
+        projection,
+        schedule: (callback) => {
+          scheduled.push(callback);
 
-          return envelope;
+          return scheduled.length;
         },
-      ),
-    };
+        cancel: vi.fn<NonNullable<PipelineDependencies["cancel"]>>(),
+      });
 
-    const pipeline = new RuntimeEventPipeline({
-      bridge: {
-        subscribeApplied: (handler) => {
-          applied = handler;
+      pipeline.setProcessor((envelope) => {
+        now += costMs;
+        order.push(`dispatch:${envelope.sequence}`);
+      });
+      pipeline.install();
+      pipeline.setReady(true);
 
-          return vi.fn<() => void>();
-        },
-      },
-      projection,
-      schedule: (callback) => {
-        scheduled.push(callback);
+      order.push("margonem:start");
+      applied?.(createEnvelope(1));
+      applied?.(createEnvelope(2));
+      order.push("margonem:return");
 
-        return scheduled.length;
-      },
-      cancel: vi.fn<NonNullable<PipelineDependencies["cancel"]>>(),
-    });
+      expect(order).toEqual(["margonem:start", "margonem:return"]);
+      expect(scheduled).toHaveLength(1);
 
-    pipeline.setProcessor((envelope) => {
-      order.push(`dispatch:${envelope.sequence}`);
-    });
-    pipeline.install();
-    pipeline.setReady(true);
+      scheduled[0]?.();
 
-    order.push("margonem:start");
-    applied?.(createEnvelope(1));
-    applied?.(createEnvelope(2));
-    order.push("margonem:return");
+      expect(scheduled).toHaveLength(tasks);
+      expect(order.at(-1)).toBe(tasks === 2 ? "dispatch:1" : "dispatch:2");
+      scheduled[1]?.();
 
-    expect(order).toEqual(["margonem:start", "margonem:return"]);
-    expect(scheduled).toHaveLength(1);
-
-    scheduled[0]?.();
-
-    expect(scheduled).toHaveLength(1);
-    expect(order).toEqual([
-      "margonem:start",
-      "margonem:return",
-      "ingress:1",
-      "project:1",
-      "dispatch:1",
-      "ingress:2",
-      "project:2",
-      "dispatch:2",
-    ]);
-  });
+      expect(order).toEqual([
+        "margonem:start",
+        "margonem:return",
+        "ingress:1",
+        "project:1",
+        "dispatch:1",
+        "ingress:2",
+        "project:2",
+        "dispatch:2",
+      ]);
+    },
+  );
 
   it("buffers applied events until the initial snapshot is ready", () => {
     const scheduled: Array<() => void> = [];

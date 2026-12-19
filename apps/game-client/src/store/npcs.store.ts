@@ -68,7 +68,7 @@ export const useNpcsStore = create<NpcsState>()((set, get) => {
 
   return {
     mapEpoch: 0,
-    npcsById: {},
+    npcsById: Object.freeze({}),
     status: "uninitialized",
     applyNpcBatch: ({ removeIds = [], upserts = [] }) => {
       const { npcsById } = get();
