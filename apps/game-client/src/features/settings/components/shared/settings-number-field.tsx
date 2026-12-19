@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 import { useRef, type FC, type KeyboardEvent } from "react";
 import { useSourceDraft } from "./use-source-draft";
+import { clamp } from "es-toolkit";
 
 type SettingsNumberFieldProps = {
   id?: string;
@@ -24,7 +25,7 @@ const clampSettingsNumber = (
   step = 1,
 ) => {
   if (Number.isNaN(value)) return min;
-  const clamped = Math.min(max, Math.max(min, value));
+  const clamped = clamp(value, min, max);
 
   return step >= 1 ? Math.round(clamped) : clamped;
 };

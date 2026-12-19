@@ -84,12 +84,11 @@ export const MapTemplateTile = ({
               trigger={
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost-destructive"
                   size="icon-sm"
                   aria-label={t("settings.mapTemplates.deleteTemplate", {
                     name: template.name,
                   })}
-                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="size-4" />
                 </Button>

@@ -37,8 +37,8 @@ const mdxComponents = {
 };
 
 const loadStaticPage = createServerFn({ method: "GET" })
-  .validator((slugs: string[]) => slugs)
   .middleware([staticFunctionMiddleware])
+  .validator((slugs: string[]) => slugs)
   .handler(async ({ data: slugs }) => {
     const page = source.getPage(slugs);
 

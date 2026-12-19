@@ -16,3 +16,11 @@ const decimalFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
 
 export const formatDecimal = (value: number): string =>
   decimalFormatter.format(value);
+
+const shareFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
+  style: "percent",
+  maximumFractionDigits: 1,
+});
+
+export const formatShare = (fraction: number): string =>
+  shareFormatter.format(fraction);

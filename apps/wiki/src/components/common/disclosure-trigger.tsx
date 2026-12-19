@@ -13,7 +13,7 @@ export function DisclosureTrigger({
   return (
     <CollapsibleTrigger
       className={cn(
-        "group/disclosure -mx-1 flex h-9 w-fit items-center gap-2 rounded-md px-1 text-left text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group/disclosure -mx-1 flex h-9 w-fit items-center gap-2 rounded-md px-1 text-left text-sm font-medium text-foreground focus-ring",
         className,
       )}
     >

@@ -48,7 +48,7 @@ export function SkillNode({
         type="button"
         aria-pressed={isSelected}
         onClick={onSelect}
-        className="flex size-full min-w-0 cursor-pointer items-center gap-2 rounded-lg p-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex size-full min-w-0 cursor-pointer items-center gap-2 rounded-lg p-1.5 text-left focus-ring"
       >
         <SkillIcon skill={skill} isMuted={!isCounted} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">

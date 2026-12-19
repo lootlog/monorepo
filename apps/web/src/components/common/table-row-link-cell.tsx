@@ -22,7 +22,7 @@ export const TableRowLinkCell = ({
     aria-label={primary ? label : undefined}
     tabIndex={primary ? 0 : -1}
     className={cn(
-      "w-full items-center rounded-sm text-inherit outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
+      "w-full items-center rounded-sm text-inherit focus-ring after:absolute after:inset-0 focus-visible:ring-offset-0",
       fill ? "grid grid-cols-[minmax(0,1fr)]" : "flex min-h-10",
     )}
   >

@@ -4,7 +4,7 @@ import { useUpdateBattle } from "@lootlog/client/battlelog";
 import { BATTLELOG_PUBLIC_URL } from "@/config/addon";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCopyToClipboard } from "usehooks-ts";
+import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";
 
@@ -22,7 +22,7 @@ export const useBattleSharing = () => {
   } | null>(null);
 
   const busy = useRef(false);
-  const [, copy] = useCopyToClipboard();
+  const { copy } = useClipboardCopy();
   const { t } = useTranslation();
 
   const handleCopy = async (url: string) => {

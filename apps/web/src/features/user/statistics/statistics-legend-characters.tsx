@@ -49,7 +49,7 @@ export function StatisticsLegendCharacters({
                 aria-label={t("statistics.legend.moreCharacters", {
                   characters: hidden.join(", "),
                 })}
-                className="shrink-0 cursor-pointer rounded-sm font-medium text-muted-foreground tabular-nums outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="shrink-0 cursor-pointer rounded-sm font-medium text-muted-foreground tabular-nums focus-ring hover:text-foreground"
               />
             }
           >

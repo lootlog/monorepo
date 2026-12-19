@@ -24,7 +24,7 @@ export const renderStatChanges = (baseStat: string, stat: string) => {
         <Icon
           aria-label={t(`upgrade.${change}`)}
           role="img"
-          className="inline size-3 align-[-0.125em] text-emerald-400"
+          className="inline size-3 align-[-0.125em] text-signal-ready"
         />
       </>
     );

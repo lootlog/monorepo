@@ -26,7 +26,7 @@ export function TacticActionMenu({
           <button
             type="button"
             aria-label={label}
-            className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md py-0.5 pr-2 pl-0.5 text-sm font-semibold hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md py-0.5 pr-2 pl-0.5 text-sm font-semibold hover:bg-muted focus-ring"
           />
         }
       >

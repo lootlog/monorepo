@@ -17,6 +17,7 @@ import {
 } from "@/utils/date/parse-timestamp-to-date";
 import { KillRespawnGauge } from "./kill-respawn-gauge";
 import { formatDuration } from "@/utils/date/format-duration";
+import { clamp } from "es-toolkit";
 
 const getKillRespawnTiming = (kill: KillDetail) => {
   const minSpawn = new Date(kill.minSpawnTimeAtKill);
@@ -51,8 +52,7 @@ const getKillRespawnTiming = (kill: KillDetail) => {
     overdueSeconds,
     windowPercentage:
       windowShare === null ? null : Math.round(windowShare * 100),
-    gaugeFill:
-      overdueSeconds !== null ? 1 : Math.min(1, Math.max(0, windowShare ?? 0)),
+    gaugeFill: overdueSeconds !== null ? 1 : clamp(windowShare ?? 0, 0, 1),
   };
 };
 
@@ -148,7 +148,7 @@ export const KillDetailSummary = ({
             <TooltipTrigger
               render={
                 <div
-                  className="flex cursor-help items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex cursor-help items-center gap-3 rounded-lg focus-ring"
                   tabIndex={0}
                   aria-label={gaugeLabel}
                 />

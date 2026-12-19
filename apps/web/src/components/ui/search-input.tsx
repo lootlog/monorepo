@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { forwardRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "cn";
 import {
   InputGroup,
@@ -7,14 +7,18 @@ import {
   InputGroupInput,
 } from "@lootlog/ui/components/input-group";
 
-const SearchInput = forwardRef<
-  HTMLInputElement,
-  Omit<React.ComponentProps<"input">, "size"> & {
-    wrapperClassName?: string;
-    endAdornment?: ReactNode;
-    size?: React.ComponentProps<typeof InputGroup>["size"];
-  }
->(({ className, wrapperClassName, endAdornment, size, ...props }, ref) => {
+const SearchInput = ({
+  className,
+  wrapperClassName,
+  endAdornment,
+  size,
+  ref,
+  ...props
+}: Omit<React.ComponentProps<"input">, "size"> & {
+  wrapperClassName?: string;
+  endAdornment?: ReactNode;
+  size?: React.ComponentProps<typeof InputGroup>["size"];
+}) => {
   return (
     <InputGroup
       size={size}
@@ -40,8 +44,6 @@ const SearchInput = forwardRef<
       ) : null}
     </InputGroup>
   );
-});
-
-SearchInput.displayName = "SearchInput";
+};
 
 export { SearchInput };

@@ -54,33 +54,33 @@ type SelectTriggerProps = BaseSelect.Trigger.Props & {
   variant?: "default" | "strip";
 };
 
-const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  (
-    { className, children, size = "default", variant = "default", ...props },
-    ref,
-  ) => (
-    <BaseSelect.Trigger
-      ref={ref}
-      data-slot="select-trigger"
-      data-size={size}
-      data-variant={variant}
-      className={cn(
-        selectTriggerClassName,
-        "ll:mobile:min-h-10",
-        variant === "strip" && selectTriggerStripClassName,
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <BaseSelect.Icon
-        render=<ChevronDown className="ll:size-3.5 ll:opacity-70" />
-      />
-    </BaseSelect.Trigger>
-  ),
+const SelectTrigger = ({
+  className,
+  children,
+  size = "default",
+  variant = "default",
+  ref,
+  ...props
+}: SelectTriggerProps) => (
+  <BaseSelect.Trigger
+    ref={ref}
+    data-slot="select-trigger"
+    data-size={size}
+    data-variant={variant}
+    className={cn(
+      selectTriggerClassName,
+      "ll:mobile:min-h-10",
+      variant === "strip" && selectTriggerStripClassName,
+      className,
+    )}
+    {...props}
+  >
+    {children}
+    <BaseSelect.Icon
+      render=<ChevronDown className="ll:size-3.5 ll:opacity-70" />
+    />
+  </BaseSelect.Trigger>
 );
-
-SelectTrigger.displayName = "SelectTrigger";
 
 const SelectScrollUpButton = (props: BaseSelect.ScrollUpArrow.Props) => (
   <BaseSelect.ScrollUpArrow
@@ -114,79 +114,74 @@ type SelectContentProps = BaseSelect.Popup.Props &
     position?: "item-aligned" | "popper";
   };
 
-const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
-  (
-    {
-      align,
-      alignOffset,
-      children,
-      className,
-      collisionAvoidance,
-      collisionBoundary,
-      collisionPadding = 8,
-      position = "popper",
-      side,
-      sideOffset,
-      ...props
-    },
-    ref,
-  ) => (
-    <BaseSelect.Portal container={getLootlogPortalContainer()}>
-      <BaseSelect.Positioner
-        align={align}
-        alignItemWithTrigger={position === "item-aligned"}
-        alignOffset={alignOffset}
-        collisionAvoidance={collisionAvoidance}
-        collisionBoundary={collisionBoundary}
-        collisionPadding={collisionPadding}
-        side={side}
-        sideOffset={sideOffset}
-        className="ll:z-[500] ll:min-w-[var(--anchor-width)]"
-      >
-        <BaseSelect.Popup
-          ref={ref}
-          data-slot="select-content"
-          className={cn(
-            selectPopupClassName,
-            position === "popper" &&
-              "ll:data-[side=bottom]:translate-y-1 ll:data-[side=left]:-translate-x-1 ll:data-[side=right]:translate-x-1 ll:data-[side=top]:-translate-y-1 ll:min-w-[var(--anchor-width)]",
-            className,
-          )}
-          {...props}
-        >
-          <SelectScrollUpButton />
-          <BaseSelect.List className="ll:flex ll:w-full ll:min-w-[var(--anchor-width)] ll:flex-col ll:p-1">
-            {children}
-          </BaseSelect.List>
-          <SelectScrollDownButton />
-        </BaseSelect.Popup>
-      </BaseSelect.Positioner>
-    </BaseSelect.Portal>
-  ),
-);
-
-SelectContent.displayName = "SelectContent";
-
-const SelectItem = React.forwardRef<HTMLElement, BaseSelect.Item.Props>(
-  ({ className, children, ...props }, ref) => (
-    <BaseSelect.Item
-      ref={ref}
-      className={cn(selectItemClassName, className)}
-      {...props}
+const SelectContent = ({
+  align,
+  alignOffset,
+  children,
+  className,
+  collisionAvoidance,
+  collisionBoundary,
+  collisionPadding = 8,
+  position = "popper",
+  side,
+  sideOffset,
+  ref,
+  ...props
+}: SelectContentProps) => (
+  <BaseSelect.Portal container={getLootlogPortalContainer()}>
+    <BaseSelect.Positioner
+      align={align}
+      alignItemWithTrigger={position === "item-aligned"}
+      alignOffset={alignOffset}
+      collisionAvoidance={collisionAvoidance}
+      collisionBoundary={collisionBoundary}
+      collisionPadding={collisionPadding}
+      side={side}
+      sideOffset={sideOffset}
+      className="ll:z-[500] ll:min-w-[var(--anchor-width)]"
     >
-      <BaseSelect.ItemText className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
-        {children}
-      </BaseSelect.ItemText>
-      <BaseSelect.ItemIndicator
-        render=<span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center" />
+      <BaseSelect.Popup
+        ref={ref}
+        data-slot="select-content"
+        className={cn(
+          selectPopupClassName,
+          position === "popper" &&
+            "ll:data-[side=bottom]:translate-y-1 ll:data-[side=left]:-translate-x-1 ll:data-[side=right]:translate-x-1 ll:data-[side=top]:-translate-y-1 ll:min-w-[var(--anchor-width)]",
+          className,
+        )}
+        {...props}
       >
-        <Check className="ll:size-3.5" />
-      </BaseSelect.ItemIndicator>
-    </BaseSelect.Item>
-  ),
+        <SelectScrollUpButton />
+        <BaseSelect.List className="ll:flex ll:w-full ll:min-w-[var(--anchor-width)] ll:flex-col ll:p-1">
+          {children}
+        </BaseSelect.List>
+        <SelectScrollDownButton />
+      </BaseSelect.Popup>
+    </BaseSelect.Positioner>
+  </BaseSelect.Portal>
 );
 
-SelectItem.displayName = "SelectItem";
+const SelectItem = ({
+  className,
+  children,
+  ref,
+  ...props
+}: BaseSelect.Item.Props) => (
+  <BaseSelect.Item
+    ref={ref}
+    className={cn(selectItemClassName, className)}
+    {...props}
+  >
+    <BaseSelect.ItemText className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
+      {children}
+    </BaseSelect.ItemText>
+    <BaseSelect.ItemIndicator
+      render=<span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center" />
+    >
+      <Check className="ll:size-3.5" />
+    </BaseSelect.ItemIndicator>
+  </BaseSelect.Item>
+);
 
 function getSelectItems<Value extends string>(children: React.ReactNode) {
   const items: Array<{ label: React.ReactNode; value: Value }> = [];

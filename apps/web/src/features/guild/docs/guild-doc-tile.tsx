@@ -46,7 +46,7 @@ export const GuildDocTile = ({
           to="/$guildId/docs/$docId"
           params={{ guildId, docId: document.id }}
           aria-labelledby={contentId}
-          className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="absolute inset-0 focus-ring-inset"
         />
         <div
           id={contentId}
@@ -94,11 +94,10 @@ export const GuildDocTile = ({
             <Button
               type="button"
               size="icon-sm"
-              variant="ghost"
+              variant="ghost-destructive"
               disabled={trashDisabled}
               aria-label={t("docs.trash.moveNamed", { title: document.title })}
               title={t("docs.trash.move")}
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               onClick={onTrash}
             >
               <Trash2 className="size-4" aria-hidden="true" />

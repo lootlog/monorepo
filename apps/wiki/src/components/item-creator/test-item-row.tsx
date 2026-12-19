@@ -42,7 +42,7 @@ export function TestItemRow({
           to="/item-creator/items/$itemId"
           params={{ itemId: item.id }}
           aria-current={isEdited ? "page" : undefined}
-          className="flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center rounded-md px-1.5 focus-ring"
         >
           <span
             className={cn(

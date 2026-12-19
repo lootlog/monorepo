@@ -19,7 +19,7 @@ type SavedSetFieldProps = {
 };
 
 const TRIGGER_CLASS =
-  "group flex max-w-full cursor-text items-start gap-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group flex max-w-full cursor-text items-start gap-1.5 rounded-sm text-left focus-ring";
 
 const PENCIL_CLASS =
   "mt-[0.3em] size-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground group-focus-visible:text-foreground motion-reduce:transition-none";

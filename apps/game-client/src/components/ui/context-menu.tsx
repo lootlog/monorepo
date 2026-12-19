@@ -10,10 +10,12 @@ type ContextMenuTriggerProps = Omit<BaseContextMenu.Trigger.Props, "render"> & {
   asChild?: boolean;
 };
 
-const ContextMenuTrigger = React.forwardRef<
-  HTMLDivElement,
-  ContextMenuTriggerProps
->(({ asChild, children, ...props }, ref) => {
+const ContextMenuTrigger = ({
+  asChild,
+  children,
+  ref,
+  ...props
+}: ContextMenuTriggerProps) => {
   if (asChild && React.isValidElement(children)) {
     return <BaseContextMenu.Trigger ref={ref} render={children} {...props} />;
   }
@@ -23,17 +25,17 @@ const ContextMenuTrigger = React.forwardRef<
       {children}
     </BaseContextMenu.Trigger>
   );
-});
-
-ContextMenuTrigger.displayName = "ContextMenuTrigger";
+};
 
 type ContextMenuContentProps = BaseContextMenu.Popup.Props &
   Pick<BaseContextMenu.Positioner.Props, "collisionPadding">;
 
-const ContextMenuContent = React.forwardRef<
-  HTMLDivElement,
-  ContextMenuContentProps
->(({ className, collisionPadding = 8, ...props }, ref) => (
+const ContextMenuContent = ({
+  className,
+  collisionPadding = 8,
+  ref,
+  ...props
+}: ContextMenuContentProps) => (
   <BaseContextMenu.Portal container={getLootlogPortalContainer()}>
     <BaseContextMenu.Positioner
       className="ll:z-[500]"
@@ -49,9 +51,7 @@ const ContextMenuContent = React.forwardRef<
       />
     </BaseContextMenu.Positioner>
   </BaseContextMenu.Portal>
-));
-
-ContextMenuContent.displayName = "ContextMenuContent";
+);
 
 const contextMenuItemClassName =
   "ll-action-menu-item ll:relative ll:flex ll-custom-cursor-pointer ll:select-none ll:items-center ll:rounded-none ll:outline-none ll:data-[disabled]:pointer-events-none ll:data-[disabled]:opacity-50 ll:text-popover-foreground ll:data-[highlighted]:bg-muted ll:hover:bg-muted ll:focus-visible:bg-muted ll:text-[11px] ll:font-semibold ll:border-0 ll:min-h-6 ll:py-1.5 ll:px-2";
@@ -61,32 +61,37 @@ type ContextMenuItemProps = BaseContextMenu.Item.Props & {
   onSelect?: React.MouseEventHandler<HTMLElement>;
 };
 
-const ContextMenuItem = React.forwardRef<HTMLElement, ContextMenuItemProps>(
-  ({ className, inset, onClick, onSelect, ...props }, ref) => (
-    <BaseContextMenu.Item
-      ref={ref}
-      className={cn(contextMenuItemClassName, inset && "ll:pl-8", className)}
-      onClick={(event) => {
-        onClick?.(event);
-        onSelect?.(event);
+const ContextMenuItem = ({
+  className,
+  inset,
+  onClick,
+  onSelect,
+  ref,
+  ...props
+}: ContextMenuItemProps) => (
+  <BaseContextMenu.Item
+    ref={ref}
+    className={cn(contextMenuItemClassName, inset && "ll:pl-8", className)}
+    onClick={(event) => {
+      onClick?.(event);
+      onSelect?.(event);
 
-        if (event.defaultPrevented) {
-          event.preventBaseUIHandler();
-        }
-      }}
-      {...props}
-    />
-  ),
+      if (event.defaultPrevented) {
+        event.preventBaseUIHandler();
+      }
+    }}
+    {...props}
+  />
 );
-
-ContextMenuItem.displayName = "ContextMenuItem";
 
 const ContextMenuSub = BaseContextMenu.SubmenuRoot;
 
-const ContextMenuSubTrigger = React.forwardRef<
-  HTMLDivElement,
-  BaseContextMenu.SubmenuTrigger.Props
->(({ className, children, ...props }, ref) => (
+const ContextMenuSubTrigger = ({
+  className,
+  children,
+  ref,
+  ...props
+}: BaseContextMenu.SubmenuTrigger.Props) => (
   <BaseContextMenu.SubmenuTrigger
     ref={ref}
     className={cn(
@@ -99,9 +104,7 @@ const ContextMenuSubTrigger = React.forwardRef<
     {children}
     <ChevronRight aria-hidden className="ll:ml-auto ll:size-3 ll:shrink-0" />
   </BaseContextMenu.SubmenuTrigger>
-));
-
-ContextMenuSubTrigger.displayName = "ContextMenuSubTrigger";
+);
 
 const openContextMenuFrom = (element: HTMLElement) => {
   const rect = element.getBoundingClientRect();

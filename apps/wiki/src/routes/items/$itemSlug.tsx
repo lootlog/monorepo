@@ -85,6 +85,31 @@ import { ArticleSections } from "@/components/article/article-sections";
 
 export const Route = createFileRoute("/items/$itemSlug")({
   component: ItemRoute,
+  validateSearch: (search: {
+    reforge?: unknown;
+    upgrade?: unknown;
+    bonus?: unknown;
+    symbol?: unknown;
+    level?: unknown;
+  }): ItemPageSearch => {
+    const characterLevel = Number(search.level);
+
+    const upgrade = decodeItemUpgrade({
+      reforge: String(search.reforge ?? ""),
+      level: String(search.upgrade ?? ""),
+      bonus: String(search.bonus ?? ""),
+      symbol: String(search.symbol ?? ""),
+    });
+
+    return {
+      reforge: undefined,
+      upgrade: undefined,
+      bonus: undefined,
+      symbol: undefined,
+      ...itemPageSearch(upgrade ?? NO_UPGRADE),
+      level: isCharacterLevel(characterLevel) ? characterLevel : undefined,
+    };
+  },
   loader: async ({ params, location, context: { queryClient } }) => {
     const id = readPageSegment(params.itemSlug)?.id;
 
@@ -144,31 +169,6 @@ export const Route = createFileRoute("/items/$itemSlug")({
         )
       : { meta: [{ title: `${t("meta.itemTitle")} | ${t("meta.title")}` }] },
   notFoundComponent: ItemNotFound,
-  validateSearch: (search: {
-    reforge?: unknown;
-    upgrade?: unknown;
-    bonus?: unknown;
-    symbol?: unknown;
-    level?: unknown;
-  }): ItemPageSearch => {
-    const characterLevel = Number(search.level);
-
-    const upgrade = decodeItemUpgrade({
-      reforge: String(search.reforge ?? ""),
-      level: String(search.upgrade ?? ""),
-      bonus: String(search.bonus ?? ""),
-      symbol: String(search.symbol ?? ""),
-    });
-
-    return {
-      reforge: undefined,
-      upgrade: undefined,
-      bonus: undefined,
-      symbol: undefined,
-      ...itemPageSearch(upgrade ?? NO_UPGRADE),
-      level: isCharacterLevel(characterLevel) ? characterLevel : undefined,
-    };
-  },
 });
 
 const searchedUpgrade = ({

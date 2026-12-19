@@ -81,7 +81,7 @@ export const BattlePanelBattleCard = ({
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.id }}
         preload={false}
-        className="mt-3 block rounded-sm text-left outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="mt-3 block rounded-sm text-left focus-ring after:absolute after:inset-0 focus-visible:ring-offset-2"
       >
         <div className="grid min-w-0 grid-cols-2 gap-3">
           <div className="min-w-0">

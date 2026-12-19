@@ -41,7 +41,7 @@ export function FightListRow({
         onClick={() => onSelect(index)}
         className={cn(
           FIGHT_LIST_COLUMNS,
-          "size-full text-left text-[0.8125rem] tabular-nums outline-none hover:bg-accent/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "size-full text-left text-[0.8125rem] tabular-nums focus-ring-inset hover:bg-accent/35",
           isSelected && "bg-primary/12 hover:bg-primary/12",
         )}
       >

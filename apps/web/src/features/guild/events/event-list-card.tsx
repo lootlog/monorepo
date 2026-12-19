@@ -148,9 +148,8 @@ export const EventListCard = ({
           </Button>
           {canDeleteEvent && (
             <Button
-              variant="ghost"
+              variant="ghost-destructive"
               size="icon-sm"
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               aria-label={t("events.deleteNamed", { name: event.name })}
               title={t("events.deleteNamed", { name: event.name })}
               onClick={() => setEventToDelete(event)}

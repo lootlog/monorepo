@@ -74,7 +74,7 @@ const TimerItem: FC<TimerItemProps> = ({
               heroId: timer.heroId ?? "",
             }}
             onClick={onNavigate}
-            className="group/timer flex items-center gap-2 px-5 py-1.5 outline-none transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/timer flex items-center gap-2 px-5 py-1.5 focus-ring-inset transition-colors hover:bg-primary/10 focus-visible:bg-primary/10"
           >
             <SpawnWindowRing
               minSpawnTimestamp={timer.minSpawnTimestamp}
@@ -211,7 +211,7 @@ export const EventTimersList: FC<EventTimersListProps> = ({
             e.stopPropagation();
             setIsExpanded((currentValue) => !currentValue);
           }}
-          className="flex w-full items-center gap-1.5 py-1.5 pr-5 pl-11 text-xs text-muted-foreground outline-none transition-colors hover:bg-primary/10 hover:text-foreground focus-visible:bg-primary/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex w-full items-center gap-1.5 py-1.5 pr-5 pl-11 text-xs text-muted-foreground focus-ring-inset transition-colors hover:bg-primary/10 hover:text-foreground focus-visible:bg-primary/10"
           aria-expanded={isExpanded}
         >
           {isExpanded

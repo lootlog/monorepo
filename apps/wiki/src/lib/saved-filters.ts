@@ -1,6 +1,7 @@
 import { Option, Schema } from "effect";
 import { useSyncExternalStore } from "react";
 import { splitList } from "@/lib/items-search";
+import { createStoredText } from "@/lib/stored-text";
 
 export type FilterEntries = Readonly<Record<string, string>>;
 
@@ -50,16 +51,12 @@ export const areFilterEntriesEqual = (
 };
 
 export const createSavedFilterStore = (storageKey: string) => {
-  const listeners = new Set<() => void>();
+  const stored = createStoredText(storageKey);
   let cachedText: string | null = null;
   let cachedFilters = NO_SAVED_FILTERS;
 
   const read = () => {
-    let text: string | null = null;
-
-    try {
-      text = localStorage.getItem(storageKey);
-    } catch {}
+    const text = stored.read();
 
     if (text !== cachedText) {
       cachedText = text;
@@ -69,23 +66,8 @@ export const createSavedFilterStore = (storageKey: string) => {
     return cachedFilters;
   };
 
-  const write = (filters: readonly SavedFilter[]) => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(filters));
-    } catch {}
-
-    for (const listener of listeners) listener();
-  };
-
-  const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    window.addEventListener("storage", listener);
-
-    return () => {
-      listeners.delete(listener);
-      window.removeEventListener("storage", listener);
-    };
-  };
+  const write = (filters: readonly SavedFilter[]) =>
+    stored.write(JSON.stringify(filters));
 
   const save = (label: string, filters: FilterEntries) =>
     write([...read(), { id: crypto.randomUUID(), label, filters }]);
@@ -93,7 +75,7 @@ export const createSavedFilterStore = (storageKey: string) => {
   const remove = (id: string) =>
     write(read().filter((filter) => filter.id !== id));
 
-  return { subscribe, read, save, remove };
+  return { subscribe: stored.subscribe, read, save, remove };
 };
 
 export type SavedFilterStore = ReturnType<typeof createSavedFilterStore>;

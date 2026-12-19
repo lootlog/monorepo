@@ -91,9 +91,9 @@ const computeTileViewState = (
 
   const cardClass =
     !editable && isInCompletedLine && isCompletedBySelected
-      ? "border-emerald-500/80 bg-emerald-500/15"
+      ? "border-signal-ready/80 bg-signal-ready/15"
       : isCompletedBySelected
-        ? "border-emerald-500/50 bg-emerald-500/10"
+        ? "border-signal-ready/50 bg-signal-ready/10"
         : isLockedByOther
           ? "border-border/50 bg-muted/40 opacity-70"
           : "border-border bg-card hover:border-primary/50 hover:bg-accent/30";
@@ -193,7 +193,7 @@ export const BingoBoardCell = ({
             </span>
           ) : null}
           {view.isCompletedBySelected ? (
-            <CheckCircle2 className="size-4 text-emerald-500" />
+            <CheckCircle2 className="size-4 text-signal-ready" />
           ) : view.isLockedByOther ? (
             <Lock className="size-3.5 text-muted-foreground" />
           ) : null}
@@ -237,7 +237,7 @@ export const BingoBoardCell = ({
             <div
               className={cn(
                 "h-full rounded-full transition-all",
-                view.isCompletedBySelected ? "bg-emerald-500" : "bg-primary",
+                view.isCompletedBySelected ? "bg-signal-ready" : "bg-primary",
               )}
               style={{ width: `${view.fillWidth}%` }}
             />

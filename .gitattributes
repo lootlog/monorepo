@@ -115,3 +115,7 @@ apps/discord-bot/src/commands/command-messages.ts size-limit-exempt
 
 # Aura owns one frame lifecycle with shared timing, particle state and layer snapshots.
 apps/game-client/src/features/character-auras/engine/render.ts size-limit-exempt
+
+# The map ping controller owns one canvas render loop with its geometry, ring
+# cache and active-ping state, so it stays whole.
+apps/game-client/src/features/pings/map-ping-controller.ts size-limit-exempt

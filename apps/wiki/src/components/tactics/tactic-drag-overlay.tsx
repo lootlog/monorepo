@@ -5,7 +5,7 @@ import { useTacticDnd } from "./tactic-dnd";
 export function TacticDragOverlay() {
   const { drag } = useTacticDnd();
 
-  if (!drag) return null;
+  if (!drag || typeof document === "undefined") return null;
 
   return createPortal(
     <div

@@ -72,7 +72,7 @@ export const KillMapAssignmentGroup = ({
           render={
             <button
               type="button"
-              className="absolute inset-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute inset-0 rounded-lg focus-ring"
               aria-label={t(
                 "events.killDetail.mapCoverage.assignmentPeriodsAccessible",
                 {

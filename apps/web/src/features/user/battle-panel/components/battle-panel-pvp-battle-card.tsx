@@ -39,7 +39,7 @@ export const BattlePanelPvpBattleCard = ({
       {...link}
       data-list-tile
       className={cn(
-        "block w-full py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "block w-full py-3 text-left focus-ring-inset",
         LIST_TILE_HOVER_CLASS,
         LIST_TILE_RULE_CLASS,
         LIST_TILE_INSET_CLASS,

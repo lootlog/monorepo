@@ -16,7 +16,7 @@ import { PORTAL_SITES } from "@lootlog/ui/lib/portal-sites";
 import { useSiteNames } from "@/hooks/use-site-names";
 
 const navigationLinkClassName =
-  "rounded-md transition-colors hover:text-[var(--broadcast-lime)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background";
+  "rounded-md transition-colors hover:text-[var(--broadcast-lime)] focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background";
 
 const headerSites = PORTAL_SITES.filter(
   (site) => site.id === "docs" || site.id === "wiki",
@@ -118,7 +118,7 @@ export function LandingHeader() {
         href={links.support}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-md text-[var(--broadcast-coral)] hover:text-[var(--broadcast-white)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="inline-flex items-center gap-2 rounded-md text-[var(--broadcast-coral)] hover:text-[var(--broadcast-white)] focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
         <Heart className="size-3.5" aria-hidden="true" />
         {t("landing.header.support")}
@@ -168,7 +168,7 @@ export function LandingHeader() {
       <div className="mx-auto flex h-24 items-center justify-center px-5 sm:px-8 lg:px-12">
         <Link
           to="/"
-          className="fixed left-3 top-6 z-50 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--broadcast-ink)] px-3 text-xl font-black tracking-[-0.035em] text-[var(--broadcast-white)] sm:left-8 lg:left-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          className="fixed left-3 top-6 z-50 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--broadcast-ink)] px-3 text-xl font-black tracking-[-0.035em] text-[var(--broadcast-white)] sm:left-8 lg:left-10 focus-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           <LootlogMark className="size-7 shrink-0" />
           <span className="max-[379px]:sr-only">

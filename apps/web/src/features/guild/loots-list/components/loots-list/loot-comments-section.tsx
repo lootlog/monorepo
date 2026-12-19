@@ -33,7 +33,7 @@ export const LootCommentsSection = ({
             <button
               type="button"
               className={cn(
-                "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/20 hover:text-foreground focus-ring-inset",
                 LIST_TILE_INSET_CLASS,
               )}
             />

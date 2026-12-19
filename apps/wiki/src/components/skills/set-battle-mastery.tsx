@@ -162,7 +162,7 @@ export function SetBattleMastery({
                   disabled={isFull}
                   aria-label={t("skills.mastery.add", { action: name })}
                   onClick={() => queue(action)}
-                  className="group flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border/70 bg-background p-1 pr-2 text-left outline-none transition-colors hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                  className="group flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border/70 bg-background p-1 pr-2 text-left focus-ring transition-colors hover:border-primary/50 hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
                 >
                   <MasteryActionLabel
                     name={name}

@@ -180,7 +180,7 @@ export function FightList({
               column: t(`fightPage.columns.${column.key}`),
             })}
             className={cn(
-              "flex min-w-0 items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-w-0 items-center gap-1 rounded-sm focus-ring hover:text-foreground",
               column.align,
               position === 1 && "col-start-3",
               view.sort.key === column.key && "text-foreground",

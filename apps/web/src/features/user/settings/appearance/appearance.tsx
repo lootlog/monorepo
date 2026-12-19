@@ -173,13 +173,12 @@ export const AppearanceSettings: FC = () => {
                       theme={userTheme}
                       trigger={
                         <Button
-                          variant="ghost"
+                          variant="ghost-destructive"
                           size="icon-sm"
                           aria-label={t(
                             "settings.appearance.actions.deleteLabel",
                             { name: userTheme.name },
                           )}
-                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="size-4" />
                         </Button>

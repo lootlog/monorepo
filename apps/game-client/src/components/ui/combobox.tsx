@@ -1,6 +1,5 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronDown, Search } from "lucide-react";
-import * as React from "react";
 import { cn } from "cn";
 import {
   selectGroupLabelClassName,
@@ -23,35 +22,32 @@ type ComboboxTriggerProps = BaseCombobox.Trigger.Props & {
   variant?: "default" | "strip";
 };
 
-const ComboboxTrigger = React.forwardRef<
-  HTMLButtonElement,
-  ComboboxTriggerProps
->(
-  (
-    { className, children, size = "default", variant = "default", ...props },
-    ref,
-  ) => (
-    <BaseCombobox.Trigger
-      ref={ref}
-      data-slot="combobox-trigger"
-      data-size={size}
-      data-variant={variant}
-      className={cn(
-        selectTriggerClassName,
-        variant === "strip" && selectTriggerStripClassName,
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <BaseCombobox.Icon
-        render=<ChevronDown className="ll:size-3.5 ll:opacity-70" />
-      />
-    </BaseCombobox.Trigger>
-  ),
+const ComboboxTrigger = ({
+  className,
+  children,
+  size = "default",
+  variant = "default",
+  ref,
+  ...props
+}: ComboboxTriggerProps) => (
+  <BaseCombobox.Trigger
+    ref={ref}
+    data-slot="combobox-trigger"
+    data-size={size}
+    data-variant={variant}
+    className={cn(
+      selectTriggerClassName,
+      variant === "strip" && selectTriggerStripClassName,
+      className,
+    )}
+    {...props}
+  >
+    {children}
+    <BaseCombobox.Icon
+      render=<ChevronDown className="ll:size-3.5 ll:opacity-70" />
+    />
+  </BaseCombobox.Trigger>
 );
-
-ComboboxTrigger.displayName = "ComboboxTrigger";
 
 type ComboboxContentProps = BaseCombobox.Popup.Props &
   Pick<
@@ -59,49 +55,44 @@ type ComboboxContentProps = BaseCombobox.Popup.Props &
     "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding"
   >;
 
-const ComboboxContent = React.forwardRef<HTMLDivElement, ComboboxContentProps>(
-  (
-    {
-      align = "start",
-      alignOffset,
-      className,
-      collisionPadding = 8,
-      side = "bottom",
-      sideOffset = 4,
-      ...props
-    },
-    ref,
-  ) => (
-    <BaseCombobox.Portal container={getLootlogPortalContainer()}>
-      <BaseCombobox.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        collisionPadding={collisionPadding}
-        side={side}
-        sideOffset={sideOffset}
-        className="ll:z-[500] ll:min-w-[var(--anchor-width)]"
-      >
-        <BaseCombobox.Popup
-          ref={ref}
-          data-slot="combobox-content"
-          className={cn(
-            selectPopupClassName,
-            "ll:group/combobox-content ll:flex ll:w-[max(var(--anchor-width),12rem)] ll:max-w-[var(--available-width)] ll:flex-col ll:overflow-hidden",
-            className,
-          )}
-          {...props}
-        />
-      </BaseCombobox.Positioner>
-    </BaseCombobox.Portal>
-  ),
+const ComboboxContent = ({
+  align = "start",
+  alignOffset,
+  className,
+  collisionPadding = 8,
+  side = "bottom",
+  sideOffset = 4,
+  ref,
+  ...props
+}: ComboboxContentProps) => (
+  <BaseCombobox.Portal container={getLootlogPortalContainer()}>
+    <BaseCombobox.Positioner
+      align={align}
+      alignOffset={alignOffset}
+      collisionPadding={collisionPadding}
+      side={side}
+      sideOffset={sideOffset}
+      className="ll:z-[500] ll:min-w-[var(--anchor-width)]"
+    >
+      <BaseCombobox.Popup
+        ref={ref}
+        data-slot="combobox-content"
+        className={cn(
+          selectPopupClassName,
+          "ll:group/combobox-content ll:flex ll:w-[max(var(--anchor-width),12rem)] ll:max-w-[var(--available-width)] ll:flex-col ll:overflow-hidden",
+          className,
+        )}
+        {...props}
+      />
+    </BaseCombobox.Positioner>
+  </BaseCombobox.Portal>
 );
 
-ComboboxContent.displayName = "ComboboxContent";
-
-const ComboboxInput = React.forwardRef<
-  HTMLInputElement,
-  BaseCombobox.Input.Props
->(({ className, ...props }, ref) => (
+const ComboboxInput = ({
+  className,
+  ref,
+  ...props
+}: BaseCombobox.Input.Props) => (
   <div className="ll:relative ll:shrink-0 ll:border-0 ll:border-b ll:border-solid ll:border-border ll:p-1">
     <Search
       className="ll:pointer-events-none ll:absolute ll:start-2.5 ll:top-1/2 ll:size-3.5 ll:-translate-y-1/2 ll:text-muted-foreground"
@@ -121,49 +112,48 @@ const ComboboxInput = React.forwardRef<
       {...props}
     />
   </div>
-));
-
-ComboboxInput.displayName = "ComboboxInput";
-
-const ComboboxList = React.forwardRef<HTMLDivElement, BaseCombobox.List.Props>(
-  ({ className, ...props }, ref) => (
-    <ScrollArea className="ll:max-h-[min(16rem,var(--available-height))] ll:overscroll-contain">
-      <BaseCombobox.List
-        ref={ref}
-        data-slot="combobox-list"
-        className={cn(
-          "ll:flex ll:w-full ll:flex-col ll:p-1 ll:data-[empty]:p-0",
-          className,
-        )}
-        {...props}
-      />
-    </ScrollArea>
-  ),
 );
 
-ComboboxList.displayName = "ComboboxList";
-
-const ComboboxItem = React.forwardRef<HTMLDivElement, BaseCombobox.Item.Props>(
-  ({ className, children, ...props }, ref) => (
-    <BaseCombobox.Item
+const ComboboxList = ({
+  className,
+  ref,
+  ...props
+}: BaseCombobox.List.Props) => (
+  <ScrollArea className="ll:max-h-[min(16rem,var(--available-height))] ll:overscroll-contain">
+    <BaseCombobox.List
       ref={ref}
-      data-slot="combobox-item"
-      className={cn(selectItemClassName, className)}
+      data-slot="combobox-list"
+      className={cn(
+        "ll:flex ll:w-full ll:flex-col ll:p-1 ll:data-[empty]:p-0",
+        className,
+      )}
       {...props}
-    >
-      <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
-        {children}
-      </span>
-      <BaseCombobox.ItemIndicator
-        render=<span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center" />
-      >
-        <Check className="ll:size-3.5" />
-      </BaseCombobox.ItemIndicator>
-    </BaseCombobox.Item>
-  ),
+    />
+  </ScrollArea>
 );
 
-ComboboxItem.displayName = "ComboboxItem";
+const ComboboxItem = ({
+  className,
+  children,
+  ref,
+  ...props
+}: BaseCombobox.Item.Props) => (
+  <BaseCombobox.Item
+    ref={ref}
+    data-slot="combobox-item"
+    className={cn(selectItemClassName, className)}
+    {...props}
+  >
+    <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
+      {children}
+    </span>
+    <BaseCombobox.ItemIndicator
+      render=<span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center" />
+    >
+      <Check className="ll:size-3.5" />
+    </BaseCombobox.ItemIndicator>
+  </BaseCombobox.Item>
+);
 
 const ComboboxGroup = (props: BaseCombobox.Group.Props) => (
   <BaseCombobox.Group data-slot="combobox-group" {...props} />

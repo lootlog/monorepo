@@ -3,13 +3,13 @@ import { chance } from "./fight-hit-effects";
 import type { RollKind, Rolls } from "./fight-random";
 import { buffTotal } from "./fight-skills";
 import {
-  clamp,
   type Element,
   isBelow,
   type FighterState,
   type Profession,
   type ResourceDrain,
 } from "./fight-state";
+import { clamp } from "es-toolkit";
 
 export type Drained = { readonly amount: number; readonly reduced: number };
 

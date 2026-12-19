@@ -16,7 +16,7 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { AtSign, BarChart3, ExternalLink, Hash, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCopyToClipboard } from "usehooks-ts";
+import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type MemberProfileCardProps = {
@@ -32,7 +32,7 @@ export const MemberProfileCard = ({
 }: MemberProfileCardProps) => {
   const { t } = useTranslation();
   const { data: accessPolicy } = useGuildPermissions();
-  const [, copy] = useCopyToClipboard();
+  const { copy } = useClipboardCopy();
 
   const roleColor = discordRoleCssColor(member.color);
   const bannerColor = roleColor ?? "var(--muted-foreground)";

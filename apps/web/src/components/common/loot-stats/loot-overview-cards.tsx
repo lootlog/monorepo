@@ -5,12 +5,7 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import type { LootStatsResponseDtoOverview } from "@lootlog/client/main";
 import { Crown, Layers, Package, Sword } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PRODUCT_LOCALE, formatNumber } from "@lootlog/domain/locale";
-
-const percentFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
-  style: "percent",
-  maximumFractionDigits: 1,
-});
+import { formatNumber, formatShare } from "@lootlog/domain/locale";
 
 type LootOverviewCardsProps = {
   data?: LootStatsResponseDtoOverview;
@@ -29,7 +24,7 @@ export const LootOverviewCards = ({
 
   const itemShare = (count: number) =>
     t("loots.stats.overview.itemShare", {
-      value: percentFormatter.format(totalItems > 0 ? count / totalItems : 0),
+      value: formatShare(totalItems > 0 ? count / totalItems : 0),
     });
 
   const kpis = [

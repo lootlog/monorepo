@@ -18,7 +18,7 @@ export function LiveFeedShowOlder({ expanded, hiddenCount, onToggle }: Props) {
       aria-expanded={expanded}
       onClick={onToggle}
       className={cn(
-        "flex h-10 w-full items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-muted/20 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "flex h-10 w-full items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground focus-ring-inset transition-colors hover:bg-muted/20 hover:text-foreground",
         LIST_TILE_RULE_CLASS,
       )}
     >

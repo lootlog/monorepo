@@ -209,7 +209,7 @@ export function SetBattleAi({
                   })
                 }
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 rounded-lg border p-1 pr-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                  "flex cursor-pointer items-center gap-2 rounded-lg border p-1 pr-2.5 text-sm focus-ring transition-colors motion-reduce:transition-none",
                   isIdle
                     ? "border-dashed border-border text-muted-foreground line-through"
                     : "border-border/70 bg-background hover:border-primary/50",

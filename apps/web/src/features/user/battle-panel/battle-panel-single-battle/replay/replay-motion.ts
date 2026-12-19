@@ -1,6 +1,7 @@
 import type { ReplayEvent } from "@lootlog/battle-processor/replay-timeline";
+import { clamp } from "es-toolkit";
 
-export const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+export const clamp01 = (value: number) => clamp(value, 0, 1);
 
 export const easeOutCubic = (value: number) => 1 - (1 - clamp01(value)) ** 3;
 

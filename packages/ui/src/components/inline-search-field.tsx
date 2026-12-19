@@ -35,7 +35,7 @@ export const InlineSearchField = ({
         type="button"
         aria-label={clearLabel}
         onClick={onClear}
-        className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-foreground/10 focus-ring"
       >
         <X aria-hidden="true" className="size-3.5" />
       </button>

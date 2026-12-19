@@ -35,7 +35,7 @@ export function SavedSetRow({
         type="button"
         aria-pressed={isSelected}
         onClick={onSelect}
-        className="min-w-0 flex-1 cursor-pointer rounded-sm px-2 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-w-0 flex-1 cursor-pointer rounded-sm px-2 py-1 text-left focus-ring"
       >
         <span className="block truncate text-sm font-medium">{saved.name}</span>
         <span className="block truncate text-xs text-muted-foreground">

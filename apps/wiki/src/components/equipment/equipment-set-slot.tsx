@@ -57,7 +57,7 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
           onClick={() => pickItem(slot.id)}
           className={cn(
             SLOT_FRAME,
-            "cursor-pointer border-border/60 text-muted-foreground outline-none hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
+            "cursor-pointer border-border/60 text-muted-foreground focus-ring hover:border-primary/50 hover:text-primary",
           )}
         >
           <EquipmentSlotIcon slot={slot.id} className="size-5" />
@@ -126,7 +126,7 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
             })}
             disabled={locks.disabled}
             onClick={() => locks.toggle(buildSlot)}
-            className="absolute -right-1.5 -bottom-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute -right-1.5 -bottom-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground focus-ring"
           >
             <Lock aria-hidden="true" className="size-2.5" />
           </button>
@@ -136,7 +136,7 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
         type="button"
         aria-label={t("equipment.unequip", { item: item.name })}
         onClick={() => unequip(slot.id)}
-        className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-0 outline-none transition-opacity group-hover/slot:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:opacity-100 motion-reduce:transition-none"
+        className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full border border-border bg-popover text-muted-foreground opacity-0 focus-ring transition-opacity group-hover/slot:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none"
       >
         <X aria-hidden="true" className="size-2.5" />
       </button>

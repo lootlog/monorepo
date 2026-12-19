@@ -26,7 +26,7 @@ export function BossPicker({ bosses, pickedKey, onPick }: BossPickerProps) {
               aria-pressed={isPicked}
               onClick={() => onPick(boss.key)}
               className={cn(
-                "flex w-24 flex-col items-center gap-1.5 overflow-hidden rounded-lg px-1.5 pt-2 pb-2.5 outline-none transition-[background-color,opacity] duration-150 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                "flex w-24 flex-col items-center gap-1.5 overflow-hidden rounded-lg px-1.5 pt-2 pb-2.5 focus-ring transition-[background-color,opacity] duration-150 motion-reduce:transition-none",
                 isPicked
                   ? "bg-foreground/10"
                   : "opacity-60 hover:bg-foreground/5 hover:opacity-100",

@@ -13,7 +13,7 @@ export function HomeTools() {
           <li key={section.link.to} className="border-b border-border/40">
             <Link
               {...section.link}
-              className="group/tool flex h-full items-start gap-4 rounded-md px-2 py-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/tool flex h-full items-start gap-4 rounded-md px-2 py-5 focus-ring"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover/tool:bg-primary/12 group-hover/tool:text-primary group-focus-visible/tool:bg-primary/12 group-focus-visible/tool:text-primary">
                 <Icon aria-hidden="true" className="size-5" />

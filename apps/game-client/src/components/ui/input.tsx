@@ -22,34 +22,37 @@ type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
   size?: InputSize;
 };
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, variant = "default", size = "sm", ...props }, ref) => {
-    return (
-      <input
-        ref={ref}
-        type={type}
-        data-slot="input"
-        data-size={size}
-        onMouseDown={(evt) => {
-          evt.stopPropagation();
-        }}
-        className={cn(
-          "ll:placeholder:text-muted-foreground ll:[&::selection]:bg-primary ll:[&::selection]:text-primary-foreground ll:flex ll:w-full ll:min-w-0 ll:bg-transparent ll:pb-0 ll:text-[13px] ll:mobile:min-h-10 ll:mobile:text-[16px] ll:text-foreground ll:transition-[color,box-shadow] ll:outline-none ll:disabled:pointer-events-none ll:disabled:cursor-not-allowed ll:disabled:opacity-50",
-          inputSizeClasses[size],
-          inputVariantClasses[variant],
-          variant !== "borderless" &&
-            "ll:focus-visible:border-ring ll:focus-visible:ring-ring/50 ll:focus-visible:ring-[3px]",
-          {
-            "ll:!cursor-not-allowed": props.disabled,
-          },
-          className,
-        )}
-        {...props}
-      />
-    );
-  },
-);
-
-Input.displayName = "Input";
+const Input = ({
+  className,
+  type,
+  variant = "default",
+  size = "sm",
+  ref,
+  ...props
+}: InputProps) => {
+  return (
+    <input
+      ref={ref}
+      type={type}
+      data-slot="input"
+      data-size={size}
+      onMouseDown={(evt) => {
+        evt.stopPropagation();
+      }}
+      className={cn(
+        "ll:placeholder:text-muted-foreground ll:[&::selection]:bg-primary ll:[&::selection]:text-primary-foreground ll:flex ll:w-full ll:min-w-0 ll:bg-transparent ll:pb-0 ll:text-[13px] ll:mobile:min-h-10 ll:mobile:text-[16px] ll:text-foreground ll:transition-[color,box-shadow] ll:outline-none ll:disabled:pointer-events-none ll:disabled:cursor-not-allowed ll:disabled:opacity-50",
+        inputSizeClasses[size],
+        inputVariantClasses[variant],
+        variant !== "borderless" &&
+          "ll:focus-visible:border-ring ll:focus-visible:ring-ring/50 ll:focus-visible:ring-[3px]",
+        {
+          "ll:!cursor-not-allowed": props.disabled,
+        },
+        className,
+      )}
+      {...props}
+    />
+  );
+};
 
 export { Input };

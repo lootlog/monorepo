@@ -49,7 +49,7 @@ export function HeroBoss() {
       <Link
         to="/npcs/$npcSlug"
         params={npcPageParams(monster)}
-        className="group/boss flex flex-col items-center gap-6 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group/boss flex flex-col items-center gap-6 rounded-xl focus-ring"
       >
         <span
           key={monster.key}

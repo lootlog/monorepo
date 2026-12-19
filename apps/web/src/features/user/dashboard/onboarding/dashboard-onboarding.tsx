@@ -6,7 +6,6 @@ import {
 } from "@lootlog/ui/components/tooltip";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Blocks, ExternalLink, ListChecks, PlusCircle, X } from "lucide-react";
-import { useLocalStorage } from "usehooks-ts";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -24,6 +23,8 @@ import type {
 } from "./onboarding-steps";
 import { DashboardOnboardingStep } from "./dashboard-onboarding-step";
 import { useDashboardOnboarding } from "./use-dashboard-onboarding";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 const TITLE_ID = "dashboard-onboarding-title";
 
@@ -35,6 +36,7 @@ export const DashboardOnboarding = () => {
   const [dismissed, setDismissed] = useLocalStorage(
     "lootlog:dashboard:onboarding-dismissed",
     false,
+    Schema.Boolean,
   );
 
   if (!steps) return null;

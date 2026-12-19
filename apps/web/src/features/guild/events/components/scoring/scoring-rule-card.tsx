@@ -73,7 +73,7 @@ export const ScoringRuleCard = ({
             render={
               <button
                 type="button"
-                className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 p-3 text-left transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 p-3 text-left transition-colors hover:bg-muted/30 focus-ring-inset"
               >
                 <span
                   className={cn(

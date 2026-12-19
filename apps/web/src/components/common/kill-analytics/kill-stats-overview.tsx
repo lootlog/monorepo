@@ -10,7 +10,7 @@ import { sum } from "es-toolkit";
 import { Swords } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { PRODUCT_LOCALE, formatNumber } from "@lootlog/domain/locale";
+import { formatNumber, formatShare } from "@lootlog/domain/locale";
 
 const NPC_TYPE_FILLS: Partial<Record<KilledNpcType, string>> = {
   ELITE2: "bg-primary",
@@ -20,11 +20,6 @@ const NPC_TYPE_FILLS: Partial<Record<KilledNpcType, string>> = {
   EVENT_HERO: "bg-primary/35",
   TITAN: "bg-primary/25",
 };
-
-const shareFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
-  style: "percent",
-  maximumFractionDigits: 1,
-});
 
 type KillStatsOverviewProps = {
   total?: number;
@@ -132,7 +127,7 @@ export const KillStatsOverview = ({
                 </span>
                 {total > 0 && (
                   <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                    {shareFormatter.format(kills / total)}
+                    {formatShare(kills / total)}
                   </span>
                 )}
               </span>

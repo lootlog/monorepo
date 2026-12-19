@@ -4,13 +4,13 @@ import type { DamageOverTimeKind, DamageTick } from "./fight-events";
 import { poisonWeakeningOf, pooledWeakening } from "./fight-hit-effects";
 import { buffTotal } from "./fight-skills";
 import {
-  clamp,
   hasDamageOverTime,
   isImmune,
   type DamageOverTime,
   type FighterState,
   type SkillDamageOverTime,
 } from "./fight-state";
+import { clamp } from "es-toolkit";
 
 type PendingTick = {
   readonly kind: DamageOverTimeKind;

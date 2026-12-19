@@ -67,7 +67,7 @@ function BlogArticle() {
       url: "https://lootlog.pl",
     },
     mainEntityOfPage: `https://lootlog.pl${post.path}`,
-    inLanguage: "pl-PL",
+    inLanguage: PRODUCT_LOCALE,
   };
 
   return (

@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { CreatorItemResults } from "@/components/items/creator-item-results";
 import { ItemResults } from "@/components/items/item-results";
 import { ItemsFilterPanel } from "@/components/items/items-filter-panel";
-import { useDebouncedQuery } from "@/hooks/use-debounced-query";
+import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
 import { useTestItems } from "@/hooks/use-test-items";
 import { creatorItemsMatching } from "@/lib/creator-item-search";
 import { testItemCatalogItem } from "@/lib/test-items";
@@ -150,6 +150,8 @@ const activeFilters = (search: ItemsSearch): ActiveFilter[] => [
 export const Route = createFileRoute("/items/")({
   staticData: { wikiLayout: BROWSER_LAYOUT },
   component: ItemsRoute,
+  validateSearch: validateItemsSearch,
+  search: { middlewares: [stripSearchParams(EMPTY_ITEMS_SEARCH)] },
   loaderDeps: ({ search }) => ({
     params: toCatalogParams(search),
     onlyCreator: search.source === "creator",
@@ -168,8 +170,6 @@ export const Route = createFileRoute("/items/")({
       title: t("meta.itemsTitle"),
       description: t("meta.itemsDescription"),
     }),
-  validateSearch: validateItemsSearch,
-  search: { middlewares: [stripSearchParams(EMPTY_ITEMS_SEARCH)] },
 });
 
 function ItemsRoute() {

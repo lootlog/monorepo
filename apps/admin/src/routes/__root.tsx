@@ -16,6 +16,16 @@ import { getOperatorAccess } from "@/server/queries";
 import appCss from "@/styles/app.css?url";
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    if (location.pathname === "/sign-in") return { operator: undefined };
+
+    const access = await getOperatorAccess();
+
+    if (access.status !== "admin")
+      throw redirect({ to: "/sign-in", search: { reason: access.status } });
+
+    return { operator: { userId: access.userId, name: access.name } };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -29,16 +39,6 @@ export const Route = createRootRoute({
       { rel: "icon", href: favicon, type: "image/svg+xml" },
     ],
   }),
-  beforeLoad: async ({ location }) => {
-    if (location.pathname === "/sign-in") return { operator: undefined };
-
-    const access = await getOperatorAccess();
-
-    if (access.status !== "admin")
-      throw redirect({ to: "/sign-in", search: { reason: access.status } });
-
-    return { operator: { userId: access.userId, name: access.name } };
-  },
   shellComponent: RootDocument,
   notFoundComponent: AdminNotFound,
   errorComponent: AdminError,

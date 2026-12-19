@@ -1,14 +1,19 @@
 import { upperFirst } from "es-toolkit";
 import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useLocalStorage } from "usehooks-ts";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { cn } from "cn";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetWorldsByGuildId } from "@lootlog/client/main";
 import { ThemeSurfaceOverlay } from "@/themes/adapters";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
 
 const ALL_WORLDS_SENTINEL = "__ALL__";
+
+const WorldOrder = Schema.mutable(Schema.Array(Schema.String));
+
+const NO_WORLD_ORDER: string[] = [];
 
 type WorldSwitcherProps = {
   className?: string;
@@ -57,7 +62,12 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
 
   const worlds = externalWorlds ?? fetchedWorlds;
   const storageKey = `lootlog:guild:${guildId ?? "global"}:world-order`;
-  const [worldOrder, setWorldOrder] = useLocalStorage<string[]>(storageKey, []);
+
+  const [worldOrder, setWorldOrder] = useLocalStorage<string[]>(
+    storageKey,
+    NO_WORLD_ORDER,
+    WorldOrder,
+  );
 
   const availableWorlds = new Set(worlds);
   const orderedWorldNames = new Set(worldOrder);

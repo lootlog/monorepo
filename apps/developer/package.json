@@ -10,6 +10,7 @@
     "start": "bun server.js",
     "typecheck": "bun check",
     "lint": "oxlint . --deny-warnings",
+    "doctor": "react-doctor .",
     "test": "bun test src"
   },
   "dependencies": {

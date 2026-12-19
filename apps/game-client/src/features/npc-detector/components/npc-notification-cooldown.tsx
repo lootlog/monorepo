@@ -1,6 +1,7 @@
 import { NPC_NOTIFICATION_COOLDOWN_MS } from "@/features/npc-detector/hooks/use-npc-list-lifecycle";
 import { getCountdownRingEasing } from "@/lib/countdown-ring-easing";
 import { useEffect, useRef, useState } from "react";
+import { clamp } from "es-toolkit";
 
 const RING_RADIUS = 11;
 
@@ -12,7 +13,7 @@ type NpcNotificationCooldownProps = {
 };
 
 const getRemainingMs = (endsAt: number) =>
-  Math.min(NPC_NOTIFICATION_COOLDOWN_MS, Math.max(0, endsAt - Date.now()));
+  clamp(endsAt - Date.now(), 0, NPC_NOTIFICATION_COOLDOWN_MS);
 
 const getRingOffset = (remainingMs: number) =>
   RING_CIRCUMFERENCE * (1 - remainingMs / NPC_NOTIFICATION_COOLDOWN_MS);

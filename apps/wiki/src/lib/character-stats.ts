@@ -6,6 +6,7 @@ import type { Profession } from "@lootlog/domain/equipment-set";
 import { findEquipmentSlot } from "@lootlog/domain/equipment-slots";
 import type { SkillBonuses } from "@/lib/skills/skill-stats";
 import { SKILL_LEVEL_CAP } from "@/lib/skills/skill-tree";
+import { clamp } from "es-toolkit";
 
 type Attributes = { strength: number; agility: number; intellect: number };
 
@@ -54,7 +55,7 @@ const ATTRIBUTE_CRIT_FROM_LEVEL = 21;
 const ATTRIBUTE_CRIT_LEVEL_CAP = 300;
 
 const cappedLevel = (level: number) =>
-  Math.min(SKILL_LEVEL_CAP, Math.max(1, Math.floor(level)));
+  clamp(Math.floor(level), 1, SKILL_LEVEL_CAP);
 
 export const baseAttributes = (
   profession: Profession,

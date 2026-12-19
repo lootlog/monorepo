@@ -7,64 +7,51 @@ import { cn } from "cn";
 
 type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
 
-const ScrollArea = React.forwardRef<
-  HTMLDivElement,
-  ScrollAreaPrimitive.Root.Props & {
-    onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
-    orientation?: ScrollAreaOrientation;
-    scrollFade?: boolean;
-  }
->(
-  (
-    {
-      className,
-      children,
-      onScroll,
-      orientation = "both",
-      scrollFade = false,
-      ...props
-    },
-    ref,
-  ) => {
-    return (
-      <ScrollAreaPrimitive.Root
-        data-slot="scroll-area"
+const ScrollArea = ({
+  className,
+  children,
+  onScroll,
+  orientation = "both",
+  scrollFade = false,
+  ref,
+  ...props
+}: ScrollAreaPrimitive.Root.Props & {
+  onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
+  orientation?: ScrollAreaOrientation;
+  scrollFade?: boolean;
+}) => {
+  return (
+    <ScrollAreaPrimitive.Root
+      data-slot="scroll-area"
+      className={cn(
+        "relative flex flex-col [&:hover>[data-slot=scroll-area-scrollbar]]:opacity-100 [&:focus-within>[data-slot=scroll-area-scrollbar]]:opacity-100",
+        className,
+      )}
+      {...props}
+    >
+      <ScrollAreaPrimitive.Viewport
+        ref={ref}
+        data-slot="scroll-area-viewport"
+        data-scroll-fade-viewport={scrollFade ? "" : undefined}
         className={cn(
-          "relative flex flex-col [&:hover>[data-slot=scroll-area-scrollbar]]:opacity-100 [&:focus-within>[data-slot=scroll-area-scrollbar]]:opacity-100",
-          className,
+          "focus-visible:ring-ring/50 focus-visible:ring-[3px] size-full min-h-0 flex-1 rounded-[inherit] transition-[color,box-shadow] outline-none",
+          scrollFade &&
+            (orientation === "horizontal" ? "scroll-fade-x" : "scroll-fade-y"),
         )}
-        {...props}
+        onScroll={onScroll}
       >
-        <ScrollAreaPrimitive.Viewport
-          ref={ref}
-          data-slot="scroll-area-viewport"
-          data-scroll-fade-viewport={scrollFade ? "" : undefined}
-          className={cn(
-            "focus-visible:ring-ring/50 focus-visible:ring-[3px] size-full min-h-0 flex-1 rounded-[inherit] transition-[color,box-shadow] outline-none",
-            scrollFade &&
-              (orientation === "horizontal"
-                ? "scroll-fade-x"
-                : "scroll-fade-y"),
-          )}
-          onScroll={onScroll}
-        >
-          {scrollFade ? (
-            <ScrollAreaPrimitive.Content>
-              {children}
-            </ScrollAreaPrimitive.Content>
-          ) : (
-            children
-          )}
-        </ScrollAreaPrimitive.Viewport>
-        {orientation !== "horizontal" && <ScrollBar />}
-        {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
-        {orientation === "both" && <ScrollAreaPrimitive.Corner />}
-      </ScrollAreaPrimitive.Root>
-    );
-  },
-);
-
-ScrollArea.displayName = "ScrollArea";
+        {scrollFade ? (
+          <ScrollAreaPrimitive.Content>{children}</ScrollAreaPrimitive.Content>
+        ) : (
+          children
+        )}
+      </ScrollAreaPrimitive.Viewport>
+      {orientation !== "horizontal" && <ScrollBar />}
+      {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
+      {orientation === "both" && <ScrollAreaPrimitive.Corner />}
+    </ScrollAreaPrimitive.Root>
+  );
+};
 
 function ScrollBar({
   className,

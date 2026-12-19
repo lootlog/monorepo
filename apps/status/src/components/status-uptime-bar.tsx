@@ -14,6 +14,7 @@ import {
   type OverallStatus,
   type StatusHistoryBucket,
 } from "@lootlog/domain/infrastructure-status";
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 const BUCKET_BAR_CLASSES: Record<OverallStatus, string> = {
   operational:
@@ -26,7 +27,7 @@ const BUCKET_BAR_CLASSES: Record<OverallStatus, string> = {
     "bg-signal-alert/85 hover:bg-signal-alert focus-visible:bg-signal-alert",
 };
 
-const hourFormatter = new Intl.DateTimeFormat("pl-PL", {
+const hourFormatter = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   day: "2-digit",
   month: "2-digit",
   hour: "2-digit",

@@ -6,7 +6,8 @@ import {
 import { type AttackSpeedParts, attackSpeedParts } from "./fight-attack-speed";
 import { buffTotal } from "./fight-skills";
 import { MAX_RESISTANCE } from "@/lib/character-stats";
-import { clamp, type FighterState } from "./fight-state";
+import type { FighterState } from "./fight-state";
+import { clamp } from "es-toolkit";
 
 type ConditionId =
   | "stunned"

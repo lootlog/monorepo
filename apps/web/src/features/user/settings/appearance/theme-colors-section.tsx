@@ -156,7 +156,7 @@ export const ThemeColorsSection = () => {
       <Collapsible open={showAllColors} onOpenChange={setShowAllColors}>
         <CollapsibleTrigger
           className={cn(
-            "flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-medium outline-none hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            "flex w-full cursor-pointer items-center gap-2 py-2.5 text-left text-sm font-medium focus-ring-inset hover:bg-muted/30",
             LIST_TILE_RULE_CLASS,
             LIST_TILE_INSET_CLASS,
           )}

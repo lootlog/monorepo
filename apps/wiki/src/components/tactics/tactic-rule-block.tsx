@@ -109,7 +109,7 @@ export function TacticRuleBlock({
               { label: `${position}. ${action.name}`, tone: RULE_TONE },
             )
           }
-          className="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground select-none [-webkit-touch-callout:none] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
+          className="flex size-7 shrink-0 cursor-grab items-center justify-center rounded-md text-muted-foreground select-none [-webkit-touch-callout:none] hover:bg-muted hover:text-foreground focus-ring active:cursor-grabbing"
         >
           <GripVertical aria-hidden="true" className="size-4" />
         </button>

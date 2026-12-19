@@ -1,5 +1,4 @@
 import { DashboardActivitySkeleton } from "./dashboard-activity-skeleton";
-import { useLocalStorage } from "usehooks-ts";
 import { useState, type CSSProperties } from "react";
 import "./dashboard-activity.css";
 import { useTranslation } from "react-i18next";
@@ -16,17 +15,23 @@ import {
 } from "@/components/common/activity-heatmap/activity-calendar";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { useFormatOnlineDuration } from "@/utils/date/format-duration";
+import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
+import { Schema } from "effect";
+
+const ActivityMode = Schema.Literals(["online", "kills"]);
+
+type ActivityMode = typeof ActivityMode.Type;
 
 export function DashboardActivity() {
   const { t } = useTranslation();
   const formatOnlineDuration = useFormatOnlineDuration();
 
-  const [storedMode, setMode] = useLocalStorage<string>(
+  const [mode, setMode] = useLocalStorage<ActivityMode>(
     "lootlog:dashboard:activity-mode",
     "online",
+    ActivityMode,
   );
 
-  const mode = storedMode === "kills" ? "kills" : "online";
   const [range] = useState(() => calendarRange(new Date(), 112));
 
   const calendarStyle: CSSProperties & { "--activity-weeks": number } = {

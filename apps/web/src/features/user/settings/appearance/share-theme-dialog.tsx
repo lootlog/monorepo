@@ -76,10 +76,10 @@ export const ShareThemeDialog = ({ theme, trigger }: ShareThemeDialogProps) => {
             {theme.shareToken ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant="ghost-destructive"
                 icon=<Link2Off className="size-4" />
                 loading={unshare.isPending}
-                className="mr-auto text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className="mr-auto"
                 onClick={() =>
                   unshare.mutate(theme.id, {
                     onSuccess: () =>

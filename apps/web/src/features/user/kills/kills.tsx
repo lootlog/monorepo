@@ -7,7 +7,8 @@ import {
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useDebounceCallback, useMediaQuery } from "usehooks-ts";
+import { useMediaQuery } from "usehooks-ts";
+import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
 import { type SortingState, useTable } from "@tanstack/react-table";
 import { Table } from "@lootlog/ui/components/table";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
@@ -70,10 +71,9 @@ export const KillsPage: React.FC = () => {
   const [query, setQuery] = useSearchParamsState(killsSearchParams);
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
-  const [searchDraft, setSearchDraft] = useState(query.search);
-
-  const publishSearch = useDebounceCallback(
-    (search: string) => setQuery({ search }),
+  const [searchDraft, setSearchDraft] = useDebouncedQuery(
+    query.search,
+    (search) => setQuery({ search }),
     DRAFT_PUBLISH_DELAY_MS,
   );
 
@@ -124,13 +124,7 @@ export const KillsPage: React.FC = () => {
     setQuery({ npcType: npcTypes ?? null });
   };
 
-  const handleSearchChange = (search: string) => {
-    setSearchDraft(search);
-    publishSearch(search);
-  };
-
   const handleResetFilters = () => {
-    publishSearch.cancel();
     setSearchDraft("");
     setQuery({
       world: null,
@@ -253,7 +247,7 @@ export const KillsPage: React.FC = () => {
           <KillStatsSearch
             value={searchDraft}
             placeholder={t("kills.ranking.search")}
-            onChange={handleSearchChange}
+            onChange={setSearchDraft}
           />
         }
         filters={<KillStatsFilters {...filterProps} />}

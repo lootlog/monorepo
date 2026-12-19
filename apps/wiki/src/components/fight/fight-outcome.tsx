@@ -42,10 +42,10 @@ export function FightOutcome({
       className="flex flex-col"
     >
       {isStale ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-amber-500/15 px-3 py-1.5 text-sm text-foreground sm:px-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-signal-timer/15 px-3 py-1.5 text-sm text-foreground sm:px-4">
           <RefreshCw
             aria-hidden="true"
-            className="size-4 shrink-0 text-amber-500"
+            className="size-4 shrink-0 text-signal-timer"
           />
           <span className="min-w-0 flex-1 font-medium">
             {t("fightPage.stale")}

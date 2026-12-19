@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "cn";
 
 export const LOOTLOG_STRIP_TILE_CLASS =
-  "flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-lg pt-1 pb-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5 rounded-lg pt-1 pb-0.5 focus-ring";
 
 type LootlogStripTileProps = {
   children: ReactNode;

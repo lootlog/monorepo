@@ -22,6 +22,7 @@ import {
 import { buildReplayRenderLabels } from "./replay-render-labels";
 import { renderFrame } from "./replay-renderer";
 import { loadReplayAssets } from "./replay-asset-loader";
+import { clamp } from "es-toolkit";
 
 export type ReplaySpeed = "0.5" | "1" | "2";
 
@@ -234,7 +235,7 @@ export const useBattleReplayPlayer = ({
   );
 
   const seekTo = (nextTimeMs: number) => {
-    const clamped = Math.max(0, Math.min(timeline.totalDurationMs, nextTimeMs));
+    const clamped = clamp(nextTimeMs, 0, timeline.totalDurationMs);
     currentTimeRef.current = clamped;
     setCurrentTimeMs(clamped);
     paintCanvas(clamped);

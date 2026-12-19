@@ -42,7 +42,7 @@ export function FightWinnerHpChart({
                   won: formatNumber(bucket.wins[0] ?? 0),
                   lost: formatNumber(bucket.wins[1] ?? 0),
                 })}
-                className="flex h-full min-w-0 flex-1 flex-col-reverse rounded-t-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-full min-w-0 flex-1 flex-col-reverse rounded-t-xs focus-ring hover:bg-accent/50"
               >
                 {OUTCOMES.map((outcome, team) => (
                   <span

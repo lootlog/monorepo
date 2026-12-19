@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Swords, Undo2 } from "lucide-react";
-import { formatNumber } from "@lootlog/domain/locale";
+import { formatNumber, PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
@@ -128,7 +128,7 @@ export function BuildResultSummary({
           {sparring ? (
             <p className={NOTE}>
               {t(`buildFinder.sparringNote.${side}`, {
-                boost: sparring.boost.toLocaleString("pl-PL", {
+                boost: sparring.boost.toLocaleString(PRODUCT_LOCALE, {
                   maximumFractionDigits: 1,
                 }),
               })}

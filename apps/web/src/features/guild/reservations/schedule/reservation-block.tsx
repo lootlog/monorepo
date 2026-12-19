@@ -70,7 +70,7 @@ export function ReservationBlock({
         organization: reservation.sourceOrganization.name,
       })}
       className={cn(
-        "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-sm focus-ring transition-colors focus-visible:ring-offset-1",
         isPartner
           ? "border-border bg-muted/70 hover:bg-muted"
           : "border-primary/50 bg-primary/20 hover:bg-primary/30",

@@ -2,6 +2,7 @@ import { getTimerRemovalAt } from "@lootlog/domain/timers";
 import type { Timer } from "@/api/timers.api";
 import { getTimerEpoch } from "@/features/timers/utils/timers-utils";
 import { useEffect, useReducer } from "react";
+import { clamp } from "es-toolkit";
 
 const MAX_TIMEOUT_DELAY_MS = 2_147_483_647;
 
@@ -61,7 +62,7 @@ export const useTimerRemovalBoundary = (
 
     const timeoutId = window.setTimeout(
       refreshTimers,
-      Math.min(Math.max(nextBoundary - Date.now(), 0), MAX_TIMEOUT_DELAY_MS),
+      clamp(nextBoundary - Date.now(), 0, MAX_TIMEOUT_DELAY_MS),
     );
 
     return () => window.clearTimeout(timeoutId);

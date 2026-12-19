@@ -16,7 +16,7 @@ export function PortalBrand({
     props: {
       "aria-label": title,
       className:
-        "inline-flex shrink-0 items-center gap-2.5 rounded-md py-1 pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex shrink-0 items-center gap-2.5 rounded-md py-1 pr-1 focus-ring",
       children: (
         <>
           <LootlogMark className="size-7 shrink-0" />

@@ -1,6 +1,6 @@
 import type { AnySchema } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { useDebounceCallback } from "usehooks-ts";
+import { useEffect, useRef } from "react";
+import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
 import type { KilledNpcType } from "@/constants/npc";
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
@@ -50,14 +50,12 @@ export const useStatsSettings = () => {
     history: "push",
   });
 
-  const [searchDraft, setSearchDraft] = useState(search.search);
-
-  const publishSearch = useDebounceCallback((value: string) => {
-    setSearch(
-      { search: value.trim() || null, page: null },
-      { history: "replace" },
-    );
-  }, SEARCH_PUBLISH_DELAY_MS);
+  const [searchDraft, setSearchDraft] = useDebouncedQuery(
+    search.search,
+    (value) =>
+      setSearch({ search: value || null, page: null }, { history: "replace" }),
+    SEARCH_PUBLISH_DELAY_MS,
+  );
 
   const pageWorld = useRef(world);
 
@@ -87,12 +85,8 @@ export const useStatsSettings = () => {
       updateFilters({ npcType: npcType === "ALL" ? null : npcType }),
     setPeriod: (period: KillStatsPeriod) =>
       updateFilters({ period: period === "all" ? null : period }),
-    setSearch: (value: string) => {
-      setSearchDraft(value);
-      publishSearch(value);
-    },
+    setSearch: setSearchDraft,
     resetFilters: () => {
-      publishSearch.cancel();
       setSearchDraft("");
       setSearch(null);
     },

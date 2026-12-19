@@ -260,7 +260,7 @@ export const MemberStatsPage = () => {
                     to="/$guildId/stats/npcs/$npcId"
                     params={{ guildId, npcId: String(npc.npcId) }}
                     className={cn(
-                      "flex min-w-0 items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                      "flex min-w-0 items-center gap-3 py-3 focus-ring-inset",
                       LIST_TILE_HOVER_CLASS,
                       LIST_TILE_INSET_CLASS,
                     )}

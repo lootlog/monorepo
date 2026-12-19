@@ -82,8 +82,7 @@ export function useWhoIsHereAirTagEnemies() {
     (state) => state.socketState.joinedGuilds,
   );
 
-  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup releases every subscription, including the conditional others-store one, and the pending frame.
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Margonem runtime subscription that re-reads the who-is-here enemies on the next frame
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup, lootlog/no-unreasoned-state-sync -- Margonem runtime subscription that re-reads the who-is-here enemies on the next frame; cleanup releases every subscription, including the conditional others-store one, and the pending frame
   useEffect(() => {
     let frame: number | null = null;
 

@@ -41,7 +41,7 @@ export function DefenceChanceDetail({
         <button
           type="button"
           aria-label={t(`setStats.defenceChance.${kind}Label`)}
-          className="-my-1 ml-0.5 cursor-help rounded-sm px-0.5 align-super text-[0.6875rem] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="-my-1 ml-0.5 cursor-help rounded-sm px-0.5 align-super text-[0.6875rem] font-semibold text-muted-foreground focus-ring hover:text-foreground"
         >
           *
         </button>

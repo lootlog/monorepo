@@ -1,41 +1,23 @@
 import { useSyncExternalStore } from "react";
+import { createStoredText } from "./stored-text";
 
 export const createStoredPreference = <Value extends string>(
   storageKey: string,
   values: readonly Value[],
   fallback: Value,
 ) => {
-  const listeners = new Set<() => void>();
-
-  const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    window.addEventListener("storage", listener);
-
-    return () => {
-      listeners.delete(listener);
-      window.removeEventListener("storage", listener);
-    };
-  };
+  const stored = createStoredText(storageKey);
 
   const read = (): Value => {
-    try {
-      const stored = localStorage.getItem(storageKey);
+    const text = stored.read();
 
-      return values.find((value) => value === stored) ?? fallback;
-    } catch {
-      return fallback;
-    }
+    return values.find((value) => value === text) ?? fallback;
   };
 
-  const write = (value: Value) => {
-    try {
-      localStorage.setItem(storageKey, value);
-    } catch {}
+  const useValue = () =>
+    useSyncExternalStore(stored.subscribe, read, () => fallback);
 
-    for (const listener of listeners) listener();
-  };
-
-  const useValue = () => useSyncExternalStore(subscribe, read, () => fallback);
+  const write = (value: Value) => stored.write(value);
 
   return [useValue, write] as const;
 };

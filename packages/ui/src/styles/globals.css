@@ -78,6 +78,19 @@
   }
 }
 
+/*
+ * The keyboard focus indicator of every custom control: one ring in the
+ * theme's ring colour. `focus-ring-inset` draws it inside the element, for
+ * rows and tiles that touch their neighbours or a clipping edge.
+ */
+@utility focus-ring {
+  @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+@utility focus-ring-inset {
+  @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+}
+
 @theme inline {
   /*
    * The smallest text: badges, tab labels, dense captions. Nothing in the

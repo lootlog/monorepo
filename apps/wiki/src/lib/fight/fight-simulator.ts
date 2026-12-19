@@ -36,7 +36,6 @@ import {
 } from "./fight-tactics";
 import {
   canStepForward,
-  clamp,
   cloneFighterState,
   createState,
   withAllyHealth,
@@ -55,6 +54,7 @@ import {
   weaponlessUnavoidableFactor,
 } from "./fight-hit-effects";
 import { strike, type Strike } from "./fight-strike";
+import { clamp } from "es-toolkit";
 
 type EventSink = (event: FightEvent) => void;
 

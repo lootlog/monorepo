@@ -41,7 +41,7 @@ export function ItemUpgradeChanges({
                 className={cn(
                   "shrink-0 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                   share > 0
-                    ? "bg-emerald-500/12 text-emerald-400"
+                    ? "bg-signal-ready/12 text-signal-ready"
                     : "bg-destructive/12 text-destructive",
                 )}
               >

@@ -234,7 +234,7 @@ export function calculateUptimePercentage(
   return Math.round((operationalChecks / totalChecks) * 10_000) / 100;
 }
 
-export async function fetchInfrastructureStatus(
+async function fetchInfrastructureStatus(
   options: {
     origin?: string;
     signal?: AbortSignal;
@@ -262,3 +262,16 @@ export async function fetchInfrastructureStatus(
 
   return parsed;
 }
+
+const STATUS_STALE_TIME_MS = 20_000;
+
+const STATUS_REFETCH_INTERVAL_MS = 60_000;
+
+export const infrastructureStatusQuery = (origin?: string) => ({
+  queryKey: ["infrastructure-status"],
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    fetchInfrastructureStatus({ origin, signal }),
+  staleTime: STATUS_STALE_TIME_MS,
+  refetchInterval: STATUS_REFETCH_INTERVAL_MS,
+  retry: false,
+});

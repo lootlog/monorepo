@@ -300,7 +300,8 @@ Before calling a change complete, account for every applicable item:
   record, and file an issue instead of excusing a hack.
 - A lint rule configured with a `baseline` file is a ratchet: its per-file
   budgets only shrink. Run `bun run lint:ratchet --update` after removing
-  findings.
+  findings. `bun run duplication:ratchet` does the same for code repeated
+  between frontend files (`scripts/duplication-baseline.json`).
 - Import from the module that owns a symbol. Do not create source files that
   only re-export symbols.
 - When importing node built-in modules, first, look for Bun built-ins and only then Node built-ins.
@@ -332,6 +333,10 @@ find it unchanged on the next.
   look through its variants and props, and only to match an existing pattern; a
   utility class can silently lose to the primitive's own selector.
 - A card that navigates from its header uses `ChevronLink`.
+- Outside `apps/game-client`, a custom control draws keyboard focus with the
+  `focus-ring` utility (`focus-ring-inset` for rows and tiles that touch an
+  edge), and state takes its colour from the `signal-ready`, `signal-timer`,
+  `signal-alert`, and `destructive` tokens, never a raw palette class.
 - Never add a coloured accent border or stripe on the left edge of a row,
   card, tile, alert, or list item (`border-l-*` accents, absolutely
   positioned bars). Show colour, state, or rarity with a fill, text, or icon

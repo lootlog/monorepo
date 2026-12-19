@@ -1,5 +1,6 @@
 import { buffSum } from "./fight-skills";
-import { clamp, isBelow, type FighterState } from "./fight-state";
+import { isBelow, type FighterState } from "./fight-state";
+import { clamp } from "es-toolkit";
 
 const SLOW_FLOOR_FACTOR = 3;
 
