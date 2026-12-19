@@ -4,6 +4,7 @@ import {
   COMMIT_SHA,
   GAME_CLIENT_PACKAGE_VERSION,
 } from "@/config/app";
+import { describePacketDiagnostics } from "@/lib/margonem-runtime/decode-game-event";
 import { readLoginState } from "@/hooks/auth/use-login-state";
 import type { RuntimeBridgeHealth } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 import { useGlobalStore } from "@/store/global.store";
@@ -102,6 +103,7 @@ export const createDiagnosticsReport = ({
     `session: ${readLoginState()}`,
     `realtime: ${describeRealtime()}`,
     `game bridge: ${bridge}`,
+    ...describePacketDiagnostics(),
     ...(failure ? [`failure: ${failure}`] : []),
     "recent failed requests:",
     ...describeFailedRequests(),

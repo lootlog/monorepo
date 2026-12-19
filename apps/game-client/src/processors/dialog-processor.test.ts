@@ -44,7 +44,7 @@ describe("DialogProcessor", () => {
     ]);
 
     processor.handle(
-      decodeGameEvent({ d: [0, "dialog", "404", 1, "reply", ""] }),
+      decodeGameEvent({ d: [0, "dialog", "404", 1, "reply", { extra: true }] }),
     );
 
     expect(useDialogStore.getState().npcContext).toEqual({

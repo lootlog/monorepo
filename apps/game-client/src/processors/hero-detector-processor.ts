@@ -20,15 +20,23 @@ const MAX_DETECTION_AGE_MS = 2 * 60 * 1000;
 const MAX_HANDLED_MESSAGE_IDS = 64;
 
 type DetectorAnswer = {
-  readonly message: ChatEventMsg;
+  readonly message: { id: number; ts: number };
   readonly detection: HeroDetection;
 };
 
 const readDetectorAnswer = (message: ChatEventMsg): DetectorAnswer | null => {
-  if (message.style !== HERO_DETECTOR_CHAT_STYLE || !message.msg) return null;
+  const { id, ts } = message;
+
+  if (
+    message.style !== HERO_DETECTOR_CHAT_STYLE ||
+    !message.msg ||
+    id === undefined ||
+    ts === undefined
+  )
+    return null;
   const detection = parseHeroDetectorMessage(message.msg);
 
-  return detection ? { message, detection } : null;
+  return detection ? { message: { id, ts }, detection } : null;
 };
 
 export class HeroDetectorProcessor {
@@ -53,7 +61,10 @@ export class HeroDetectorProcessor {
     }
   }
 
-  private claimMessage({ id, ts }: ChatEventMsg, now: number): boolean {
+  private claimMessage(
+    { id, ts }: DetectorAnswer["message"],
+    now: number,
+  ): boolean {
     if (now - ts * 1000 > MAX_DETECTION_AGE_MS) return false;
 
     if (this.handledMessageIds.has(id)) return false;

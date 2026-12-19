@@ -78,8 +78,7 @@ describe("ChatEventProcessor", () => {
               msg: [
                 { id: 10 },
                 {
-                  id: 11,
-                  ts: fixedNow.getTime() / 1000,
+                  sender: { nick: "unknown" },
                   msg: "Podział łupów: zwycięstwo",
                 },
               ],

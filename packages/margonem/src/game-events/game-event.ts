@@ -45,12 +45,12 @@ export type GameEvent = {
   credits?: number;
   runes?: number;
 
-  friends?: (number | string)[];
-  friends_max?: number;
-  enemies?: (number | string)[];
+  friends?: unknown[];
+  friends_max?: unknown;
+  enemies?: unknown[];
   enemies_max?: number;
-  clan_fr?: (number | string)[];
-  clan_en?: (number | string)[];
+  clan_fr?: unknown[];
+  clan_en?: unknown[];
 
   matchmaking_state?: number;
   matchmaking_search?: {

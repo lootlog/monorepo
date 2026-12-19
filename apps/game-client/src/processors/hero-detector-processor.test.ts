@@ -3,6 +3,7 @@ import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
 import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import type { GameEvent } from "@lootlog/margonem/game-events";
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { queryClient } from "@/lib/query-client";
 import { createHeroSighting } from "@/test/hero-sighting-fixtures";
 import { useHeroSightingsStore } from "@/store/hero-sightings.store";
@@ -131,6 +132,20 @@ it("ignores chat history re-delivered after a login and other system messages", 
       { ...answer(503), style: 1 },
       { id: 504, msg: "Podział łupów: nikt", style: 4, ts: NOW / 1000 },
     ),
+  );
+  fixture.handle(
+    decodeGameEvent({
+      chat: {
+        channels: {
+          system: {
+            msg: [
+              { ...answer(505), id: null },
+              { ...answer(506), ts: null },
+            ],
+          },
+        },
+      },
+    }),
   );
   fixture.handle(systemChat(answer(507)));
 

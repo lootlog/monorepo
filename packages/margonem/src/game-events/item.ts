@@ -8,7 +8,7 @@ export type Item = {
   name: string;
   pr: number;
   prc: string;
-  st?: number;
+  st?: unknown;
   stat: string;
   own?: number;
   cl: number;

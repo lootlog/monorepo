@@ -5,7 +5,7 @@ import type {
   OtherHandle,
 } from "@lootlog/margonem/others";
 import { Option, Schema } from "effect";
-import { chunk } from "es-toolkit";
+import { socialRowWidth } from "./decode-game-event";
 import { useGameStore } from "@/store/game.store";
 import {
   getSocialScopes,
@@ -13,16 +13,15 @@ import {
   type PlayerRelationObservation,
 } from "@/store/social-relations.store";
 
-const FRIEND_ROW = 11;
+const rowIds = (list: readonly unknown[], width: number) => {
+  const ids = [];
 
-const ENEMY_ROW = 7;
+  for (let index = 0; index < list.length; index += width) {
+    ids.push(String(list[index]));
+  }
 
-const CLAN_ALLY_ROW = 4;
-
-const CLAN_ENEMY_ROW = 6;
-
-const rowIds = (list: readonly (number | string)[], rowWidth: number) =>
-  chunk(list, rowWidth).map(([id]) => String(id ?? ""));
+  return ids;
+};
 
 const decodeRelatedPlayer = Schema.decodeUnknownOption(
   Schema.Struct({
@@ -95,14 +94,14 @@ export function applySocialLists(event: GameEvent): void {
     store.replaceCharacterList(
       scopes.character,
       "friends",
-      rowIds(event.friends, FRIEND_ROW),
+      rowIds(event.friends, socialRowWidth.friends),
     );
 
   if (event.enemies)
     store.replaceCharacterList(
       scopes.character,
       "enemies",
-      rowIds(event.enemies, ENEMY_ROW),
+      rowIds(event.enemies, socialRowWidth.enemies),
     );
 
   if (!scopes.clan) return;
@@ -111,13 +110,13 @@ export function applySocialLists(event: GameEvent): void {
     store.replaceClanDiplomacy(
       scopes.clan,
       "ally",
-      rowIds(event.clan_fr, CLAN_ALLY_ROW),
+      rowIds(event.clan_fr, socialRowWidth.clan_fr),
     );
 
   if (event.clan_en)
     store.replaceClanDiplomacy(
       scopes.clan,
       "enemy",
-      rowIds(event.clan_en, CLAN_ENEMY_ROW),
+      rowIds(event.clan_en, socialRowWidth.clan_en),
     );
 }

@@ -444,8 +444,6 @@ describe("RuntimeStateProjection", () => {
     );
 
     expect(useNpcsStore.getState().getNpc(502)).toEqual({
-      actions: undefined,
-      groupId: undefined,
       icon: "new-npc.gif",
       id: 502,
       level: 301,
@@ -677,7 +675,12 @@ describe("RuntimeStateProjection", () => {
     adapter.getOtherHandle.mockReturnValue(undefined);
     projection.apply(
       createEnvelope(
-        decodeGameEvent({ other: { 11: create("Enemy"), 12: create("Gone") } }),
+        decodeGameEvent({
+          other: {
+            11: create("Enemy"),
+            12: { ...create("Gone"), rights: "unused" },
+          },
+        }),
       ),
     );
     expect(useOthersStore.getState().getOther("12")?.name).toBe("Gone");
@@ -990,7 +993,7 @@ describe("RuntimeStateProjection", () => {
           decodeGameEvent({
             friends: [
               55,
-              "Friend",
+              { label: "Friend" },
               "f.gif",
               "1",
               "0",

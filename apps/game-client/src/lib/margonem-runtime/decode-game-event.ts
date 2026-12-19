@@ -1,4 +1,5 @@
 import type {
+  D,
   GameEvent,
   OtherEntry,
   HeroEvent,
@@ -153,24 +154,28 @@ function decodeDictionary<T>(valid: Guard<T>, repair?: Decoder<T>) {
 
 const strings = list(string);
 
-const decodeDialog: Decoder<GameEvent["d"]> = (value) => {
-  if (strings(value)) return value;
+function dialog(value: unknown): value is D {
+  return Array.isArray(value) && optionalString(value[2]);
+}
 
-  if (!Array.isArray(value)) return undefined;
-  const dialog: string[] = [];
-
-  for (const [index, field] of value.entries()) {
-    if (string(field)) dialog.push(field);
-    else if (index % 3 === 0 && number(field)) dialog.push(String(field));
-    else return undefined;
-  }
-
-  return dialog;
+export const socialRowWidth = {
+  friends: 11,
+  enemies: 7,
+  clan_fr: 4,
+  clan_en: 6,
 };
 
-const numbers = list(number);
+function socialRows(width: number): Guard<unknown[]> {
+  return (value): value is unknown[] => {
+    if (!Array.isArray(value)) return false;
 
-const socialRows = list(numeric);
+    for (let index = 0; index < value.length; index += width) {
+      if (!numeric(value[index])) return false;
+    }
+
+    return true;
+  };
+}
 
 const optionalNumber = (value: unknown): value is number | undefined =>
   value === undefined || number(value);
@@ -230,13 +235,9 @@ const fight = rowDecoder(
     init: (v: unknown): v is "1" => v === "1",
     auto: (v: unknown): v is "0" | "1" => v === "0" || v === "1",
     m: strings,
-    mi: numbers,
     close: number,
     endBattle: number,
     battleground: string,
-    current: number,
-    move: number,
-    myteam: number,
     w: dictionary(warrior),
   },
 );
@@ -275,12 +276,6 @@ const match = fields(
     difficulty_rank: number,
   },
   {
-    shop_id: number,
-    small_reward_tpl: number,
-    big_reward_tpl: number,
-    huge_reward_tpl: number,
-    opponent_prof: string,
-    opponent_icon: string,
     placement_cur: number,
     placement_max: number,
     points_gained: number,
@@ -372,9 +367,6 @@ const npcEntry: Guard<Npcs[number]> = (npc): npc is Npcs[number] =>
   optionalNumber(npc.x) &&
   optionalNumber(npc.y) &&
   optionalNumber(npc.killSeconds) &&
-  optionalNumber(npc.actions) &&
-  optionalNumber(npc.group) &&
-  optionalNumber(npc.grp) &&
   optionalNumber(npc.level) &&
   optionalNumber(npc.lvl) &&
   optionalString(npc.nick) &&
@@ -402,11 +394,6 @@ const otherFields = {
 const otherDetails = {
   dir: number,
   stasis: number,
-  stasis_incoming_seconds: number,
-  rights: number,
-  oplvl: number,
-  attr: number,
-  is_blessed: number,
   clan: fields({ id: number, name: string }),
 };
 
@@ -430,17 +417,8 @@ const other = (entry: unknown): entry is OtherEntry => {
     optionalNumber(entry.x) &&
     optionalNumber(entry.y) &&
     optionalNumber(entry.dir) &&
-    optionalNumber(entry.account) &&
-    optionalString(entry.nick) &&
-    optionalString(entry.icon) &&
     optionalNumber(entry.stasis) &&
-    optionalNumber(entry.stasis_incoming_seconds) &&
-    optionalNumber(entry.rights) &&
     optionalNumber(entry.lvl) &&
-    optionalNumber(entry.oplvl) &&
-    optionalString(entry.prof) &&
-    optionalNumber(entry.attr) &&
-    optionalNumber(entry.is_blessed) &&
     optionalNumber(entry.relation) &&
     optionalClan(entry.clan)
   );
@@ -472,43 +450,37 @@ const decodeParty: Decoder<GameEvent["party"]> = (value) => {
 };
 
 const chatMessages = decodeRows(
-  { id: number, ts: number },
+  {},
   {
     msg: string,
-    code: string,
-    sender: number,
-    related: numbers,
+    id: number,
+    ts: number,
     style: number,
   },
 );
 
+const chatChannels = fields(
+  {},
+  { system: fields({}, { msg: chatMessages.valid }) },
+);
+
 const chat = fields({
-  channels: dictionary(
-    fields({ msg: chatMessages.valid }, { archivedIds: strings }),
-  ),
+  channels: (
+    value: unknown,
+  ): value is NonNullable<GameEvent["chat"]>["channels"] =>
+    chatChannels(value) || (Array.isArray(value) && value.length === 0),
 });
 
 const decodeChat: Decoder<GameEvent["chat"]> = (value) => {
   if (chat(value)) return value;
 
   if (!isGamePacket(value) || !isGamePacket(value.channels)) return undefined;
+  const { system } = value.channels;
 
-  const entries = [];
+  if (!isGamePacket(system)) return undefined;
+  const msg = chatMessages.decode(system.msg);
 
-  for (const [key, channel] of Object.entries(value.channels)) {
-    if (!isGamePacket(channel)) continue;
-    const msg = chatMessages.decode(channel.msg);
-
-    if (!msg) continue;
-
-    const archivedIds = strings(channel.archivedIds)
-      ? channel.archivedIds
-      : undefined;
-
-    entries.push([key, { msg, archivedIds }] as const);
-  }
-
-  return entries.length ? { channels: Object.fromEntries(entries) } : undefined;
+  return msg ? { channels: { system: { msg } } } : undefined;
 };
 
 const item = rowDecoder(
@@ -524,7 +496,7 @@ const item = rowDecoder(
     loc: (v: unknown): v is "g" | "l" | "k" =>
       v === "g" || v === "l" || v === "k",
   },
-  { st: number, own: number },
+  { own: number },
 );
 
 const loot = fields(
@@ -551,7 +523,7 @@ const packetFields: PacketFields = {
   match_summary: match,
   matchmaking_state: number,
   town: { decode: decodeTown },
-  d: { decode: decodeDialog },
+  d: dialog,
   chat: { decode: decodeChat },
   party: { decode: decodeParty },
   other: decodeDictionary(other),
@@ -561,15 +533,33 @@ const packetFields: PacketFields = {
   npcs_del: deletions,
   loot,
   item: decodeDictionary(item.valid, item.repair),
-  friends: socialRows,
-  enemies: socialRows,
-  friends_max: number,
-  clan_fr: socialRows,
-  clan_en: socialRows,
+  friends: socialRows(socialRowWidth.friends),
+  enemies: socialRows(socialRowWidth.enemies),
+  clan_fr: socialRows(socialRowWidth.clan_fr),
+  clan_en: socialRows(socialRowWidth.clan_en),
 };
 
 function isPacketField(key: string): key is keyof GameEvent {
   return Object.hasOwn(packetFields, key);
+}
+
+const rejected = new Map<keyof GameEvent, number>();
+
+const adjusted = new Map<keyof GameEvent, number>();
+
+export function resetPacketDiagnostics() {
+  rejected.clear();
+  adjusted.clear();
+}
+
+export function describePacketDiagnostics() {
+  const format = (counts: ReadonlyMap<keyof GameEvent, number>) =>
+    Array.from(counts, ([key, count]) => `${key}=${count}`).join(" ") || "none";
+
+  return [
+    `rejected sections: ${format(rejected)}`,
+    `adjusted sections: ${format(adjusted)}`,
+  ];
 }
 
 function decodeField<K extends keyof GameEvent>(
@@ -583,15 +573,18 @@ function decodeField<K extends keyof GameEvent>(
 
   if (!field) return;
 
-  if (!("decode" in field)) {
-    if (field(value)) event[key] = value;
+  const decoded =
+    "decode" in field ? field.decode(value) : field(value) ? value : undefined;
+
+  if (decoded === undefined) {
+    rejected.set(key, (rejected.get(key) ?? 0) + 1);
 
     return;
   }
 
-  const decoded = field.decode(value);
+  event[key] = decoded;
 
-  if (decoded !== undefined) event[key] = decoded;
+  if (decoded !== value) adjusted.set(key, (adjusted.get(key) ?? 0) + 1);
 }
 
 export function decodeGameEvent(packet: GamePacket): GameEvent {
@@ -599,13 +592,19 @@ export function decodeGameEvent(packet: GamePacket): GameEvent {
 
   for (const key of Object.keys(packet)) {
     if (
+      key === "friends_max" ||
       key === "w" ||
       key === "t" ||
       key === "skill_list" ||
       key === "battleskills"
     ) {
       event[key] = packet[key];
-    } else if (isPacketField(key)) decodeField(event, packet, key);
+    } else if (
+      isPacketField(key) &&
+      (key !== "item" || packet.loot !== undefined)
+    ) {
+      decodeField(event, packet, key);
+    }
   }
 
   return event;

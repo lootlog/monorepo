@@ -882,6 +882,7 @@ const matchSummary: GameEvent["match_summary"] = {
 it.each([
   matchSummary,
   {
+    shop_id: "unused",
     opponent_lvl: 300,
     opponent_oplvl: 0,
     opponent_rating: 1500,

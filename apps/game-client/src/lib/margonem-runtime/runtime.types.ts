@@ -7,8 +7,6 @@ export type RuntimeStatus = "uninitialized" | "ready";
 export type RuntimeInterface = "ni" | "si";
 
 export type RuntimeNpc = Readonly<{
-  actions?: number;
-  groupId?: number;
   icon: string;
   id: number;
   isHeroFromEvent?: boolean;

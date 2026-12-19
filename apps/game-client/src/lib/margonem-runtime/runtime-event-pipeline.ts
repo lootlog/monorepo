@@ -1,4 +1,4 @@
-import { decodeGameEvent } from "./decode-game-event";
+import { decodeGameEvent, resetPacketDiagnostics } from "./decode-game-event";
 import { NO_FACTS, parseRuntimeFacts } from "./runtime-event-parser";
 import type {
   RuntimeEventEnvelope,
@@ -102,6 +102,7 @@ export class RuntimeEventPipeline {
   }
 
   cleanup(): void {
+    resetPacketDiagnostics();
     this.unsubscribeApplied?.();
     this.unsubscribeApplied = null;
 

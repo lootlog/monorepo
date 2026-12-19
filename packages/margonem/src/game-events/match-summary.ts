@@ -1,10 +1,10 @@
 export interface MatchSummary {
-  shop_id?: number;
-  small_reward_tpl?: number;
-  big_reward_tpl?: number;
-  huge_reward_tpl?: number;
-  opponent_prof?: string;
-  opponent_icon?: string;
+  shop_id?: unknown;
+  small_reward_tpl?: unknown;
+  big_reward_tpl?: unknown;
+  huge_reward_tpl?: unknown;
+  opponent_prof?: unknown;
+  opponent_icon?: unknown;
   opponent_lvl: number;
   opponent_oplvl: number;
   opponent_rating: number;

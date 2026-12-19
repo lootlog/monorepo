@@ -41,8 +41,6 @@ const areNpcSnapshotsEqual = (
   current.type === next.type &&
   current.weight === next.weight &&
   current.profession === next.profession &&
-  current.actions === next.actions &&
-  current.groupId === next.groupId &&
   current.isHeroFromEvent === next.isHeroFromEvent &&
   current.entranceClosesAt === next.entranceClosesAt &&
   current.respawnRandomness === next.respawnRandomness;
