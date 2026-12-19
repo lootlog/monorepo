@@ -3,7 +3,7 @@ export const KILL_POINT_ADJUSTMENTS_TRACKED_SINCE = new Date(
 );
 
 export const roundPoints = (value: number) =>
-  Math.round(value * 10_000) / 10_000;
+  Number.isInteger(value) ? value : Math.round(value * 10_000) / 10_000;
 
 export const isKillPointCountedInRanking = (point: {
   confirmationDeadlineAt: Date | null;

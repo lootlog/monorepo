@@ -20,7 +20,7 @@ import {
 } from "./reservation-presentation.js";
 import { validateReservationTime } from "./reservation-policy.js";
 import {
-  canModerateReservations,
+  reservationViewer,
   type ReservationViewerContext,
 } from "./reservation-viewer.js";
 import {
@@ -31,10 +31,11 @@ import {
   publishReservationChange,
   type ReservationMutationPorts,
 } from "./reservation-mutation-ports.js";
+import { reservationGuildColumns } from "./reservation-ownership-query.js";
 
 const findGuild = (database: typeof ApiDatabase.Service, guildId: string) =>
   database
-    .select()
+    .select(reservationGuildColumns)
     .from(guildTable)
     .where(eq(guildTable.id, guildId))
     .limit(1)
@@ -200,9 +201,5 @@ export const createReservation = (
       reservation: created,
     });
 
-    return presentReservation(created, {
-      guildId: context.guildId,
-      userId: context.userId,
-      canModerateCurrentGuild: canModerateReservations(context),
-    });
+    return presentReservation(created, reservationViewer(context));
   });

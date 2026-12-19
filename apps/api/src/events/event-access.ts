@@ -14,7 +14,7 @@ import {
 } from "#src/database/drizzle/event.schema";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
-import { filterHeroesByLevel } from "@lootlog/domain/event-hero-visibility";
+import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
 
 type Role = typeof roleTable.$inferSelect;
 
@@ -27,27 +27,10 @@ export const makeEventAccess = (
     hero: { npcLvl: number | null },
     roles: Role[],
     accessPolicy: AccessPolicy,
-  ) =>
-    filterHeroesByLevel([hero], roles, getEffectiveCapabilities(accessPolicy))
-      .length > 0;
+  ) => canViewEventHero(hero, roles, getEffectiveCapabilities(accessPolicy));
 
   return {
     isHeroVisible: visible,
-    filterEventHeroes: <
-      T extends { heroNpcs: Array<{ npcLvl: number | null }> },
-    >(
-      event: T,
-      roles: Role[],
-      accessPolicy: AccessPolicy,
-    ): T => ({
-      ...event,
-      heroNpcs: filterHeroesByLevel(
-        event.heroNpcs,
-        roles,
-        getEffectiveCapabilities(accessPolicy),
-      ),
-    }),
-
     getHero: (
       guildId: string,
       eventId: string,

@@ -1,10 +1,6 @@
-import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
+import { RabbitMessaging, makeEventPublisher } from "@lootlog/messaging";
 import { Effect, Layer } from "effect";
-import {
-  makeChatDataLayer,
-  type ChatEvents,
-  type ChatRedis,
-} from "#src/chat/chat.data-layer";
+import { makeChatDataLayer, type ChatRedis } from "#src/chat/chat.data-layer";
 import type { RedisService } from "#src/redis/redis.service";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 
@@ -30,18 +26,11 @@ export const makeChatRedis = (redis: RedisService): ChatRedis => ({
   del: redis.del,
 });
 
-export const makeChatEvents = (
-  rabbit: RabbitMessaging["Service"],
-): ChatEvents => ({
-  publish: (routingKey, payload) =>
-    rabbit.publish(eventMessage(routingKey, payload)).pipe(Effect.asVoid),
-});
-
 export const chatData = Layer.unwrap(
   Effect.gen(function* () {
     const redis = yield* ApiRedis;
     const rabbit = yield* RabbitMessaging;
 
-    return makeChatDataLayer(makeChatRedis(redis), makeChatEvents(rabbit));
+    return makeChatDataLayer(makeChatRedis(redis), makeEventPublisher(rabbit));
   }),
 );

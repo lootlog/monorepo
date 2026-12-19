@@ -25,14 +25,15 @@ import {
 import { buildLootVisibilityCacheScope } from "#src/loots/loot-visibility-cache";
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { runLootStatsQuery } from "#src/loots/query/loot-stats-query";
+import { inIntArray } from "#src/shared/sql-array";
 import type { RedisService } from "#src/redis/redis.service";
 import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
+  buildGuildLootHoursQuery,
   buildGuildWrappedKillQueries,
   buildOrganizationLootCountsQuery,
   buildWrappedPartiesQuery,
   buildWrappedSocialiteQuery,
-  organizationLoots,
 } from "./guild-wrapped-query.js";
 import {
   rankOrganization,
@@ -41,7 +42,6 @@ import {
   summarizeMemberAwards,
 } from "./guild-wrapped-stats.js";
 import { isWrappedCurrent } from "./user-wrapped-operations.js";
-import { buildWrappedLootHoursQuery } from "./user-wrapped-query.js";
 import { summarizeLegends, summarizeLootHours } from "./user-wrapped-stats.js";
 import { wrappedYearRange } from "./user-wrapped.js";
 import { readWrappedLegends } from "./wrapped-legend-names.js";
@@ -90,53 +90,54 @@ export const makeGuildWrapped = (
       [...roles],
     );
 
-    const loots = organizationLoots({ guildId, range, visibility });
-
     const killQueries = buildGuildWrappedKillQueries(database, {
       guildId,
       range,
       visibility: visibilityFilter(accessPolicy, readableRoles(roles)),
     });
 
-    const [hours, legends, socialites, types, days, memberKills, counts] =
-      yield* Effect.all(
-        [
-          runLootStatsQuery(
-            "wrapped.guild-loot-hours",
-            buildWrappedLootHoursQuery(database, loots),
+    const [hours, types, days, memberKills, counts] = yield* Effect.all(
+      [
+        runLootStatsQuery(
+          "wrapped.guild-loot-hours",
+          buildGuildLootHoursQuery(database, { guildId, range, visibility }),
+        ),
+        runLootStatsQuery("wrapped.guild-kill-types", killQueries.types),
+        runLootStatsQuery("wrapped.guild-kill-days", killQueries.days),
+        runLootStatsQuery("wrapped.guild-kill-members", killQueries.members),
+        redis.getOrSetJson({
+          key: `wrapped-organization-loots:v2:${year}`,
+          codec: makeJsonCodec(OrganizationLootCounts),
+          ttlSeconds: ORGANIZATION_COUNTS_TTL_SECONDS,
+          factory: runLootStatsQuery(
+            "wrapped.organization-loot-counts",
+            buildOrganizationLootCountsQuery(database, range),
           ),
-          readWrappedLegends(database, loots),
-          runLootStatsQuery(
-            "wrapped.guild-socialite",
-            buildWrappedSocialiteQuery(
-              database,
-              organizationLoots({ guildId, range, visibility, rareOnly: true }),
-            ),
-          ),
-          runLootStatsQuery("wrapped.guild-kill-types", killQueries.types),
-          runLootStatsQuery("wrapped.guild-kill-days", killQueries.days),
-          runLootStatsQuery("wrapped.guild-kill-members", killQueries.members),
-          redis.getOrSetJson({
-            key: `wrapped-organization-loots:v2:${year}`,
-            codec: makeJsonCodec(OrganizationLootCounts),
-            ttlSeconds: ORGANIZATION_COUNTS_TTL_SECONDS,
-            factory: runLootStatsQuery(
-              "wrapped.organization-loot-counts",
-              buildOrganizationLootCountsQuery(database, range),
-            ),
-            onError: (error) =>
-              Effect.logWarning("Wrapped ranking cache unavailable", error),
-          }),
-        ] as const,
-        { concurrency: 3 },
-      );
+          onError: (error) =>
+            Effect.logWarning("Wrapped ranking cache unavailable", error),
+        }),
+      ] as const,
+      { concurrency: 3 },
+    );
 
-    const legendLootIds = [...new Set(legends.map((legend) => legend.lootId))];
+    const legendLootIds = hours.flatMap((hour) => hour.legendIds);
+    const rareLootIds = hours.flatMap((hour) => hour.rareIds);
 
     const memberIds = memberKills.map((member) => member.memberId);
 
-    const [parties, members, totals] = yield* Effect.all(
+    const [legends, socialites, parties, members, totals] = yield* Effect.all(
       [
+        legendLootIds.length
+          ? readWrappedLegends(database, (id) => inIntArray(id, legendLootIds))
+          : Effect.succeed([]),
+        rareLootIds.length
+          ? runLootStatsQuery(
+              "wrapped.guild-socialite",
+              buildWrappedSocialiteQuery(database, (id) =>
+                inIntArray(id, rareLootIds),
+              ),
+            )
+          : Effect.succeed([]),
         legendLootIds.length
           ? runLootStatsQuery(
               "wrapped.guild-legend-parties",
@@ -158,7 +159,7 @@ export const makeGuildWrapped = (
             )
           : Effect.succeed([]),
         legendLootIds.length
-          ? legendTotals(year)
+          ? legendTotals(year, { includePlayers: false })
           : Effect.succeed(NO_LEGEND_TOTALS),
       ] as const,
       { concurrency: "unbounded" },

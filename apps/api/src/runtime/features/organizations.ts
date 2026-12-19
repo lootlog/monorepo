@@ -29,7 +29,7 @@ import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config
 import { OrganizationContextLookup } from "#src/runtime/auth/organization-context";
 import { findActiveGuild } from "#src/guilds/active-guild-lookup";
 import { InternalGuildsData } from "#src/guilds/internal-guilds-data";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/organization-workspace-access";
 import { RolesData } from "#src/guilds/roles-data";
 import { MemberServices, membersData } from "#src/runtime/features/members";
 
@@ -203,18 +203,11 @@ export const rolesData = Layer.unwrap(
         invalidateUserGuildPermissions: (discordId) =>
           redis
             .invalidateScopes(getUserGuildPermissionsCacheScope(discordId))
-            .pipe(
-              Effect.mapError(
-                (cause) => new OrganizationWorkspaceOperationError({ cause }),
-              ),
-            ),
+            .pipe(workspaceOperation),
         deleteByPattern: (pattern) =>
-          redis.deleteByPattern(pattern).pipe(
-            Effect.asVoid,
-            Effect.mapError(
-              (cause) => new OrganizationWorkspaceOperationError({ cause }),
-            ),
-          ),
+          redis
+            .deleteByPattern(pattern)
+            .pipe(Effect.asVoid, workspaceOperation),
       },
       {
         memberPolicyChanged: (member) =>

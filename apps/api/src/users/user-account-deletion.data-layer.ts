@@ -55,7 +55,7 @@ import {
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  AccountOrganizationOperationError,
+  accountOrganizationOperation,
 } from "#src/guilds/account-organization-data";
 
 type RemovedMember = {
@@ -324,9 +324,5 @@ export const makeUserAccountDeletion = (
   });
 
   return (identity: AuthenticatedIdentity) =>
-    deleteAccount(identity).pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
+    deleteAccount(identity).pipe(accountOrganizationOperation);
 };

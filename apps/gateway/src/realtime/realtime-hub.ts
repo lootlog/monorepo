@@ -84,6 +84,9 @@ const MAX_SUBSCRIPTIONS = 4_096;
 
 const MAX_SCOPE_BYTES = 1_024;
 
+const exceedsScopeBudget = (scope: Scope) =>
+  Buffer.byteLength(JSON.stringify(scope)) > MAX_SCOPE_BYTES;
+
 const FEDERATION_GRACE_MS = 15_000;
 
 const FEDERATION_CLOSE_SPREAD_MS = 10_000;
@@ -173,19 +176,19 @@ export class RealtimeHub {
 
   subscribe(socket: GatewaySocket, scope: Scope): void {
     const key = getScopeKey(scope);
-    const previous = socket.data.subscriptions.get(key);
+    const previous = socket.data.subscriptions.has(key);
 
     if (
       (!previous && socket.data.subscriptions.size >= MAX_SUBSCRIPTIONS) ||
-      Buffer.byteLength(JSON.stringify(scope)) > MAX_SCOPE_BYTES
+      exceedsScopeBudget(scope)
     )
       throw new SubscriptionLimitExceeded();
 
-    if (previous) this.unsubscribe(socket, previous);
+    if (previous) socket.data.subscriptions.delete(key);
     socket.data.subscriptions.set(key, scope);
 
     if (this.sockets.get(socket.data.connectionId) === socket)
-      this.audiences.addScope(scope, socket);
+      this.audiences.addScope(key, scope, socket);
   }
 
   unsubscribe(socket: GatewaySocket, scope: Scope): void {
@@ -194,41 +197,38 @@ export class RealtimeHub {
 
     if (!removed) return;
     socket.data.subscriptions.delete(key);
-    const audienceKey = getScopeKey(removed);
-
-    for (const subscription of socket.data.subscriptions.values()) {
-      if (getScopeKey(subscription) === audienceKey) return;
-    }
-
-    this.audiences.removeScope(removed, socket);
+    this.audiences.removeScope(key, removed, socket);
   }
 
   replaceSubscriptions(
     socket: GatewaySocket,
     scopes: ReadonlyArray<Scope>,
   ): void {
-    const replacements = new Map(
-      scopes.map((scope) => [getScopeKey(scope), scope]),
-    );
+    const replacements = new Map<string, Scope>();
 
-    if (
-      replacements.size > MAX_SUBSCRIPTIONS ||
-      scopes.some(
-        (scope) => Buffer.byteLength(JSON.stringify(scope)) > MAX_SCOPE_BYTES,
-      )
-    ) {
-      for (const scope of socket.data.subscriptions.values())
-        this.audiences.removeScope(scope, socket);
-      socket.data.subscriptions.clear();
-      socket.close(1008, "subscription limit exceeded");
-      throw new SubscriptionLimitExceeded();
+    for (const scope of scopes) {
+      replacements.set(getScopeKey(scope), scope);
+
+      if (replacements.size > MAX_SUBSCRIPTIONS || exceedsScopeBudget(scope)) {
+        for (const [key, previous] of socket.data.subscriptions)
+          this.audiences.removeScope(key, previous, socket);
+        socket.data.subscriptions.clear();
+        socket.close(1008, "subscription limit exceeded");
+        throw new SubscriptionLimitExceeded();
+      }
     }
 
-    for (const scope of socket.data.subscriptions.values())
-      this.audiences.removeScope(scope, socket);
-    socket.data.subscriptions.clear();
+    if (this.sockets.get(socket.data.connectionId) === socket) {
+      for (const [key, previous] of socket.data.subscriptions)
+        if (!replacements.has(key))
+          this.audiences.removeScope(key, previous, socket);
 
-    for (const scope of replacements.values()) this.subscribe(socket, scope);
+      for (const [key, scope] of replacements)
+        if (!socket.data.subscriptions.has(key))
+          this.audiences.addScope(key, scope, socket);
+    }
+
+    socket.data.subscriptions = replacements;
   }
 
   sendResponse(socket: GatewaySocket, response: Response): boolean {
@@ -256,12 +256,14 @@ export class RealtimeHub {
       readonly discordId?: string;
     } = {},
   ): Promise<void> {
+    const scopeKey = getScopeKey(scope);
+
     const { message, prepared, frames } = this.createFederatedMessage({
       id: publicationId
-        ? JSON.stringify([getScopeKey(scope), event.type, publicationId])
+        ? JSON.stringify([scopeKey, event.type, publicationId])
         : undefined,
       ...options,
-      scopeKey: getScopeKey(scope),
+      scopeKey,
       scope,
       frame: event,
     });

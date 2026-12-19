@@ -31,7 +31,15 @@ export const makeEventMapRead = <Failure>(
     const assignments = yield* query(
       "events.catalog.mapAssignments",
       database
-        .select({ mapId: eventMapToMemberTable.A, member: memberTable })
+        .select({
+          mapId: eventMapToMemberTable.A,
+          member: {
+            id: memberTable.id,
+            name: memberTable.name,
+            avatar: memberTable.avatar,
+            userId: memberTable.userId,
+          },
+        })
         .from(eventMapToMemberTable)
         .innerJoin(memberTable, eq(memberTable.id, eventMapToMemberTable.B))
         .where(
@@ -63,10 +71,7 @@ export const makeEventMapRead = <Failure>(
       ...map,
       assignedMembers: (assignmentsByMap.get(map.id) ?? []).map(
         ({ member }) => ({
-          id: member.id,
-          name: member.name,
-          avatar: member.avatar,
-          userId: member.userId,
+          ...member,
           roles: rolesByMember.get(member.id) ?? [],
         }),
       ),

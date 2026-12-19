@@ -1,5 +1,5 @@
 import type { GameVersion } from "@lootlog/schema/game-version";
-import { countBy, groupBy, maxBy, sumBy } from "es-toolkit";
+import { countBy, groupBy, maxBy, minBy, sumBy } from "es-toolkit";
 import type { PartyRow } from "./guild-wrapped-stats.js";
 import type { LegendRow } from "./user-wrapped-stats.js";
 
@@ -69,9 +69,8 @@ export const pickRarestLegends = (
 
   return Object.values(groupBy(legends, (legend) => legend.itemId))
     .flatMap((catches) => {
-      const [earliest] = catches.toSorted(
-        (left, right) => droppedAt(left) - droppedAt(right),
-      );
+      const earliest =
+        catches.length === 1 ? catches[0] : minBy(catches, droppedAt);
 
       return earliest
         ? [

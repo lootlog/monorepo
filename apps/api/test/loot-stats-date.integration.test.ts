@@ -88,19 +88,20 @@ describe("loot statistics date parameter compatibility", () => {
               yield* transaction
                 .insert(lootNpcTable)
                 .values({ lootId: loot.id, npcSnapshotId: npc.id });
-              yield* transaction.insert(organizationLootRecordTable).values(
-                createOrganizationLootRecordFixture({
-                  guildId,
-                  lootId: loot.id,
-                  lootWorld: "date-boundary",
-                  updatedAt: fixedNow,
-                }),
-              );
               yield* transaction.insert(lootItemTable).values({
                 lootId: loot.id,
                 itemSnapshotId: item.id,
                 hid: crypto.randomUUID(),
               });
+              yield* transaction.insert(organizationLootRecordTable).values(
+                createOrganizationLootRecordFixture({
+                  guildId,
+                  lootId: loot.id,
+                  lootWorld: loot.world,
+                  lootCreatedAt: loot.createdAt,
+                  updatedAt: fixedNow,
+                }),
+              );
               const cutoff = new Date("2026-01-01T00:00:00Z");
 
               const legacy = yield* postgres.unsafe<{ count: number }>(

@@ -24,8 +24,6 @@ import {
   createEventHeroKillJobData,
   getEventHeroKillWindowKey,
 } from "#src/events/kills/event-hero-kill-job";
-import { InvalidRequestError } from "@lootlog/protocol/http/errors";
-import { ErrorKey } from "#src/timers/error-key";
 import { TimerHistoryAction } from "#src/timers/timers.types";
 import { buildTimerKey, buildTimerLockKey } from "#src/timers/timer-key";
 import { getEventHeroSyntheticNpcId } from "@lootlog/domain/npc-identity";
@@ -245,15 +243,11 @@ export const persistAutoTimer = (
           ? getEntranceRespBaseSeconds(payload, previousTimer)
           : payload.respBaseSeconds;
 
-        const window = yield* Effect.try({
-          try: () => calculateSpawnWindow(payload, startedAt, respBaseSeconds),
-          catch: (cause) =>
-            cause instanceof InvalidRequestError
-              ? cause
-              : new InvalidRequestError({
-                  code: ErrorKey.INVALID_CUSTOM_SPAWN_TIME,
-                }),
-        });
+        const window = yield* calculateSpawnWindow(
+          payload,
+          startedAt,
+          respBaseSeconds,
+        );
 
         const completedTimer = yield* findRecentlyCreatedTimer(
           transaction,

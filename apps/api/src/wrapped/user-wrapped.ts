@@ -7,7 +7,7 @@ import {
   type WrappedYearRange,
 } from "@lootlog/schema/wrapped";
 import { DateTime, Effect } from "effect";
-import { sumBy } from "es-toolkit";
+import { groupBy, sumBy } from "es-toolkit";
 import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -23,16 +23,14 @@ import {
 import { inIntArray } from "#src/shared/sql-array";
 import {
   buildWrappedPartiesQuery,
-  organizationLoots,
+  buildOrganizationLegendLootIdsQuery,
 } from "./guild-wrapped-query.js";
 import type { PartyRow } from "./guild-wrapped-stats.js";
 import {
   buildUserWrappedKillQueries,
   buildUserWrappedOwnCharactersQuery,
-  buildWrappedLootWorldsQuery,
   buildUserWrappedTeammatesQuery,
-  buildWrappedLootHoursQuery,
-  type LootSelection,
+  buildUserLootHoursQuery,
 } from "./user-wrapped-query.js";
 import {
   caughtLegends,
@@ -51,9 +49,7 @@ import {
   type WrappedLegendTotals,
 } from "./wrapped-legend-totals.js";
 import {
-  buildLegendLeadersQuery,
-  buildLegendsPerPlayerQuery,
-  buildSelectedLootIdsQuery,
+  buildOrganizationLegendRankingQuery,
   buildUserLootOrganizationQuery,
 } from "./wrapped-legends-query.js";
 import {
@@ -184,59 +180,41 @@ export const makeUserWrappedCompute = (
 
     if (!scope) return null;
 
-    const selected = organizationLoots({
-      guildId: scope.guild.id,
-      range: options.range,
-      visibility: buildUserLootRecordCondition([scope], options.discordId),
-    });
-
-    const [seenThere, others, leaders] = yield* Effect.all(
-      [
-        runLootStatsQuery(
-          "wrapped.user-organization-legend-loots",
-          buildSelectedLootIdsQuery(database, {
-            lootIds: [
-              ...new Set(options.legends.map((legend) => legend.lootId)),
-            ],
-            selected,
-          }),
-        ),
-        runLootStatsQuery(
-          "wrapped.user-organization-legends-per-player",
-          buildLegendsPerPlayerQuery(database, {
-            selected,
-            withoutUserId: options.discordId,
-          }),
-        ),
-        runLootStatsQuery(
-          "wrapped.user-organization-legend-leaders",
-          buildLegendLeadersQuery(database, {
-            selected,
-            withoutUserId: options.discordId,
-            limit: ORGANIZATION_LEGEND_LEADERS,
-          }),
-        ),
-      ] as const,
-      { concurrency: "unbounded" },
+    const rows = yield* runLootStatsQuery(
+      "wrapped.user-organization-legend-loots",
+      buildOrganizationLegendLootIdsQuery(database, {
+        guildId: scope.guild.id,
+        range: options.range,
+        visibility: buildUserLootRecordCondition([scope], options.discordId),
+      }),
     );
 
-    const there = new Set(seenThere.map(({ id }) => id));
+    const ids = rows.map((row) => row.lootId);
+    const there = new Set(ids);
 
     const legends = options.legends.filter((legend) =>
       there.has(legend.lootId),
     ).length;
 
-    const rank = rankByLegends(others, legends);
+    if (!legends) return null;
 
-    return (
-      rank && {
-        organization: scope.guild.name,
-        members: rank.players + 1,
-        place: rank.ahead + 1,
+    const leaders = yield* runLootStatsQuery(
+      "wrapped.user-organization-legend-ranking",
+      buildOrganizationLegendRankingQuery(database, {
+        selected: (id) => inIntArray(id, ids),
+        withoutUserId: options.discordId,
         legends,
-        leaders,
-      }
+        limit: ORGANIZATION_LEGEND_LEADERS,
+      }),
     );
+
+    return {
+      organization: scope.guild.name,
+      members: (leaders[0]?.members ?? 0) + 1,
+      place: (leaders[0]?.ahead ?? 0) + 1,
+      legends,
+      leaders: leaders.map(({ name, legends }) => ({ name, legends })),
+    };
   });
 
   const readLoots = Effect.fnUntraced(function* ({
@@ -244,15 +222,12 @@ export const makeUserWrappedCompute = (
     ownAccountIds,
     ownCharacterLootIds,
   }: ReturnType<typeof summarizeLootPresence>) {
-    const selected: LootSelection = (lootId) => inIntArray(lootId, lootIds);
-
-    const [hours, legends, teammates] = yield* Effect.all(
+    const [hours, teammates, characters] = yield* Effect.all(
       [
         runLootStatsQuery(
           "wrapped.user-loot-hours",
-          buildWrappedLootHoursQuery(database, selected),
+          buildUserLootHoursQuery(database, lootIds),
         ),
-        readWrappedLegends(database, selected),
         runLootStatsQuery(
           "wrapped.user-teammates",
           buildUserWrappedTeammatesQuery(database, {
@@ -260,12 +235,6 @@ export const makeUserWrappedCompute = (
             ownAccountIds,
           }),
         ),
-      ] as const,
-      { concurrency: "unbounded" },
-    );
-
-    const [characters, worlds] = yield* Effect.all(
-      [
         runLootStatsQuery(
           "wrapped.user-own-characters",
           buildUserWrappedOwnCharactersQuery(database, {
@@ -273,12 +242,22 @@ export const makeUserWrappedCompute = (
             ownAccountIds,
           }),
         ),
-        runLootStatsQuery(
-          "wrapped.user-loot-worlds",
-          buildWrappedLootWorldsQuery(database, selected),
-        ),
       ] as const,
       { concurrency: "unbounded" },
+    );
+
+    const legendIds = hours.flatMap((hour) => hour.legendIds);
+
+    const legends = legendIds.length
+      ? yield* readWrappedLegends(database, (id) => inIntArray(id, legendIds))
+      : [];
+
+    const worlds = Object.entries(groupBy(hours, (hour) => hour.world)).map(
+      ([world, rows]) => ({
+        world,
+        loots: sumBy(rows, (row) => row.loots),
+        legends: sumBy(rows, (row) => row.legends),
+      }),
     );
 
     return { hours, legends, teammates, characters, worlds };
@@ -361,11 +340,10 @@ export const makeUserWrappedCompute = (
 
     const legendSummary = summarizeLegends(loots.legends, ownAccounts, totals);
 
+    const caught = caughtLegends(loots.legends, ownAccounts);
+
     const rarestLegends = yield* readRarestLegends(
-      pickRarestLegends(
-        caughtLegends(loots.legends, ownAccounts),
-        totals.items,
-      ),
+      pickRarestLegends(caught, totals.items),
       ownAccounts,
     );
 
@@ -377,36 +355,29 @@ export const makeUserWrappedCompute = (
       (character) => character.name !== null,
     );
 
-    const roster = summarizeRoster(
-      loots.characters,
-      loots.worlds,
-      caughtLegends(loots.legends, ownAccounts),
-    );
+    const roster = summarizeRoster(loots.characters, loots.worlds, caught);
 
-    const [ownCharacter] = roster.characters.map(({ name, icon, world }) => ({
-      name,
-      icon,
-      world,
-    }));
+    const [mainLooter] = roster.characters;
 
     const payload: UserWrappedPayload = {
       year,
-      character:
-        ownCharacter ??
-        (mainCharacter?.name
+      character: mainLooter
+        ? {
+            name: mainLooter.name,
+            icon: mainLooter.icon,
+            world: mainLooter.world,
+          }
+        : mainCharacter?.name
           ? {
               name: mainCharacter.name,
               icon: mainCharacter.icon,
               world: mainCharacter.world,
             }
-          : null),
+          : null,
       loots: {
         ...summarizeLootHours(loots.hours),
         ...legendSummary,
-        firstLegend: summarizeLegends(
-          caughtLegends(loots.legends, ownAccounts),
-          ownAccounts,
-        ).firstLegend,
+        firstLegend: summarizeLegends(caught, ownAccounts).firstLegend,
         rarestLegends,
         legendRank: totals.players.length
           ? rankByLegends(totals.players, legendSummary.legends)

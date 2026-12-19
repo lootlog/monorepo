@@ -75,13 +75,7 @@ export const makeEventsCatalogRead = (
         .from(eventTable)
         .where(and(eq(eventTable.id, eventId), eq(eventTable.guildId, guildId)))
         .limit(1),
-    ).pipe(
-      Effect.map((rows) => {
-        const event = rows[0];
-
-        return event ? { ...event, scoringRules: event.scoringRules } : null;
-      }),
-    );
+    ).pipe(Effect.map(([event]) => event ?? null));
 
   const filterEvent = <
     T extends { heroNpcs: ReadonlyArray<{ npcLvl: number | null }> },
@@ -149,7 +143,6 @@ export const makeEventsCatalogRead = (
 
       return {
         ...event,
-        scoringRules: event.scoringRules,
         heroNpcs,
       };
     });
@@ -184,17 +177,17 @@ export const makeEventsCatalogRead = (
               .orderBy(desc(eventTable.createdAt)),
           );
 
-          const heroes = yield* findHeroes(events.map(({ id }) => id));
+          const heroesByEvent = Map.groupBy(
+            yield* findHeroes(events.map(({ id }) => id)),
+            (hero) => hero.eventId,
+          );
 
           return events
             .map((event) =>
               attachComputedEventActive(
                 {
                   ...event,
-                  scoringRules: event.scoringRules,
-                  heroNpcs: heroes.filter(
-                    ({ eventId }) => eventId === event.id,
-                  ),
+                  heroNpcs: heroesByEvent.get(event.id) ?? [],
                 },
                 referenceTime,
               ),

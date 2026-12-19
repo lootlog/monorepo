@@ -1,5 +1,5 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import { DateTime, Effect, Match, Schema } from "effect";
+import { DateTime, Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   UserKillActivityResponse,
@@ -17,7 +17,8 @@ import {
   type KillAnalyticsRange,
   type UserKillAnalyticsScope,
 } from "./user-kill-analytics-query.js";
-import { toStatsDate } from "./kill-stats-period.js";
+import { maxBy } from "es-toolkit";
+import { addStatsDays, toStatsDate } from "./kill-stats-period.js";
 
 const RawDaily = Schema.Struct({
   date: Schema.String,
@@ -78,15 +79,6 @@ const RawAnalytics = Schema.Struct({
 
 type DailyPoint = UserKillActivityResponse["daily"][number];
 
-const localDate = (date: string) =>
-  DateTime.makeZonedUnsafe(date, {
-    timeZone: MARGONEM_TIME_ZONE,
-    adjustForTimeZone: true,
-  });
-
-const dateAfter = (date: string, days: number) =>
-  DateTime.formatIsoDate(DateTime.add(localDate(date), { days }));
-
 const percentChange = (current: number, previous: number) =>
   previous === 0 ? null : ((current - previous) / previous) * 100;
 
@@ -122,7 +114,7 @@ export const buildKillActivity = (
   }
 
   const daily = Array.from({ length: range.days }, (_, index) => {
-    const date = dateAfter(range.startDate, index);
+    const date = addStatsDays(range.startDate, index);
 
     const unknown =
       firstDate !== undefined && (firstDate === null || date < firstDate);
@@ -168,68 +160,55 @@ export const buildKillActivity = (
   };
 };
 
+type PeriodRecord = {
+  startDate: string;
+  endDate: string;
+  kills: number;
+  partial: boolean;
+};
+
 const periodRecords = (
   daily: ReadonlyArray<DailyPoint>,
-  unit: "day" | "week" | "month",
+  unit: "week" | "month",
 ) => {
-  const periods = new Map<
-    string,
-    {
-      startDate: string;
-      endDate: string;
-      kills: number;
-      partial: boolean;
-      days: number;
-    }
-  >();
+  const periods: PeriodRecord[] = [];
 
   for (const point of daily) {
     if (point.kills === null) continue;
-    const date = localDate(point.date);
-    const start = DateTime.startOf(date, unit, { weekStartsOn: 1 });
+    const previous = periods.at(-1);
 
-    const next = Match.value(unit).pipe(
-      Match.when("day", () => DateTime.add(start, { days: 1 })),
-      Match.when("week", () => DateTime.add(start, { days: 7 })),
-      Match.orElse(() => DateTime.add(start, { months: 1 })),
+    if (previous && point.date <= previous.endDate) {
+      previous.kills += point.kills;
+      previous.partial ||= point.partial;
+      continue;
+    }
+
+    const date = DateTime.makeUnsafe(point.date);
+
+    const startDate = DateTime.formatIsoDate(
+      DateTime.startOf(date, unit, { weekStartsOn: 1 }),
     );
-
-    const startDate = DateTime.formatIsoDate(start);
 
     const endDate = DateTime.formatIsoDate(
-      DateTime.subtract(next, { days: 1 }),
+      DateTime.endOf(date, unit, { weekStartsOn: 1 }),
     );
 
-    const previous = periods.get(startDate);
-    periods.set(startDate, {
+    periods.push({
       startDate,
       endDate,
-      kills: (previous?.kills ?? 0) + point.kills,
-      partial: (previous?.partial ?? false) || point.partial,
-      days: (previous?.days ?? 0) + 1,
+      kills: point.kills,
+      partial: point.partial || point.date !== startDate,
     });
   }
 
-  return [...periods.values()].map(({ days, ...record }) => {
-    let expectedDays = 0;
-
-    for (
-      let date = record.startDate;
-      date <= record.endDate;
-      date = dateAfter(date, 1)
-    )
-      expectedDays++;
-
-    return { ...record, partial: record.partial || days < expectedDays };
-  });
+  return periods;
 };
 
-const bestRecord = (records: ReturnType<typeof periodRecords>) =>
-  records
-    .filter((record) => record.kills > 0)
-    .sort(
-      (a, b) => b.kills - a.kills || a.startDate.localeCompare(b.startDate),
-    )[0] ?? null;
+const bestRecord = (records: PeriodRecord[]) => {
+  const best = maxBy(records, (record) => record.kills);
+
+  return best && best.kills > 0 ? best : null;
+};
 
 const killStreaks = (daily: ReadonlyArray<DailyPoint>) => {
   let longestStreak = 0,
@@ -260,6 +239,20 @@ export const buildKillAnalytics = (
   const { currentStreak, longestStreak } = killStreaks(daily);
   const totalKills = daily.reduce((total, day) => total + (day.kills ?? 0), 0);
   const activeDays = daily.filter((day) => (day.kills ?? 0) > 0).length;
+  const bestDay = maxBy(daily, (point) => point.kills ?? 0);
+
+  const hourlyWeekday = Array.from({ length: 168 }, (_, i) => ({
+    weekday: Math.floor(i / 24) + 1,
+    hour: i % 24,
+    kills: 0,
+  }));
+
+  for (const row of raw.hourlyWeekday) {
+    const cell = hourlyWeekday[(row.weekday - 1) * 24 + row.hour];
+
+    if (cell) cell.kills = row.kills;
+  }
+
   const weekly = periodRecords(daily, "week");
 
   const mapNpc = (npc: typeof RawNpc.Type) => ({
@@ -333,19 +326,18 @@ export const buildKillAnalytics = (
       partial: true,
     },
     records: {
-      bestDay: bestRecord(periodRecords(daily, "day")),
+      bestDay: bestDay?.kills
+        ? {
+            startDate: bestDay.date,
+            endDate: bestDay.date,
+            kills: bestDay.kills,
+            partial: bestDay.partial,
+          }
+        : null,
       bestWeek: bestRecord(weekly),
       bestMonth: bestRecord(periodRecords(daily, "month")),
     },
-    hourlyWeekday: Array.from({ length: 168 }, (_, i) => ({
-      weekday: Math.floor(i / 24) + 1,
-      hour: i % 24,
-      kills:
-        raw.hourlyWeekday.find(
-          (row) =>
-            row.weekday === Math.floor(i / 24) + 1 && row.hour === i % 24,
-        )?.kills ?? 0,
-    })),
+    hourlyWeekday,
     types: raw.types.map((type) => ({
       ...type,
       share: totalKills ? (type.totalKills / totalKills) * 100 : 0,

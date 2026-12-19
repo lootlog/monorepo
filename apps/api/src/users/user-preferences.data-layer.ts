@@ -31,7 +31,7 @@ import type {
   SettingsDomainResolution,
 } from "@lootlog/schema/settings-documents";
 import type { UpdateUserPreferencesRequest } from "#src/contracts/users/schemas";
-import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
+import { accountOrganizationOperation } from "#src/guilds/account-organization-data";
 
 type JsonValue = Schema.Json;
 
@@ -253,16 +253,9 @@ export const makeUserPreferencesData = (
     return yield* getUserPreferences(userId);
   });
 
-  const mapError = <A>(effect: Effect.Effect<A, unknown>) =>
-    effect.pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
-
   return {
     userOwnsTheme: (userId: string, themeId: string) =>
-      mapError(
+      accountOrganizationOperation(
         database
           .select({ id: userThemeTable.id })
           .from(userThemeTable)
@@ -276,16 +269,16 @@ export const makeUserPreferencesData = (
           .pipe(Effect.map((rows) => rows.length > 0)),
       ),
     getUserLimits: (userId: string) =>
-      mapError(readUserLimits(database, userId)),
+      accountOrganizationOperation(readUserLimits(database, userId)),
     getUserPreferences: (userId: string) =>
-      mapError(
+      accountOrganizationOperation(
         getUserPreferences(userId).pipe(Effect.flatMap(scopePreferences)),
       ),
     updateUserPreferences: (
       userId: string,
       payload: UpdateUserPreferencesRequest,
     ) =>
-      mapError(
+      accountOrganizationOperation(
         updateUserPreferences(userId, payload).pipe(
           Effect.flatMap(scopePreferences),
         ),

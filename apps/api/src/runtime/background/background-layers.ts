@@ -21,8 +21,10 @@ import { makeTimersCleanup } from "#src/timers/timers-cleanup";
 import { makeReservationsCleanup } from "#src/reservations/reservations-cleanup";
 import { makeItemRevisionsPublisher } from "#src/loots/item-revisions-publisher";
 import { makeMonsterStatisticsPublisher } from "#src/loots/monster-statistics";
-import { getUserGuildPermissionsCacheScope } from "#src/shared/cache";
-import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
+import {
+  ApiRedis,
+  guildLifecycleCache,
+} from "#src/runtime/infrastructure/api-redis";
 import { acquireEventHeroKillWorker } from "#src/runtime/queues/event-hero-kill";
 import { acquireMemberBulkRefreshWorker } from "#src/runtime/queues/member-bulk-refresh";
 import { acquireMemberRefreshWorker } from "#src/runtime/queues/member-refresh";
@@ -86,10 +88,7 @@ export const RabbitConsumers = Layer.effectDiscard(
       yield* NotificationsServices;
 
     const guildLifecycle = makeGuildLifecycle(database, {
-      invalidateUserGuildPermissions: (discordId) =>
-        redis.invalidateScopes(getUserGuildPermissionsCacheScope(discordId)),
-      clearCachePattern: (pattern) => redis.deleteByPattern(pattern),
-      clearCacheKey: (key) => redis.del(key),
+      ...guildLifecycleCache(redis),
       deliverMemberChanges: memberDelivery.deliverAll,
     });
 

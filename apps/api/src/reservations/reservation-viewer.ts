@@ -18,3 +18,9 @@ export function canModerateReservations(
     AccessRequirement.MODERATE,
   );
 }
+
+export const reservationViewer = (context: ReservationViewerContext) => ({
+  guildId: context.guildId,
+  userId: context.userId,
+  canModerateCurrentGuild: canModerateReservations(context),
+});

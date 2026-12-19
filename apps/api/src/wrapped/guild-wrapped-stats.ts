@@ -1,4 +1,4 @@
-import { groupBy, sumBy } from "es-toolkit";
+import { maxBy, sumBy } from "es-toolkit";
 import type { GuildWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import {
   couldBeTaken,
@@ -24,16 +24,49 @@ export type MemberKills = {
   readonly nightKills: number;
 };
 
-const top = <T>(rows: readonly T[], score: (row: T) => number) =>
-  rows
-    .filter((row) => score(row) > 0)
-    .toSorted((left, right) => score(right) - score(left))
-    .at(0);
+const top = <T>(rows: readonly T[], score: (row: T) => number) => {
+  const best = maxBy(rows, score);
+
+  return best !== undefined && score(best) > 0 ? best : undefined;
+};
 
 const characterKey = (world: string, characterId: number) =>
   `${world}:${characterId}`;
 
 const characterOf = (row: PartyRow) => characterKey(row.world, row.characterId);
+
+const legendOwner = (legend: LegendRow, party: ReadonlySet<string>) => {
+  if (legend.ownerCharacterId !== null) {
+    return characterKey(legend.world, legend.ownerCharacterId);
+  }
+
+  const [soloFighter] = party;
+
+  return legend.solo ? (soloFighter ?? null) : null;
+};
+
+const mostFrequentPair = (parties: Set<string>[]) => {
+  const pairs = new Map<
+    string,
+    { first: string; second: string; legends: number }
+  >();
+
+  for (const party of parties) {
+    const members = [...party].sort();
+
+    for (const [index, first] of members.entries()) {
+      for (const second of members.slice(index + 1)) {
+        const key = `${first}|${second}`;
+        const pair = pairs.get(key);
+
+        if (pair) pair.legends++;
+        else pairs.set(key, { first, second, legends: 1 });
+      }
+    }
+  }
+
+  return maxBy([...pairs.values()], (entry) => entry.legends);
+};
 
 export const summarizeLegendAwards = (
   legends: readonly LegendRow[],
@@ -42,39 +75,39 @@ export const summarizeLegendAwards = (
   GuildWrappedPayload["awards"],
   "luckiest" | "unluckiest" | "bestDuo"
 > => {
-  const partyOf = groupBy(parties, (row) => row.lootId);
+  const partyOf: Record<number, Set<string>> = {};
 
-  const names = new Map(parties.map((row) => [characterOf(row), row.name]));
+  const byCharacter = new Map<
+    string,
+    { name: string; caught: number; missed: number }
+  >();
 
-  const drops = legends.map((legend) => {
-    const party = partyOf[legend.lootId] ?? [];
-    const [soloFighter] = party;
+  for (const row of parties) {
+    const key = characterOf(row);
+    byCharacter.set(key, { name: row.name, caught: 0, missed: 0 });
+    (partyOf[row.lootId] ??= new Set()).add(key);
+  }
 
-    return {
-      characters: new Set(party.map(characterOf)),
-      couldBeTaken: couldBeTaken(legend),
-      owner:
-        legend.ownerCharacterId === null
-          ? legend.solo && soloFighter
-            ? characterOf(soloFighter)
-            : null
-          : characterKey(legend.world, legend.ownerCharacterId),
-    };
-  });
+  for (const legend of legends) {
+    const party = partyOf[legend.lootId];
 
-  const accounts = [...names.keys()].map((character) => {
-    const attended = drops.filter((drop) => drop.characters.has(character));
+    if (!party) continue;
 
-    return {
-      name: names.get(character) ?? "",
-      caught: attended.filter((drop) => drop.owner === character).length,
-      missed: attended.filter(
-        (drop) =>
-          drop.couldBeTaken && drop.owner !== null && drop.owner !== character,
-      ).length,
-    };
-  });
+    const owner = legendOwner(legend, party);
 
+    if (owner === null) continue;
+
+    for (const character of party) {
+      const account = byCharacter.get(character);
+
+      if (!account) continue;
+
+      if (character === owner) account.caught++;
+      else if (couldBeTaken(legend)) account.missed++;
+    }
+  }
+
+  const accounts = [...byCharacter.values()];
   const luckiest = top(accounts, (account) => account.caught);
 
   const catchRate = (account: (typeof accounts)[number]) =>
@@ -88,21 +121,7 @@ export const summarizeLegendAwards = (
     )
     .at(0);
 
-  const lootsOfPair = Object.values(
-    groupBy(
-      Object.values(partyOf).flatMap((party) => {
-        const members = [...new Set(party.map(characterOf))].toSorted();
-
-        return members.flatMap((first, index) =>
-          members.slice(index + 1).map((second) => ({ first, second })),
-        );
-      }),
-      (pair) => `${pair.first}|${pair.second}`,
-    ),
-  );
-
-  const duo = top(lootsOfPair, (loots) => loots.length);
-  const [pair] = duo ?? [];
+  const pair = mostFrequentPair(Object.values(partyOf));
 
   return {
     luckiest: luckiest
@@ -116,10 +135,13 @@ export const summarizeLegendAwards = (
         }
       : null,
     bestDuo:
-      duo && pair && duo.length > 1
+      pair && pair.legends > 1
         ? {
-            names: [names.get(pair.first) ?? "", names.get(pair.second) ?? ""],
-            legends: duo.length,
+            names: [
+              byCharacter.get(pair.first)?.name ?? "",
+              byCharacter.get(pair.second)?.name ?? "",
+            ],
+            legends: pair.legends,
           }
         : null,
   };

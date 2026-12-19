@@ -1,16 +1,12 @@
 import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
+import type { OperationError } from "@lootlog/instrumentation/operation";
 import { Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { runLootStatsQuery } from "#src/loots/query/loot-stats-query";
 import type { RedisService } from "#src/redis/redis.service";
 import { wrappedYearRange } from "./user-wrapped.js";
-import {
-  buildLegendItemDropsQuery,
-  buildLegendMapDropsQuery,
-  buildLegendNpcDropsQuery,
-  buildLegendsPerPlayerQuery,
-  lootsOfYear,
-} from "./wrapped-legends-query.js";
+import { buildLegendTotalsQuery } from "./wrapped-legends-query.js";
 
 const LEGEND_TOTALS_TTL_SECONDS = 24 * 60 * 60;
 
@@ -38,46 +34,58 @@ export const NO_LEGEND_TOTALS: typeof LegendTotals.Type = {
   maps: [],
 };
 
-export const makeWrappedLegendTotals =
-  (
-    database: typeof ApiDatabase.Service,
-    redis: Pick<RedisService, "getOrSetJson">,
-  ) =>
-  (year: number) => {
-    const range = wrappedYearRange(year);
+const codec = makeJsonCodec(LegendTotals);
+
+const onError = (error: Error) =>
+  Effect.logWarning("Wrapped legend totals cache unavailable", error);
+
+export const makeWrappedLegendTotals = (
+  database: typeof ApiDatabase.Service,
+  redis: Pick<RedisService, "getJson" | "getOrSetJson">,
+) => {
+  const guildRequests = makeInFlight<
+    typeof LegendTotals.Type,
+    OperationError | Schema.SchemaError
+  >();
+
+  return (year: number, { includePlayers = true } = {}) => {
+    const key = `wrapped-legend-totals:v6:${year}`;
+
+    const factory = Effect.suspend(() =>
+      runLootStatsQuery(
+        "wrapped.legend-totals",
+        buildLegendTotalsQuery(
+          database,
+          wrappedYearRange(year),
+          includePlayers,
+        ),
+      ),
+    ).pipe(
+      Effect.flatMap(([row]) => Schema.decodeUnknownEffect(LegendTotals)(row)),
+    );
+
+    if (!includePlayers) {
+      return guildRequests(
+        key,
+        redis.getJson(key, codec).pipe(
+          Effect.matchEffect({
+            onFailure: (error) => onError(error).pipe(Effect.andThen(factory)),
+            onSuccess: (totals) => (totals ? Effect.succeed(totals) : factory),
+          }),
+        ),
+      );
+    }
 
     return redis.getOrSetJson({
-      key: `wrapped-legend-totals:v6:${year}`,
-      codec: makeJsonCodec(LegendTotals),
+      key,
+      codec,
       ttlSeconds: LEGEND_TOTALS_TTL_SECONDS,
       lockTtlSeconds: LEGEND_TOTALS_FILL_SECONDS,
       waitTimeoutMs: LEGEND_TOTALS_FILL_SECONDS * 1000,
-      factory: Effect.all(
-        {
-          items: runLootStatsQuery(
-            "wrapped.legend-item-drops",
-            buildLegendItemDropsQuery(database, range),
-          ),
-          players: runLootStatsQuery(
-            "wrapped.legends-per-player",
-            buildLegendsPerPlayerQuery(database, {
-              selected: lootsOfYear(range),
-            }),
-          ),
-          npcs: runLootStatsQuery(
-            "wrapped.legend-npc-drops",
-            buildLegendNpcDropsQuery(database, range),
-          ),
-          maps: runLootStatsQuery(
-            "wrapped.legend-map-drops",
-            buildLegendMapDropsQuery(database, range),
-          ),
-        },
-        { concurrency: "unbounded" },
-      ),
-      onError: (error) =>
-        Effect.logWarning("Wrapped legend totals cache unavailable", error),
+      factory,
+      onError,
     });
   };
+};
 
 export type WrappedLegendTotals = ReturnType<typeof makeWrappedLegendTotals>;

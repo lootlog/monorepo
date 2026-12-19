@@ -6,11 +6,7 @@ import {
   type EventTimersPort,
 } from "#src/events/respawn/event-timers.port";
 import { makeRedisLockManager } from "#src/redis/redlock";
-import {
-  RabbitMessaging,
-  eventMessage,
-  makeEventPublisher,
-} from "@lootlog/messaging";
+import { RabbitMessaging, makeEventPublisher } from "@lootlog/messaging";
 import { Context, Effect, Layer } from "effect";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
@@ -161,12 +157,7 @@ export const eventsServicesLive = Layer.effect(
       assignment: makeEventsAssignment(
         eventAccess,
         makeEventCatalogMutations(database, redis),
-        makeEventMapAssignments(database, redis, timers, {
-          publish: (routingKey, payload) =>
-            rabbit
-              .publish(eventMessage(routingKey, payload))
-              .pipe(Effect.asVoid),
-        }),
+        makeEventMapAssignments(database, redis, timers, amqp),
       ),
       catalog: {
         ...makeEventsCatalog(wrapped),
@@ -211,54 +202,33 @@ export const eventsServicesLive = Layer.effect(
         respawn,
         eventAccess,
         makeEventGapReads(database, redis),
-        makeEventRespawnCommands(
-          database,
-          redis,
-          timers,
-          {
-            publish: (routingKey, payload) =>
-              rabbit
-                .publish(eventMessage(routingKey, payload))
-                .pipe(Effect.asVoid),
-          },
-          {
-            record: ({ guildId, hero, event, timer }) =>
-              kill
-                .recordHeroKill(
-                  guildId,
-                  hero,
-                  event,
-                  {
-                    minSpawnTime: timer.minSpawnTime,
-                    maxSpawnTime: timer.maxSpawnTime,
-                    memberId: timer.createdById,
-                    previousMinSpawnTime: timer.minSpawnTime,
-                    previousMaxSpawnTime: timer.maxSpawnTime,
-                    windowOpenedAt: timer.windowOpenedAt,
-                  },
-                  true,
-                )
-                .pipe(Effect.asVoid),
-          },
-        ),
+        makeEventRespawnCommands(database, redis, timers, amqp, {
+          record: ({ guildId, hero, event, timer }) =>
+            kill
+              .recordHeroKill(
+                guildId,
+                hero,
+                event,
+                {
+                  minSpawnTime: timer.minSpawnTime,
+                  maxSpawnTime: timer.maxSpawnTime,
+                  memberId: timer.createdById,
+                  previousMinSpawnTime: timer.minSpawnTime,
+                  previousMaxSpawnTime: timer.maxSpawnTime,
+                  windowOpenedAt: timer.windowOpenedAt,
+                },
+                true,
+              )
+              .pipe(Effect.asVoid),
+        }),
       ),
       pins: makeEventsPins(makePinnedEventsPersistence(database)),
       ranking: makeEventsRanking(
         rankingRead,
         catalogRead,
         eventAccess,
-        makeEventParticipation(database, redis, {
-          publish: (routingKey, payload) =>
-            rabbit
-              .publish(eventMessage(routingKey, payload))
-              .pipe(Effect.asVoid),
-        }),
-        makeEventPointEdits(database, redis, {
-          publish: (routingKey, payload) =>
-            rabbit
-              .publish(eventMessage(routingKey, payload))
-              .pipe(Effect.asVoid),
-        }),
+        makeEventParticipation(database, redis, amqp),
+        makeEventPointEdits(database, redis, amqp),
         makeEventHeroSummary(database, redis, timers),
       ),
     });

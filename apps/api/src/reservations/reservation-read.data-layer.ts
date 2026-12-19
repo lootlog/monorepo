@@ -11,8 +11,9 @@ import {
 } from "#src/database/drizzle/reservation.schema";
 import { presentReservation } from "./reservation-presentation.js";
 import { parseReservationWindow } from "./reservation-policy.js";
-import { canModerateReservations } from "./reservation-viewer.js";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import { reservationColumns } from "./reservation-ownership-query.js";
+import { reservationViewer } from "./reservation-viewer.js";
+import { workspaceOperation } from "#src/guilds/organization-workspace-access";
 import { ReservationReadData } from "./reservations-data.js";
 import type { ReservationCatalogAdapter } from "./reservation-catalog.adapter.js";
 
@@ -22,13 +23,6 @@ export const makeReservationReadDataLayer = (
   Layer.effect(
     ReservationReadData,
     Effect.map(ApiDatabase, (database) => {
-      const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-        effect.pipe(
-          Effect.mapError(
-            (cause) => new OrganizationWorkspaceOperationError({ cause }),
-          ),
-        );
-
       const findReservations = (
         guildIds: ReadonlyArray<string>,
         condition: Exclude<ReturnType<typeof and>, undefined>,
@@ -39,7 +33,7 @@ export const makeReservationReadDataLayer = (
           );
 
           return yield* database
-            .select({ reservation: reservationTable, guild: guildTable })
+            .select(reservationColumns(guildTable))
             .from(reservationTable)
             .innerJoin(guildTable, eq(guildTable.id, reservationTable.guildId))
             .where(
@@ -49,20 +43,12 @@ export const makeReservationReadDataLayer = (
                 condition,
               ),
             )
-            .orderBy(asc(reservationTable.startsAt), asc(reservationTable.id))
-            .pipe(
-              Effect.map((rows) =>
-                rows.map(({ reservation, guild }) => ({
-                  ...reservation,
-                  guild,
-                })),
-              ),
-            );
+            .orderBy(asc(reservationTable.startsAt), asc(reservationTable.id));
         });
 
       return ReservationReadData.of({
         listSpots: (context) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const now = new Date(yield* Clock.currentTimeMillis);
 
@@ -98,27 +84,20 @@ export const makeReservationReadDataLayer = (
                 pinnedSpots.map(({ spotId }) => spotId),
               );
 
-              const viewer = {
-                guildId: context.guildId,
-                userId: context.userId,
-                discordId: context.discordId,
-                canModerateCurrentGuild: canModerateReservations(context),
-              };
+              const viewer = reservationViewer(context);
+
+              const bySpot = Map.groupBy(reservations, (row) => row.spotId);
 
               return spots.map((spot) => {
-                const atSpot = reservations.filter(
-                  (reservation) => reservation.spotId === spot.id,
-                );
+                const atSpot = bySpot.get(spot.id) ?? [];
 
                 const local = atSpot.filter(
                   (reservation) => reservation.guildId === context.guildId,
                 );
 
                 const current =
-                  local.find(
-                    (reservation) =>
-                      reservation.startsAt <= now && reservation.endsAt > now,
-                  ) ?? null;
+                  local.find((reservation) => reservation.startsAt <= now) ??
+                  null;
 
                 const next =
                   local.find((reservation) => reservation.startsAt > now) ??
@@ -131,9 +110,7 @@ export const makeReservationReadDataLayer = (
                   availableUntil:
                     current === null ? (next?.startsAt ?? null) : null,
                   activeReservationCount: local.length,
-                  hasPartnerReservations: atSpot.some(
-                    (reservation) => reservation.guildId !== context.guildId,
-                  ),
+                  hasPartnerReservations: local.length !== atSpot.length,
                   currentReservation: current
                     ? presentReservation(current, viewer)
                     : null,
@@ -150,7 +127,7 @@ export const makeReservationReadDataLayer = (
             ),
           ),
         listWindow: (context, spotId, fromValue, toValue) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const [, guildIds] = yield* Effect.all(
                 [
@@ -182,12 +159,7 @@ export const makeReservationReadDataLayer = (
                 windowCondition,
               );
 
-              const viewer = {
-                guildId: context.guildId,
-                userId: context.userId,
-                discordId: context.discordId,
-                canModerateCurrentGuild: canModerateReservations(context),
-              };
+              const viewer = reservationViewer(context);
 
               return {
                 items: reservations.map((reservation) =>
@@ -203,7 +175,7 @@ export const makeReservationReadDataLayer = (
             ),
           ),
         pinSpot: (userId, guildId, spotId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               yield* catalog.getSpot(spotId);
               yield* database
@@ -219,7 +191,7 @@ export const makeReservationReadDataLayer = (
             }),
           ),
         unpinSpot: (userId, guildId, spotId) =>
-          operation(
+          workspaceOperation(
             database
               .delete(userPinnedReservationSpotTable)
               .where(

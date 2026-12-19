@@ -7,7 +7,7 @@ import {
 } from "#src/events/kills/event-ranking-policy";
 import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
 import { and, eq } from "drizzle-orm";
-import { Array as Arr, Effect } from "effect";
+import { Effect } from "effect";
 import {
   normalizeEventScoringMode,
   normalizeEventScoringRules,
@@ -16,7 +16,9 @@ import {
   analyzeEventKillPresence,
   resolveEventScoringWindow,
   resolveKillPresenceState,
+  type PresenceInterval,
   type EventKillPresence,
+  getPresenceScoringContext,
 } from "@lootlog/domain/scoring-presence";
 import { resolveEventWindowStart } from "#src/events/respawn/resolve-event-window-start";
 import { calculateMemberPoints } from "#src/events/kills/event-member-points";
@@ -89,64 +91,6 @@ export type EventPointRecalculation = ReturnType<
   typeof makeEventPointRecalculation
 >;
 
-function analyzePresenceByKillId(params: {
-  killPointsByKillId: Record<
-    string,
-    ReadonlyArray<{
-      memberId: number;
-      kill: {
-        killedAt: Date;
-        minSpawnTimeAtKill: Date;
-        maxSpawnTimeAtKill: Date;
-      };
-    }>
-  >;
-  heroMapIdsByKillId: ReadonlyMap<string, ReadonlySet<string>>;
-  assignmentsByMember: Record<
-    string,
-    ReadonlyArray<{
-      mapId: string;
-      assignedAt: Date;
-      unassignedAt: Date | null;
-    }>
-  >;
-}) {
-  const presenceByKillId = new Map<string, EventKillPresence>();
-
-  for (const [killId, points] of Object.entries(params.killPointsByKillId)) {
-    const kill = points[0]?.kill;
-
-    if (!kill) continue;
-
-    const heroMapIds = params.heroMapIdsByKillId.get(killId) ?? new Set();
-    const memberIds = [...new Set(points.map((point) => point.memberId))];
-
-    presenceByKillId.set(
-      killId,
-      analyzeEventKillPresence({
-        window: resolveEventScoringWindow(kill),
-        participantIds: memberIds,
-        intervals: memberIds.flatMap((memberId) =>
-          (params.assignmentsByMember[String(memberId)] ?? []).flatMap(
-            (assignment) =>
-              heroMapIds.has(assignment.mapId)
-                ? [
-                    {
-                      participantId: memberId,
-                      start: assignment.assignedAt,
-                      end: assignment.unassignedAt,
-                    },
-                  ]
-                : [],
-          ),
-        ),
-      }),
-    );
-  }
-
-  return presenceByKillId;
-}
-
 function resolveManualAdjustmentPoints(
   adjustments: ReadonlyMap<string, number>,
   existingRanking?: { id: string },
@@ -163,68 +107,41 @@ function createRankingKey(params: {
   return `${params.memberId}:${params.heroNpcName}`;
 }
 
-function calculateTrackingDurationPercentage(params: {
-  trackingDurationSeconds: number | null | undefined;
-  killedAt: Date;
-  minSpawnTimeAtKill: Date;
-}): number | undefined {
-  const { trackingDurationSeconds } = params;
+function intervalsForWindow(
+  history: readonly PresenceInterval[],
+  windowStart: Date,
+  windowEnd: Date,
+) {
+  const relevant: PresenceInterval[] = [];
 
-  if (
-    trackingDurationSeconds === null ||
-    trackingDurationSeconds === undefined ||
-    !Number.isFinite(trackingDurationSeconds)
-  ) {
-    return undefined;
+  for (const interval of history) {
+    if (interval.start.getTime() > windowEnd.getTime()) break;
+
+    if (interval.end && interval.end.getTime() < windowStart.getTime())
+      continue;
+    relevant.push(interval);
   }
 
-  const trackingWindowDurationSeconds =
-    getTrackingWindowDurationSeconds(params);
-
-  if (trackingWindowDurationSeconds <= 0) {
-    return undefined;
-  }
-
-  return Math.min(
-    100,
-    Math.round((trackingDurationSeconds / trackingWindowDurationSeconds) * 100),
-  );
+  return relevant;
 }
 
-function calculateTrackingMetricsForKill(params: {
-  assignments: Array<{
-    mapId: string;
-    memberId: number;
-    assignedAt: Date;
-    unassignedAt: Date | null;
-  }>;
-  heroMapIds: Set<string>;
-  killTime: Date;
-  respawnStartTime: Date;
-}) {
+function calculateTrackingMetricsForKill(
+  history: readonly PresenceInterval[],
+  windowStart: Date,
+  windowEnd: Date,
+) {
+  const intervals = intervalsForWindow(history, windowStart, windowEnd);
   const trackingIntervals: Array<{ start: Date; end: Date }> = [];
 
-  for (const assignment of params.assignments) {
-    if (!params.heroMapIds.has(assignment.mapId)) {
-      continue;
-    }
-
-    if (assignment.assignedAt > params.killTime) {
-      continue;
-    }
-
+  for (const interval of intervals) {
     const clippedInterval = clipIntervalToWindow({
-      start: assignment.assignedAt,
-      end: assignment.unassignedAt ?? params.killTime,
-      windowStart: params.respawnStartTime,
-      windowEnd: params.killTime,
+      start: interval.start,
+      end: interval.end ?? windowEnd,
+      windowStart,
+      windowEnd,
     });
 
-    if (!clippedInterval) {
-      continue;
-    }
-
-    if (clippedInterval.end > clippedInterval.start) {
+    if (clippedInterval && clippedInterval.end > clippedInterval.start) {
       trackingIntervals.push(clippedInterval);
     }
   }
@@ -232,15 +149,18 @@ function calculateTrackingMetricsForKill(params: {
   const trackingDurationSeconds =
     calculateTrackingDurationSeconds(trackingIntervals);
 
-  const trackingDurationPercentage = calculateTrackingDurationPercentage({
-    trackingDurationSeconds,
-    killedAt: params.killTime,
-    minSpawnTimeAtKill: params.respawnStartTime,
+  const duration = getTrackingWindowDurationSeconds({
+    killedAt: windowEnd,
+    minSpawnTimeAtKill: windowStart,
   });
 
   return {
+    ...resolveKillPresenceState({ intervals, windowStart, windowEnd }),
     trackingDurationSeconds,
-    trackingDurationPercentage,
+    trackingDurationPercentage:
+      duration > 0
+        ? Math.min(100, Math.round((trackingDurationSeconds / duration) * 100))
+        : undefined,
   };
 }
 
@@ -257,6 +177,113 @@ export const makeEventPointsRecalculator = (
   >,
   emitRankingUpdateByEventId: (eventId: string) => Effect.Effect<void, unknown>,
 ) => {
+  const loadPresence = Effect.fnUntraced(function* (
+    killPoints: Effect.Success<
+      ReturnType<EventPointsStore["findKillPointsForEvent"]>
+    >,
+    advanced: boolean,
+  ) {
+    const pointsByKill = Map.groupBy(killPoints, (point) => point.killId);
+
+    const windowSummaries = yield* repository.findWindowSummaries([
+      ...pointsByKill.keys(),
+    ]);
+
+    const windowOpenedAtByKillId = new Map(
+      windowSummaries.map((summary) => [
+        summary.killId,
+        summary.windowOpenedAt,
+      ]),
+    );
+
+    const heroByMap = new Map<string, string>();
+    const allMemberIds = new Set<number>();
+    let latest = -Infinity;
+    let earliest = Infinity;
+
+    for (const [killId, points] of pointsByKill) {
+      const kill = points[0]?.kill;
+
+      if (!kill) continue;
+
+      for (const map of kill.heroNpc.maps)
+        heroByMap.set(map.id, kill.heroNpc.id);
+
+      for (const point of points) allMemberIds.add(point.memberId);
+      latest = Math.max(latest, kill.killedAt.getTime());
+      earliest = Math.min(
+        earliest,
+        resolveEventWindowStart({
+          killedAt: kill.killedAt,
+          minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
+          windowOpenedAt: windowOpenedAtByKillId.get(killId),
+        }).getTime(),
+        kill.minSpawnTimeAtKill.getTime(),
+      );
+    }
+
+    const assignmentHistory = yield* repository.findAssignments(
+      [...heroByMap.keys()],
+      [...allMemberIds],
+      new Date(latest),
+      new Date(earliest),
+    );
+
+    const intervalsByHero = new Map<string, Map<number, PresenceInterval[]>>();
+
+    for (const [heroId, assignments] of Map.groupBy(assignmentHistory, (row) =>
+      heroByMap.get(row.mapId),
+    )) {
+      if (heroId === undefined) continue;
+      intervalsByHero.set(
+        heroId,
+        Map.groupBy(
+          assignments.map(({ memberId, assignedAt, unassignedAt }) => ({
+            participantId: memberId,
+            start: assignedAt,
+            end: unassignedAt,
+          })),
+          (interval) => interval.participantId,
+        ),
+      );
+    }
+
+    const analysisByKill = new Map<string, EventKillPresence>();
+
+    if (advanced) {
+      for (const [killId, points] of pointsByKill) {
+        const kill = points[0]?.kill;
+
+        if (!kill) continue;
+
+        const participantIds = points.map((point) => point.memberId);
+
+        const intervals = intervalsByHero.get(kill.heroNpc.id);
+        const window = resolveEventScoringWindow(kill);
+        analysisByKill.set(
+          killId,
+          analyzeEventKillPresence({
+            window,
+            participantIds,
+            intervals: participantIds.flatMap((id) => {
+              const history = intervals?.get(id) ?? [];
+
+              const relevant = intervalsForWindow(
+                history,
+                window.start ?? window.end,
+                window.end,
+              );
+
+              return relevant.length > 0 ? relevant : history;
+            }),
+          }),
+        );
+      }
+    }
+
+    return { pointsByKill, analysisByKill, intervalsByHero };
+  });
+
   const recalculateEventPointsWithCurrentRules = Effect.fn(
     "events.points.recalculate",
   )(function* (eventId: string) {
@@ -296,176 +323,8 @@ export const makeEventPointsRecalculator = (
       return;
     }
 
-    const killPointsByKillId = Arr.groupBy(
-      killPoints,
-      (killPoint) => killPoint.killId,
-    );
-
-    const heroMapIdsByKillId = new Map<string, Set<string>>();
-
-    for (const [killId, points] of Object.entries(killPointsByKillId)) {
-      const first = points[0];
-      heroMapIdsByKillId.set(
-        killId,
-        new Set(first?.kill.heroNpc.maps.map((map) => map.id) ?? []),
-      );
-    }
-
-    const assignedMembersCountByKillId = new Map<string, number>();
-
-    for (const [killId, points] of Object.entries(killPointsByKillId)) {
-      const uniqueMembers = new Set(points.map((p) => p.memberId));
-      assignedMembersCountByKillId.set(killId, uniqueMembers.size);
-    }
-
-    const allMapIds = Array.from(
-      new Set(
-        [...heroMapIdsByKillId.values()].flatMap((mapIds) =>
-          Array.from(mapIds),
-        ),
-      ),
-    );
-
-    const allMemberIds = Array.from(
-      new Set(killPoints.map((point) => point.memberId)),
-    );
-
-    const latestKillTime = new Date(
-      Math.max(...killPoints.map((point) => point.kill.killedAt.getTime())),
-    );
-
-    const windowSummaries = yield* repository.findWindowSummaries(
-      Array.from(new Set(killPoints.map((point) => point.kill.id))),
-    );
-
-    const windowOpenedAtByKillId = new Map(
-      windowSummaries.flatMap((summary) =>
-        summary.killId
-          ? [[summary.killId, summary.windowOpenedAt] as const]
-          : [],
-      ),
-    );
-
-    const earliestOverlapWindowStart = new Date(
-      Math.min(
-        ...killPoints.map((point) =>
-          Math.min(
-            resolveEventWindowStart({
-              killedAt: point.kill.killedAt,
-              minSpawnTimeAtKill: point.kill.minSpawnTimeAtKill,
-              windowOpenedAt: windowOpenedAtByKillId.get(point.kill.id),
-            }).getTime(),
-            point.kill.minSpawnTimeAtKill.getTime(),
-          ),
-        ),
-      ),
-    );
-
-    const assignmentHistory =
-      allMapIds.length > 0 && allMemberIds.length > 0
-        ? yield* repository.findAssignments(
-            allMapIds,
-            allMemberIds,
-            latestKillTime,
-            earliestOverlapWindowStart,
-          )
-        : [];
-
-    const assignmentsByMember = Arr.groupBy(assignmentHistory, (assignment) =>
-      String(assignment.memberId),
-    );
-
-    const presenceByKillId = analyzePresenceByKillId({
-      killPointsByKillId,
-      heroMapIdsByKillId,
-      assignmentsByMember,
-    });
-
-    const presenceForKill = (killId: string, memberId: number) => {
-      const analysis = presenceByKillId.get(killId);
-
-      return analysis ? { analysis, participantId: memberId } : null;
-    };
-
-    const recalculatedKillPoints = killPoints.map((killPoint) => {
-      const assignedMembersCount =
-        assignedMembersCountByKillId.get(killPoint.killId) ?? 1;
-
-      const trackingWindowStartTime = resolveEventWindowStart({
-        killedAt: killPoint.kill.killedAt,
-        minSpawnTimeAtKill: killPoint.kill.minSpawnTimeAtKill,
-      });
-
-      const trackingMetrics = calculateTrackingMetricsForKill({
-        assignments: assignmentsByMember[String(killPoint.memberId)] ?? [],
-        heroMapIds: heroMapIdsByKillId.get(killPoint.killId) ?? new Set(),
-        killTime: killPoint.kill.killedAt,
-        respawnStartTime: trackingWindowStartTime,
-      });
-
-      const trackingDurationSeconds = trackingMetrics.trackingDurationSeconds;
-
-      const trackingDurationPercentage =
-        trackingMetrics.trackingDurationPercentage;
-
-      const heroMapIds = heroMapIdsByKillId.get(killPoint.killId) ?? new Set();
-
-      const memberState = resolveKillPresenceState({
-        intervals: (assignmentsByMember[String(killPoint.memberId)] ?? [])
-          .filter((assignment) => heroMapIds.has(assignment.mapId))
-          .map((assignment) => ({
-            start: assignment.assignedAt,
-            end: assignment.unassignedAt,
-          })),
-        windowStart: trackingWindowStartTime,
-        windowEnd: killPoint.kill.killedAt,
-      });
-
-      const { totalPoints, basePoints, appliedBonuses } = calculateMemberPoints(
-        {
-          scoringMode,
-          scoringRules,
-          eligible: true,
-          trackingDurationPercentage,
-          trackingDurationSeconds,
-          assignedMembersCount,
-          killTime: killPoint.kill.killedAt,
-          respawnStartTime: trackingWindowStartTime,
-          maxRespawnTime: killPoint.kill.maxSpawnTimeAtKill,
-          memberLeaveTime: memberState.memberPresentAtKill
-            ? null
-            : memberState.memberLeaveTime,
-          memberPresentAtKill: memberState.memberPresentAtKill,
-          timeOnMapSeconds: killPoint.timeOnMapSeconds,
-          afkPercentage: killPoint.afkPercentage,
-          wasPresent: killPoint.wasPresent,
-          presence: presenceForKill(killPoint.killId, killPoint.memberId),
-        },
-      );
-
-      const effectivePoints = roundPoints(
-        totalPoints + killPoint.manualAdjustmentPoints,
-      );
-
-      return {
-        killPointId: killPoint.id,
-        memberId: killPoint.memberId,
-        heroNpcName: killPoint.kill.heroNpc.npcName,
-        confirmationDeadlineAt: killPoint.confirmationDeadlineAt,
-        confirmedAt: killPoint.confirmedAt,
-        afkPercentage: killPoint.afkPercentage,
-        points: effectivePoints,
-        trackingDurationSeconds,
-        hasManualPointsAdjustment: killPoint.manualAdjustmentPoints !== 0,
-        updateData: {
-          basePoints,
-          points: effectivePoints,
-          trackingDurationSeconds,
-          trackingDurationPercentage: trackingDurationPercentage ?? null,
-          bonusBreakdown: appliedBonuses,
-        },
-      };
-    });
+    const { pointsByKill, analysisByKill, intervalsByHero } =
+      yield* loadPresence(killPoints, scoringMode === "ADVANCED");
 
     const rankingMap = new Map<
       string,
@@ -476,76 +335,100 @@ export const makeEventPointsRecalculator = (
         totalKills: number;
         totalTimeSeconds: number;
         afkSum: number;
+        hasManualAdjustment: boolean;
       }
     >();
 
-    const manualAdjustmentRankingKeys = new Set<string>();
+    const killPointUpdates: Parameters<
+      EventPointsStore["applyRecalculation"]
+    >[0] = [];
 
-    for (const recalculatedKillPoint of recalculatedKillPoints) {
-      if (
-        !isKillPointCountedInRanking({
-          confirmationDeadlineAt: recalculatedKillPoint.confirmationDeadlineAt,
-          confirmedAt: recalculatedKillPoint.confirmedAt,
-        })
-      ) {
-        continue;
-      }
+    const scoreKillPoint = (killPoint: (typeof killPoints)[number]) => {
+      const { kill, memberId } = killPoint;
+      const analysis = analysisByKill.get(killPoint.killId);
+      const trackingWindowStartTime = resolveEventWindowStart(kill);
 
-      const key = createRankingKey({
-        memberId: recalculatedKillPoint.memberId,
-        heroNpcName: recalculatedKillPoint.heroNpcName,
-      });
+      const memberState =
+        analysis && analysis.window.end.getTime() === kill.killedAt.getTime()
+          ? getPresenceScoringContext(analysis, memberId)
+          : calculateTrackingMetricsForKill(
+              intervalsByHero.get(kill.heroNpc.id)?.get(memberId) ?? [],
+              trackingWindowStartTime,
+              kill.killedAt,
+            );
 
-      const existing = rankingMap.get(key);
+      const { trackingDurationSeconds, trackingDurationPercentage } =
+        memberState;
 
-      const rankingTrackingDurationSeconds =
-        getTrackingDurationSecondsForRanking({
-          trackingDurationSeconds:
-            recalculatedKillPoint.trackingDurationSeconds,
-        });
+      const { totalPoints, basePoints, appliedBonuses } = calculateMemberPoints(
+        {
+          scoringMode,
+          scoringRules,
+          eligible: true,
+          trackingDurationPercentage,
+          trackingDurationSeconds,
+          assignedMembersCount: pointsByKill.get(killPoint.killId)?.length ?? 1,
+          killTime: kill.killedAt,
+          respawnStartTime: trackingWindowStartTime,
+          maxRespawnTime: kill.maxSpawnTimeAtKill,
+          memberLeaveTime: memberState.memberPresentAtKill
+            ? null
+            : memberState.memberLeaveTime,
+          memberPresentAtKill: memberState.memberPresentAtKill,
+          timeOnMapSeconds: killPoint.timeOnMapSeconds,
+          afkPercentage: killPoint.afkPercentage,
+          wasPresent: killPoint.wasPresent,
+          presence: analysis ? { analysis, participantId: memberId } : null,
+        },
+      );
 
-      if (recalculatedKillPoint.hasManualPointsAdjustment) {
-        manualAdjustmentRankingKeys.add(key);
-      }
+      const effectivePoints = roundPoints(
+        totalPoints + killPoint.manualAdjustmentPoints,
+      );
 
-      if (existing) {
-        existing.totalPoints = roundPoints(
-          existing.totalPoints + recalculatedKillPoint.points,
-        );
-        existing.totalKills += 1;
-        existing.totalTimeSeconds += rankingTrackingDurationSeconds;
-        existing.afkSum += recalculatedKillPoint.afkPercentage;
-      } else {
-        rankingMap.set(key, {
-          memberId: recalculatedKillPoint.memberId,
-          heroNpcName: recalculatedKillPoint.heroNpcName,
-          totalPoints: recalculatedKillPoint.points,
-          totalKills: 1,
-          totalTimeSeconds: rankingTrackingDurationSeconds,
-          afkSum: recalculatedKillPoint.afkPercentage,
-        });
-      }
+      return {
+        id: killPoint.id,
+        basePoints,
+        points: effectivePoints,
+        trackingDurationSeconds,
+        trackingDurationPercentage: trackingDurationPercentage ?? null,
+        bonusBreakdown: appliedBonuses,
+      };
+    };
+
+    for (const killPoint of killPoints) {
+      const update = scoreKillPoint(killPoint);
+      killPointUpdates.push(update);
+
+      if (!isKillPointCountedInRanking(killPoint)) continue;
+
+      const { memberId } = killPoint;
+      const heroNpcName = killPoint.kill.heroNpc.npcName;
+      const key = createRankingKey({ memberId, heroNpcName });
+
+      const ranking = rankingMap.get(key) ?? {
+        memberId,
+        heroNpcName,
+        totalPoints: 0,
+        totalKills: 0,
+        totalTimeSeconds: 0,
+        afkSum: 0,
+        hasManualAdjustment: false,
+      };
+
+      ranking.totalPoints = roundPoints(ranking.totalPoints + update.points);
+      ranking.totalKills += 1;
+      ranking.totalTimeSeconds += getTrackingDurationSecondsForRanking(update);
+      ranking.afkSum += killPoint.afkPercentage;
+      ranking.hasManualAdjustment ||= killPoint.manualAdjustmentPoints !== 0;
+      rankingMap.set(key, ranking);
     }
 
-    const processedRankingKeys = new Set<string>();
-
-    const killPointUpdates = recalculatedKillPoints.map(
-      (recalculatedKillPoint) => ({
-        id: recalculatedKillPoint.killPointId,
-        data: recalculatedKillPoint.updateData,
-      }),
-    );
-
-    const rankingUpdates: Parameters<
+    const rankingChanges: Parameters<
       EventPointsStore["applyRecalculation"]
-    >[1] = [];
+    >[1] = { updates: [], creates: [], deletes: [] };
 
-    for (const ranking of rankingMap.values()) {
-      const rankingKey = createRankingKey({
-        memberId: ranking.memberId,
-        heroNpcName: ranking.heroNpcName,
-      });
-
+    for (const [rankingKey, ranking] of rankingMap) {
       const existingRanking = existingRankingsByKey.get(rankingKey);
 
       const manualAdjustmentPoints = resolveManualAdjustmentPoints(
@@ -561,39 +444,27 @@ export const makeEventPointsRecalculator = (
         avgAfkPercentage:
           Math.round((ranking.afkSum / ranking.totalKills) * 100) / 100,
         pointsModified:
-          manualAdjustmentPoints !== 0 ||
-          manualAdjustmentRankingKeys.has(rankingKey),
+          manualAdjustmentPoints !== 0 || ranking.hasManualAdjustment,
       };
 
-      processedRankingKeys.add(rankingKey);
-
       if (existingRanking) {
-        rankingUpdates.push({
-          kind: "update",
+        rankingChanges.updates.push({
           id: existingRanking.id,
-          data: persistedRankingData,
+          ...persistedRankingData,
         });
         continue;
       }
 
-      rankingUpdates.push({
-        kind: "create",
-        data: {
-          eventId,
-          memberId: ranking.memberId,
-          heroNpcName: ranking.heroNpcName,
-          ...persistedRankingData,
-        },
+      rankingChanges.creates.push({
+        eventId,
+        memberId: ranking.memberId,
+        heroNpcName: ranking.heroNpcName,
+        ...persistedRankingData,
       });
     }
 
-    for (const existingRanking of existingRankings) {
-      const rankingKey = createRankingKey({
-        memberId: existingRanking.memberId,
-        heroNpcName: existingRanking.heroNpcName,
-      });
-
-      if (processedRankingKeys.has(rankingKey)) {
+    for (const [rankingKey, existingRanking] of existingRankingsByKey) {
+      if (rankingMap.has(rankingKey)) {
         continue;
       }
 
@@ -603,25 +474,22 @@ export const makeEventPointsRecalculator = (
       );
 
       if (manualAdjustmentPoints !== 0) {
-        rankingUpdates.push({
-          kind: "update",
+        rankingChanges.updates.push({
           id: existingRanking.id,
-          data: {
-            totalPoints: manualAdjustmentPoints,
-            manualAdjustmentPoints,
-            totalKills: 0,
-            totalTimeSeconds: 0,
-            avgAfkPercentage: 0,
-            pointsModified: true,
-          },
+          totalPoints: manualAdjustmentPoints,
+          manualAdjustmentPoints,
+          totalKills: 0,
+          totalTimeSeconds: 0,
+          avgAfkPercentage: 0,
+          pointsModified: true,
         });
         continue;
       }
 
-      rankingUpdates.push({ kind: "delete", id: existingRanking.id });
+      rankingChanges.deletes.push(existingRanking.id);
     }
 
-    yield* repository.applyRecalculation(killPointUpdates, rankingUpdates);
+    yield* repository.applyRecalculation(killPointUpdates, rankingChanges);
 
     yield* emitRankingUpdateByEventId(eventId);
   });

@@ -30,30 +30,36 @@ export const makeEventHeroSummary = (
 
   const eventWithHeroes = (guildId: string, eventId: string) =>
     Effect.gen(function* () {
-      const events = yield* query(
+      const rows = yield* query(
         "events.heroSummary.event",
         database
-          .select()
+          .select({
+            world: eventTable.world,
+            hero: {
+              id: eventHeroNpcTable.id,
+              npcId: eventHeroNpcTable.npcId,
+              npcName: eventHeroNpcTable.npcName,
+              npcLvl: eventHeroNpcTable.npcLvl,
+            },
+          })
           .from(eventTable)
+          .leftJoin(
+            eventHeroNpcTable,
+            eq(eventHeroNpcTable.eventId, eventTable.id),
+          )
           .where(
             and(eq(eventTable.id, eventId), eq(eventTable.guildId, guildId)),
-          )
-          .limit(1),
+          ),
       );
 
-      const event = events[0];
+      const [event] = rows;
 
       if (!event) return yield* new ResourceNotFoundError("Event not found");
 
-      const heroNpcs = yield* query(
-        "events.heroSummary.heroes",
-        database
-          .select()
-          .from(eventHeroNpcTable)
-          .where(eq(eventHeroNpcTable.eventId, eventId)),
-      );
-
-      return { event, heroNpcs };
+      return {
+        world: event.world,
+        heroNpcs: rows.flatMap(({ hero }) => (hero ? [hero] : [])),
+      };
     });
 
   const cachedStats = <S extends Schema.ConstraintDecoder<unknown>>(
@@ -112,7 +118,7 @@ export const makeEventHeroSummary = (
         eventId,
         Schema.Array(EventHeroStatsResponse),
         Effect.gen(function* () {
-          const { event, heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
+          const { world, heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
           const heroIds = heroNpcs.map(({ id }) => id);
 
           const counts =
@@ -148,7 +154,7 @@ export const makeEventHeroSummary = (
                     .where(
                       and(
                         eq(organizationKills.guildId, guild.id),
-                        eq(organizationKills.world, event.world),
+                        eq(organizationKills.world, world),
                         inArray(organizationKills.npcId, npcIds),
                         isNotNull(organizationKills.npcProf),
                       ),
@@ -158,6 +164,10 @@ export const makeEventHeroSummary = (
                       desc(organizationKills.lastKilledAt),
                     ),
                 );
+
+          const killsByHero = new Map(
+            counts.map(({ heroNpcId, count }) => [heroNpcId, Number(count)]),
+          );
 
           const professions = new Map(
             npcStats.map(({ npcId, npcProf }) => [npcId, npcProf]),
@@ -172,9 +182,7 @@ export const makeEventHeroSummary = (
               hero.npcId === null
                 ? null
                 : (professions.get(hero.npcId) ?? null),
-            killCount: Number(
-              counts.find(({ heroNpcId }) => heroNpcId === hero.id)?.count ?? 0,
-            ),
+            killCount: killsByHero.get(hero.id) ?? 0,
           }));
         }),
       ).pipe(Effect.withSpan("getEventHeroStats")),

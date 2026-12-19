@@ -1,31 +1,26 @@
 import { WRAPPED_NIGHT } from "@lootlog/domain/wrapped";
-import {
-  WRAPPED_TEST_WORLD,
-  type WrappedYearRange,
-} from "@lootlog/schema/wrapped";
+import type { WrappedYearRange } from "@lootlog/schema/wrapped";
 import {
   and,
   count,
   countDistinct,
   desc,
   eq,
-  gte,
   isNull,
-  lt,
   min,
   ne,
-  notInArray,
   sql,
   type SQL,
 } from "drizzle-orm";
-import { alias, QueryBuilder } from "drizzle-orm/pg-core";
+
 import {
   guildKillBucketTable as guildBucket,
   memberKillBucketTable as memberBucket,
 } from "#src/database/drizzle/kill-statistics.schema";
 import {
+  itemSnapshotTable as item,
+  lootItemTable as lootItem,
   lootPlayerTable as lootPlayer,
-  lootTable as loot,
   organizationLootRecordTable as record,
   playerSnapshotTable as player,
 } from "#src/database/drizzle/loot.schema";
@@ -39,7 +34,10 @@ import { inIntArray } from "#src/shared/sql-array";
 import {
   bucketsInYear,
   latestCharacterName,
+  lootInYear,
   sumOfKills,
+  wrappedLootHours,
+  wrappedLootIds,
   type LootSelection,
   type WrappedDatabase,
 } from "./user-wrapped-query.js";
@@ -49,56 +47,58 @@ const LOCAL_DATE = sql.raw(`'YYYY-MM-DD'`);
 const recordInYear = (range: WrappedYearRange) =>
   and(
     isNull(record.archivedAt),
-    gte(
-      record.lootCreatedAt,
-      sql`${range.start}::timestamptz at time zone 'UTC'`,
-    ),
-    lt(record.lootCreatedAt, sql`${range.end}::timestamptz at time zone 'UTC'`),
-    notInArray(
-      record.lootId,
-      new QueryBuilder()
-        .select({ id: loot.id })
-        .from(loot)
-        .where(
-          and(
-            eq(loot.world, WRAPPED_TEST_WORLD),
-            gte(
-              loot.createdAt,
-              sql`${range.start}::timestamptz at time zone 'UTC'`,
-            ),
-            lt(
-              loot.createdAt,
-              sql`${range.end}::timestamptz at time zone 'UTC'`,
-            ),
-          ),
-        ),
-    ),
+    lootInYear(range, record.lootCreatedAt, record.lootWorld),
   );
 
-export const organizationLoots =
-  (options: {
-    guildId: string;
-    range: WrappedYearRange;
-    visibility: SQL | undefined;
-    rareOnly?: boolean;
-  }): LootSelection =>
-  (lootId) =>
-    sql`${lootId} = any(array(${new QueryBuilder()
-      .select({ lootId: record.lootId })
-      .from(record)
-      .where(
-        and(
-          eq(record.guildId, options.guildId),
-          recordInYear(options.range),
-          options.visibility,
-          options.rareOnly
-            ? lootRarityCondition(record.lootRarityMask, [
-                "HEROIC",
-                "LEGENDARY",
-              ])
-            : undefined,
-        ),
-      )}))`;
+interface OrganizationSelection {
+  guildId: string;
+  range: WrappedYearRange;
+  visibility: SQL | undefined;
+}
+
+const visibleRecords = (options: OrganizationSelection) =>
+  and(
+    eq(record.guildId, options.guildId),
+    recordInYear(options.range),
+    options.visibility,
+  );
+
+export const buildOrganizationLegendLootIdsQuery = (
+  database: WrappedDatabase,
+  options: OrganizationSelection,
+) =>
+  database
+    .select({ lootId: record.lootId })
+    .from(record)
+    .where(
+      and(
+        visibleRecords(options),
+        lootRarityCondition(record.lootRarityMask, ["LEGENDARY"]),
+      ),
+    );
+
+export const buildGuildLootHoursQuery = (
+  database: WrappedDatabase,
+  options: OrganizationSelection,
+) => {
+  const fields = wrappedLootHours(record.lootCreatedAt);
+
+  const rare = lootRarityCondition(record.lootRarityMask, [
+    "HEROIC",
+    "LEGENDARY",
+  ]);
+
+  return database
+    .select({
+      ...fields,
+      rareIds: wrappedLootIds(rare).as("rare_ids"),
+    })
+    .from(record)
+    .innerJoin(lootItem, eq(lootItem.lootId, record.lootId))
+    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+    .where(visibleRecords(options))
+    .groupBy(fields.hour);
+};
 
 export const buildOrganizationLootCountsQuery = (
   database: WrappedDatabase,
@@ -130,34 +130,52 @@ export const buildWrappedSocialiteQuery = (
   database: WrappedDatabase,
   selected: LootSelection,
 ) => {
-  const mate = alias(lootPlayer, "mate");
-  const matePlayer = alias(player, "mate_player");
+  const participants = database.$with("participants").as(
+    database
+      .select({
+        lootId: lootPlayer.lootId,
+        world: player.world,
+        characterId: player.characterId,
+        accountId: player.accountId,
+      })
+      .from(lootPlayer)
+      .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+      .where(selected(lootPlayer.lootId)),
+  );
+
+  const mate = database
+    .select({
+      lootId: participants.lootId,
+      characterId: participants.characterId,
+    })
+    .from(participants)
+    .as("mate");
+
+  const teammates = countDistinct(mate.characterId);
 
   const socialites = database.$with("socialites").as(
     database
       .select({
-        world: player.world,
-        characterId: player.characterId,
-        accountId: sql<number>`max(${player.accountId})`.as("account_id"),
-        teammates: countDistinct(matePlayer.characterId).as("teammates"),
+        world: participants.world,
+        characterId: participants.characterId,
+        accountId: sql<number>`max(${participants.accountId})`.as("account_id"),
+        teammates: teammates.as("teammates"),
       })
-      .from(lootPlayer)
-      .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
-      .innerJoin(mate, eq(mate.lootId, lootPlayer.lootId))
-      .innerJoin(matePlayer, eq(matePlayer.id, mate.playerSnapshotId))
-      .where(
+      .from(participants)
+      .innerJoin(
+        mate,
         and(
-          selected(lootPlayer.lootId),
-          ne(matePlayer.characterId, player.characterId),
+          eq(mate.lootId, participants.lootId),
+          ne(mate.characterId, participants.characterId),
         ),
       )
-      .groupBy(player.world, player.characterId)
-      .orderBy(desc(countDistinct(matePlayer.characterId)))
+      .groupBy(participants.world, participants.characterId)
+      .orderBy(desc(teammates))
       .limit(1),
   );
 
   return database
-    .with(socialites)
+    .with(participants, socialites)
     .select({
       name: latestCharacterName(socialites),
       teammates: socialites.teammates,

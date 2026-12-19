@@ -8,8 +8,10 @@ import { syncRefreshFailure } from "#src/guilds/organization-operator.shared";
 import { GuildDiscordSync } from "#src/runtime/features/organizations";
 import { MemberServices } from "#src/runtime/features/members";
 import { NotificationsServices } from "#src/runtime/features/notifications";
-import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
-import { getUserGuildPermissionsCacheScope } from "#src/shared/cache";
+import {
+  ApiRedis,
+  guildLifecycleCache,
+} from "#src/runtime/infrastructure/api-redis";
 
 export const organizationOperatorData = Layer.effect(
   OrganizationOperatorData,
@@ -26,10 +28,7 @@ export const organizationOperatorData = Layer.effect(
           .refreshGuildDiscordSync(guildId)
           .pipe(Effect.mapError(syncRefreshFailure)),
       deliverMemberChanges: memberDelivery.deliverAll,
-      invalidateUserGuildPermissions: (discordId) =>
-        redis.invalidateScopes(getUserGuildPermissionsCacheScope(discordId)),
-      clearCachePattern: (pattern) => redis.deleteByPattern(pattern),
-      clearCacheKey: (key) => redis.del(key),
+      ...guildLifecycleCache(redis),
       restoreNotificationRule: (ruleId) =>
         rebuild
           .rebuildRule(ruleId)

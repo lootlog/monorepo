@@ -1,10 +1,17 @@
 import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
 import type { RedisService } from "#src/redis/redis.service";
-import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
+import {
+  RabbitMessaging,
+  eventMessage,
+  makeEventPublisher,
+} from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { Effect, Layer } from "effect";
 import { makeChatOperations } from "#src/chat/chat.data-layer";
-import { makeReadyRoomDataLayer } from "#src/messaging/ready-room/ready-room.data-layer";
+import {
+  makeReadyRoomDataLayer,
+  type ReadyRoomEffects,
+} from "#src/messaging/ready-room/ready-room.data-layer";
 import type { ReadyRoomRedis } from "#src/messaging/ready-room/ready-room.repository";
 import { makeReadyRoomPublicationOutbox } from "#src/messaging/ready-room/ready-room-publication-outbox";
 import {
@@ -12,7 +19,7 @@ import {
   PartyReadyRoomAggregateSchema,
 } from "@lootlog/schema/party-ready-room";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
-import { makeChatEvents, makeChatRedis } from "#src/runtime/features/chat";
+import { makeChatRedis } from "#src/runtime/features/chat";
 
 const roomCodec = makeJsonCodec(PartyReadyRoomAggregateSchema);
 
@@ -36,6 +43,18 @@ export const makeGatheringUpdatePublisher =
       )
       .pipe(Effect.asVoid);
 
+export const makeReadyRoomPublishers = (
+  rabbit: RabbitMessaging["Service"],
+): Pick<ReadyRoomEffects, "publish" | "publishGatheringUpdate"> => ({
+  publishGatheringUpdate: makeGatheringUpdatePublisher(rabbit),
+  publish: (envelope) =>
+    rabbit
+      .publish(
+        eventMessage(RabbitRoutingKey.USERS_PARTY_READY_ROOM_UPDATED, envelope),
+      )
+      .pipe(Effect.asVoid),
+});
+
 export const readyRoomPublications = Layer.effectDiscard(
   Effect.gen(function* () {
     const redis = yield* ApiRedis;
@@ -54,20 +73,11 @@ export const readyRoomData = Layer.unwrap(
 
     const chat = makeChatOperations(
       makeChatRedis(redis),
-      makeChatEvents(rabbit),
+      makeEventPublisher(rabbit),
     );
 
     return makeReadyRoomDataLayer(makeReadyRoomRedis(redis), {
-      publishGatheringUpdate: makeGatheringUpdatePublisher(rabbit),
-      publish: (envelope) =>
-        rabbit
-          .publish(
-            eventMessage(
-              RabbitRoutingKey.USERS_PARTY_READY_ROOM_UPDATED,
-              envelope,
-            ),
-          )
-          .pipe(Effect.asVoid),
+      ...makeReadyRoomPublishers(rabbit),
       publishGathering: (payload) =>
         rabbit
           .publish(

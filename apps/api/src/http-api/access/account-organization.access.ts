@@ -1,7 +1,8 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type AuthenticatedIdentity,
-  AccountOrganizationOperationError,
+  accountOrganizationOperation,
+  type AccountOrganizationOperationError,
   AccountOrganizationData,
 } from "#src/guilds/account-organization-data";
 
@@ -72,11 +73,7 @@ export const decode = <A, I, R>(
   schema: Schema.Codec<A, I, R>,
   value: unknown,
 ) =>
-  Schema.decodeUnknownEffect(schema)(value).pipe(
-    Effect.mapError(
-      (cause) => new AccountOrganizationOperationError({ cause }),
-    ),
-  );
+  Schema.decodeUnknownEffect(schema)(value).pipe(accountOrganizationOperation);
 
 export const identity = Effect.flatMap(
   AccountOrganizationAuthorization,

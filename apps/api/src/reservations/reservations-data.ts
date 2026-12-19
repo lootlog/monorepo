@@ -1,16 +1,16 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
   type OrganizationWorkspaceIdentity,
-  OrganizationWorkspaceOperationError,
+  workspaceOperation,
+  type OrganizationWorkspaceOperationError,
 } from "#src/guilds/organization-workspace-access";
-import { readGuildOrderPreference } from "#src/guilds/guild-order-query";
-import { sortGuildsByPreference } from "#src/guilds/guild-order";
-import { selectAccessibleGuilds } from "#src/members/member-access-query";
+import { accessibleGuildsQuery } from "#src/members/member-access-query";
+import { Capability } from "@lootlog/schema/permissions";
+import { reservationColumns } from "./reservation-ownership-query.js";
 import { Clock, Context, Effect, Layer } from "effect";
 import type { ReservationViewerContext } from "./reservation-viewer.js";
-import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
 import { reservationTable } from "#src/database/drizzle/reservation.schema";
 import { presentReservation } from "./reservation-presentation.js";
 import type { ReservationSpot } from "./reservation-catalog.js";
@@ -93,24 +93,11 @@ export class MyReservationsData extends Context.Service<
       MyReservationsData.of({
         listMine: ({ userId, discordId }, query) =>
           Effect.gen(function* () {
-            const [guildRows, preferredIds] = yield* Effect.all(
-              [
-                selectAccessibleGuilds(database, discordId).pipe(
-                  Effect.map((rows) =>
-                    rows.map(({ guild }) => ({ id: guild.id })),
-                  ),
-                ),
-                readGuildOrderPreference(database, userId),
-              ],
-              { concurrency: "unbounded" },
-            );
-
-            if (guildRows.length === 0) return { items: [] };
-
-            const guildIds = sortGuildsByPreference(
-              guildRows,
-              preferredIds,
-            ).map(({ id }) => id);
+            const accessible = (yield* accessibleGuildsQuery(
+              database,
+              discordId,
+              [Capability.LOOTLOG_ACCESS],
+            )).as("accessible_guilds");
 
             const now = new Date(yield* Clock.currentTimeMillis);
 
@@ -126,15 +113,14 @@ export class MyReservationsData extends Context.Service<
                 : gte(reservationTable.endsAt, now);
 
             const rows = yield* database
-              .select({ reservation: reservationTable, guild: guildTable })
+              .select(reservationColumns(accessible.guild))
               .from(reservationTable)
               .innerJoin(
-                guildTable,
-                eq(guildTable.id, reservationTable.guildId),
+                accessible,
+                eq(accessible.guild.id, reservationTable.guildId),
               )
               .where(
                 and(
-                  inArray(reservationTable.guildId, guildIds),
                   timeCondition,
                   eq(reservationTable.createdByUserId, userId),
                 ),
@@ -151,20 +137,17 @@ export class MyReservationsData extends Context.Service<
             const viewer = {
               guildId: null,
               userId,
-              discordId,
               canModerateCurrentGuild: false,
             };
 
             return {
-              items: rows.map(({ reservation, guild }) =>
-                presentReservation({ ...reservation, guild }, viewer),
+              items: rows.map((reservation) =>
+                presentReservation(reservation, viewer),
               ),
             };
           }).pipe(
             withAdapterSpan("listMyReservations.persistence", "ApiDatabase"),
-            Effect.mapError(
-              (cause) => new OrganizationWorkspaceOperationError({ cause }),
-            ),
+            workspaceOperation,
           ),
       }),
     ),

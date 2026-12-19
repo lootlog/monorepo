@@ -7,14 +7,11 @@ import {
   countDistinct,
   desc,
   eq,
-  gte,
   isNull,
-  lt,
   ne,
   sql,
   type SQL,
 } from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
 import {
   itemSnapshotTable as item,
   lootItemTable as lootItem,
@@ -28,81 +25,10 @@ import { memberTable as member } from "#src/database/drizzle/organization.schema
 import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
 import { inIntArray } from "#src/shared/sql-array";
 import {
-  onPlayedWorld,
+  lootInYear,
   type LootSelection,
   type WrappedDatabase,
 } from "./user-wrapped-query.js";
-
-const lootInYear = (range: WrappedYearRange) =>
-  and(
-    gte(loot.createdAt, sql`${range.start}::timestamptz at time zone 'UTC'`),
-    lt(loot.createdAt, sql`${range.end}::timestamptz at time zone 'UTC'`),
-    onPlayedWorld(loot.world),
-  );
-
-export const lootsOfYear =
-  (range: WrappedYearRange): LootSelection =>
-  (lootId) =>
-    sql`${lootId} in (${new QueryBuilder()
-      .select({ id: loot.id })
-      .from(loot)
-      .where(lootInYear(range))})`;
-
-export const buildLegendItemDropsQuery = (
-  database: WrappedDatabase,
-  range: WrappedYearRange,
-) =>
-  database
-    .select({ itemId: item.itemId, drops: countDistinct(lootItem.lootId) })
-    .from(lootItem)
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(and(lootsOfYear(range)(lootItem.lootId), legend))
-    .groupBy(item.itemId);
-
-export const buildLegendMapDropsQuery = (
-  database: WrappedDatabase,
-  range: WrappedYearRange,
-) =>
-  database
-    .select({ name: loot.location, drops: countDistinct(loot.id) })
-    .from(loot)
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(and(lootInYear(range), legend))
-    .groupBy(loot.location);
-
-export const buildLegendNpcDropsQuery = (
-  database: WrappedDatabase,
-  range: WrappedYearRange,
-) => {
-  const legendLoots = database.$with("legend_loots").as(
-    database
-      .selectDistinct({ lootId: lootItem.lootId })
-      .from(lootItem)
-      .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-      .where(and(lootsOfYear(range)(lootItem.lootId), legend)),
-  );
-
-  const rankedNpcs = database.$with("ranked_npcs").as(
-    database
-      .select({
-        name: sql<string>`${npc.name}`.as("npc_name"),
-        rank: strongestNpcRank(lootNpc.lootId),
-      })
-      .from(lootNpc)
-      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
-      .where(
-        sql`${lootNpc.lootId} in (select ${legendLoots.lootId} from ${legendLoots})`,
-      ),
-  );
-
-  return database
-    .with(legendLoots, rankedNpcs)
-    .select({ name: rankedNpcs.name, drops: count() })
-    .from(rankedNpcs)
-    .where(eq(rankedNpcs.rank, 1))
-    .groupBy(rankedNpcs.name);
-};
 
 export const buildLegendItemNamesQuery = (
   database: WrappedDatabase,
@@ -129,11 +55,11 @@ type LegendsPerPlayerOptions = {
   withoutUserId?: string;
 };
 
-const legendsPerPlayer = (
+const selectedLegendLoots = (
   database: WrappedDatabase,
   options: LegendsPerPlayerOptions,
 ) => {
-  const legendLoots = database.$with("legend_loots").as(
+  return database.$with("legend_loots").as(
     database
       .select({ lootId: lootItem.lootId, legends: count().as("legends") })
       .from(lootItem)
@@ -141,7 +67,13 @@ const legendsPerPlayer = (
       .where(and(options.selected(lootItem.lootId), legend))
       .groupBy(lootItem.lootId),
   );
+};
 
+const legendsPerPlayer = (
+  database: WrappedDatabase,
+  legendLoots: ReturnType<typeof selectedLegendLoots>,
+  withoutUserId?: string,
+) => {
   const presence = database.$with("legend_presence").as(
     database
       .selectDistinct({
@@ -157,9 +89,9 @@ const legendsPerPlayer = (
       .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
       .innerJoin(member, eq(member.id, submission.memberId))
       .where(
-        options.withoutUserId === undefined
+        withoutUserId === undefined
           ? undefined
-          : ne(member.userId, options.withoutUserId),
+          : ne(member.userId, withoutUserId),
       ),
   );
 
@@ -177,28 +109,123 @@ const legendsPerPlayer = (
   return { perPlayer, ctes: [legendLoots, presence, perPlayer] as const };
 };
 
-export const buildLegendsPerPlayerQuery = (
+export const buildLegendTotalsQuery = (
   database: WrappedDatabase,
-  options: LegendsPerPlayerOptions,
+  range: WrappedYearRange,
+  includePlayers: boolean,
 ) => {
-  const { perPlayer, ctes } = legendsPerPlayer(database, options);
+  const drops = database.$with("legend_drops").as(
+    database
+      .select({
+        lootId: lootItem.lootId,
+        itemId: item.itemId,
+        location: loot.location,
+      })
+      .from(lootItem)
+      .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+      .innerJoin(loot, eq(loot.id, lootItem.lootId))
+      .where(and(legend, lootInYear(range))),
+  );
+
+  const legendLoots = database.$with("legend_loots").as(
+    database
+      .select({ lootId: drops.lootId, legends: count().as("legends") })
+      .from(drops)
+      .groupBy(drops.lootId),
+  );
+
+  const { perPlayer, ctes } = legendsPerPlayer(database, legendLoots);
+
+  const ranked = database.$with("ranked_npcs").as(
+    database
+      .select({ name: npc.name, rank: strongestNpcRank(lootNpc.lootId) })
+      .from(lootNpc)
+      .innerJoin(legendLoots, eq(legendLoots.lootId, lootNpc.lootId))
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId)),
+  );
+
+  const items = database.$with("items").as(
+    database
+      .select({
+        itemId: drops.itemId,
+        drops: countDistinct(drops.lootId).as("drops"),
+      })
+      .from(drops)
+      .groupBy(drops.itemId),
+  );
+
+  const maps = database.$with("maps").as(
+    database
+      .select({
+        name: sql<string>`${drops.location}`.as("name"),
+        drops: countDistinct(drops.lootId).as("drops"),
+      })
+      .from(drops)
+      .groupBy(drops.location),
+  );
+
+  const npcs = database.$with("npcs").as(
+    database
+      .select({ name: ranked.name, drops: count().as("drops") })
+      .from(ranked)
+      .where(eq(ranked.rank, 1))
+      .groupBy(ranked.name),
+  );
+
+  const players = database.$with("player_distribution").as(
+    database
+      .select({
+        legends: sql<number>`${perPlayer.legends}`.as("legends"),
+        players: count().as("players"),
+      })
+      .from(perPlayer)
+      .groupBy(perPlayer.legends),
+  );
+
+  const collect = (rows: typeof players | typeof maps | typeof npcs) =>
+    database
+      .select({ data: sql`coalesce(json_agg(${rows}), '[]'::json)` })
+      .from(rows);
 
   return database
-    .with(...ctes)
-    .select({ legends: perPlayer.legends, players: count() })
-    .from(perPlayer)
-    .groupBy(perPlayer.legends);
+    .with(
+      drops,
+      ...(includePlayers ? [...ctes, players] : [legendLoots]),
+      ranked,
+      items,
+      maps,
+      npcs,
+    )
+    .select({
+      items: sql`coalesce(json_agg(${items}), '[]'::json)`,
+      maps: sql`(${collect(maps)})`,
+      npcs: sql`(${collect(npcs)})`,
+      players: includePlayers ? sql`(${collect(players)})` : sql`'[]'::json`,
+    })
+    .from(items);
 };
 
-export const buildLegendLeadersQuery = (
+export const buildOrganizationLegendRankingQuery = (
   database: WrappedDatabase,
-  options: LegendsPerPlayerOptions & { limit: number },
+  options: LegendsPerPlayerOptions & { legends: number; limit: number },
 ) => {
-  const { perPlayer, ctes } = legendsPerPlayer(database, options);
+  const { perPlayer, ctes } = legendsPerPlayer(
+    database,
+    selectedLegendLoots(database, options),
+    options.withoutUserId,
+  );
 
   return database
     .with(...ctes)
-    .select({ name: perPlayer.name, legends: perPlayer.legends })
+    .select({
+      name: perPlayer.name,
+      legends: perPlayer.legends,
+      members: sql<number>`count(*) over ()`.mapWith(Number),
+      ahead:
+        sql<number>`count(*) filter (where ${perPlayer.legends} > ${options.legends}) over ()`.mapWith(
+          Number,
+        ),
+    })
     .from(perPlayer)
     .orderBy(desc(perPlayer.legends), asc(perPlayer.player))
     .limit(options.limit);
@@ -221,14 +248,3 @@ export const buildUserLootOrganizationQuery = (
     .groupBy(record.guildId)
     .orderBy(desc(count()), asc(record.guildId))
     .limit(1);
-
-export const buildSelectedLootIdsQuery = (
-  database: WrappedDatabase,
-  options: { lootIds: readonly number[]; selected: LootSelection },
-) =>
-  database
-    .select({ id: loot.id })
-    .from(loot)
-    .where(
-      and(inIntArray(loot.id, options.lootIds), options.selected(loot.id)),
-    );

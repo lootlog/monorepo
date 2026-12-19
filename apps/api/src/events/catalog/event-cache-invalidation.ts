@@ -28,3 +28,13 @@ export const invalidateEventCache = (
     { concurrency: "unbounded", discard: true },
   );
 };
+
+export const makeEventReadInvalidator =
+  (redis: Pick<RedisService, "invalidateScopes" | "deleteByPattern">) =>
+  (guildId: string, eventId: string) =>
+    invalidateEventCache(
+      redis,
+      guildId,
+      eventId,
+      "Failed to invalidate event read cache",
+    );

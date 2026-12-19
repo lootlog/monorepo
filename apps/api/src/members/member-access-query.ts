@@ -27,6 +27,9 @@ import {
 } from "#src/database/drizzle/organization.schema";
 import { operationalGuild } from "#src/guilds/organization-operational";
 
+export const roleGrantsAny = (permissions: readonly Capability[]) =>
+  arrayOverlaps(roleTable.permissions, capabilitiesGrantingAny(permissions));
+
 export const isActiveMember = (
   member: Pick<typeof memberTable.$inferSelect, "active" | "globalUserId">,
 ) => member.active && member.globalUserId !== null;
@@ -94,15 +97,7 @@ export const accessibleGuildsQuery = (
       .from(memberTable)
       .innerJoin(memberToRoleTable, eq(memberToRoleTable.A, memberTable.id))
       .innerJoin(roleTable, eq(roleTable.id, memberToRoleTable.B))
-      .where(
-        and(
-          activeMember(discordId),
-          arrayOverlaps(
-            roleTable.permissions,
-            capabilitiesGrantingAny(permissions),
-          ),
-        ),
-      );
+      .where(and(activeMember(discordId), roleGrantsAny(permissions)));
 
     return database
       .select({ guild: guildTable })
@@ -158,10 +153,7 @@ export const selectGuildIdsGrantingPermissions = (
             memberTable.guildId,
             guilds.map(({ id }) => id),
           ),
-          arrayOverlaps(
-            roleTable.permissions,
-            capabilitiesGrantingAny(permissions),
-          ),
+          roleGrantsAny(permissions),
         ),
       );
 
@@ -170,12 +162,70 @@ export const selectGuildIdsGrantingPermissions = (
     return granted;
   });
 
-type GuildRole = Pick<
+export type GuildRole = Pick<
   typeof roleTable.$inferSelect,
   "permissions" | "lvlRangeFrom" | "lvlRangeTo"
 >;
 
-export const selectAccessibleGuildRoles = Effect.fnUntraced(function* (
+export const guildRoleColumns = {
+  permissions: roleTable.permissions,
+  lvlRangeFrom: roleTable.lvlRangeFrom,
+  lvlRangeTo: roleTable.lvlRangeTo,
+};
+
+export const groupGuildRoles = <
+  Row extends { guildId: string; role: GuildRole | null },
+>(
+  rows: readonly Row[],
+) => {
+  const groups: { first: Row; roles: GuildRole[] }[] = [];
+
+  for (const group of Map.groupBy(rows, (row) => row.guildId).values()) {
+    const [first] = group;
+
+    if (first)
+      groups.push({
+        first,
+        roles: group.flatMap(({ role }) => (role ? [role] : [])),
+      });
+  }
+
+  return groups;
+};
+
+export const guildAccessById = (
+  rows: ReadonlyArray<{
+    guildId: string;
+    ownerId: string;
+    role: GuildRole | null;
+  }>,
+  viewerId: string,
+) => {
+  const access = new Map<
+    string,
+    { roles: GuildRole[]; capabilities: Capability[]; administers: boolean }
+  >();
+
+  for (const { first, roles } of groupGuildRoles(rows)) {
+    const capabilities = memberCapabilities({
+      ownerId: first.ownerId,
+      viewerId,
+      roles,
+    });
+
+    access.set(first.guildId, {
+      roles,
+      capabilities,
+      administers: createAccessPolicy({ capabilities }).allowsAny(
+        AccessRequirement.ADMINISTER,
+      ),
+    });
+  }
+
+  return access;
+};
+
+export const selectAccessibleGuildRoleRows = Effect.fnUntraced(function* (
   database: typeof ApiDatabase.Service,
   discordId: string,
   permissions: ReadonlyArray<Capability>,
@@ -184,16 +234,13 @@ export const selectAccessibleGuildRoles = Effect.fnUntraced(function* (
     .$with("accessible_guilds")
     .as(yield* accessibleGuildsQuery(database, discordId, permissions));
 
-  const accessRows = yield* database
+  return yield* database
     .with(accessible)
     .select({
       guildId: accessible.guild.id,
       ownerId: accessible.guild.ownerId,
-      role: {
-        permissions: roleTable.permissions,
-        lvlRangeFrom: roleTable.lvlRangeFrom,
-        lvlRangeTo: roleTable.lvlRangeTo,
-      },
+      name: accessible.guild.name,
+      role: guildRoleColumns,
     })
     .from(accessible)
     .leftJoin(
@@ -202,31 +249,18 @@ export const selectAccessibleGuildRoles = Effect.fnUntraced(function* (
     )
     .leftJoin(memberToRoleTable, eq(memberToRoleTable.A, memberTable.id))
     .leftJoin(roleTable, eq(memberToRoleTable.B, roleTable.id));
+});
 
-  const rolesByGuild = new Map<string, GuildRole[]>();
-  const ownerByGuild = new Map<string, string>();
-
-  for (const { guildId, ownerId, role } of accessRows) {
-    const roles = rolesByGuild.get(guildId) ?? [];
-
-    if (role) roles.push(role);
-    rolesByGuild.set(guildId, roles);
-    ownerByGuild.set(guildId, ownerId);
-  }
-
-  return new Map(
-    Array.from(rolesByGuild, ([guildId, roles]) => [
-      guildId,
-      {
-        roles,
-        administers: createAccessPolicy({
-          capabilities: memberCapabilities({
-            ownerId: ownerByGuild.get(guildId) ?? "",
-            viewerId: discordId,
-            roles,
-          }),
-        }).allowsAny(AccessRequirement.ADMINISTER),
-      },
-    ]),
+export const selectAccessibleGuildRoles = Effect.fnUntraced(function* (
+  database: typeof ApiDatabase.Service,
+  discordId: string,
+  permissions: ReadonlyArray<Capability>,
+) {
+  const rows = yield* selectAccessibleGuildRoleRows(
+    database,
+    discordId,
+    permissions,
   );
+
+  return guildAccessById(rows, discordId);
 });

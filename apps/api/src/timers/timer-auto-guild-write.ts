@@ -8,10 +8,7 @@ import type { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas
 import { getNpcRoutingTier } from "@lootlog/domain/npc-routing";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  InvalidRequestError,
-  ResourceConflictError,
-} from "@lootlog/protocol/http/errors";
+import { ResourceConflictError } from "@lootlog/protocol/http/errors";
 import { ErrorKey } from "#src/timers/error-key";
 import { buildTimerKey } from "#src/timers/timer-key";
 import { getTimerNpcId } from "@lootlog/domain/npc-identity";
@@ -23,7 +20,7 @@ import {
   mapTimerResponse,
   toTimerEvent,
 } from "#src/timers/timer-projection";
-import { hasTimerWeight, makeNpc } from "./timer-auto-report.js";
+import { makeNpc } from "./timer-auto-report.js";
 import type { RedisLockManager } from "#src/redis/redlock";
 import {
   DEDUP_TTL_SECONDS,
@@ -77,92 +74,83 @@ export const writeGuildTimer = (
     timerKey,
   });
 
-  return Effect.gen(function* () {
-    if (!hasTimerWeight(payload)) {
-      return yield* new InvalidRequestError({ code: ErrorKey.WT_TOO_LOW });
-    }
-
-    return yield* ports.locks.singleFlight(
-      {
-        resource: dedupLockKey,
-        duration: DEDUP_TTL_SECONDS * 1000,
-        wait: DEDUP_LOCK_WAIT,
-        unavailable: () =>
-          new ResourceConflictError({ code: ErrorKey.TIMER_RACE_CONDITION }),
-      },
-      ports
-        .get(dedupKey)
-        .pipe(
-          Effect.flatMap((cached) =>
-            cached
-              ? Effect.asSome(projectionFromCache(cached))
-              : Effect.succeedNone,
-          ),
+  return ports.locks.singleFlight(
+    {
+      resource: dedupLockKey,
+      duration: DEDUP_TTL_SECONDS * 1000,
+      wait: DEDUP_LOCK_WAIT,
+      unavailable: () =>
+        new ResourceConflictError({ code: ErrorKey.TIMER_RACE_CONDITION }),
+    },
+    ports
+      .get(dedupKey)
+      .pipe(
+        Effect.flatMap((cached) =>
+          cached
+            ? Effect.asSome(projectionFromCache(cached))
+            : Effect.succeedNone,
         ),
-      Effect.gen(function* () {
-        const result = yield* persist;
-        const response = mapTimerResponse(result.projection);
+      ),
+    Effect.gen(function* () {
+      const result = yield* persist;
+      const response = mapTimerResponse(result.projection);
 
-        if (Predicate.isTagged(result, "Duplicate")) return response;
-        yield* ports.signalEventHeroChecks;
+      if (Predicate.isTagged(result, "Duplicate")) return response;
+      yield* ports.signalEventHeroChecks;
 
-        yield* ports.invalidateList(guildId);
+      yield* ports.invalidateList(guildId);
 
-        if (
-          Predicate.isTagged(result, "Created") &&
-          result.migratedSyntheticNpcId !== null &&
-          result.migratedSyntheticTimerKey !== null
-        ) {
-          const deletion = {
-            guildId,
-            world: payload.world,
-            npcId: result.migratedSyntheticNpcId,
-            timerKey: result.migratedSyntheticTimerKey,
-            routing: {
-              tier: getNpcRoutingTier(makeNpc(payload)),
-              npcLevel: payload.npc.lvl,
-            },
-          };
-
-          yield* publishTimerEvents(
-            ports.publish(RabbitRoutingKey.GUILDS_TIMERS_DELETE, deletion),
-            ports.publish(
-              RabbitRoutingKey.NOTIFICATIONS_TIMER_DELETED,
-              deletion,
-            ),
-          );
-        }
+      if (
+        Predicate.isTagged(result, "Created") &&
+        result.migratedSyntheticNpcId !== null &&
+        result.migratedSyntheticTimerKey !== null
+      ) {
+        const deletion = {
+          guildId,
+          world: payload.world,
+          npcId: result.migratedSyntheticNpcId,
+          timerKey: result.migratedSyntheticTimerKey,
+          routing: {
+            tier: getNpcRoutingTier(makeNpc(payload)),
+            npcLevel: payload.npc.lvl,
+          },
+        };
 
         yield* publishTimerEvents(
-          ports.publish(
-            RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
-            toTimerEvent(response),
-          ),
-          ports.publish(
-            RabbitRoutingKey.NOTIFICATIONS_TIMER_UPDATED,
-            toTimerEvent(response),
-          ),
+          ports.publish(RabbitRoutingKey.GUILDS_TIMERS_DELETE, deletion),
+          ports.publish(RabbitRoutingKey.NOTIFICATIONS_TIMER_DELETED, deletion),
         );
-        yield* ports.set(
-          dedupKey,
-          JSON.stringify(result.projection),
-          DEDUP_TTL_SECONDS,
+      }
+
+      yield* publishTimerEvents(
+        ports.publish(
+          RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
+          toTimerEvent(response),
+        ),
+        ports.publish(
+          RabbitRoutingKey.NOTIFICATIONS_TIMER_UPDATED,
+          toTimerEvent(response),
+        ),
+      );
+      yield* ports.set(
+        dedupKey,
+        JSON.stringify(result.projection),
+        DEDUP_TTL_SECONDS,
+      );
+
+      if (Predicate.isTagged(result, "Unpublished")) return response;
+
+      if (result.closedHeroSightingId !== null) {
+        const closed = yield* loadHeroSightings(database, [
+          result.closedHeroSightingId,
+        ]);
+
+        yield* Effect.forEach(closed, ports.publishHeroSighting).pipe(
+          ignorePublicationFailure,
         );
+      }
 
-        if (Predicate.isTagged(result, "Unpublished")) return response;
-
-        if (result.closedHeroSightingId !== null) {
-          const closed = yield* loadHeroSightings(database, [
-            result.closedHeroSightingId,
-          ]);
-
-          yield* Effect.forEach(closed, ports.publishHeroSighting).pipe(
-            ignorePublicationFailure,
-          );
-        }
-
-        return response;
-      }),
-    );
-  });
+      return response;
+    }),
+  );
 };

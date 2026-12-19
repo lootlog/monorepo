@@ -1,5 +1,5 @@
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 export type OrganizationWorkspaceIdentity = {
   readonly userId: string;
@@ -10,3 +10,7 @@ export class OrganizationWorkspaceOperationError extends TaggedErrorClass<
   OrganizationWorkspaceOperationError,
   { readonly brand: unique symbol }
 >()("OrganizationWorkspaceOperationError", { cause: Schema.Defect() }) {}
+
+export const workspaceOperation = Effect.mapError(
+  (cause: unknown) => new OrganizationWorkspaceOperationError({ cause }),
+);

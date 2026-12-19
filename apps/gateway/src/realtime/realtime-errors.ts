@@ -97,6 +97,12 @@ export const isCommandFailure = (error: unknown): error is CommandFailure =>
   error instanceof RealtimeStoreError ||
   error instanceof RealtimeDependencyError;
 
+const temporarilyUnavailable = () => ({
+  reason: REALTIME_ERROR_REASONS.temporarilyUnavailable,
+  message: "command temporarily unavailable",
+  retryable: true,
+});
+
 export const commandFailureDetails = (
   error: CommandFailure,
 ): {
@@ -147,14 +153,6 @@ export const commandFailureDetails = (
       message: "presence no longer has an authorized organization",
       retryable: false,
     }),
-    RealtimeStoreError: () => ({
-      reason: REALTIME_ERROR_REASONS.temporarilyUnavailable,
-      message: "command temporarily unavailable",
-      retryable: true,
-    }),
-    RealtimeDependencyError: () => ({
-      reason: REALTIME_ERROR_REASONS.temporarilyUnavailable,
-      message: "command temporarily unavailable",
-      retryable: true,
-    }),
+    RealtimeStoreError: temporarilyUnavailable,
+    RealtimeDependencyError: temporarilyUnavailable,
   });

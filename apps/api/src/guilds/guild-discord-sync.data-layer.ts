@@ -14,7 +14,7 @@ import {
 import { discordGuildChannelDeletedOutboxTable } from "#src/database/drizzle/discord-guild-channel-deleted-outbox.schema";
 import { notificationTargetTable } from "#src/database/drizzle/notification.schema";
 import { RateLimitedError } from "@lootlog/protocol/http/errors";
-import { AccountOrganizationOperationError } from "./account-organization-data.js";
+import { accountOrganizationOperation } from "./account-organization-data.js";
 
 type SyncPayload = {
   readonly channels: ReadonlyArray<DiscordGuildChannel>;
@@ -331,13 +331,6 @@ export const makeGuildDiscordSyncData = (
     return stale ? { ...current, status: "STALE" } : current;
   });
 
-  const mapError = <A>(effect: Effect.Effect<A, unknown>) =>
-    effect.pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
-
   const handleSynced = Effect.fn("handleGuildChannelsSynced")(function* (
     event: { readonly guildId: string } & SyncPayload,
   ) {
@@ -495,8 +488,10 @@ export const makeGuildDiscordSyncData = (
   });
 
   return {
-    getGuildDiscordSyncStatus: (guildId: string) => mapError(get(guildId)),
-    refreshGuildDiscordSync: (guildId: string) => mapError(refresh(guildId)),
+    getGuildDiscordSyncStatus: (guildId: string) =>
+      accountOrganizationOperation(get(guildId)),
+    refreshGuildDiscordSync: (guildId: string) =>
+      accountOrganizationOperation(refresh(guildId)),
     getSelectableGuildChannels: selectable,
     hasRequiredGuildPermissions: (guildId: string) =>
       get(guildId).pipe(Effect.map((state) => state.hasRequiredPermissions)),

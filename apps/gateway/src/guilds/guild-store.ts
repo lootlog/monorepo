@@ -136,17 +136,24 @@ export const makeGuildStore = (
     );
   });
 
-  const readCache = (key: string) =>
+  const decodeEntry = Schema.decodeOption(CachedGuildDataJson);
+  const decodeRevision = Schema.decodeOption(CachedRevisionJson);
+
+  const readCache = (key: string, revisionOnly = false) =>
     cacheCommand(() => redis.command.get(key)).pipe(
-      Effect.map((value) => ({
-        entry: value
-          ? Option.getOrNull(Schema.decodeOption(CachedGuildDataJson)(value))
-          : null,
-        revision:
-          Option.getOrUndefined(
-            Schema.decodeUnknownOption(CachedRevisionJson)(value),
-          )?.revision ?? "",
-      })),
+      Effect.map((value) => {
+        if (!value) return { entry: null, revision: "" };
+
+        const entry = revisionOnly
+          ? null
+          : Option.getOrNull(decodeEntry(value));
+
+        const revision = entry
+          ? entry.revision
+          : Option.getOrUndefined(decodeRevision(value))?.revision;
+
+        return { entry, revision: revision ?? "" };
+      }),
     );
 
   const fetchAndCommit = Effect.fn("GuildStore_fetchAndCommit")(function* (
@@ -192,7 +199,11 @@ export const makeGuildStore = (
     readOptions?: { readonly freshness: "required" },
   ) {
     const cacheKey = getUserGuildsCacheKey(options.discordId, options.userId);
-    const { entry: cached, revision } = yield* readCache(cacheKey);
+
+    const { entry: cached, revision } = yield* readCache(
+      cacheKey,
+      readOptions?.freshness === "required",
+    );
 
     if (readOptions?.freshness === "required")
       return yield* fetchAndCommit(options, cacheKey, revision, readOptions);

@@ -1,18 +1,19 @@
 import type { GuildSummary } from "./accessible-guilds.data-layer.js";
 import { readGuildOrderPreference } from "./guild-order-query.js";
 import { sortGuildsByPreference } from "./guild-order.js";
-import { hydrateMemberRoles } from "#src/members/member-role-hydration";
+import { roleGrantsAny } from "#src/members/member-access-query";
 import { requestApiKeyAccess } from "#src/runtime/auth/forward-auth-identity";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, exists } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { RESTAPIPartialCurrentUserGuild } from "discord-api-types/v10";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildTable,
   memberTable,
+  memberToRoleTable,
+  roleTable,
 } from "#src/database/drizzle/organization.schema";
 import { isDiscordAdministrator } from "#src/discord/is-discord-administrator";
 import { getMemberCacheSoftTtl } from "#src/members/member-cache";
@@ -24,9 +25,9 @@ import {
 } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  AccountOrganizationOperationError,
+  accountOrganizationOperation,
 } from "./account-organization-data.js";
-import { isOperationalGuild } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/organization-operational";
 
 type MemberRemovalError = Effect.Error<
   ReturnType<
@@ -88,22 +89,39 @@ export const makeCurrentUserGuilds = (
   ports: CurrentUserGuildPorts,
   environment: RuntimeEnvironment,
 ) => {
-  const readMembers = (discordId: string, guildIds: ReadonlyArray<string>) =>
-    Effect.gen(function* () {
-      if (guildIds.length === 0) return [];
-
-      const members = yield* database
-        .select()
-        .from(memberTable)
-        .where(
-          and(
-            eq(memberTable.userId, discordId),
-            inArray(memberTable.guildId, [...guildIds]),
-          ),
-        );
-
-      return yield* hydrateMemberRoles(database, members);
-    });
+  const readMembers = (discordId: string, guildIds: string[]) =>
+    database
+      .select({
+        guildId: memberTable.guildId,
+        active: memberTable.active,
+        lastDiscordSyncAt: memberTable.lastDiscordSyncAt,
+        updatedAt: memberTable.updatedAt,
+        hasAccess: exists(
+          database
+            .select({ id: roleTable.id })
+            .from(memberToRoleTable)
+            .innerJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
+            .where(
+              and(
+                eq(memberToRoleTable.A, memberTable.id),
+                roleGrantsAny([Capability.LOOTLOG_ACCESS]),
+              ),
+            ),
+        ),
+      })
+      .from(memberTable)
+      .where(
+        and(
+          eq(memberTable.userId, discordId),
+          inArray(memberTable.guildId, guildIds),
+        ),
+      )
+      .pipe(
+        Effect.map(
+          (members) =>
+            new Map(members.map((member) => [member.guildId, member])),
+        ),
+      );
 
   const operation = Effect.fn("getCurrentUserGuilds")(function* (
     identity: AuthenticatedIdentity,
@@ -145,17 +163,11 @@ export const makeCurrentUserGuilds = (
     const guilds = yield* database
       .select()
       .from(guildTable)
-      .where(inArray(guildTable.id, discordGuildIds))
-      .pipe(Effect.map((rows) => rows.filter(isOperationalGuild)));
+      .where(and(inArray(guildTable.id, discordGuildIds), operationalGuild));
 
-    let members = yield* readMembers(
-      identity.discordId,
-      guilds.map(({ id }) => id),
-    );
-
-    const memberByGuild = new Map(
-      members.map((member) => [member.guildId, member]),
-    );
+    if (!guilds.length) return [];
+    const guildIds = guilds.map(({ id }) => id);
+    const memberByGuild = yield* readMembers(identity.discordId, guildIds);
 
     const staleThreshold =
       (yield* Clock.currentTimeMillis) - getMemberCacheSoftTtl(environment);
@@ -175,14 +187,7 @@ export const makeCurrentUserGuilds = (
           return [];
         }
 
-        const hasAccess = Boolean(
-          member?.active &&
-          createAccessPolicy({
-            capabilities: member.roles.flatMap(
-              ({ permissions }) => permissions,
-            ),
-          }).allows(Capability.LOOTLOG_ACCESS),
-        );
+        const hasAccess = member?.active && member.hasAccess;
 
         const discordGuild = discordById.get(guild.id);
 
@@ -225,16 +230,10 @@ export const makeCurrentUserGuilds = (
       }
     }
 
-    if (candidates.length > 0) {
-      members = yield* readMembers(
-        identity.discordId,
-        guilds.map(({ id }) => id),
-      );
-    }
-
-    const refreshedByGuild = new Map(
-      members.map((member) => [member.guildId, member]),
-    );
+    const refreshedByGuild =
+      candidates.length > 0
+        ? yield* readMembers(identity.discordId, guildIds)
+        : memberByGuild;
 
     const summaries = guilds.map((guild): GuildSummary => {
       const member = refreshedByGuild.get(guild.id);
@@ -248,15 +247,7 @@ export const makeCurrentUserGuilds = (
         vanityUrl: guild.vanityUrl,
         ownerId: guild.ownerId,
         publicStatsCardEnabled: guild.publicStatsCardEnabled,
-        hasLootlogAccess: Boolean(
-          owner ||
-          (member?.active &&
-            createAccessPolicy({
-              capabilities: member.roles.flatMap(
-                ({ permissions }) => permissions,
-              ),
-            }).allows(Capability.LOOTLOG_ACCESS)),
-        ),
+        hasLootlogAccess: owner || Boolean(member?.active && member.hasAccess),
         isAccessDataStale: Boolean(
           discordGuilds.stale ||
           (!owner && (!lastSync || lastSync.getTime() < staleThreshold)),
@@ -273,9 +264,5 @@ export const makeCurrentUserGuilds = (
   });
 
   return (identity: AuthenticatedIdentity, refresh = false) =>
-    operation(identity, refresh).pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
+    operation(identity, refresh).pipe(accountOrganizationOperation);
 };

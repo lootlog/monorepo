@@ -1,5 +1,8 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import {
+  workspaceOperation,
+  type OrganizationWorkspaceOperationError,
+} from "#src/guilds/organization-workspace-access";
 import type { GuildMemberChanged } from "@lootlog/protocol/rabbit/events";
 import { selectActiveRoleHolders } from "#src/members/member-role-holders";
 import { Clock, Context, Effect, Layer } from "effect";
@@ -42,16 +45,9 @@ export class RolesData extends Context.Service<
     return Layer.effect(
       RolesData,
       Effect.map(ApiDatabase, (database) => {
-        const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-          effect.pipe(
-            Effect.mapError(
-              (cause) => new OrganizationWorkspaceOperationError({ cause }),
-            ),
-          );
-
         return RolesData.of({
           getRoles: (guildId) =>
-            operation(
+            workspaceOperation(
               database
                 .select()
                 .from(roleTable)
@@ -59,11 +55,15 @@ export class RolesData extends Context.Service<
                 .orderBy(desc(roleTable.position)),
             ),
           updateRole: (discordId, guildId, roleId, payload) =>
-            operation(
+            workspaceOperation(
               Effect.gen(function* () {
-                const roles = yield* database
-                  .select()
+                const [role] = yield* database
+                  .select({
+                    permissions: roleTable.permissions,
+                    ownerId: guildTable.ownerId,
+                  })
                   .from(roleTable)
+                  .innerJoin(guildTable, eq(guildTable.id, roleTable.guildId))
                   .where(
                     and(
                       eq(roleTable.id, roleId),
@@ -72,15 +72,7 @@ export class RolesData extends Context.Service<
                   )
                   .limit(1);
 
-                const role = roles[0];
-
                 if (!role) return yield* new ResourceNotFoundError();
-
-                const owners = yield* database
-                  .select({ ownerId: guildTable.ownerId })
-                  .from(guildTable)
-                  .where(eq(guildTable.id, guildId))
-                  .limit(1);
 
                 const roleIsAdministrative = createAccessPolicy({
                   capabilities: role.permissions,
@@ -92,7 +84,7 @@ export class RolesData extends Context.Service<
 
                 if (
                   roleIsAdministrative !== newPermissionsAreAdministrative &&
-                  owners[0]?.ownerId !== discordId
+                  role.ownerId !== discordId
                 ) {
                   return yield* new PermissionDeniedError();
                 }

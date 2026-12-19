@@ -1342,6 +1342,25 @@ can leave nulls. Those rows still use the original loot timestamp and cost
 an extra lookup until backfilled. Leave the column and index in place on
 application rollback.
 
+## Loot statistics time index
+
+`20261219105556_loot_statistics_time_brin` filters statistics by the time the
+loot dropped. The feed uses the time the Organization recorded it. The two
+timestamps can differ. The new BRIN covers the former and uses 616 KiB on a
+local copy with 17.2 million records.
+
+On a populated database, run this statement outside a transaction before
+deploying the migration.
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "OrganizationLootRecord_lootCreatedAt_brin_idx" ON "OrganizationLootRecord" USING brin ("lootCreatedAt") WITH (pages_per_range=16, autosummarize=on);
+```
+
+The migration checks for an invalid index and requires a prebuilt index above
+100,000 estimated rows. If a failed build left an invalid index, run
+`DROP INDEX CONCURRENTLY "OrganizationLootRecord_lootCreatedAt_brin_idx"`
+before retrying. The index can stay in place on application rollback.
+
 ## User feed record index
 
 `GET /users/@me/feed` selects the user's Organization loot records from the

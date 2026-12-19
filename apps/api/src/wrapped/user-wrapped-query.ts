@@ -18,7 +18,7 @@ import {
   type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
-import { alias, QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   userCharacterKillBucketTable as characterBucket,
@@ -49,8 +49,18 @@ const LOCAL_HOUR = sql.raw(`'YYYY-MM-DD"T"HH24'`);
 
 export type LootSelection = (lootId: SQLWrapper) => SQL;
 
-export const onPlayedWorld = (world: SQLWrapper) =>
-  ne(world, WRAPPED_TEST_WORLD);
+const onPlayedWorld = (world: SQLWrapper) => ne(world, WRAPPED_TEST_WORLD);
+
+export const lootInYear = (
+  range: WrappedYearRange,
+  createdAt: SQLWrapper = loot.createdAt,
+  world: SQLWrapper = loot.world,
+) =>
+  and(
+    gte(createdAt, sql`${range.start}::timestamptz at time zone 'UTC'`),
+    lt(createdAt, sql`${range.end}::timestamptz at time zone 'UTC'`),
+    onPlayedWorld(world),
+  );
 
 export const bucketsInYear = (
   table: { periodStart: SQLWrapper; world: SQLWrapper },
@@ -65,30 +75,43 @@ export const bucketsInYear = (
 export const sumOfKills = (kills: SQLWrapper) =>
   sql<number>`sum(${kills})`.mapWith(Number);
 
-export const buildWrappedLootHoursQuery = (
-  database: WrappedDatabase,
-  selected: LootSelection,
-) => {
-  const hour = sql<string>`to_char(date_trunc('hour', ${statsLocalTimeOfUtc(loot.createdAt)}), ${LOCAL_HOUR})`;
+export const wrappedLootIds = (condition: SQL | undefined) =>
+  sql<
+    number[]
+  >`coalesce(array_agg(distinct ${lootItem.lootId}) filter (where ${condition}), '{}'::int[])`;
+
+export const wrappedLootHours = (createdAt: SQLWrapper) => {
+  const hour = sql<string>`to_char(date_trunc('hour', ${statsLocalTimeOfUtc(createdAt)}), ${LOCAL_HOUR})`;
 
   const rarity = (value: "UNIQUE" | "HEROIC") =>
     sql<number>`count(*) filter (where ${eq(item.rarity, value)})`.mapWith(
       Number,
     );
 
+  return {
+    hour,
+    loots: countDistinct(lootItem.lootId),
+    unique: rarity("UNIQUE"),
+    heroic: rarity("HEROIC"),
+    legends: sql<number>`count(*) filter (where ${legend})`.mapWith(Number),
+    legendIds: wrappedLootIds(legend).as("legend_ids"),
+  };
+};
+
+export const buildUserLootHoursQuery = (
+  database: WrappedDatabase,
+  lootIds: readonly number[],
+) => {
+  const fields = wrappedLootHours(loot.createdAt);
+
   return database
-    .select({
-      hour: hour.as("hour"),
-      loots: countDistinct(lootItem.lootId),
-      unique: rarity("UNIQUE"),
-      heroic: rarity("HEROIC"),
-      legends: sql<number>`count(*) filter (where ${legend})`.mapWith(Number),
-    })
+    .select({ ...fields, world: loot.world })
     .from(lootItem)
     .innerJoin(loot, eq(loot.id, lootItem.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(selected(lootItem.lootId))
-    .groupBy(hour);
+    .where(inIntArray(lootItem.lootId, lootIds))
+    .groupBy(fields.hour, loot.world)
+    .orderBy(fields.hour, loot.world);
 };
 
 export const buildWrappedLegendsQuery = (
@@ -128,18 +151,22 @@ export const buildWrappedLegendsQuery = (
 
   const ownerKey = sql`(select share.key from jsonb_each(${loot.lootShare}) as share(key, value) where jsonb_typeof(share.value) = 'array' and jsonb_exists(share.value, ${legendItems.hid}) limit 1)`;
 
-  const ownerField = <T>(column: AnyPgColumn | SQL) =>
-    sql<T | null>`(${new QueryBuilder()
-      .select({ value: column })
-      .from(lootPlayer)
-      .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
-      .where(
-        and(
-          eq(lootPlayer.lootId, loot.id),
-          sql`${player.characterId}::text || ${player.accountId}::text = ${ownerKey}`,
-        ),
-      )
-      .limit(1)})`;
+  const owner = database
+    .select({
+      accountId: player.accountId,
+      characterId: player.characterId,
+      name: latestCharacterName(player).as("owner_name"),
+    })
+    .from(lootPlayer)
+    .innerJoin(player, eq(player.id, lootPlayer.playerSnapshotId))
+    .where(
+      and(
+        eq(lootPlayer.lootId, loot.id),
+        sql`${player.characterId}::text || ${player.accountId}::text = ${ownerKey}`,
+      ),
+    )
+    .limit(1)
+    .as("legend_owner");
 
   return database
     .with(legendItems, rankedNpcs)
@@ -155,9 +182,9 @@ export const buildWrappedLegendsQuery = (
       npcName: rankedNpcs.name,
       npcIcon: rankedNpcs.icon,
       npcType: rankedNpcs.type,
-      ownerAccountId: ownerField<number>(player.accountId),
-      ownerCharacterId: ownerField<number>(player.characterId),
-      ownerName: ownerField<string>(latestCharacterName(player)),
+      ownerAccountId: owner.accountId,
+      ownerCharacterId: owner.characterId,
+      ownerName: owner.name,
       solo: sql<boolean>`(${new QueryBuilder()
         .select({ players: count() })
         .from(lootPlayer)
@@ -165,6 +192,7 @@ export const buildWrappedLegendsQuery = (
     })
     .from(legendItems)
     .innerJoin(loot, eq(loot.id, legendItems.lootId))
+    .leftJoinLateral(owner, sql`true`)
     .leftJoin(
       rankedNpcs,
       and(eq(rankedNpcs.lootId, legendItems.lootId), eq(rankedNpcs.rank, 1)),
@@ -266,22 +294,6 @@ export const buildUserWrappedTeammatesQuery = (
     })
     .from(teammates);
 };
-
-export const buildWrappedLootWorldsQuery = (
-  database: WrappedDatabase,
-  selected: LootSelection,
-) =>
-  database
-    .select({
-      world: loot.world,
-      loots: countDistinct(lootItem.lootId),
-      legends: sql<number>`count(*) filter (where ${legend})`.mapWith(Number),
-    })
-    .from(lootItem)
-    .innerJoin(loot, eq(loot.id, lootItem.lootId))
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(selected(lootItem.lootId))
-    .groupBy(loot.world);
 
 export const buildUserWrappedOwnCharactersQuery = (
   database: WrappedDatabase,

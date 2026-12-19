@@ -15,61 +15,15 @@ type AuthorizedLoot = NonNullable<
   Effect.Success<ReturnType<LootAllocationPersistence["findAuthorizedLoot"]>>
 >;
 
-const createdAt = new Date("2026-09-29T12:00:00.000Z");
-
-const lootItem = (
-  hid: string,
-  itemId: number,
-): AuthorizedLoot["lootItems"][number] => ({
-  id: itemId,
-  lootId: 42,
-  itemSnapshotId: itemId,
-  hid,
-  instanceStat: null,
-  itemSnapshot: {
-    id: itemId,
-    itemId,
-    gameVersion: "pl",
-    statsHash: `hash-${itemId}`,
-    snapshotHash: `hash-${itemId}`,
-    name: `Item ${itemId}`,
-    icon: "item.gif",
-    lvl: 100,
-    rarity: null,
-    itemType: null,
-    statRaw: "",
-    statsSnapshot: {},
-    createdAt,
-  },
-});
-
-const lootPlayer = (
-  name: string,
-  characterId: number,
-): AuthorizedLoot["lootPlayers"][number] => ({
-  lvl: 100,
-  playerSnapshot: {
-    accountId: 7,
-    characterId,
-    name,
-    prof: null,
-    icon: null,
-  },
-});
-
 const authorizedLoot: AuthorizedLoot = {
   id: 42,
-  uniqueId: "loot-42",
-  world: "fobos",
-  gameVersion: "pl",
-  source: "FIGHT",
-  location: "Map",
-  createdAt,
-  updatedAt: createdAt,
   lootShare: {},
   lootShareSource: LootShareSource.NONE,
-  lootItems: [lootItem("aa", 1), lootItem("bb", 2)],
-  lootPlayers: [lootPlayer("Alice", 11), lootPlayer("Bob", 12)],
+  lootItems: [{ hid: "aa" }, { hid: "bb" }],
+  lootPlayers: [
+    { name: "Alice", characterId: 11, accountId: 7 },
+    { name: "Bob", characterId: 12, accountId: 7 },
+  ],
   lootNpcs: [],
   organizationLootRecords: [{ guildId: "guild-1" }],
 };

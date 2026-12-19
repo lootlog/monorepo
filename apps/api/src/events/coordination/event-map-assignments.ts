@@ -5,7 +5,7 @@ import {
 } from "@lootlog/instrumentation/operation";
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import { eventMapScope } from "#src/events/event-scope-query";
-import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
+import { makeEventReadInvalidator } from "#src/events/catalog/event-cache-invalidation";
 import { makeEventMapRead } from "#src/events/catalog/event-map-read";
 import { and, eq, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
@@ -73,13 +73,7 @@ export const makeEventMapAssignments = (
       withAdapterSpan(operation, "events.rabbitmq"),
     );
 
-  const invalidate = (guildId: string, eventId: string) =>
-    invalidateEventCache(
-      redis,
-      guildId,
-      eventId,
-      "Failed to invalidate event read cache",
-    );
+  const invalidate = makeEventReadInvalidator(redis);
 
   const scopedMap = (guildId: string, eventId: string, mapId: string) =>
     query(

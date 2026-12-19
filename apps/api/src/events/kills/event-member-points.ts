@@ -2,8 +2,6 @@ import {
   calculateRespawnProgressPercentage,
   DEFAULT_ADVANCED_EVENT_SCORING_RULES,
   evaluateEventScoring,
-  normalizeEventScoringMode,
-  normalizeEventScoringRules,
   type EventScoringAppliedBonus,
   type EventScoringContext,
   type EventScoringMode,
@@ -11,8 +9,8 @@ import {
 } from "@lootlog/domain/scoring";
 
 type CalculateMemberPointsParams = {
-  scoringMode?: EventScoringMode;
-  scoringRules?: EventScoringRules | null;
+  scoringMode: EventScoringMode;
+  scoringRules: EventScoringRules | null;
   eligible: boolean;
   trackingDurationPercentage?: number;
   trackingDurationSeconds?: number;
@@ -38,15 +36,6 @@ type CalculatedMemberPoints = {
 export function calculateMemberPoints(
   params: CalculateMemberPointsParams,
 ): CalculatedMemberPoints {
-  const scoringMode = normalizeEventScoringMode(params.scoringMode);
-
-  const scoringRules =
-    scoringMode === "ADVANCED"
-      ? normalizeEventScoringRules(
-          params.scoringRules ?? DEFAULT_ADVANCED_EVENT_SCORING_RULES,
-        )
-      : DEFAULT_ADVANCED_EVENT_SCORING_RULES;
-
   const normalizedRespawnStartTime =
     params.respawnStartTime > params.killTime
       ? params.killTime
@@ -59,8 +48,8 @@ export function calculateMemberPoints(
   });
 
   return evaluateEventScoring({
-    mode: scoringMode,
-    rules: scoringRules,
+    mode: params.scoringMode,
+    rules: params.scoringRules ?? DEFAULT_ADVANCED_EVENT_SCORING_RULES,
     context: {
       eligible: params.eligible,
       trackingDurationPercentage: params.trackingDurationPercentage,

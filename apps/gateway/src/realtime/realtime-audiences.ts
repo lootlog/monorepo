@@ -4,12 +4,16 @@ import type { GatewaySocket, SessionData } from "#src/realtime/session";
 
 type Scope = SubscriptionScope;
 
-const SCOPE_FIELDS = ["organizationId", "eventId", "world", "mapId"] as const;
-
-const scopeValues = (scope: Scope) => SCOPE_FIELDS.map((field) => scope[field]);
+const scopeValues = (scope: Scope) => [
+  scope.topic,
+  scope.organizationId,
+  scope.eventId,
+  scope.world,
+  scope.mapId,
+];
 
 export const getScopeKey = (scope: Scope): string =>
-  JSON.stringify([scope.topic, ...scopeValues(scope)]);
+  JSON.stringify(scopeValues(scope));
 
 const getIdentityAudienceKey = (kind: "user" | "discord", id: string): string =>
   JSON.stringify([kind, id]);
@@ -26,20 +30,28 @@ const matchingScopeAudienceKeys = (scope: Scope): string[] => {
   const cached = scopeAudienceKeys.get(scope);
 
   if (cached) return cached;
-  let keys: Array<Array<string | number | undefined>> = [[scope.topic]];
+  const values = scopeValues(scope);
+  const audienceKeys: string[] = [];
 
-  for (const value of scopeValues(scope)) {
-    keys = keys.flatMap((key) =>
-      value === undefined
-        ? [[...key, undefined]]
-        : [
-            [...key, undefined],
-            [...key, value],
-          ],
-    );
-  }
+  const expand = (index: number): void => {
+    if (index === values.length) {
+      audienceKeys.push(JSON.stringify(values));
 
-  const audienceKeys = keys.map((key) => JSON.stringify(key));
+      return;
+    }
+
+    const value = values[index];
+
+    if (value !== undefined) {
+      values[index] = undefined;
+      expand(index + 1);
+      values[index] = value;
+    }
+
+    expand(index + 1);
+  };
+
+  expand(1);
   scopeAudienceKeys.set(scope, audienceKeys);
 
   return audienceKeys;
@@ -53,28 +65,26 @@ export class RealtimeAudiences {
   addSession(socket: GatewaySocket): void {
     for (const key of this.identityKeys(socket.data)) this.add(key, socket);
 
-    for (const scope of socket.data.subscriptions.values())
-      this.addScope(scope, socket);
+    for (const [key, scope] of socket.data.subscriptions)
+      this.addScope(key, scope, socket);
   }
 
   removeSession(socket: GatewaySocket): void {
     for (const key of this.identityKeys(socket.data)) this.remove(key, socket);
 
-    for (const scope of socket.data.subscriptions.values())
-      this.removeScope(scope, socket);
+    for (const [key, scope] of socket.data.subscriptions)
+      this.removeScope(key, scope, socket);
     this.removeLocation(socket);
   }
 
-  addScope(scope: Scope, socket: GatewaySocket): void {
-    const key = getScopeKey(scope);
+  addScope(key: string, scope: Scope, socket: GatewaySocket): void {
     this.add(key, socket);
 
     if (scope.topic === "map.air-tags")
       this.indexedScopes[scope.topic].set(key, scope);
   }
 
-  removeScope(scope: Scope, socket: GatewaySocket): void {
-    const key = getScopeKey(scope);
+  removeScope(key: string, scope: Scope, socket: GatewaySocket): void {
     this.remove(key, socket);
 
     if (scope.topic === "map.air-tags" && !this.audiences.has(key))
@@ -104,11 +114,19 @@ export class RealtimeAudiences {
   }
 
   scopeAudiences(scope: Scope): Set<GatewaySocket>[] {
-    return matchingScopeAudienceKeys(scope).flatMap((key) => {
+    return this.lookup(matchingScopeAudienceKeys(scope));
+  }
+
+  private lookup(keys: string[]): Set<GatewaySocket>[] {
+    const audiences: Set<GatewaySocket>[] = [];
+
+    for (const key of keys) {
       const audience = this.audiences.get(key);
 
-      return audience ? [audience] : [];
-    });
+      if (audience) audiences.push(audience);
+    }
+
+    return audiences;
   }
 
   socketsForUser(userId: string): ReadonlyArray<GatewaySocket> {
@@ -129,19 +147,15 @@ export class RealtimeAudiences {
 
     if (message.discordId !== undefined)
       keys.push(getIdentityAudienceKey("discord", message.discordId));
-    const scopes = message.scope ? [message.scope] : [];
 
-    if (message.scopes) scopes.push(...message.scopes);
+    if (message.scope) keys.push(...matchingScopeAudienceKeys(message.scope));
 
-    for (const scope of scopes) {
-      keys.push(...matchingScopeAudienceKeys(scope));
+    if (message.scopes) {
+      for (const scope of message.scopes)
+        keys.push(...matchingScopeAudienceKeys(scope));
     }
 
-    const audiences = keys.flatMap((key) => {
-      const audience = this.audiences.get(key);
-
-      return audience ? [audience] : [];
-    });
+    const audiences = this.lookup(keys);
 
     if (
       message.recipientPlatform !== undefined &&

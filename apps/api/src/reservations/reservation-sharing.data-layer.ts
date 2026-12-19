@@ -22,7 +22,7 @@ import {
   visibleReservationGuildIds,
 } from "./reservation-visibility-query.js";
 import { getGuildIconUrl } from "./reservation-presentation.js";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/organization-workspace-access";
 import { ReservationSharingData } from "./reservations-data.js";
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -46,13 +46,6 @@ export const makeReservationSharingDataLayer = (
   Layer.effect(
     ReservationSharingData,
     Effect.map(ApiDatabase, (database) => {
-      const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-        effect.pipe(
-          Effect.mapError(
-            (cause) => new OrganizationWorkspaceOperationError({ cause }),
-          ),
-        );
-
       const findActiveShares = (guildId: string) =>
         selectActiveReservationShares(database, guildId).orderBy(
           desc(reservationShareTable.createdAt),
@@ -124,7 +117,7 @@ export const makeReservationSharingDataLayer = (
 
       return ReservationSharingData.of({
         listShares: (guildId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const now = new Date(yield* Clock.currentTimeMillis);
 
@@ -207,7 +200,7 @@ export const makeReservationSharingDataLayer = (
             ),
           ),
         createInvitation: (guildId, userId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const token = randomBytes(32).toString("base64url");
 
@@ -249,7 +242,7 @@ export const makeReservationSharingDataLayer = (
             ),
           ),
         revokeInvitation: (guildId, invitationId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const now = new Date(yield* Clock.currentTimeMillis);
 
@@ -274,11 +267,13 @@ export const makeReservationSharingDataLayer = (
             }),
           ),
         revokeShare: (guildId, shareId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
-              const shares = yield* database
-                .select()
-                .from(reservationShareTable)
+              const now = new Date(yield* Clock.currentTimeMillis);
+
+              const [share] = yield* database
+                .update(reservationShareTable)
+                .set({ revokedAt: now, updatedAt: now })
                 .where(
                   and(
                     eq(reservationShareTable.id, shareId),
@@ -289,9 +284,10 @@ export const makeReservationSharingDataLayer = (
                     ),
                   ),
                 )
-                .limit(1);
-
-              const share = shares[0];
+                .returning({
+                  firstGuildId: reservationShareTable.firstGuildId,
+                  secondGuildId: reservationShareTable.secondGuildId,
+                });
 
               if (!share) {
                 return yield* new ResourceNotFoundError({
@@ -299,11 +295,6 @@ export const makeReservationSharingDataLayer = (
                 });
               }
 
-              const now = new Date(yield* Clock.currentTimeMillis);
-              yield* database
-                .update(reservationShareTable)
-                .set({ revokedAt: now, updatedAt: now })
-                .where(eq(reservationShareTable.id, share.id));
               yield* publishSharingChanged(guildId, [
                 share.firstGuildId,
                 share.secondGuildId,
@@ -316,7 +307,7 @@ export const makeReservationSharingDataLayer = (
             ),
           ),
         previewInvitation: (token, discordId) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const invitation = yield* findUsableInvitation(token);
 
@@ -348,7 +339,7 @@ export const makeReservationSharingDataLayer = (
             }),
           ),
         acceptInvitation: (token, payload, { userId, discordId }) =>
-          operation(
+          workspaceOperation(
             Effect.gen(function* () {
               const invitation = yield* findUsableInvitation(token);
               const guilds = yield* administrativeGuilds(discordId);

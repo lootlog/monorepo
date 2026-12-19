@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import {
   getNpcType,
   isHeroTrackerName,
@@ -76,10 +77,10 @@ const getRespawnStart = (payload: CreateAutoTimerRequest, now: Date) => {
   return entranceClosesAt;
 };
 
-export const calculateSpawnWindow = (
+const spawnWindow = (
   payload: CreateAutoTimerRequest,
   now: Date,
-  respBaseSeconds = payload.respBaseSeconds,
+  respBaseSeconds: number,
 ) => {
   if (payload.customMinSpawnTime && payload.customMaxSpawnTime) {
     const minSpawnTime = new Date(payload.customMinSpawnTime);
@@ -119,6 +120,19 @@ export const calculateSpawnWindow = (
     maxSpawnTime: new Date(start + maxOffsetMs),
   };
 };
+
+export const calculateSpawnWindow = (
+  payload: CreateAutoTimerRequest,
+  now: Date,
+  respBaseSeconds = payload.respBaseSeconds,
+) =>
+  Effect.try({
+    try: () => spawnWindow(payload, now, respBaseSeconds),
+    catch: (cause) =>
+      cause instanceof InvalidRequestError
+        ? cause
+        : new InvalidRequestError({ code: ErrorKey.INVALID_CUSTOM_SPAWN_TIME }),
+  });
 
 export const makeNpc = (
   payload: CreateAutoTimerRequest,
