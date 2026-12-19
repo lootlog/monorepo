@@ -33,4 +33,5 @@ it("keeps manual point adjustments at the same four-decimal precision as recalcu
   expect(roundPoints(1.23456)).toBe(1.2346);
   expect(roundPoints(-1.23456)).toBe(-1.2346);
   expect(roundPoints(0.1 + 0.2)).toBe(0.3);
+  expect(roundPoints(1e305)).toBe(1e305);
 });
