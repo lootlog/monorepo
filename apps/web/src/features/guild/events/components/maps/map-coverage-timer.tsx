@@ -46,18 +46,22 @@ export const MapCoverageTimer = ({
   const timerContainerRef = useRef<HTMLSpanElement>(null);
   const timerValueRef = useRef<HTMLSpanElement>(null);
 
-  const [coveredGapId, setCoveredGapId] = useState<string | null>(null);
+  const present = status === "ASSIGNED_PRESENT";
 
-  if (
-    status === "ASSIGNED_PRESENT" &&
-    activeGap &&
-    activeGap.id !== coveredGapId
-  ) {
-    setCoveredGapId(activeGap.id);
+  const [coverage, setCoverage] = useState({
+    present,
+    coveredGapId: present ? activeGap?.id : undefined,
+  });
+
+  if (status !== "ASSIGNED_UNKNOWN" && present !== coverage.present) {
+    setCoverage({
+      present,
+      coveredGapId: present ? activeGap?.id : coverage.coveredGapId,
+    });
   }
 
   const startSecond =
-    isWindowActive(windowStatus) && activeGap?.id !== coveredGapId
+    isWindowActive(windowStatus) && activeGap?.id !== coverage.coveredGapId
       ? getGapStart(status, activeGap)
       : null;
 

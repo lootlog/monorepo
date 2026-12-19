@@ -45,9 +45,9 @@ export type GameEvent = {
   credits?: number;
   runes?: number;
 
-  friends?: string[];
+  friends?: (number | string)[];
   friends_max?: number;
-  enemies?: string[];
+  enemies?: (number | string)[];
   enemies_max?: number;
   clan_fr?: (number | string)[];
   clan_en?: (number | string)[];

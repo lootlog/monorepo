@@ -11,6 +11,7 @@ import {
   BattleEventProcessor,
   MATCH_SUMMARY_WAIT_MS,
 } from "./battle-event-processor";
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { EventDispatcher } from "@/lib/event-dispatcher";
 import { testRuntimeWindow } from "@/test/test-runtime-window";
 import { useNpcsStore } from "@/store/npcs.store";
@@ -482,6 +483,34 @@ const deferNextDigest = () => {
   return { release: async () => pending.resolve() };
 };
 
+it("keeps the final kill when another warrior is invalid and a health patch has bad metadata", async () => {
+  const fixture = createBattleTest();
+  const processor = new BattleEventProcessor();
+  await processor.handle(
+    decodeGameEvent({
+      f: {
+        init: 1,
+        auto: 0,
+        w: { "-100": createBattleWarrior(-100, { hpp: 100 }) },
+      },
+    }),
+  );
+  expect(useBattleStore.getState().battleState).toBe("in-battle");
+
+  await processor.handle(
+    decodeGameEvent({
+      f: {
+        endBattle: 1,
+        w: { "111": null, "-100": { hp: { hpp: 0 }, prof: null } },
+      },
+    }),
+  );
+
+  expect(useBattleStore.getState().battleState).toBe("idle");
+  expect(fixture.kills()).toHaveLength(1);
+  expect(await fixture.kills()[0]?.json()).toMatchObject({ npc: { id: -100 } });
+});
+
 it("publishes final warriors before submitting the kill", async () => {
   const fixture = createBattleTest();
   const processor = new BattleEventProcessor();
@@ -850,24 +879,39 @@ const matchSummary: GameEvent["match_summary"] = {
   },
 };
 
-it("tags an Abyss battle whose summary arrives after the battle ends", async () => {
-  const fixture = createBattleTest();
-  const dispatcher = new EventDispatcher();
-  dispatcher.handleEvent({ matchmaking_state: 5 });
-  dispatcher.handleEvent(pvpStart());
-  dispatcher.handleEvent(end);
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  expect(fixture.battles()).toHaveLength(0);
+it.each([
+  matchSummary,
+  {
+    opponent_lvl: 300,
+    opponent_oplvl: 0,
+    opponent_rating: 1500,
+    status: 1,
+    rating: 1520,
+    result: 1,
+    rating_delta: 20,
+    difficulty_rank: 2,
+  },
+])(
+  "tags an Abyss battle when its summary arrives late (case %$)",
+  async (summary) => {
+    const fixture = createBattleTest();
+    const dispatcher = new EventDispatcher();
+    dispatcher.handleEvent({ matchmaking_state: 5 });
+    dispatcher.handleEvent(pvpStart());
+    dispatcher.handleEvent(end);
+    expect(useBattleStore.getState().battleState).toBe("idle");
+    expect(fixture.battles()).toHaveLength(0);
 
-  dispatcher.handleEvent({ match_summary: matchSummary });
+    dispatcher.handleEvent(decodeGameEvent({ match_summary: summary }));
 
-  await waitFor(() => expect(fixture.battles()).toHaveLength(1));
-  const body = await fixture.battles()[0]?.json();
-  expect(body.events.at(-1)).toMatchObject({
-    f: { endBattle: 1 },
-    match_summary: { rating_delta: 20, result: 1 },
-  });
-});
+    await waitFor(() => expect(fixture.battles()).toHaveLength(1));
+    const body = await fixture.battles()[0]?.json();
+    expect(body.events.at(-1)).toMatchObject({
+      f: { endBattle: 1 },
+      match_summary: { rating_delta: 20, result: 1 },
+    });
+  },
+);
 
 it("still submits an Abyss battle when no summary arrives", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

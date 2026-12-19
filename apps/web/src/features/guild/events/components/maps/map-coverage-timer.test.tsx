@@ -64,6 +64,11 @@ describe("MapCoverageTimer", () => {
       "2026-08-12T12:09:58.000Z",
     );
 
+    rerender(timer("ASSIGNED_PRESENT", null));
+    rerender(timer("ASSIGNED_PRESENT", current));
+    expect(container.textContent).toBe("");
+    rerender(timer("ASSIGNED_ABSENT", current));
+    expect(container.textContent).toBe("00:00:02");
     rerender(timer("ASSIGNED_UNKNOWN", current));
     expect(container.textContent).toBe("00:00:02");
     rerender(timer("ASSIGNED_AFK", current));

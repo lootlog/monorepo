@@ -1,3 +1,4 @@
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { RuntimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";
 import { parseRuntimeFacts } from "@/lib/margonem-runtime/runtime-event-parser";
@@ -356,7 +357,13 @@ it("sends parsed battle participants and loot then stores the accepted id", asyn
   const fixture = createFixture();
   const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
   useSettingsStore.getState().setLootDebugLoggingEnabled(true);
-  fixture.processor.handleLootFromBattle(createBattleLootEvent());
+  const packet = createBattleLootEvent();
+  fixture.processor.handleLootFromBattle(
+    decodeGameEvent({
+      ...packet,
+      item: { ...packet.item, 2: { del: 1 } },
+    }),
+  );
   expect(useLootStore.getState().lastLootId).toBeNull();
   expect(await fixture.payload()).toMatchObject({
     world: "luvia",
