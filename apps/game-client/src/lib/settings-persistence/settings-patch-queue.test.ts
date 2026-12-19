@@ -240,6 +240,7 @@ describe("settings patch queue", () => {
     let requestCount = 0;
     const secondRequest = Promise.withResolvers<void>();
     const secondResponse = Promise.withResolvers<void>();
+    const onResetSaved = vi.fn();
 
     const { queue, applyOptimistic, statuses } = createHarness(
       async (batch) => {
@@ -272,6 +273,7 @@ describe("settings patch queue", () => {
         unset: ["timers.defaultColorNames"],
       }),
       queryKeys: [],
+      afterSave: onResetSaved,
     });
     queue.enqueue({
       operation: operation({
@@ -289,11 +291,18 @@ describe("settings patch queue", () => {
     await saving;
 
     expect(statuses.at(-1)).toBe("error");
+    expect(onResetSaved).toHaveBeenCalledOnce();
+    stored = { timers: { defaultColorNames: { red: "Fire" } } };
     await queue.retry();
 
+    const merged = {
+      timers: { defaultColorNames: { red: "Fire", blue: "Ocean" } },
+    };
+
     expect(statuses.at(-1)).toBe("saved");
-    expect(stored).toEqual(expected);
-    expect(cached).toEqual(expected);
+    expect(onResetSaved).toHaveBeenCalledOnce();
+    expect(stored).toEqual(merged);
+    expect(cached).toEqual(merged);
   });
 
   it.each<{

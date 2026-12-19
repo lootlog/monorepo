@@ -57,3 +57,15 @@ test("a counter reset by Redis data loss is a gap, and later holes are still fou
   sequence.observe(5, 0);
   expect(sequence.expired(1_000)).toBe(true);
 });
+
+test("closing the first hole leaves the second its own reorder window", () => {
+  const sequence = new FederationSequence(1_000);
+  sequence.resume(10, 0);
+  sequence.observe(12, 0);
+  sequence.observe(14, 900);
+  sequence.observe(11, 950);
+
+  expect(sequence.expired(1_000)).toBe(false);
+  expect(sequence.observe(13, 1_100)).toBe(true);
+  expect(sequence.expired(2_000)).toBe(false);
+});

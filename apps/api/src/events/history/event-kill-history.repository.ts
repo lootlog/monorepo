@@ -1,5 +1,5 @@
 import { takeKeysetPage } from "#src/shared/keyset-page";
-import { topMemberDisplayRoles } from "#src/members/member-display-role";
+import { displayRolesByMember } from "#src/members/member-display-role";
 import {
   and,
   asc,
@@ -345,6 +345,8 @@ export const makeEventKillHistoryStore = (
             )
             .orderBy(desc(roleTable.position), asc(roleTable.id));
 
+    const rolesByMember = displayRolesByMember(roles);
+
     return {
       ...row.kill,
       heroNpc: { ...row.hero, event: row.event },
@@ -360,7 +362,7 @@ export const makeEventKillHistoryStore = (
         ...point,
         member: {
           ...point.member,
-          roles: topMemberDisplayRoles(roles, point.memberId),
+          roles: rolesByMember.get(point.memberId) ?? [],
         },
       })),
     };

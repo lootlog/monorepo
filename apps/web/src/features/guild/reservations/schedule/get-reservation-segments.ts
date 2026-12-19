@@ -1,15 +1,18 @@
-import { clamp } from "es-toolkit";
-import { DAYS, HOURS } from "./constants";
+import { scheduleRange } from "./schedule-time";
+import { DAYS } from "./constants";
 import type { NormalizedReservation } from "./normalize-reservation";
 import type { ReservationSegment } from "./types";
+
+const endHour = (segment: ReservationSegment) =>
+  segment.startHour + segment.durationHours;
 
 const assignOverlapLanes = (
   daySegments: ReservationSegment[],
 ): ReservationSegment[] => {
-  const sorted = [...daySegments].sort(
+  const sorted = daySegments.sort(
     (left, right) =>
-      left.segmentStart.getTime() - right.segmentStart.getTime() ||
-      left.segmentEnd.getTime() - right.segmentEnd.getTime(),
+      left.startHour - right.startHour ||
+      left.durationHours - right.durationHours,
   );
 
   const result: ReservationSegment[] = [];
@@ -17,16 +20,16 @@ const assignOverlapLanes = (
 
   while (groupStart < sorted.length) {
     let groupEnd = groupStart + 1;
-    let latestEnd = sorted[groupStart]?.segmentEnd.getTime() ?? 0;
+    const first = sorted[groupStart];
 
-    while (
-      groupEnd < sorted.length &&
-      (sorted[groupEnd]?.segmentStart.getTime() ?? 0) < latestEnd
-    ) {
-      latestEnd = Math.max(
-        latestEnd,
-        sorted[groupEnd]?.segmentEnd.getTime() ?? latestEnd,
-      );
+    if (!first) break;
+    let latestEnd = endHour(first);
+
+    while (groupEnd < sorted.length) {
+      const next = sorted[groupEnd];
+
+      if (!next || next.startHour >= latestEnd) break;
+      latestEnd = Math.max(latestEnd, endHour(next));
       groupEnd += 1;
     }
 
@@ -34,11 +37,10 @@ const assignOverlapLanes = (
     const laneEnds: number[] = [];
 
     const withLanes = group.map((segment) => {
-      const start = segment.segmentStart.getTime();
-      let lane = laneEnds.findIndex((end) => end <= start);
+      let lane = laneEnds.findIndex((end) => end <= segment.startHour);
 
       if (lane === -1) lane = laneEnds.length;
-      laneEnds[lane] = segment.segmentEnd.getTime();
+      laneEnds[lane] = endHour(segment);
 
       return { ...segment, lane };
     });
@@ -64,6 +66,8 @@ export function getReservationSegments(
   const segments: ReservationSegment[] = [];
 
   for (const reservation of reservations) {
+    if (reservation.endsAt <= reservation.startsAt) continue;
+
     if (reservation.endsAt <= visibleStart || reservation.startsAt >= weekEnd) {
       continue;
     }
@@ -91,23 +95,11 @@ export function getReservationSegments(
       const segmentEnd =
         reservation.endsAt < dayEnd ? new Date(reservation.endsAt) : dayEnd;
 
-      const startHour =
-        (segmentStart.getTime() - dayStart.getTime()) / 3_600_000;
-
-      const durationHours =
-        (segmentEnd.getTime() - segmentStart.getTime()) / 3_600_000;
-
-      if (durationHours <= 0) continue;
-
       segments.push({
         reservation,
         id: `${reservation.id}:${dayIdx}`,
         dayIdx,
-        startHour: clamp(startHour, 0, HOURS.length),
-        durationHours: Math.max(
-          0,
-          Math.min(HOURS.length - startHour, durationHours),
-        ),
+        ...scheduleRange(segmentStart, segmentEnd),
         segmentStart,
         segmentEnd,
         isReservationStart:

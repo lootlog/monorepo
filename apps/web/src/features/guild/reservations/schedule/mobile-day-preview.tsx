@@ -1,3 +1,4 @@
+import { minutesOfDay } from "./schedule-time";
 import { cn } from "cn";
 import {
   HOURS,
@@ -69,8 +70,7 @@ export function MobileDayPreview({
           style={{
             left: LABEL_COLUMN_WIDTH,
             right: 0,
-            top:
-              ((now.getHours() * 60 + now.getMinutes()) / 60) * MIN_ROW_HEIGHT,
+            top: (minutesOfDay(now) / 60) * MIN_ROW_HEIGHT,
           }}
         />
       )}

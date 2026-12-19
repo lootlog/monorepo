@@ -377,7 +377,7 @@ export class RealtimeHub {
     await this.redis.publish(message, frames);
   }
 
-  getLocalScopes(topic: Scope["topic"]): Scope[] {
+  getLocalScopes(topic: "map.air-tags"): Scope[] {
     return this.audiences.localScopes(topic);
   }
 

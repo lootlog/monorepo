@@ -1,5 +1,4 @@
-import { SubscriptionScope } from "@lootlog/protocol/realtime";
-import { Schema } from "effect";
+import type { SubscriptionScope } from "@lootlog/protocol/realtime";
 import type { FederatedRealtimeMessage } from "#src/platform/redis-store";
 import type { GatewaySocket, SessionData } from "#src/realtime/session";
 
@@ -11,21 +10,6 @@ const scopeValues = (scope: Scope) => SCOPE_FIELDS.map((field) => scope[field]);
 
 export const getScopeKey = (scope: Scope): string =>
   JSON.stringify([scope.topic, ...scopeValues(scope)]);
-
-const decodeScope = Schema.decodeUnknownSync(SubscriptionScope);
-
-const decodeScopeKey = (key: string): Scope => {
-  const [topic, ...values]: unknown[] = JSON.parse(key);
-
-  return decodeScope({
-    topic,
-    ...Object.fromEntries(
-      SCOPE_FIELDS.flatMap((field, index) =>
-        values[index] === null ? [] : [[field, values[index]]],
-      ),
-    ),
-  });
-};
 
 const getIdentityAudienceKey = (kind: "user" | "discord", id: string): string =>
   JSON.stringify([kind, id]);
@@ -63,23 +47,38 @@ const matchingScopeAudienceKeys = (scope: Scope): string[] => {
 
 export class RealtimeAudiences {
   private readonly audiences = new Map<string, Set<GatewaySocket>>();
+  private readonly indexedScopes = { "map.air-tags": new Map<string, Scope>() };
   private readonly locationKeys = new WeakMap<GatewaySocket, string>();
 
   addSession(socket: GatewaySocket): void {
-    for (const key of this.sessionKeys(socket.data)) this.add(key, socket);
+    for (const key of this.identityKeys(socket.data)) this.add(key, socket);
+
+    for (const scope of socket.data.subscriptions.values())
+      this.addScope(scope, socket);
   }
 
   removeSession(socket: GatewaySocket): void {
-    for (const key of this.sessionKeys(socket.data)) this.remove(key, socket);
+    for (const key of this.identityKeys(socket.data)) this.remove(key, socket);
+
+    for (const scope of socket.data.subscriptions.values())
+      this.removeScope(scope, socket);
     this.removeLocation(socket);
   }
 
   addScope(scope: Scope, socket: GatewaySocket): void {
-    this.add(getScopeKey(scope), socket);
+    const key = getScopeKey(scope);
+    this.add(key, socket);
+
+    if (scope.topic === "map.air-tags")
+      this.indexedScopes[scope.topic].set(key, scope);
   }
 
   removeScope(scope: Scope, socket: GatewaySocket): void {
-    this.remove(getScopeKey(scope), socket);
+    const key = getScopeKey(scope);
+    this.remove(key, socket);
+
+    if (scope.topic === "map.air-tags" && !this.audiences.has(key))
+      this.indexedScopes[scope.topic].delete(key);
   }
 
   setLocation(
@@ -118,12 +117,8 @@ export class RealtimeAudiences {
     ];
   }
 
-  localScopes(topic: Scope["topic"]): Scope[] {
-    const prefix = JSON.stringify([topic]).slice(0, -1);
-
-    return Array.from(this.audiences.keys())
-      .filter((key) => key.startsWith(`${prefix},`))
-      .map(decodeScopeKey);
+  localScopes(topic: keyof typeof this.indexedScopes): Scope[] {
+    return Array.from(this.indexedScopes[topic].values());
   }
 
   candidates(message: FederatedRealtimeMessage): ReadonlySet<GatewaySocket> {
@@ -200,11 +195,10 @@ export class RealtimeAudiences {
     return candidates;
   }
 
-  private sessionKeys(session: SessionData): string[] {
+  private identityKeys(session: SessionData): string[] {
     return [
       getIdentityAudienceKey("user", session.userId),
       getIdentityAudienceKey("discord", session.discordId),
-      ...Array.from(session.subscriptions.values(), getScopeKey),
     ];
   }
 

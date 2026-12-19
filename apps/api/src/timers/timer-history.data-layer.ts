@@ -5,6 +5,7 @@ import {
   eq,
   getTableColumns,
   inArray,
+  lt,
   lte,
   or,
   sql,
@@ -80,63 +81,81 @@ export const makeTimerHistory = (database: typeof ApiDatabase.Service) => {
         timerKey = matches[0]?.timerKey ?? timerIdentifier;
       }
 
-      const condition = timerKey
-        ? and(
-            eq(timerHistoryEntryTable.guildId, access.guild.id),
-            eq(timerHistoryEntryTable.world, world),
-            eq(timerHistoryEntryTable.timerKey, timerKey),
+      const readBatch = (batchSize: number, before?: number) => {
+        const condition = and(
+          eq(timerHistoryEntryTable.guildId, access.guild.id),
+          eq(timerHistoryEntryTable.world, world),
+          timerKey ? eq(timerHistoryEntryTable.timerKey, timerKey) : undefined,
+          before === undefined
+            ? undefined
+            : lt(timerHistoryEntryTable.id, before),
+        );
+
+        const recentEntryIds = database
+          .select({ id: timerHistoryEntryTable.id })
+          .from(timerHistoryEntryTable)
+          .where(condition)
+          .orderBy(desc(sql`${timerHistoryEntryTable.id}::bigint`))
+          .limit(batchSize);
+
+        return database
+          .select({
+            entry: timerHistoryEntryTable,
+            guildName: guildTable.name,
+            actorMember: memberTable,
+            actorCharacter: playerSnapshotTable,
+            currentTimer: timerTable,
+          })
+          .from(timerHistoryEntryTable)
+          .innerJoin(
+            guildTable,
+            eq(guildTable.id, timerHistoryEntryTable.guildId),
           )
-        : and(
-            eq(timerHistoryEntryTable.guildId, access.guild.id),
-            eq(timerHistoryEntryTable.world, world),
-          );
+          .innerJoin(
+            memberTable,
+            eq(memberTable.id, timerHistoryEntryTable.actorMemberId),
+          )
+          .leftJoin(
+            playerSnapshotTable,
+            eq(
+              playerSnapshotTable.id,
+              timerHistoryEntryTable.actorCharacterSnapshotId,
+            ),
+          )
+          .leftJoin(
+            timerTable,
+            and(
+              eq(timerTable.guildId, timerHistoryEntryTable.guildId),
+              eq(timerTable.world, timerHistoryEntryTable.world),
+              eq(timerTable.timerKey, timerHistoryEntryTable.timerKey),
+            ),
+          )
+          .where(
+            timerKey
+              ? condition
+              : inArray(timerHistoryEntryTable.id, recentEntryIds),
+          )
+          .orderBy(desc(timerHistoryEntryTable.id))
+          .limit(batchSize);
+      };
 
-      const recentEntryIds = database
-        .select({ id: timerHistoryEntryTable.id })
-        .from(timerHistoryEntryTable)
-        .where(condition)
-        .orderBy(desc(sql`${timerHistoryEntryTable.id}::bigint`))
-        .limit(limit);
+      const rows: Effect.Success<ReturnType<typeof readBatch>> = [];
+      let before: number | undefined;
+      let batchSize = limit;
 
-      const rows = yield* database
-        .select({
-          entry: timerHistoryEntryTable,
-          guildName: guildTable.name,
-          actorMember: memberTable,
-          actorCharacter: playerSnapshotTable,
-          currentTimer: timerTable,
-        })
-        .from(timerHistoryEntryTable)
-        .innerJoin(
-          guildTable,
-          eq(guildTable.id, timerHistoryEntryTable.guildId),
-        )
-        .innerJoin(
-          memberTable,
-          eq(memberTable.id, timerHistoryEntryTable.actorMemberId),
-        )
-        .leftJoin(
-          playerSnapshotTable,
-          eq(
-            playerSnapshotTable.id,
-            timerHistoryEntryTable.actorCharacterSnapshotId,
-          ),
-        )
-        .leftJoin(
-          timerTable,
-          and(
-            eq(timerTable.guildId, timerHistoryEntryTable.guildId),
-            eq(timerTable.world, timerHistoryEntryTable.world),
-            eq(timerTable.timerKey, timerHistoryEntryTable.timerKey),
-          ),
-        )
-        .where(
-          timerKey
-            ? condition
-            : inArray(timerHistoryEntryTable.id, recentEntryIds),
-        )
-        .orderBy(desc(timerHistoryEntryTable.id))
-        .limit(limit);
+      while (rows.length < limit) {
+        const batch = yield* readBatch(batchSize, before);
+
+        for (const row of batch) {
+          if (canViewTimer(access, row.entry)) rows.push(row);
+
+          if (rows.length === limit) break;
+        }
+
+        if (batch.length < batchSize) break;
+        before = batch.at(-1)?.entry.id;
+        batchSize = Math.max(limit, 100);
+      }
 
       const canWrite = access.accessPolicy.allows(
         Capability.LOOTLOG_TIMERS_WRITE,
@@ -147,9 +166,7 @@ export const makeTimerHistory = (database: typeof ApiDatabase.Service) => {
             ...new Set(
               rows
                 .filter(
-                  ({ entry }) =>
-                    entry.action === TimerHistoryAction.RESET &&
-                    canViewTimer(access, entry),
+                  ({ entry }) => entry.action === TimerHistoryAction.RESET,
                 )
                 .map(({ entry }) => entry.timerKey),
             ),
@@ -205,9 +222,8 @@ export const makeTimerHistory = (database: typeof ApiDatabase.Service) => {
         ? uniqBy(
             rows.flatMap(({ entry, currentTimer }) => {
               if (
-                !canViewTimer(access, entry) ||
-                (entry.action !== TimerHistoryAction.DELETE &&
-                  entry.action !== TimerHistoryAction.RESET)
+                entry.action !== TimerHistoryAction.DELETE &&
+                entry.action !== TimerHistoryAction.RESET
               )
                 return [];
 
@@ -262,12 +278,8 @@ export const makeTimerHistory = (database: typeof ApiDatabase.Service) => {
         eventNpcIds.has(timer.npcId) ||
         eventNpcNames.has(String(timerNpcField(timer.npc, "name") ?? ""));
 
-      return rows.flatMap(
+      return rows.map(
         ({ entry, guildName, actorMember, actorCharacter, currentTimer }) => {
-          if (!canViewTimer(access, entry)) {
-            return [];
-          }
-
           const character = mapTimerCharacter(
             actorCharacter,
             entry.actorCharacterLvl,
@@ -301,24 +313,22 @@ export const makeTimerHistory = (database: typeof ApiDatabase.Service) => {
                 canViewTimer(access, currentTimer) &&
                 !isEventTimer(currentTimer)));
 
-          return [
-            {
-              ...associations,
-              id: entry.id,
-              guildId: entry.guildId,
-              guildName,
-              world: entry.world,
-              timerKey: entry.timerKey,
-              npcId: entry.npcId,
-              npc: mapTimerNpc(entry.npc),
-              action: entry.action,
-              member: mapTimerMember(actorMember),
-              minSpawnTime: entry.minSpawnTime,
-              maxSpawnTime: entry.maxSpawnTime,
-              canRestore: canWrite && (canRestoreDeleted || canUndoReset),
-              createdAt: entry.createdAt,
-            },
-          ];
+          return {
+            ...associations,
+            id: entry.id,
+            guildId: entry.guildId,
+            guildName,
+            world: entry.world,
+            timerKey: entry.timerKey,
+            npcId: entry.npcId,
+            npc: mapTimerNpc(entry.npc),
+            action: entry.action,
+            member: mapTimerMember(actorMember),
+            minSpawnTime: entry.minSpawnTime,
+            maxSpawnTime: entry.maxSpawnTime,
+            canRestore: canWrite && (canRestoreDeleted || canUndoReset),
+            createdAt: entry.createdAt,
+          };
         },
       );
     }).pipe(Effect.mapError(toTimersDataFailure));

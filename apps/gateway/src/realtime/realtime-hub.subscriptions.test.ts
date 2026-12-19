@@ -504,5 +504,13 @@ describe("RealtimeHub federation", () => {
     hub.subscribe(target.socket, { topic: "organization.chat" });
 
     expect(hub.getLocalScopes("map.air-tags")).toEqual([full, partial]);
+
+    const other = makeTestSocket(makeAdminSession("other-local-scopes"));
+    hub.subscribe(other.socket, full);
+    hub.register(other.socket);
+    hub.detach(target.socket);
+    expect(hub.getLocalScopes("map.air-tags")).toEqual([full]);
+    hub.unsubscribe(other.socket, full);
+    expect(hub.getLocalScopes("map.air-tags")).toEqual([]);
   });
 });

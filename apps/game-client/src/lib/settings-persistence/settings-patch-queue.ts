@@ -197,18 +197,21 @@ export const createSettingsPatchQueue = <TResponse>(
     if (patches.length === 0) return;
     config.onStatus("saving");
 
+    const batches = groupIntoBatches(patches);
+    let confirmedBatches = 0;
+
     try {
       let cacheMatchesServer = true;
-      const batches = groupIntoBatches(patches);
 
-      for (const [index, batch] of batches.entries()) {
+      for (const batch of batches) {
         const operations = batch.map((patch) => patch.operation);
 
         // oxlint-disable-next-line no-await-in-loop -- batches apply in order, and a server document can cancel the remaining batches
         const response = await config.send(operations, options);
+        confirmedBatches++;
 
         if (config.applyServerDocuments?.(response, operations)) {
-          for (const patch of batches.slice(index + 1).flat()) {
+          for (const patch of batches.slice(confirmedBatches).flat()) {
             config.applyOptimistic(patch);
           }
 
@@ -216,9 +219,9 @@ export const createSettingsPatchQueue = <TResponse>(
         } else {
           cacheMatchesServer = false;
         }
-      }
 
-      for (const patch of patches) patch.afterSave?.();
+        for (const patch of batch) patch.afterSave?.();
+      }
 
       if (pending.size === 0) {
         if (!cacheMatchesServer) await reconcile(collectQueryKeys(patches));
@@ -227,7 +230,12 @@ export const createSettingsPatchQueue = <TResponse>(
         else config.onStatus(retained.size > 0 ? "error" : "saved");
       }
     } catch (error) {
-      const failedPatches = [...patches, ...takePending()];
+      const queued = takePending();
+
+      const failedPatches = [
+        ...batches.slice(confirmedBatches).flat(),
+        ...queued,
+      ];
 
       for (const patch of failedPatches) {
         const key = operationKey(patch.operation);
@@ -235,7 +243,7 @@ export const createSettingsPatchQueue = <TResponse>(
       }
 
       config.onError?.(error);
-      await reconcile(collectQueryKeys(failedPatches));
+      await reconcile(collectQueryKeys([...patches, ...queued]));
       config.onStatus("error");
     }
   };

@@ -1,3 +1,4 @@
+import { minutesOfDay, scheduleRange } from "./schedule-time";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { useRef, useState } from "react";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
@@ -82,7 +83,7 @@ export function useDesktopWeekSelection({
 
   const pointFromDate = (date: Date): SelectionPoint => ({
     day: differenceInCalendarDays(date, weekStart),
-    minutes: date.getHours() * 60 + date.getMinutes(),
+    minutes: minutesOfDay(date),
   });
 
   const getSelectionRange = (): ReservationRange | null => {
@@ -117,21 +118,18 @@ export function useDesktopWeekSelection({
       const day = differenceInCalendarDays(dayStart, weekStart);
 
       if (day >= 0 && day < DAYS.length && segmentStart < segmentEnd) {
-        const startMinutes =
-          segmentStart.getHours() * 60 + segmentStart.getMinutes();
-
-        const endMinutes =
-          segmentEnd >= nextDayStart
-            ? 24 * 60
-            : segmentEnd.getHours() * 60 + segmentEnd.getMinutes();
+        const { startHour, durationHours } = scheduleRange(
+          segmentStart,
+          segmentEnd,
+        );
 
         const dayFraction = day / DAYS.length;
         styles.push({
           day,
           left: `calc(${dayFraction * 100}% + ${LABEL_COLUMN_WIDTH * (1 - dayFraction)}px)`,
           width: `calc(${100 / DAYS.length}% - ${LABEL_COLUMN_WIDTH / DAYS.length}px)`,
-          top: HEADER_HEIGHT + (startMinutes / 60) * MIN_ROW_HEIGHT,
-          height: ((endMinutes - startMinutes) / 60) * MIN_ROW_HEIGHT,
+          top: HEADER_HEIGHT + startHour * MIN_ROW_HEIGHT,
+          height: durationHours * MIN_ROW_HEIGHT,
         });
       }
 
@@ -153,19 +151,9 @@ export function useDesktopWeekSelection({
 
   const now = new Date(currentTimestamp);
 
-  const nowDay = Math.floor(
-    (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() -
-      new Date(
-        weekStart.getFullYear(),
-        weekStart.getMonth(),
-        weekStart.getDate(),
-      ).getTime()) /
-      86_400_000,
-  );
+  const nowDay = differenceInCalendarDays(now, weekStart);
 
-  const nowTop =
-    HEADER_HEIGHT +
-    ((now.getHours() * 60 + now.getMinutes()) / 60) * MIN_ROW_HEIGHT;
+  const nowTop = HEADER_HEIGHT + (minutesOfDay(now) / 60) * MIN_ROW_HEIGHT;
 
   const isNowVisible = nowDay >= 0 && nowDay < DAYS.length;
 

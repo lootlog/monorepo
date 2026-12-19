@@ -1,6 +1,6 @@
 import {
   memberDisplayRolesQuery,
-  topMemberDisplayRoles,
+  displayRolesByMember,
 } from "#src/members/member-display-role";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Effect } from "effect";
@@ -56,6 +56,7 @@ export const makeEventMapRead = <Failure>(
             memberDisplayRolesQuery(database, memberIds),
           );
 
+    const rolesByMember = displayRolesByMember(roles);
     const assignmentsByMap = Map.groupBy(assignments, ({ mapId }) => mapId);
 
     return maps.map((map) => ({
@@ -66,7 +67,7 @@ export const makeEventMapRead = <Failure>(
           name: member.name,
           avatar: member.avatar,
           userId: member.userId,
-          roles: topMemberDisplayRoles(roles, member.id),
+          roles: rolesByMember.get(member.id) ?? [],
         }),
       ),
     }));

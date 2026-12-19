@@ -10,6 +10,7 @@ import {
 import { getListSpotReservationsQueryKey } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  createControlledPromise,
   createMemoryHistory,
   createRootRoute,
   createRoute,
@@ -150,7 +151,7 @@ const renderSchedule = async (
         );
       }
 
-      if (url.pathname.endsWith("/reservation-spots/driady/reservations")) {
+      if (/\/reservation-spots\/[^/]+\/reservations$/.test(url.pathname)) {
         requests.push(url);
 
         const from = url.searchParams.get("from");
@@ -182,7 +183,10 @@ const renderSchedule = async (
         });
 
       if (url.pathname.endsWith("/reservation-spots"))
-        return Response.json([createSpot("driady", { name: "Driady" })]);
+        return Response.json([
+          createSpot("driady", { name: "Driady" }),
+          createSpot("widma", { name: "Widma" }),
+        ]);
 
       if (url.pathname === `/guilds/${routeGuildId}/permissions`)
         return Response.json([
@@ -248,7 +252,7 @@ const renderSchedule = async (
   await screen.findByRole("heading", { name: "Driady" });
   await waitFor(() => expect(requests.length).toBeGreaterThan(0));
 
-  return { requests, writes, gateway };
+  return { requests, writes, gateway, router };
 };
 
 const action = () =>
@@ -400,16 +404,34 @@ describe("ReservationsSchedule nearest free slot", () => {
     expect(navigation()).toBe(original);
     expect(requests).toHaveLength(1);
   });
+  it("removes the previous spot's reservations while loading another spot", async () => {
+    const next = createControlledPromise<CalendarItems>();
+
+    const { router } = await renderSchedule(
+      async () => [],
+      [interval(new Date(2026, 0, 1, 13), new Date(2026, 0, 1, 14))],
+      () => next,
+    );
+
+    await screen.findAllByText("Cached author");
+    await act(() =>
+      router.navigate({
+        to: "/$guildId/reservations/$reservationId",
+        params: { guildId: "guild-1", reservationId: "widma" },
+      }),
+    );
+    await screen.findByRole("heading", { name: "Widma" });
+    expect(screen.queryAllByText("Cached author")).toHaveLength(0);
+    next.resolve([]);
+  });
+
   it("requests the adjacent week and keeps cached reservations until it arrives", async () => {
-    let completeNextWeek: ((response: CalendarItems) => void) | undefined;
+    const next = createControlledPromise<CalendarItems>();
 
     const { requests } = await renderSchedule(
       async () => [],
       [interval(new Date(2026, 0, 5, 10), new Date(2026, 0, 5, 11))],
-      () =>
-        new Promise<CalendarItems | Response>((resolve) => {
-          completeNextWeek = resolve;
-        }),
+      () => next,
     );
 
     await swipe(1);
@@ -424,7 +446,7 @@ describe("ReservationsSchedule nearest free slot", () => {
       new Date(2026, 0, 13).toISOString(),
     );
     expect(screen.getAllByText("Cached author").length).toBeGreaterThan(0);
-    completeNextWeek?.([]);
+    next.resolve([]);
     await waitFor(() =>
       expect(screen.queryAllByText("Cached author")).toHaveLength(0),
     );
