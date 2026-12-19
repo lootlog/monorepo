@@ -82,7 +82,7 @@ describe("deployment targets", () => {
       {
         id: "web",
         filters: ["@lootlog/web"],
-        tasks: ["lint", "typecheck", "test:e2e", "build"],
+        tasks: ["lint", "typecheck", "doctor", "test:e2e", "build"],
       },
       {
         id: "web-test-1-of-2",
@@ -115,7 +115,7 @@ describe("deployment targets", () => {
     expect(sharedPlan.workspaceShards.at(-1)).toEqual({
       id: "other",
       filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
-      tasks: ["lint", "typecheck", "test:e2e", "build", "test"],
+      tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
     });
 
     const apiPlan = await createDeploymentPlan({

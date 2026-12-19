@@ -255,7 +255,7 @@ export function planChecks(input: {
 
   if (ciPlan.packages.length > 0) {
     leftToCi.push(
-      `full test, test:e2e and build of ${ciPlan.packages.length} packages`,
+      `full test, test:e2e, doctor and build of ${ciPlan.packages.length} packages`,
     );
   }
 
