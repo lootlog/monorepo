@@ -9,7 +9,7 @@ import {
   BingoBoardSummaryResponse,
   BingoMutationResponse,
 } from "#src/contracts/bingo/schemas";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/organization-workspace-access";
 import type { BingoViewer } from "#src/bingo/bingo-read";
 import {
   type OrganizationWorkspaceGuildAccess,
@@ -32,13 +32,6 @@ const toBingoViewer = (
   permissions: access.permissions,
 });
 
-const runBingo = <A>(effect: Effect.Effect<A, unknown>) =>
-  effect.pipe(
-    Effect.mapError(
-      (cause) => new OrganizationWorkspaceOperationError({ cause }),
-    ),
-  );
-
 export const BingoHandlers = HttpApiBuilder.group(
   LootlogApi,
   "bingo",
@@ -54,7 +47,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               READ_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.listBoards(access.guildId, toBingoViewer(access)),
             );
 
@@ -69,7 +62,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               MANAGE_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.createBoard(access.guildId, toBingoViewer(access), payload),
             );
 
@@ -84,7 +77,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               READ_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.getBoard(
                 access.guildId,
                 params.boardId,
@@ -103,7 +96,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               MANAGE_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.updateBoard(
                 access.guildId,
                 params.boardId,
@@ -123,7 +116,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               MANAGE_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.deleteBoard(access.guildId, params.boardId),
             );
 
@@ -138,7 +131,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               MANAGE_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.replaceTiles(
                 access.guildId,
                 params.boardId,
@@ -158,7 +151,7 @@ export const BingoHandlers = HttpApiBuilder.group(
               MANAGE_BINGO_REQUIREMENT,
             );
 
-            const result = yield* runBingo(
+            const result = yield* workspaceOperation(
               bingo.updateTileProgress(
                 access.guildId,
                 params.boardId,

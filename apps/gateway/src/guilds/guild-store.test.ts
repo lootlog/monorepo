@@ -23,10 +23,6 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-beforeEach(() => setSystemTime(fixedNow));
-
-afterEach(() => setSystemTime());
-
 const options = { discordId: "discord-1", userId: "user-1" };
 
 const guilds = [

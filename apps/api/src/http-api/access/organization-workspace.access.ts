@@ -1,7 +1,8 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type OrganizationWorkspaceIdentity,
-  OrganizationWorkspaceOperationError,
+  workspaceOperation,
+  type OrganizationWorkspaceOperationError,
 } from "#src/guilds/organization-workspace-access";
 
 import { statusCodeResponse } from "#src/shared/http/handler-response";
@@ -89,12 +90,7 @@ export const requireGuild = (
 export const decode = <A, I, R>(
   schema: Schema.Codec<A, I, R>,
   value: unknown,
-) =>
-  Schema.decodeUnknownEffect(schema)(value).pipe(
-    Effect.mapError(
-      (cause) => new OrganizationWorkspaceOperationError({ cause }),
-    ),
-  );
+) => Schema.decodeUnknownEffect(schema)(value).pipe(workspaceOperation);
 
 type OrganizationWorkspaceFailure =
   | OrganizationWorkspaceAccessDenied

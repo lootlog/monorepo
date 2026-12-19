@@ -1,7 +1,8 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type MembersIdentity,
-  MembersOperationError,
+  membersOperation,
+  type MembersOperationError,
   MembersData,
   MemberRefreshJobData,
   MemberReadData,
@@ -104,9 +105,7 @@ const refreshJobData = <A>(
 ) => Effect.flatMap(MemberRefreshJobData, operation);
 
 const decode = <A, I, R>(schema: Schema.Codec<A, I, R>, value: unknown) =>
-  Schema.decodeUnknownEffect(schema)(value).pipe(
-    Effect.mapError((cause) => new MembersOperationError({ cause })),
-  );
+  Schema.decodeUnknownEffect(schema)(value).pipe(membersOperation);
 
 type MembersFailure =
   | MembersAccessDenied
@@ -131,16 +130,15 @@ const orDieHttpFailure = <A, R>(effect: Effect.Effect<A, MembersFailure, R>) =>
 const declaredEmptyError = <A, R>(
   effect: Effect.Effect<A, MembersFailure, R>,
   statuses: ReadonlyArray<number>,
-) =>
-  Effect.catchTags(effect, {
-    MembersAccessDenied: (error) =>
-      statuses.includes(error.status)
-        ? statusCodeResponse(error)
-        : Effect.die(error),
-    MembersNotFound: (error) =>
-      statuses.includes(error.status)
-        ? statusCodeResponse(error)
-        : Effect.die(error),
+) => {
+  const respond = (error: MembersAccessDenied | MembersNotFound) =>
+    statuses.includes(error.status)
+      ? statusCodeResponse(error)
+      : Effect.die(error);
+
+  return Effect.catchTags(effect, {
+    MembersAccessDenied: respond,
+    MembersNotFound: respond,
     ReauthenticationRequired: reauthenticationRequiredResponse,
     MembersOperationError: (error) => {
       const status = applicationErrorStatusOrUndefined(error.cause);
@@ -150,6 +148,7 @@ const declaredEmptyError = <A, R>(
         : Effect.die(error.cause);
     },
   });
+};
 
 export const getCurrentMember = Effect.fn("getCurrentMember")(function* (
   guildId: string,
@@ -162,7 +161,7 @@ export const getCurrentMember = Effect.fn("getCurrentMember")(function* (
   );
 
   return yield* decodeDomainJson(NullableMemberResponse, value).pipe(
-    Effect.mapError((cause) => new MembersOperationError({ cause })),
+    membersOperation,
   );
 });
 
@@ -177,7 +176,7 @@ export const refreshGuildMember = Effect.fn("refreshGuildMember")(function* (
   );
 
   return yield* decodeDomainJson(NullableMemberResponse, value).pipe(
-    Effect.mapError((cause) => new MembersOperationError({ cause })),
+    membersOperation,
   );
 });
 
@@ -339,9 +338,7 @@ export const MembersHandlers = HttpApiBuilder.group(
             return yield* decodeDomainJson(
               NullableMemberRefreshJobResponse,
               value,
-            ).pipe(
-              Effect.mapError((cause) => new MembersOperationError({ cause })),
-            );
+            ).pipe(membersOperation);
           }),
           [403, 404],
         ),

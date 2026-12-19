@@ -4,6 +4,7 @@ import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 import type { Effect, Schema } from "effect";
+import type { GuildRole } from "#src/members/member-access-query";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import type { StaleJson } from "#src/redis/stale-json-cache";
 import type { KillStatsFilter } from "./kill-stats.repository.js";
@@ -55,14 +56,16 @@ export const buildNpcLevelFilter = (
       };
 };
 
-export const readableRoles = (roles: ReadonlyArray<KillQueryRole>) =>
+export const readableRoles = <Role extends GuildRole>(
+  roles: ReadonlyArray<Role>,
+) =>
   roles.filter((role) =>
     role.permissions.includes(Capability.LOOTLOG_LOOTS_READ),
   );
 
 export const visibilityFilter = (
   accessPolicy: AccessPolicy,
-  roles: ReadonlyArray<KillQueryRole>,
+  roles: ReadonlyArray<GuildRole>,
 ): KillStatsFilter => {
   if (accessPolicy.allows(Capability.OWNER)) return {};
 

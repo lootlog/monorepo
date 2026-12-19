@@ -125,9 +125,7 @@ export const joinWithRetry = (
       guildIds,
     );
 
-    const sharesGuild = visibleGuilds(aggregate).some((id) =>
-      aggregate.guildIds.includes(id),
-    );
+    const sharesGuild = visibleGuilds(aggregate).length > 0;
 
     const meetsLevel =
       (aggregate.minLvl === undefined || character.lvl >= aggregate.minLvl) &&

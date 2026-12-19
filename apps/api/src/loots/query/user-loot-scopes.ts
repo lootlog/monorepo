@@ -7,41 +7,30 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/organization.schema";
 import {
-  selectAccessibleGuilds,
-  selectActiveGuildMembers,
+  groupGuildRoles,
+  selectAccessibleGuildRoleRows,
+  type GuildRole,
 } from "#src/members/member-access-query";
-import { hydrateMemberRoles } from "#src/members/member-role-hydration";
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 
 export type UserLootScope = {
-  guild: typeof guildTable.$inferSelect;
-  roles: ReadonlyArray<typeof roleTable.$inferSelect>;
+  guild: Pick<typeof guildTable.$inferSelect, "id" | "name" | "ownerId">;
+  roles: ReadonlyArray<GuildRole>;
 };
 
 export const loadUserLootScopes = Effect.fnUntraced(function* (
   database: typeof ApiDatabase.Service,
   discordId: string,
 ) {
-  const guilds = yield* selectAccessibleGuilds(database, discordId);
+  const rows = yield* selectAccessibleGuildRoleRows(database, discordId, [
+    Capability.LOOTLOG_ACCESS,
+  ]);
 
-  if (!guilds.length) return [];
-
-  const members = yield* selectActiveGuildMembers(
-    database,
-    discordId,
-    guilds.map(({ guild }) => guild.id),
-  );
-
-  const hydrated = yield* hydrateMemberRoles(database, members);
-
-  return guilds.map(({ guild }): UserLootScope => ({
-    guild,
-    roles: hydrated.find((member) => member.guildId === guild.id)?.roles ?? [],
+  return groupGuildRoles(rows).map(({ first, roles }): UserLootScope => ({
+    guild: { id: first.guildId, ownerId: first.ownerId, name: first.name },
+    roles,
   }));
 });
 

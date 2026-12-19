@@ -92,13 +92,9 @@ export const announceAccess = (
   const scopes = defaultScopes(socket.data);
   const scopeKeys = new Set(scopes.map(getScopeKey));
 
-  for (const scope of socket.data.subscriptions.values()) {
-    if (
-      canSubscribe(socket.data, scope) &&
-      !scopeKeys.has(getScopeKey(scope))
-    ) {
+  for (const [key, scope] of socket.data.subscriptions) {
+    if (canSubscribe(socket.data, scope) && !scopeKeys.has(key)) {
       scopes.push(scope);
-      scopeKeys.add(getScopeKey(scope));
     }
   }
 

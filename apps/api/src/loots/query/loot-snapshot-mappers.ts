@@ -1,3 +1,4 @@
+import { playerSearchId } from "@lootlog/protocol/rabbit/events";
 import { itemStatValue, joinItemStat } from "@lootlog/domain/item-stat";
 import type { LootItemDto } from "#src/loots/query/loot-item";
 import type { LootNpcDto } from "#src/loots/query/loot-npc";
@@ -63,7 +64,10 @@ export const mapPlayer = (lootPlayer: LootPlayerWithSnapshot) => {
   const characterId = parseNumber(snapshot.characterId);
 
   return {
-    id: `${characterId ?? snapshot.characterId}${accountId ?? snapshot.accountId}`,
+    id: playerSearchId(
+      characterId ?? snapshot.characterId,
+      accountId ?? snapshot.accountId,
+    ),
     name: snapshot.name,
     lvl: lootPlayer.lvl ?? null,
     prof: snapshot.prof,

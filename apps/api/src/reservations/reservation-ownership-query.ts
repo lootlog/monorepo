@@ -1,6 +1,7 @@
+import { pick } from "es-toolkit";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
 import { Capability } from "@lootlog/schema/permissions";
-import { and, eq, inArray, type SQL } from "drizzle-orm";
+import { and, eq, getColumns, inArray, type SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { guildTable } from "#src/database/drizzle/organization.schema";
@@ -8,9 +9,28 @@ import { reservationTable } from "#src/database/drizzle/reservation.schema";
 
 export type Reservation = typeof reservationTable.$inferSelect;
 
-export type ReservationWithGuild = Reservation & {
-  guild: typeof guildTable.$inferSelect;
-};
+const guildFields = [
+  "id",
+  "name",
+  "icon",
+  "vanityUrl",
+  "reservationMaxDurationMinutes",
+  "reservationMinDurationMinutes",
+  "reservationTimeGranularityMinutes",
+  "reservationMaxAdvanceDays",
+  "reservationActiveLimitPerSpot",
+] as const;
+
+export const reservationGuildColumns = pick(guildTable, guildFields);
+
+export const reservationColumns = <
+  T extends Record<(typeof guildFields)[number], unknown>,
+>(
+  guild: T,
+) => ({
+  ...getColumns(reservationTable),
+  guild: pick(guild, guildFields),
+});
 
 const guildIdsGranting = (
   database: typeof ApiDatabase.Service,
@@ -53,18 +73,12 @@ const findReservationWithGuild = (
   conditions: readonly [SQL, ...ReadonlyArray<SQL | undefined>],
 ) =>
   database
-    .select({ reservation: reservationTable, guild: guildTable })
+    .select(reservationColumns(guildTable))
     .from(reservationTable)
     .innerJoin(guildTable, eq(guildTable.id, reservationTable.guildId))
     .where(and(...conditions))
     .limit(1)
-    .pipe(
-      Effect.map((rows) => {
-        const row = rows[0];
-
-        return row ? { ...row.reservation, guild: row.guild } : null;
-      }),
-    );
+    .pipe(Effect.map((rows) => rows[0] ?? null));
 
 export const findOwnedReservation = (
   database: typeof ApiDatabase.Service,

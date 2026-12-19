@@ -9,7 +9,7 @@ import {
 } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  AccountOrganizationOperationError,
+  accountOrganizationOperation,
 } from "./account-organization-data.js";
 
 export const makeManageableGuilds = (
@@ -42,9 +42,5 @@ export const makeManageableGuilds = (
   );
 
   return (identity: AuthenticatedIdentity) =>
-    getManageableUserGuilds(identity).pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
+    getManageableUserGuilds(identity).pipe(accountOrganizationOperation);
 };

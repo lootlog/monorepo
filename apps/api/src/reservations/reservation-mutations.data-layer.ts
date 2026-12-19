@@ -10,7 +10,7 @@ import {
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import { canModerateReservations } from "./reservation-viewer.js";
-import { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/organization-workspace-access";
 import { OrganizationWorkspaceData } from "./reservations-data.js";
 import { cancelReminder } from "./reservation-reminders.data-layer.js";
 import {
@@ -37,9 +37,7 @@ export const makeReservationMutationsDataLayer = (
       ) =>
         effect.pipe(
           withAdapterSpan(operationId, "drizzle"),
-          Effect.mapError(
-            (cause) => new OrganizationWorkspaceOperationError({ cause }),
-          ),
+          workspaceOperation,
         );
 
       const findVisible = (reservationId: number, guildIds: string[]) =>

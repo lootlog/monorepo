@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { eventHeroScope } from "#src/events/event-scope-query";
-import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
+import { makeEventReadInvalidator } from "#src/events/catalog/event-cache-invalidation";
 import { makeEventMapRead } from "#src/events/catalog/event-map-read";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
@@ -19,13 +19,7 @@ export const makeEventCatalogLookups = (
 ) => {
   const query = adapterOperation("events.catalog.drizzle");
 
-  const invalidate = (guildId: string, eventId: string) =>
-    invalidateEventCache(
-      redis,
-      guildId,
-      eventId,
-      "Failed to invalidate event read cache",
-    );
+  const invalidate = makeEventReadInvalidator(redis);
 
   const findHero = (guildId: string, eventId: string, heroId: string) =>
     query(

@@ -1,12 +1,12 @@
 import { readGuildOrderPreference } from "./guild-order-query.js";
 import { sortGuildsByPreference } from "./guild-order.js";
-import { selectAccessibleGuilds } from "#src/members/member-access-query";
-import { hydrateMemberRoles } from "#src/members/member-role-hydration";
+import {
+  accessibleGuildsQuery,
+  activeGuildMemberJoin,
+} from "#src/members/member-access-query";
 import { apiKeyCacheSuffix } from "#src/runtime/auth/organization-scope";
-import { and, eq, inArray } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { ApiDatabase } from "#src/database/drizzle/database";
@@ -15,7 +15,7 @@ import { getMemberCacheSoftTtl } from "#src/members/member-cache";
 import { MEMBER_REFRESH_PRIORITY } from "#src/members/member-refresh-queue";
 import {
   type AuthenticatedIdentity,
-  AccountOrganizationOperationError,
+  accountOrganizationOperation,
 } from "./account-organization-data.js";
 
 const CACHE_TTL_SECONDS = 30;
@@ -72,12 +72,15 @@ export const makeAccessibleGuilds = (
 
   const queue = (
     identity: AuthenticatedIdentity,
-    guildIds: ReadonlyArray<string>,
+    guilds: readonly GuildSummary[],
     reason: string,
   ) =>
     Effect.forEach(
-      guildIds,
-      (guildId) => {
+      guilds.filter(
+        (guild) =>
+          guild.ownerId !== identity.discordId && guild.isAccessDataStale,
+      ),
+      ({ id: guildId }) => {
         const markerKey = `member:refresh:background:${identity.userId}:${guildId}`;
 
         return Effect.uninterruptibleMask((restore) =>
@@ -111,104 +114,63 @@ export const makeAccessibleGuilds = (
     const cached = yield* ports.getCached(cacheKey);
 
     if (cached !== null) {
-      yield* queue(
-        identity,
-        cached
-          .filter(
-            (guild) =>
-              guild.ownerId !== identity.discordId && guild.isAccessDataStale,
-          )
-          .map(({ id }) => id),
-        "guild-access-cache-background",
-      );
+      yield* queue(identity, cached, "guild-access-cache-background");
 
       return cached;
     }
 
-    const guildRows = yield* selectAccessibleGuilds(
-      database,
-      identity.discordId,
-    );
+    const accessible = database
+      .$with("accessible_guilds")
+      .as(
+        yield* accessibleGuildsQuery(database, identity.discordId, [
+          Capability.LOOTLOG_ACCESS,
+        ]),
+      );
 
-    const guilds = guildRows.map(({ guild }) => guild);
+    const { id, name, icon, vanityUrl, ownerId, publicStatsCardEnabled } =
+      accessible.guild;
 
-    if (guilds.length === 0) return [];
-
-    const [members, preferredIds] = yield* Effect.all(
+    const [guilds, preferredIds] = yield* Effect.all(
       [
         database
-          .select()
-          .from(memberTable)
-          .where(
-            and(
-              eq(memberTable.userId, identity.discordId),
-              inArray(
-                memberTable.guildId,
-                guilds.map(({ id }) => id),
-              ),
-            ),
-          ),
+          .with(accessible)
+          .select({
+            id,
+            name,
+            icon,
+            vanityUrl,
+            ownerId,
+            publicStatsCardEnabled,
+            lastDiscordSyncAt: memberTable.lastDiscordSyncAt,
+            updatedAt: memberTable.updatedAt,
+          })
+          .from(accessible)
+          .leftJoin(memberTable, activeGuildMemberJoin(identity.discordId, id)),
         readGuildOrderPreference(database, identity.userId),
       ],
       { concurrency: "unbounded" },
     );
 
-    const membersWithRoles = yield* hydrateMemberRoles(database, members);
-
-    const memberByGuild = new Map(
-      membersWithRoles.map((member) => [member.guildId, member]),
-    );
+    if (guilds.length === 0) return [];
 
     const staleThreshold =
       (yield* Clock.currentTimeMillis) - getMemberCacheSoftTtl(environment);
 
-    const summaries = guilds
-      .map((guild): GuildSummary => {
-        const member = memberByGuild.get(guild.id);
-        const owner = guild.ownerId === identity.discordId;
-
-        const hasAccess = Boolean(
-          owner ||
-          (member?.active &&
-            createAccessPolicy({
-              capabilities: member.roles.flatMap(
-                ({ permissions }) => permissions,
-              ),
-            }).allows(Capability.LOOTLOG_ACCESS)),
-        );
-
-        return {
-          id: guild.id,
-          name: guild.name,
-          icon: guild.icon,
-          vanityUrl: guild.vanityUrl,
-          ownerId: guild.ownerId,
-          publicStatsCardEnabled: guild.publicStatsCardEnabled,
-          hasLootlogAccess: hasAccess,
-          isAccessDataStale:
-            !owner &&
-            (!member ||
-              (member.lastDiscordSyncAt ?? member.updatedAt).getTime() <
-                staleThreshold),
-        };
-      })
-      .filter(({ hasLootlogAccess }) => hasLootlogAccess);
+    const summaries = guilds.map(
+      ({ lastDiscordSyncAt, updatedAt, ...guild }): GuildSummary => ({
+        ...guild,
+        hasLootlogAccess: true,
+        isAccessDataStale:
+          guild.ownerId !== identity.discordId &&
+          ((lastDiscordSyncAt ?? updatedAt)?.getTime() ?? 0) < staleThreshold,
+      }),
+    );
 
     const result = sortGuildsByPreference(summaries, preferredIds);
 
     yield* Effect.all(
       [
-        queue(
-          identity,
-          summaries
-            .filter(
-              (guild) =>
-                guild.ownerId !== identity.discordId && guild.isAccessDataStale,
-            )
-            .filter((guild) => memberByGuild.get(guild.id)?.globalUserId)
-            .map(({ id }) => id),
-          "guild-access-background",
-        ),
+        queue(identity, summaries, "guild-access-background"),
         ports.setCached(cacheKey, result, CACHE_TTL_SECONDS),
       ],
       { concurrency: "unbounded", discard: true },
@@ -218,9 +180,5 @@ export const makeAccessibleGuilds = (
   });
 
   return (identity: AuthenticatedIdentity) =>
-    operation(identity).pipe(
-      Effect.mapError(
-        (cause) => new AccountOrganizationOperationError({ cause }),
-      ),
-    );
+    operation(identity).pipe(accountOrganizationOperation);
 };

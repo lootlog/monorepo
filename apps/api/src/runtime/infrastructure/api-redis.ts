@@ -1,3 +1,4 @@
+import { getUserGuildPermissionsCacheScope } from "#src/shared/cache";
 import { reconnectingBunRedisLayer } from "@lootlog/database/bun-redis";
 import { makeRedisService, type RedisService } from "#src/redis/redis.service";
 import { Context, Effect, Layer, Redacted } from "effect";
@@ -22,3 +23,10 @@ export class ApiRedis extends Context.Service<ApiRedis, RedisService>()(
     ),
   );
 }
+
+export const guildLifecycleCache = (redis: RedisService) => ({
+  invalidateUserGuildPermissions: (discordId: string) =>
+    redis.invalidateScopes(getUserGuildPermissionsCacheScope(discordId)),
+  clearCachePattern: redis.deleteByPattern,
+  clearCacheKey: redis.del,
+});

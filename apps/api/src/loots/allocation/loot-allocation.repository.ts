@@ -13,12 +13,12 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
-import { activeGuildMemberJoin } from "#src/members/member-access-query";
-import { hydrateMemberRoles } from "#src/members/member-role-hydration";
 import {
-  createAccessPolicy,
-  memberCapabilities,
-} from "@lootlog/domain/access-policy";
+  activeGuildMemberJoin,
+  guildRoleColumns,
+  guildAccessById,
+} from "#src/members/member-access-query";
+import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import {
   buildUserLootRecordCondition,
@@ -32,9 +32,10 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildTable,
   memberTable,
+  memberToRoleTable,
+  roleTable,
 } from "#src/database/drizzle/organization.schema";
 import {
-  itemSnapshotTable,
   lootItemTable,
   lootNpcTable,
   lootPlayerTable,
@@ -105,62 +106,50 @@ const authorizedSubmissionExists = (
 export const makeLootAllocationPersistence = (
   database: typeof ApiDatabase.Service,
 ) => {
-  const writableOrganizations = (actorDiscordId: string) =>
-    Effect.gen(function* () {
-      const keyScope = yield* apiKeyOrganizationFilter(guildTable.id);
-
-      const members = yield* database
-        .select({ member: memberTable, ownerId: guildTable.ownerId })
-        .from(memberTable)
-        .innerJoin(guildTable, activeGuildMemberJoin(actorDiscordId))
-        .where(and(operationalGuild, keyScope));
-
-      const memberships = yield* hydrateMemberRoles(
-        database,
-        members.map(({ member, ownerId }) => ({ ...member, ownerId })),
-      );
-
-      return memberships.flatMap((member) => {
-        const permissions = memberCapabilities({
-          ownerId: member.ownerId,
-          viewerId: actorDiscordId,
-          roles: member.roles,
-        });
-
-        if (
-          !createAccessPolicy({ capabilities: permissions }).allows(
-            Capability.LOOTLOG_LOOTS_WRITE,
-          )
-        )
-          return [];
-
-        return [
-          {
-            guildId: member.guildId,
-            visibility:
-              buildLootNpcVisibilityCondition(
-                allocationRecord.npcVisibility,
-                permissions,
-                member.roles,
-              ) ?? sql`true`,
-          },
-        ];
-      });
-    });
-
   const allocationAuthorization = (options: AuthorizedLootOptions) =>
     Effect.gen(function* () {
-      const organizations = yield* writableOrganizations(
-        options.actorDiscordId,
+      const { actorDiscordId } = options;
+      const keyScope = yield* apiKeyOrganizationFilter(guildTable.id);
+
+      const rows = yield* database
+        .select({
+          guildId: memberTable.guildId,
+          ownerId: guildTable.ownerId,
+          role: guildRoleColumns,
+        })
+        .from(memberTable)
+        .innerJoin(guildTable, activeGuildMemberJoin(actorDiscordId))
+        .leftJoin(memberToRoleTable, eq(memberToRoleTable.A, memberTable.id))
+        .leftJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
+        .where(and(operationalGuild, keyScope));
+
+      const organizations = guildAccessById(rows, actorDiscordId);
+
+      const visibleSources = [...organizations].flatMap(
+        ([guildId, { roles, capabilities }]) => {
+          if (
+            !createAccessPolicy({ capabilities }).allows(
+              Capability.LOOTLOG_LOOTS_WRITE,
+            )
+          )
+            return [];
+
+          return [
+            and(
+              eq(allocationRecord.guildId, guildId),
+              buildLootNpcVisibilityCondition(
+                allocationRecord.npcVisibility,
+                capabilities,
+                roles,
+              ),
+            ),
+          ];
+        },
       );
 
       return authorizedSubmissionExists(
         options,
-        or(
-          ...organizations.map(({ guildId, visibility }) =>
-            and(eq(allocationRecord.guildId, guildId), visibility),
-          ),
-        ) ?? sql`false`,
+        or(...visibleSources) ?? sql`false`,
       );
     });
 
@@ -173,36 +162,30 @@ export const makeLootAllocationPersistence = (
         const authorized = yield* allocationAuthorization(options);
 
         const [loot] = yield* database
-          .select()
+          .select({
+            id: lootTable.id,
+            lootShare: lootTable.lootShare,
+            lootShareSource: lootTable.lootShareSource,
+          })
           .from(lootTable)
           .where(and(eq(lootTable.id, options.lootId), authorized))
           .limit(1);
 
         if (!loot) return null;
 
+        const confirmed = loot.lootShareSource === LootShareSource.CHAT_MESSAGE;
+
         const [items, players, npcs, records] = yield* Effect.all(
           [
             database
-              .select({
-                lootItem: lootItemTable,
-                itemSnapshot: itemSnapshotTable,
-              })
+              .select({ hid: lootItemTable.hid })
               .from(lootItemTable)
-              .innerJoin(
-                itemSnapshotTable,
-                eq(itemSnapshotTable.id, lootItemTable.itemSnapshotId),
-              )
               .where(eq(lootItemTable.lootId, loot.id)),
             database
               .select({
-                lvl: lootPlayerTable.lvl,
-                playerSnapshot: {
-                  accountId: playerSnapshotTable.accountId,
-                  characterId: playerSnapshotTable.characterId,
-                  name: playerSnapshotTable.name,
-                  prof: playerSnapshotTable.prof,
-                  icon: playerSnapshotTable.icon,
-                },
+                accountId: playerSnapshotTable.accountId,
+                characterId: playerSnapshotTable.characterId,
+                name: playerSnapshotTable.name,
               })
               .from(lootPlayerTable)
               .innerJoin(
@@ -210,39 +193,42 @@ export const makeLootAllocationPersistence = (
                 eq(playerSnapshotTable.id, lootPlayerTable.playerSnapshotId),
               )
               .where(eq(lootPlayerTable.lootId, loot.id)),
-            database
-              .select({ lootNpc: lootNpcTable, npcSnapshot: npcSnapshotTable })
-              .from(lootNpcTable)
-              .innerJoin(
-                npcSnapshotTable,
-                eq(npcSnapshotTable.id, lootNpcTable.npcSnapshotId),
-              )
-              .where(eq(lootNpcTable.lootId, loot.id))
-              .orderBy(asc(lootNpcTable.id)),
-            database
-              .select({ guildId: organizationLootRecordTable.guildId })
-              .from(organizationLootRecordTable)
-              .where(
-                and(
-                  eq(organizationLootRecordTable.lootId, loot.id),
-                  isNull(organizationLootRecordTable.archivedAt),
-                ),
-              ),
+            confirmed
+              ? Effect.succeed([])
+              : database
+                  .select({
+                    lvl: npcSnapshotTable.lvl,
+                    prof: npcSnapshotTable.prof,
+                    type: npcSnapshotTable.type,
+                    wt: npcSnapshotTable.wt,
+                  })
+                  .from(lootNpcTable)
+                  .innerJoin(
+                    npcSnapshotTable,
+                    eq(npcSnapshotTable.id, lootNpcTable.npcSnapshotId),
+                  )
+                  .where(eq(lootNpcTable.lootId, loot.id))
+                  .orderBy(asc(lootNpcTable.id)),
+            confirmed
+              ? Effect.succeed([])
+              : database
+                  .select({ guildId: organizationLootRecordTable.guildId })
+                  .from(organizationLootRecordTable)
+                  .where(
+                    and(
+                      eq(organizationLootRecordTable.lootId, loot.id),
+                      isNull(organizationLootRecordTable.archivedAt),
+                    ),
+                  ),
           ] as const,
           { concurrency: "unbounded" },
         );
 
         return {
           ...loot,
-          lootItems: items.map(({ lootItem, itemSnapshot }) => ({
-            ...lootItem,
-            itemSnapshot,
-          })),
+          lootItems: items,
           lootPlayers: players,
-          lootNpcs: npcs.map(({ lootNpc, npcSnapshot }) => ({
-            ...lootNpc,
-            npcSnapshot,
-          })),
+          lootNpcs: npcs,
           organizationLootRecords: records,
         };
       }),

@@ -32,13 +32,14 @@ function cloneParticipant(
 
 function createProjectionBase(
   aggregate: ReadyRoomAggregate,
+  guildIds: string[],
 ): PartyReadyRoomProjectionBase {
   const projection: PartyReadyRoomProjectionBase = {
     schemaVersion: 3,
     notificationId: aggregate.notificationId,
     organizerDiscordId: aggregate.organizerDiscordId,
     organizerCharacter: cloneCharacter(aggregate.organizerCharacter),
-    guildIds: [...aggregate.guildIds],
+    guildIds,
     world: aggregate.world,
     status: "ACTIVE",
     revision: aggregate.revision,
@@ -83,10 +84,13 @@ export function createReadyRoomProjection(
   visibleGuildIds: ReadonlyArray<string> = aggregate.guildIds,
 ): PartyReadyRoomProjection | null {
   if (aggregate.status !== "ACTIVE") return null;
-  const base = createProjectionBase(aggregate);
-  base.guildIds = base.guildIds.filter((id) => visibleGuildIds.includes(id));
 
-  if (base.guildIds.length === 0) return null;
+  const guildIds = aggregate.guildIds.filter((id) =>
+    visibleGuildIds.includes(id),
+  );
+
+  if (guildIds.length === 0) return null;
+  const base = createProjectionBase(aggregate, guildIds);
 
   if (viewerDiscordId === aggregate.organizerDiscordId) {
     return {

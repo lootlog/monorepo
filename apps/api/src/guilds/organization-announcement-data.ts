@@ -4,7 +4,10 @@ import { eq, inArray } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { organizationAnnouncementTable } from "#src/database/drizzle/organization-announcement.schema";
 import type { OrganizationAnnouncement } from "#src/contracts/guilds/schemas";
-import { AccountOrganizationOperationError } from "./account-organization-data.js";
+import {
+  accountOrganizationOperation,
+  type AccountOrganizationOperationError,
+} from "./account-organization-data.js";
 
 type DataEffect<A> = Effect.Effect<A, AccountOrganizationOperationError>;
 
@@ -53,9 +56,7 @@ export class OrganizationAnnouncementData extends Context.Service<
       const operation = <A, E>(name: string, effect: Effect.Effect<A, E>) =>
         effect.pipe(
           withAdapterSpan(name, "ApiDatabase"),
-          Effect.mapError(
-            (cause) => new AccountOrganizationOperationError({ cause }),
-          ),
+          accountOrganizationOperation,
         );
 
       const getMany = (guildIds: ReadonlyArray<string>) =>

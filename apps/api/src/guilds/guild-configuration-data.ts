@@ -1,5 +1,8 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
+import {
+  accountOrganizationOperation,
+  type AccountOrganizationOperationError,
+} from "#src/guilds/account-organization-data";
 import {
   getGuildCacheKey,
   readGuildConfigurationCache,
@@ -125,16 +128,9 @@ export class GuildConfigurationData extends Context.Service<
     return Layer.effect(
       GuildConfigurationData,
       Effect.map(ApiDatabase, (database) => {
-        const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-          effect.pipe(
-            Effect.mapError(
-              (cause) => new AccountOrganizationOperationError({ cause }),
-            ),
-          );
-
         return GuildConfigurationData.of({
           getGuildById: (idOrVanityUrl) =>
-            operation(
+            accountOrganizationOperation(
               Effect.gen(function* () {
                 const cached = yield* readGuildConfigurationCache(
                   cache,
@@ -161,7 +157,7 @@ export class GuildConfigurationData extends Context.Service<
               }),
             ),
           updateGuildConfig: (guildId, payload) =>
-            operation(
+            accountOrganizationOperation(
               Effect.gen(function* () {
                 const validationError = validateGuildConfiguration(payload);
 
@@ -230,7 +226,7 @@ export class GuildConfigurationData extends Context.Service<
               ),
             ),
           getWorldsByGuildId: (guildId) =>
-            operation(
+            accountOrganizationOperation(
               database
                 .selectDistinct({ world: timerTable.world })
                 .from(timerTable)

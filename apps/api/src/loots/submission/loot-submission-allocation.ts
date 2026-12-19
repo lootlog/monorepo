@@ -1,3 +1,4 @@
+import { playerSearchId } from "@lootlog/protocol/rabbit/events";
 import { Effect } from "effect";
 import { LootShareSourceEnum as LootShareSource } from "@lootlog/schema/loot";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
@@ -18,7 +19,7 @@ function mapItemOwnerAllocation(
   for (const player of players) {
     const { accountId, characterId } = player.identity;
 
-    const shareId = `${characterId}${accountId}`;
+    const shareId = playerSearchId(characterId, accountId);
 
     if (shareByCharacter.has(player.id) || shareIds.has(shareId)) return null;
     shareByCharacter.set(player.id, shareId);

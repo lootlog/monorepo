@@ -1,7 +1,7 @@
 import { receivesLootSettings } from "./subscription-policy.js";
 import { prepareApiKeyEventVisibility } from "#src/realtime/api-key-event-visibility";
 import type { GuildLootEventNpc } from "@lootlog/protocol/loot-events";
-import { Option, Schema } from "effect";
+import { Schema } from "effect";
 import {
   canViewLoot,
   type LootVisibilityNpc,
@@ -17,12 +17,14 @@ import type { SessionData } from "#src/realtime/session";
 
 type Event = ServerEvent;
 
+const isString = Schema.is(Schema.String);
+
 export const lootEventVisibilityNpcs = (
   npcs: ReadonlyArray<typeof GuildLootEventNpc.Type>,
 ): LootVisibilityNpc[] =>
   npcs.map((npc) => ({
     level: npc.lvl ?? null,
-    type: Option.getOrNull(Schema.decodeUnknownOption(Schema.String)(npc.type)),
+    type: isString(npc.type) ? npc.type : null,
   }));
 
 const canReadLootSource = (

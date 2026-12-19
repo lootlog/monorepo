@@ -9,7 +9,10 @@ import {
 } from "@lootlog/protocol/http/errors";
 import type { UpdateReservationRequest } from "#src/contracts/reservations/schemas";
 import { visibleReservationGuildIds } from "./reservation-visibility-query.js";
-import { presentReservation } from "./reservation-presentation.js";
+import {
+  presentReservation,
+  type ReservationWithGuild,
+} from "./reservation-presentation.js";
 import { validateReservationTime } from "./reservation-policy.js";
 import {
   cancelReminder,
@@ -21,7 +24,6 @@ import {
   findOwnedReservation,
   writableReservationGuildIds,
   type Reservation,
-  type ReservationWithGuild,
 } from "./reservation-ownership-query.js";
 import {
   publishReservationChange,

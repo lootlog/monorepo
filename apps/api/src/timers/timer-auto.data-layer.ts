@@ -51,15 +51,7 @@ export const makeAutoTimer = (
 
     const now = new Date(yield* Clock.currentTimeMillis);
 
-    yield* Effect.try({
-      try: () => calculateSpawnWindow(payload, now),
-      catch: (cause) =>
-        cause instanceof InvalidRequestError
-          ? cause
-          : new InvalidRequestError({
-              code: ErrorKey.INVALID_CUSTOM_SPAWN_TIME,
-            }),
-    });
+    yield* calculateSpawnWindow(payload, now);
 
     const [guildRows, catchingGuildIds] = yield* Effect.all(
       [

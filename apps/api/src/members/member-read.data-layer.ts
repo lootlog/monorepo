@@ -1,5 +1,9 @@
 import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
-import { hydrateMemberRoles } from "./member-role-hydration.js";
+import {
+  hydrateDisplayRoles,
+  hydrateSummaryRoles,
+  hydrateMemberRoles,
+} from "./member-role-hydration.js";
 import { and, arrayContains, asc, desc, eq, isNotNull, or } from "drizzle-orm";
 import {
   activeGuildMemberJoin,
@@ -7,7 +11,6 @@ import {
 } from "./member-access-query.js";
 import { Effect, Layer, type Schema } from "effect";
 import type { RedisService } from "#src/redis/redis.service";
-import { capabilitiesGrantingAny } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { getMemberDisplayRole } from "@lootlog/domain/member-display-role";
 import { ApiDatabase } from "#src/database/drizzle/database";
@@ -33,7 +36,7 @@ import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import {
   MemberReadData,
   MemberRefreshJobData,
-  MembersOperationError,
+  membersOperation,
 } from "./members-data.js";
 import {
   MemberReferencesResponse,
@@ -46,10 +49,6 @@ export type MemberReadCache = Pick<RedisService, "getOrSetJson">;
 
 const snapshotKey = (accountId: number, characterId: number) =>
   `${accountId}:${characterId}`;
-
-const summaryPermissions = new Set(
-  capabilitiesGrantingAny([Capability.LOOTLOG_ACCESS]),
-);
 
 const parseCharacterRef = (accountId: string, characterId: string) => {
   const parsedAccountId = Number(accountId);
@@ -67,27 +66,19 @@ export const makeMemberReadDataLayer = (cache: MemberReadCache) =>
   Layer.effect(
     MemberReadData,
     Effect.map(ApiDatabase, (database) => {
-      const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-        effect.pipe(
-          Effect.mapError((cause) => new MembersOperationError({ cause })),
+      const membersWhere = (guildId: string, includeInactive: boolean) =>
+        and(
+          eq(memberTable.guildId, guildId),
+          isNotNull(memberTable.globalUserId),
+          includeInactive ? undefined : eq(memberTable.active, true),
         );
 
-      const membersWithRoles = (guildId: string, includeInactive: boolean) =>
-        Effect.gen(function* () {
-          const members = yield* database
-            .select()
-            .from(memberTable)
-            .where(
-              and(
-                eq(memberTable.guildId, guildId),
-                isNotNull(memberTable.globalUserId),
-                includeInactive ? undefined : eq(memberTable.active, true),
-              ),
-            )
-            .orderBy(asc(memberTable.name));
-
-          return yield* hydrateMemberRoles(database, members);
-        });
+      const membersQuery = (guildId: string, includeInactive: boolean) =>
+        database
+          .select()
+          .from(memberTable)
+          .where(membersWhere(guildId, includeInactive))
+          .orderBy(asc(memberTable.name));
 
       const cached = <S extends Schema.ConstraintDecoder<unknown>>(
         key: string,
@@ -106,15 +97,24 @@ export const makeMemberReadDataLayer = (cache: MemberReadCache) =>
 
       return MemberReadData.of({
         getGuildMembers: (guildId, includeInactive) =>
-          operation(membersWithRoles(guildId, includeInactive)),
+          membersOperation(
+            membersQuery(guildId, includeInactive).pipe(
+              Effect.flatMap((members) =>
+                hydrateMemberRoles(database, members),
+              ),
+            ),
+          ),
         getGuildMemberReferences: (guildId, includeInactive) =>
-          operation(
+          membersOperation(
             cached(
               getGuildMemberReferencesCacheKey(guildId, includeInactive),
               [getMemberReadCacheScope(guildId)],
               30,
               MemberReferencesResponse,
-              membersWithRoles(guildId, includeInactive).pipe(
+              membersQuery(guildId, includeInactive).pipe(
+                Effect.flatMap((members) =>
+                  hydrateDisplayRoles(database, members),
+                ),
                 Effect.map((members) =>
                   members.map((member) => ({
                     id: member.id,
@@ -146,33 +146,33 @@ export const makeMemberReadDataLayer = (cache: MemberReadCache) =>
             ),
           ),
         getGuildMembersSummary: (guildId) =>
-          operation(
+          membersOperation(
             cached(
               getGuildMembersSummaryCacheKey(guildId),
               [getMemberReadCacheScope(guildId)],
               30,
               MemberSummariesResponse,
               Effect.gen(function* () {
-                const owners = yield* database
-                  .select({ ownerId: guildTable.ownerId })
-                  .from(guildTable)
-                  .where(and(eq(guildTable.id, guildId), operationalGuild))
-                  .limit(1);
+                const rows = yield* database
+                  .select({
+                    id: memberTable.id,
+                    userId: memberTable.userId,
+                    name: memberTable.name,
+                    avatar: memberTable.avatar,
+                    ownerId: guildTable.ownerId,
+                  })
+                  .from(memberTable)
+                  .innerJoin(guildTable, eq(memberTable.guildId, guildTable.id))
+                  .where(and(membersWhere(guildId, false), operationalGuild))
+                  .orderBy(asc(memberTable.name));
 
-                const ownerId = owners[0]?.ownerId;
-
-                if (!ownerId) return [];
-                const members = yield* membersWithRoles(guildId, false);
+                const members = yield* hydrateSummaryRoles(database, rows);
 
                 return members
                   .filter(
                     (member) =>
-                      member.userId === ownerId ||
-                      member.roles.some(({ permissions }) =>
-                        permissions.some((permission) =>
-                          summaryPermissions.has(permission),
-                        ),
-                      ),
+                      member.userId === member.ownerId ||
+                      member.roles.some((role) => role.grantsAccess),
                   )
                   .map(({ id, userId, name, avatar, roles }) => ({
                     id,
@@ -185,7 +185,7 @@ export const makeMemberReadDataLayer = (cache: MemberReadCache) =>
             ),
           ),
         getLootlogConfigSummary: (guildId, discordId) =>
-          operation(
+          membersOperation(
             cached(
               getMemberLootlogConfigSummaryCacheKey(guildId, discordId),
               [
@@ -364,14 +364,9 @@ export const MemberRefreshJobDataLive = Layer.effect(
       ),
     });
 
-    const operation = <A, E>(effect: Effect.Effect<A, E>) =>
-      effect.pipe(
-        Effect.mapError((cause) => new MembersOperationError({ cause })),
-      );
-
     return MemberRefreshJobData.of({
       getLatestRefreshJob: (guildId) =>
-        operation(
+        membersOperation(
           database
             .select()
             .from(memberRefreshJobTable)
@@ -383,7 +378,7 @@ export const MemberRefreshJobDataLive = Layer.effect(
             ),
         ),
       getRefreshJobStatus: (guildId, jobId) =>
-        operation(
+        membersOperation(
           Effect.gen(function* () {
             const rows = yield* database
               .select()

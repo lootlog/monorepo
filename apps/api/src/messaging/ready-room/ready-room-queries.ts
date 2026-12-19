@@ -69,13 +69,7 @@ export const listRooms = (
         aggregate.status === "ACTIVE" &&
         Date.parse(aggregate.expiresAt) > context.clock();
 
-      const sharesGuild = guildIds.some((id) =>
-        aggregate.guildIds.includes(id),
-      );
-
-      if (!live || !sharesGuild) return [];
-
-      if (aggregate.npc && visibleSources(aggregate).length === 0) return [];
+      if (!live) return [];
 
       if (apiKey && !aggregate.guildIds.every((id) => guildIds.includes(id)))
         return [];
@@ -103,26 +97,15 @@ export const getRoom = (
     ],
     { concurrency: "unbounded" },
   ).pipe(
-    Effect.flatMap(([aggregate, visibleSources]) =>
-      Effect.gen(function* () {
-        if (aggregate.npc && visibleSources(aggregate).length === 0)
-          return yield* new PermissionDeniedError({
-            code: "FORBIDDEN",
-          });
+    Effect.flatMap(([aggregate, visibleSources]) => {
+      const projection = createReadyRoomProjection(
+        aggregate,
+        identity.discordId,
+        aggregate.npc ? visibleSources(aggregate) : guildIds,
+      );
 
-        const projection = createReadyRoomProjection(
-          aggregate,
-          identity.discordId,
-          aggregate.npc ? visibleSources(aggregate) : guildIds,
-        );
-
-        const sharesGuild = guildIds.some((id) =>
-          aggregate.guildIds.includes(id),
-        );
-
-        return yield* projection && sharesGuild
-          ? Effect.succeed(projection)
-          : Effect.fail(new PermissionDeniedError({ code: "FORBIDDEN" }));
-      }),
-    ),
+      return projection
+        ? Effect.succeed(projection)
+        : Effect.fail(new PermissionDeniedError({ code: "FORBIDDEN" }));
+    }),
   );

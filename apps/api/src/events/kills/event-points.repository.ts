@@ -33,11 +33,31 @@ type Database = ApiDatabaseValue;
 
 type RankingInsert = typeof eventRankingTable.$inferInsert;
 
-type KillPointUpdate = Partial<typeof eventKillPointTable.$inferInsert>;
+type KillPointUpdate = Pick<
+  typeof eventKillPointTable.$inferSelect,
+  | "id"
+  | "points"
+  | "basePoints"
+  | "trackingDurationSeconds"
+  | "trackingDurationPercentage"
+  | "bonusBreakdown"
+>;
 
-type RankingUpdate = Partial<typeof eventRankingTable.$inferInsert>;
+type RankingUpdate = Omit<
+  typeof eventRankingTable.$inferSelect,
+  "eventId" | "memberId" | "heroNpcName" | "updatedAt"
+>;
 
-const RANKING_UPSERT_BATCH_SIZE = 500;
+const POINTS_BATCH_SIZE = 500;
+
+const recalculationRows = (
+  table: typeof eventKillPointTable | typeof eventRankingTable,
+  batch: ReadonlyArray<KillPointUpdate | RankingUpdate>,
+) =>
+  sql`jsonb_populate_recordset(null::${table}, ${JSON.stringify(batch)}::jsonb) as recalculated`;
+
+const recalculated = (column: PgColumn) =>
+  sql`recalculated.${sql.identifier(column.name)}`;
 
 const excluded = (column: PgColumn) =>
   sql`excluded.${sql.identifier(column.name)}`;
@@ -58,7 +78,7 @@ export const addRankingRows = (
   rows: ReadonlyArray<RankingInsert>,
 ) =>
   Effect.forEach(
-    chunk(rows, RANKING_UPSERT_BATCH_SIZE),
+    chunk(rows, POINTS_BATCH_SIZE),
     (batch) =>
       executor
         .insert(eventRankingTable)
@@ -215,10 +235,15 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
           ? []
           : yield* run((database) =>
               database
-                .select()
+                .select({
+                  id: eventMapTable.id,
+                  heroNpcId: eventMapTable.heroNpcId,
+                })
                 .from(eventMapTable)
                 .where(inArray(eventMapTable.heroNpcId, heroIds)),
             );
+
+      const mapsByHero = Map.groupBy(maps, (map) => map.heroNpcId);
 
       return rows.map(({ point, kill, hero }) => ({
         ...point,
@@ -226,9 +251,7 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
           ...kill,
           heroNpc: {
             ...hero,
-            maps: maps
-              .filter(({ heroNpcId }) => heroNpcId === hero.id)
-              .map(({ id }) => ({ id })),
+            maps: mapsByHero.get(hero.id) ?? [],
           },
         },
       }));
@@ -283,42 +306,82 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
   }
 
   function applyRecalculation(
-    killPointUpdates: Array<{ id: string; data: KillPointUpdate }>,
-    rankingUpdates: Array<
-      | { kind: "update"; id: string; data: RankingUpdate }
-      | { kind: "create"; data: Omit<RankingInsert, "id" | "updatedAt"> }
-      | { kind: "delete"; id: string }
-    >,
+    killPointUpdates: KillPointUpdate[],
+    {
+      updates,
+      creates,
+      deletes,
+    }: {
+      updates: RankingUpdate[];
+      creates: Omit<RankingInsert, "id" | "updatedAt">[];
+      deletes: string[];
+    },
   ) {
     return run((database) =>
       database.transaction((transaction) =>
         Effect.gen(function* () {
-          for (const item of killPointUpdates)
+          for (const batch of chunk(killPointUpdates, POINTS_BATCH_SIZE))
             yield* transaction
               .update(eventKillPointTable)
-              .set(item.data)
-              .where(eq(eventKillPointTable.id, item.id));
+              .set({
+                basePoints: recalculated(eventKillPointTable.basePoints),
+                points: recalculated(eventKillPointTable.points),
+                trackingDurationSeconds: recalculated(
+                  eventKillPointTable.trackingDurationSeconds,
+                ),
+                trackingDurationPercentage: recalculated(
+                  eventKillPointTable.trackingDurationPercentage,
+                ),
+                bonusBreakdown: recalculated(
+                  eventKillPointTable.bonusBreakdown,
+                ),
+              })
+              .from(recalculationRows(eventKillPointTable, batch))
+              .where(
+                eq(
+                  eventKillPointTable.id,
+                  recalculated(eventKillPointTable.id),
+                ),
+              );
 
-          for (const item of rankingUpdates) {
-            if (item.kind === "update")
-              yield* transaction
-                .update(eventRankingTable)
-                .set({
-                  ...item.data,
-                  updatedAt: new Date(yield* Clock.currentTimeMillis),
-                })
-                .where(eq(eventRankingTable.id, item.id));
-            else if (item.kind === "create")
-              yield* transaction.insert(eventRankingTable).values({
-                ...item.data,
+          const updatedAt = new Date(yield* Clock.currentTimeMillis);
+
+          for (const batch of chunk(updates, POINTS_BATCH_SIZE))
+            yield* transaction
+              .update(eventRankingTable)
+              .set({
+                totalPoints: recalculated(eventRankingTable.totalPoints),
+                manualAdjustmentPoints: recalculated(
+                  eventRankingTable.manualAdjustmentPoints,
+                ),
+                totalKills: recalculated(eventRankingTable.totalKills),
+                totalTimeSeconds: recalculated(
+                  eventRankingTable.totalTimeSeconds,
+                ),
+                avgAfkPercentage: recalculated(
+                  eventRankingTable.avgAfkPercentage,
+                ),
+                pointsModified: recalculated(eventRankingTable.pointsModified),
+                updatedAt,
+              })
+              .from(recalculationRows(eventRankingTable, batch))
+              .where(
+                eq(eventRankingTable.id, recalculated(eventRankingTable.id)),
+              );
+
+          for (const batch of chunk(creates, POINTS_BATCH_SIZE))
+            yield* transaction.insert(eventRankingTable).values(
+              batch.map((data) => ({
+                ...data,
                 id: Bun.randomUUIDv7(),
-                updatedAt: new Date(yield* Clock.currentTimeMillis),
-              });
-            else
-              yield* transaction
-                .delete(eventRankingTable)
-                .where(eq(eventRankingTable.id, item.id));
-          }
+                updatedAt,
+              })),
+            );
+
+          for (const batch of chunk(deletes, POINTS_BATCH_SIZE))
+            yield* transaction
+              .delete(eventRankingTable)
+              .where(inArray(eventRankingTable.id, batch));
         }),
       ),
     );

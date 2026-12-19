@@ -360,6 +360,9 @@ export const organizationLootRecordTable = pgTable(
         table["npcVisibility"],
       )
       .where(sql`${table["archivedAt"]} IS NULL`),
+    index("OrganizationLootRecord_lootCreatedAt_brin_idx")
+      .using("brin", table["lootCreatedAt"])
+      .with({ pages_per_range: 16, autosummarize: "on" }),
     index("OrganizationLootRecord_createdAt_brin_idx")
       .using("brin", table["createdAt"])
       .with({ pages_per_range: 16, autosummarize: "on" }),

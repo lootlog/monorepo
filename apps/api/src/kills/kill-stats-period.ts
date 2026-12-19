@@ -89,12 +89,13 @@ const timelineDate = (unit: KillTimelineUnit, date: Date) =>
     ? getKillStatsBucketStart(date).toISOString()
     : toStatsDate(date);
 
+export const addStatsDays = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+
 const nextTimelineDate = (unit: KillTimelineUnit, date: string) =>
   unit === "hour"
     ? new Date(Date.parse(date) + HOUR_MS).toISOString()
-    : new Date(Date.parse(`${date}T00:00:00Z`) + DAY_MS)
-        .toISOString()
-        .slice(0, 10);
+    : addStatsDays(date, 1);
 
 export const fillKillTimeline = (
   points: ReadonlyArray<{ readonly date: string; readonly kills: number }>,

@@ -19,10 +19,6 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-beforeEach(() => setSystemTime(fixedNow));
-
-afterEach(() => setSystemTime());
-
 const config = {
   margonemSigningKeyUrls: {
     pl: "https://margonem.example/signing-key.pem",

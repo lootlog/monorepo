@@ -1,9 +1,8 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { makeUserKillAnalytics } from "./user-kill-analytics.js";
-import {
-  UserKillCharactersResponse,
-  type UserKillAnalyticsQuery,
-  type UserKillActivityQuery,
+import type {
+  UserKillAnalyticsQuery,
+  UserKillActivityQuery,
 } from "#src/contracts/kills/analytics-schemas";
 import {
   decodeNpcKillPageCursor,
@@ -83,22 +82,36 @@ export const makeUserKillQueries = (
   ) => {
     const source = userKillSource(options.periodStart);
 
+    const fields = {
+      world: source.world,
+      npcId: source.npcId,
+      npcName: source.npcName,
+      npcType: source.npcType,
+      npcLvl: source.npcLvl,
+      npcProf: source.npcProf,
+      npcIcon: source.npcIcon,
+    };
+
+    const condition = statsCondition(source, userId, options);
+
+    if (!options.periodStart) {
+      return database
+        .select({ ...fields, totalKills: source.kills })
+        .from(source)
+        .where(condition)
+        .orderBy(source.world, source.npcId);
+    }
+
     return database
       .selectDistinctOn([source.world, source.npcId], {
-        world: source.world,
-        npcId: source.npcId,
-        npcName: source.npcName,
-        npcType: source.npcType,
-        npcLvl: source.npcLvl,
-        npcProf: source.npcProf,
-        npcIcon: source.npcIcon,
+        ...fields,
         totalKills:
           sql<number>`sum(${source.kills}) over (partition by ${source.world}, ${source.npcId})`.mapWith(
             Number,
           ),
       })
       .from(source)
-      .where(statsCondition(source, userId, options))
+      .where(condition)
       .orderBy(source.world, source.npcId, desc(source.lastKilledAt));
   };
 
@@ -153,9 +166,9 @@ export const makeUserKillQueries = (
               return {
                 overview: { totalKills, killsByType, killsByWorld },
                 topNpcs: stats
-                  .map(({ world: _world, ...npc }) => npc)
                   .sort((left, right) => right.totalKills - left.totalKills)
-                  .slice(0, query.topNpcsLimit ?? USER_TOP_NPCS_DEFAULT_LIMIT),
+                  .slice(0, query.topNpcsLimit ?? USER_TOP_NPCS_DEFAULT_LIMIT)
+                  .map(({ world: _world, ...npc }) => npc),
               };
             }),
           ),
@@ -210,42 +223,36 @@ export const makeUserKillQueries = (
     });
 
   const getUserKillCharacters = (userId: string) =>
-    cached(
-      userId,
-      buildKillQueryCacheKey("user-characters", userId, {}),
-      "user kill characters",
-      UserKillCharactersResponse,
-      protect(
-        "kills.user-characters.query",
-        database
-          .select({
-            characterId: userKillCharacterTable.characterId,
-            world: userKillCharacterTable.world,
-            name: userKillCharacterTable.name,
-            level: userKillCharacterTable.level,
-            profession: userKillCharacterTable.profession,
-            icon: userKillCharacterTable.icon,
-            kills: userKillCharacterTable.kills,
-            firstKilledAt: userKillCharacterTable.firstKilledAt,
-            lastKilledAt: userKillCharacterTable.lastKilledAt,
-          })
-          .from(userKillCharacterTable)
-          .where(eq(userKillCharacterTable.discordUserId, userId))
-          .orderBy(
-            desc(userKillCharacterTable.lastKilledAt),
-            userKillCharacterTable.world,
-            userKillCharacterTable.characterId,
-          )
-          .pipe(
-            Effect.map((characters) => ({
-              characters: characters.map((character) => ({
-                ...character,
-                firstKilledAt: character.firstKilledAt.toISOString(),
-                lastKilledAt: character.lastKilledAt.toISOString(),
-              })),
+    protect(
+      "kills.user-characters.query",
+      database
+        .select({
+          characterId: userKillCharacterTable.characterId,
+          world: userKillCharacterTable.world,
+          name: userKillCharacterTable.name,
+          level: userKillCharacterTable.level,
+          profession: userKillCharacterTable.profession,
+          icon: userKillCharacterTable.icon,
+          kills: userKillCharacterTable.kills,
+          firstKilledAt: userKillCharacterTable.firstKilledAt,
+          lastKilledAt: userKillCharacterTable.lastKilledAt,
+        })
+        .from(userKillCharacterTable)
+        .where(eq(userKillCharacterTable.discordUserId, userId))
+        .orderBy(
+          desc(userKillCharacterTable.lastKilledAt),
+          userKillCharacterTable.world,
+          userKillCharacterTable.characterId,
+        )
+        .pipe(
+          Effect.map((characters) => ({
+            characters: characters.map((character) => ({
+              ...character,
+              firstKilledAt: character.firstKilledAt.toISOString(),
+              lastKilledAt: character.lastKilledAt.toISOString(),
             })),
-          ),
-      ),
+          })),
+        ),
     );
 
   const analytics = makeUserKillAnalytics(database, cache);

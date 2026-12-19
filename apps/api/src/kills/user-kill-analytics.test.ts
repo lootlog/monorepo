@@ -186,6 +186,31 @@ describe("personal kill analytics calendar semantics", () => {
     expect(result.records.bestMonth?.partial).toBe(true);
     expect(result.hourlyWeekday).toHaveLength(168);
   });
+  it("counts a full leap February and keeps the first week when weekly totals tie", () => {
+    const result = buildKillAnalytics(
+      {
+        ...raw,
+        daily: [
+          { date: "2024-02-05", world: "tempest", kills: 9 },
+          { date: "2024-02-29", world: "tempest", kills: 9 },
+        ],
+      },
+      getKillAnalyticsRange(DateTime.makeUnsafe("2024-03-01T10:00:00Z"), 30),
+    );
+
+    expect(result.records.bestMonth).toEqual({
+      startDate: "2024-02-01",
+      endDate: "2024-02-29",
+      kills: 18,
+      partial: false,
+    });
+    expect(result.records.bestWeek).toEqual({
+      startDate: "2024-02-05",
+      endDate: "2024-02-11",
+      kills: 9,
+      partial: false,
+    });
+  });
   it("returns an unavailable calendar for only untimed history, not fabricated zeros", () => {
     const result = buildKillAnalytics(
       {

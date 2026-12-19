@@ -2,14 +2,14 @@ import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
-import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
+import {
+  playerSearchId,
+  type CanonicalRabbitEvent,
+} from "@lootlog/protocol/rabbit/events";
 import { getLootListCacheScope } from "#src/shared/cache";
-import { joinItemStat } from "@lootlog/domain/item-stat";
 import { Clock, Effect, Schema } from "effect";
 import type { RedisService } from "#src/redis/redis.service";
-import type { GuildLootEventNpc } from "@lootlog/schema/loot-events";
 import { LootShareSourceEnum as LootShareSource } from "@lootlog/schema/loot";
-import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { stableJsonStringify } from "@lootlog/schema/stable-json";
 import type { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
@@ -59,42 +59,31 @@ const parseChatAllocation = (message: string) => {
 
 const resolveChatAllocation = (
   parsed: Record<string, string[]>,
-  players: ReadonlyArray<{ readonly id: string; readonly name: string }>,
+  players: ReadonlyArray<{
+    readonly characterId: number;
+    readonly accountId: number;
+    readonly name: string;
+  }>,
   items: ReadonlyArray<{ readonly hid: string }>,
 ): LootShare => {
   const allocation: LootShare = {};
 
   for (const [nickname, hids] of Object.entries(parsed)) {
-    const playerId = players.find((player) => player.name === nickname)?.id;
+    const player = players.find((candidate) => candidate.name === nickname);
 
-    if (!playerId) continue;
+    if (!player) continue;
 
     const itemIds = hids.filter((hid) =>
       items.some((item) => item.hid === hid),
     );
 
-    if (itemIds.length > 0) allocation[playerId] = itemIds;
+    if (itemIds.length > 0)
+      allocation[playerSearchId(player.characterId, player.accountId)] =
+        itemIds;
   }
 
   return allocation;
 };
-
-const socketNpcs = (
-  npcs: ReadonlyArray<{
-    readonly npcSnapshot: {
-      readonly lvl: number | null;
-      readonly prof: string | null;
-      readonly type: NpcType | null;
-      readonly wt: number | null;
-    };
-  }>,
-): GuildLootEventNpc[] =>
-  npcs.map(({ npcSnapshot }) => ({
-    lvl: npcSnapshot.lvl,
-    prof: npcSnapshot.prof,
-    type: npcSnapshot.type,
-    wt: npcSnapshot.wt,
-  }));
 
 export const makeLootAllocationOperations = (options: {
   readonly persistence: LootAllocationPersistence;
@@ -180,33 +169,11 @@ export const makeLootAllocationOperations = (options: {
           });
         }
 
-        const players = authorized.lootPlayers.map(
-          ({ lvl, playerSnapshot }) => ({
-            id: `${playerSnapshot.characterId}${playerSnapshot.accountId}`,
-            name: playerSnapshot.name,
-            lvl: lvl ?? 0,
-            prof: playerSnapshot.prof,
-            icon: playerSnapshot.icon ?? "",
-            characterId: String(playerSnapshot.characterId),
-            accountId: String(playerSnapshot.accountId),
-          }),
+        const allocation = resolveChatAllocation(
+          parsed,
+          authorized.lootPlayers,
+          authorized.lootItems,
         );
-
-        const items = authorized.lootItems.map(
-          ({ hid, instanceStat, itemSnapshot }) => ({
-            id: String(itemSnapshot.itemId),
-            hid,
-            name: itemSnapshot.name,
-            icon: itemSnapshot.icon,
-            stat: joinItemStat(itemSnapshot.statRaw, instanceStat),
-            lvl: itemSnapshot.lvl ?? 0,
-            rarity: itemSnapshot.rarity,
-            prof: [],
-            type: itemSnapshot.itemType ?? "",
-          }),
-        );
-
-        const allocation = resolveChatAllocation(parsed, players, items);
 
         const sharedItemsCount = new Set(Object.values(allocation).flat()).size;
 
@@ -214,7 +181,7 @@ export const makeLootAllocationOperations = (options: {
           yield* Effect.logInfo({
             message: "Chat loot share matched no loot items; allocation kept",
             lootId: input.lootId,
-            totalItemsCount: items.length,
+            totalItemsCount: authorized.lootItems.length,
           });
 
           return {};
@@ -226,12 +193,12 @@ export const makeLootAllocationOperations = (options: {
           return allocation;
         }
 
-        if (sharedItemsCount < items.length) {
+        if (sharedItemsCount < authorized.lootItems.length) {
           yield* Effect.logInfo({
             message: "Chat loot share covers part of the loot items",
             lootId: input.lootId,
             sharedItemsCount,
-            totalItemsCount: items.length,
+            totalItemsCount: authorized.lootItems.length,
           });
         }
 
@@ -290,7 +257,7 @@ export const makeLootAllocationOperations = (options: {
               guildId,
               lootId: input.lootId,
               lootShare: allocation,
-              npcs: socketNpcs(authorized.lootNpcs),
+              npcs: authorized.lootNpcs,
             }),
           { concurrency: "unbounded", discard: true },
         );

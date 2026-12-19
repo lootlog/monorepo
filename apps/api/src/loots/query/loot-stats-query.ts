@@ -38,6 +38,8 @@ import {
   memberTable as member,
   npcTypeEnum,
 } from "#src/database/drizzle/organization.schema";
+import { lootRarityCondition } from "#src/loots/loot-record-facts";
+import type { ItemRarityEnum } from "@lootlog/schema/item-rarity";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { NON_LEGEND_ITEM_TYPES } from "@lootlog/domain/item-type";
 import { strongestNpcFirst } from "#src/loots/strongest-npc-order";
@@ -66,10 +68,13 @@ export const legend = and(
   notInArray(item.itemType, [...NON_LEGEND_ITEM_TYPES]),
 );
 
-const lootTimelineDate = (unit: "hour" | "day" | "week") =>
+const lootTimelineDate = (
+  unit: "hour" | "day" | "week",
+  createdAt: SQLWrapper,
+) =>
   unit === "hour"
-    ? sql<Date>`date_trunc('hour', ${loot.createdAt})`
-    : sql<Date>`date_trunc(${sql.raw(`'${unit}'`)}, ${statsLocalTimeOfUtc(loot.createdAt)})`;
+    ? sql<Date>`date_trunc('hour', ${createdAt})`
+    : sql<Date>`date_trunc(${sql.raw(`'${unit}'`)}, ${statsLocalTimeOfUtc(createdAt)})`;
 
 type LootStatsDatabase = Pick<
   typeof ApiDatabase.Service,
@@ -88,18 +93,14 @@ export const buildLootStatsQueries = (
     truncUnit: "hour" | "day" | "week";
   },
 ) => {
-  const organization = and(
+  const scope = and(
     eq(record.guildId, options.guildId),
     isNull(record.archivedAt),
     options.visibility,
-  );
-
-  const scope = and(
-    organization,
     options.dateFrom
-      ? gte(loot.createdAt, sql.param(options.dateFrom))
+      ? gte(record.lootCreatedAt, sql.param(options.dateFrom))
       : undefined,
-    options.world ? eq(loot.world, options.world) : undefined,
+    options.world ? eq(record.lootWorld, options.world) : undefined,
   );
 
   const eligibleNpc = and(
@@ -116,74 +117,62 @@ export const buildLootStatsQueries = (
     options.npcTypes?.length || options.excludeColossus,
   );
 
-  const validLoots = database
-    .$with("valid_loots")
-    .as(
-      database
-        .selectDistinct({ lootId: loot.id })
-        .from(loot)
-        .innerJoin(record, eq(record.lootId, loot.id))
-        .innerJoin(lootNpc, eq(lootNpc.lootId, loot.id))
-        .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
-        .where(npcFilter),
-    );
+  const hasEligibleNpc = exists(
+    database
+      .select({ id: lootNpc.id })
+      .from(lootNpc)
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
+      .where(and(eq(lootNpc.lootId, record.lootId), eligibleNpc)),
+  );
 
-  const itemSource = needsNpcFilter ? database.with(validLoots) : database;
+  const itemScope = and(scope, needsNpcFilter ? hasEligibleNpc : undefined);
 
   const overviewFields = {
-    total_loots: countDistinct(loot.id),
+    total_loots: countDistinct(record.lootId),
     total_items: count(lootItem.id),
     legendary_items: legendary,
     heroic_items: heroic,
     avg_item_level: avg(item.lvl),
   };
 
-  const overviewBase = itemSource
+  const overview = database
     .select(overviewFields)
-    .from(loot)
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
+    .from(record)
+    .innerJoin(lootItem, eq(lootItem.lootId, record.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .$dynamic();
+    .where(itemScope);
 
-  const overview = needsNpcFilter
-    ? overviewBase.innerJoin(validLoots, eq(validLoots.lootId, loot.id))
-    : overviewBase.innerJoin(record, eq(record.lootId, loot.id)).where(scope);
+  const timelineDate = lootTimelineDate(
+    options.truncUnit,
+    record.lootCreatedAt,
+  );
 
-  const timelineDate = lootTimelineDate(options.truncUnit);
-
-  const timelineBase = itemSource
+  const timeline = database
     .select({
       date: timelineDate.as("date"),
       rarity: item.rarity,
       count: count(),
     })
-    .from(loot)
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
+    .from(record)
+    .innerJoin(lootItem, eq(lootItem.lootId, record.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .$dynamic();
-
-  const timeline = (
-    needsNpcFilter
-      ? timelineBase.innerJoin(validLoots, eq(validLoots.lootId, loot.id))
-      : timelineBase.innerJoin(record, eq(record.lootId, loot.id)).where(scope)
-  )
+    .where(itemScope)
     .groupBy(timelineDate, item.rarity)
     .orderBy(asc(timelineDate));
 
   const rankedNpcs = database.$with("ranked_npcs").as(
     database
       .select({
-        lootId: loot.id,
+        lootId: record.lootId,
         npcId: npc.npcId,
         name: npc.name,
         type: npc.type,
         lvl: npc.lvl,
         icon: npc.icon,
-        rank: strongestNpcRank(loot.id),
+        rank: strongestNpcRank(record.lootId),
       })
-      .from(loot)
-      .innerJoin(record, eq(record.lootId, loot.id))
-      .innerJoin(lootNpc, eq(lootNpc.lootId, loot.id))
+      .from(record)
+      .innerJoin(lootNpc, eq(lootNpc.lootId, record.lootId))
       .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
       .where(npcFilter),
   );
@@ -201,8 +190,7 @@ export const buildLootStatsQueries = (
       heroic,
     })
     .from(rankedNpcs)
-    .innerJoin(loot, eq(loot.id, rankedNpcs.lootId))
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
+    .innerJoin(lootItem, eq(lootItem.lootId, rankedNpcs.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
     .where(
       and(
@@ -220,47 +208,39 @@ export const buildLootStatsQueries = (
     .orderBy(desc(legendary), desc(count(lootItem.id)))
     .limit(10);
 
-  const contributorBase = itemSource
+  const submissionsWith = (rarity: ItemRarityEnum) =>
+    sql<number>`count(*) filter (where ${lootRarityCondition(record.lootRarityMask, [rarity])})`.mapWith(
+      Number,
+    );
+
+  const topContributors = database
     .select({
       member_id: member.id,
       name: member.name,
       avatar: member.avatar,
       user_id: member.userId,
-      count: countDistinct(loot.id),
-      legendary:
-        sql<number>`count(distinct ${loot.id}) filter (where ${item.rarity} = 'LEGENDARY')`.mapWith(
-          Number,
-        ),
-      heroic:
-        sql<number>`count(distinct ${loot.id}) filter (where ${item.rarity} = 'HEROIC')`.mapWith(
-          Number,
-        ),
-      unique:
-        sql<number>`count(distinct ${loot.id}) filter (where ${item.rarity} = 'UNIQUE')`.mapWith(
-          Number,
-        ),
-      upgraded:
-        sql<number>`count(distinct ${loot.id}) filter (where ${item.rarity} = 'UPGRADED')`.mapWith(
-          Number,
-        ),
+      count: count(),
+      legendary: submissionsWith("LEGENDARY"),
+      heroic: submissionsWith("HEROIC"),
+      unique: submissionsWith("UNIQUE"),
+      upgraded: submissionsWith("UPGRADED"),
     })
-    .from(loot)
-    .innerJoin(record, eq(record.lootId, loot.id))
+    .from(record)
     .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
     .innerJoin(member, eq(member.id, submission.memberId))
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .$dynamic();
-
-  const topContributors = (
-    needsNpcFilter
-      ? contributorBase
-          .innerJoin(validLoots, eq(validLoots.lootId, loot.id))
-          .where(organization)
-      : contributorBase.where(scope)
-  )
+    .where(
+      and(
+        itemScope,
+        exists(
+          database
+            .select({ id: lootItem.id })
+            .from(lootItem)
+            .where(eq(lootItem.lootId, record.lootId)),
+        ),
+      ),
+    )
     .groupBy(member.id, member.name, member.avatar, member.userId)
-    .orderBy(desc(countDistinct(loot.id)))
+    .orderBy(desc(count()))
     .limit(10);
 
   const topItems = database
@@ -273,23 +253,10 @@ export const buildLootStatsQueries = (
       lvl: item.lvl,
       count: count(),
     })
-    .from(loot)
-    .innerJoin(record, eq(record.lootId, loot.id))
-    .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
+    .from(record)
+    .innerJoin(lootItem, eq(lootItem.lootId, record.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(
-      and(
-        scope,
-        legend,
-        exists(
-          new QueryBuilder()
-            .select({ id: lootNpc.id })
-            .from(lootNpc)
-            .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
-            .where(and(eq(lootNpc.lootId, loot.id), eligibleNpc)),
-        ),
-      ),
-    )
+    .where(and(scope, legend, hasEligibleNpc))
     .groupBy(item.itemId, item.name, item.icon, item.rarity, item.lvl)
     .orderBy(desc(count()))
     .limit(10);
@@ -515,7 +482,7 @@ export const buildUserLootStatsQueries = (
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
     .where(selected(lootItem.lootId));
 
-  const timelineDate = lootTimelineDate(options.truncUnit);
+  const timelineDate = lootTimelineDate(options.truncUnit, loot.createdAt);
 
   const timeline = database
     .select({
