@@ -1,7 +1,7 @@
 import { disposeReadyRoomInvitationCoordinator } from "@/features/party-finder/ready-room-invitation-coordinator";
 import { clearTimerEpochCache } from "@/features/timers/utils/timers-utils";
 import { characterTooltipCatchingGuildsCoordinator } from "@/lib/character-tooltip-catching-guilds-coordinator";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
 import { useChatStore } from "@/store/chat.store";
 import { useBattleStore } from "@/store/game-store/battle.store";
@@ -22,7 +22,7 @@ import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-cl
 export function resetTransientRuntimeState(): void {
   disposeReadyRoomInvitationCoordinator();
   characterTooltipCatchingGuildsCoordinator.dispose();
-  characterTooltipTransforms.clear();
+  characterTooltipSections.clear();
   clearTimerEpochCache();
   settingsPatchQueue.reset();
   useCharacterTooltipCatchingGuildsStore.getState().clear();

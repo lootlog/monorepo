@@ -1,4 +1,4 @@
-import { isBattleDraw } from "@/components/battle/utils/battle-result-presentation";
+import { isBattleDraw } from "@lootlog/battle-ui/lib/battle-result";
 import { cn } from "cn";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";

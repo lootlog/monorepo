@@ -1,3 +1,5 @@
+import { usePvpRecordsStore } from "@/store/pvp-records.store";
+import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,8 +9,8 @@ import {
   LOOTLOG_OTHER_GLOW_RED_ORANGE,
   LOOTLOG_OTHER_GLOW_UNKNOWN,
 } from "@/lib/margonem-runtime/adapters/glow-runtime-adapter";
-import { appendCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { renderCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 import {
   getOtherCatchingGuildsTarget,
   useCharacterTooltipCatchingGuildsStore,
@@ -21,7 +23,7 @@ import { testRuntimeWindow } from "@/test/test-runtime-window";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import { createNativeCharacterTips } from "@/test/native-character-tips";
-import { installCharacterTooltipTransforms } from "@/lib/margonem-tooltips/patcher";
+import { installCharacterTooltipSections } from "@/lib/margonem-tooltips/patcher";
 
 let endpoint: ReturnType<typeof createCatchingGuildsHttp>;
 
@@ -250,7 +252,7 @@ describe("useWhoIsHereLootlogHighlight", () => {
   beforeEach(() => {
     document.head.innerHTML = "";
     document.body.innerHTML = "";
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     endpoint = createCatchingGuildsHttp();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useGameStore.getState().clearGame();
@@ -276,6 +278,50 @@ describe("useWhoIsHereLootlogHighlight", () => {
       configurable: true,
       value: originalWindowDollar,
     });
+  });
+
+  it("can show and hide WhoIsHere icons independently of the map and guild highlight", () => {
+    const row = appendWhoIsHereRow();
+    setRuntime(createOther());
+    const { pvp } = useBattlePanelStore.getState();
+    useBattlePanelStore.setState({ isBattleCollectionEnabled: true });
+    usePvpRecordsStore.setState({
+      records: new Map([
+        [
+          617,
+          {
+            wins: 0,
+            losses: 7,
+            winRate: 0,
+            lastBattleDate: "2026-10-19",
+            recent: [],
+            streak: 0,
+            stale: false,
+          },
+        ],
+      ]),
+    });
+    const { unmount } = renderHook(() => useWhoIsHereLootlogHighlight());
+
+    try {
+      expect(row.querySelector("svg")).toBeNull();
+      act(() =>
+        useBattlePanelStore.setState({
+          pvp: { ...pvp, whoEnabled: true, whoIcons: ["skull"] },
+        }),
+      );
+      expect(row.querySelector("svg")).not.toBeNull();
+      act(() =>
+        useBattlePanelStore.setState({
+          pvp: { ...pvp, whoEnabled: true, whoIcons: ["trophy"] },
+        }),
+      );
+      expect(row.querySelector("svg")).toBeNull();
+    } finally {
+      unmount();
+      useBattlePanelStore.setState(useBattlePanelStore.getInitialState());
+      usePvpRecordsStore.setState(usePvpRecordsStore.getInitialState());
+    }
   });
 
   it("does not observe DOM mutations without shift and a selected guild", () => {
@@ -542,14 +588,14 @@ describe("useWhoIsHereLootlogHighlight", () => {
     const other = createOther();
     const { createTipWrapper, readTooltipHtml } = cacheTipWithAvatar(other);
 
-    characterTooltipTransforms.register(appendCatchingGuildsTooltipSection);
+    characterTooltipSections.register(renderCatchingGuildsTooltipSection);
     seedRuntimeOthers({ "617": other });
     setRuntime(other, createTipWrapper);
     setSelectedGuild();
     setOnlineOwner("617", false);
     setSuccess();
 
-    const cleanupTransforms = installCharacterTooltipTransforms();
+    const cleanupTransforms = installCharacterTooltipSections();
     renderHook(() => useWhoIsHereLootlogHighlight());
 
     act(() => {
@@ -590,14 +636,14 @@ describe("useWhoIsHereLootlogHighlight", () => {
     const other = createOther();
     const { createTipWrapper, readTooltipHtml } = cacheTipWithAvatar(other);
 
-    characterTooltipTransforms.register(appendCatchingGuildsTooltipSection);
+    characterTooltipSections.register(renderCatchingGuildsTooltipSection);
     seedRuntimeOthers({ "617": other });
     setRuntime(other, createTipWrapper);
     setSelectedGuild();
     setOnlineOwner();
     setSuccess();
 
-    const cleanupTransforms = installCharacterTooltipTransforms();
+    const cleanupTransforms = installCharacterTooltipSections();
     renderHook(() => useWhoIsHereLootlogHighlight());
 
     act(() => {

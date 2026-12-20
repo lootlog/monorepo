@@ -195,6 +195,12 @@ export const auraRuntimeAdapter = {
     return toAuraCharacter(getRuntimeWindow().Engine?.hero);
   },
 
+  isOtherVisible(characterId: string): boolean {
+    const other = getRuntimeWindow().Engine?.others?.getById?.(characterId);
+
+    return Boolean(other?.imgLoaded && !isHiddenByGame(other));
+  },
+
   getOther(characterId: string): RuntimeAuraCharacter | null {
     return toAuraCharacter(
       getRuntimeWindow().Engine?.others?.getById?.(characterId),

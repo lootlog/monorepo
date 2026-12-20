@@ -32,7 +32,7 @@
     "timerBehavior": "Działanie",
     "catching": "Zakres zbierania",
     "notificationRules": "Reguły",
-    "battleDataCollection": "Zbieranie danych",
+    "battleDataCollection": "Walki i przeciwnicy",
     "pings": "Pingi",
     "hiddenTimers": "Ukryte timery",
     "detector": "Wykrywacz",
@@ -321,6 +321,48 @@
     "afk": "AFK"
   },
   "battlePanel": {
+    "summaryTitle": "Podsumowanie PvP",
+    "summaryDescription": "Wymaga zbierania walk. Po rozwinięciu okno pozostaje otwarte do zamknięcia lub rozpoczęcia kolejnej walki.",
+    "summaryEnabled": "Otwieraj okno po walce",
+    "expanded": "Od razu pokazuj szczegóły",
+    "duels": "Pojedynki 1 na 1",
+    "groups": "Walki grupowe",
+    "abyss": "Otchłań",
+    "close": "Zamykaj zwinięte okno",
+    "seconds": "Po {{seconds}} s",
+    "never": "Nigdy",
+    "preview": "Podgląd",
+    "recordTitle": "Bilans z przeciwnikami",
+    "recordDescription": "Wymaga zbierania walk. Bilans obejmuje pojedynki 1 na 1 wraz z Otchłanią. Po 5 rozstrzygniętych walkach ikona pokazuje, jak często wygrywasz.",
+    "period": "Okres bilansu",
+    "periods": {
+      "all": "Cała historia",
+      "7d": "Ostatnie 7 dni",
+      "30d": "Ostatnie 30 dni",
+      "90d": "Ostatnie 90 dni"
+    },
+    "tooltipEnabled": "Bilans w dymku gracza",
+    "tooltipHint": "Przytrzymaj Shift, aby zobaczyć ostatnie wyniki i datę pojedynku.",
+    "mapEnabled": "Ikony nad graczami na mapie",
+    "whoEnabled": "Ikony na liście „Kto tu jest” (NI)",
+    "mapIcons": "Ikony na mapie",
+    "whoIcons": "Ikony na liście",
+    "icons": {
+      "skull": "Czaszka",
+      "warning": "Ostrzeżenie",
+      "swords": "Miecze",
+      "shield": "Tarcza",
+      "trophy": "Trofeum",
+      "unknown": "Mniej niż 5 walk"
+    },
+    "tiers": {
+      "skull": "<25%",
+      "warning": "25–39%",
+      "swords": "40–59%",
+      "shield": "60–74%",
+      "trophy": "≥75%",
+      "unknown": "<5 walk"
+    },
     "dataCollectionTitle": "Zbieranie danych",
     "enableCollectionLabel": "Włącz zbieranie walk",
     "enableCollectionDescription": "Zapisuje Twoje walki z graczami na koncie Lootloga. Znajdziesz je w Panelu walk na stronie."

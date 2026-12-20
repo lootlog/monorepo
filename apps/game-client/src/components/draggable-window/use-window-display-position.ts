@@ -1,3 +1,4 @@
+import { useGameStore } from "@/store/game.store";
 import { useShallow } from "zustand/react/shallow";
 import {
   clampToViewport,
@@ -12,6 +13,10 @@ export const useWindowDisplayPosition = (
   id: WindowId,
   size: WindowSize,
 ): WindowPosition => {
+  const legacy = useGameStore(
+    (state) => id === "battle-summary" && state.game?.interface === "si",
+  );
+
   const viewport = useWindowViewport();
 
   const savedPosition = useWindowsStore(
@@ -22,6 +27,9 @@ export const useWindowDisplayPosition = (
             id,
             (windowId) => (windowId === id ? size : state[windowId].size),
             viewport,
+            legacy,
+            (windowId) =>
+              state[windowId].open && !state[windowId].hasDefinedPosition,
           ),
     ),
   );

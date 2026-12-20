@@ -1,6 +1,6 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
-import { getPlayerVsPlayerBattleResult } from "@/components/battle/utils/battle-result-presentation";
+import { getPlayerVsPlayerBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import { BattlePanelPvpWarriorSummary } from "@/features/user/battle-panel/components/battle-panel-pvp-warrior-summary";
 import type { Battle } from "@/lib/api/battlelog-types";
 import { getRelativeTime } from "@/utils/date/get-relative-time";

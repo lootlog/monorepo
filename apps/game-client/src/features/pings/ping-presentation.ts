@@ -1,3 +1,4 @@
+import { combatIcons } from "@/lib/combat-icons";
 import type { BattlePingType } from "@lootlog/schema/battle-ping";
 import type { MapPingType } from "@lootlog/schema/map-ping";
 
@@ -20,6 +21,7 @@ const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
 
 export const PING_ICONS = {
+  ...combatIcons,
   alert: "M12 4v10M12 18.5v1",
   arrow: "M4 20L20 4M20 4h-7M20 4v7M8 16l-3-1M8 16l1 3",
   cloud: "M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A4 4 0 1 1 17 18z",
@@ -35,13 +37,10 @@ export const PING_ICONS = {
   noEntry: `${circle(12, 12, 8)}M6.5 17.5l11-11`,
   plus: "M12 5v14M5 12h14",
   regroup: `${circle(12, 12, 8)}${circle(12, 12, 3)}`,
-  shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
   snowflake: "M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17",
   sparkle:
     "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
   star: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z",
-  swords: "M4 4l10 10M20 4L10 14M6 16l-2 4 4-2M18 16l2 4-4-2",
-  warning: "M12 3L22 20H2zM12 9v5M12 17v.5",
   wave: "M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-3 5-2M12 3v5M9.5 5.5h5",
 } as const;
 

@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Other } from "@lootlog/margonem/others";
-import { characterTooltipTransforms } from "./registry";
+import { characterTooltipSections } from "./registry";
 
 const OTHER: Other = {
   d: {
@@ -13,39 +13,33 @@ const OTHER: Other = {
   },
 };
 
-const apply = () =>
-  characterTooltipTransforms.apply({
-    character: OTHER,
-    interface: "ni",
-    baseHtml: "<div>base</div>",
-    currentHtml: "<div>base</div>",
-  });
+const render = () =>
+  characterTooltipSections.render({ character: OTHER, interface: "ni" });
 
-describe("characterTooltipTransforms", () => {
+describe("characterTooltipSections", () => {
   afterEach(() => {
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
+    vi.restoreAllMocks();
   });
 
-  it("keeps the current html when the transform returns nothing", () => {
-    characterTooltipTransforms.register(() => undefined);
-    expect(apply()).toBe("<div>base</div>");
+  it("joins sections in registration order and skips empty or failing ones", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    characterTooltipSections.register(() => "first");
+    characterTooltipSections.register(() => undefined);
+    characterTooltipSections.register(() => {
+      throw new Error("broken");
+    });
+    characterTooltipSections.register(() => "second");
 
-    characterTooltipTransforms.register(() => null);
-    expect(apply()).toBe("<div>base</div>");
+    expect(render()).toBe("firstsecond");
   });
 
-  it("allows the transform to clear the tooltip", () => {
-    characterTooltipTransforms.register(() => "");
-
-    expect(apply()).toBe("");
-  });
-
-  it("keeps a newer transform when an older registration is cleaned up", () => {
-    const cleanupOlder = characterTooltipTransforms.register(() => "older");
-    characterTooltipTransforms.register(() => "newer");
+  it("keeps a newer section when an older registration is cleaned up", () => {
+    const cleanupOlder = characterTooltipSections.register(() => "older");
+    characterTooltipSections.register(() => "newer");
 
     cleanupOlder();
 
-    expect(apply()).toBe("newer");
+    expect(render()).toBe("newer");
   });
 });

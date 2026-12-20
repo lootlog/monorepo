@@ -175,3 +175,32 @@ describe("resolveDefaultWindowPosition", () => {
     },
   );
 });
+
+it("keeps the PvP card beside NI equipment and uses the full viewport on SI", () => {
+  const viewport = { width: 1366, height: 768 };
+  const width = sizeOf("battle-summary").width;
+  const ni = resolveDefaultWindowPosition("battle-summary", sizeOf, viewport);
+
+  const si = resolveDefaultWindowPosition(
+    "battle-summary",
+    sizeOf,
+    viewport,
+    true,
+  );
+
+  const noStack = resolveDefaultWindowPosition(
+    "battle-summary",
+    sizeOf,
+    viewport,
+    false,
+    () => false,
+  );
+
+  expect(
+    findLayoutProblems([...PINNED_WINDOWS, "battle-summary"], viewport),
+  ).toEqual([]);
+  expect(noStack.x).toBeGreaterThan(ni.x);
+  expect(noStack.x + width).toBeLessThanOrEqual(viewport.width - 261);
+  expect(si.x + width).toBeGreaterThan(viewport.width - 20);
+  expect(si.y).toBeLessThan(20);
+});

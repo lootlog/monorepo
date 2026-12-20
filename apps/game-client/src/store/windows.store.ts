@@ -397,6 +397,7 @@ const mergePersistedWindows = (
     merged[id] = parsePersistedWindow(raw[id], current[id]);
   }
 
+  merged["battle-summary"] = { ...merged["battle-summary"], open: false };
   merged.command = { ...merged.command, open: false };
 
   merged.settings = {

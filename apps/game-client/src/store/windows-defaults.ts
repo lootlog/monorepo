@@ -46,6 +46,7 @@ export const WINDOW_DEFAULTS = {
   },
   "party-finder": { open: false, size: DEFAULT_SIZE },
   "create-party-gathering": { open: false, size: { width: 280, height: 230 } },
+  "battle-summary": { open: false, size: { width: 310, height: 400 } },
   "battle-pings": { open: false, size: DEFAULT_SIZE },
   "hero-sightings": { open: false, size: { width: 300, height: 260 } },
   bingo: { open: false, size: { width: 420, height: 400 } },

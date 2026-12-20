@@ -1,8 +1,11 @@
+import { useBattlePanelStore } from "@/store/battle-panel.store";
+import { useBattleSummaryStore } from "@/store/battle-summary.store";
 import { useHeroSightingRows } from "@/features/hero-sightings/hooks/use-hero-sighting-rows";
 import type { QuickAccessWindowButtonProps } from "@/features/quick-access/components/quick-access-window-button";
 import { useWhatsNew } from "@/features/settings/components/whats-new/use-whats-new";
 import { useGlobalChatStore } from "@/store/global-chat.store";
 import {
+  Trophy,
   Globe,
   Grid3x3,
   MessageSquareText,
@@ -25,6 +28,12 @@ export const useQuickAccessItems = () => {
   const heroSightingCount = useHeroSightingRows().rows.filter(
     (row) => row.isCurrent,
   ).length;
+
+  const collecting = useBattlePanelStore(
+    (state) => state.isBattleCollectionEnabled,
+  );
+
+  const hasBattles = useBattleSummaryStore((state) => state.history.length > 0);
 
   const buttons: QuickAccessWindowButtonProps[] = [
     {
@@ -101,6 +110,13 @@ export const useQuickAccessItems = () => {
       hotkeyAction: "toggle-settings",
     },
   ];
+
+  if (collecting && hasBattles)
+    buttons.push({
+      windowId: "battle-summary",
+      label: t("buttons.battleSummary"),
+      icon: <Trophy aria-hidden="true" className={ICON_CLASS_NAME} />,
+    });
 
   return {
     buttons,

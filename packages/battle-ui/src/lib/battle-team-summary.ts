@@ -75,22 +75,28 @@ const getDamageSegments = (team: BattleWarrior[]) => {
 const getMetricTotal = (team: BattleWarrior[], metric: BattleSummaryMetric) =>
   team.reduce((sum, warrior) => sum + METRIC_VALUE[metric](warrior), 0);
 
+export const getBattleMetrics = (
+  team: BattleWarrior[],
+): BattleTeamSummary["metrics"] => ({
+  damageDealt: getMetricTotal(team, "damageDealt"),
+  healing: getMetricTotal(team, "healing"),
+  criticalHits: getMetricTotal(team, "criticalHits"),
+  avoidedAttacks: getMetricTotal(team, "avoidedAttacks"),
+});
+
 const getTeamSummary = (team: BattleWarrior[]): BattleTeamSummary => ({
-  metrics: {
-    damageDealt: getMetricTotal(team, "damageDealt"),
-    healing: getMetricTotal(team, "healing"),
-    criticalHits: getMetricTotal(team, "criticalHits"),
-    avoidedAttacks: getMetricTotal(team, "avoidedAttacks"),
-  },
+  metrics: getBattleMetrics(team),
   damageSegments: getDamageSegments(team),
 });
 
 export const getBattleTeamSummaries = (battle: Battle) => {
-  const { leftTeam, rightTeam } = getBattleTeamPresentation(battle);
+  const { leftTeam, rightTeam, userWarrior } =
+    getBattleTeamPresentation(battle);
 
   return {
     leftTeam,
     rightTeam,
+    userWarrior,
     legendary: LEGENDARY_ACTIVATIONS.flatMap((key) => {
       const friendly = teamTotal(leftTeam, key);
       const enemy = teamTotal(rightTeam, key);

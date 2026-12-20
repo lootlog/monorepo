@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { runtimeEventPipeline } from "@/lib/margonem-runtime/runtime-event-pipeline";
-import { restoreLegacyShiftSections } from "@/lib/margonem-tooltips/patcher";
+import { restoreLegacyTooltip } from "@/lib/margonem-tooltips/patcher";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
 
 export function useCharacterTooltipGameEvents(): void {
@@ -13,12 +13,7 @@ export function useCharacterTooltipGameEvents(): void {
         useCharacterTooltipCatchingGuildsStore.getState().clearActiveOther();
       }
 
-      if (
-        event?.other &&
-        useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed
-      ) {
-        restoreLegacyShiftSections(Object.keys(event.other));
-      }
+      if (event?.other) restoreLegacyTooltip(event.other);
     });
   }, []);
 }

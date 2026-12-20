@@ -211,6 +211,12 @@ const applyProjections = (documents: SettingsDocuments) => {
           .isBattleCollectionEnabled ?? false,
       );
   }
+
+  if (hasStoredSettingsValue(documents, "gameData.pvp")) {
+    useBattlePanelStore
+      .getState()
+      .hydratePvp(selectSettingsValue(documents, "gameData.pvp"));
+  }
 };
 
 const readPersistedTimersState = () => {

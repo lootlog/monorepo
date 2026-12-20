@@ -1,3 +1,4 @@
+import { getBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
@@ -12,10 +13,7 @@ import { cn } from "cn";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  getBattleResult,
-  getBattleTeams,
-} from "@/components/battle/utils/battle-result-presentation";
+import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattlePanelTeamSummary } from "./battle-panel-team-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";

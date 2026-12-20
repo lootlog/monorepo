@@ -17,6 +17,7 @@ const MOBILE_ALERT_WINDOW_IDS = [
   "npc-detector",
   "notifications",
   "loot-split",
+  "battle-summary",
   "battle-pings",
 ] as const satisfies readonly WindowId[];
 

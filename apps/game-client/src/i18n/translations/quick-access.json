@@ -3,6 +3,7 @@
     "title": "Lootlog"
   },
   "buttons": {
+    "battleSummary": "Ostatnie walki PvP",
     "partyFinder": "Utwórz zbiórkę",
     "timers": "Timery",
     "onlinePlayers": "Gracze online",
