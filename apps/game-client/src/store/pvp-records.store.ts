@@ -33,6 +33,8 @@ const RECORD_TTL = 15 * 60_000;
 
 const MAX_PAGES = 5;
 
+const RETRY_DELAY = 60_000;
+
 const emptyRecords: ReadonlyMap<number, PvpRecord> = new Map();
 
 export const usePvpRecordsStore = create<{
@@ -88,6 +90,7 @@ function connectRecords(scope: Scope) {
   let expiry: ReturnType<typeof setTimeout> | undefined;
   let loading = false;
   let loaded = false;
+  let failures = 0;
   let expiresAt = 0;
 
   async function details(id: number) {
@@ -168,13 +171,14 @@ function connectRecords(scope: Scope) {
 
       publish(pageRecords, full, updated);
       loaded = true;
+      failures = 0;
 
       if (full) scheduleRefresh(RECORD_TTL);
     } catch {
       if (lifetime.signal.aborted) return;
       loaded = false;
-      usePvpRecordsStore.setState({ records: emptyRecords });
-      scheduleRefresh(60_000);
+      scheduleRefresh(Math.min(RECORD_TTL, RETRY_DELAY * 2 ** failures));
+      failures++;
     } finally {
       loading = false;
 

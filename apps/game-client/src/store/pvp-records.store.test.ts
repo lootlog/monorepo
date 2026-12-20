@@ -135,6 +135,20 @@ it("caches a rival across repeated hovers and replaces the result after a duel",
   expect(records().size).toBe(0);
 });
 
+it("keeps the loaded records when a refresh after a duel fails", async () => {
+  const http = setup();
+  http
+    .mockResolvedValueOnce(Response.json({ ...page, records: [opponent] }))
+    .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  const { unmount } = renderHook(usePvpRecordsSync);
+  await waitFor(() => expect(records().has(19)).toBe(true));
+  refreshPvpRecords(19);
+  await waitFor(() => expect(http).toHaveBeenCalledTimes(2));
+  await act(async () => {});
+  expect(records().get(19)).toMatchObject({ wins: 2, losses: 3 });
+  unmount();
+});
+
 it("discards a late reply from the previous period", async () => {
   const http = setup();
   const late = Promise.withResolvers<Response>();

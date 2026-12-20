@@ -39,7 +39,7 @@ export function buildBattleSummary(battle: BattleResponseDto): BattleSummary {
 
   return {
     result: getBattleResult(battle),
-    turns: battle.warriors.reduce((total, warrior) => total + warrior.turns, 0),
+    turns: Math.max(0, ...battle.warriors.map((warrior) => warrior.turns)),
     opponent:
       duel && rightTeam[0]
         ? rightTeam[0].name
