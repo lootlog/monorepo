@@ -1,8 +1,6 @@
+import { getBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import type { useBattleTableSelection } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-selection";
-import {
-  getBattleResult,
-  getBattleTeams,
-} from "@/components/battle/utils/battle-result-presentation";
+import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattlePanelTeamSummary } from "@/features/user/battle-panel/components/battle-panel-team-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import type { Battle } from "@/lib/api/battlelog-types";

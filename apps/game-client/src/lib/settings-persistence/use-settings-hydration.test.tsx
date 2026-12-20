@@ -10,6 +10,7 @@ import {
 } from "@/test/settings-documents-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { npcsDetectionProcessor } from "@/processors/npcs-detection-processor";
+import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { useGlobalStore } from "@/store/global.store";
 import { useTimersStore } from "@/store/timers.store";
 import { markSettingsImportDone } from "./settings-import";
@@ -164,6 +165,46 @@ describe("useSettingsHydration", () => {
       });
     },
   );
+
+  it("keeps collection and marker choices when disabling automatic PvP summaries", async () => {
+    onTestFinished(() => {
+      useBattlePanelStore.setState(useBattlePanelStore.getInitialState(), true);
+    });
+    seedSettingsDocuments(
+      harness.queryClient,
+      createSettingsDocuments(
+        {
+          "gameData.battlePanel": {
+            isBattleCollectionEnabled: true,
+            pvp: { mapIcons: ["skull"], mapEnabled: true },
+          },
+          "gameData.detector": {},
+          "notifications.presentation": {},
+        },
+        { type: "CHARACTER", id: "1:2" },
+      ),
+    );
+    renderHook(() => useSettingsHydration(), { wrapper: harness.wrapper });
+    await waitFor(() =>
+      expect(useBattlePanelStore.getState().pvp.mapEnabled).toBe(true),
+    );
+    await act(async () => {
+      useBattlePanelStore.getState().updatePvp({ summaryEnabled: false });
+      await settingsPatchQueue.flush();
+    });
+    expect(
+      readSeededSettingsDocuments(harness.queryClient)?.domains.gameData
+        ?.effective.battlePanel,
+    ).toEqual({
+      isBattleCollectionEnabled: true,
+      pvp: { summaryEnabled: false, mapEnabled: true, mapIcons: ["skull"] },
+    });
+    expect(useBattlePanelStore.getState().pvp).toMatchObject({
+      whoEnabled: false,
+      summaryEnabled: false,
+      period: "all",
+    });
+  });
 
   it("projects user and guild timer documents into the timers store", async () => {
     seedSettingsDocuments(

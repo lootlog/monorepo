@@ -1,4 +1,8 @@
 import {
+  getBattleResult,
+  getPlayerVsPlayerBattleResult,
+} from "@lootlog/battle-ui/lib/battle-result";
+import {
   createBattleWarrior as buildBattleWarrior,
   createBattle as buildBattle,
 } from "@/lib/testing/battle";
@@ -10,9 +14,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import {
   formatBattleTeamNames,
-  getBattleResult,
   getBattleTeams,
-  getPlayerVsPlayerBattleResult,
 } from "./battle-result-presentation";
 
 const createWarrior = ({

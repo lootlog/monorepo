@@ -1,3 +1,4 @@
+import type { GameEvent } from "@lootlog/margonem/game-events";
 import type { LegacyGameOther, Other } from "@lootlog/margonem/others";
 import type { CharacterTipUpdate } from "@lootlog/margonem/tooltip";
 import { runtimeOtherHandles } from "@/lib/margonem-runtime/runtime-other-handles";
@@ -6,6 +7,7 @@ import { characterTooltipTransforms } from "./registry";
 import {
   buildLegacyOtherTip,
   getLegacyOtherIdAt,
+  getLegacyOtherElement,
   getLegacyRuntimeOther,
   getRuntimeCanvasTip,
   isLegacyTooltipRuntimeAvailable,
@@ -178,7 +180,7 @@ function refreshActiveOtherCanvasTooltip(): void {
 
 let hoveredLegacyOtherId: string | null = null;
 
-const legacyOtherIdsWithShiftSection = new Set<string>();
+let legacyAddition: string | null = null;
 
 let legacyTooltipsInstalled = false;
 
@@ -186,81 +188,60 @@ function toTooltipOther(other: LegacyGameOther): Other {
   return { d: { ...other, id: String(other.id) } };
 }
 
-function setLegacyOtherShiftSection(id: string): void {
-  const legacyOther = getLegacyRuntimeOther(id);
-  const baseHtml = legacyOther ? buildLegacyOtherTip(legacyOther) : null;
+function removeLegacyAddition(): void {
+  if (!hoveredLegacyOtherId || !legacyAddition) return;
+  const tip = getLegacyOtherElement(hoveredLegacyOtherId)?.getAttribute("tip");
 
-  if (!legacyOther || baseHtml === null) return;
+  if (tip?.includes(legacyAddition)) {
+    setLegacyOtherTip(hoveredLegacyOtherId, tip.replace(legacyAddition, ""));
+  }
+
+  legacyAddition = null;
+}
+
+function refreshActiveLegacyOtherTooltip(): void {
+  const state = useCharacterTooltipCatchingGuildsStore.getState();
+  const id = hoveredLegacyOtherId;
+  const legacyOther = id ? getLegacyRuntimeOther(id) : null;
+
+  if (!state.isShiftPressed || !legacyOther) state.clearActiveOther();
+
+  if (!id || !legacyOther) return;
+  const character = toTooltipOther(legacyOther);
+
+  if (state.isShiftPressed && String(state.activeOther?.d.id) !== id) {
+    state.setActiveOther(character);
+  }
+
+  const current =
+    getLegacyOtherElement(id)?.getAttribute("tip") ??
+    buildLegacyOtherTip(legacyOther);
+
+  if (current === null) return;
+
+  const baseHtml = legacyAddition
+    ? current.replace(legacyAddition, "")
+    : current;
 
   const html = characterTooltipTransforms.apply({
-    character: toTooltipOther(legacyOther),
+    character,
     interface: "si",
     baseHtml,
     currentHtml: baseHtml,
   });
 
-  if (html === baseHtml) return;
+  legacyAddition = html.slice(baseHtml.length);
 
-  setLegacyOtherTip(id, html);
-  legacyOtherIdsWithShiftSection.add(id);
-}
-
-function removeLegacyShiftSections(): void {
-  const ids = [...legacyOtherIdsWithShiftSection];
-
-  legacyOtherIdsWithShiftSection.clear();
-
-  for (const id of ids) {
-    const legacyOther = getLegacyRuntimeOther(id);
-    const baseHtml = legacyOther ? buildLegacyOtherTip(legacyOther) : null;
-
-    if (baseHtml !== null) setLegacyOtherTip(id, baseHtml);
-  }
-}
-
-function showLegacyOtherShiftSection(id: string): void {
-  const legacyOther = getLegacyRuntimeOther(id);
-
-  if (!legacyOther) return;
-
-  const state = useCharacterTooltipCatchingGuildsStore.getState();
-
-  if (String(state.activeOther?.d.id) !== id) {
-    state.setActiveOther(toTooltipOther(legacyOther));
-  }
-
-  setLegacyOtherShiftSection(id);
-}
-
-function refreshActiveLegacyOtherTooltip(): void {
-  const state = useCharacterTooltipCatchingGuildsStore.getState();
-
-  if (!state.isShiftPressed) {
-    state.clearActiveOther();
-    removeLegacyShiftSections();
-
-    return;
-  }
-
-  if (hoveredLegacyOtherId) showLegacyOtherShiftSection(hoveredLegacyOtherId);
+  if (html !== current) setLegacyOtherTip(id, html);
 }
 
 function handleLegacyMouseOver(event: MouseEvent): void {
   const id = getLegacyOtherIdAt(event.target);
 
   if (id === hoveredLegacyOtherId) return;
-
+  removeLegacyAddition();
   hoveredLegacyOtherId = id;
-
-  if (!useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed) {
-    return;
-  }
-
-  if (id) {
-    showLegacyOtherShiftSection(id);
-  } else {
-    useCharacterTooltipCatchingGuildsStore.getState().clearActiveOther();
-  }
+  refreshActiveLegacyOtherTooltip();
 }
 
 function installLegacyTooltips(): () => void {
@@ -270,24 +251,21 @@ function installLegacyTooltips(): () => void {
   return () => {
     window.removeEventListener("mouseover", handleLegacyMouseOver, true);
     legacyTooltipsInstalled = false;
+    removeLegacyAddition();
     hoveredLegacyOtherId = null;
     useCharacterTooltipCatchingGuildsStore.getState().clearActiveOther();
-    removeLegacyShiftSections();
   };
 }
 
-export function restoreLegacyShiftSections(otherIds: string[]): void {
+export function restoreLegacyTooltip(
+  others: NonNullable<GameEvent["other"]>,
+): void {
   if (
-    !legacyTooltipsInstalled ||
-    !useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed
+    legacyTooltipsInstalled &&
+    hoveredLegacyOtherId &&
+    Object.hasOwn(others, hoveredLegacyOtherId)
   ) {
-    return;
-  }
-
-  for (const id of otherIds) {
-    if (id === hoveredLegacyOtherId || legacyOtherIdsWithShiftSection.has(id)) {
-      setLegacyOtherShiftSection(id);
-    }
+    refreshActiveLegacyOtherTooltip();
   }
 }
 

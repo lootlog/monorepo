@@ -1,3 +1,4 @@
+import { getBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
 import { TileChevron } from "@/components/common/tile-chevron";
 import type { ReactNode } from "react";
@@ -13,10 +14,7 @@ import {
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelog";
-import {
-  getBattleResult,
-  getBattleTeams,
-} from "@/components/battle/utils/battle-result-presentation";
+import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 
 const META_GROUP_CLASS =

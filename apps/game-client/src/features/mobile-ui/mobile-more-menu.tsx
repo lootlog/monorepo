@@ -27,19 +27,12 @@ import { useCountBump } from "@/hooks/ui/use-count-bump";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useWindowsStore, type WindowId } from "@/store/windows.store";
 
-const SECONDARY_WINDOW_IDS = new Set<WindowId>([
-  "online-players",
-  "hero-sightings",
-  "create-party-gathering",
-  "global-chat",
-  "settings",
-]);
-
 const SECONDARY_ORDER: readonly WindowId[] = [
   "online-players",
   "hero-sightings",
   "create-party-gathering",
   "global-chat",
+  "battle-summary",
   "settings",
 ];
 
@@ -82,7 +75,7 @@ export const MobileMoreMenu = ({
 
   const isSecondaryActive =
     activePanel !== null &&
-    (activePanel === "party-finder" || SECONDARY_WINDOW_IDS.has(activePanel));
+    (activePanel === "party-finder" || SECONDARY_ORDER.includes(activePanel));
 
   const statusDotClassName =
     CONNECTION_TONE_DOT_CLASS_NAME[

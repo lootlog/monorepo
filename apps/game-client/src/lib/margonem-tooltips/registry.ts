@@ -3,30 +3,32 @@ import type {
   CharacterTooltipTransformContext,
 } from "./types";
 
-let currentTransform: CharacterTooltipTransform | null = null;
+const transforms = new Set<CharacterTooltipTransform>();
 
 export const characterTooltipTransforms = {
   register(transform: CharacterTooltipTransform): () => void {
-    currentTransform = transform;
+    transforms.add(transform);
 
     return () => {
-      if (currentTransform === transform) currentTransform = null;
+      transforms.delete(transform);
     };
   },
 
   clear(): void {
-    currentTransform = null;
+    transforms.clear();
   },
 
   apply(context: CharacterTooltipTransformContext): string {
-    if (!currentTransform) return context.currentHtml;
+    let { currentHtml } = context;
 
-    try {
-      return currentTransform(context) ?? context.currentHtml;
-    } catch (error) {
-      console.warn("[MargonemTooltips] Failed to transform tooltip:", error);
-
-      return context.currentHtml;
+    for (const transform of transforms) {
+      try {
+        currentHtml = transform({ ...context, currentHtml }) ?? currentHtml;
+      } catch (error) {
+        console.warn("[MargonemTooltips] Failed to transform tooltip:", error);
+      }
     }
+
+    return currentHtml;
   },
 };

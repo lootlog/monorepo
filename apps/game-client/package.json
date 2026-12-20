@@ -39,6 +39,7 @@
     "@lexical/react": "catalog:",
     "@lexical/utils": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
+    "@lootlog/battle-ui": "workspace:*",
     "@lootlog/changelog": "workspace:*",
     "@lootlog/client": "workspace:*",
     "@lootlog/datetime": "workspace:*",

@@ -1,3 +1,5 @@
+import { usePvpRecordsStore } from "@/store/pvp-records.store";
+import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -276,6 +278,49 @@ describe("useWhoIsHereLootlogHighlight", () => {
       configurable: true,
       value: originalWindowDollar,
     });
+  });
+
+  it("can show and hide WhoIsHere icons independently of the map and guild highlight", () => {
+    const row = appendWhoIsHereRow();
+    setRuntime(createOther());
+    const { pvp } = useBattlePanelStore.getState();
+    useBattlePanelStore.setState({ isBattleCollectionEnabled: true });
+    usePvpRecordsStore.setState({
+      records: new Map([
+        [
+          617,
+          {
+            wins: 0,
+            losses: 7,
+            winRate: 0,
+            lastBattleDate: "2026-10-19",
+            recent: [],
+            streak: 0,
+          },
+        ],
+      ]),
+    });
+    const { unmount } = renderHook(() => useWhoIsHereLootlogHighlight());
+
+    try {
+      expect(row.querySelector("svg")).toBeNull();
+      act(() =>
+        useBattlePanelStore.setState({
+          pvp: { ...pvp, whoEnabled: true, whoIcons: ["skull"] },
+        }),
+      );
+      expect(row.querySelector("svg")).not.toBeNull();
+      act(() =>
+        useBattlePanelStore.setState({
+          pvp: { ...pvp, whoEnabled: true, whoIcons: ["trophy"] },
+        }),
+      );
+      expect(row.querySelector("svg")).toBeNull();
+    } finally {
+      unmount();
+      useBattlePanelStore.setState(useBattlePanelStore.getInitialState());
+      usePvpRecordsStore.setState(usePvpRecordsStore.getInitialState());
+    }
   });
 
   it("does not observe DOM mutations without shift and a selected guild", () => {

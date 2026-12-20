@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   installCharacterTooltipTransforms,
   refreshActiveOtherTooltip,
-  restoreLegacyShiftSections,
+  restoreLegacyTooltip,
 } from "./patcher";
 import { characterTooltipTransforms } from "./registry";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
@@ -456,6 +456,27 @@ describe("installCharacterTooltipTransforms on SI", () => {
     }
   });
 
+  it("keeps the normal SI record and other add-ons when exiting Shift and resets on leaving the player", () => {
+    setLegacyRuntime(["617"]);
+    const cleanup = installCharacterTooltipTransforms();
+    const element = document.getElementById("other617");
+    element?.setAttribute("tip", "<b>Title</b>");
+    characterTooltipTransforms.register(
+      ({ currentHtml }) => currentHtml + "record",
+    );
+    hover("617");
+    expect(tipOf("617")).toBe("<b>Title</b>record");
+    useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
+    refreshActiveOtherTooltip();
+    expect(tipOf("617")).toBe("<b>Title</b><span>shift</span>record");
+    useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(false);
+    refreshActiveOtherTooltip();
+    expect(tipOf("617")).toBe("<b>Title</b>record");
+    hover(null);
+    expect(tipOf("617")).toBe("<b>Title</b>");
+    cleanup();
+  });
+
   it("adds the section to the player hovered while Shift is held", () => {
     setLegacyRuntime(["617", "618"]);
     const cleanup = installCharacterTooltipTransforms();
@@ -531,7 +552,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
     document
       .getElementById("other618")
       ?.setAttribute("tip", "<b>Other 618</b>");
-    restoreLegacyShiftSections(["617", "618"]);
+    restoreLegacyTooltip({ 617: {}, 618: {} });
 
     expect(tipOf("617")).toBe("<b>Other 617</b><span>shift</span>");
     expect(tipOf("618")).toBe("<b>Other 618</b>");

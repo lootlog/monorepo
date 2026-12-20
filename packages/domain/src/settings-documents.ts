@@ -136,11 +136,42 @@ const isHotkeyBindingsRecord = Schema.is(
   Schema.Record(Schema.String, UnknownRecord),
 );
 
-const isBattlePanelRecord = Schema.is(
-  Schema.Struct({
-    isBattleCollectionEnabled: Schema.optionalKey(Schema.Boolean),
-  }),
-);
+export const PVP_PERIODS = ["all", "7d", "30d", "90d"] as const;
+
+export const PVP_ICON_TYPES = [
+  "skull",
+  "warning",
+  "swords",
+  "shield",
+  "trophy",
+  "unknown",
+] as const;
+
+export const PVP_CLOSE_SECONDS = [5, 10, 15, 30, 60, 0] as const;
+
+const pvpIcons = Schema.Array(Schema.Literals(PVP_ICON_TYPES));
+
+const pvpPreferences = Schema.Struct({
+  summaryEnabled: Schema.optionalKey(Schema.Boolean),
+  expanded: Schema.optionalKey(Schema.Boolean),
+  autoCloseSeconds: Schema.optionalKey(Schema.Literals(PVP_CLOSE_SECONDS)),
+  duels: Schema.optionalKey(Schema.Boolean),
+  groups: Schema.optionalKey(Schema.Boolean),
+  abyss: Schema.optionalKey(Schema.Boolean),
+  period: Schema.optionalKey(Schema.Literals(PVP_PERIODS)),
+  tooltipEnabled: Schema.optionalKey(Schema.Boolean),
+  mapEnabled: Schema.optionalKey(Schema.Boolean),
+  whoEnabled: Schema.optionalKey(Schema.Boolean),
+  mapIcons: Schema.optionalKey(pvpIcons),
+  whoIcons: Schema.optionalKey(pvpIcons),
+});
+
+export type PvpPreferences = Required<typeof pvpPreferences.Type>;
+
+const battlePanelRecord = Schema.Struct({
+  isBattleCollectionEnabled: Schema.optionalKey(Schema.Boolean),
+  pvp: Schema.optionalKey(pvpPreferences),
+});
 
 const userScopes = ["USER"] as const;
 
@@ -386,10 +417,10 @@ export const SETTINGS_CATALOG = {
         characterScopes,
         Predicate.isObject,
       ),
-      battlePanel: field<{ isBattleCollectionEnabled?: boolean }>(
+      battlePanel: field<typeof battlePanelRecord.Type>(
         {},
         characterScopes,
-        isBattlePanelRecord,
+        Schema.is(battlePanelRecord),
       ),
       lootlog: field<OpaqueSettingsRecord>(
         {},

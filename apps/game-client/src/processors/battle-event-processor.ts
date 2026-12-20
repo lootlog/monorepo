@@ -22,22 +22,17 @@ import {
 } from "@/store/game-store/battle.store";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { reportSubmissionOutcome } from "@/store/game-store/submission-feedback.store";
-import { createKill, createBattle, recordWeaponKills } from "@/api/battle.api";
+import { createKill, recordWeaponKills } from "@/api/battle.api";
 import { findFinishingBlows } from "@lootlog/battle-processor/finishing-blows";
 import { getHeroMainWeaponItemId } from "@/lib/margonem-runtime/adapters/item-tip-runtime-adapter";
 import { setWeaponKills } from "@/lib/margonem-tooltips/weapon-kills";
-import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
-import { getFixedT } from "@/i18n/get-fixed-t";
 import {
-  getErrorStatusCode,
-  logSkippedAction,
-  shouldRetryLoggedActionStatus,
-} from "@/lib/logs/log-actions";
-import { GAME_EVENT_RETRY_OPTIONS } from "@/api/retry-policy";
-import {
-  claimBattleSubmission,
-  releaseBattleSubmission,
-} from "./battle-submission-ledger";
+  dismissBattleSummary,
+  type SummaryContext,
+} from "@/store/battle-summary.store";
+import { logSkippedAction } from "@/lib/logs/log-actions";
+import { claimBattleSubmission } from "./battle-submission-ledger";
+import { submitBattle, type BattleIntent } from "./submit-battle";
 
 const TRACKABLE_NPC_TYPES: ReadonlySet<NpcType> = new Set([
   NpcType.ELITE,
@@ -54,8 +49,6 @@ type BattleStoreState = ReturnType<typeof useBattleStore.getState>;
 type BattleCapture = ReturnType<BattleStoreState["getCaptureSnapshot"]>;
 
 type KillIntent = Parameters<typeof createKill>[0];
-
-type BattleIntent = Parameters<typeof createBattle>[0];
 
 type BattleEvents = BattleIntent["events"];
 
@@ -155,6 +148,7 @@ const MATCHMAKING_BATTLE_STATE = 5;
 export const MATCH_SUMMARY_WAIT_MS = 60_000;
 
 type PendingMatchmakingBattle = {
+  summary: SummaryContext;
   events: BattleCapture["events"];
   game: RuntimeGameSnapshot;
   turns: string[];
@@ -188,6 +182,7 @@ const getKillSkipReason = (
 };
 
 export class BattleEventProcessor {
+  private sequence = 0;
   private observedTeams = new Set<number>();
   private hasMultipleTeams = false;
   private hasNpcWarrior = false;
@@ -378,6 +373,22 @@ export class BattleEventProcessor {
       );
     }
 
+    const ids =
+      pvpEvents && params.collectsBattles
+        ? Object.values(battleWarriors).map((warrior) => warrior.originalId)
+        : [];
+
+    const summary: SummaryContext = {
+      sequence: this.sequence,
+      abyss:
+        this.inMatchmakingBattle ||
+        Boolean(pvpEvents?.some((event) => event.match_summary)),
+      opponentId:
+        game && ids.length === 2 && ids.includes(Number(game.hero.characterId))
+          ? (ids.find((id) => id !== Number(game.hero.characterId)) ?? null)
+          : null,
+    };
+
     if (
       params.awaitsMatchSummary &&
       params.collectsBattles &&
@@ -386,6 +397,7 @@ export class BattleEventProcessor {
     ) {
       this.submitIntents(killIntent, null, weaponKillsIntent);
       this.deferUntilMatchSummary({
+        summary,
         events: capture.events,
         game,
         turns: capture.turns,
@@ -395,6 +407,7 @@ export class BattleEventProcessor {
     }
 
     const battleIntent = await this.resolveBattleIntent({
+      summary,
       events: params.collectsBattles ? pvpEvents : null,
       turns: capture.turns,
       game,
@@ -414,6 +427,8 @@ export class BattleEventProcessor {
     battleStore: BattleStoreState,
   ): void {
     if (!startsBattle) return;
+    this.sequence++;
+    dismissBattleSummary();
 
     if (this.pendingMatchmakingBattle)
       void this.flushPendingMatchmakingBattle(undefined);
@@ -467,6 +482,7 @@ export class BattleEventProcessor {
     clearTimeout(pending.timeout);
 
     const battleIntent = await this.resolveBattleIntent({
+      summary: pending.summary,
       events: mapBattleEventsToPayload(
         matchSummary
           ? withMatchSummary(pending.events, matchSummary)
@@ -621,6 +637,7 @@ export class BattleEventProcessor {
   }
 
   private async resolveBattleIntent(params: {
+    summary: SummaryContext;
     events: BattleEvents | null;
     turns: string[];
     game: RuntimeGameSnapshot | null;
@@ -641,7 +658,14 @@ export class BattleEventProcessor {
       }),
     );
 
-    return { accountId, characterId, submissionId, events, world };
+    return {
+      accountId,
+      characterId,
+      submissionId,
+      events,
+      world,
+      summary: params.summary,
+    };
   }
 
   private resolveWeaponKillsIntent(
@@ -705,25 +729,10 @@ export class BattleEventProcessor {
     }
 
     if (battleIntent) {
-      createBattle(battleIntent)
-        .then(() => {
-          showRuntimeMessage(getFixedT("timers")("messages.battleLinkCreated"));
-        })
-        .catch((error) => {
-          if (
-            shouldRetryLoggedActionStatus(
-              getErrorStatusCode(error),
-              GAME_EVENT_RETRY_OPTIONS,
-            )
-          ) {
-            releaseBattleSubmission(battleIntent.submissionId);
-          }
-
-          console.warn(
-            "[BattleEventProcessor] Failed to create battle:",
-            error,
-          );
-        });
+      submitBattle(
+        battleIntent,
+        () => battleIntent.summary.sequence === this.sequence,
+      );
     }
   }
 }

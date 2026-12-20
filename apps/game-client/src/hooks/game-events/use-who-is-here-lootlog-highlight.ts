@@ -1,3 +1,7 @@
+import { markerFor, setPvpMarker } from "@/lib/pvp-marker";
+import { usePvpRecordsStore } from "@/store/pvp-records.store";
+import { useBattlePanelStore } from "@/store/battle-panel.store";
+
 import type { Other } from "@lootlog/margonem/others";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { getLootlogOtherGlowColor } from "@/lib/margonem-runtime/adapters/glow-runtime-adapter";
@@ -9,7 +13,10 @@ import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.s
 import { useOthersStore } from "@/store/others.store";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { runtimeOtherHandles } from "@/lib/margonem-runtime/runtime-other-handles";
-import { refreshWhoIsHereRuntimeTooltip } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
+import {
+  isLegacyTooltipRuntimeAvailable,
+  refreshWhoIsHereRuntimeTooltip,
+} from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
 import {
   EMPTY_SHIFT_VIEW_RECORD,
   useShiftCatchingGuildsGuildId,
@@ -138,6 +145,25 @@ export function useWhoIsHereLootlogHighlight(): void {
   const activeGuildId = useShiftCatchingGuildsGuildId();
   const active = activeGuildId !== null;
 
+  const icons = useBattlePanelStore(({ isBattleCollectionEnabled, pvp }) =>
+    isBattleCollectionEnabled && pvp.whoEnabled ? pvp.whoIcons : null,
+  );
+
+  const records = usePvpRecordsStore((state) => (icons ? state.records : null));
+
+  const activeOtherId = useCharacterTooltipCatchingGuildsStore((state) =>
+    Number(state.activeOther?.d.id),
+  );
+
+  const activeRecord = usePvpRecordsStore((state) =>
+    activeOtherId ? state.records.get(activeOtherId) : undefined,
+  );
+
+  const observe =
+    active ||
+    (Boolean(icons?.length && records?.size) &&
+      !isLegacyTooltipRuntimeAvailable());
+
   const entriesByKey = useCharacterTooltipCatchingGuildsStore((state) =>
     active ? state.entriesByKey : EMPTY_SHIFT_VIEW_RECORD,
   );
@@ -155,11 +181,24 @@ export function useWhoIsHereLootlogHighlight(): void {
   );
 
   const refreshRows = useEffectEvent(() => {
-    if (activeGuildId === null) return;
-
     const rows = getWhoIsHereRows();
 
     for (const row of rows) {
+      const name = row.querySelector(".name .inner");
+
+      if (name)
+        setPvpMarker(
+          name,
+          icons
+            ? markerFor(records?.get(Number(row.dataset.id)), icons)
+            : undefined,
+        );
+
+      if (activeGuildId === null) {
+        clearRowHighlight(row);
+        continue;
+      }
+
       const other = getRowOther(row, othersById);
 
       if (!other) {
@@ -190,7 +229,7 @@ export function useWhoIsHereLootlogHighlight(): void {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observes Margonem's who-is-here rows and marks Lootlog members while active
   useEffect(() => {
-    if (!active) {
+    if (!observe) {
       return () => undefined;
     }
 
@@ -249,15 +288,24 @@ export function useWhoIsHereLootlogHighlight(): void {
 
       for (const row of getWhoIsHereRows()) {
         clearRowHighlight(row);
+        setPvpMarker(row, undefined);
       }
     };
-  }, [active]);
+  }, [observe]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- re-marks the who-is-here rows when the owners change
   useEffect(() => {
-    if (!active) return;
+    if (!observe) return;
     refreshRows();
-  }, [active, entriesByKey, othersById, ownersByCharacterKey]);
+  }, [
+    active,
+    observe,
+    icons,
+    records,
+    entriesByKey,
+    othersById,
+    ownersByCharacterKey,
+  ]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- mouse listeners on Margonem's who-is-here list that track the hovered row
   useEffect(() => {
@@ -330,7 +378,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     ) {
       store.clearActiveOther();
     }
-  }, [active, isShiftPressed, othersById]);
+  }, [active, isShiftPressed, othersById, activeRecord]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- highlights the active target's who-is-here row
   useEffect(() => {

@@ -40,6 +40,7 @@ const WINDOW_SLOTS: Record<WindowId, WindowSlot> = {
   "app-error": { zone: "prompts", cascadeStep: 0 },
   settings: { zone: "prompts", cascadeStep: 0 },
   "catching-whitelist-warning": { zone: "prompts", cascadeStep: 1 },
+  "battle-summary": { zone: "alerts" },
   command: { zone: "prompts", cascadeStep: 0 },
 };
 
@@ -198,7 +199,32 @@ export const resolveDefaultWindowPosition = (
   id: WindowId,
   sizeOf: WindowLayoutSizes,
   viewport: WindowSize,
+  legacy = false,
+  usesDefaultPosition: (windowId: WindowId) => boolean = () => true,
 ): WindowPosition => {
+  if (id === "battle-summary") {
+    const width = sizeOf(id).width;
+
+    if (legacy)
+      return { x: viewport.width - WINDOW_GAP - width, y: WINDOW_GAP };
+    const map = resolveMapBounds(viewport);
+
+    const pinnedWidth = Math.max(
+      0,
+      ...STACKED_WINDOWS.filter(
+        (slot) => slot.zone === "pinned" && usesDefaultPosition(slot.id),
+      ).map((slot) => sizeOf(slot.id).width),
+    );
+
+    const x = map.right - width;
+    const beside = x - pinnedWidth - WINDOW_GAP;
+
+    return {
+      x: pinnedWidth > 0 && beside >= map.left ? beside : x - WINDOW_GAP,
+      y: map.top,
+    };
+  }
+
   const slot = WINDOW_SLOTS[id];
 
   if (slot.zone === "prompts") {

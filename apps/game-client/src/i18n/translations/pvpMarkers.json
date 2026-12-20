@@ -1,0 +1,10 @@
+{
+  "record": "PvP {{wins}} : {{losses}} · {{percent}}%",
+  "recent": "Ostatnie walki",
+  "last": "Ostatni pojedynek",
+  "winning": "Seria zwycięstw (ostatnie 5)",
+  "losing": "Seria porażek (ostatnie 5)",
+  "WIN": "W",
+  "LOSS": "P",
+  "DRAW": "R"
+}

@@ -206,10 +206,7 @@ const applyProjections = (documents: SettingsDocuments) => {
   if (hasStoredSettingsValue(documents, "gameData.battlePanel")) {
     useBattlePanelStore
       .getState()
-      .setBattleCollectionEnabled(
-        selectSettingsValue(documents, "gameData.battlePanel")
-          .isBattleCollectionEnabled ?? false,
-      );
+      .hydrate(selectSettingsValue(documents, "gameData.battlePanel"));
   }
 };
 

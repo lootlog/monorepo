@@ -10,7 +10,7 @@ import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import { getPlayerVsPlayerBattleResult } from "@/components/battle/utils/battle-result-presentation";
+import { getPlayerVsPlayerBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import { BattlePanelPvpWarriorSummary } from "./battle-panel-pvp-warrior-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";

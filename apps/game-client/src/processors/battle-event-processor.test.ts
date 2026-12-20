@@ -1,3 +1,5 @@
+import { useBattleSummaryStore } from "@/store/battle-summary.store";
+import { useWindowsStore } from "@/store/windows.store";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import type { GameEvent, W } from "@lootlog/margonem/game-events";
@@ -822,12 +824,22 @@ it("explains an elite battle that began before Lootlog saw it, once", async () =
 });
 
 it("submits a battle whose final packet was replaced by the start of the next one", async () => {
+  useBattleSummaryStore.setState(useBattleSummaryStore.getInitialState());
   const fixture = createBattleTest();
   const processor = new BattleEventProcessor();
   await processor.handle(pvpStart(["first"]));
   await processor.handle({ f: { m: ["first-winner"] } });
   await processor.handle(pvpStart(["second"]));
+  await waitFor(() =>
+    expect(useBattleSummaryStore.getState().history).toHaveLength(1),
+  );
+  expect(useWindowsStore.getState()["battle-summary"].open).toBe(false);
   await processor.handle(end);
+  await waitFor(() =>
+    expect(useWindowsStore.getState()["battle-summary"].open).toBe(true),
+  );
+  await processor.handle(pvpStart(["third"]));
+  expect(useWindowsStore.getState()["battle-summary"].open).toBe(false);
 
   const submissions = await Promise.all(
     fixture.battles().map((request) => request.json()),

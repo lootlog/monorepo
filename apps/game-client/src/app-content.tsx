@@ -15,6 +15,9 @@ import { useGlobalChatSync } from "@/features/global-chat/hooks/use-global-chat-
 import { useOrganizationAnnouncementChatLine } from "@/features/organization-announcements/use-organization-announcement-chat-line";
 import { CreatePartyGathering } from "@/features/party-finder/create-party-gathering";
 import { BattlePingMarkers } from "@/features/pings/battle-ping-markers";
+import { BattleSummaryWindow } from "@/features/battle-summary/battle-summary-window";
+import { usePvpRecordsSync } from "@/store/pvp-records.store";
+import { usePvpMarkers } from "@/features/pvp-markers/use-pvp-markers";
 import { BattlePingWindow } from "@/features/pings/battle-ping-window";
 import { PingWheel } from "@/features/pings/ping-wheel";
 import { Notifications } from "@/features/notifications/notifications";
@@ -56,6 +59,8 @@ export const AppContent = () => {
   useInit();
   useSelectedLootlogGuildInitialization();
   useSettingsHydration();
+  usePvpRecordsSync();
+  usePvpMarkers();
   const pingHotkeyHandlers = usePings();
   useAirTags();
   useAirTagMinimap();
@@ -105,6 +110,7 @@ export const AppContent = () => {
       <PingWheel />
       <BattlePingMarkers />
       <BattlePingWindow />
+      <BattleSummaryWindow />
       <LootSplitWindow />
       <WhoIsHereAirTags />
     </MobileUiShell>
