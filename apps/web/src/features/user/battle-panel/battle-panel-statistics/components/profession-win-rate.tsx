@@ -74,6 +74,7 @@ export function ProfessionWinRateChart({
               </span>
             </div>
             <div
+              // oxlint-disable-next-line react-doctor/prefer-tag-over-role -- a native meter cannot take the per-profession fill colour without vendor pseudo-elements
               role="meter"
               aria-label={t(
                 "battlePanel.statistics.professionWinRate.tooltipBattles",

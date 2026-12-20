@@ -1,16 +1,17 @@
-import { ContextMenuItem } from "@/components/ui/context-menu";
 import { DeleteTimerPopover } from "@/features/timers/components/delete-timer-popover";
 import {
   isManualTimer,
   type TimerWithTimeLeft,
 } from "@/features/timers/utils/timers-utils";
-import { Eye, EyeOff, Globe, Loader2, Pin, PinOff } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { TimerActionConfirmation } from "./timer-action-confirmation";
 import { TimerColorPicker } from "./timer-color-picker";
 import { TimerHistoryPopover } from "./timer-history-popover";
 import { TimerListsPopover } from "./timer-lists-popover";
+import { TimerAlwaysVisibleMenuItem } from "./timer-always-visible-menu-item";
+import { TimerVisibilityMenuItems } from "./timer-visibility-menu-items";
 import { TimerSoundMenuItem } from "./timer-sound-menu-item";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
 
@@ -122,59 +123,22 @@ export const TimerContextMenuContent: FC<TimerContextMenuContentProps> = ({
         onColorChange={onColorChange}
       />
       <TimerListsPopover npcName={timer.npc.name} />
-      <ContextMenuItem
-        onClick={onPin}
-        data-active={isPinned}
-        className="ll:text-foreground ll:data-[active=true]:bg-primary ll:data-[active=true]:text-primary-foreground ll:data-[active=true]:data-[highlighted]:bg-primary/90 ll:data-[active=true]:hover:bg-primary/90 ll:data-[active=true]:focus-visible:bg-primary/90"
-      >
-        {isPinned ? (
-          <PinOff className="ll:h-4 ll:w-4 ll:mr-2" />
-        ) : (
-          <Pin className="ll:h-4 ll:w-4 ll:mr-2" />
-        )}
-        {isPinned ? t("contextMenu.unpin") : t("contextMenu.pin")}
-      </ContextMenuItem>
-      <ContextMenuItem
-        onClick={isPinned ? onUnpinAll : onPinAll}
-        className="ll:text-foreground"
-      >
-        <Globe className="ll:h-4 ll:w-4 ll:mr-2" />
-        {isPinned ? t("contextMenu.unpinAll") : t("contextMenu.pinAll")}
-      </ContextMenuItem>
-      <ContextMenuItem
-        onClick={isHidden ? onShow : onHide}
-        data-active={isHidden}
-        className="ll:text-foreground ll:data-[active=true]:bg-primary ll:data-[active=true]:text-primary-foreground ll:data-[active=true]:data-[highlighted]:bg-primary/90 ll:data-[active=true]:hover:bg-primary/90 ll:data-[active=true]:focus-visible:bg-primary/90"
-      >
-        {isHidden ? (
-          <Eye className="ll:h-4 ll:w-4 ll:mr-2" />
-        ) : (
-          <EyeOff className="ll:h-4 ll:w-4 ll:mr-2" />
-        )}
-        {isHidden ? t("contextMenu.show") : t("contextMenu.hide")}
-      </ContextMenuItem>
-      <ContextMenuItem
-        onClick={isHidden ? onShowAll : onHideAll}
-        className="ll:text-foreground"
-      >
-        <Globe className="ll:h-4 ll:w-4 ll:mr-2" />
-        {isHidden ? t("contextMenu.showAll") : t("contextMenu.hideAll")}
-      </ContextMenuItem>
+      <TimerVisibilityMenuItems
+        isPinned={isPinned}
+        isHidden={isHidden}
+        onPin={onPin}
+        onPinAll={onPinAll}
+        onUnpinAll={onUnpinAll}
+        onHide={onHide}
+        onHideAll={onHideAll}
+        onShow={onShow}
+        onShowAll={onShowAll}
+      />
       {showAlwaysVisibleOption && (
-        <ContextMenuItem
-          onClick={onToggleAlwaysVisibleExpiredTimer}
-          data-active={isAlwaysVisibleExpiredTimer}
-          className="ll:text-foreground ll:data-[active=true]:bg-primary ll:data-[active=true]:text-primary-foreground ll:data-[active=true]:data-[highlighted]:bg-primary/90 ll:data-[active=true]:hover:bg-primary/90 ll:data-[active=true]:focus-visible:bg-primary/90"
-        >
-          {isAlwaysVisibleExpiredTimer ? (
-            <EyeOff className="ll:h-4 ll:w-4 ll:mr-2" />
-          ) : (
-            <Eye className="ll:h-4 ll:w-4 ll:mr-2" />
-          )}
-          {isAlwaysVisibleExpiredTimer
-            ? t("contextMenu.hideAlways")
-            : t("contextMenu.showAlways")}
-        </ContextMenuItem>
+        <TimerAlwaysVisibleMenuItem
+          active={isAlwaysVisibleExpiredTimer}
+          onToggle={onToggleAlwaysVisibleExpiredTimer}
+        />
       )}
       <TimerSoundMenuItem npcName={timer.npc.name} npcType={timer.npc.type} />
       {canReset && (

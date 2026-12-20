@@ -1,4 +1,5 @@
-import { DETAIL_BAR_BUTTON, DetailBar } from "@/components/common/detail-bar";
+import { DetailBar } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { formatLevel } from "@lootlog/domain/profession";
 import { Button } from "@lootlog/ui/components/button";
 import {

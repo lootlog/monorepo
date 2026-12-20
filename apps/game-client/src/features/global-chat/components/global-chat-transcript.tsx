@@ -43,6 +43,7 @@ export const GlobalChatTranscript = ({
   useEffect(() => {
     if (!atStart) return;
 
+    // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- older messages load when the transcript scrolls to its start, which is DOM scroll state and no event of the parent
     if (transcriptWindow.hasOlder) revealOlder();
     else if (hasOlder && !loadingOlder && !olderFailed) loadOlder();
   }, [

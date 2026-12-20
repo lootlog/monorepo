@@ -1,5 +1,5 @@
 import type { ItemDisplayValue } from "@lootlog/ui/components/item-stat-utils";
-import { renderTaggedTemplate } from "@lootlog/ui/components/item-stat-line";
+import { renderTaggedTemplate } from "@lootlog/ui/components/item-stat-tagged-template";
 import { itemStatParts } from "@lootlog/ui/lib/item-stat-text";
 import { Check } from "lucide-react";
 import type { FC } from "react";

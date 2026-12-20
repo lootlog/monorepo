@@ -1,11 +1,6 @@
 import type { KillHistoryMemberEntry } from "@lootlog/client/main";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
-import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { PointsModifiedMark } from "../shared/points-modified-mark";
 import { formatPoints } from "../../utils/format-points";
 import { getMemberKillScoringViewModel } from "./member-kills-view-model";
 
@@ -23,24 +18,7 @@ export const MemberKillPoints = ({ kill }: MemberKillPointsProps) => {
 
   return (
     <div className="flex items-center justify-end gap-1">
-      {hasManualPointsAdjustment && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span
-                className="inline-flex size-6 shrink-0 items-center justify-center text-signal-timer"
-                tabIndex={0}
-                aria-label={t("events.points.modified")}
-              >
-                <Info className="size-3.5" />
-              </span>
-            }
-          />
-          <TooltipContent>
-            <p>{t("events.points.modified")}</p>
-          </TooltipContent>
-        </Tooltip>
-      )}
+      {hasManualPointsAdjustment && <PointsModifiedMark />}
       <span className="font-bold text-primary tabular-nums">
         {formatPoints(point.points)}
         <span className="ml-1 hidden text-xs font-medium text-primary/75 sm:inline">

@@ -5,20 +5,16 @@ import { Badge } from "@lootlog/ui/components/badge";
 import { Dialog, DialogContent } from "@lootlog/ui/components/dialog";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { cn } from "cn";
 import {
   useGetGuildDocumentHistory,
   useGetGuildDocumentHistorySnapshot,
-  type GuildDocumentHistoryResponseDtoItemsItem,
 } from "@lootlog/client/main";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { MemberIdentity } from "@/components/common/member-identity";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { GuildDocEditor } from "../editor/guild-doc-editor";
-import { normalizeGuildDocEditorContent } from "../editor/guild-doc-editor-content";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
-import { Trans, useTranslation } from "react-i18next";
+import { GuildDocHistorySnapshot } from "./guild-doc-history-snapshot";
+import { GuildDocHistoryVersionButton } from "./guild-doc-history-version-button";
+import { useTranslation } from "react-i18next";
 import { RetryButton } from "@/components/common/retry-button";
 
 type GuildDocHistoryDialogProps = {
@@ -72,66 +68,6 @@ export const GuildDocHistoryDialog = ({
     },
   );
 
-  const renderHistoryButton = (
-    history: GuildDocumentHistoryResponseDtoItemsItem,
-  ) => {
-    const actorName = history.actor.name ?? t("docs.list.unknownEditor");
-    const actionLabel = t(`docs.history.actions.${history.action}`);
-    const isSelected = history.id === selectedHistoryId;
-    const editedAt = timestampToDate(history.editedAt);
-
-    const versionLabel = t("docs.history.version", {
-      version: history.version,
-    });
-
-    return (
-      <div
-        key={history.id}
-        className={cn(
-          "relative rounded-md border transition-colors",
-          isSelected
-            ? "border-primary/80 bg-primary/10"
-            : "border-border/80 bg-card/35 hover:border-primary/40 hover:bg-card",
-        )}
-        title={history.title}
-      >
-        <button
-          type="button"
-          className="absolute inset-0 rounded-md focus-ring"
-          aria-label={versionLabel}
-          onClick={() => setSelectedHistoryId(history.id)}
-        />
-        <div className="pointer-events-none relative px-2.5 py-1.5 text-left">
-          <div className="flex items-center justify-between gap-2 pl-1">
-            <span className="truncate text-sm font-medium leading-tight">
-              {versionLabel}
-            </span>
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-              {editedAt}
-            </span>
-          </div>
-          <p className="mt-1 truncate pl-1 text-xs text-muted-foreground">
-            <Trans
-              i18nKey="docs.history.editedBy"
-              values={{ action: actionLabel }}
-              components={{
-                member: (
-                  <MemberIdentity
-                    member={{ discordId: history.actor.memberId }}
-                    fallback={{ name: actorName }}
-                    display="name"
-                    className="pointer-events-auto"
-                    nameClassName="text-xs font-normal"
-                  />
-                ),
-              }}
-            />
-          </p>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -176,53 +112,24 @@ export const GuildDocHistoryDialog = ({
                     title={t("docs.history.empty")}
                   />
                 ) : (
-                  historyItems.map(renderHistoryButton)
+                  historyItems.map((history) => (
+                    <GuildDocHistoryVersionButton
+                      key={history.id}
+                      history={history}
+                      isSelected={history.id === selectedHistoryId}
+                      onSelect={() => setSelectedHistoryId(history.id)}
+                    />
+                  ))
                 )}
               </div>
             </ScrollArea>
           </aside>
 
           <section className="flex min-h-0 flex-col bg-background">
-            {snapshotQuery.isLoading ? (
-              <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
-                <Skeleton className="h-14 w-full rounded-md" />
-                <Skeleton className="min-h-0 flex-1 rounded-md" />
-              </div>
-            ) : snapshotQuery.data ? (
-              <div className="flex min-h-0 flex-1 flex-col">
-                <SectionCardHeader
-                  title={snapshotQuery.data.title}
-                  description={t("docs.history.preview", {
-                    version: snapshotQuery.data.version,
-                  })}
-                  actions={
-                    <Badge variant="outline">
-                      {t(`docs.history.actions.${snapshotQuery.data.action}`)}
-                    </Badge>
-                  }
-                  className="shrink-0"
-                />
-                <div className="flex min-h-0 flex-1 p-3">
-                  <GuildDocEditor
-                    key={snapshotQuery.data.id}
-                    content={normalizeGuildDocEditorContent(
-                      snapshotQuery.data.content,
-                    )}
-                    editable={false}
-                    namespace={`guild-doc-history-${snapshotQuery.data.id}`}
-                    className="min-h-[420px] flex-1 overflow-hidden rounded-md border border-border/80 bg-card/20"
-                    contentClassName="min-h-0 flex-1 overflow-auto p-4"
-                  />
-                </div>
-              </div>
-            ) : (
-              <EmptyState
-                compact
-                icon={FileClock}
-                title={t("docs.history.empty")}
-                className="flex-1"
-              />
-            )}
+            <GuildDocHistorySnapshot
+              snapshot={snapshotQuery.data}
+              isLoading={snapshotQuery.isLoading}
+            />
           </section>
         </div>
       </DialogContent>

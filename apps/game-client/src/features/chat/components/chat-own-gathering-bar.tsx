@@ -2,9 +2,8 @@ import { ChatGatheringCardView } from "./chat-gathering-card-view";
 import { ChatGatheringInviteButton } from "./chat-gathering-invite-button";
 import { ChatGatheringJoinButton } from "./chat-gathering-join-button";
 import { GatheringPartyCounter } from "@/components/common/gathering-party-counter";
-import { Settings2, Ban, Check, LoaderCircle, TimerReset } from "lucide-react";
-import { ChatGatheringMenu } from "./chat-gathering-menu";
-import { useWindowsStore } from "@/store/windows.store";
+import { Check, LoaderCircle } from "lucide-react";
+import { ChatOwnGatheringOrganizerBar } from "./chat-own-gathering-organizer-bar";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
@@ -13,15 +12,8 @@ import type {
 } from "@lootlog/schema/party-ready-room";
 import { useReadyRoomWithdrawal } from "@/features/party-finder/hooks/use-ready-room-withdrawal";
 import { useCancelPartyGathering } from "@/features/party-finder/hooks/use-cancel-party-gathering";
-import { Button } from "@/components/ui/button";
 import { useGatheringPartyState } from "@/components/common/use-gathering-party-state";
-import { useReadyRoomMinutesLeft } from "@/components/common/use-ready-room-minutes-left";
-import { ReadyRoomMinutesLeft } from "@/components/common/ready-room-minutes-left";
-import { IconButton } from "@/components/ui/icon-button";
-import { useExtendPartyGathering } from "@/features/party-finder/hooks/use-extend-party-gathering";
 import { getRoomOrganizer } from "@/features/chat/party-gathering-organizer";
-
-const EXTEND_OFFER_MINUTES = 2;
 
 function getLatestDetails(
   room: PartyReadyRoomProjection,
@@ -44,21 +36,14 @@ export function ChatOwnGatheringBar({
   justJoined?: boolean;
 }) {
   const { t } = useTranslation("chat");
-  const openAndFocus = useWindowsStore((state) => state.openAndFocus);
   const cancellation = useCancelPartyGathering();
-  const extension = useExtendPartyGathering();
   const withdrawal = useReadyRoomWithdrawal(room);
   const [inviteFailed, setInviteFailed] = useState(false);
   const [withdrawFailed, setWithdrawFailed] = useState(false);
 
   const latest = getLatestDetails(room, summary);
   const partyState = latest.partyState ?? summary?.partyState;
-  const minutesLeft = useReadyRoomMinutesLeft(latest.expiresAt);
   const { observation, isStale } = useGatheringPartyState(partyState, stale);
-
-  const actionLabel = t(
-    cancellation.isPending ? "gatherings.cancelling" : "gatherings.cancel",
-  );
 
   const counts = { partyState, stale };
 
@@ -102,62 +87,14 @@ export function ChatOwnGatheringBar({
   return (
     <>
       {organizer ? (
-        <div className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5">
-          <div className="ll:flex ll:min-w-0 ll:flex-1 ll:items-center ll:gap-1.5">
-            <span
-              className="ll:min-w-0 ll:truncate ll:text-xs ll:font-semibold"
-              title={room.npc?.name}
-            >
-              {room.npc?.name ?? t("gatherings.ownTitle")}
-            </span>
-            <GatheringPartyCounter {...counts} />
-            <ReadyRoomMinutesLeft expiresAt={latest.expiresAt} />
-          </div>
-          {minutesLeft <= EXTEND_OFFER_MINUTES ? (
-            <IconButton
-              label={t("gatherings.extendLabel")}
-              disabled={extension.isPending}
-              onClick={() => extension.mutate()}
-            >
-              <TimerReset aria-hidden className="ll:text-amber-200" />
-            </IconButton>
-          ) : null}
-          {participationButton}
-          <ChatGatheringMenu side="top">
-            <Button
-              size="xs"
-              variant="menu"
-              className="ll:w-full"
-              onClick={() => openAndFocus("party-finder")}
-            >
-              <Settings2 aria-hidden />
-              {t("gatherings.manage")}
-            </Button>
-            <Button
-              size="xs"
-              variant="menu"
-              className="ll:w-full"
-              title={t("gatherings.extendLabel")}
-              disabled={extension.isPending}
-              onClick={() => extension.mutate()}
-            >
-              <TimerReset aria-hidden />
-              {t("gatherings.extend")}
-            </Button>
-            <Button
-              size="xs"
-              variant="menu-destructive"
-              className="ll:w-full"
-              aria-label={actionLabel}
-              aria-busy={cancellation.isPending}
-              disabled={cancellation.isPending}
-              onClick={() => cancellation.mutate()}
-            >
-              <Ban aria-hidden />
-              {actionLabel}
-            </Button>
-          </ChatGatheringMenu>
-        </div>
+        <ChatOwnGatheringOrganizerBar
+          npcName={room.npc?.name}
+          expiresAt={latest.expiresAt}
+          counter=<GatheringPartyCounter {...counts} />
+          inviteButton={participationButton}
+          cancelPending={cancellation.isPending}
+          onCancel={() => cancellation.mutate()}
+        />
       ) : (
         <ChatGatheringCardView
           joined

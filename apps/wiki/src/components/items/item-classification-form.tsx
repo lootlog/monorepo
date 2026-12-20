@@ -29,8 +29,19 @@ export function ItemClassificationForm({
   const queryClient = useQueryClient();
   const request = useSignedInCatalogRequest();
   const labelledByGame = itemStatValue(item.stat, "etiquette") !== undefined;
-  const [event, setEvent] = useState(item.event);
-  const [retired, setRetired] = useState(item.retired);
+
+  const [draft, setDraft] = useState<{ event?: boolean; retired?: boolean }>(
+    {},
+  );
+
+  const event = draft.event ?? item.event;
+  const retired = draft.retired ?? item.retired;
+
+  const setEvent = (next: boolean) =>
+    setDraft((current) => ({ ...current, event: next }));
+
+  const setRetired = (next: boolean) =>
+    setDraft((current) => ({ ...current, retired: next }));
 
   const update = useUpdateItemClassification({
     request,

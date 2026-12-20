@@ -160,6 +160,7 @@ export const BattlePanelSingleBattleSkeleton = ({
         </div>
       </div>
       {logEntries.map((lines, index) => (
+        // oxlint-disable-next-line react-doctor/no-array-index-as-key -- static skeleton placeholders
         <div key={index} className="flex border-b border-background">
           <div className="flex w-10 shrink-0 justify-end px-1.5 pt-1.5">
             <Skeleton className="h-2 w-4" />

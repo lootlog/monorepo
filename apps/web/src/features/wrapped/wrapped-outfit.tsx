@@ -1,5 +1,5 @@
-import { MARGONEM_CDN_CHARACTERS_URL } from "@lootlog/domain/margonem-cdn";
 import { useState } from "react";
+import { outfitUrl } from "./wrapped-art-url";
 import { cssVariables } from "./css-variables";
 import { fitScale, naturalSizeOf, type SpriteSize } from "./wrapped-sprite";
 
@@ -7,10 +7,7 @@ const SHEET_FRAMES = 4;
 
 const USUAL_FRAME: SpriteSize = { width: 32, height: 48 };
 
-export const OUTFIT_FACING = { down: 0, left: 1, right: 2 } as const;
-
-export const outfitUrl = (icon: string) =>
-  `${MARGONEM_CDN_CHARACTERS_URL}${icon.startsWith("/") ? "" : "/"}${icon}`;
+const OUTFIT_FACING = { down: 0, left: 1, right: 2 } as const;
 
 export const WrappedOutfit = ({
   icon,

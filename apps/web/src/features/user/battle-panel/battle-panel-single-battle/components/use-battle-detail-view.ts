@@ -23,12 +23,12 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useRef,
-  useState,
   type ReactNode,
 } from "react";
 import { useMediaQuery } from "usehooks-ts";
 import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { Schema } from "effect";
+import { useBattleTurnSelection } from "./use-battle-turn-selection";
 
 const HIDE_ZERO_STATS_STORAGE_KEY = "lootlog-battle-hide-zero-stats-v1";
 
@@ -42,6 +42,49 @@ export type BattleDetailViewProps = {
   rawBattle: RawBattle | undefined;
   sideContent?: ReactNode;
   timeline: BattleTimelineResponseDto | undefined;
+};
+
+const getScrolledBattleLogTurn = (
+  wrapper: HTMLElement,
+  visibleBand: { top: number; bottom: number },
+) => {
+  const toolbarRect = wrapper
+    .querySelector("[data-battle-log-toolbar]")
+    ?.getBoundingClientRect();
+
+  const occlusionBottom =
+    toolbarRect &&
+    toolbarRect.bottom > visibleBand.top &&
+    toolbarRect.top < visibleBand.bottom
+      ? toolbarRect.bottom
+      : null;
+
+  const turnPositions: BattleLogTurnPosition[] = Array.from(
+    wrapper.querySelectorAll<HTMLElement>("[data-battle-turn]"),
+  ).flatMap((turnElement) => {
+    const turn = Number.parseInt(turnElement.dataset.battleTurn ?? "", 10);
+
+    if (Number.isNaN(turn)) {
+      return [];
+    }
+
+    const turnRect = turnElement.getBoundingClientRect();
+
+    return [
+      {
+        turn,
+        top: turnRect.top,
+        bottom: turnRect.bottom,
+      },
+    ];
+  });
+
+  return getBattleLogScrollActiveTurn({
+    turnPositions,
+    viewportTop: visibleBand.top,
+    viewportBottom: visibleBand.bottom,
+    occlusionBottom,
+  });
 };
 
 export function useBattleDetailView({
@@ -60,13 +103,6 @@ export function useBattleDetailView({
     Schema.Boolean,
   );
 
-  const [selectedTurn, setSelectedTurn] = useState(requestedSearchTurn);
-  const [scrollTargetTurn, setScrollTargetTurn] = useState(requestedSearchTurn);
-
-  const [scrollTargetRequestId, setScrollTargetRequestId] = useState(
-    requestedSearchTurn === null ? 0 : 1,
-  );
-
   const activePanel = useBattleDetailPanelStore((state) => state.activePanel);
 
   const setActivePanel = useBattleDetailPanelStore(
@@ -75,37 +111,18 @@ export function useBattleDetailView({
 
   const isWide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
-  const [syncedView, setSyncedView] = useState({
+  const {
+    selectedTurn,
+    setSelectedTurn,
+    scrollTargetTurn,
+    setScrollTargetTurn,
+    scrollTargetRequestId,
+    requestScroll,
+  } = useBattleTurnSelection({
     battleId,
     requestedTurn: requestedSearchTurn,
     isWide,
   });
-
-  if (
-    syncedView.battleId !== battleId ||
-    syncedView.requestedTurn !== requestedSearchTurn ||
-    syncedView.isWide !== isWide
-  ) {
-    const requestedTurn = requestedSearchTurn;
-
-    setSyncedView({ battleId, requestedTurn, isWide });
-
-    if (syncedView.battleId !== battleId) {
-      setSelectedTurn(requestedTurn);
-      setScrollTargetTurn(requestedTurn);
-      setScrollTargetRequestId(requestedTurn === null ? 0 : 1);
-    } else if (
-      syncedView.requestedTurn !== requestedTurn &&
-      requestedTurn !== null
-    ) {
-      setSelectedTurn(requestedTurn);
-      setScrollTargetTurn(requestedTurn);
-      setScrollTargetRequestId(scrollTargetRequestId + 1);
-    } else if (syncedView.isWide !== isWide && selectedTurn !== null) {
-      setScrollTargetTurn(selectedTurn);
-      setScrollTargetRequestId(scrollTargetRequestId + 1);
-    }
-  }
 
   const hasOverviewRail = useMediaQuery(
     BATTLE_DETAIL_OVERVIEW_RAIL_MEDIA_QUERY,
@@ -196,8 +213,7 @@ export function useBattleDetailView({
     cancelScrollAnimationFrame();
 
     setSelectedTurn(turn);
-    setScrollTargetTurn(turn);
-    setScrollTargetRequestId((requestId) => requestId + 1);
+    requestScroll(turn);
     setQueryState({ turn });
 
     if (panels.includes("log")) setActivePanel("log");
@@ -230,47 +246,10 @@ export function useBattleDetailView({
       return;
     }
 
-    const visibleBand = scroller.getVisibleBand();
-
-    const toolbarRect = battleLogWrapperRef.current
-      .querySelector("[data-battle-log-toolbar]")
-      ?.getBoundingClientRect();
-
-    const occlusionBottom =
-      toolbarRect &&
-      toolbarRect.bottom > visibleBand.top &&
-      toolbarRect.top < visibleBand.bottom
-        ? toolbarRect.bottom
-        : null;
-
-    const turnPositions: BattleLogTurnPosition[] = Array.from(
-      battleLogWrapperRef.current.querySelectorAll<HTMLElement>(
-        "[data-battle-turn]",
-      ),
-    ).flatMap((turnElement) => {
-      const turn = Number.parseInt(turnElement.dataset.battleTurn ?? "", 10);
-
-      if (Number.isNaN(turn)) {
-        return [];
-      }
-
-      const turnRect = turnElement.getBoundingClientRect();
-
-      return [
-        {
-          turn,
-          top: turnRect.top,
-          bottom: turnRect.bottom,
-        },
-      ];
-    });
-
-    const activeTurn = getBattleLogScrollActiveTurn({
-      turnPositions,
-      viewportTop: visibleBand.top,
-      viewportBottom: visibleBand.bottom,
-      occlusionBottom,
-    });
+    const activeTurn = getScrolledBattleLogTurn(
+      battleLogWrapperRef.current,
+      scroller.getVisibleBand(),
+    );
 
     if (activeTurn === null || activeTurn === undefined) {
       return;

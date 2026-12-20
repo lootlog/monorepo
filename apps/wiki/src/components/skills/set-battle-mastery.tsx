@@ -210,6 +210,7 @@ export function SetBattleMastery({
 
                 return (
                   <MasterySlot
+                    // oxlint-disable-next-line react-doctor/no-array-index-as-key -- an ordered queue repeats the same action, so only the position tells entries apart
                     key={`${index}-${action}`}
                     position={index + 1}
                     name={described.name}

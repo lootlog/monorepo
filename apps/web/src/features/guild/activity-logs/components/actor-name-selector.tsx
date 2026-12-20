@@ -1,30 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { Search } from "lucide-react";
 import {
   Combobox,
-  ComboboxChipsInput,
-  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxTrigger,
   useComboboxAnchor,
 } from "@lootlog/ui/components/combobox";
-import { Button } from "@lootlog/ui/components/button";
-import { useInFilterBar } from "@lootlog/ui/components/filter-bar-context";
-import { FilterChipTrigger } from "@lootlog/ui/components/filter-chip-trigger";
-import {
-  INLINE_SEARCH_INPUT_CLASS,
-  InlineSearchField,
-} from "@lootlog/ui/components/inline-search-field";
 import {
   INLINE_SEARCH_SUGGESTION_CLASS,
   InlineSearchSuggestions,
 } from "@/components/common/inline-search-suggestions";
-import { cn } from "cn";
+import { ActorNameSelectorTrigger } from "./actor-name-selector-trigger";
 
 interface ActorNameSelectorProps {
   value: string;
@@ -50,7 +39,6 @@ export function ActorNameSelector({
   className,
 }: ActorNameSelectorProps) {
   const { t } = useTranslation();
-  const inFilterBar = useInFilterBar();
   const [open, setOpen] = useState(false);
   const anchor = useComboboxAnchor();
   const customValue = searchValue.trim();
@@ -110,59 +98,15 @@ export function ActorNameSelector({
         setOpen(false);
       }}
     >
-      {inline ? (
-        <InlineSearchField
-          ref={anchor}
-          clearLabel={t("common.clear")}
-          onClear={searchValue ? clear : undefined}
-          className={className}
-        >
-          <ComboboxChipsInput
-            type="search"
-            aria-label={placeholder}
-            placeholder={placeholder}
-            className={INLINE_SEARCH_INPUT_CLASS}
-          />
-        </InlineSearchField>
-      ) : inFilterBar && label ? (
-        <ComboboxTrigger
-          render={
-            <FilterChipTrigger
-              icon={Search}
-              label={label}
-              value={value || undefined}
-              active={Boolean(value)}
-            />
-          }
-        />
-      ) : (
-        <div className={cn("relative", className)}>
-          <ComboboxTrigger
-            render={<Button variant="outline" size="lg" />}
-            aria-label={placeholder}
-            className={cn("w-full justify-between gap-2", value && "pr-10")}
-          >
-            <Search className="size-4 shrink-0 text-muted-foreground" />
-            <span
-              className={cn(
-                "min-w-0 flex-1 truncate text-left",
-                !value && "text-muted-foreground",
-              )}
-            >
-              {value.length > 30
-                ? `${value.slice(0, 30)}...`
-                : value || placeholder}
-            </span>
-          </ComboboxTrigger>
-          {Boolean(value) && (
-            <ComboboxClear
-              tabIndex={0}
-              aria-label={t("common.clear")}
-              className="absolute right-8 top-1/2 -translate-y-1/2"
-            />
-          )}
-        </div>
-      )}
+      <ActorNameSelectorTrigger
+        anchor={anchor}
+        inline={inline}
+        value={value}
+        placeholder={placeholder}
+        label={label}
+        className={className}
+        onClear={searchValue ? clear : undefined}
+      />
       {inline ? (
         <InlineSearchSuggestions anchor={anchor}>
           {suggestionsList}

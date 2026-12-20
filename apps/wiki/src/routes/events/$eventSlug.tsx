@@ -23,6 +23,8 @@ import { ErrorNotice } from "@lootlog/ui/components/error-notice";
 import { WikiPage } from "@/components/layout/wiki-page";
 import { ArticleSections } from "@/components/article/article-sections";
 
+const bossGroupListFormat = new Intl.ListFormat(PRODUCT_LOCALE);
+
 export const Route = createFileRoute("/events/$eventSlug")({
   component: EventRoute,
   loader: async ({ params, context: { queryClient } }) => {
@@ -94,7 +96,7 @@ function EventRoute() {
   );
 
   const bossesLabel = upperFirst(
-    new Intl.ListFormat(PRODUCT_LOCALE).format(
+    bossGroupListFormat.format(
       EVENT_BOSS_GROUP_ORDER.filter((group) => bossGroups.has(group)).map(
         (group) => t(`catalog.eventBossGroups.${group}`),
       ),

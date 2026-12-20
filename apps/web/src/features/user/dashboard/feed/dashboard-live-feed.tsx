@@ -1,20 +1,13 @@
+import { LiveFeedEmptyState } from "./live-feed-empty-state";
+import { LiveFeedHeaderActions } from "./live-feed-header-actions";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowUp,
-  Pause,
-  Play,
-  Radio,
-  SearchX,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { DEFAULT_ACTIVITY_FEED_SETTINGS } from "@lootlog/domain/activity-feed";
 import { Button } from "@lootlog/ui/components/button";
 import { getPrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { LiveFeedSkeleton } from "./live-feed-skeleton";
-import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { FilterCount } from "@lootlog/ui/components/filter-count";
 import { FiltersOverlay } from "@/components/filters/filters-overlay";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
@@ -29,7 +22,6 @@ import {
   groupFeedItems,
   isGroupVisible,
 } from "./live-feed-state";
-import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 
 const VISIBLE_GROUPS = 8;
@@ -123,46 +115,13 @@ export function DashboardLiveFeed() {
       title={t("statistics.feedTitle")}
       tiled
       trailing={
-        <div className="flex items-center gap-1">
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            disabled={!canSave}
-            aria-label={t(
-              paused
-                ? "statistics.feedResumeAction"
-                : "statistics.feedPauseAction",
-            )}
-            title={t(
-              paused
-                ? "statistics.feedResumeAction"
-                : "statistics.feedPauseAction",
-            )}
-            onClick={() => update({ paused: !paused })}
-          >
-            {paused ? (
-              <Play className="size-4" aria-hidden />
-            ) : (
-              <Pause className="size-4" aria-hidden />
-            )}
-          </Button>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="relative"
-            disabled={!canSave}
-            aria-label={
-              isFiltered
-                ? `${t("common.filters.title")}. ${t("common.filters.activeCount", { count: activeFilterCount })}`
-                : t("common.filters.title")
-            }
-            title={t("common.filters.title")}
-            onClick={() => setFiltersOpen(true)}
-          >
-            <SlidersHorizontal className="size-4" aria-hidden />
-            <FilterCount count={activeFilterCount} variant="corner" />
-          </Button>
-        </div>
+        <LiveFeedHeaderActions
+          paused={paused}
+          canSave={canSave}
+          activeFilterCount={activeFilterCount}
+          onPausedChange={(nextPaused) => update({ paused: nextPaused })}
+          onOpenFilters={() => setFiltersOpen(true)}
+        />
       }
     >
       <FiltersOverlay
@@ -202,29 +161,13 @@ export function DashboardLiveFeed() {
           !state.isError && <LiveFeedSkeleton />
         ) : (
           <>
-            {groups.length === 0 &&
-              !state.isError &&
-              (isFiltered ? (
-                <EmptyState
-                  icon={SearchX}
-                  title={t("statistics.feedNoResults")}
-                  description={t("statistics.feedNoResultsDescription")}
-                  fill={isWide}
-                  compact={!isWide}
-                  action={
-                    canSave ? (
-                      <ClearFiltersButton onClear={clearFilters} />
-                    ) : undefined
-                  }
-                />
-              ) : (
-                <EmptyState
-                  icon={Radio}
-                  title={t("statistics.feedEmpty")}
-                  fill={isWide}
-                  compact={!isWide}
-                />
-              ))}
+            {groups.length === 0 && !state.isError && (
+              <LiveFeedEmptyState
+                isFiltered={isFiltered}
+                isWide={isWide}
+                onClearFilters={canSave ? clearFilters : undefined}
+              />
+            )}
             <LiveFeedSections
               titleId={titleId}
               groups={shownGroups}

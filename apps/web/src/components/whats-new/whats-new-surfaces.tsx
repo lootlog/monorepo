@@ -1,19 +1,6 @@
 import type { ChangelogSurface } from "@lootlog/changelog/changelog";
-import {
-  AppWindow,
-  Blocks,
-  BookOpen,
-  MessageCircle,
-  type LucideIcon,
-} from "lucide-react";
+import { WHATS_NEW_SURFACE_ICONS } from "./whats-new-surface-icons";
 import { useTranslation } from "react-i18next";
-
-export const WHATS_NEW_SURFACE_ICONS = {
-  "game-client": Blocks,
-  web: AppWindow,
-  wiki: BookOpen,
-  discord: MessageCircle,
-} satisfies Record<ChangelogSurface, LucideIcon>;
 
 export const WhatsNewSurfaces = ({
   surfaces,

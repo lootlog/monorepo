@@ -1,12 +1,4 @@
-import { useId, useState } from "react";
-import { Field, FieldLabel } from "@lootlog/ui/components/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@lootlog/ui/components/select";
+import { useState } from "react";
 import { t } from "@/i18n/messages";
 import {
   isUnbindRarity,
@@ -21,6 +13,7 @@ import type { CalculatorPrefill } from "./calculator-list";
 import { CALCULATOR_FIELDS } from "./calculator-fields";
 import { CalculatorNumberField } from "./calculator-number-field";
 import { CalculatorResults } from "./calculator-results";
+import { CalculatorSelectField } from "./calculator-select-field";
 
 const RARITY_OPTIONS = UNBIND_RARITIES.map((rarity) => ({
   value: rarity,
@@ -32,7 +25,6 @@ export function UnbindCostCalculator({
 }: {
   prefill: CalculatorPrefill;
 }) {
-  const rarityFieldId = useId();
   const [level, setLevel] = useState(String(prefill.level ?? ""));
 
   const [rarity, setRarity] = useState<UnbindRarity>(
@@ -70,29 +62,13 @@ export function UnbindCostCalculator({
           min={1}
           max={300}
         />
-        <Field>
-          <FieldLabel htmlFor={rarityFieldId}>
-            {t("calculators.unbind.rarity")}
-          </FieldLabel>
-          <Select
-            value={rarity}
-            onValueChange={(next) => {
-              if (next && isUnbindRarity(next)) setRarity(next);
-            }}
-            items={RARITY_OPTIONS}
-          >
-            <SelectTrigger id={rarityFieldId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {RARITY_OPTIONS.map(({ value: option, label }) => (
-                <SelectItem key={option} value={option}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <CalculatorSelectField
+          label={t("calculators.unbind.rarity")}
+          value={rarity}
+          options={RARITY_OPTIONS}
+          isValue={isUnbindRarity}
+          onChange={setRarity}
+        />
       </div>
     </CalculatorCard>
   );

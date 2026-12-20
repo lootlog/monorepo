@@ -26,6 +26,7 @@ export function TacticRuleList({
     <ol aria-label={label} className="flex flex-col gap-1 text-xs">
       {rules.map((rule, index) => (
         <li
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- rules are stored as an ordered list without ids, so only the position tells equal rules apart
           key={`${index}-${rule.action}`}
           className="flex flex-wrap items-baseline gap-x-2 rounded-md border border-border px-1.5 py-0.5"
         >

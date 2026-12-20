@@ -256,6 +256,7 @@ export const MultiSelect = ({
     setOptionCache(currentOptions);
   }
 
+  // oxlint-disable-next-line react-doctor/rerender-state-only-in-handlers -- remembers the previous props so the input resets during render when they change
   const [previousSearch, setPreviousSearch] = React.useState({
     open,
     searchValue,

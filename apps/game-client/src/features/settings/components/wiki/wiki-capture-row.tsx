@@ -6,6 +6,7 @@ import { SettingsRow } from "@/features/settings/components/shared/settings-row"
 
 const getCapturedAtFormatter = once(
   () =>
+    // oxlint-disable-next-line react-doctor/js-hoist-intl -- once() builds this formatter a single time, on first use, to keep it off the game load path
     new Intl.DateTimeFormat(PRODUCT_LOCALE, {
       dateStyle: "short",
       timeStyle: "short",

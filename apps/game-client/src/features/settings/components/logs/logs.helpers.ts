@@ -15,6 +15,7 @@ export const stringifyLogValue = (value: SerializableValue): string => {
 
 const getLogTimeFormatter = once(
   () =>
+    // oxlint-disable-next-line react-doctor/js-hoist-intl -- once() builds this formatter a single time, on first use, to keep it off the game load path
     new Intl.DateTimeFormat(PRODUCT_LOCALE, {
       hour: "2-digit",
       minute: "2-digit",
@@ -24,6 +25,7 @@ const getLogTimeFormatter = once(
 
 const getLogDateTimeFormatter = once(
   () =>
+    // oxlint-disable-next-line react-doctor/js-hoist-intl -- once() builds this formatter a single time, on first use, to keep it off the game load path
     new Intl.DateTimeFormat(PRODUCT_LOCALE, {
       year: "numeric",
       month: "2-digit",

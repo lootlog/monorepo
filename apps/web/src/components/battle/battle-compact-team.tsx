@@ -1,9 +1,7 @@
 import { BattleCompactTeamMember } from "@/components/battle/battle-compact-team-member";
-import type { BattleResultStatusValue } from "@/components/battle/battle-result-status";
-import {
-  BATTLE_TEAM_RESULT_STYLES,
-  BattleTeamResult,
-} from "@/components/battle/battle-team-result";
+import type { BattleResultStatusValue } from "@/components/battle/battle-result-status-config";
+import { BattleTeamResult } from "@/components/battle/battle-team-result";
+import { BATTLE_TEAM_RESULT_STYLES } from "@/components/battle/battle-team-result-styles";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import type { BattleWarrior as Warrior } from "@/lib/api/battlelog-types";

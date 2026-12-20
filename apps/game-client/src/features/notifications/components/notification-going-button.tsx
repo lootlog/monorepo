@@ -39,6 +39,7 @@ export function NotificationGoingButton({
       selectUserGoingNotificationIds(state, scope, userId).length > 0,
   );
 
+  // oxlint-disable-next-line react-doctor/query-mutation-missing-invalidation -- onSuccess writes the answers to the going store, which owns this state instead of the query cache
   const { mutate, isPending, isSuccess, variables } = useMutation({
     mutationFn: (next: boolean) => {
       const character = buildCurrentCharacterPayload();

@@ -38,6 +38,7 @@ export const GuildNavCreate: FC<GuildNavCreateProps> = ({
 
   if (variant === "strip") {
     return (
+      // oxlint-disable-next-line react-doctor/control-has-associated-label -- LootlogStripTile renders its label as the visible text of the button
       <button type="button" className={LOOTLOG_STRIP_TILE_CLASS} onClick={open}>
         <LootlogStripTile label={t("layout.guildsSelector.create")}>
           <span className={DASHED_TILE_CLASS}>

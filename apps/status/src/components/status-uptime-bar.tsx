@@ -63,8 +63,7 @@ export function StatusUptimeBar({
 
         {history.length > 0 ? (
           <SectionCardContent className="p-4 sm:p-5">
-            <div
-              role="list"
+            <ul
               aria-label={t("status.history.title")}
               className="flex h-10 items-stretch gap-1"
             >
@@ -85,11 +84,7 @@ export function StatusUptimeBar({
                 });
 
                 return (
-                  <div
-                    key={bucket.hour}
-                    role="listitem"
-                    className="flex flex-1"
-                  >
+                  <li key={bucket.hour} className="flex flex-1">
                     <Tooltip>
                       <TooltipTrigger
                         render={
@@ -117,10 +112,10 @@ export function StatusUptimeBar({
                         </div>
                       </TooltipContent>
                     </Tooltip>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
             <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
               <span>{t("status.history.older")}</span>
               <span>{t("status.history.now")}</span>

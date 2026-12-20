@@ -2,27 +2,11 @@ import { BattleLog } from "@lootlog/battle-ui/components/battle-log";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import { RetryButton } from "@/components/common/retry-button";
-import { getApiErrorStatus } from "@lootlog/client/transport";
-import type { UseQueryResult } from "@tanstack/react-query";
 import { AlertCircle, History } from "lucide-react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import type { ReplayRetry } from "./replay-retry";
 import { BattleLogTurnStepper } from "./battle-log-turn-stepper";
-
-export type ReplayRetry = {
-  onRetry: () => void;
-  isRetrying: boolean;
-};
-
-export const getReplayRetry = <TData, TError>(
-  query: Pick<
-    UseQueryResult<TData, TError>,
-    "error" | "isFetching" | "refetch"
-  >,
-): ReplayRetry | undefined =>
-  query.error && getApiErrorStatus(query.error) !== 404
-    ? { onRetry: () => void query.refetch(), isRetrying: query.isFetching }
-    : undefined;
 
 type BattleDetailLogProps = {
   battle: Battle | undefined;

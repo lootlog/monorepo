@@ -1,8 +1,5 @@
 import { ChatFilterSwitcher } from "./components/chat-filter-switcher";
-import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { ChatViewHeader } from "./components/chat-view-header";
 import { ChatComposeArea } from "./components/chat-compose-area";
@@ -10,14 +7,14 @@ import { ChatMessageList } from "./components/chat-message-list";
 import { ChatWindowActions } from "./components/chat-window-actions";
 import { ChatGatheringBar } from "./components/chat-gathering-bar";
 import { OrganizationAnnouncementsBanner } from "@/features/organization-announcements/organization-announcements-banner";
+import { useChatMessageDeletion } from "./hooks/use-chat-message-deletion";
+import { useChatReadStateReconciliation } from "./hooks/use-chat-read-state-reconciliation";
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
 import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
-import {
-  type ChatMessageResponseDto as ChatMessageType,
-  type MemberSummaryResponseDto as GuildMember,
-  useDeleteChatMessage,
+import type {
+  ChatMessageResponseDto as ChatMessageType,
+  MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
-import { updateChatMessagesCache } from "./chat-query-cache.helpers";
 import { useChatStore } from "@/store/chat.store";
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
@@ -26,7 +23,6 @@ import {
   getChatRenderableMessages,
   getCurrentChatMessages,
   getNextSelectedGuildId,
-  removeChatMessage,
 } from "./chat.helpers";
 import {
   canReplyToChatMessage,
@@ -47,13 +43,8 @@ import {
   getChatUnreadSummary,
   getUnreadGuildIds,
   markChatMessagesRead,
-  reconcileChatReadState,
   type ChatReadState,
 } from "./chat-read-state";
-import {
-  hasCurrentUserMention,
-  normalizeChatMentionName,
-} from "./chat-mentions.helpers";
 import type { ChatScrollPosition } from "./components/chat-transcript";
 
 interface ChatViewProps {
@@ -226,32 +217,7 @@ export const ChatView = ({
   });
 
   const { hiddenNpcTypes } = useHiddenNpcTypes();
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- reconciles the persisted chat read state in its store with the loaded messages
-  useEffect(() => {
-    if (!visibleGuilds) return;
-    setReadState((current) =>
-      reconcileChatReadState(current, {
-        allowedGuildIds: new Set(visibleGuilds.map((guild) => guild.id)),
-        failedGuildIds: new Set(failedGuildIds),
-        hiddenNpcTypes,
-        messagesByGuildId: hasMessagesResponse ? messagesByGuildId : {},
-        hasAttention: (guildId, message) => {
-          const context = mentionContextsByGuildId[guildId];
-
-          const repliesToMe = Boolean(
-            message.replyTo &&
-            context?.currentUserNames?.some(
-              (name) =>
-                normalizeChatMentionName(name) ===
-                normalizeChatMentionName(message.replyTo?.senderNick ?? ""),
-            ),
-          );
-
-          return repliesToMe || hasCurrentUserMention(message.message, context);
-        },
-      }),
-    );
-  }, [
+  useChatReadStateReconciliation({
     visibleGuilds,
     hasMessagesResponse,
     hiddenNpcTypes,
@@ -259,7 +225,7 @@ export const ChatView = ({
     mentionContextsByGuildId,
     failedGuildIds,
     setReadState,
-  ]);
+  });
 
   const guildNamesById = getGuildNamesById(visibleGuilds);
   const unread = getChatUnreadSummary(readState, effectiveSelectedGuildId);
@@ -332,47 +298,8 @@ export const ChatView = ({
     });
   };
 
-  const queryClient = useQueryClient();
-
-  const [deletingMessageIds, setDeletingMessageIds] = useState<
-    ReadonlySet<string>
-  >(() => new Set());
-
-  const { mutate: deleteChatMessage } = useDeleteChatMessage({
-    mutation: {
-      onMutate: ({ pathParams }) => {
-        setDeletingMessageIds(
-          (current) => new Set([...current, pathParams.messageId]),
-        );
-      },
-      onSuccess: (_response, { pathParams }) => {
-        updateChatMessagesCache({
-          guildId: pathParams.guildId,
-          queryClient,
-          updater: (old) =>
-            old ? removeChatMessage(old, pathParams.messageId) : old,
-        });
-      },
-      onError: () => {
-        showRuntimeMessage(t("errors.deleteFailed"));
-      },
-      onSettled: (_response, _error, { pathParams }) => {
-        setDeletingMessageIds((current) => {
-          if (!current.has(pathParams.messageId)) return current;
-          const next = new Set(current);
-          next.delete(pathParams.messageId);
-
-          return next;
-        });
-      },
-    },
-  });
-
-  const handleDeleteMessage = (message: ChatMessageType) => {
-    deleteChatMessage({
-      pathParams: { guildId: message.guildId, messageId: message.id },
-    });
-  };
+  const { deletingMessageIds, deleteMessage: handleDeleteMessage } =
+    useChatMessageDeletion();
 
   return (
     <ChatGatheringBar isVisible={isOpen}>

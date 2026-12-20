@@ -72,7 +72,9 @@ export function FightFighter({ side }: FightFighterProps) {
                 autoComplete="off"
                 onBlur={(event) => renameFighter(side, event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    event.currentTarget.blur();
+                  }
                 }}
                 className="field-sizing-content max-w-full min-w-0 truncate bg-transparent outline-none placeholder:text-current"
               />

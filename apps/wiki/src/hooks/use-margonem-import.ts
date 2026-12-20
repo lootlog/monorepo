@@ -41,6 +41,7 @@ type MargonemImportRequest = {
 export const useMargonemCharacterImport = () => {
   const queryClient = useQueryClient();
 
+  // oxlint-disable-next-line react-doctor/query-mutation-missing-invalidation -- the import only reads the character's worn items and returns them to the caller; it changes no cached data
   return useMutation({
     mutationFn: async ({
       character,

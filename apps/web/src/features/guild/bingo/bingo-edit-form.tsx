@@ -1,3 +1,5 @@
+import { BingoEditRulesSection } from "./bingo-edit-rules-section";
+import { BingoEditGeneralSection } from "./bingo-edit-general-section";
 import { buildStarterBingoTiles } from "@lootlog/domain/bingo";
 import {
   useReplaceBingoTiles,
@@ -5,67 +7,28 @@ import {
   type BingoBoardDetailResponseDto,
   type BingoBoardDetailResponseDtoTilesItem,
   type ReplaceBingoTilesDtoTilesItem,
-  type UpdateBingoBoardDtoMode,
-  type UpdateBingoBoardDtoStatus,
 } from "@lootlog/client/main";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Button } from "@lootlog/ui/components/button";
-import { Input } from "@lootlog/ui/components/input";
-import { Label } from "@lootlog/ui/components/label";
-import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { Textarea } from "@lootlog/ui/components/textarea";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { toast } from "@lootlog/ui/lib/toast";
 import { cn } from "cn";
 import { isEqual, sortBy } from "es-toolkit";
 import { Sparkles } from "lucide-react";
 import { useId, useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { BingoBoardGrid } from "./bingo-board-grid";
-import { BingoBoardSizeField } from "./bingo-board-size-field";
+import {
+  toPoints,
+  toSettingsDefaults,
+  type BingoSettingsFormValues,
+} from "./bingo-settings-form";
 import { BINGO_POINT_FIELDS } from "./bingo-points";
 import { BingoPointsField } from "./bingo-points-field";
 import { BingoTileEditorDialog } from "./bingo-tile-editor-dialog";
-
-const BINGO_STATUSES = [
-  "DRAFT",
-  "ACTIVE",
-  "FINISHED",
-] as const satisfies readonly UpdateBingoBoardDtoStatus[];
-
-type BingoSettingsFormValues = {
-  name: string;
-  description: string;
-  world: string;
-  mode: UpdateBingoBoardDtoMode;
-  size: number;
-  status: UpdateBingoBoardDtoStatus;
-  pointsPerTile: number;
-  pointsPerLine: number;
-  firstCompleterBonus: number;
-  blackoutBonus: number;
-};
-
-const toSettingsDefaults = ({
-  board,
-}: BingoBoardDetailResponseDto): BingoSettingsFormValues => ({
-  name: board.name,
-  description: board.description ?? "",
-  world: board.world ?? "",
-  mode: board.mode,
-  size: board.size,
-  status: board.status,
-  pointsPerTile: board.pointsPerTile,
-  pointsPerLine: board.pointsPerLine,
-  firstCompleterBonus: board.firstCompleterBonus,
-  blackoutBonus: board.blackoutBonus,
-});
-
-const toPoints = (value: number) =>
-  Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 
 const toEditableTiles = (
   tiles: ReadonlyArray<BingoBoardDetailResponseDtoTilesItem>,
@@ -220,125 +183,14 @@ export const BingoEditForm = ({
         </h1>
 
         <form className="pb-24" onSubmit={form.handleSubmit(onSubmit)}>
-          <BandSection
-            id="bingo-settings-general"
-            title={t("bingo.editSections.general")}
-          >
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor={`${fieldId}-name`}>
-                  {t("bingo.createDialog.name")}
-                </Label>
-                <Input
-                  id={`${fieldId}-name`}
-                  {...form.register("name", {
-                    required: true,
-                    validate: (value) => value.trim().length > 0,
-                  })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor={`${fieldId}-world`}>
-                  {t("bingo.createDialog.world")}
-                </Label>
-                <Input
-                  id={`${fieldId}-world`}
-                  placeholder={t("bingo.createDialog.worldPlaceholder")}
-                  {...form.register("world")}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${fieldId}-description`}>
-                {t("bingo.createDialog.descriptionLabel")}
-              </Label>
-              <Textarea
-                id={`${fieldId}-description`}
-                rows={2}
-                {...form.register("description")}
-              />
-            </div>
-          </BandSection>
+          <BingoEditGeneralSection form={form} fieldId={fieldId} />
 
-          <BandSection
-            id="bingo-settings-rules"
-            title={t("bingo.editSections.rules")}
-          >
-            <div className="space-y-2">
-              <Label id={`${fieldId}-mode`}>
-                {t("bingo.createDialog.mode")}
-              </Label>
-              <Controller
-                control={form.control}
-                name="mode"
-                render={({ field }) => (
-                  <OptionCardGroup
-                    aria-labelledby={`${fieldId}-mode`}
-                    value={field.value}
-                    onChange={field.onChange}
-                    disabled={structureLocked}
-                    options={[
-                      {
-                        value: "RACE",
-                        title: t("bingo.mode.RACE"),
-                        description: t("bingo.modeDescription.RACE"),
-                      },
-                      {
-                        value: "LOCKOUT",
-                        title: t("bingo.mode.LOCKOUT"),
-                        description: t("bingo.modeDescription.LOCKOUT"),
-                      },
-                    ]}
-                  />
-                )}
-              />
-            </div>
-
-            <Controller
-              control={form.control}
-              name="size"
-              render={({ field }) => (
-                <BingoBoardSizeField
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={structureLocked}
-                  hint={sizeHint}
-                />
-              )}
-            />
-
-            <div className="space-y-2">
-              <Label id={`${fieldId}-status`}>
-                {t("bingo.createDialog.status")}
-              </Label>
-              <Controller
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <div
-                    role="group"
-                    aria-labelledby={`${fieldId}-status`}
-                    className="flex flex-wrap gap-1.5"
-                  >
-                    {BINGO_STATUSES.map((candidate) => (
-                      <Button
-                        key={candidate}
-                        type="button"
-                        size="sm"
-                        variant={
-                          field.value === candidate ? "default" : "outline"
-                        }
-                        aria-pressed={field.value === candidate}
-                        onClick={() => field.onChange(candidate)}
-                      >
-                        {t(`bingo.status.${candidate}`)}
-                      </Button>
-                    ))}
-                  </div>
-                )}
-              />
-            </div>
-          </BandSection>
+          <BingoEditRulesSection
+            form={form}
+            fieldId={fieldId}
+            structureLocked={structureLocked}
+            sizeHint={sizeHint}
+          />
 
           <BandSection
             id="bingo-settings-scoring"

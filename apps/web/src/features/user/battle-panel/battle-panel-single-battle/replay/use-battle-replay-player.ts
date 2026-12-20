@@ -114,6 +114,7 @@ export const useBattleReplayPlayer = ({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Keeps the imperative 2D canvas surface painted in sync with layout, pacing, sprite loading, motion preference, and scrubbed time.
   useEffect(() => {
+    // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- paints the canvas; no data reaches a parent component
     paintCanvasFromEffect(currentTimeRef.current);
   }, [layout, pacingMode, assets, prefersReducedMotion, currentTimeMs]);
 

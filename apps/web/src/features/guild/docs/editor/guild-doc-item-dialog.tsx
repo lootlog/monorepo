@@ -1,25 +1,18 @@
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { ItemSearchHitContent } from "@/components/tiles/item-search-hit-content";
 import { formatItemHid, parseItemHid } from "@/lib/utils/hid-detection";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@lootlog/ui/components/command";
+import { Command, CommandInput } from "@lootlog/ui/components/command";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
 } from "@lootlog/ui/components/dialog";
-import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
-import { Check, Package } from "lucide-react";
+import { Package } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { GuildDocItemCandidateList } from "./guild-doc-item-candidate-list";
+import { GuildDocItemIdField } from "./guild-doc-item-id-field";
 import type { GuildDocItem } from "./guild-doc-item-node";
 import {
   useGuildDocItemCandidates,
@@ -97,25 +90,6 @@ export const GuildDocItemDialog = ({
     onOpenChange(false);
   };
 
-  const renderCandidate = (candidate: ItemCandidate) => (
-    <CommandItem
-      key={candidate.key}
-      value={candidate.key}
-      onSelect={() => setSelected(candidate)}
-      className="min-h-11"
-    >
-      <ItemSearchHitContent item={{ ...candidate.item, lvl: candidate.lvl }} />
-      <Check
-        aria-hidden="true"
-        className={
-          chosen?.key === candidate.key
-            ? "size-4 text-primary"
-            : "size-4 opacity-0"
-        }
-      />
-    </CommandItem>
-  );
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -144,63 +118,19 @@ export const GuildDocItemDialog = ({
                 placeholder={t("docs.itemDialog.searchPlaceholder")}
                 onValueChange={handleSearchChange}
               />
-              <CommandList className="max-h-64">
-                {candidates.showEmpty && (
-                  <CommandEmpty>{t("docs.itemDialog.empty")}</CommandEmpty>
-                )}
-                {candidates.current && (
-                  <CommandGroup heading={t("docs.itemDialog.current")}>
-                    {renderCandidate(candidates.current)}
-                  </CommandGroup>
-                )}
-                {candidates.loot && (
-                  <CommandGroup heading={t("docs.itemDialog.fromLoots")}>
-                    {renderCandidate(candidates.loot)}
-                  </CommandGroup>
-                )}
-                {candidates.catalog.length > 0 && (
-                  <CommandGroup heading={t("docs.itemDialog.fromCatalog")}>
-                    {candidates.catalog.map(renderCandidate)}
-                  </CommandGroup>
-                )}
-                {candidates.catalogError && (
-                  <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                    {t("docs.itemDialog.searchError")}
-                  </p>
-                )}
-              </CommandList>
+              <GuildDocItemCandidateList
+                candidates={candidates}
+                chosenKey={chosen?.key}
+                onSelect={setSelected}
+              />
             </Command>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="guild-doc-item-id">
-              {t("docs.itemDialog.itemId")}
-            </Label>
-            <Input
-              id="guild-doc-item-id"
-              name="guild-doc-item-id"
-              autoComplete="off"
-              spellCheck={false}
-              className="font-mono"
-              value={itemIdInput}
-              placeholder="ITEM#…"
-              aria-invalid={itemIdInvalid}
-              aria-describedby="guild-doc-item-id-hint"
-              onChange={(event) => setItemIdInput(event.target.value)}
-            />
-            <p
-              id="guild-doc-item-id-hint"
-              className={
-                itemIdInvalid
-                  ? "text-xs text-destructive"
-                  : "text-xs text-muted-foreground"
-              }
-            >
-              {itemIdInvalid
-                ? t("docs.itemDialog.itemIdInvalid")
-                : t("docs.itemDialog.itemIdHint")}
-            </p>
-          </div>
+          <GuildDocItemIdField
+            value={itemIdInput}
+            invalid={itemIdInvalid}
+            onChange={setItemIdInput}
+          />
 
           <DialogFooter>
             <Button

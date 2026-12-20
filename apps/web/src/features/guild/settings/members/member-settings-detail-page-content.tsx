@@ -1,4 +1,4 @@
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { canManageGuild } from "@/lib/guild-permissions";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
 import { useMemberActivity } from "@/features/guild/settings/members/use-member-activity";

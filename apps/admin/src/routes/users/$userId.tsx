@@ -41,7 +41,7 @@ function UserPage() {
           <RolesForm
             key={user.roles.join()}
             userId={user.id}
-            roles={user.roles}
+            initialRoles={user.roles}
           />
         </Section>
         <Section

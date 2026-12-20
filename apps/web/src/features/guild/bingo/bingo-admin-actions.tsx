@@ -2,7 +2,7 @@ import type { BingoBoardSummaryResponseDtoStatus } from "@lootlog/client/main";
 import {
   DETAIL_BAR_BUTTON,
   DETAIL_BAR_ICON_BUTTON,
-} from "@/components/common/detail-bar";
+} from "@/components/common/detail-bar-buttons";
 import { ROUTES } from "@/config/routes";
 import { Button } from "@lootlog/ui/components/button";
 import {

@@ -48,6 +48,7 @@ export const LootDrawResult = ({
       entrantsCount={draw.entrants.length}
       entrants={draw.entrants.map((entrant, index) => (
         <LootDrawEntrantRow
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- a draw is immutable and entrants may share a name; the index is the entrant's ticket position
           key={`${entrant.name}:${index}`}
           index={index}
           entrant={entrant}

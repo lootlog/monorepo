@@ -1,3 +1,7 @@
+import {
+  DESKTOP_WINDOW_ANIMATION,
+  endsWindowAnimation,
+} from "@/components/draggable-window/window-animation-end";
 import { cn } from "cn";
 import {
   useEffect,
@@ -137,12 +141,8 @@ export const CommandOverlay: FC<CommandOverlayProps> = ({
           },
         )}
         onAnimationEnd={(event) => {
-          if (event.currentTarget !== event.target) return;
-
-          if (phase !== "enter" && phase !== "exit") return;
-
-          if (event.animationName !== `ll-window-${phase}`) return;
-          onAnimationEnd();
+          if (endsWindowAnimation(event, DESKTOP_WINDOW_ANIMATION, phase))
+            onAnimationEnd();
         }}
       >
         {children}

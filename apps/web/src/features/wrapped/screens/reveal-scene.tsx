@@ -1,6 +1,6 @@
 import { WrappedNpc } from "../wrapped-npc";
 import { WrappedOutfit } from "../wrapped-outfit";
-import { artUrl } from "../wrapped-art";
+import { artUrl } from "../wrapped-art-url";
 import type { WrappedArt } from "../wrapped-screen";
 
 const HERO_NPC = { width: 250, height: 220 };

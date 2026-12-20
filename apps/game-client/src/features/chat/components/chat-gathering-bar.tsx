@@ -1,6 +1,5 @@
 import { useReadyRoomWithdrawal } from "@/features/party-finder/hooks/use-ready-room-withdrawal";
 import { ChatAvailableGatherings } from "./chat-available-gatherings";
-import { CHAT_GATHERING_ACTION_CLASS } from "../chat.constants";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,11 +19,11 @@ import {
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import { useGameStore } from "@/store/game.store";
 import { buildCurrentCharacterPayload } from "@/lib/api/generated-helpers";
-import { Button } from "@/components/ui/button";
 import {
   getHiddenPartyGatheringsScopeKey,
   useHiddenPartyGatheringsStore,
 } from "@/store/hidden-party-gatherings.store";
+import { ChatGatheringStaleNotice } from "./chat-gathering-stale-notice";
 import { ChatHiddenGatherings } from "./chat-hidden-gatherings";
 
 export function selectFeaturedGathering(
@@ -262,28 +261,11 @@ export function ChatGatheringBar({
           </p>
         )}
         {discovery.isStale ? (
-          <div className="ll:flex ll:items-center ll:gap-1 ll:px-1.5">
-            <p
-              role="status"
-              className="ll:m-0 ll:min-w-0 ll:flex-1 ll:text-amber-200"
-            >
-              {t(hasError ? "gatherings.failed" : "gatherings.stale")}
-            </p>
-            <Button
-              size="xs"
-              type="button"
-              variant="ghost"
-              className={CHAT_GATHERING_ACTION_CLASS}
-              disabled={discovery.isFetching}
-              onClick={() => void discovery.refetch()}
-            >
-              {t(
-                discovery.isFetching
-                  ? "gatherings.refreshing"
-                  : "gatherings.retry",
-              )}
-            </Button>
-          </div>
+          <ChatGatheringStaleNotice
+            failed={hasError}
+            fetching={discovery.isFetching}
+            onRetry={() => void discovery.refetch()}
+          />
         ) : null}
       </div>
     ),

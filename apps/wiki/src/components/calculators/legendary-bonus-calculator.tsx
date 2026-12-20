@@ -1,14 +1,6 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
-import { Field, FieldLabel } from "@lootlog/ui/components/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@lootlog/ui/components/select";
 import { parseItemStatEntries } from "@lootlog/domain/item-stat";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useWornItems } from "@/hooks/use-worn-items";
@@ -36,6 +28,7 @@ import { CalculatorFromSetButton } from "./calculator-from-set-button";
 import type { CalculatorPrefill } from "./calculator-list";
 import { CalculatorNumberField } from "./calculator-number-field";
 import { CalculatorResults } from "./calculator-results";
+import { CalculatorSelectField } from "./calculator-select-field";
 
 const MAX_ITEMS = 10;
 
@@ -57,7 +50,6 @@ export function LegendaryBonusCalculator({
 }: {
   prefill: CalculatorPrefill;
 }) {
-  const bonusFieldId = useId();
   const { set } = useEquipmentSet();
   const wornItems = useWornItems();
 
@@ -147,29 +139,13 @@ export function LegendaryBonusCalculator({
       }
     >
       <div className={CALCULATOR_FIELDS}>
-        <Field>
-          <FieldLabel htmlFor={bonusFieldId}>
-            {t("calculators.legendary.bonus")}
-          </FieldLabel>
-          <Select
-            value={bonus}
-            onValueChange={(value) => {
-              if (value && isCalculableLegendaryBonus(value)) setBonus(value);
-            }}
-            items={BONUS_OPTIONS}
-          >
-            <SelectTrigger id={bonusFieldId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {BONUS_OPTIONS.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <CalculatorSelectField
+          label={t("calculators.legendary.bonus")}
+          value={bonus}
+          options={BONUS_OPTIONS}
+          isValue={isCalculableLegendaryBonus}
+          onChange={setBonus}
+        />
         <CalculatorNumberField
           label={t("calculators.characterLevel")}
           value={characterLevel}

@@ -98,6 +98,7 @@ export function ItemComparisonTable({ items }: ItemComparisonTableProps) {
 
                   return (
                     <TableCell
+                      // oxlint-disable-next-line react-doctor/no-array-index-as-key -- cells are the positional columns of the compared items, and the same item can be compared twice
                       key={items[index]?.item.id ?? index}
                       className={cn(
                         "h-auto px-2 py-2 align-top text-sm whitespace-normal tabular-nums transition-colors duration-300 [overflow-wrap:anywhere] motion-reduce:transition-none sm:px-3",

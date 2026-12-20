@@ -160,6 +160,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
 
   return (
     <TooltipTrigger handle={tooltipHandle} payload={popupKey} asChild>
+      {/* oxlint-disable-next-line react-doctor/no-static-element-interactions -- focusable only as the target of the keyboard context-menu key; the timer has no action of its own */}
       <div
         {...menuTarget}
         tabIndex={0}

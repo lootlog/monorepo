@@ -181,6 +181,7 @@ export const exportReplayToMp4 = async (
         reducedMotion: false,
       });
 
+      // oxlint-disable-next-line react-doctor/async-await-in-loop -- the encoder takes frames in order and applies backpressure through this promise
       await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
 
       if (frame % 4 === 0 || frame === totalFrames - 1) {

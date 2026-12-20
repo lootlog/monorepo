@@ -15,6 +15,7 @@ export function MasteryQueueList({
     <ol aria-label={label} className="flex flex-wrap gap-1 text-xs">
       {actions.map((action, index) => (
         <li
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- an ordered queue repeats the same action, so only the position tells entries apart
           key={`${index}-${action}`}
           className="rounded-md border border-border px-1.5 py-0.5 tabular-nums"
         >

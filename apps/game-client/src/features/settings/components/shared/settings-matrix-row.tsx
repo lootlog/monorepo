@@ -63,7 +63,9 @@ export const SettingsMatrixRow: FC<SettingsMatrixRowProps> = ({
         {title}
       </th>
       {cells.map((cell, index) => (
+        // oxlint-disable-next-line react-doctor/click-events-have-key-events -- the cell only widens the pointer target of the switch it holds, which keyboard users operate directly
         <td
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- cells are the positional columns of the matrix
           key={index}
           data-matrix-column={index}
           onClick={forwardCellClick}

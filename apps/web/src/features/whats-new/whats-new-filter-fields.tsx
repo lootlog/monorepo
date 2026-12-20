@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FilterPanelField } from "@/components/filters/filter-panel-field";
 import type { useWhatsNewFilters } from "@/components/whats-new/use-whats-new-filters";
-import { WHATS_NEW_SURFACE_ICONS } from "@/components/whats-new/whats-new-surfaces";
+import { WHATS_NEW_SURFACE_ICONS } from "@/components/whats-new/whats-new-surface-icons";
 
 type WhatsNewFilters = ReturnType<typeof useWhatsNewFilters>;
 

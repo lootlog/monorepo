@@ -5,10 +5,6 @@ import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
 import { EmptyNotice } from "@/components/common/empty-notice";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSkillTree } from "@/hooks/use-skill-tree";
@@ -20,7 +16,6 @@ import {
 } from "@lootlog/domain/battle-mastery";
 import {
   SKILL_TIER_LEVELS,
-  type SkillDefinition,
   skillPlanLevel,
   skillPointsAt,
   skillRankRange,
@@ -32,15 +27,12 @@ import {
 import { SetBattleMastery } from "./set-battle-mastery";
 import { SkillNode } from "./skill-node";
 import { SkillPanel } from "./skill-panel";
-import { SkillPoints } from "./skill-points";
 import { SkillTier } from "./skill-tier";
-
-const SKILL_FILTERS = ["all", "active", "passive", "learned"] as const;
-
-type SkillFilter = (typeof SKILL_FILTERS)[number];
-
-const isSkillFilter = (value: unknown): value is SkillFilter =>
-  SKILL_FILTERS.some((filter) => filter === value);
+import { SkillsToolbar } from "./skills-toolbar";
+import {
+  matchesSkillFilter,
+  type SkillFilter,
+} from "@/lib/skills/skill-filter";
 
 export function SetSkills() {
   const { set, setSkillRank, resetSkills, changeMastery } = useEquipmentSet();
@@ -53,19 +45,6 @@ export function SetSkills() {
   const total = skillPointsAt(set.level);
   const selected = tree?.find((skill) => skill.id === chosen?.id) ?? tree?.[0];
   const canQueue = set.mastery.actions.length < BATTLE_MASTERY_SLOTS;
-
-  const matchesFilter = (skill: SkillDefinition) => {
-    switch (filter) {
-      case "all":
-        return true;
-      case "active":
-        return skill.active;
-      case "passive":
-        return !skill.active;
-      case "learned":
-        return (set.skills[skill.id] ?? 0) > 0;
-    }
-  };
 
   const panel =
     tree && selected ? (
@@ -114,42 +93,13 @@ export function SetSkills() {
         </div>
       ) : (
         <>
-          <div
-            className={cn(
-              "flex flex-col gap-3 border-b border-border py-4",
-              LIST_TILE_INSET_CLASS,
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <SkillPoints spent={spent} total={total} />
-              <ToggleGroup
-                aria-label={t("skills.filter")}
-                variant="outline"
-                size="sm"
-                spacing={1}
-                value={[filter]}
-                onValueChange={([pressed]) =>
-                  setFilter(isSkillFilter(pressed) ? pressed : "all")
-                }
-              >
-                {SKILL_FILTERS.map((option) => (
-                  <ToggleGroupItem key={option} value={option}>
-                    {t(`skills.filters.${option}`)}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            {spent > total ? (
-              <p className="text-sm text-destructive">
-                {t("skills.overBudget", { over: spent - total })}
-              </p>
-            ) : null}
-            {set.level === null ? (
-              <p className="text-xs text-muted-foreground">
-                {t("skills.assumedLevel")}
-              </p>
-            ) : null}
-          </div>
+          <SkillsToolbar
+            spent={spent}
+            total={total}
+            filter={filter}
+            isLevelAssumed={set.level === null}
+            onFilterChange={setFilter}
+          />
           <div className="grid @5xl/skills:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="@container/tree divide-y divide-border/60 @5xl/skills:border-r @5xl/skills:border-border">
               {SKILL_TIER_LEVELS.map((tierLevel) => {
@@ -186,7 +136,9 @@ export function SetSkills() {
                           set.level,
                         )}
                         isSelected={skill.id === selected?.id}
-                        isDimmed={!matchesFilter(skill)}
+                        isDimmed={
+                          !matchesSkillFilter(filter, skill, set.skills)
+                        }
                         canQueue={canQueue}
                         onSelect={() => setChosen({ id: skill.id })}
                         onRankChange={(rank) => setSkillRank(skill.id, rank)}

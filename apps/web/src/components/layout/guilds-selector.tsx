@@ -1,22 +1,20 @@
-import { orderGuilds } from "@lootlog/domain/guild-preferences";
 import { GuildNavCreate } from "@/components/layout/guild-nav-create";
 import { GuildNavItem } from "@/components/layout/guild-nav-item";
 import { GuildReorderItem } from "@/components/layout/guild-reorder-item";
 import { GuildsRefreshButton } from "@/components/layout/guilds-refresh-button";
 import { GuildsRail } from "@/components/layout/guilds-rail";
 import { LootlogStrip } from "@/components/layout/lootlog-strip";
+import { useGuildVisibilityToggle } from "@/components/layout/use-guild-visibility-toggle";
 import { useRailGuildId } from "@/hooks/context/use-guild-id";
 import { Reorder } from "framer-motion";
-import { useState, type FC } from "react";
+import { useGuildRailOrder } from "./use-guild-rail-order";
+import type { FC } from "react";
 import { GuildsSelectorSkeleton } from "@/components/layout/guilds-selector-skeleton";
 import { useLootUnreadCounts } from "@/contexts/loot-unread-context";
 import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { refreshCurrentUserGuilds } from "@/lib/current-user-guilds";
-import {
-  useUpdateUserPreferences,
-  useUserPreferences,
-} from "@/hooks/api/user/use-user-preferences";
+import { useUserPreferences } from "@/hooks/api/user/use-user-preferences";
 
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";
@@ -64,111 +62,15 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
   const { guildId: currentGuildId, isOpening: isOpeningGuild } =
     useRailGuildId();
 
-  const [localGuilds, setLocalGuilds] = useState<typeof guilds>();
-  const [isDragging, setIsDragging] = useState(false);
-  const [pendingOrder, setPendingOrder] = useState<string[] | null>(null);
-  const updateUserPreferences = useUpdateUserPreferences();
+  const toggleGuildVisibility = useGuildVisibilityToggle();
 
-  const { mutate: updatePreferences, mutateFromCurrent } =
-    updateUserPreferences;
-
-  const getOrderedGuilds = () => {
-    if (!guilds?.length) {
-      return [];
-    }
-
-    return orderGuilds(guilds, preferencesQuery.data?.guildsOrder);
-  };
-
-  const orderedGuilds = getOrderedGuilds();
-  const orderedGuildsKey = orderedGuilds.map((guild) => guild.id).join(":");
-  const pendingOrderKey = pendingOrder?.join(":");
-
-  if (!isDragging && pendingOrder && orderedGuildsKey === pendingOrderKey) {
-    setPendingOrder(null);
-  }
-
-  const handleReorder = (newGuilds: typeof guilds) => {
-    if (!newGuilds) return;
-
-    setLocalGuilds(newGuilds);
-
-    const orderIds = newGuilds.map((guild) => guild.id);
-    setPendingOrder(orderIds);
-  };
-
-  const handleDragStart = () => {
-    setIsDragging(true);
-  };
-
-  const handleDragEnd = () => {
-    setIsDragging(false);
-
-    if (pendingOrder && orderedGuildsKey !== pendingOrderKey) {
-      updatePreferences(
-        { guildsOrder: pendingOrder },
-        {
-          onSettled: () => setPendingOrder(null),
-        },
-      );
-    }
-  };
-
-  const toggleGuildVisibility = (
-    guildId: string,
-    guildName: string,
-    isHidden: boolean,
-  ) => {
-    const confirmedHiddenGuildIds = preferencesQuery.data?.hiddenGuildIds ?? [];
-
-    const nextHiddenGuildIds = isHidden
-      ? confirmedHiddenGuildIds.filter(
-          (hiddenGuildId) => hiddenGuildId !== guildId,
-        )
-      : [...confirmedHiddenGuildIds, guildId];
-
-    updatePreferences(
-      { hiddenGuildIds: nextHiddenGuildIds },
-      {
-        onSuccess: () => {
-          toast.success(
-            t(
-              isHidden
-                ? "settings.servers.shownToast"
-                : "settings.servers.hiddenToast",
-              { name: guildName },
-            ),
-            {
-              action: {
-                label: t("common.actions.undo"),
-                onClick: () =>
-                  mutateFromCurrent((current) => {
-                    const currentHiddenGuildIds = current?.hiddenGuildIds ?? [];
-
-                    if (isHidden && !currentHiddenGuildIds.includes(guildId))
-                      return {
-                        hiddenGuildIds: [...currentHiddenGuildIds, guildId],
-                      };
-
-                    if (!isHidden)
-                      return {
-                        hiddenGuildIds: currentHiddenGuildIds.filter(
-                          (hiddenGuildId) => hiddenGuildId !== guildId,
-                        ),
-                      };
-
-                    return { hiddenGuildIds: currentHiddenGuildIds };
-                  }),
-              },
-            },
-          );
-        },
-        onError: () => {
-          toast.error(t("settings.servers.saveError"));
-        },
-      },
-    );
-  };
+  const {
+    guildList,
+    isDragging,
+    handleReorder,
+    handleDragStart,
+    handleDragEnd,
+  } = useGuildRailOrder(guilds, preferencesQuery.data?.guildsOrder);
 
   const refreshGuilds = useMutation({
     mutationFn: () => refreshCurrentUserGuilds(queryClient),
@@ -176,11 +78,6 @@ export const GuildsSelector: FC<GuildsSelectorProps> = ({
       toast.error(t("layout.guildsSelector.refreshError"));
     },
   });
-
-  const guildList =
-    isDragging || (pendingOrderKey && pendingOrderKey !== orderedGuildsKey)
-      ? (localGuilds ?? orderedGuilds)
-      : orderedGuilds;
 
   const { variant, axis, groupClassName, itemClassName, Frame } =
     ORIENTATIONS[orientation];

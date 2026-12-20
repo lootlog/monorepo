@@ -1,6 +1,7 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { TOptions } from "i18next";
 import { useState } from "react";
+import { PointsModifiedMark } from "../shared/points-modified-mark";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -8,7 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import { ChevronDown, Info, MapPin, Pencil } from "lucide-react";
+import { ChevronDown, MapPin, Pencil } from "lucide-react";
 import { cn } from "cn";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
@@ -204,24 +205,7 @@ export const KillParticipantRow = ({
         </span>
 
         <div className="flex items-center justify-end gap-1">
-          {hasManualAdjustment ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    className="inline-flex size-6 shrink-0 items-center justify-center text-signal-timer"
-                    tabIndex={0}
-                    aria-label={t("events.points.modified")}
-                  >
-                    <Info className="size-3.5" />
-                  </span>
-                }
-              />
-              <TooltipContent>
-                <p>{t("events.points.modified")}</p>
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
+          {hasManualAdjustment ? <PointsModifiedMark /> : null}
           <span className="font-bold tabular-nums text-primary">
             {formatPoints(participant.points)}
           </span>

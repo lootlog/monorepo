@@ -7,7 +7,6 @@ import {
   ComboboxList,
   useComboboxAnchor,
 } from "@lootlog/ui/components/combobox";
-import { upperFirst } from "es-toolkit";
 import { useState } from "react";
 import { cn } from "cn";
 import {
@@ -22,100 +21,32 @@ import {
   LIST_GROUP_HEADING_CLASS,
   LIST_TILE_INSET_CLASS,
 } from "@lootlog/ui/lib/list-tile";
+import { LootSearchHitContent } from "./loot-search-hit-content";
 import {
-  LootSearchHitContent,
-  type LootSearchHit,
-} from "./loot-search-hit-content";
-import { getPlayerRowValue } from "./loot-search-presentation";
+  type LootSearchSuggestion,
+  getLootSearchStatusKey,
+  getLootSearchSuggestionGroups,
+} from "./loot-search-suggestions";
 import { useLootSearchCommand } from "./use-loot-search-command";
-
-type Suggestion = { value: string; hit: LootSearchHit; select: () => void };
-
-type SuggestionGroup = { label: string; suggestions: Suggestion[] };
 
 export const LootSearchField = () => {
   const [open, setOpen] = useState(false);
   const anchor = useComboboxAnchor();
+
+  const command = useLootSearchCommand({ open, onOpenChange: setOpen });
 
   const {
     t,
     searchQuery,
     setSearchQuery,
     trimmedSearch,
-    world,
     canSearchDirectly,
     handleDirectSearch,
-    showKeepTyping,
-    isHidInput,
-    isHid,
-    isHidLoading,
-    isHidError,
-    showHidNotFound,
-    hidItem,
-    handleSelectItemByHid,
-    showSearchLoading,
-    showSearchError,
-    showSearchResults,
-    npcResults,
-    handleSelectNpc,
-    itemResults,
-    handleSelectItem,
-    playerResults,
-    handleSelectPlayer,
-    showNoResults,
-  } = useLootSearchCommand({ open, onOpenChange: setOpen });
+  } = command;
 
-  const allGroups: SuggestionGroup[] = [
-    {
-      label: t("loots.searchCommand.itemById"),
-      suggestions:
-        isHid && hidItem
-          ? [
-              {
-                value: `hid-${hidItem.hid}`,
-                hit: { kind: "hid", item: hidItem, term: trimmedSearch },
-                select: () => handleSelectItemByHid(hidItem.hid),
-              },
-            ]
-          : [],
-    },
-    {
-      label: t("loots.searchCommand.npcs"),
-      suggestions: showSearchResults
-        ? npcResults.map((npc) => ({
-            value: `npc-${npc.name}`,
-            hit: { kind: "npc", npc },
-            select: () => handleSelectNpc(npc),
-          }))
-        : [],
-    },
-    {
-      label: t("loots.searchCommand.items"),
-      suggestions: showSearchResults
-        ? itemResults.map((item) => ({
-            value: `item-${item.name}`,
-            hit: { kind: "item", item },
-            select: () => handleSelectItem(item),
-          }))
-        : [],
-    },
-    {
-      label: world
-        ? t("loots.searchCommand.playersOnWorld", { world: upperFirst(world) })
-        : t("loots.searchCommand.players"),
-      suggestions: showSearchResults
-        ? playerResults.map((player) => ({
-            value: getPlayerRowValue(player),
-            hit: { kind: "player", player, world },
-            select: () => handleSelectPlayer(player),
-          }))
-        : [],
-    },
-  ];
+  const groups = getLootSearchSuggestionGroups(command);
 
-  const groups = allGroups.filter((group) => group.suggestions.length > 0);
-
-  const directSuggestion: Suggestion | null = canSearchDirectly
+  const directSuggestion: LootSearchSuggestion | null = canSearchDirectly
     ? {
         value: "direct-search",
         hit: { kind: "direct", term: trimmedSearch },
@@ -129,19 +60,7 @@ export const LootSearchField = () => {
   ];
 
   const values = suggestions.map((suggestion) => suggestion.value);
-
-  const statuses: [boolean, string][] = [
-    [showKeepTyping, "loots.searchCommand.keepTyping"],
-    [isHidInput && !isHid, "loots.searchCommand.hidInvalidTitle"],
-    [isHid && isHidLoading, "loots.searchCommand.hidLoadingTitle"],
-    [isHid && isHidError, "loots.searchCommand.hidErrorTitle"],
-    [showHidNotFound, "loots.searchCommand.hidNotFoundTitle"],
-    [showSearchLoading, "loots.searchCommand.loading"],
-    [showSearchError, "common.searchUnavailable"],
-    [showNoResults, "loots.searchCommand.noResults"],
-  ];
-
-  const statusKey = statuses.find(([applies]) => applies)?.[1];
+  const statusKey = getLootSearchStatusKey(command);
   const status = statusKey ? t(statusKey) : null;
 
   return (

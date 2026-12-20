@@ -2,22 +2,26 @@ import { useTimerFilters } from "@/features/timers/hooks/use-timer-filters";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import type { Timer } from "@/api/timers.api";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { AddTimerPanel } from "@/features/timers/components/add-timer-panel";
 import { TimersActions } from "@/features/timers/components/timers-actions";
 import { TimersContent } from "@/features/timers/components/timers-content";
 import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useTimerListProjection } from "@/features/timers/hooks/use-timer-list-projection";
+import { UnderBagTimersHeader } from "@/features/timers/components/under-bag-timers-header";
+import { useTimersLoadState } from "@/features/timers/hooks/use-timers-load-state";
 import { UnderBagTimers } from "@/features/timers/under-bag-timers";
-import { useTimers } from "@/hooks/api/use-timers";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { DEFAULT_TIMERS_FILTERS, useTimersStore } from "@/store/timers.store";
 import { GLOBAL_TIMER_SETTINGS_KEY } from "@/store/timer-settings-sync";
 import { useWindowsStore } from "@/store/windows.store";
 import { useAddTimerAccess } from "@/features/timers/hooks/use-add-timer-access";
 
-const EMPTY_TIMERS: Timer[] = [];
+const forSettings = <Entry,>(
+  bySettingsKey: Record<string, Entry[] | undefined>,
+  settingsKey: string | undefined,
+): Entry[] =>
+  settingsKey === undefined ? [] : (bySettingsKey[settingsKey] ?? []);
 
 interface TimersViewProps {
   isOpen: boolean;
@@ -78,18 +82,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
     })),
   );
 
-  const {
-    data: timers,
-    error: timersError,
-    isFetching: timersFetching,
-    isPending: timersLoading,
-    refetch: refetchTimers,
-  } = useTimers({ world: desiredWorld });
-
-  const hasTimersResponse = timers !== undefined;
-  const initialTimersLoading = timersLoading && !hasTimersResponse;
-  const timersRefreshError = Boolean(timersError) && hasTimersResponse;
-  const timersRefreshing = timersFetching && hasTimersResponse;
+  const timersLoad = useTimersLoadState(desiredWorld);
   const [showHiddenTimers, setShowHiddenTimers] = useState(false);
 
   const settingsKey = generalConfig.timersGrouping
@@ -98,8 +91,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
 
   const { filters, setFilters } = useTimerFilters(settingsKey, desiredWorld);
 
-  const hiddenTimersForSettings =
-    settingsKey === undefined ? [] : (hiddenTimers[settingsKey] ?? []);
+  const hiddenTimersForSettings = forSettings(hiddenTimers, settingsKey);
 
   const deferredSearchText = useDeferredValue(timerFiltersSearchText);
 
@@ -123,13 +115,12 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
       colorFiltersEnabled,
       customLists,
       hiddenTimers: hiddenTimersForSettings,
-      pinnedTimers:
-        settingsKey === undefined ? [] : (pinnedTimers[settingsKey] ?? []),
+      pinnedTimers: forSettings(pinnedTimers, settingsKey),
       removeTimerAfterMs: generalConfig.removeTimerAfterMs,
       sortOrder: timersSortOrder,
       timersColors,
     },
-    timers: timers ?? EMPTY_TIMERS,
+    timers: timersLoad.timers,
   });
 
   const handleAddTimer = () => {
@@ -192,14 +183,12 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
       legacyAppearance={displayConfig.legacyAppearance}
       onResetFilters={handleResetFilters}
       compactView={effectiveCompactView}
-      error={!hasTimersResponse ? timersError : null}
-      initialLoading={initialTimersLoading}
-      onRetry={() => {
-        void refetchTimers();
-      }}
-      refreshError={timersRefreshError}
-      refreshing={timersRefreshing}
-      hasData={hasTimersResponse}
+      error={timersLoad.initialError}
+      initialLoading={timersLoad.initialLoading}
+      onRetry={timersLoad.retry}
+      refreshError={timersLoad.refreshError}
+      refreshing={timersLoad.refreshing}
+      hasData={timersLoad.hasData}
       overlay={addTimerOverlay}
     />
   );
@@ -207,17 +196,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
   if (isUnderBag) {
     return (
       <UnderBagTimers>
-        {actions && (
-          <div className="ll:-mt-1 ll:grid ll:h-7 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1">
-            <div className="ll:flex ll:items-center ll:justify-self-start">
-              {actions}
-            </div>
-            <p className="ll:min-w-0 ll:truncate ll:text-center ll:text-xs ll:font-semibold ll:leading-none ll:tracking-wide ll:text-foreground">
-              {t("underBag.title")}
-            </p>
-            <div aria-hidden="true" />
-          </div>
-        )}
+        {actions && <UnderBagTimersHeader actions={actions} />}
         {content}
       </UnderBagTimers>
     );

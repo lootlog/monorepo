@@ -1,10 +1,8 @@
 import { withBattleAi } from "@lootlog/domain/battle-tactics";
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { formatNumber } from "@lootlog/domain/locale";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
 import {
@@ -15,11 +13,8 @@ import {
 import { randomSeed } from "@/lib/fight/fight-random";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import type { Fighters } from "@/lib/fight/fight-run";
-import { masteryActionName } from "@/components/skills/basic-mastery-actions";
-import { MasteryQueueList } from "@/components/skills/mastery-queue-list";
-import { TacticRuleList } from "@/components/tactics/tactic-rule-list";
+import { FightMasteryProposal } from "./fight-mastery-proposal";
 import { FightOptimizerAction } from "./fight-optimizer-action";
-import { formatShare } from "./fight-stat-rows";
 
 type FightMasteryOptimizerProps = {
   fighters: Fighters | null;
@@ -100,8 +95,6 @@ export function FightMasteryOptimizer({
     setRun({ ...run, appliedTo: "pending" });
   };
 
-  const isBetter = proposal?.improves ?? false;
-
   const skillName = (skillId: number) =>
     fighters?.mine.tactics.actives.find((skill) => skill.id === skillId)?.name;
 
@@ -139,55 +132,12 @@ export function FightMasteryOptimizer({
           </div>
         )}
         {proposal ? (
-          <div aria-live="polite" className="flex flex-col gap-2 text-sm">
-            <p className="text-pretty">
-              {isBetter
-                ? t("fightPage.optimizer.result", {
-                    current: formatShare(proposal.currentWinRate),
-                    proposed: formatShare(proposal.winRate),
-                    runs: formatNumber(proposal.runs),
-                  })
-                : t("fightPage.optimizer.noBetter", {
-                    current: formatShare(proposal.currentWinRate),
-                    runs: formatNumber(proposal.runs),
-                  })}
-            </p>
-            {isBetter ? (
-              <>
-                {proposal.tactics.rules.length > 0 ? (
-                  <TacticRuleList
-                    label={t("fightPage.optimizer.proposedRules")}
-                    rules={proposal.tactics.rules}
-                    actionName={(action) =>
-                      masteryActionName(action, skillName)
-                    }
-                  />
-                ) : null}
-                <MasteryQueueList
-                  label={t("fightPage.optimizer.proposedQueue")}
-                  actions={proposal.mastery.actions}
-                  skillName={skillName}
-                />
-                <p className="text-xs text-muted-foreground">
-                  {t(`buildFinder.fallback.${proposal.tactics.fallback}`)}
-                </p>
-                {isApplied ? (
-                  <p className="text-xs text-muted-foreground">
-                    {t("fightPage.optimizer.applied")}
-                  </p>
-                ) : (
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => apply(proposal)}
-                  >
-                    {t("fightPage.optimizer.apply")}
-                  </Button>
-                )}
-              </>
-            ) : null}
-          </div>
+          <FightMasteryProposal
+            proposal={proposal}
+            isApplied={isApplied}
+            skillName={skillName}
+            onApply={() => apply(proposal)}
+          />
         ) : null}
       </div>
     </SectionCard>

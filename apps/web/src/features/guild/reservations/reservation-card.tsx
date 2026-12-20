@@ -1,24 +1,19 @@
-import { CalendarClock, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
 import { Badge } from "@lootlog/ui/components/badge";
-import { Button } from "@lootlog/ui/components/button";
-import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { cn } from "cn";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { MemberIdentity } from "@/components/common/member-identity";
-import { MetaItem } from "@/components/common/meta-item";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
 import {
   getReservationCellClassName,
   RESERVATION_LIST_ROW_CLASS,
 } from "./reservation-collection-layout";
-import { PINNED_STAR_CLASS } from "@/components/common/pinned-star";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import { ReservationCardActions } from "./reservation-card-actions";
+import { ReservationCardStatus } from "./reservation-card-status";
 
 type ReservationCardProps = {
   spot: ReservationSpotsResponseDtoItem;
@@ -29,8 +24,6 @@ type ReservationCardProps = {
   viewMode?: ViewMode;
 };
 
-const formatTime = (timestamp: string) => timestampToDate(timestamp, "time");
-
 export function ReservationCard({
   spot,
   onOpen,
@@ -40,20 +33,7 @@ export function ReservationCard({
   viewMode = "grid",
 }: ReservationCardProps) {
   const { t } = useTranslation();
-  const { currentReservation, nextReservation } = spot;
-  const isOccupied = currentReservation !== null;
-
-  let statusTitle = t("reservations.card.freeNow");
-
-  if (currentReservation) {
-    statusTitle = t("reservations.card.occupiedUntil", {
-      time: formatTime(currentReservation.endsAt),
-    });
-  } else if (spot.availableUntil) {
-    statusTitle = t("reservations.card.freeUntil", {
-      time: formatTime(spot.availableUntil),
-    });
-  }
+  const isOccupied = spot.currentReservation !== null;
 
   const imageOccurrences = new Map<string, number>();
 
@@ -80,102 +60,16 @@ export function ReservationCard({
     </div>
   );
 
-  const status = (
-    <div className="flex min-w-0 flex-col gap-1">
-      <p className="flex min-w-0 items-center gap-2 text-sm leading-tight">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "size-2 shrink-0 rounded-full",
-            isOccupied ? "bg-signal-alert" : "bg-signal-ready",
-          )}
-        />
-        <span className="shrink-0 font-medium">{statusTitle}</span>
-        {currentReservation && (
-          <MemberIdentity
-            member={
-              currentReservation.author.userId
-                ? { userId: currentReservation.author.userId }
-                : undefined
-            }
-            fallback={{
-              name: currentReservation.author.displayName,
-              avatarUrl: currentReservation.author.avatarUrl,
-            }}
-            display="name"
-            className="relative z-[2]"
-            nameClassName="leading-tight font-normal text-muted-foreground"
-          />
-        )}
-      </p>
-      {nextReservation && (
-        <MetaItem
-          icon={CalendarClock}
-          label={t("reservations.card.next")}
-          className="min-w-0 pl-0.5"
-        >
-          <span className="flex min-w-0 items-center whitespace-pre">
-            <MemberIdentity
-              member={
-                nextReservation.author.userId
-                  ? { userId: nextReservation.author.userId }
-                  : undefined
-              }
-              fallback={{
-                name: nextReservation.author.displayName,
-                avatarUrl: nextReservation.author.avatarUrl,
-              }}
-              display="name"
-              className="relative z-[2]"
-              nameClassName="text-xs leading-tight font-normal"
-            />
-            <span className="shrink-0">
-              {" · "}
-              {timestampToDate(
-                nextReservation.startsAt,
-                "weekdayDayMonthShortTime",
-              )}
-            </span>
-          </span>
-        </MetaItem>
-      )}
-    </div>
-  );
+  const status = <ReservationCardStatus spot={spot} />;
 
   const actions = (
-    <div className="flex shrink-0 items-center gap-2">
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        className="relative z-[2]"
-        disabled={pinDisabled}
-        loading={pinPending}
-        aria-label={
-          spot.isPinned
-            ? t("reservations.card.unpin", { name: spot.name })
-            : t("reservations.card.pin", { name: spot.name })
-        }
-        aria-pressed={spot.isPinned}
-        onClick={() => onPinChange(!spot.isPinned)}
-      >
-        <Star
-          className={cn(
-            "size-4 text-muted-foreground",
-            spot.isPinned && PINNED_STAR_CLASS,
-          )}
-        />
-      </Button>
-      <ChevronLink
-        render={<button type="button" onClick={onOpen} />}
-        aria-label={t("reservations.card.open", { name: spot.name })}
-        className="after:absolute after:inset-0 after:z-[1]"
-      >
-        <span className="max-sm:sr-only">
-          {t("reservations.card.schedule")}
-        </span>
-      </ChevronLink>
-    </div>
+    <ReservationCardActions
+      spot={spot}
+      onOpen={onOpen}
+      onPinChange={onPinChange}
+      pinPending={pinPending}
+      pinDisabled={pinDisabled}
+    />
   );
 
   return (

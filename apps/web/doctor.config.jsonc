@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "react-hooks-js/incompatible-library": "warn",
+    // Base UI composes links as `render={<a href />}`: the composing component supplies the
+    // content, which the rule cannot see, so every finding in the repository is a false positive.
+    "react-doctor/anchor-has-content": "off",
+    // The flagged lookups scan a handful of filter values, weekdays, or team seats, and
+    // `String.prototype.includes` is reported too. A Set per render costs more than it saves.
+    "react-doctor/js-set-map-lookups": "off",
+  },
+}

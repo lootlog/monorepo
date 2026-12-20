@@ -5,9 +5,10 @@ import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import type { BattleDurationStats, Streak } from "@/lib/api/battlelog-types";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
-import { Flame, Hourglass, Snowflake, Timer, Zap } from "lucide-react";
+import { Hourglass, Timer, Zap } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { BattleStreakTile } from "./battle-streak-tile";
 import { formatDuration } from "@/utils/date/format-duration";
 
 type BattleRecordsSectionProps = {
@@ -33,9 +34,6 @@ export function BattleRecordsSection({
   const loadingValue = <Skeleton className="h-7 w-20" />;
   const loadingDetail = <Skeleton className="h-4 w-24" />;
 
-  const isWinStreak = streak?.current.type === "wins";
-  const hasStreak = streak && streak.current.type !== "none";
-
   const battleLink = (
     battle: { battleId: string } | null | undefined,
   ): ReactNode =>
@@ -56,45 +54,10 @@ export function BattleRecordsSection({
       tiled
     >
       <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
-        <StatsTile
-          icon={isWinStreak || !hasStreak ? Flame : Snowflake}
-          label={t("battlePanel.statistics.currentStreak.title")}
-          value={
-            pending ? (
-              loadingValue
-            ) : hasStreak ? (
-              <span
-                className={
-                  isWinStreak
-                    ? BATTLE_TEXT_COLORS.metric.winStreak
-                    : BATTLE_TEXT_COLORS.metric.lossStreak
-                }
-              >
-                {t(
-                  isWinStreak
-                    ? "battlePanel.statistics.records.wins"
-                    : "battlePanel.statistics.records.losses",
-                  { count: streak.current.count },
-                )}
-              </span>
-            ) : (
-              "–"
-            )
-          }
-          detail={
-            pending
-              ? loadingDetail
-              : t("battlePanel.statistics.records.record", {
-                  value:
-                    hasStreak && !isWinStreak
-                      ? t("battlePanel.statistics.records.losses", {
-                          count: streak.longest.losses,
-                        })
-                      : t("battlePanel.statistics.records.wins", {
-                          count: streak.longest.wins,
-                        }),
-                })
-          }
+        <BattleStreakTile
+          streak={pending ? undefined : streak}
+          loadingValue={loadingValue}
+          loadingDetail={loadingDetail}
         />
         <StatsTile
           icon={Timer}

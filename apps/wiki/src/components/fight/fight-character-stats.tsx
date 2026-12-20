@@ -76,17 +76,18 @@ export function FightCharacterStats({
       <SectionCardContent variant="band" className="@container">
         <div className="grid gap-x-8 @3xl:grid-cols-2">
           {splitInTwo(statSections(mine.stats, opponent.stats)).map(
-            (column, index) => (
-              <div
-                key={index}
-                className="not-first:[&_thead]:sr-only @3xl:not-first:[&_thead]:not-sr-only"
-              >
-                <FightVersusTable
-                  caption={column.map(({ title }) => title).join(", ")}
-                  sections={column}
-                />
-              </div>
-            ),
+            (column) => {
+              const caption = column.map(({ title }) => title).join(", ");
+
+              return (
+                <div
+                  key={caption}
+                  className="not-first:[&_thead]:sr-only @3xl:not-first:[&_thead]:not-sr-only"
+                >
+                  <FightVersusTable caption={caption} sections={column} />
+                </div>
+              );
+            },
           )}
         </div>
       </SectionCardContent>

@@ -21,6 +21,103 @@ type AppLayoutProps = {
   userTitle: ReactNode;
 };
 
+type GuildRouteMatch =
+  | { status: string; loaderData?: unknown; error?: unknown }
+  | undefined;
+
+type AppLayoutRoute = {
+  shell: "standalone" | "user" | "guild";
+  guildShell: "ready" | "failed" | "fallback";
+  sidebar: "none" | "user" | "guild" | "placeholder";
+  guildRouteFailure: "forbidden" | "unavailable" | undefined;
+};
+
+const resolveGuildShell = (
+  match: GuildRouteMatch,
+  hasFailed: boolean,
+): AppLayoutRoute["guildShell"] => {
+  if (match?.status === "success" && match.loaderData !== undefined) {
+    return "ready";
+  }
+
+  return hasFailed ? "failed" : "fallback";
+};
+
+const resolveAppLayoutRoute = (
+  pathname: string,
+  match: GuildRouteMatch,
+): AppLayoutRoute => {
+  const hasFailed = match?.status === "error" || match?.status === "notFound";
+
+  const guildRouteFailure = hasFailed
+    ? getRouteErrorStatus(match.error) === 403
+      ? "forbidden"
+      : "unavailable"
+    : undefined;
+
+  const guildShell = resolveGuildShell(match, hasFailed);
+
+  if (pathname.startsWith("/reservation-sharing/invitations/")) {
+    return {
+      shell: "standalone",
+      guildShell,
+      sidebar: "none",
+      guildRouteFailure,
+    };
+  }
+
+  if (pathname === "/@me" || pathname.startsWith("/@me/")) {
+    return { shell: "user", guildShell, sidebar: "user", guildRouteFailure };
+  }
+
+  return {
+    shell: "guild",
+    guildShell,
+    sidebar:
+      match?.loaderData !== undefined || hasFailed ? "guild" : "placeholder",
+    guildRouteFailure,
+  };
+};
+
+const COMPACT_SIDEBAR_STYLE: CSSProperties & { "--sidebar-width": string } = {
+  "--sidebar-width": COMPACT_SIDEBAR_WIDTH,
+};
+
+const sidebarNavigationFor = ({
+  sidebar,
+  guildRouteFailure,
+}: AppLayoutRoute) => {
+  if (sidebar === "none") return null;
+
+  if (sidebar === "user") return <UserSidebarNav />;
+
+  return sidebar === "guild" ? (
+    <GuildsSidebarNav routeFailure={guildRouteFailure} />
+  ) : (
+    <GuildSidebarNavPlaceholder />
+  );
+};
+
+const shellFor = ({ shell, guildShell }: AppLayoutRoute) => {
+  if (shell === "standalone") {
+    return (
+      <StandaloneShell>
+        <Outlet />
+      </StandaloneShell>
+    );
+  }
+
+  return shell === "user" ? (
+    <UserShell>
+      <Outlet />
+    </UserShell>
+  ) : (
+    <GuildShell variant={guildShell}>
+      <Outlet />
+    </GuildShell>
+  );
+};
+
 export const AppLayout = ({ announcement, userTitle }: AppLayoutProps) => {
   const pathname = usePresentedPathname();
 
@@ -29,44 +126,8 @@ export const AppLayout = ({ announcement, userTitle }: AppLayoutProps) => {
       matches.find((match) => match.routeId === "/_authenticated/$guildId"),
   });
 
-  const isUserRoute = pathname === "/@me" || pathname.startsWith("/@me/");
-
-  const isStandaloneRoute = pathname.startsWith(
-    "/reservation-sharing/invitations/",
-  );
-
-  const hasResolvedGuildRoute =
-    guildRouteMatch?.status === "success" &&
-    guildRouteMatch.loaderData !== undefined;
-
-  const showGuildNav =
-    !isUserRoute && guildRouteMatch?.loaderData !== undefined;
-
-  const hasFailedGuildRoute =
-    guildRouteMatch?.status === "error" ||
-    guildRouteMatch?.status === "notFound";
-
-  const guildRouteFailure = hasFailedGuildRoute
-    ? getRouteErrorStatus(guildRouteMatch.error) === 403
-      ? "forbidden"
-      : "unavailable"
-    : undefined;
-
-  const isCompactSidebar = isStandaloneRoute;
-
-  const sidebarNavigation = isCompactSidebar ? null : isUserRoute ? (
-    <UserSidebarNav />
-  ) : showGuildNav || hasFailedGuildRoute ? (
-    <GuildsSidebarNav routeFailure={guildRouteFailure} />
-  ) : (
-    <GuildSidebarNavPlaceholder />
-  );
-
-  const sidebarStyle:
-    | (CSSProperties & { "--sidebar-width": string })
-    | undefined = isCompactSidebar
-    ? { "--sidebar-width": COMPACT_SIDEBAR_WIDTH }
-    : undefined;
+  const route = resolveAppLayoutRoute(pathname, guildRouteMatch);
+  const isCompactSidebar = route.shell === "standalone";
 
   return (
     <div
@@ -79,34 +140,14 @@ export const AppLayout = ({ announcement, userTitle }: AppLayoutProps) => {
         open
         keyboardShortcut={false}
         className="relative min-h-0 flex-1 md:overflow-hidden"
-        style={sidebarStyle}
+        style={isCompactSidebar ? COMPACT_SIDEBAR_STYLE : undefined}
       >
         <AppSidebar
           compact={isCompactSidebar}
-          navigation={sidebarNavigation}
+          navigation={sidebarNavigationFor(route)}
           userTitle={userTitle}
         />
-        {isStandaloneRoute ? (
-          <StandaloneShell>
-            <Outlet />
-          </StandaloneShell>
-        ) : isUserRoute ? (
-          <UserShell>
-            <Outlet />
-          </UserShell>
-        ) : (
-          <GuildShell
-            variant={
-              hasResolvedGuildRoute
-                ? "ready"
-                : hasFailedGuildRoute
-                  ? "failed"
-                  : "fallback"
-            }
-          >
-            <Outlet />
-          </GuildShell>
-        )}
+        {shellFor(route)}
       </SidebarProvider>
       <GlobalModals />
     </div>

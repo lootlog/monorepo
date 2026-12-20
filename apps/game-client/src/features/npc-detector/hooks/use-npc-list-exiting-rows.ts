@@ -39,6 +39,7 @@ export function useNpcListExitingRows({
         : [],
     );
 
+    // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- exit rows come from the previous commit kept in refs, so they cannot be derived while rendering
     setExitingNpcRows((currentRows) => {
       if (!animationEffectsEnabled) {
         return currentRows.length === 0 ? currentRows : [];

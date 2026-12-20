@@ -20,6 +20,7 @@ export const useReadyRoomWithdrawal = (
 
   const { applyUpdate } = useReadyRoomsCache();
 
+  // oxlint-disable-next-line react-doctor/query-mutation-missing-invalidation -- onSuccess applies the returned ready room update to the ready rooms cache
   const { mutateAsync, isPending: isWithdrawing } = useMutation({
     mutationFn: ({
       notificationId,
