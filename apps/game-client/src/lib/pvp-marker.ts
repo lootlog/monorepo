@@ -19,6 +19,11 @@ export const pvpIcons = {
   unknown: { color: "#aaa", path: combatIcons.swords },
 };
 
+const staleMarker = {
+  color: "#fcd34d",
+  path: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 6v6l4 2",
+};
+
 function tierOf(record: PvpRecord) {
   if (record.wins + record.losses < 5) return "unknown";
 
@@ -33,6 +38,13 @@ function tierOf(record: PvpRecord) {
   return "trophy";
 }
 
+function recordMarker(
+  record: PvpRecord,
+  tier: keyof typeof pvpIcons = tierOf(record),
+) {
+  return record.stale ? staleMarker : pvpIcons[tier];
+}
+
 export function markerFor(
   record: PvpRecord | undefined,
   enabled: readonly string[],
@@ -40,7 +52,7 @@ export function markerFor(
   if (!record) return;
   const tier = tierOf(record);
 
-  return enabled.includes(tier) ? pvpIcons[tier] : undefined;
+  return enabled.includes(tier) ? recordMarker(record, tier) : undefined;
 }
 
 export type PvpMarker = (typeof pvpIcons)[keyof typeof pvpIcons];
@@ -83,7 +95,7 @@ const resultColors = { WIN: "#7fe498", LOSS: "#ff6a62", DRAW: "#ccc" };
 
 export function pvpTip(record: PvpRecord, expanded: boolean) {
   const t = getFixedT("pvpMarkers");
-  const marker = pvpIcons[tierOf(record)];
+  const marker = recordMarker(record);
 
   const score = t("record", {
     wins: record.wins,
@@ -94,6 +106,11 @@ export function pvpTip(record: PvpRecord, expanded: boolean) {
   const lines = [
     `${markerSvg(marker)} <b style="color:${marker.color}">${escapeTooltipHtml(score)}</b>`,
   ];
+
+  if (record.stale)
+    lines.push(
+      `<span style="color:${staleMarker.color}">${escapeTooltipHtml(t("stale"))}</span>`,
+    );
 
   if (expanded) {
     if (record.recent.length) {

@@ -21,6 +21,7 @@ export type PvpRecord = {
   lastBattleDate: string;
   recent: readonly Result[];
   streak: number;
+  stale: boolean;
 };
 
 type Scope = {
@@ -58,6 +59,7 @@ function mergePage(
       lastBattleDate,
       recent: [],
       streak: 0,
+      stale: false,
     });
   }
 }
@@ -77,10 +79,28 @@ function publish(
       previous.wins === row.wins &&
       previous.losses === row.losses;
 
-    records.set(id, unchanged && !updated.has(id) ? previous : row);
+    records.set(
+      id,
+      unchanged && !previous.stale && !updated.has(id) ? previous : row,
+    );
   }
 
   usePvpRecordsStore.setState({ records });
+}
+
+function markStale(ids: Iterable<number>) {
+  const current = getRecords();
+  let records: Map<number, PvpRecord> | undefined;
+
+  for (const id of ids) {
+    const record = current.get(id);
+
+    if (!record || record.stale) continue;
+    records ??= new Map(current);
+    records.set(id, { ...record, stale: true });
+  }
+
+  if (records) usePvpRecordsStore.setState({ records });
 }
 
 function connectRecords(scope: Scope) {
@@ -96,7 +116,7 @@ function connectRecords(scope: Scope) {
   async function details(id: number) {
     const record = getRecords().get(id);
 
-    if (!record || fetched.has(record)) return;
+    if (!record || record.stale || fetched.has(record)) return;
     fetched.add(record);
 
     try {
@@ -176,6 +196,7 @@ function connectRecords(scope: Scope) {
       if (full) scheduleRefresh(RECORD_TTL);
     } catch {
       if (lifetime.signal.aborted) return;
+      markStale(full ? getRecords().keys() : updated);
       loaded = false;
       scheduleRefresh(Math.min(RECORD_TTL, RETRY_DELAY * 2 ** failures));
       failures++;

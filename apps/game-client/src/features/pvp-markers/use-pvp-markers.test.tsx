@@ -31,6 +31,7 @@ it("keeps an SI losing record in the tip but only flags an opponent after five d
     lastBattleDate: "2026-10-19",
     recent: [],
     streak: 0,
+    stale: false,
   };
 
   usePvpRecordsStore.setState({ records: new Map([[42, record]]) });

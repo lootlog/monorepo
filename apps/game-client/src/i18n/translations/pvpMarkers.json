@@ -1,5 +1,6 @@
 {
   "record": "PvP {{wins}} : {{losses}} · {{percent}}%",
+  "stale": "Bilans może być nieaktualny",
   "recent": "Ostatnie walki",
   "last": "Ostatni pojedynek",
   "winning": "Seria zwycięstw (ostatnie 5)",

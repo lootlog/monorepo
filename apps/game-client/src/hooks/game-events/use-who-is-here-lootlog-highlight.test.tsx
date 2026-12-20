@@ -296,6 +296,7 @@ describe("useWhoIsHereLootlogHighlight", () => {
             lastBattleDate: "2026-10-19",
             recent: [],
             streak: 0,
+            stale: false,
           },
         ],
       ]),

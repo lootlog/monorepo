@@ -129,7 +129,7 @@ export function BattleSummaryStats({
             </tbody>
           </table>
           {record && (
-            <div className="ll:flex ll:gap-1 ll:items-center">
+            <div className="ll:flex ll:flex-wrap ll:gap-1 ll:items-center">
               {t("record")} · {Math.round(record.winRate)}%{" "}
               {record.recent.toReversed().map((result, index) => (
                 <span
@@ -145,6 +145,11 @@ export function BattleSummaryStats({
                   {t(result, { ns: "pvpMarkers" })}
                 </span>
               ))}
+              {record.stale && (
+                <span className="ll:basis-full ll:text-amber-300">
+                  {t("stale", { ns: "pvpMarkers" })}
+                </span>
+              )}
             </div>
           )}
           {ranking.length > 0 && (
