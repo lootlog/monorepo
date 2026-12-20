@@ -1,11 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
-import {
-  getChatReplySnippet,
-  getChatReplyText,
-} from "@/features/chat/chat-reply.helpers";
+import { ChatReplyPreviewText } from "./chat-reply-preview-text";
 import type { ChatReplyDraft } from "@/store/chat.store";
-import { Reply, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { FC, MouseEvent } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 
@@ -73,35 +70,7 @@ export const ChatReplyPreview: FC<ChatReplyPreviewProps> = ({
           onClear && "ll:line-clamp-2",
         )}
       >
-        {compact && (
-          <Reply
-            aria-hidden
-            size={12}
-            strokeWidth={1.5}
-            className="ll:inline-block ll:align-text-bottom ll:mr-1 ll:text-muted-foreground"
-          />
-        )}
-        <span
-          className={cn(
-            "ll:min-w-0 ll:truncate ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)] ll:font-semibold ll:text-foreground",
-            compact
-              ? "ll:inline-block ll:align-bottom ll:max-w-[35%] ll:mr-1"
-              : "ll:w-full ll:max-w-full",
-          )}
-        >
-          {reply.senderNick}
-          {compact && ":"}
-        </span>
-        <span
-          className={cn(
-            "ll:min-w-0 ll:max-w-full ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)] ll:font-normal ll:text-foreground/80",
-            compact
-              ? "ll:whitespace-pre-wrap ll:[overflow-wrap:anywhere]"
-              : "ll:w-full ll:whitespace-pre-wrap ll:break-words",
-          )}
-        >
-          {compact ? getChatReplyText(reply) : getChatReplySnippet(reply)}
-        </span>
+        <ChatReplyPreviewText reply={reply} compact={compact} />
       </Content>
       {onClear && (
         <IconButton

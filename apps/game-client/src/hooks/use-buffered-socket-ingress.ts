@@ -278,6 +278,7 @@ export const useBufferedSocketIngress = <
       return;
     }
 
+    // oxlint-disable-next-line react-doctor/no-pass-data-to-parent -- delivers socket payloads buffered while the consumer was not ready; they come from the socket, not from render state
     flushPendingItems();
   }, [isReady]);
 };

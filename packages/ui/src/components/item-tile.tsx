@@ -60,6 +60,7 @@ export type ItemTileProps = {
 const TOOLTIP_FRAME_CLASS_NAME =
   "w-80 overflow-hidden rounded-xl border-[color-mix(in_oklab,var(--item-rarity)_40%,var(--border))] bg-popover/95 text-left text-wrap backdrop-blur-md";
 
+// oxlint-disable-next-line react-doctor/control-has-associated-label -- Base UI merges this element into the tooltip trigger, which supplies the tile image and its accessible name
 const DEFAULT_RENDER = <button type="button" />;
 
 const renderItemStatLine = (displayValue: ItemDisplayValue) => (

@@ -10,7 +10,7 @@ import {
 import {
   DETAIL_BAR_BUTTON,
   DETAIL_BAR_ICON_BUTTON,
-} from "@/components/common/detail-bar";
+} from "@/components/common/detail-bar-buttons";
 import { Button } from "@lootlog/ui/components/button";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import {

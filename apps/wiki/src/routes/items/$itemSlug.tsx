@@ -10,12 +10,10 @@ import {
   getGetItemsQueryOptions,
   useGetItems,
 } from "@lootlog/client/catalog";
-import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
-import { itemIconUrl } from "@lootlog/domain/margonem-cdn";
 import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
-import { cn } from "cn";
+import { ItemPageHeader } from "@/components/items/item-page-header";
 import { ItemNotFound } from "@/components/items/item-not-found";
 import { CompareButton } from "@/components/comparison/compare-button";
 import { EquipButton } from "@/components/equipment/equip-button";
@@ -213,6 +211,32 @@ const craftedItem = (
   };
 };
 
+const itemBreadcrumbs = (item: CatalogItemDto) => {
+  const typeLabel = item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;
+
+  return [
+    {
+      label: t("navigation.items"),
+      link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
+    },
+    ...(typeLabel && item.type
+      ? [
+          {
+            label: typeLabel,
+            link: linkOptions({
+              to: "/items",
+              search: {
+                ...EMPTY_ITEMS_SEARCH,
+                ...itemKindSearch(item.type),
+              },
+            }),
+          },
+        ]
+      : []),
+    { label: item.name },
+  ];
+};
+
 function ItemRoute() {
   const tooltipSticky = useStickyTop();
   const { itemSlug } = Route.useParams();
@@ -267,9 +291,7 @@ function ItemRoute() {
   const { looted, reforges, reforge, reforged, canUpgrade, upgrade, stat } =
     craftedItem(item, search, search.level ?? set.level, symbols);
 
-  const rarity = resolveItemRarity(item.rarity);
-  const styles = ITEM_RARITY_STYLES[rarity];
-  const typeLabel = item.type ? ITEM_TILE_LABELS.type[item.type] : undefined;
+  const styles = ITEM_RARITY_STYLES[resolveItemRarity(item.rarity)];
   const slot = findEquipmentSlot(item.type);
 
   const showUpgrade = (next: ItemUpgrade) =>
@@ -283,58 +305,9 @@ function ItemRoute() {
     <WikiPage
       as="article"
       className={styles.accent}
-      breadcrumbs={[
-        {
-          label: t("navigation.items"),
-          link: linkOptions({ to: "/items", search: EMPTY_ITEMS_SEARCH }),
-        },
-        ...(typeLabel && item.type
-          ? [
-              {
-                label: typeLabel,
-                link: linkOptions({
-                  to: "/items",
-                  search: {
-                    ...EMPTY_ITEMS_SEARCH,
-                    ...itemKindSearch(item.type),
-                  },
-                }),
-              },
-            ]
-          : []),
-        { label: item.name },
-      ]}
+      breadcrumbs={itemBreadcrumbs(item)}
     >
-      <PortalPageHeader
-        media={
-          <span className="flex size-24 shrink-0 items-center justify-center rounded-lg border border-[color-mix(in_oklab,var(--item-rarity)_45%,var(--border))] bg-[radial-gradient(60%_60%_at_50%_50%,color-mix(in_oklab,var(--item-rarity)_25%,var(--background)),var(--background))]">
-            <img
-              src={itemIconUrl(item.icon)}
-              alt=""
-              width={64}
-              height={64}
-              className="size-16 [image-rendering:pixelated]"
-            />
-          </span>
-        }
-        eyebrow={
-          <p>
-            <span className={cn("font-semibold", styles.label)}>
-              {ITEM_TILE_LABELS.rarity[rarity]}
-            </span>
-            {typeLabel ? (
-              <span className="text-muted-foreground"> · {typeLabel}</span>
-            ) : null}
-            {reforged.lvl > 0 ? (
-              <span className="text-muted-foreground tabular-nums">
-                {" "}
-                · {t("common.levelShort", { level: reforged.lvl })}
-              </span>
-            ) : null}
-          </p>
-        }
-        title={item.name}
-      />
+      <ItemPageHeader item={item} level={reforged.lvl} />
       <div
         role="group"
         aria-label={t("item.actions")}

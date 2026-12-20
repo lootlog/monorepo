@@ -106,13 +106,12 @@ const runScenario = async (
   }
 
   const filters = () => DEFAULT_ITEM_FILTERS;
-  const tree = await loadSkillTree(set.profession);
 
-  const pool = await loadBuildPool(queryClient, set, BUILD_SLOTS, filters);
-
-  const { hits: symbols } = await queryClient.fetchQuery(
-    getGetItemsQueryOptions(socketItemsQuery),
-  );
+  const [tree, pool, { hits: symbols }] = await Promise.all([
+    loadSkillTree(set.profession),
+    loadBuildPool(queryClient, set, BUILD_SLOTS, filters),
+    queryClient.fetchQuery(getGetItemsQueryOptions(socketItemsQuery)),
+  ]);
 
   const itemsById = new Map([
     ...(await loadSetItems(queryClient, set)),
@@ -217,9 +216,12 @@ const runAll = async () => {
         stderr: "inherit",
       });
 
-      const output = await new Response(child.stdout).text();
+      const [output, exitCode] = await Promise.all([
+        new Response(child.stdout).text(),
+        child.exited,
+      ]);
 
-      if ((await child.exited) !== 0) {
+      if (exitCode !== 0) {
         throw new Error(`Scenario ${job.join(" ")} failed.`);
       }
 

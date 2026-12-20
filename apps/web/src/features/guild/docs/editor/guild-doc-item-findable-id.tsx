@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+// oxlint-disable-next-line react-doctor/no-flush-sync -- the browser scrolls to the match right after beforematch, so the id must be laid out before the handler returns
 import { flushSync } from "react-dom";
 
 const supportsHiddenUntilFound =

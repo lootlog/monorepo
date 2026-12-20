@@ -1,4 +1,4 @@
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { cn } from "cn";
 import { Button } from "@lootlog/ui/components/button";
 import { useGuildId } from "@/hooks/context/use-guild-id";

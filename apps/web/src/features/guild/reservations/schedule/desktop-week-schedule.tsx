@@ -7,7 +7,6 @@ import {
   HOURS,
   LABEL_COLUMN_WIDTH,
   MIN_ROW_HEIGHT,
-  SCHEDULE_BAR_HEIGHT,
   SCHEDULE_HALF_HOUR_RULE_CLASS,
   SCHEDULE_HOUR_LABEL_CLASS,
   SCHEDULE_PAST_CLASS,
@@ -23,14 +22,15 @@ import {
   useDesktopWeekSelection,
   type DesktopWeekScheduleProps,
 } from "./use-desktop-week-selection";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
-
-const getDayColumnStyle = (day: number) => ({
-  left: `calc(${(day / DAYS.length) * 100}% + ${LABEL_COLUMN_WIDTH * (1 - day / DAYS.length)}px)`,
-  width: `calc(${100 / DAYS.length}% - ${LABEL_COLUMN_WIDTH / DAYS.length}px)`,
-});
-
-const dayHeadingTop = `calc(var(--page-sticky-top) + ${SCHEDULE_BAR_HEIGHT})`;
+import { WeekScheduleDayHeadings } from "./week-schedule-day-headings";
+import {
+  WeekScheduleHoverGuide,
+  type WeekScheduleHoverPoint,
+} from "./week-schedule-hover-guide";
+import {
+  WEEK_DAY_HEADING_TOP,
+  getDayColumnStyle,
+} from "./week-schedule-layout";
 
 export function DesktopWeekSchedule({
   header,
@@ -71,18 +71,9 @@ export function DesktopWeekSchedule({
     cancellingReservationId,
   });
 
-  const [hoverPoint, setHoverPoint] = useState<{
-    day: number;
-    minutes: number;
-  } | null>(null);
-
-  const hoverTop = hoverPoint
-    ? HEADER_HEIGHT + (hoverPoint.minutes / 60) * MIN_ROW_HEIGHT
-    : 0;
-
-  const hoverTime = hoverPoint
-    ? `${String(Math.floor(hoverPoint.minutes / 60)).padStart(2, "0")}:${String(hoverPoint.minutes % 60).padStart(2, "0")}`
-    : "";
+  const [hoverPoint, setHoverPoint] = useState<WeekScheduleHoverPoint | null>(
+    null,
+  );
 
   return (
     <ScrollArea data-under-top-bar className="min-h-0 flex-1 select-none">
@@ -184,40 +175,13 @@ export function DesktopWeekSchedule({
       >
         <div
           className="sticky left-0 z-40 border-b border-r bg-background"
-          style={{ top: dayHeadingTop }}
+          style={{ top: WEEK_DAY_HEADING_TOP }}
         />
-        {DAYS.map((_, index) => {
-          const date = new Date(weekStart);
-          date.setDate(date.getDate() + index);
-          const isToday = index === nowDay;
-
-          return (
-            <div
-              key={date.toISOString()}
-              className="sticky z-30 flex flex-col items-center justify-center gap-0.5 border-b border-r bg-background"
-              style={{ top: dayHeadingTop }}
-            >
-              <span
-                className={cn(
-                  "text-xs text-muted-foreground first-letter:uppercase",
-                  isToday && "font-medium text-primary",
-                  hoverPoint?.day === index && !isToday && "text-foreground",
-                )}
-              >
-                {timestampToDate(date, "weekdayShort")}
-              </span>
-              <span
-                aria-current={isToday ? "date" : undefined}
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-                  isToday && "bg-primary text-primary-foreground",
-                )}
-              >
-                {date.getDate()}
-              </span>
-            </div>
-          );
-        })}
+        <WeekScheduleDayHeadings
+          weekStart={weekStart}
+          nowDay={nowDay}
+          hoverDay={hoverPoint?.day}
+        />
 
         {HOURS.flatMap((hour) => [
           <div
@@ -261,33 +225,7 @@ export function DesktopWeekSchedule({
           ),
         )}
 
-        {hoverPoint && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bg-foreground/[0.035]"
-              style={{
-                ...getDayColumnStyle(hoverPoint.day),
-                top: HEADER_HEIGHT,
-                height: HOURS.length * MIN_ROW_HEIGHT,
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 z-20 border-t border-dashed border-primary/60"
-              style={{ top: hoverTop, left: LABEL_COLUMN_WIDTH }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-0 z-20 flex -translate-y-1/2 justify-end pr-1"
-              style={{ top: hoverTop, width: LABEL_COLUMN_WIDTH }}
-            >
-              <span className="rounded-sm bg-primary px-1 text-2xs leading-4 font-medium tabular-nums text-primary-foreground">
-                {hoverTime}
-              </span>
-            </div>
-          </>
-        )}
+        {hoverPoint && <WeekScheduleHoverGuide point={hoverPoint} />}
 
         {isNowVisible && (
           <ScheduleNowLine

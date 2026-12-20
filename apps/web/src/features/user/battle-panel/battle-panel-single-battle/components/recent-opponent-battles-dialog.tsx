@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@lootlog/ui/components/dialog";
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { cn } from "cn";
 import { History } from "lucide-react";
 import { useTranslation } from "react-i18next";

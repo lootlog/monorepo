@@ -7,16 +7,11 @@ import type {
 import { Badge } from "@lootlog/ui/components/badge";
 import { cn } from "cn";
 import type { TFunction } from "i18next";
-import {
-  CheckCircle2,
-  Crown,
-  Flame,
-  Lock,
-  Plus,
-  TriangleAlert,
-} from "lucide-react";
+import { CheckCircle2, Lock, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BINGO_CONDITION_KINDS } from "./bingo-condition-kinds";
+import { BingoEmptyCell } from "./bingo-empty-cell";
+import { BingoTileProgress } from "./bingo-tile-progress";
 import { formatBingoConditionSummary } from "./bingo-condition-summary";
 
 type BingoBoardCellProps = {
@@ -127,27 +122,13 @@ export const BingoBoardCell = ({
 
   if (!tile) {
     return (
-      <button
-        type="button"
-        disabled={!onSelectCell}
-        onClick={() => onSelectCell?.(row, col, null)}
-        className={cn(
-          "flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-muted/20 p-3 text-center transition-colors",
-          onSelectCell &&
-            "cursor-pointer hover:border-primary/60 hover:bg-muted/40",
-          isSelected && "border-primary bg-primary/5 ring-1 ring-primary",
-        )}
-      >
-        {editable ? <Plus className="size-4 text-muted-foreground" /> : null}
-        <span className="text-xs font-medium text-muted-foreground">
-          {editable
-            ? t("bingo.board.clickToConfigure")
-            : t("bingo.board.emptyCell")}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {t("bingo.board.coord", { row: row + 1, col: col + 1 })}
-        </span>
-      </button>
+      <BingoEmptyCell
+        row={row}
+        col={col}
+        editable={editable}
+        isSelected={isSelected}
+        onSelect={onSelectCell ? () => onSelectCell(row, col, null) : undefined}
+      />
     );
   }
 
@@ -218,31 +199,13 @@ export const BingoBoardCell = ({
           <span>{t("bingo.board.clickToConfigure")}</span>
         </div>
       ) : (
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-xs">
-            <span className="inline-flex items-center gap-1 font-medium text-foreground">
-              {view.isStreak ? (
-                <Flame className="size-3 text-amber-500" />
-              ) : null}
-              {view.progressLabel}
-            </span>
-            {tile.lockedByMember ? (
-              <span className="inline-flex max-w-[110px] items-center gap-1 truncate text-xs text-muted-foreground">
-                <Crown className="size-3 shrink-0 text-amber-500" />
-                <span className="truncate">{tile.lockedByMember.name}</span>
-              </span>
-            ) : null}
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all",
-                view.isCompletedBySelected ? "bg-signal-ready" : "bg-primary",
-              )}
-              style={{ width: `${view.fillWidth}%` }}
-            />
-          </div>
-        </div>
+        <BingoTileProgress
+          isStreak={view.isStreak}
+          progressLabel={view.progressLabel}
+          isCompleted={view.isCompletedBySelected}
+          fillWidth={view.fillWidth}
+          lockedByName={tile.lockedByMember?.name}
+        />
       )}
     </button>
   );

@@ -11,34 +11,14 @@ import type {
   NotificationJobsResponseDto,
 } from "@lootlog/client/main";
 import { Badge } from "@lootlog/ui/components/badge";
-import { Button } from "@lootlog/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@lootlog/ui/components/dropdown-menu";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import {
-  Ban,
-  FlaskConical,
-  Hash,
-  MoreHorizontal,
-  Pencil,
-  RefreshCw,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react";
+import { Hash, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import {
-  DATE_TIME_WITH_SECONDS_FORMAT,
-  timestampToDate,
-} from "@/utils/date/parse-timestamp-to-date";
 import { getJobErrorMessage } from "../utils/notification-settings.utils";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { NotificationJobCountdown } from "./notification-job-countdown";
+import { NotificationRuleMenu } from "./notification-rule-menu";
 import { NotificationLastDelivery } from "./notification-last-delivery";
 import { useNotificationRuleActions } from "./use-notification-rule-actions";
 
@@ -142,81 +122,18 @@ export const NotificationRuleRow = ({
           )}
         </Link>
         <div className={LIST_TILE_ACTIONS_CLASS}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-muted-foreground"
-                  aria-label={t("settings.notifications.actions.moreNamed", {
-                    name: viewModel.displayName,
-                  })}
-                >
-                  <MoreHorizontal className="size-4" />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="end" className="w-64">
-              <DropdownMenuItem render={<Link to={editLink} />}>
-                <Pencil />
-                {t("settings.notifications.actions.editRule")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={
-                  isActionDisabled ||
-                  !rule.enabled ||
-                  !hasTestableTargets ||
-                  rule.testTrigger.remaining === 0
-                }
-                onClick={() => void handleTriggerTest()}
-              >
-                <FlaskConical />
-                <span className="flex flex-1 flex-col">
-                  {t("settings.notifications.actions.sendTest")}
-                  {rule.testTrigger.nextAvailableAt && (
-                    <span className="text-xs text-muted-foreground">
-                      {t("settings.notifications.testTriggerNextAvailable", {
-                        date: timestampToDate(
-                          rule.testTrigger.nextAvailableAt,
-                          DATE_TIME_WITH_SECONDS_FORMAT,
-                        ),
-                      })}
-                    </span>
-                  )}
-                </span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {rule.testTrigger.used}/{rule.testTrigger.limit}
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={isActionDisabled || !rule.enabled}
-                onClick={() => void handleRebuildJobs()}
-              >
-                <RefreshCw />
-                {t("settings.notifications.actions.rescheduleJobs")}
-              </DropdownMenuItem>
-              {nextJob && (
-                <DropdownMenuItem
-                  disabled={isActionDisabled}
-                  onClick={() => setConfirm("cancelJob")}
-                >
-                  <Ban />
-                  {t("settings.notifications.actions.cancelNextJob")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={isActionDisabled}
-                onClick={() => setConfirm("delete")}
-              >
-                <Trash2 />
-                {t("settings.notifications.actions.deleteRule")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <NotificationRuleMenu
+            rule={rule}
+            displayName={viewModel.displayName}
+            editLink={editLink}
+            isActionDisabled={isActionDisabled}
+            hasTestableTargets={hasTestableTargets}
+            hasNextJob={nextJob !== undefined}
+            onTriggerTest={() => void handleTriggerTest()}
+            onRebuildJobs={() => void handleRebuildJobs()}
+            onCancelNextJob={() => setConfirm("cancelJob")}
+            onDelete={() => setConfirm("delete")}
+          />
         </div>
       </div>
       <ConfirmDialog

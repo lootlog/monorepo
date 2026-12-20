@@ -17,6 +17,7 @@ import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 const getBuildTimestampFormatter = once(
   () =>
+    // oxlint-disable-next-line react-doctor/js-hoist-intl -- once() builds this formatter a single time, on first use, to keep it off the game load path
     new Intl.DateTimeFormat(PRODUCT_LOCALE, {
       dateStyle: "medium",
       timeStyle: "medium",

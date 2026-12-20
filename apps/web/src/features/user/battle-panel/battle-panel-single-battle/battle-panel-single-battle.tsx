@@ -1,4 +1,4 @@
-import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-log";
+import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/replay-retry";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import { BattlePanelSingleBattleActions } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-panel-single-battle-actions";
 import { getRecentOpponentBattleContext } from "@/features/user/battle-panel/battle-panel-single-battle/components/recent-opponent-battle-context";

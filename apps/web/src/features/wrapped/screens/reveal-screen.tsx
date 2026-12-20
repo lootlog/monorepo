@@ -1,4 +1,4 @@
-import { artUrl } from "../wrapped-art";
+import { artUrl } from "../wrapped-art-url";
 import { WrappedEmphasis } from "../wrapped-emphasis";
 import type { RevealScreen as Reveal } from "../wrapped-screen";
 import { RevealScene } from "./reveal-scene";

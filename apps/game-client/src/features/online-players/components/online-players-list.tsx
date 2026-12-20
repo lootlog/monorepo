@@ -1,55 +1,29 @@
 import { GuildSwitcher } from "@/components/guild-switcher";
-import { SharedCharacterTileTooltip } from "@/components/shared-character-tile-tooltip";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { WorldSelector } from "@/components/world-selector";
-import { OnlinePlayersAccountListEntry } from "@/features/online-players/components/online-players-account-list-entry";
+import { OnlinePlayersListContent } from "@/features/online-players/components/online-players-list-content";
+import { useOnlinePlayersFilters } from "@/features/online-players/hooks/use-online-players-filters";
 import { OnlinePlayersFilters } from "@/features/online-players/components/online-players-filters";
-import { OnlinePlayersListEntry } from "@/features/online-players/components/online-players-list-entry";
 import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
 import { useOnlinePlayersScope } from "@/features/online-players/hooks/use-online-players-scope";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
-import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
 import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
-import { useState, type FC, type ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import { useGameStore } from "@/store/game.store";
 import { useTranslation } from "react-i18next";
-import {
-  DEFAULT_ONLINE_PLAYERS_FILTERS,
-  getFilteredAccountEntries,
-  getFilteredMemberEntries,
-  type ProfessionFilterValue,
-} from "@/features/online-players/online-players-list.helpers";
 import { AsyncContent } from "@/components/async-content";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { EmptyState } from "@/components/empty-state";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
-import type { LevelRange } from "@/components/level-range-filter";
-import {
-  getCharacterFilterKey,
-  getCharacterFilterScopeKey,
-} from "@/lib/character-filter-scope";
-import { OnlinePlayersPopups } from "@/features/online-players/components/online-players-popups";
+import { getCharacterFilterScopeKey } from "@/lib/character-filter-scope";
 
 type OnlinePlayersListProps = {
   viewMode: OnlinePlayersViewMode;
   filtersVisible: boolean;
 };
-
-const areOnlinePlayerFiltersActive = (
-  searchQuery: string,
-  filters: typeof DEFAULT_ONLINE_PLAYERS_FILTERS,
-): boolean =>
-  [
-    searchQuery.trim().length > 0,
-    filters.minLvl !== DEFAULT_ONLINE_PLAYERS_FILTERS.minLvl,
-    filters.maxLvl !== DEFAULT_ONLINE_PLAYERS_FILTERS.maxLvl,
-    filters.selectedProfession !==
-      DEFAULT_ONLINE_PLAYERS_FILTERS.selectedProfession,
-  ].some(Boolean);
 
 type InitialLoadInput = {
   disconnected: boolean;
@@ -145,10 +119,6 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
     void guildsQuery.refetch();
   };
 
-  const filtersByScope = useOnlinePlayersStore((state) => state.filtersByScope);
-
-  const setFilters = useOnlinePlayersStore((state) => state.setFilters);
-
   const { data: guildMembers } = useGuildMembersSummary(
     { guildId: guildId ?? "" },
     {
@@ -159,38 +129,15 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
     },
   );
 
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filters =
-    guildId && filterScope
-      ? (filtersByScope[getCharacterFilterKey(filterScope, guildId)] ??
-        DEFAULT_ONLINE_PLAYERS_FILTERS)
-      : DEFAULT_ONLINE_PLAYERS_FILTERS;
-
-  const areFiltersActive = areOnlinePlayerFiltersActive(searchQuery, filters);
-
-  const handleLevelRangeChange = (range: LevelRange) => {
-    if (!guildId || !filterScope) return;
-
-    setFilters(filterScope, guildId, { ...filters, ...range });
-  };
-
-  const handleProfessionChange = (profession: ProfessionFilterValue) => {
-    if (!guildId || !filterScope) return;
-
-    setFilters(filterScope, guildId, {
-      ...filters,
-      selectedProfession: profession,
-    });
-  };
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-
-    if (!guildId || !filterScope) return;
-
-    setFilters(filterScope, guildId, { ...DEFAULT_ONLINE_PLAYERS_FILTERS });
-  };
+  const {
+    searchQuery,
+    setSearchQuery,
+    filters,
+    areFiltersActive,
+    setLevelRange,
+    setProfession,
+    resetFilters,
+  } = useOnlinePlayersFilters(guildId, filterScope);
 
   const missingMemberIds = guildMembers
     ? Object.keys(onlinePlayers).filter((discordId) => !guildMembers[discordId])
@@ -210,74 +157,17 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
       />
     );
   } else {
-    const memberEntries =
-      viewMode === "members"
-        ? getFilteredMemberEntries(
-            onlinePlayers,
-            guildMembers,
-            searchQuery,
-            filters,
-          )
-        : [];
-
-    const accountEntries =
-      viewMode === "accounts"
-        ? getFilteredAccountEntries(
-            onlinePlayers,
-            guildMembers,
-            searchQuery,
-            filters,
-          )
-        : [];
-
-    if (memberEntries.length > 0) {
-      listContent = (
-        <ScrollArea className="ll:h-full ll:w-full">
-          <SharedCharacterTileTooltip>
-            {memberEntries.map(([discordId, presences]) => (
-              <OnlinePlayersListEntry
-                key={discordId}
-                presences={presences}
-                guildMember={guildMembers?.[discordId]}
-              />
-            ))}
-          </SharedCharacterTileTooltip>
-        </ScrollArea>
-      );
-    } else if (accountEntries.length > 0) {
-      listContent = (
-        <ScrollArea className="ll:h-full ll:w-full">
-          <OnlinePlayersPopups>
-            <div>
-              {accountEntries.map(({ discordId, presence }) => (
-                <OnlinePlayersAccountListEntry
-                  key={`${presence.player?.accountId}-${presence.player?.characterId}`}
-                  presence={presence}
-                  guildMember={guildMembers?.[discordId]}
-                />
-              ))}
-            </div>
-          </OnlinePlayersPopups>
-        </ScrollArea>
-      );
-    } else if (areFiltersActive) {
-      listContent = (
-        <EmptyState
-          action={{
-            label: t("emptyState.clearFilters"),
-            onClick: handleResetFilters,
-          }}
-          title={t("emptyState.notFoundTitle")}
-        />
-      );
-    } else {
-      listContent = (
-        <EmptyState
-          description={t("emptyState.noPlayersDescription")}
-          title={t("emptyState.noPlayersTitle")}
-        />
-      );
-    }
+    listContent = (
+      <OnlinePlayersListContent
+        viewMode={viewMode}
+        onlinePlayers={onlinePlayers}
+        guildMembers={guildMembers}
+        searchQuery={searchQuery}
+        filters={filters}
+        areFiltersActive={areFiltersActive}
+        onResetFilters={resetFilters}
+      />
+    );
   }
 
   return (
@@ -296,8 +186,8 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
               searchQuery={searchQuery}
               filters={filters}
               onSearchChange={setSearchQuery}
-              onLevelRangeChange={handleLevelRangeChange}
-              onProfessionChange={handleProfessionChange}
+              onLevelRangeChange={setLevelRange}
+              onProfessionChange={setProfession}
             />
           </>
         )}

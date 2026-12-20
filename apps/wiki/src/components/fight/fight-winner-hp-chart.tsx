@@ -36,12 +36,16 @@ export function FightWinnerHpChart({
           return (
             <Tooltip key={bucket.from}>
               <TooltipTrigger
-                render={<div tabIndex={0} />}
-                aria-label={t("fightPage.winnerHpBarLabel", {
-                  range,
-                  won: formatNumber(bucket.wins[0] ?? 0),
-                  lost: formatNumber(bucket.wins[1] ?? 0),
-                })}
+                render={
+                  <button
+                    type="button"
+                    aria-label={t("fightPage.winnerHpBarLabel", {
+                      range,
+                      won: formatNumber(bucket.wins[0] ?? 0),
+                      lost: formatNumber(bucket.wins[1] ?? 0),
+                    })}
+                  />
+                }
                 className="flex h-full min-w-0 flex-1 flex-col-reverse rounded-t-xs focus-ring hover:bg-accent/50"
               >
                 {OUTCOMES.map((outcome, team) => (

@@ -1,4 +1,4 @@
-import { DETAIL_BAR_CREATE_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_CREATE_BUTTON } from "@/components/common/detail-bar-buttons";
 import { DetailPage } from "@/components/common/detail-page";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";

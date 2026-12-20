@@ -2,11 +2,6 @@ import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-c
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@lootlog/ui/components/badge";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@lootlog/ui/components/alert";
 import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Clock3 } from "lucide-react";
@@ -14,13 +9,14 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Separator } from "@lootlog/ui/components/separator";
 import type { NotificationJobsResponseDto } from "@lootlog/client/main";
 import {
-  getJobErrorMessage,
   getJobKindLabel,
   getJobStatusBadgeProps,
   getJobStatusLabel,
   getGuildNotificationTargetLabel,
   getNotificationTriggerTranslationKey,
 } from "../utils/notification-settings.utils";
+import { NotificationJobAlerts } from "./notification-job-alerts";
+import { NotificationJobDeliverySection } from "./notification-job-delivery-section";
 import { NotificationJobDetailRow } from "./notification-job-detail-row";
 import {
   DATE_TIME_WITH_SECONDS_FORMAT,
@@ -45,13 +41,6 @@ const getNotificationJobPayload = (
   };
 };
 
-const hasJobDeliveryDetails = (
-  job: NonNullable<NotificationJobDetailDialogProps["job"]>,
-) =>
-  job.attemptCount > 0 ||
-  Boolean(job.providerMessageId) ||
-  Boolean(job.sourceEntityType);
-
 export const NotificationJobDetailDialog = ({
   job,
   onOpenChange,
@@ -63,7 +52,6 @@ export const NotificationJobDetailDialog = ({
   }
 
   const { message, npcName, title, world } = getNotificationJobPayload(job);
-  const hasDeliveryDetails = hasJobDeliveryDetails(job);
 
   return (
     <Dialog open={job !== null} onOpenChange={onOpenChange}>
@@ -180,61 +168,8 @@ export const NotificationJobDetailDialog = ({
               </section>
             ) : null}
 
-            {hasDeliveryDetails ? (
-              <section>
-                <SectionCardHeader
-                  title={t("settings.notifications.jobDetail.sectionDelivery")}
-                  className="px-0"
-                />
-                <div className="mt-2 flex flex-col gap-3 py-3">
-                  {job.attemptCount > 0 ? (
-                    <NotificationJobDetailRow
-                      label={t("settings.notifications.jobDetail.attemptCount")}
-                      value={job.attemptCount}
-                    />
-                  ) : null}
-                  {job.providerMessageId ? (
-                    <NotificationJobDetailRow
-                      label={t(
-                        "settings.notifications.jobDetail.providerMessageId",
-                      )}
-                      value={
-                        <span className="max-w-48 truncate font-mono text-xs">
-                          {job.providerMessageId}
-                        </span>
-                      }
-                    />
-                  ) : null}
-                  {job.sourceEntityType ? (
-                    <NotificationJobDetailRow
-                      label={t("settings.notifications.jobDetail.sourceEntity")}
-                      value={job.sourceEntityType}
-                    />
-                  ) : null}
-                </div>
-              </section>
-            ) : null}
-
-            {job.blockedReason ? (
-              <Alert variant="timer">
-                <AlertTitle>
-                  {t("settings.notifications.jobDetail.blockedReason")}
-                </AlertTitle>
-                <AlertDescription>
-                  {getJobErrorMessage(job.blockedReason, t)}
-                </AlertDescription>
-              </Alert>
-            ) : null}
-            {job.lastError ? (
-              <Alert variant="alert">
-                <AlertTitle>
-                  {t("settings.notifications.jobDetail.lastError")}
-                </AlertTitle>
-                <AlertDescription>
-                  {getJobErrorMessage(job.lastError, t)}
-                </AlertDescription>
-              </Alert>
-            ) : null}
+            <NotificationJobDeliverySection job={job} />
+            <NotificationJobAlerts job={job} />
           </div>
         </ScrollArea>
       </ScrollableDialogContent>

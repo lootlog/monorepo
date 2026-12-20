@@ -1,4 +1,16 @@
 {
+  "rules": {
+    // Base UI composes links as `render={<a href />}`: the composing component supplies the
+    // content, which the rule cannot see, so every finding in the repository is a false positive.
+    "react-doctor/anchor-has-content": "off",
+    // The flagged lookups scan a handful of filter values, weekdays, or team seats, and
+    // `String.prototype.includes` is reported too. A Set per render costs more than it saves.
+    "react-doctor/js-set-map-lookups": "off",
+    // Lootlog windows live inside the Margonem page as draggable, stacked `role="dialog"` panels.
+    // A native <dialog> brings user-agent layout and the game's own dialog styles for no gain
+    // in semantics: the panels are non-modal and already named.
+    "react-doctor/prefer-html-dialog": "off",
+  },
   "ignore": {
     // WXT emits these bundles from the source entrypoints below.
     "files": [".output/**"],

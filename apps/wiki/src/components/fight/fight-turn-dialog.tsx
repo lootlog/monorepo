@@ -168,6 +168,7 @@ export function FightTurnDialog({
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
                     {turn.after.map((_, index) => (
                       <FightTurnFighterEffects
+                        // oxlint-disable-next-line react-doctor/no-array-index-as-key -- a fighter is identified by the seat index
                         key={index}
                         index={index}
                         fighters={turn.after}

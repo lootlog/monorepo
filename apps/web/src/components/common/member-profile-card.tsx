@@ -1,20 +1,17 @@
 import { Capability } from "@lootlog/schema/permissions";
 import { MemberAvatar } from "@/components/common/member-avatar";
+import { MemberProfileDiscordLink } from "@/components/common/member-profile-discord-link";
+import { MemberProfileIdentity } from "@/components/common/member-profile-identity";
 import { MemberProfileLink } from "@/components/common/member-profile-link";
 import { MemberProfileRoles } from "@/components/common/member-profile-roles";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
-import {
-  discordProfileWebUrl,
-  openDiscordProfile,
-} from "@/lib/discord-profile";
 import type { MemberReferenceResponseDto as GuildMemberReference } from "@lootlog/client/main";
 import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { Button } from "@lootlog/ui/components/button";
-import { buttonVariants } from "@lootlog/ui/lib/button-variants";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { AtSign, BarChart3, ExternalLink, Hash, Settings2 } from "lucide-react";
+import { AtSign, BarChart3, Hash, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -36,8 +33,6 @@ export const MemberProfileCard = ({
 
   const roleColor = discordRoleCssColor(member.color);
   const bannerColor = roleColor ?? "var(--muted-foreground)";
-  const displayName = member.displayName ?? member.name;
-  const hasServerAvatar = member.avatar?.startsWith("http") ?? false;
   const memberParams = { guildId, memberId: String(member.id) };
 
   const copyValue = async (value: string, copiedMessage: string) => {
@@ -109,29 +104,7 @@ export const MemberProfileCard = ({
           </div>
         </div>
 
-        <p
-          className="mt-2.5 text-base leading-snug font-semibold break-words"
-          style={roleColor ? { color: roleColor } : undefined}
-        >
-          {member.name}
-        </p>
-        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-          {hasServerAvatar && (
-            <MemberAvatar
-              userId={member.userId}
-              avatar={member.globalAvatar}
-              name={displayName}
-              className="size-4"
-            />
-          )}
-          <span className="min-w-0 truncate">
-            {displayName !== member.name && (
-              <span className="text-foreground">{displayName}</span>
-            )}
-            {displayName !== member.name && member.username && " · "}
-            {member.username && `@${member.username}`}
-          </span>
-        </p>
+        <MemberProfileIdentity member={member} roleColor={roleColor} />
 
         <MemberProfileRoles roles={member.roles} />
       </div>
@@ -178,26 +151,7 @@ export const MemberProfileCard = ({
       </div>
 
       <div className="border-t p-3">
-        <a
-          href={discordProfileWebUrl(member.userId)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            )
-              return;
-            event.preventDefault();
-            openDiscordProfile(member.userId);
-          }}
-          className={buttonVariants({ size: "sm", className: "w-full" })}
-        >
-          <ExternalLink aria-hidden className="size-4" />
-          {t("common.memberProfile.openInDiscord")}
-        </a>
+        <MemberProfileDiscordLink userId={member.userId} />
       </div>
     </div>
   );

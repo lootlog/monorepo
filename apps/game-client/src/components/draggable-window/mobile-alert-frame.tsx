@@ -1,3 +1,7 @@
+import {
+  DESKTOP_WINDOW_ANIMATION,
+  endsWindowAnimation,
+} from "./window-animation-end";
 import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -100,13 +104,10 @@ export const MobileAlertFrame = ({
           },
         )}
         onAnimationEnd={(event) => {
-          if (event.currentTarget !== event.target) return;
-
-          if (animationPhase !== "enter" && animationPhase !== "exit") return;
-
-          if (event.animationName !== `ll-window-${animationPhase}`) return;
-
-          onWindowAnimationEnd();
+          if (
+            endsWindowAnimation(event, DESKTOP_WINDOW_ANIMATION, animationPhase)
+          )
+            onWindowAnimationEnd();
         }}
       >
         <div className="ll:flex ll:h-11 ll:shrink-0 ll:items-center ll:justify-between ll:gap-2 ll:px-1.5">

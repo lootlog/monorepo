@@ -15,14 +15,14 @@ import type { FC } from "react";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { useTranslation } from "react-i18next";
 import {
+  TIMER_TOOLTIP_DATE_FORMAT,
   getLevelSuffix,
-  getTimerMembers,
-  getMembersWithGuilds,
 } from "../utils/timer-helpers";
 import { TimerMapOccupancyList } from "./timer-map-occupancy-list";
 import { TimerMapThreatList } from "./timer-map-threat-list";
 import { TimerHeroSightingSection } from "./timer-hero-sighting-section";
 import type { TimerHeroSighting } from "./timer-map-presence-provider";
+import { TimerTooltipAuthorSection } from "./timer-tooltip-author-section";
 import { TimerTooltipSection } from "./timer-tooltip-section";
 
 type TimerTooltipProps = {
@@ -35,8 +35,6 @@ type TimerTooltipProps = {
   expanded?: boolean;
 };
 
-const DATE_FORMAT = "dd.MM HH:mm:ss";
-
 export const TimerTooltip: FC<TimerTooltipProps> = ({
   guildNamesById,
   timer,
@@ -48,19 +46,6 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
 }) => {
   const { t } = useTranslation("timers");
   const levelSuffix = getLevelSuffix(timer.npc);
-  const members = getTimerMembers(timer);
-
-  const membersWithGuilds =
-    members.length > 0
-      ? getMembersWithGuilds(
-          members,
-          guildNamesById,
-          timer.actorCharactersByMemberId,
-        )
-      : [];
-
-  const firstMemberWithGuild = membersWithGuilds[0];
-  const hiddenMembersCount = Math.max(membersWithGuilds.length - 1, 0);
 
   return (
     <div className="ll:flex ll:flex-col ll:gap-1.5 ll:py-0.5 ll:text-wrap">
@@ -122,7 +107,10 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
                 {t("tooltip.entrance")}
               </span>
               <span className="ll:tabular-nums">
-                {format(new Date(timer.entranceClosesAt), DATE_FORMAT)}
+                {format(
+                  new Date(timer.entranceClosesAt),
+                  TIMER_TOOLTIP_DATE_FORMAT,
+                )}
               </span>
             </>
           )}
@@ -133,7 +121,7 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
           />
           <span className="ll:text-muted-foreground">{t("tooltip.min")}</span>
           <span className="ll:tabular-nums">
-            {format(new Date(timer.minSpawnTime), DATE_FORMAT)}
+            {format(new Date(timer.minSpawnTime), TIMER_TOOLTIP_DATE_FORMAT)}
           </span>
           <ClockArrowUp
             size={12}
@@ -142,7 +130,7 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
           />
           <span className="ll:text-muted-foreground">{t("tooltip.max")}</span>
           <span className="ll:tabular-nums">
-            {format(new Date(timer.maxSpawnTime), DATE_FORMAT)}
+            {format(new Date(timer.maxSpawnTime), TIMER_TOOLTIP_DATE_FORMAT)}
           </span>
         </div>
       </TimerTooltipSection>
@@ -155,44 +143,10 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
 
       {threat && <TimerMapThreatList threat={threat} expanded={expanded} />}
 
-      {(firstMemberWithGuild || timer.updatedAt) && (
-        <TimerTooltipSection>
-          <div className="ll:grid ll:grid-cols-[auto_minmax(0,1fr)] ll:gap-x-1.5 ll:gap-y-0.5">
-            {firstMemberWithGuild && (
-              <>
-                <span className="ll:text-muted-foreground">
-                  {t("tooltip.addedBy")}
-                </span>
-                <span className="ll:flex ll:flex-col ll:wrap-break-word">
-                  <span>
-                    {firstMemberWithGuild.memberLabel}
-                    {hiddenMembersCount > 0 && (
-                      <span className="ll:ml-1 ll:text-muted-foreground">
-                        +{hiddenMembersCount}
-                      </span>
-                    )}
-                  </span>
-                  {firstMemberWithGuild.characterLabel && (
-                    <span className="ll:text-muted-foreground">
-                      {firstMemberWithGuild.characterLabel}
-                    </span>
-                  )}
-                </span>
-              </>
-            )}
-            {timer.updatedAt && (
-              <>
-                <span className="ll:text-muted-foreground">
-                  {t("tooltip.addedAt")}
-                </span>
-                <span className="ll:tabular-nums">
-                  {format(new Date(timer.updatedAt), DATE_FORMAT)}
-                </span>
-              </>
-            )}
-          </div>
-        </TimerTooltipSection>
-      )}
+      <TimerTooltipAuthorSection
+        guildNamesById={guildNamesById}
+        timer={timer}
+      />
     </div>
   );
 };

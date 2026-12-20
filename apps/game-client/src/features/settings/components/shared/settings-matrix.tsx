@@ -134,6 +134,7 @@ export const SettingsMatrix: FC<SettingsMatrixProps> = ({
                 {rowHeader}
               </th>
               {columns.map((column, index) => (
+                // oxlint-disable-next-line react-doctor/click-events-have-key-events -- the header button inside bubbles its click here, so the cell only widens the pointer target
                 <th
                   key={column.key}
                   scope="col"

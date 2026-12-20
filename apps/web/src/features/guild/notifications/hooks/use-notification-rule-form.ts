@@ -196,6 +196,39 @@ const useNotificationRuleData = (
   };
 };
 
+const useTimerNpcQueries = ({
+  guildId,
+  selectedNpcIds,
+  npcSearch,
+  world,
+}: {
+  guildId: string | undefined;
+  selectedNpcIds: string[];
+  npcSearch: string;
+  world: string | undefined;
+}) => {
+  const searchPathParams = { guildId: guildId ?? "" };
+  const hasNpcSearch = npcSearch.trim().length > 0;
+
+  const selectedNpcQuery = useSearchNpcsWithTimerData(
+    searchPathParams,
+    {
+      ...getNotificationRuleNpcLookupParams(selectedNpcIds),
+      world,
+      limit: TIMER_NPC_SEARCH_LIMIT,
+    },
+    { query: { enabled: !!guildId && selectedNpcIds.length > 0 } },
+  );
+
+  const searchedNpcQuery = useSearchNpcsWithTimerData(
+    searchPathParams,
+    getTimerNpcSearchParams(npcSearch, world),
+    { query: { enabled: !!guildId && hasNpcSearch } },
+  );
+
+  return { selectedNpcQuery, searchedNpcQuery, hasNpcSearch };
+};
+
 const useTimerNpcSelection = (
   form: Pick<UseFormReturn<RuleFormValues>, "control">,
   guildId: string | undefined,
@@ -215,40 +248,13 @@ const useTimerNpcSelection = (
   const normalizedWorld =
     selectedWorld !== ALL_WORLDS_VALUE ? selectedWorld : undefined;
 
-  const selectedNpcSearchParams = {
-    ...getNotificationRuleNpcLookupParams(selectedNpcIds),
-    world: normalizedWorld,
-    limit: TIMER_NPC_SEARCH_LIMIT,
-  };
-
-  const searchPathParams = { guildId: guildId ?? "" };
-
-  const selectedNpcQuery = useSearchNpcsWithTimerData(
-    searchPathParams,
-    selectedNpcSearchParams,
-    {
-      query: {
-        enabled: !!guildId && !isManualNpcEntry && selectedNpcIds.length > 0,
-      },
-    },
-  );
-
-  const searchedNpcSearchParams = getTimerNpcSearchParams(
-    npcSearch,
-    normalizedWorld,
-  );
-
-  const hasNpcSearch = npcSearch.trim().length > 0;
-
-  const searchedNpcQuery = useSearchNpcsWithTimerData(
-    searchPathParams,
-    searchedNpcSearchParams,
-    {
-      query: {
-        enabled: !!guildId && !isManualNpcEntry && hasNpcSearch,
-      },
-    },
-  );
+  const { selectedNpcQuery, searchedNpcQuery, hasNpcSearch } =
+    useTimerNpcQueries({
+      guildId: isManualNpcEntry ? undefined : guildId,
+      selectedNpcIds,
+      npcSearch,
+      world: normalizedWorld,
+    });
 
   const isAllWorlds = normalizedWorld === undefined;
 

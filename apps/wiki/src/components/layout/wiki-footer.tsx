@@ -8,11 +8,13 @@ const legalLinks = [
   {
     id: "privacy",
     label: t("footer.privacy"),
+    // oxlint-disable-next-line react-doctor/control-has-associated-label -- PortalFooter renders the label inside this anchor
     render: <a href={PORTAL_LEGAL_PAGES.privacy} />,
   },
   {
     id: "terms",
     label: t("footer.terms"),
+    // oxlint-disable-next-line react-doctor/control-has-associated-label -- PortalFooter renders the label inside this anchor
     render: <a href={PORTAL_LEGAL_PAGES.terms} />,
   },
 ];

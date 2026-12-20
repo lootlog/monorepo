@@ -1,23 +1,18 @@
+import { endsWindowAnimation } from "./window-animation-end";
 import { WindowTitle } from "./window-title";
 import { cn } from "cn";
-import { Blend, Maximize2, Minimize2, X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { IconButton } from "@/components/ui/icon-button";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useMobileUiStore } from "@/store/mobile-ui.store";
-import { useWindowsStore, type WindowOpacity } from "@/store/windows.store";
+import { useWindowsStore } from "@/store/windows.store";
+import { MobilePanelControls } from "./mobile-panel-controls";
 import { useMobilePanelNav } from "./mobile-panel-nav-context";
 import {
   useWindowAnimationCancel,
   useWindowFocusLifecycle,
 } from "./use-mobile-frame-lifecycle";
-
-const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
-
-const ICON_SIZE = 16;
 
 type MobilePanelFrameProps = {
   id: MobilePanelWindowId;
@@ -42,18 +37,12 @@ export const MobilePanelFrame = ({
   animationPhase,
   onWindowAnimationEnd,
 }: MobilePanelFrameProps) => {
-  const { t } = useTranslation("common");
   const { orientation } = useMobileMode();
   const isPortrait = orientation === "portrait";
 
   const opacity = useWindowsStore((state) => state[id].opacity);
-  const setOpacity = useWindowsStore((state) => state.setOpacity);
+
   const sheetExpanded = useMobileUiStore((state) => state.sheetExpanded);
-
-  const toggleSheetExpanded = useMobileUiStore(
-    (state) => state.toggleSheetExpanded,
-  );
-
   const closePanel = useMobileUiStore((state) => state.closePanel);
   const panelNav = useMobilePanelNav(id);
 
@@ -88,12 +77,6 @@ export const MobilePanelFrame = ({
     if (animationPhase === "exit") return;
     event.preventDefault();
     handleClose();
-  };
-
-  const handleOpacityCycle = () => {
-    const currentIndex = OPACITY_LEVELS.indexOf(opacity);
-    const nextIndex = (currentIndex + 1) % OPACITY_LEVELS.length;
-    setOpacity(id, OPACITY_LEVELS[nextIndex] ?? 4);
   };
 
   return (
@@ -165,15 +148,8 @@ export const MobilePanelFrame = ({
               : { paddingRight: "env(safe-area-inset-right, 0px)" }
           }
           onAnimationEnd={(event) => {
-            if (event.currentTarget !== event.target) return;
-
-            if (animationPhase !== "enter" && animationPhase !== "exit") return;
-
-            const expectedAnimationName = `${animationPrefix}-${animationPhase}`;
-
-            if (event.animationName !== expectedAnimationName) return;
-
-            onWindowAnimationEnd();
+            if (endsWindowAnimation(event, animationPrefix, animationPhase))
+              onWindowAnimationEnd();
           }}
         >
           <div className="ll:grid ll:min-h-9 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1 ll:px-1.5 ll:py-1">
@@ -181,41 +157,12 @@ export const MobilePanelFrame = ({
               {actions}
             </div>
             <WindowTitle id={titleId} title={title} action={titleAction} />
-            <div className="ll:flex ll:items-center ll:gap-0.5 ll:justify-self-end">
-              {isPortrait ? (
-                <IconButton
-                  label={
-                    sheetExpanded
-                      ? t("windowControls.collapseHeight")
-                      : t("windowControls.expandHeight")
-                  }
-                  onClick={toggleSheetExpanded}
-                >
-                  {sheetExpanded ? (
-                    <Minimize2 size={ICON_SIZE} aria-hidden="true" />
-                  ) : (
-                    <Maximize2 size={ICON_SIZE} aria-hidden="true" />
-                  )}
-                </IconButton>
-              ) : null}
-              <IconButton
-                label={t("windowControls.opacityLevel", {
-                  level: opacity,
-                  max: OPACITY_LEVELS.length,
-                })}
-                onClick={handleOpacityCycle}
-              >
-                <Blend size={ICON_SIZE} aria-hidden="true" />
-              </IconButton>
-              {closable ? (
-                <IconButton
-                  label={t("windowControls.closeWindow")}
-                  onClick={handleClose}
-                >
-                  <X size={ICON_SIZE} aria-hidden="true" />
-                </IconButton>
-              ) : null}
-            </div>
+            <MobilePanelControls
+              id={id}
+              isPortrait={isPortrait}
+              closable={closable}
+              onClose={handleClose}
+            />
           </div>
           <div className="ll:relative ll:min-h-0 ll:flex-1 ll:overflow-hidden">
             {children}

@@ -1,4 +1,4 @@
-import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { BattlesCardList } from "./battles-card-list";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -8,17 +8,15 @@ import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { useBattleTableActions } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-actions";
 import { useBattleTableSelection } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-selection";
-import { BattlePanelBattleCard } from "@/features/user/battle-panel/components/battle-panel-battle-card";
-import { BattlePanelBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-battle-card-skeleton";
 import type { FilterChip } from "@/components/common/filter-chip-list";
 import { BattlePanelPaginationFooter } from "@/features/user/battle-panel/components/battle-panel-pagination-footer";
 import { ResultsSurface } from "@/components/common/results-surface";
 import type { Battle } from "@/lib/api/battlelog-types";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { Table } from "@lootlog/ui/components/table";
-import { Link } from "@tanstack/react-router";
-import { TableRowLinkCell } from "@/components/common/table-row-link-cell";
-import { type Cell, useTable } from "@tanstack/react-table";
+import { BattleLinkCell } from "./battle-link-cell";
+import { BATTLE_TABLE_LINK_COLUMN_IDS } from "./battle-table-link-columns";
+import { useTable } from "@tanstack/react-table";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -59,18 +57,6 @@ type BattlesTableProps = {
   stackedFilters?: ReactNode;
   scrollResetKey?: string;
 };
-
-const BATTLE_TABLE_LINK_COLUMN_IDS = new Set([
-  "status",
-  "leftTeam",
-  "rightTeam",
-  "battleInfo",
-  "createdAt",
-]);
-
-const BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID = "leftTeam";
-
-const BATTLE_TABLE_OVERLAY_LINK_COLUMN_ID = "battleInfo";
 
 const LOADING_ROW_COUNT_WITHOUT_PAGINATION = 4;
 
@@ -139,49 +125,6 @@ export const BattlesTable = ({
     removeBattleFromSelection,
     selectedBattles,
   });
-
-  const renderBattleLinkCellContent = (
-    cell: Cell<typeof coreTableFeatures, Battle, unknown>,
-    content: ReactNode,
-  ) => {
-    const columnId = cell.column.id;
-
-    if (!BATTLE_TABLE_LINK_COLUMN_IDS.has(columnId)) {
-      return content;
-    }
-
-    const isPrimary = columnId === BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID;
-
-    const linkProps = {
-      to: "/@me/battle-panel/battles/$battleId",
-      params: { battleId: cell.row.original.id },
-      preload: false,
-    } as const;
-
-    if (columnId === BATTLE_TABLE_OVERLAY_LINK_COLUMN_ID) {
-      return (
-        <>
-          <Link
-            {...linkProps}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="absolute inset-0"
-          />
-          {content}
-        </>
-      );
-    }
-
-    return (
-      <TableRowLinkCell
-        link={linkProps}
-        primary={isPrimary}
-        label={t("battlePanel.list.openBattle")}
-      >
-        {content}
-      </TableRowLinkCell>
-    );
-  };
 
   const renderBattleActions = (battle: Battle) => {
     return (
@@ -273,28 +216,15 @@ export const BattlesTable = ({
             paginated={Boolean(pagination)}
           />
         ) : !usesTable ? (
-          <div
-            aria-busy={isLoading || isRefreshing}
-            className={cn("flex flex-col", isRefreshing && "opacity-60")}
-          >
-            {isLoading ? (
-              <CardListSkeleton
-                rows={loadingRowCount}
-                className="flex flex-col"
-                card={<BattlePanelBattleCardSkeleton />}
-              />
-            ) : (
-              battles.map((battle) => (
-                <BattlePanelBattleCard
-                  key={battle.id}
-                  actions={renderBattleActions(battle)}
-                  battle={battle}
-                  isChecked={selectedBattleIds.has(battle.id)}
-                  onSelectionChange={handleSelectionChange}
-                />
-              ))
-            )}
-          </div>
+          <BattlesCardList
+            battles={battles}
+            isLoading={isLoading}
+            isRefreshing={isRefreshing}
+            loadingRowCount={loadingRowCount}
+            selectedBattleIds={selectedBattleIds}
+            renderBattleActions={renderBattleActions}
+            handleSelectionChange={handleSelectionChange}
+          />
         ) : (
           <Table
             aria-busy={isLoading || isRefreshing}
@@ -337,7 +267,14 @@ export const BattlesTable = ({
                     getBattleTableColumnClassName(cell.column.id),
                   )
                 }
-                renderCellContent={renderBattleLinkCellContent}
+                renderCellContent={(cell, content) => (
+                  <BattleLinkCell
+                    columnId={cell.column.id}
+                    battleId={cell.row.original.id}
+                  >
+                    {content}
+                  </BattleLinkCell>
+                )}
               />
             )}
           </Table>

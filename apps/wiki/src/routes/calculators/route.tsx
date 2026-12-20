@@ -15,9 +15,7 @@ function CalculatorsRoute() {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves the router to the calculator an old #anchor link names, since the server never sees the fragment
   useEffect(() => {
-    const anchor = readCalculatorId(
-      decodeURIComponent(window.location.hash.slice(1)),
-    );
+    const anchor = readCalculatorId(window.location.hash.slice(1));
 
     if (anchor) {
       void navigate({

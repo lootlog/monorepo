@@ -1,26 +1,17 @@
 import { useState } from "react";
-import {
-  usePreviewCatalogFacts,
-  useSubmitCatalogFacts,
-} from "@lootlog/client/catalog";
+import { usePreviewCatalogFacts } from "@lootlog/client/catalog";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
-import { Button } from "@lootlog/ui/components/button";
-import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-content";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { RecordingChanges } from "@/components/recordings/recording-changes";
-import { RecordingCoverage } from "@/components/recordings/recording-coverage";
-import { RecordingFactCounts } from "@/components/recordings/recording-fact-counts";
+import { RecordingPreview } from "@/components/recordings/recording-preview";
 import { useSignedInCatalogRequest } from "@/hooks/use-signed-in-catalog-request";
 import { t } from "@/i18n/messages";
 import {
-  countFactsByKind,
   readRecordingFile,
   type RecordingImport as Recording,
 } from "@/lib/recording-import";
 import { ErrorNotice } from "@lootlog/ui/components/error-notice";
-import { ArticleSections } from "@/components/article/article-sections";
 
 const recordedAt = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   dateStyle: "medium",
@@ -37,11 +28,9 @@ export function RecordingImport() {
   const request = useSignedInCatalogRequest();
   const [read, setRead] = useState<ReadState>({ status: "idle" });
   const preview = usePreviewCatalogFacts({ request });
-  const submit = useSubmitCatalogFacts({ request });
 
   const choose = async (file: File | undefined) => {
     preview.reset();
-    submit.reset();
 
     if (!file) {
       setRead({ status: "idle" });
@@ -101,6 +90,7 @@ export function RecordingImport() {
           {t("moderation.recordings.summary", {
             file: recording.fileName,
             world: recording.extraction.world,
+            // oxlint-disable-next-line react-doctor/no-locale-format-in-render -- the recording is read from a file the moderator picks in the browser, so the server never renders this line
             startedAt: recordedAt.format(
               new Date(recording.extraction.startedAt),
             ),
@@ -118,53 +108,7 @@ export function RecordingImport() {
       ) : null}
 
       {recording && preview.data ? (
-        <>
-          {preview.data.alreadyImported ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t("moderation.recordings.alreadyImported")}
-            </p>
-          ) : null}
-
-          <ArticleSections>
-            <RecordingFactCounts counts={countFactsByKind(preview.data)} />
-            <RecordingChanges
-              preview={preview.data}
-              facts={recording.request.facts}
-            />
-            <RecordingCoverage coverage={recording.extraction.coverage} />
-          </ArticleSections>
-
-          <div className="flex flex-col items-start gap-2 border-t border-border/50 pt-4">
-            <Button
-              type="button"
-              disabled={
-                preview.data.alreadyImported ||
-                submit.isPending ||
-                submit.isSuccess
-              }
-              onClick={() => submit.mutate({ data: recording.request })}
-            >
-              <ButtonLoadingContent loading={submit.isPending}>
-                {t("moderation.recordings.submit")}
-              </ButtonLoadingContent>
-            </Button>
-            {submit.isError ? (
-              <ErrorNotice>
-                {t("moderation.recordings.submitError")}
-              </ErrorNotice>
-            ) : null}
-            {submit.data ? (
-              <p role="status" className="text-sm">
-                {submit.data.alreadyImported
-                  ? t("moderation.recordings.alreadyImported")
-                  : t("moderation.recordings.submitted", {
-                      created: submit.data.newVariants,
-                      confirmed: submit.data.confirmedVariants,
-                    })}
-              </p>
-            ) : null}
-          </div>
-        </>
+        <RecordingPreview recording={recording} preview={preview.data} />
       ) : null}
     </div>
   );

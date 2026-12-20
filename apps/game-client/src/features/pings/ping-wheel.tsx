@@ -1,91 +1,18 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  PING_WHEEL_INNER_RADIUS_PX,
-  PING_WHEEL_OUTER_RADIUS_PX,
-  getPingRingAngle,
-  pingInteractionController,
-} from "./ping-interaction-controller";
+import { pingInteractionController } from "./ping-interaction-controller";
 import { PingPill } from "./ping-pill";
+import { PING_TONES, getPingPresentation } from "./ping-presentation";
 import {
-  PING_ICONS,
-  PING_TONES,
-  getPingPresentation,
-} from "./ping-presentation";
-
-const OUTER = PING_WHEEL_OUTER_RADIUS_PX;
-
-const INNER = PING_WHEEL_INNER_RADIUS_PX;
-
-const FRAME = 3;
-
-const CENTER = OUTER + FRAME;
-
-const SIZE = CENTER * 2;
-
-const ICON_PX = 20;
-
-const WEDGE_GAP_DEG = 1.5;
-
-const pointAt = (radius: number, angleFromTop: number) => {
-  const radians = ((angleFromTop - 90) * Math.PI) / 180;
-
-  return {
-    x: CENTER + Math.cos(radians) * radius,
-    y: CENTER + Math.sin(radians) * radius,
-  };
-};
-
-const circlePath = (radius: number) =>
-  `M${CENTER - radius} ${CENTER}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0`;
-
-const wedgePath = (index: number, count: number) => {
-  if (count === 1) {
-    return `${circlePath(OUTER)}${circlePath(INNER)}`;
-  }
-
-  const step = 360 / count;
-  const middle = getPingRingAngle(index, count);
-  const start = middle - step / 2 + WEDGE_GAP_DEG;
-  const end = middle + step / 2 - WEDGE_GAP_DEG;
-  const largeArc = end - start > 180 ? 1 : 0;
-  const outerStart = pointAt(OUTER, start);
-  const outerEnd = pointAt(OUTER, end);
-  const innerEnd = pointAt(INNER, end);
-  const innerStart = pointAt(INNER, start);
-
-  return [
-    `M${outerStart.x} ${outerStart.y}`,
-    `A${OUTER} ${OUTER} 0 ${largeArc} 1 ${outerEnd.x} ${outerEnd.y}`,
-    `L${innerEnd.x} ${innerEnd.y}`,
-    `A${INNER} ${INNER} 0 ${largeArc} 0 ${innerStart.x} ${innerStart.y}`,
-    "Z",
-  ].join("");
-};
-
-type WheelIconProps = {
-  color: string;
-  icon: keyof typeof PING_ICONS;
-  opacity: number;
-  x: number;
-  y: number;
-};
-
-const iconTransform = ({ x, y }: { x: number; y: number }) =>
-  `translate(${x - ICON_PX / 2} ${y - ICON_PX / 2}) scale(${ICON_PX / 24})`;
-
-const wheelIcon = ({ color, icon, opacity, x, y }: WheelIconProps) => (
-  <path
-    d={PING_ICONS[icon]}
-    fill="none"
-    opacity={opacity}
-    stroke={color}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth={2.4}
-    transform={iconTransform({ x, y })}
-  />
-);
+  PING_WHEEL_CENTER as CENTER,
+  PING_WHEEL_FRAME as FRAME,
+  PING_WHEEL_INNER as INNER,
+  PING_WHEEL_OUTER as OUTER,
+  PING_WHEEL_SIZE as SIZE,
+  pingWheelCirclePath as circlePath,
+} from "./ping-wheel-geometry";
+import { PingWheelIcon } from "./ping-wheel-icon";
+import { PingWheelRing } from "./ping-wheel-ring";
 
 export const PingWheel = () => {
   const snapshot = useSyncExternalStore(
@@ -143,35 +70,7 @@ export const PingWheel = () => {
           fill="none"
           stroke="#b6bbc1b0"
         />
-        {menu.ring.map((type, index) => {
-          const presentation = getPingPresentation(type);
-          const tone = PING_TONES[presentation.tone];
-          const selected = type === selectedType;
-
-          const iconPoint = pointAt(
-            (OUTER + INNER) / 2,
-            getPingRingAngle(index, menu.ring.length),
-          );
-
-          return (
-            <g key={type}>
-              <path
-                d={wedgePath(index, menu.ring.length)}
-                fill={tone.fill}
-                fillOpacity={selected ? 1 : 0.78}
-                fillRule="evenodd"
-                stroke={selected ? "#eddb5e" : tone.border}
-                strokeWidth={selected ? 1.6 : 1}
-              />
-              {wheelIcon({
-                color: selected ? "#ffffff" : "#cac094",
-                icon: presentation.icon,
-                opacity: selectedType === null || selected ? 1 : 0.6,
-                ...iconPoint,
-              })}
-            </g>
-          );
-        })}
+        <PingWheelRing ring={menu.ring} selectedType={selectedType} />
         <path
           d={circlePath(INNER - 3)}
           fill={centre ? PING_TONES[centre.tone].fill : "#1c1a1e"}
@@ -179,13 +78,13 @@ export const PingWheel = () => {
           strokeWidth={centreSelected ? 1.6 : 1}
         />
         {centre ? (
-          wheelIcon({
-            color: centreSelected ? "#ffffff" : "#cac094",
-            icon: centre.icon,
-            opacity: selectedType === null || centreSelected ? 1 : 0.6,
-            x: CENTER,
-            y: CENTER,
-          })
+          <PingWheelIcon
+            icon={centre.icon}
+            selected={centreSelected}
+            dimmed={selectedType !== null && !centreSelected}
+            x={CENTER}
+            y={CENTER}
+          />
         ) : (
           <circle cx={CENTER} cy={CENTER} fill="#cac094" r={3} />
         )}

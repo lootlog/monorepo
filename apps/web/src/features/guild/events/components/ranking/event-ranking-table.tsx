@@ -5,27 +5,23 @@ import {
 import { useMediaQuery } from "usehooks-ts";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { RankBadge } from "@/components/common/rank-badge";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
-import { type Cell, type ColumnDef, useTable } from "@tanstack/react-table";
+import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { Trophy } from "lucide-react";
-import { toast } from "@lootlog/ui/lib/toast";
-import { useUpdateRankingPoints } from "@lootlog/client/main";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Table } from "@lootlog/ui/components/table";
 import { cn } from "cn";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import type { EventRanking } from "@/lib/api/event-types";
-import { invalidateRankingQueries } from "../../hooks/mutations/invalidate-ranking-queries";
+import { EventRankingLinkCell } from "./event-ranking-link-cell";
+import { useRankingPointsEdit } from "./use-ranking-points-edit";
 import { EventRankingActions } from "./event-ranking-actions";
 import { EventRankingPoints } from "./event-ranking-points";
 import { EventRankingPointsDialog } from "./event-ranking-points-dialog";
-import { getRankingMemberName } from "./get-ranking-member-name";
 import { EventRankingTiles } from "./event-ranking-tiles";
 import { RankingMemberName } from "./ranking-member-name";
-import { TableCellLink } from "@/components/ui/table-cell-link";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { EMPTY_VALUE } from "@/constants/empty-value";
 import { VIEWER_ROW_CLASS } from "@/components/common/viewer-row";
@@ -38,12 +34,6 @@ type EventRankingTableProps = {
   canEdit?: boolean;
   currentMemberId?: number;
 };
-
-const LINK_COLUMN_IDS = new Set(["position", "member", "kills", "time", "afk"]);
-
-const PRIMARY_LINK_COLUMN_ID = "member";
-
-const RIGHT_ALIGNED_COLUMN_IDS = new Set(["kills", "time", "afk", "points"]);
 
 const getColumnClassName = (columnId: string) => {
   if (columnId === "position") {
@@ -86,50 +76,13 @@ export const EventRankingTable = ({
 }: EventRankingTableProps) => {
   const { t } = useTranslation();
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
-  const queryClient = useQueryClient();
   const [editingRankingId, setEditingRankingId] = useState<string | null>(null);
 
   const editingRanking = rankings.find(
     (ranking) => ranking.id === editingRankingId,
   );
 
-  const updateRankingPoints = useUpdateRankingPoints({
-    mutation: {
-      onSuccess: () => {
-        if (!guildId || !eventId) {
-          return;
-        }
-
-        invalidateRankingQueries(queryClient, guildId, eventId);
-      },
-    },
-  });
-
-  const handleEditPoints = async (
-    rankingId: string,
-    pointsDelta: number,
-    comment?: string,
-  ) => {
-    try {
-      const data: Parameters<
-        typeof updateRankingPoints.mutateAsync
-      >[0]["data"] = { pointsDelta };
-
-      if (comment) data.comment = comment;
-      await updateRankingPoints.mutateAsync({
-        pathParams: {
-          guildId: guildId ?? "",
-          eventId: eventId ?? "",
-          rankingId,
-        },
-        data,
-      });
-      toast.success(t("events.points.editSuccess"));
-    } catch (error) {
-      toast.error(t("events.points.editError"));
-      throw error;
-    }
-  };
+  const { editPoints, isEditPending } = useRankingPointsEdit(guildId, eventId);
 
   const sortedRankings = [...rankings].sort(
     (leftRanking, rightRanking) =>
@@ -230,7 +183,7 @@ export const EventRankingTable = ({
         <EventRankingActions
           canEdit={canEdit}
           onEditPoints={() => setEditingRankingId(row.original.id)}
-          isEditPending={updateRankingPoints.isPending}
+          isEditPending={isEditPending}
         />
       ),
       enableSorting: false,
@@ -243,59 +196,6 @@ export const EventRankingTable = ({
     columns: allColumns,
     getRowId: (ranking) => ranking.id,
   });
-
-  const renderRankingLinkCell = (
-    cell: Cell<typeof coreTableFeatures, EventRanking, unknown>,
-    content: ReactNode,
-  ) => {
-    if (!LINK_COLUMN_IDS.has(cell.column.id) || !guildId || !eventId) {
-      return content;
-    }
-
-    const ranking = cell.row.original;
-
-    const memberLabel = getRankingMemberName(ranking, t);
-
-    const link = {
-      to: "/$guildId/events/$eventId/members/$memberId",
-      params: { guildId, eventId, memberId: String(ranking.memberId) },
-    } as const;
-
-    if (cell.column.id === PRIMARY_LINK_COLUMN_ID) {
-      return (
-        <div className="relative flex min-h-14 w-full min-w-0 items-center px-2">
-          <TableCellLink
-            {...link}
-            primary
-            label={t("events.ranking.openMemberStats", {
-              memberName: memberLabel,
-            })}
-            className="absolute inset-0 min-h-0 px-0"
-          >
-            {null}
-          </TableCellLink>
-          <span className="pointer-events-none relative flex min-w-0">
-            <span className="pointer-events-auto inline-flex max-w-full min-w-0">
-              {content}
-            </span>
-          </span>
-        </div>
-      );
-    }
-
-    return (
-      <TableCellLink
-        {...link}
-        primary={false}
-        className={cn(
-          cell.column.id === "position" && "pl-4",
-          RIGHT_ALIGNED_COLUMN_IDS.has(cell.column.id) && "justify-end",
-        )}
-      >
-        {content}
-      </TableCellLink>
-    );
-  };
 
   const renderRankings = () => {
     if (rankings.length === 0) {
@@ -319,7 +219,7 @@ export const EventRankingTable = ({
           canEdit={canEdit}
           currentMemberId={currentMemberId}
           onEditPoints={setEditingRankingId}
-          isEditPending={updateRankingPoints.isPending}
+          isEditPending={isEditPending}
         />
       );
     }
@@ -357,7 +257,16 @@ export const EventRankingTable = ({
             "aria-current":
               row.original.memberId === currentMemberId || undefined,
           })}
-          renderCellContent={renderRankingLinkCell}
+          renderCellContent={(cell, content) => (
+            <EventRankingLinkCell
+              columnId={cell.column.id}
+              ranking={cell.row.original}
+              guildId={guildId}
+              eventId={eventId}
+            >
+              {content}
+            </EventRankingLinkCell>
+          )}
         />
       </Table>
     );
@@ -370,9 +279,9 @@ export const EventRankingTable = ({
         <EventRankingPointsDialog
           key={editingRanking.id}
           ranking={editingRanking}
-          isPending={updateRankingPoints.isPending}
+          isPending={isEditPending}
           onClose={() => setEditingRankingId(null)}
-          onEditPoints={handleEditPoints}
+          onEditPoints={editPoints}
         />
       )}
     </section>

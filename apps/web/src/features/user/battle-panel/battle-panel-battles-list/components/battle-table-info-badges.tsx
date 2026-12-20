@@ -1,6 +1,7 @@
 import type { Battle } from "@/lib/api/battlelog-types";
 import { upperFirst } from "es-toolkit";
-import { Badge, badgeVariants } from "@lootlog/ui/components/badge";
+import { Badge } from "@lootlog/ui/components/badge";
+import { badgeVariants } from "@lootlog/ui/lib/badge-variants";
 import {
   Tooltip,
   TooltipContent,

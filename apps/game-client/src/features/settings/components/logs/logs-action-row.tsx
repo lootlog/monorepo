@@ -1,4 +1,4 @@
-import { IconButton } from "@/components/ui/icon-button";
+import { LogsRowActions } from "@/features/settings/components/logs/logs-row-actions";
 import {
   Table,
   TableBody,
@@ -22,7 +22,6 @@ import {
 } from "@/features/settings/components/logs/logs.helpers";
 import type { LoggedAction, LoggedApiRequest } from "@/store/logs.store";
 import { cn } from "cn";
-import { ChevronDown, Copy } from "lucide-react";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -75,34 +74,13 @@ export const LogsActionRow: FC<LogsActionRowProps> = ({
             {getStatusLabel(action.status)}
           </span>
         </TableCell>
-        <TableCell className="ll:w-0">
-          <div className="ll:flex ll:items-center ll:justify-end ll:gap-0.5">
-            <IconButton
-              label={t("common:actions.copyAction")}
-              onClick={(event) => {
-                event.stopPropagation();
-                onCopyAction(action);
-              }}
-            >
-              <Copy />
-            </IconButton>
-            <IconButton
-              aria-expanded={isOpen}
-              label={t("settings.logs.toggleActionDetails")}
-              onClick={(event) => {
-                event.stopPropagation();
-                toggleOpen();
-              }}
-            >
-              <ChevronDown
-                className={cn(
-                  "ll:transition-transform ll:duration-200",
-                  isOpen && "ll:rotate-180",
-                )}
-              />
-            </IconButton>
-          </div>
-        </TableCell>
+        <LogsRowActions
+          copyLabel={t("common:actions.copyAction")}
+          toggleLabel={t("settings.logs.toggleActionDetails")}
+          isOpen={isOpen}
+          onCopy={() => onCopyAction(action)}
+          onToggle={toggleOpen}
+        />
       </TableRow>
       {isOpen ? (
         <TableRow data-state="expanded-detail">

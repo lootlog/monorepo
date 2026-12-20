@@ -2,7 +2,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { RouteErrorState } from "@/components/router/route-error-state";
 import { RouteRetryButton } from "@/components/router/route-retry-button";
 import { PublicBattleSkeleton } from "@/features/public-battle/public-battle-skeleton";
-import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-log";
+import { getReplayRetry } from "@/features/user/battle-panel/battle-panel-single-battle/components/replay-retry";
 import { BattleDetailView } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-detail-view";
 import {
   useGetPublicBattle,

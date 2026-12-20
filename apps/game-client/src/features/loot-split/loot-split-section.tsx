@@ -1,15 +1,14 @@
 import { cn } from "cn";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { LootSplitChoiceChip } from "./loot-split-choice-chip";
 import { LootSplitItemTile } from "./loot-split-item-tile";
 import {
   getLootSplitStatus,
   type LootSplit,
   type LootSplitStatus,
 } from "./loot-split-model";
-import { LootSplitStatusCount } from "./loot-split-status-count";
-import { LootSplitStatusIcon } from "./loot-split-status-icon";
+import { LootSplitParticipantRow } from "./loot-split-participant-row";
+import { LootSplitStatusCounts } from "./loot-split-status-counts";
 
 const STATUS_ORDER: Record<LootSplitStatus, number> = {
   choosing: 0,
@@ -75,34 +74,11 @@ export const LootSplitSection: FC<LootSplitSectionProps> = ({
           {isOwn ? null : (
             <h3 className="ll:m-0 ll:text-[11px] ll:font-semibold">{title}</h3>
           )}
-          {choosing > 0 || unknown > 0 || timedOut > 0 ? (
-            <span className="ll:flex ll:gap-2">
-              {choosing > 0 ? (
-                <LootSplitStatusCount
-                  status="choosing"
-                  count={choosing}
-                  label={t("choosingCount", { count: choosing })}
-                  className="ll:text-amber-300"
-                />
-              ) : null}
-              {timedOut > 0 ? (
-                <LootSplitStatusCount
-                  status="timedOut"
-                  count={timedOut}
-                  label={t("timedOutCount", { count: timedOut })}
-                  className="ll:text-rose-300"
-                />
-              ) : null}
-              {unknown > 0 ? (
-                <LootSplitStatusCount
-                  status="unknown"
-                  count={unknown}
-                  label={t("unknownCount", { count: unknown })}
-                  className="ll:text-foreground/55"
-                />
-              ) : null}
-            </span>
-          ) : null}
+          <LootSplitStatusCounts
+            choosing={choosing}
+            timedOut={timedOut}
+            unknown={unknown}
+          />
         </div>
         <span className="ll:tabular-nums ll:text-foreground/70">
           {split.phase === "open"
@@ -147,54 +123,14 @@ export const LootSplitSection: FC<LootSplitSectionProps> = ({
         </thead>
         <tbody>
           {rows.map(({ participant, status, view }) => (
-            <tr key={participant.characterId} className="ll:h-6">
-              <th
-                scope="row"
-                title={
-                  view?.autoAccept === "newFight"
-                    ? t("status.acceptedByNewFight")
-                    : view?.autoAccept === "lootFilter"
-                      ? t("status.acceptedByLootFilter")
-                      : t(`status.${status}`)
-                }
-                className="ll:p-0 ll:pr-1.5 ll:text-left ll:font-normal"
-              >
-                <span className="ll:flex ll:items-center ll:gap-1.5 ll:whitespace-nowrap">
-                  <LootSplitStatusIcon
-                    status={status}
-                    byLootFilter={view?.autoAccept === "lootFilter"}
-                  />
-                  <span
-                    className={cn(
-                      "ll:max-w-26 ll:truncate",
-                      participant.characterId === heroId && "ll:text-sky-300",
-                      status === "unknown" && "ll:text-foreground/50",
-                    )}
-                  >
-                    {participant.name}
-                  </span>
-                </span>
-              </th>
-              {split.items.map((item) => {
-                const choice = view?.choices[item.id];
-
-                const label = t("cellLabel", {
-                  player: participant.name,
-                  item: item.name,
-                  choice: t(
-                    view?.autoAccept === "lootFilter"
-                      ? "choices.lootFilter"
-                      : `choices.${choice ?? "unknown"}`,
-                  ),
-                });
-
-                return (
-                  <td key={item.id} className="ll:p-0 ll:text-center">
-                    <LootSplitChoiceChip choice={choice} label={label} />
-                  </td>
-                );
-              })}
-            </tr>
+            <LootSplitParticipantRow
+              key={participant.characterId}
+              participant={participant}
+              status={status}
+              view={view}
+              items={split.items}
+              isHero={participant.characterId === heroId}
+            />
           ))}
         </tbody>
         <tfoot>

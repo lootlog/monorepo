@@ -47,6 +47,7 @@ export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
           <TableBody>
             {rows?.map((npc, index) => (
               <TableRow
+                // oxlint-disable-next-line react-doctor/no-array-index-as-key -- the index only keys the placeholder rows shown while loading
                 key={
                   npc
                     ? JSON.stringify([

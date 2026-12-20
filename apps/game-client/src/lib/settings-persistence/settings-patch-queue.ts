@@ -206,7 +206,7 @@ export const createSettingsPatchQueue = <TResponse>(
       for (const batch of batches) {
         const operations = batch.map((patch) => patch.operation);
 
-        // oxlint-disable-next-line no-await-in-loop -- batches apply in order, and a server document can cancel the remaining batches
+        // oxlint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- batches apply in order, and a server document can cancel the remaining batches
         const response = await config.send(operations, options);
         confirmedBatches++;
 

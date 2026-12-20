@@ -1,4 +1,4 @@
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailPage } from "@/components/common/detail-page";
 import { PillToggleGroup } from "@/components/common/pill-toggle-group";

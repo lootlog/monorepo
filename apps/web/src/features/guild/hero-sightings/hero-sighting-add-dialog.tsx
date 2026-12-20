@@ -1,3 +1,4 @@
+import { NpcLevelFormField } from "@/components/common/npc-level-form-field";
 import { DialogForm } from "@/components/common/dialog-form";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -270,28 +271,12 @@ export const HeroSightingAddDialog = ({
                   </FormItem>
                 )}
               />
-              <FormField
+              <NpcLevelFormField
                 control={form.control}
                 name="lvl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("heroSightings.add.level")}</FormLabel>
-                    <FormControl
-                      render={
-                        <Input
-                          {...field}
-                          type="number"
-                          inputMode="numeric"
-                          min={MIN_LEVEL}
-                          max={MAX_LEVEL}
-                          step={1}
-                          autoComplete="off"
-                        />
-                      }
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("heroSightings.add.level")}
+                min={MIN_LEVEL}
+                max={MAX_LEVEL}
               />
               <p className="col-span-2 -mt-1 text-sm text-muted-foreground">
                 {t("heroSightings.add.heroHint")}

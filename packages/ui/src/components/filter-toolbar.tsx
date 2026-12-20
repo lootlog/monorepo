@@ -6,6 +6,7 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { FilterBarContext } from "@lootlog/ui/components/filter-bar-context";
+import { FilterToolbarActions } from "@lootlog/ui/components/filter-toolbar-actions";
 
 type FilterToolbarProps = {
   ariaLabel?: string;
@@ -104,22 +105,13 @@ export const FilterToolbar = ({
               searchContent
             )}
             {mobileLayout && createAction}
-            {(children || desktopCreateAction) && (
-              <div
-                data-mobile-actions={mobileLayout || undefined}
-                data-toolbar-meta={Boolean(actionMeta)}
-                className={cn(
-                  "flex min-w-0 flex-wrap items-center empty:hidden",
-                  mobileLayout
-                    ? "mb-1 w-full justify-center gap-2"
-                    : "ml-auto justify-end gap-1",
-                )}
-              >
-                {actionMeta}
-                {children}
-                {desktopCreateAction}
-              </div>
-            )}
+            <FilterToolbarActions
+              mobileLayout={mobileLayout}
+              meta={actionMeta}
+              createAction={desktopCreateAction}
+            >
+              {children}
+            </FilterToolbarActions>
           </FilterBarContext>
         </div>
       )}

@@ -9,22 +9,17 @@ import {
   getGetItemsQueryOptions,
   getGetNpcsQueryOptions,
   useGetNpcs,
+  type CatalogNpcDto,
 } from "@lootlog/client/catalog";
-import { PortalPageHeader } from "@lootlog/ui/components/portal-page-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { CatalogItemGrid } from "@/components/catalog/catalog-item-grid";
 import { NpcDrops } from "@/components/npcs/npc-drops";
+import { NpcPageHeader } from "@/components/npcs/npc-page-header";
 import { NpcNotFound } from "@/components/npcs/npc-not-found";
 import { ArticleSection } from "@/components/article/article-section";
-import { NpcPortrait } from "@/components/common/npc-portrait";
-import { ReportButton } from "@/components/reports/report-button";
-import { NpcFactLinks } from "@/components/npcs/npc-fact-links";
-import { NpcFacts } from "@/components/npcs/npc-facts";
-import { NpcFormerLevels } from "@/components/npcs/npc-former-levels";
 import { NpcLocations } from "@/components/npcs/npc-locations";
 import { EMPTY_NPCS_SEARCH } from "@/navigation/wiki-navigation";
 import { t } from "@/i18n/messages";
-import { NpcKindLevel } from "@/components/npcs/npc-kind-level";
 import { npcKindLabel, npcKindOf, npcKindSearch } from "@/lib/npc-types";
 import { npcPageParams } from "@/lib/catalog-links";
 import {
@@ -78,6 +73,32 @@ export const Route = createFileRoute("/npcs/$npcSlug")({
   notFoundComponent: NpcNotFound,
 });
 
+const npcBreadcrumbs = (npc: CatalogNpcDto | undefined) => {
+  const kind = npc && npcKindOf(npc);
+
+  return [
+    {
+      label: t("navigation.npcs"),
+      link: linkOptions({
+        to: "/npcs",
+        search: EMPTY_NPCS_SEARCH,
+      }),
+    },
+    ...(kind
+      ? [
+          {
+            label: npcKindLabel(kind),
+            link: linkOptions({
+              to: "/npcs",
+              search: { ...EMPTY_NPCS_SEARCH, ...npcKindSearch(kind) },
+            }),
+          },
+        ]
+      : []),
+    ...(npc ? [{ label: npc.name }] : []),
+  ];
+};
+
 function NpcRoute() {
   const { npcSlug } = Route.useParams();
 
@@ -88,8 +109,6 @@ function NpcRoute() {
   });
 
   const npc = npcQuery.data && findPageNpc(npcQuery.data.hits, npcSlug);
-
-  const kind = npc && npcKindOf(npc);
 
   if (npc && npcPageParams(npc).npcSlug !== npcSlug) {
     return <Navigate to="/npcs/$npcSlug" params={npcPageParams(npc)} replace />;
@@ -108,68 +127,8 @@ function NpcRoute() {
   }
 
   return (
-    <WikiPage
-      as="article"
-      breadcrumbs={[
-        {
-          label: t("navigation.npcs"),
-          link: linkOptions({
-            to: "/npcs",
-            search: EMPTY_NPCS_SEARCH,
-          }),
-        },
-        ...(kind
-          ? [
-              {
-                label: npcKindLabel(kind),
-                link: linkOptions({
-                  to: "/npcs",
-                  search: { ...EMPTY_NPCS_SEARCH, ...npcKindSearch(kind) },
-                }),
-              },
-            ]
-          : []),
-        ...(npc ? [{ label: npc.name }] : []),
-      ]}
-    >
-      {npc ? (
-        <>
-          <PortalPageHeader
-            media={<NpcPortrait key={npc.icon} icon={npc.icon} size="md" />}
-            eyebrow={
-              <p className="text-muted-foreground">
-                <NpcKindLevel npc={npc} />
-              </p>
-            }
-            title={npc.name}
-          />
-          <div
-            role="group"
-            aria-label={t("npc.actions")}
-            className="flex flex-wrap gap-2"
-          >
-            <ReportButton
-              subjectType="NPC"
-              subjectId={npc.id}
-              name={npc.name}
-            />
-          </div>
-          <NpcFacts npc={npc} />
-          <NpcFormerLevels formerLevels={npc.formerLevels} />
-          <NpcFactLinks npc={npc} />
-        </>
-      ) : (
-        <>
-          <div className="flex min-w-0 items-center gap-4">
-            <Skeleton className="size-24 shrink-0 rounded-lg" />
-            <div className="flex min-w-0 flex-col gap-2">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-10 w-72 max-w-full" />
-            </div>
-          </div>
-          <Skeleton className="h-16 w-full" />
-        </>
-      )}
+    <WikiPage as="article" breadcrumbs={npcBreadcrumbs(npc)}>
+      <NpcPageHeader npc={npc} />
 
       <ArticleSections>
         <ArticleSection

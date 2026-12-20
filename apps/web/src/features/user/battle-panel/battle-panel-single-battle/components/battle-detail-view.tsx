@@ -1,3 +1,4 @@
+import { BattleDetailWideLayout } from "./battle-detail-wide-layout";
 import { BattleMetadata } from "@/components/battle/battle-metadata";
 import { BattleTeamsOverview } from "@/components/battle/battle-teams-overview";
 import { DetailBar } from "@/components/common/detail-bar";
@@ -12,16 +13,12 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  BATTLE_DETAIL_CENTER_CLASS_NAME,
   BATTLE_DETAIL_COLUMNS_CLASS_NAME,
   BATTLE_DETAIL_CONTENT_CLASS_NAME,
-  BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME,
-  BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME,
   BATTLE_DETAIL_PANELS_UNDER_TABS_CLASS_NAME,
-  BATTLE_DETAIL_RAIL_CLASS_NAME,
-  getBattleDetailGridClassName,
 } from "./battle-detail-layout";
-import { BattleDetailLog, type ReplayRetry } from "./battle-detail-log";
+import { BattleDetailLog } from "./battle-detail-log";
+import type { ReplayRetry } from "./replay-retry";
 import { BattleDetailSummary } from "./battle-detail-summary";
 import { BattleReplayDialog } from "../replay/battle-replay-dialog";
 import {
@@ -205,43 +202,21 @@ export function BattleDetailView({
         ) : null}
 
         {isWide ? (
-          <div
-            className={getBattleDetailGridClassName({
+          <BattleDetailWideLayout
+            view={{
               hasOverviewRail,
               hasRail,
-            })}
-          >
-            {hasOverviewRail ? (
-              <ScrollArea className={BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME}>
-                {teams}
-                {summary}
-              </ScrollArea>
-            ) : null}
-            <div className={BATTLE_DETAIL_CENTER_CLASS_NAME}>
-              {chart}
-              <ScrollArea
-                ref={logViewportRef}
-                className={BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME}
-                onScroll={handleBattleScroll}
-              >
-                {panelSlot === "center" ? tabbedPanels : log}
-              </ScrollArea>
-            </div>
-            {hasRail ? (
-              <ScrollArea
-                ref={railViewportRef}
-                className={BATTLE_DETAIL_RAIL_CLASS_NAME}
-              >
-                {hasOverviewRail ? null : (
-                  <>
-                    {teams}
-                    {summary}
-                  </>
-                )}
-                {panelSlot === "rail" ? tabbedPanels : null}
-              </ScrollArea>
-            ) : null}
-          </div>
+              panelSlot,
+              logViewportRef,
+              railViewportRef,
+              handleBattleScroll,
+            }}
+            teams={teams}
+            summary={summary}
+            chart={chart}
+            log={log}
+            tabbedPanels={tabbedPanels}
+          />
         ) : (
           <div className={cn("@container", BATTLE_DETAIL_COLUMNS_CLASS_NAME)}>
             {teams}

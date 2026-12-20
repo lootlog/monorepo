@@ -4,6 +4,7 @@ import { Button } from "@lootlog/ui/components/button";
 import { Card } from "@lootlog/ui/components/card";
 import { useState } from "react";
 import { KeyRow } from "@/components/key-row";
+import type { KeyRefreshState } from "@/components/use-key-manager-data";
 import type { ApiKey } from "@/lib/key-client";
 import { portalText as t } from "@/lib/translations";
 
@@ -17,7 +18,7 @@ export function KeyList({
   keys: readonly ApiKey[];
   organizations: readonly { readonly id: string; readonly name: string }[];
   observedAt: number;
-  refreshState: "ready" | "loading" | "error";
+  refreshState: KeyRefreshState;
   onRefresh: () => Promise<void>;
 }) {
   const [initialKeyIds] = useState(() => new Set(keys.map((key) => key.id)));

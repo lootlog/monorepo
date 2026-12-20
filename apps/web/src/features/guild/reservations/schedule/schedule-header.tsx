@@ -1,3 +1,4 @@
+import { ScheduleHeaderInfoMenu } from "./schedule-header-info-menu";
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { TopBarItemGroup } from "@/components/layout/top-bar-item-group";
 import { useState } from "react";
@@ -6,7 +7,6 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Ellipsis,
   Info,
   Settings,
   WandSparkles,
@@ -20,16 +20,11 @@ import {
   TOOLBAR_BUTTON,
   TOOLBAR_ICON_BUTTON,
 } from "@/components/common/toolbar-button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@lootlog/ui/components/dropdown-menu";
 import { cn } from "cn";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { ReservationSettingsInfoDialog } from "./reservation-settings-info-dialog";
 import type { ScheduleLayout } from "./use-compact-schedule-layout";
+import { ScheduleDateLabel } from "./schedule-date-label";
 import { ScheduleBar } from "./schedule-bar";
 import { ScheduleIconButton } from "./schedule-icon-button";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -187,42 +182,11 @@ export function ScheduleHeader({
         <TopBarItemGroup>
           {todayButton}
           {canReserve && findSlotButton}
-          {canManageReservationSettings ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    type="button"
-                    {...TOOLBAR_ICON_BUTTON}
-                    aria-label={t("reservations.schedule.header.more")}
-                  >
-                    <Ellipsis />
-                  </Button>
-                }
-              />
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem onClick={() => setInfoOpen(true)}>
-                  <Info className="size-4" />
-                  {t("reservations.schedule.header.info")}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  disabled={!settingsHref}
-                  onClick={() => settingsHref && navigate({ to: settingsHref })}
-                >
-                  <Settings className="size-4" />
-                  {t("reservations.schedule.header.settings")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <ScheduleIconButton
-              label={t("reservations.schedule.header.info")}
-              {...TOOLBAR_ICON_BUTTON}
-              onClick={() => setInfoOpen(true)}
-            >
-              <Info />
-            </ScheduleIconButton>
-          )}
+          <ScheduleHeaderInfoMenu
+            canManageReservationSettings={canManageReservationSettings}
+            settingsHref={settingsHref}
+            onShowInfo={() => setInfoOpen(true)}
+          />
         </TopBarItemGroup>
         {canReserve && addButton}
       </div>
@@ -258,27 +222,12 @@ export function ScheduleHeader({
   );
 
   const dateLabel = (
-    <p
-      aria-live="polite"
-      className={cn(
-        "text-sm font-semibold",
-        compactValue(
-          isCompact,
-          "min-w-0 truncate text-center",
-          "ml-2 shrink-0 whitespace-nowrap text-base",
-        ),
-      )}
-      title={compactTitle}
-    >
-      <span
-        className={compactValue(isCompact, "max-[400px]:hidden", undefined)}
-      >
-        {label}
-      </span>
-      {isCompact && (
-        <span className="hidden max-[400px]:inline">{shortCompactLabel}</span>
-      )}
-    </p>
+    <ScheduleDateLabel
+      isCompact={isCompact}
+      label={label}
+      shortCompactLabel={shortCompactLabel}
+      compactTitle={compactTitle}
+    />
   );
 
   return (

@@ -1,11 +1,19 @@
+import {
+  DESKTOP_WINDOW_ANIMATION,
+  endsWindowAnimation,
+} from "./window-animation-end";
 import { cn } from "cn";
+import type { CSSProperties } from "react";
+import { WindowDragShadow } from "./window-drag-shadow";
+import { WindowMaxHeightPreview } from "./window-max-height-preview";
+import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
+import type { WindowOpacity } from "@/store/windows.store";
 import { WindowTitleBar } from "./window-title-bar";
 import { WindowResizeHandle } from "./window-resize-handle";
 import {
   resolveDraggableWindowFrameProps,
   useDraggableWindowFrame,
   type DraggableWindowFrameProps,
-  MAX_HEIGHT_PREVIEW_LINE_HEIGHT,
 } from "./use-draggable-window-frame";
 
 const getWindowCursor = ({
@@ -25,6 +33,56 @@ const getWindowCursor = ({
 
   return "grab";
 };
+
+const getWindowInteractionStyle = ({
+  isLocked,
+  isDragging,
+  dragsFromBody,
+  animationPhase,
+}: {
+  isLocked: boolean;
+  isDragging: boolean;
+  dragsFromBody: boolean;
+  animationPhase: WindowAnimationPhase;
+}): CSSProperties => ({
+  cursor: getWindowCursor({ isLocked, isDragging }),
+  touchAction: dragsFromBody ? "none" : undefined,
+  pointerEvents: animationPhase === "exit" ? "none" : undefined,
+});
+
+const RESIZE_HIDDEN_PHASES: ReadonlySet<WindowAnimationPhase> = new Set([
+  "preparing",
+  "exit",
+]);
+
+const getWindowSurfaceClassName = ({
+  collapsed,
+  animationPhase,
+  opacity,
+  isMaxHeightAdjustmentArmed,
+}: {
+  collapsed: boolean | undefined;
+  animationPhase: WindowAnimationPhase;
+  opacity: WindowOpacity;
+  isMaxHeightAdjustmentArmed: boolean | undefined;
+}) =>
+  cn(
+    "ll:w-full ll:h-full ll:overflow-hidden ll:rounded-lg ll:shadow-[2px_2px_3px_3px_rgba(12,13,13,0.4)] ll:border ll:border-white/50 ll:relative ll:text-foreground ll:flex ll:flex-col",
+    collapsed ? "ll:p-0.5" : "ll:p-1",
+    {
+      "ll-window-preparing": animationPhase === "preparing",
+      "ll-window-enter": animationPhase === "enter",
+      "ll-window-exit": animationPhase === "exit",
+      "ll:[text-shadow:0_0_2px_rgb(0_0_0),0_1px_2px_rgb(0_0_0)]": opacity <= 3,
+      "ll:bg-black/15": opacity === 1,
+      "ll:bg-black/25": opacity === 2,
+      "ll:bg-black/50": opacity === 3,
+      "ll:bg-black/75": opacity === 4,
+      "ll:bg-black": opacity === 5,
+      "ll:border-blue-400/80 ll:ring-1 ll:ring-blue-400/60":
+        isMaxHeightAdjustmentArmed,
+    },
+  );
 
 export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
   const frameProps = resolveDraggableWindowFrameProps(props);
@@ -97,9 +155,12 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
         left: position.x,
         zIndex,
         contain: "layout style",
-        cursor: getWindowCursor({ isLocked, isDragging }),
-        touchAction: disableTitle || draggableContent ? "none" : undefined,
-        pointerEvents: animationPhase === "exit" ? "none" : undefined,
+        ...getWindowInteractionStyle({
+          isLocked,
+          isDragging,
+          dragsFromBody: Boolean(disableTitle || draggableContent),
+          animationPhase,
+        }),
       }}
       onPointerDownCapture={onPointerDownCapture}
       onPointerDown={disableTitle ? onPointerDown : undefined}
@@ -109,35 +170,18 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
       id={`ll-${id}`}
     >
       <div
-        className={cn(
-          "ll:w-full ll:h-full ll:overflow-hidden ll:rounded-lg ll:shadow-[2px_2px_3px_3px_rgba(12,13,13,0.4)] ll:border ll:border-white/50 ll:relative ll:text-foreground ll:flex ll:flex-col",
-          collapsed ? "ll:p-0.5" : "ll:p-1",
-          {
-            "ll-window-preparing": animationPhase === "preparing",
-            "ll-window-enter": animationPhase === "enter",
-            "ll-window-exit": animationPhase === "exit",
-            "ll:[text-shadow:0_0_2px_rgb(0_0_0),0_1px_2px_rgb(0_0_0)]":
-              opacity <= 3,
-            "ll:bg-black/15": opacity === 1,
-            "ll:bg-black/25": opacity === 2,
-            "ll:bg-black/50": opacity === 3,
-            "ll:bg-black/75": opacity === 4,
-            "ll:bg-black": opacity === 5,
-            "ll:border-blue-400/80 ll:ring-1 ll:ring-blue-400/60":
-              isMaxHeightAdjustmentArmed,
-          },
-        )}
+        className={getWindowSurfaceClassName({
+          collapsed,
+          animationPhase,
+          opacity,
+          isMaxHeightAdjustmentArmed,
+        })}
         ref={windowBodyRef}
         onAnimationEnd={(event) => {
-          if (event.currentTarget !== event.target) return;
-
-          if (animationPhase !== "enter" && animationPhase !== "exit") return;
-
-          const expectedAnimationName = `ll-window-${animationPhase}`;
-
-          if (event.animationName !== expectedAnimationName) return;
-
-          onWindowAnimationEnd();
+          if (
+            endsWindowAnimation(event, DESKTOP_WINDOW_ANIMATION, animationPhase)
+          )
+            onWindowAnimationEnd();
         }}
       >
         {!disableTitle && (
@@ -171,38 +215,17 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
           }
         >
           {isAdjustingMaxHeight && (
-            <div
-              data-ll-max-height-preview=""
-              className="ll:pointer-events-none ll:absolute ll:inset-0 ll:z-10"
-            >
-              <div className="ll:absolute ll:inset-0 ll:bg-blue-500/8" />
-              <div
-                className="ll:absolute ll:left-0 ll:right-0 ll:bg-blue-400/20"
-                style={{
-                  top: previewShadeOffset,
-                  bottom: 0,
-                }}
-              />
-              <div
-                className="ll:absolute ll:left-0 ll:right-0 ll:bg-blue-300/90 ll:shadow-[0_0_0_1px_rgba(147,197,253,0.45)]"
-                style={{
-                  top: previewBoundaryOffset,
-                  height: MAX_HEIGHT_PREVIEW_LINE_HEIGHT,
-                }}
-              />
-            </div>
+            <WindowMaxHeightPreview
+              shadeOffset={previewShadeOffset}
+              boundaryOffset={previewBoundaryOffset}
+            />
           )}
           {children}
         </div>
       </div>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "ll:pointer-events-none ll:absolute ll:inset-0 ll:-z-1 ll:rounded-lg ll:shadow-[0_10px_24px_rgb(0_0_0/0.45)] ll:transition-opacity ll:duration-short ll:ease-enter",
-          isDragging && animationPhase === "open"
-            ? "ll:opacity-100"
-            : "ll:opacity-0",
-        )}
+      <WindowDragShadow
+        isDragging={isDragging}
+        animationPhase={animationPhase}
       />
       {(allowsHorizontalResize || allowsVerticalResize) && !isLocked && (
         <WindowResizeHandle
@@ -215,7 +238,7 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
           onResize={handleResize}
           onResizeStart={handleResizeStart}
           onResizeEnd={handleResizeEnd}
-          hidden={animationPhase === "preparing" || animationPhase === "exit"}
+          hidden={RESIZE_HIDDEN_PHASES.has(animationPhase)}
         />
       )}
     </div>

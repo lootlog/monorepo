@@ -1,22 +1,13 @@
-import {
-  formatBattleMetric,
-  formatSignedBattleMetric,
-} from "@lootlog/battle-ui/lib/value-utils";
+import { formatBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import type { CombatProfileResponseDto } from "@lootlog/client/battlelog";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import {
-  Award,
-  Crosshair,
-  Hourglass,
-  Sword,
-  TrendingUp,
-  Trophy,
-} from "lucide-react";
+import { Crosshair, Hourglass, Sword, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "@/utils/date/format-duration";
+import { CombatProfileRewardTile } from "./combat-profile-reward-tile";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
 type CombatProfileOverviewProps = {
@@ -40,14 +31,6 @@ export function CombatProfileOverview({
 
   const loading = (width: string) => <Skeleton className={`h-7 ${width}`} />;
   const loadingDetail = <Skeleton className="h-4 w-20" />;
-
-  const perBattle = (total: number) =>
-    summary && summary.totalBattles > 0 ? total / summary.totalBattles : 0;
-
-  const ratingClassName =
-    (summary?.totalRatingDelta ?? 0) >= 0
-      ? BATTLE_TEXT_COLORS.result.won
-      : BATTLE_TEXT_COLORS.result.lost;
 
   return (
     <StatsTileGrid className="sm:grid-cols-3 xl:grid-cols-5">
@@ -77,48 +60,12 @@ export function CombatProfileOverview({
             : loadingDetail
         }
       />
-      {rated ? (
-        <StatsTile
-          icon={TrendingUp}
-          label={t("battlePanel.statistics.combatProfile.cards.rating")}
-          value={
-            summary ? (
-              <span className={ratingClassName}>
-                {formatSignedBattleMetric(summary.totalRatingDelta)}
-              </span>
-            ) : (
-              loading("w-16")
-            )
-          }
-          detail={
-            summary
-              ? t(
-                  "battlePanel.statistics.combatProfile.details.ratingPerBattle",
-                  {
-                    value: formatSignedBattleMetric(
-                      perBattle(summary.totalRatingDelta),
-                    ),
-                  },
-                )
-              : loadingDetail
-          }
-        />
-      ) : (
-        <StatsTile
-          icon={Award}
-          label={t("battlePanel.statistics.combatProfile.cards.honorPoints")}
-          value={
-            summary ? formatBattleMetric(summary.totalPH) : loading("w-16")
-          }
-          detail={
-            summary
-              ? t("battlePanel.statistics.combatProfile.details.perBattle", {
-                  value: formatBattleMetric(perBattle(summary.totalPH)),
-                })
-              : loadingDetail
-          }
-        />
-      )}
+      <CombatProfileRewardTile
+        summary={summary}
+        rated={rated}
+        loadingValue={loading("w-16")}
+        loadingDetail={loadingDetail}
+      />
       <StatsTile
         icon={Hourglass}
         label={t("battlePanel.statistics.combatProfile.cards.turns")}

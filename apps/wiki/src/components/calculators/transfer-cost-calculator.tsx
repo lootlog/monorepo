@@ -1,12 +1,4 @@
-import { useId, useState } from "react";
-import { Field, FieldLabel } from "@lootlog/ui/components/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@lootlog/ui/components/select";
+import { useState } from "react";
 import { t } from "@/i18n/messages";
 import {
   characterTransferCost,
@@ -19,6 +11,7 @@ import { CalculatorCard } from "./calculator-card";
 import { CALCULATOR_FIELDS } from "./calculator-fields";
 import { CalculatorNumberField } from "./calculator-number-field";
 import { CalculatorResults } from "./calculator-results";
+import { CalculatorSelectField } from "./calculator-select-field";
 
 const ROUTES = ["standard", "uniaToPrivate"] as const satisfies TransferRoute[];
 
@@ -31,7 +24,6 @@ const isTransferRoute = (value: string): value is TransferRoute =>
   ROUTES.some((route) => route === value);
 
 export function TransferCostCalculator() {
-  const routeFieldId = useId();
   const [level, setLevel] = useState("");
   const [route, setRoute] = useState<TransferRoute>("standard");
   const value = readNumberInput(level, { min: 1, max: 1000 });
@@ -66,29 +58,13 @@ export function TransferCostCalculator() {
           min={1}
           max={1000}
         />
-        <Field>
-          <FieldLabel htmlFor={routeFieldId}>
-            {t("calculators.transfer.route")}
-          </FieldLabel>
-          <Select
-            value={route}
-            onValueChange={(next) => {
-              if (next && isTransferRoute(next)) setRoute(next);
-            }}
-            items={ROUTE_OPTIONS}
-          >
-            <SelectTrigger id={routeFieldId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ROUTE_OPTIONS.map(({ value: option, label }) => (
-                <SelectItem key={option} value={option}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <CalculatorSelectField
+          label={t("calculators.transfer.route")}
+          value={route}
+          options={ROUTE_OPTIONS}
+          isValue={isTransferRoute}
+          onChange={setRoute}
+        />
       </div>
       {route === "uniaToPrivate" ? (
         <p className="text-xs text-muted-foreground">

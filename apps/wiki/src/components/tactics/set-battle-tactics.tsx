@@ -1,32 +1,19 @@
-import { Flag, Play, Plus, Undo2 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { Play, Plus, Undo2 } from "lucide-react";
+import { useId, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
 import { NORMAL_ATTACK } from "@lootlog/domain/battle-mastery";
 import {
   addTacticRule,
-  changeTacticAction,
   defaultTacticCondition,
-  duplicateTacticRule,
   encodeBattleTactics,
   insertTacticCondition,
-  moveTacticCondition,
-  moveTacticRule,
-  removeTacticCondition,
-  removeTacticRule,
-  replaceTacticCondition,
   TACTIC_CONDITION_LIMIT,
   TACTIC_RULE_LIMIT,
   type BattleTactics,
-  type TacticFallback,
   type TacticRule,
 } from "@lootlog/domain/battle-tactics";
-import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useTacticUsage } from "@/contexts/tactic-usage-context";
 import { useFighterProfile } from "@/hooks/use-fighter-profile";
@@ -39,14 +26,14 @@ import {
   type TacticDropTarget,
 } from "./tactic-dnd";
 import { TacticDragOverlay } from "./tactic-drag-overlay";
+import { dropTactic } from "./tactic-drop";
+import { TacticFallbackPicker } from "./tactic-fallback-picker";
+import { tacticRuleHandlers } from "./tactic-rule-handlers";
+import { useTacticsHistory } from "./use-tactics-history";
 import { TacticGap } from "./tactic-gap";
 import { TacticPalette } from "./tactic-palette";
 import { TacticRuleBlock } from "./tactic-rule-block";
 import { tacticTemplatesFor } from "@/lib/fight/tactic-templates";
-
-const FALLBACKS: readonly TacticFallback[] = ["queue", "ai"];
-
-const HISTORY_LIMIT = 50;
 
 const ACCEPTED_TARGETS: Record<
   TacticDragItem["kind"],
@@ -70,31 +57,18 @@ const acceptsIn =
       (item.kind === "condition" && item.at.rule === target.target.rule) ||
       conditionCount(rules[target.target.rule]) < TACTIC_CONDITION_LIMIT);
 
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-
 const sameTactics = (left: BattleTactics, right: BattleTactics) =>
   encodeBattleTactics(left).join("_") === encodeBattleTactics(right).join("_");
 
 export function SetBattleTactics() {
-  const { set, changeTactics } = useEquipmentSet();
+  const { set } = useEquipmentSet();
+  const { tactics, apply, undo, canUndo } = useTacticsHistory();
   const { data: tree = [] } = useSkillTree(set.profession);
   const { profile } = useFighterProfile(set);
   const usage = useTacticUsage();
   const titleId = useId();
-  const fallbackId = useId();
   const [selected, setSelected] = useState<number | null>(null);
 
-  const [history, setHistory] = useState<{
-    readonly profession: EquipmentSet["profession"];
-    readonly past: readonly BattleTactics[];
-  }>({ profession: set.profession, past: [] });
-
-  const past = history.profession === set.profession ? history.past : [];
-
-  const tactics = set.tactics;
   const { rules, fallback } = tactics;
   const canAddRule = rules.length < TACTIC_RULE_LIMIT;
 
@@ -113,46 +87,6 @@ export function SetBattleTactics() {
   const templates = tacticTemplatesFor(profile?.tactics.actives ?? []);
   const uses = usage && sameTactics(usage.tactics, tactics) ? usage.uses : null;
 
-  const apply = (edit: (current: BattleTactics) => BattleTactics) => {
-    const next = edit(tactics);
-
-    if (next === tactics) return;
-
-    setHistory({
-      profession: set.profession,
-      past: [...past.slice(-HISTORY_LIMIT), tactics],
-    });
-    changeTactics(() => next);
-  };
-
-  const undo = () => {
-    const previous = past.at(-1);
-
-    if (!previous) return;
-
-    setHistory({ profession: set.profession, past: past.slice(0, -1) });
-    changeTactics(() => previous);
-  };
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- binds Ctrl+Z to undoing the last tactics change while the editor is mounted
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === "z" &&
-        !isTyping(event.target)
-      ) {
-        event.preventDefault();
-        undo();
-      }
-    };
-
-    globalThis.addEventListener("keydown", onKey);
-
-    return () => globalThis.removeEventListener("keydown", onKey);
-  });
-
   const addRule = (rule: TacticRule, at?: number) => {
     if (!canAddRule) return;
 
@@ -162,64 +96,13 @@ export function SetBattleTactics() {
     setSelected(position);
   };
 
-  const drop = (item: TacticDragItem, target: TacticDropTarget) => {
-    switch (item.kind) {
-      case "paletteCondition":
-        if (target.kind === "condition") {
-          apply((current) =>
-            insertTacticCondition(
-              current,
-              target.target,
-              defaultTacticCondition(item.condition),
-            ),
-          );
-          setSelected(target.target.rule);
-        }
-
-        return;
-      case "condition":
-        if (target.kind === "trash") {
-          apply((current) => removeTacticCondition(current, item.at));
-        } else if (target.kind === "condition") {
-          apply((current) =>
-            moveTacticCondition(current, item.at, target.target),
-          );
-          setSelected(target.target.rule);
-        }
-
-        return;
-      case "paletteAction":
-        if (target.kind === "action") {
-          apply((current) =>
-            changeTacticAction(current, target.rule, item.action),
-          );
-        } else if (target.kind === "gap") {
-          addRule({ action: item.action, groups: [] }, target.index);
-        }
-
-        return;
-      case "paletteTemplate": {
-        const template = templates.find((entry) => entry.key === item.key);
-
-        if (template && target.kind === "gap") {
-          addRule(template.rule, target.index);
-        }
-
-        return;
-      }
-
-      case "rule":
-        if (target.kind === "trash") {
-          apply((current) => removeTacticRule(current, item.index));
-        } else if (target.kind === "gap") {
-          const to =
-            target.index > item.index ? target.index - 1 : target.index;
-
-          apply((current) => moveTacticRule(current, item.index, to));
-          setSelected(to);
-        }
-    }
-  };
+  const drop = (item: TacticDragItem, target: TacticDropTarget) =>
+    dropTactic(item, target, {
+      templates,
+      apply,
+      addRule,
+      select: setSelected,
+    });
 
   return (
     <TacticDndProvider
@@ -238,7 +121,7 @@ export function SetBattleTactics() {
               type="button"
               variant="outline"
               size="xs"
-              disabled={past.length === 0}
+              disabled={!canUndo}
               onClick={undo}
             >
               <Undo2 aria-hidden="true" />
@@ -294,6 +177,7 @@ export function SetBattleTactics() {
             </div>
             <TacticGap index={0} />
             {rules.map((rule, index) => (
+              // oxlint-disable-next-line react-doctor/no-array-index-as-key -- rules are stored as an ordered list without ids, so only the position tells equal rules apart
               <div key={`${index}-${rule.action}`} className="flex flex-col">
                 <TacticRuleBlock
                   rule={rule}
@@ -303,68 +187,14 @@ export function SetBattleTactics() {
                   usage={uses ? (uses.get(index) ?? 0) : null}
                   isSelected={index === selectedIndex}
                   isFull={conditionCount(rule) >= TACTIC_CONDITION_LIMIT}
-                  handlers={{
-                    select: () => setSelected(index),
-                    setAction: (action) =>
-                      apply((current) =>
-                        changeTacticAction(current, index, action),
-                      ),
-                    addCondition: (group, kind) =>
-                      apply((current) =>
-                        insertTacticCondition(
-                          current,
-                          group === "new"
-                            ? { rule: index, group }
-                            : {
-                                rule: index,
-                                group,
-                                index: rule.groups[group]?.length ?? 0,
-                              },
-                          defaultTacticCondition(kind),
-                        ),
-                      ),
-                    setCondition: (at, condition) =>
-                      apply((current) =>
-                        replaceTacticCondition(current, at, condition),
-                      ),
-                    removeCondition: (at) =>
-                      apply((current) => removeTacticCondition(current, at)),
-                    splitCondition: (at) =>
-                      apply((current) =>
-                        moveTacticCondition(current, at, {
-                          rule: index,
-                          group: "new",
-                        }),
-                      ),
-                    duplicate: canAddRule
-                      ? () => {
-                          apply((current) =>
-                            duplicateTacticRule(current, index),
-                          );
-                          setSelected(index + 1);
-                        }
-                      : null,
-                    moveUp:
-                      index === 0
-                        ? null
-                        : () => {
-                            apply((current) =>
-                              moveTacticRule(current, index, index - 1),
-                            );
-                            setSelected(index - 1);
-                          },
-                    moveDown:
-                      index === rules.length - 1
-                        ? null
-                        : () => {
-                            apply((current) =>
-                              moveTacticRule(current, index, index + 1),
-                            );
-                            setSelected(index + 1);
-                          },
-                    remove: () =>
-                      apply((current) => removeTacticRule(current, index)),
-                  }}
+                  handlers={tacticRuleHandlers({
+                    rule,
+                    index,
+                    isLast: index === rules.length - 1,
+                    canAddRule,
+                    apply,
+                    select: setSelected,
+                  })}
                 />
                 <TacticGap index={index + 1} />
               </div>
@@ -390,39 +220,12 @@ export function SetBattleTactics() {
                 ? t("skills.tactics.addRule")
                 : t("skills.tactics.ruleLimit", { max: TACTIC_RULE_LIMIT })}
             </Button>
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm">
-              <div className="flex flex-wrap items-center gap-3">
-                <Flag
-                  aria-hidden="true"
-                  className="size-4 text-muted-foreground"
-                />
-                <span id={fallbackId}>{t("skills.tactics.fallback")}</span>
-                <ToggleGroup
-                  aria-labelledby={fallbackId}
-                  variant="outline"
-                  size="sm"
-                  value={[fallback]}
-                  onValueChange={([next]) => {
-                    const chosen = FALLBACKS.find((option) => option === next);
-
-                    if (chosen)
-                      apply((current) => ({ ...current, fallback: chosen }));
-                  }}
-                >
-                  <ToggleGroupItem value="queue">
-                    {t("skills.tactics.fallbackQueue")}
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="ai">
-                    {t("skills.tactics.fallbackAi")}
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </div>
-              <p className="text-xs text-pretty text-muted-foreground">
-                {fallback === "ai"
-                  ? t("skills.tactics.fallbackAiHint")
-                  : t("skills.tactics.fallbackQueueHint")}
-              </p>
-            </div>
+            <TacticFallbackPicker
+              fallback={fallback}
+              onChange={(chosen) =>
+                apply((current) => ({ ...current, fallback: chosen }))
+              }
+            />
           </div>
         </div>
       </SectionCard>

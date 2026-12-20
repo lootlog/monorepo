@@ -1,7 +1,5 @@
-import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { cn } from "cn";
-import { useEffect, useState, type FC } from "react";
-import { Button } from "@/components/ui/button";
+import { useState, type FC } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Popover,
@@ -17,6 +15,8 @@ import { useSocket } from "@/contexts/socket-context";
 import { useSignInRequired } from "@/hooks/auth/use-login-state";
 import { useWindowsStore } from "@/store/windows.store";
 import { ConnectionStatusIcon } from "@/features/quick-access/components/connection-status-icon";
+import { ConnectionStatusDetails } from "@/features/quick-access/components/connection-status-details";
+import { useHeartbeatLatency } from "@/features/quick-access/hooks/use-heartbeat-latency";
 import { useSubmissionFeedback } from "@/features/quick-access/hooks/use-submission-feedback";
 import type { RealtimeConnectionStatus } from "@/lib/realtime-connection-status";
 import { LoaderCircle, LogIn, Wifi, WifiOff } from "lucide-react";
@@ -54,15 +54,13 @@ const SIGNED_OUT_ICON = {
   className: CONNECTION_TONE_TEXT_CLASS_NAME[SIGNED_OUT_CONNECTION_TONE],
 };
 
-const LATENCY_PROBE_INTERVAL_MS = 2_000;
-
 const isOutage = (status: RealtimeConnectionStatus) =>
   status === "reconnecting" || status === "unreachable";
 
 export const ConnectionStatus: FC = () => {
   const { t } = useTranslation("quickAccess");
   const { t: tCommon } = useTranslation("common");
-  const { socket, joinedGuilds, status } = useSocket();
+  const { status } = useSocket();
   const [open, setOpen] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const { visible: feedback, signalCount } = useSubmissionFeedback();
@@ -78,35 +76,7 @@ export const ConnectionStatus: FC = () => {
     });
   }
 
-  const latencyVisible = open || tooltipOpen;
-
-  const [heartbeatLatencyMs, setHeartbeatLatencyMs] = useState<number | null>(
-    null,
-  );
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- socket heartbeat latency subscription
-  useEffect(
-    () => socket?.subscribeHeartbeatLatency(setHeartbeatLatencyMs),
-    [socket],
-  );
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- interval that probes the socket latency while it is shown
-  useEffect(() => {
-    if (!socket || !latencyVisible) return;
-    socket.probeLatency();
-
-    const interval = setInterval(
-      () => socket.probeLatency(),
-      LATENCY_PROBE_INTERVAL_MS,
-    );
-
-    return () => clearInterval(interval);
-  }, [socket, latencyVisible]);
-
-  const {
-    guildsQuery: { data: guilds },
-  } = useLootlogGuilds();
-
+  const heartbeatLatencyMs = useHeartbeatLatency(open || tooltipOpen);
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
 
   const signedOut = useSignInRequired();
@@ -164,55 +134,19 @@ export const ConnectionStatus: FC = () => {
           align="end"
           side="bottom"
         >
-          <div className="ll:flex ll:items-center ll:gap-2 ll:font-semibold">
-            <Icon
-              size={14}
-              aria-hidden="true"
-              className={cn("ll:shrink-0", iconClassName)}
-            />
-            <span>{statusLabel}</span>
-          </div>
-          {pingLabel ? (
-            <div className="ll:text-muted-foreground">{pingLabel}</div>
-          ) : null}
-          {online && joinedGuilds.length > 0 ? (
-            <div className="ll:flex ll:flex-col ll:gap-0.5">
-              <div className="ll:text-muted-foreground">
-                {t("connection.organizations")}
-              </div>
-              <ul className="ll:m-0 ll:flex ll:list-none ll:flex-col ll:gap-0.5 ll:p-0">
-                {joinedGuilds.map((guildId) => (
-                  <li key={guildId} className="ll:truncate">
-                    {guilds?.find((guild) => guild.id === guildId)?.name ||
-                      guildId}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {signedOut ? (
-            <Button
-              size="xs"
-              className="ll:w-full"
-              onClick={() => {
-                setOpen(false);
-                openAndFocus("extension-login");
-              }}
-            >
-              <LogIn aria-hidden="true" />
-              {tCommon("auth.signIn")}
-            </Button>
-          ) : null}
-          {canReconnect ? (
-            <Button
-              size="xs"
-              variant="secondary"
-              className="ll:w-full"
-              onClick={() => socket?.connect()}
-            >
-              {t("connection.reconnect")}
-            </Button>
-          ) : null}
+          <ConnectionStatusDetails
+            Icon={Icon}
+            iconClassName={iconClassName}
+            statusLabel={statusLabel}
+            pingLabel={pingLabel}
+            online={online}
+            signedOut={signedOut}
+            canReconnect={canReconnect}
+            onSignIn={() => {
+              setOpen(false);
+              openAndFocus("extension-login");
+            }}
+          />
         </PopoverContent>
       </Popover>
     </>

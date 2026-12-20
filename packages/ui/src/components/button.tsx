@@ -3,7 +3,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import type { VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 import { ButtonLoadingContent } from "@lootlog/ui/components/button-loading-content";
-import { Spinner } from "@lootlog/ui/components/spinner";
+import { ButtonIndicator } from "@lootlog/ui/components/button-indicator";
 
 import { cn } from "cn";
 
@@ -27,25 +27,13 @@ function Button({
   const overlaysSpinner =
     (isIconButton && hasIndicator) || (loading !== undefined && !icon);
 
-  const indicator = (
-    <span
-      aria-hidden="true"
-      className="relative inline-grid size-4 shrink-0 place-items-center"
-    >
-      <span className={cn("inline-flex", loading && "opacity-0")}>{icon}</span>
-      {loading && (
-        <Spinner className="absolute size-4 motion-reduce:animate-none" />
-      )}
-    </span>
-  );
-
   const content = overlaysSpinner ? (
     <ButtonLoadingContent loading={loading}>
       {isIconButton ? (children ?? icon) : children}
     </ButtonLoadingContent>
   ) : (
     <>
-      {hasIndicator && indicator}
+      {hasIndicator && <ButtonIndicator loading={loading} icon={icon} />}
       {children}
     </>
   );

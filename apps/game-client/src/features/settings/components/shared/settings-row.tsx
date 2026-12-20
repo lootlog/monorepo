@@ -5,6 +5,7 @@ import {
   type SettingsControlId,
 } from "@/features/settings/settings-manifest";
 import { useSettingsKeysSaveMark } from "@/lib/settings-persistence/settings-save-status.store";
+import { SettingsRowLabel } from "./settings-row-label";
 import { SettingsSaveBadge } from "./settings-save-badge";
 import { useSettingsControlHighlight } from "./use-settings-control-highlight";
 
@@ -75,47 +76,14 @@ export const SettingsRow: FC<SettingsRowProps> = ({
         className,
       )}
     >
-      <div className="ll:min-w-0 ll:flex-1">
-        {htmlFor ? (
-          <label
-            htmlFor={htmlFor}
-            className={cn(
-              "ll-custom-cursor-pointer ll:flex ll:items-center ll:text-[13px] ll:leading-[18px] ll:text-foreground",
-              labelClassName,
-            )}
-            style={labelStyle}
-          >
-            {label}
-            {saveBadge}
-          </label>
-        ) : (
-          <div
-            className={cn(
-              "ll:flex ll:items-center ll:text-[13px] ll:leading-[18px] ll:text-foreground",
-              labelClassName,
-            )}
-            style={labelStyle}
-          >
-            {label}
-            {saveBadge}
-          </div>
-        )}
-        {description ? (
-          <p
-            className={cn(
-              "ll:m-0 ll:mt-0.5 ll:text-xs ll:leading-4 ll:text-muted-foreground",
-              htmlFor && "ll-custom-cursor-pointer",
-            )}
-            onClick={
-              htmlFor
-                ? () => document.getElementById(htmlFor)?.click()
-                : undefined
-            }
-          >
-            {description}
-          </p>
-        ) : null}
-      </div>
+      <SettingsRowLabel
+        htmlFor={htmlFor}
+        label={label}
+        description={description}
+        saveBadge={saveBadge}
+        labelClassName={labelClassName}
+        labelStyle={labelStyle}
+      />
       <div
         className={cn(
           "ll:flex ll:shrink-0 ll:items-center",

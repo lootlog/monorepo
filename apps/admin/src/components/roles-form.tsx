@@ -10,12 +10,12 @@ import { useUserAction } from "@/lib/use-user-action";
 
 export function RolesForm({
   userId,
-  roles,
+  initialRoles,
 }: {
   userId: string;
-  roles: ReadonlyArray<PlatformRole>;
+  initialRoles: ReadonlyArray<PlatformRole>;
 }) {
-  const [selected, setSelected] = useState(roles);
+  const [selected, setSelected] = useState(initialRoles);
   const { run, pending } = useUserAction(userId);
 
   const toggle = (role: PlatformRole, checked: boolean) =>

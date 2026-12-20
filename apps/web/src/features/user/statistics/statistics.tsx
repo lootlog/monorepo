@@ -1,5 +1,3 @@
-import { StatisticsTableSkeleton } from "./statistics-table-skeleton";
-import { StatisticsActivitySkeleton } from "./statistics-activity-skeleton";
 import { LIFETIME_KILL_STATS_PARAMS } from "@/features/kills/lifetime-kill-stats-params";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -17,7 +15,7 @@ import { StatisticsBarSearch } from "./statistics-bar-search";
 import { StatisticsContent } from "./statistics-content";
 import { StatisticsLoots } from "./statistics-loots";
 import { StatisticsLegendsTab } from "./statistics-legends-tab";
-import { StatisticsOverviewSkeleton } from "./statistics-overview-skeleton";
+import { StatisticsTabSkeleton } from "./statistics-tab-skeleton";
 import {
   StatisticsFilters,
   type StatisticsFiltersProps,
@@ -125,15 +123,7 @@ export function Statistics() {
           <div className={cn(inset && "p-3")}>
             <StatisticsQueryState
               query={analytics}
-              loading={
-                search.tab === "overview" ? (
-                  <StatisticsOverviewSkeleton />
-                ) : isMonsters ? (
-                  <StatisticsTableSkeleton tab="monsters" />
-                ) : (
-                  <StatisticsActivitySkeleton />
-                )
-              }
+              loading={<StatisticsTabSkeleton tab={search.tab} />}
             >
               {data && (
                 <StatisticsContent

@@ -37,6 +37,7 @@ export function EventBento() {
     return (
       <ul aria-busy="true" className={GRID_CLASS}>
         {tiles.map(({ span }, index) => (
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- static skeleton placeholders that never reorder
           <li key={index} className={span}>
             <Skeleton className="h-full min-h-48 rounded-xl" />
           </li>

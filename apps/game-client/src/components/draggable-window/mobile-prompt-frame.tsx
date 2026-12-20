@@ -1,3 +1,7 @@
+import {
+  DESKTOP_WINDOW_ANIMATION,
+  endsWindowAnimation,
+} from "./window-animation-end";
 import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -62,6 +66,7 @@ export const MobilePromptFrame = ({
 
   return (
     <div
+      role="presentation"
       className={cn(
         "ll:pointer-events-auto ll:fixed ll:inset-0 ll:z-[460] ll:flex ll:items-center ll:justify-center ll:bg-black/50 ll:p-3",
         animationPhase === "exit" && "ll:pointer-events-none",
@@ -97,13 +102,14 @@ export const MobilePromptFrame = ({
             },
           )}
           onAnimationEnd={(event) => {
-            if (event.currentTarget !== event.target) return;
-
-            if (animationPhase !== "enter" && animationPhase !== "exit") return;
-
-            if (event.animationName !== `ll-window-${animationPhase}`) return;
-
-            onWindowAnimationEnd();
+            if (
+              endsWindowAnimation(
+                event,
+                DESKTOP_WINDOW_ANIMATION,
+                animationPhase,
+              )
+            )
+              onWindowAnimationEnd();
           }}
         >
           <div className="ll:grid ll:min-h-9 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1 ll:px-1.5">

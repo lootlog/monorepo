@@ -9,7 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
-import { Check, Lock } from "lucide-react";
+import { BingoCompactCellStatus } from "./bingo-compact-cell-status";
 import { useTranslation } from "react-i18next";
 
 type BingoCompactCellProps = {
@@ -94,24 +94,12 @@ export const BingoCompactCell = ({
         >
           <span className="ll:line-clamp-2 ll:font-medium">{tile.title}</span>
           <div className="ll:flex ll:items-center ll:justify-between ll:gap-0.5 ll:text-[8px]">
-            {isCompleted ? (
-              <span className="ll:inline-flex ll:items-center ll:gap-0.5 ll:font-semibold ll:text-emerald-300">
-                <Check className="ll:size-2.5" aria-hidden="true" />
-                {t("tile.completed")}
-              </span>
-            ) : isLockedByOther ? (
-              <Lock
-                className="ll:size-2.5 ll:text-white/40"
-                aria-hidden="true"
-              />
-            ) : (
-              <span className="ll:tabular-nums ll:text-white/70">
-                {t("tile.progress", {
-                  current: currentCount,
-                  target: targetCount,
-                })}
-              </span>
-            )}
+            <BingoCompactCellStatus
+              isCompleted={isCompleted}
+              isLockedByOther={isLockedByOther}
+              currentCount={currentCount}
+              targetCount={targetCount}
+            />
           </div>
           {!isCompleted && !isLockedByOther && percent > 0 ? (
             <div className="ll:absolute ll:inset-x-0 ll:bottom-0 ll:h-0.5 ll:bg-white/10">

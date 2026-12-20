@@ -1,12 +1,9 @@
+import { InfoActivitySection } from "./info-activity-section";
+import { InfoSyncSection } from "./info-sync-section";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { DetailField } from "@/components/common/detail-field";
-import { CooldownAnnouncement } from "@/components/common/cooldown-announcement";
-import { RefreshCooldown } from "@/components/common/refresh-cooldown";
 import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
 import { useGuildDiscordSync } from "@/hooks/api/use-guild-discord-sync";
 import { Badge } from "@lootlog/ui/components/badge";
-import { Button } from "@lootlog/ui/components/button";
-import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DiscordGuildSyncStateResponseDto } from "@lootlog/client/main";
 import {
@@ -38,23 +35,10 @@ export const InfoSettings = () => {
   const { t } = useTranslation();
   const sync = useGuildDiscordSync();
 
-  const {
-    guildId,
-    query,
-    isRefreshing,
-    isRefreshError,
-    refreshCooldown,
-    permissionStatus,
-    refresh,
-  } = sync;
+  const { query, permissionStatus } = sync;
 
   const { data, isLoading } = query;
   const hasRequiredPermissions = permissionStatus === "ok";
-  let status = data?.status ?? "UNKNOWN";
-
-  if (query.isError || isRefreshError) status = "FAILED";
-
-  if (isRefreshing) status = "SYNCING";
 
   const {
     channelCount,
@@ -81,51 +65,11 @@ export const InfoSettings = () => {
         <InfoSettingsSkeletonSections />
       ) : (
         <>
-          <BandSection
-            id="guild-info-sync"
-            title={t("settings.guildInfo.syncStatus")}
-            trailing={
-              <>
-                <CooldownAnnouncement countdown={refreshCooldown} />
-                {hasRequiredPermissions && !refreshCooldown.isExpired ? (
-                  <RefreshCooldown time={refreshCooldown.label} />
-                ) : null}
-                {hasRequiredPermissions && refreshCooldown.isExpired ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={refresh}
-                    disabled={!guildId || query.isFetching}
-                    loading={isRefreshing}
-                    icon={<RefreshCw />}
-                  >
-                    {t("settings.guildInfo.refresh")}
-                  </Button>
-                ) : null}
-              </>
-            }
-          >
-            <dl className="divide-y divide-border/60">
-              <DetailField label={t("settings.guildInfo.fields.status")}>
-                <Badge variant="outline">
-                  {t(`settings.guildInfo.statuses.${status}`)}
-                </Badge>
-              </DetailField>
-              <DetailField label={t("settings.guildInfo.fields.channels")}>
-                {data
-                  ? t("settings.guildInfo.channelCounts", {
-                      total: channelCount,
-                      selectable: selectableChannelCount,
-                    })
-                  : t("settings.guildInfo.notAvailable")}
-              </DetailField>
-              <DetailField label={t("settings.guildInfo.fields.permissions")}>
-                <Badge variant={hasRequiredPermissions ? "default" : "outline"}>
-                  {t(`settings.guildInfo.permissions.${permissionStatus}`)}
-                </Badge>
-              </DetailField>
-            </dl>
-          </BandSection>
+          <InfoSyncSection
+            sync={sync}
+            channelCount={channelCount}
+            selectableChannelCount={selectableChannelCount}
+          />
 
           <BandSection
             id="guild-info-permissions"
@@ -150,22 +94,12 @@ export const InfoSettings = () => {
             )}
           </BandSection>
 
-          <BandSection
-            id="guild-info-activity"
-            title={t("settings.guildInfo.activity.title")}
-          >
-            <dl className="divide-y divide-border/60">
-              <DetailField label={t("settings.guildInfo.fields.lastAttempt")}>
-                {lastAttempt}
-              </DetailField>
-              <DetailField label={t("settings.guildInfo.fields.lastSuccess")}>
-                {lastSuccess}
-              </DetailField>
-              <DetailField label={t("settings.guildInfo.fields.lastError")}>
-                {data ? lastError : t("settings.guildInfo.notAvailable")}
-              </DetailField>
-            </dl>
-          </BandSection>
+          <InfoActivitySection
+            hasData={data !== undefined}
+            lastAttempt={lastAttempt}
+            lastSuccess={lastSuccess}
+            lastError={lastError}
+          />
         </>
       )}
     </SettingsTabPage>

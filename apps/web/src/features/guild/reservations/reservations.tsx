@@ -4,18 +4,10 @@ import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertCircle, CalendarClock, ListFilter, SearchX } from "lucide-react";
+import { AlertCircle, ListFilter } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { toast } from "@lootlog/ui/lib/toast";
-import {
-  type ReservationSpotsResponseDto,
-  getListReservationSpotsQueryKey,
-  useListReservationSpots,
-  usePinReservationSpot,
-  useUnpinReservationSpot,
-} from "@lootlog/client/main";
+import { useListReservationSpots } from "@lootlog/client/main";
 
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
@@ -31,21 +23,14 @@ import {
 import {
   getVisibleReservationSpots,
   RESERVATION_FILTERS,
-  setReservationSpotPinned,
   type ReservationFilter,
 } from "./reservation-spots";
+import { ReservationsEmptyState } from "./reservations-empty-state";
+import { useReservationSpotPinning } from "./use-reservation-spot-pinning";
 import { RetryButton } from "@/components/common/retry-button";
-import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-
-type PinMutationContext = { previous?: ReservationSpotsResponseDto };
-
-type PinMutationOptions = NonNullable<
-  Parameters<typeof usePinReservationSpot<unknown, PinMutationContext>>[0]
->["mutation"];
 
 export function Reservations() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const guildId = useGuildId() ?? "";
   const [searchValue, setSearchValue] = useState("");
@@ -64,37 +49,8 @@ export function Reservations() {
     { query: { enabled: Boolean(guildId), staleTime: 30_000 } },
   );
 
-  const spotsQueryKey = getListReservationSpotsQueryKey({ guildId });
-
-  const createPinMutationOptions = (isPinned: boolean): PinMutationOptions => ({
-    onMutate: async ({ pathParams }) => {
-      await queryClient.cancelQueries({ queryKey: spotsQueryKey });
-
-      const previous =
-        queryClient.getQueryData<ReservationSpotsResponseDto>(spotsQueryKey);
-
-      queryClient.setQueryData<ReservationSpotsResponseDto>(
-        spotsQueryKey,
-        (current) =>
-          setReservationSpotPinned(current, pathParams.spotId, isPinned),
-      );
-
-      return { previous };
-    },
-    onError: (_error, _variables, context) => {
-      queryClient.setQueryData(spotsQueryKey, context?.previous);
-      toast.error(t("reservations.pin.error"));
-    },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: spotsQueryKey }),
-  });
-
-  const pinMutation = usePinReservationSpot<unknown, PinMutationContext>({
-    mutation: createPinMutationOptions(true),
-  });
-
-  const unpinMutation = useUnpinReservationSpot<unknown, PinMutationContext>({
-    mutation: createPinMutationOptions(false),
-  });
+  const { isPinning, isSpotPinning, changePin } =
+    useReservationSpotPinning(guildId);
 
   const normalizedSearch = searchValue.trim();
 
@@ -103,11 +59,6 @@ export function Reservations() {
     searchValue,
     filter,
   );
-
-  const handlePinChange = (spotId: string, isPinned: boolean) => {
-    const mutation = isPinned ? pinMutation : unpinMutation;
-    mutation.mutate({ pathParams: { guildId, spotId } });
-  };
 
   const clearFilters = () => {
     setSearchValue("");
@@ -141,23 +92,10 @@ export function Reservations() {
       />
     </div>
   ) : sortedSpots.length === 0 ? (
-    <div className="p-3">
-      {normalizedSearch || filter !== "all" ? (
-        <EmptyState
-          fill
-          icon={SearchX}
-          title={t("reservations.empty.noResults")}
-          description={t("reservations.empty.noResultsDescription")}
-          action={<ClearFiltersButton onClear={clearFilters} />}
-        />
-      ) : (
-        <EmptyState
-          fill
-          icon={CalendarClock}
-          title={t("reservations.empty.title")}
-        />
-      )}
-    </div>
+    <ReservationsEmptyState
+      isFiltered={Boolean(normalizedSearch) || filter !== "all"}
+      onClearFilters={clearFilters}
+    />
   ) : (
     <div className="overflow-hidden">
       <div className={getReservationCollectionClassName(viewMode)}>
@@ -166,14 +104,9 @@ export function Reservations() {
             key={spot.id}
             spot={spot}
             viewMode={viewMode}
-            pinDisabled={pinMutation.isPending || unpinMutation.isPending}
-            pinPending={
-              (pinMutation.isPending &&
-                pinMutation.variables?.pathParams.spotId === spot.id) ||
-              (unpinMutation.isPending &&
-                unpinMutation.variables?.pathParams.spotId === spot.id)
-            }
-            onPinChange={(isPinned) => handlePinChange(spot.id, isPinned)}
+            pinDisabled={isPinning}
+            pinPending={isSpotPinning(spot.id)}
+            onPinChange={(isPinned) => changePin(spot.id, isPinned)}
             onOpen={() =>
               navigate({
                 to: "/$guildId/reservations/$reservationId",

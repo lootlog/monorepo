@@ -26,6 +26,7 @@ export function PageBreadcrumbs({
     <Breadcrumb aria-label={t("navigation.breadcrumbs")}>
       <BreadcrumbList className="text-xs">
         {trail.map(({ label, link }, index) => (
+          // oxlint-disable-next-line react-doctor/no-array-index-as-key -- a breadcrumb trail is positional and two levels may share a label
           <Fragment key={`${index}-${label}`}>
             {index > 0 ? <BreadcrumbSeparator /> : null}
             <BreadcrumbItem>

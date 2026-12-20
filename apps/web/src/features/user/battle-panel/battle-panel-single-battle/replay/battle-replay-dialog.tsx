@@ -1,4 +1,4 @@
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import { Button } from "@lootlog/ui/components/button";
 import {

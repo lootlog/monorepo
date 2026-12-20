@@ -9,15 +9,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@lootlog/ui/components/dialog";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@lootlog/ui/components/toggle-group";
-import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 import { isProfession, type Profession } from "@lootlog/domain/equipment-set";
 import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { EmptyNotice } from "@/components/common/empty-notice";
 import { Hint } from "@/components/common/hint";
+import { ReferenceBuildChoice } from "@/components/fight/reference-build-choice";
 import { SetPreview } from "@/components/equipment/set-preview";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { t } from "@/i18n/messages";
@@ -33,13 +29,20 @@ type ReferenceBuildButtonProps = {
   className?: string;
 };
 
+const PROFESSION_OPTIONS = PROFESSION_SHORTNAMES.map((value) => ({
+  value,
+  label: t(`filters.professions.${value}`),
+}));
+
+const LEVEL_OPTIONS = REFERENCE_LEVELS.map((value) => ({
+  value: String(value),
+  label: String(value),
+}));
+
 export function ReferenceBuildButton({
   compact = false,
   className,
 }: ReferenceBuildButtonProps) {
-  const professionId = useId();
-  const levelId = useId();
-  const variantId = useId();
   const buildTitleId = useId();
   const { set, replace } = useEquipmentSet();
   const [open, setOpen] = useState(false);
@@ -87,83 +90,37 @@ export function ReferenceBuildButton({
         </DialogHeader>
         <div className="grid min-h-0 flex-1 overflow-y-auto border-t border-border [scrollbar-width:thin] md:grid-cols-[18rem_minmax(0,1fr)] md:overflow-hidden">
           <div className="flex flex-col gap-5 p-4 md:overflow-y-auto md:border-r md:border-border md:[scrollbar-width:thin]">
-            <div className="flex flex-col gap-1.5">
-              <span id={professionId} className={OVERLINE_CLASS}>
-                {t("equipment.profession")}
-              </span>
-              <ToggleGroup
-                aria-labelledby={professionId}
-                variant="outline"
-                size="sm"
-                spacing={1.5}
-                className="flex-wrap"
-                value={profession ? [profession] : []}
-                onValueChange={([pressed]) => {
-                  if (pressed && isProfession(pressed)) {
-                    setPickedProfession(pressed);
-                  }
-                }}
-              >
-                {PROFESSION_SHORTNAMES.map((value) => (
-                  <ToggleGroupItem key={value} value={value}>
-                    {t(`filters.professions.${value}`)}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span id={levelId} className={OVERLINE_CLASS}>
-                {t("equipment.level")}
-              </span>
-              <ToggleGroup
-                aria-labelledby={levelId}
-                variant="outline"
-                size="sm"
-                spacing={1.5}
-                className="flex-wrap"
-                value={level === undefined ? [] : [String(level)]}
-                onValueChange={([pressed]) => {
-                  if (pressed) setPickedLevel(Number(pressed));
-                }}
-              >
-                {REFERENCE_LEVELS.map((value) => (
-                  <ToggleGroupItem
-                    key={value}
-                    value={String(value)}
-                    className="tabular-nums"
-                  >
-                    {value}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
+            <ReferenceBuildChoice
+              label={t("equipment.profession")}
+              value={profession}
+              options={PROFESSION_OPTIONS}
+              onChange={(pressed) => {
+                if (isProfession(pressed)) setPickedProfession(pressed);
+              }}
+            />
+            <ReferenceBuildChoice
+              label={t("equipment.level")}
+              value={level === undefined ? undefined : String(level)}
+              options={LEVEL_OPTIONS}
+              itemClassName="tabular-nums"
+              onChange={(pressed) => setPickedLevel(Number(pressed))}
+            />
             {builds.length > 1 ? (
-              <div className="flex flex-col gap-1.5">
-                <span id={variantId} className={OVERLINE_CLASS}>
-                  {t("referenceBuilds.variant")}
-                </span>
-                <ToggleGroup
-                  aria-labelledby={variantId}
-                  variant="outline"
-                  size="sm"
-                  spacing={1.5}
-                  className="flex-wrap"
-                  value={build?.archetype ? [build.archetype] : []}
-                  onValueChange={([pressed]) => {
-                    if (pressed) setPickedArchetype(pressed);
-                  }}
-                >
-                  {builds.flatMap(({ archetype }) =>
-                    archetype ? (
-                      <ToggleGroupItem key={archetype} value={archetype}>
-                        {t(`referenceBuilds.archetypes.${archetype}`)}
-                      </ToggleGroupItem>
-                    ) : (
-                      []
-                    ),
-                  )}
-                </ToggleGroup>
-              </div>
+              <ReferenceBuildChoice
+                label={t("referenceBuilds.variant")}
+                value={build?.archetype ?? undefined}
+                options={builds.flatMap(({ archetype }) =>
+                  archetype
+                    ? [
+                        {
+                          value: archetype,
+                          label: t(`referenceBuilds.archetypes.${archetype}`),
+                        },
+                      ]
+                    : [],
+                )}
+                onChange={setPickedArchetype}
+              />
             ) : null}
           </div>
           <div className="min-h-0 border-t border-border p-4 md:overflow-y-auto md:border-t-0 md:p-5 md:[scrollbar-width:thin]">

@@ -188,6 +188,7 @@ export const OnlinePlayersAccountListEntry: FC<
       }}
       asChild
     >
+      {/* oxlint-disable-next-line react-doctor/no-static-element-interactions -- focusable only as the target of the keyboard context-menu key; the row has no action of its own */}
       <span
         {...menuTarget}
         tabIndex={0}

@@ -210,7 +210,10 @@ export const SKILL_EFFECT_TEMPLATES = ${JSON.stringify(Object.fromEntries([...te
 
 const output = join(import.meta.dir, "../src/lib/skills");
 
-for (const [file, content] of files)
-  await Bun.write(join(output, file), header + content);
+await Promise.all(
+  [...files].map(([file, content]) =>
+    Bun.write(join(output, file), header + content),
+  ),
+);
 
 await Bun.$`oxfmt --write ${[...files.keys()].map((file) => join(output, file))}`;

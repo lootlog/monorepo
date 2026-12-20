@@ -3,7 +3,7 @@ import { SettingsListError } from "@/components/common/settings-list-error";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { ThemeSettingRow } from "./theme-setting-row";
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar";
+import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { MetaItem } from "@/components/common/meta-item";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { ROUTES } from "@/config/routes";

@@ -1,3 +1,4 @@
+/* oxlint-disable react-doctor/no-array-index-as-key -- fixtures repeat the same timer, so only the position tells the rendered entries apart */
 import { Profiler } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import i18n from "i18next";

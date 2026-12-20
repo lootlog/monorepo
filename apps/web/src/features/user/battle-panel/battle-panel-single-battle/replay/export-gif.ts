@@ -112,6 +112,7 @@ export const exportReplayToGif = async (
         totalFrames,
         progress: (frame + 1) / totalFrames,
       });
+      // oxlint-disable-next-line react-doctor/async-await-in-loop -- frames are encoded in order, and the loop yields so the page stays responsive
       await yieldToMainThread();
     }
   }

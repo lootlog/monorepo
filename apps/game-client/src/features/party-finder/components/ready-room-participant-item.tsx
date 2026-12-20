@@ -54,6 +54,7 @@ export function ReadyRoomParticipantItem({
     !relations.includes("friend") &&
     !relations.includes("clan");
 
+  // oxlint-disable-next-line react-doctor/query-mutation-missing-invalidation -- onSuccess applies the returned ready room update to the ready rooms cache
   const { mutate: removeParticipant, isPending: isRemoving } = useMutation({
     mutationFn: () =>
       removeFromReadyRoom(
