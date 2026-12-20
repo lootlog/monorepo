@@ -1,3 +1,13 @@
+import {
+  npcs,
+  other,
+  replayEvent,
+  stringReplayEvent,
+  fullReplayEvent,
+  mobFight,
+  npcMetadataEvent,
+} from "./runtime-replay-fixtures";
+import type { GamePacket } from "./decode-game-event";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { createElement, Profiler, type ProfilerOnRenderCallback } from "react";
@@ -29,74 +39,7 @@ if (runtimeReplayMetricsFile) {
   writeFileSync(runtimeReplayMetricsFile, "", "utf8");
 }
 
-const npcs = Array.from({ length: 120 }, (_, index) => ({
-  icon: { id: index },
-  id: index + 1,
-  tpl: index + 1_000,
-  x: index % 32,
-  y: index % 24,
-}));
-
-const other = Object.fromEntries(
-  Array.from({ length: 50 }, (_, index) => [
-    String(index + 1),
-    { dir: index % 4, x: index % 32, y: index % 24 },
-  ]),
-);
-
-const warriors = Object.fromEntries(
-  Array.from({ length: 50 }, (_, index) => [
-    String(index + 1),
-    {
-      hpp: 100,
-      icon: "warrior.gif",
-      id: index + 1,
-      lvl: 300,
-      name: `Player ${index + 1}`,
-      originalId: index + 1,
-      prof: "w",
-      team: index % 2,
-      type: 0,
-      wt: 0,
-    },
-  ]),
-);
-
-const replayEvent = {
-  f: { init: "1", m: ["turn"], w: warriors },
-  item: {},
-  loot: { source: "fight", states: {} },
-  npcs,
-  npcs_del: [{ id: 2 }, { id: 70 }, { id: 119 }],
-  other,
-} satisfies GameEvent;
-
-const stringReplayEvent = JSON.stringify(replayEvent);
-
-const npcTemplates = npcs.map((npc) => ({
-  id: npc.tpl,
-  level: 300,
-  nick: `Npc ${npc.id}`,
-  prof: "m",
-  resp_rand: 10,
-  type: 2,
-  warrior_type: 85,
-}));
-
-const npcIcons = npcs.map((npc) => ({
-  icon: "npc.gif",
-  id: npc.icon.id,
-}));
-
-const fullReplayEvent = {
-  ...replayEvent,
-  chat: { channels: {} },
-} satisfies GameEvent;
-
-const npcMetadataEvent = {
-  icons: npcIcons,
-  npc_tpls: npcTemplates,
-} satisfies GameEvent;
+type ReplayPacket = GamePacket & Pick<GameEvent, "h" | "other" | "npcs_del">;
 
 const game = Object.freeze({
   hero: Object.freeze({
@@ -256,7 +199,7 @@ type ReplayState = ReturnType<typeof createReplayState>;
 
 type ReplayWindow = Window & {
   Engine?: {
-    communication: { parseJSON: (payload: GameEvent) => string };
+    communication: { parseJSON: (payload: ReplayPacket) => string };
     hero: { d: ReplayState["rawHero"] };
     interface: { alreadyInitialised: boolean };
     map: { d: ReplayState["rawMap"] };
@@ -282,13 +225,13 @@ type ReplayWindow = Window & {
   };
   hero?: ReplayState["rawHero"];
   map?: ReplayState["rawMap"];
-  successData?: (payload: GameEvent) => string;
+  successData?: (payload: ReplayPacket) => string;
 };
 
 type FullReplayHarness = {
   bridge: MargonemRuntimeBridge;
   cleanup: () => void;
-  dispatch: (payload: GameEvent) => string;
+  dispatch: (payload: ReplayPacket) => string;
   getMetrics: () => {
     commits: number;
     dispatches: number;
@@ -382,7 +325,7 @@ function createFullReplayHarness(
   let othersStoreUpdates = 0;
   let commits = 0;
 
-  const originalHandler = (event: GameEvent): string => {
+  const originalHandler = (event: ReplayPacket): string => {
     if (event.h) {
       rawHero.x = rawHero.x === 12 ? 13 : 12;
     }
@@ -610,6 +553,12 @@ for (const runtimeInterface of ["ni", "si"] as const) {
         warmupIterations: 100,
       },
       {
+        name: "eight mobs with partial final warriors, deletions and common loot",
+        payload: mobFight,
+        iterations: 500,
+        warmupIterations: 50,
+      },
+      {
         name: "crowded battle, NPC, loot and movement replay",
         payload: fullReplayEvent,
         iterations: 500,
@@ -625,7 +574,11 @@ for (const runtimeInterface of ["ni", "si"] as const) {
         onTestFinished(() => harness.cleanup());
 
         const result = await bench(name, () => {
-          flushSync(() => harness.dispatch(payload));
+          flushSync(() => {
+            if (Array.isArray(payload)) {
+              for (const packet of payload) harness.dispatch(packet);
+            } else harness.dispatch(payload);
+          });
         }).run({ iterations, warmupIterations, retainSamples: true });
 
         expect(result.latency.samplesCount).toBeGreaterThan(0);

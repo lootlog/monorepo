@@ -138,6 +138,8 @@ export const useBattlePings = () => {
       }
 
       const { marks, target } = battlePingStore.getSnapshot();
+
+      if (!marks.size && !target) return;
       const pinged = [...marks.keys(), ...(target ? [target.warriorId] : [])];
 
       for (const warriorId of pinged) {

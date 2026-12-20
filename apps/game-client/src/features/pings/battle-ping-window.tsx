@@ -17,6 +17,8 @@ import { BattlePingTargetRow } from "./battle-ping-target-row";
 import { getBattleWarrior } from "./battle-warriors";
 import { getPingPresentation } from "./ping-presentation";
 
+const NO_WARRIORS = Object.freeze({});
+
 export const BattlePingWindow = () => {
   const { t } = useTranslation("pings");
 
@@ -25,7 +27,12 @@ export const BattlePingWindow = () => {
     battlePingStore.getSnapshot,
   );
 
-  const warriors = useBattleStore((state) => state.battleWarriors);
+  const hasHistory = history.length > 0;
+
+  const warriors = useBattleStore((state) =>
+    hasHistory ? state.battleWarriors : NO_WARRIORS,
+  );
+
   const heroName = useGameStore((state) => state.game?.hero.name);
   const open = useWindowsStore((state) => state["battle-pings"].open);
 
@@ -46,7 +53,6 @@ export const BattlePingWindow = () => {
   const [isMaxHeightAdjustmentArmed, setIsMaxHeightAdjustmentArmed] =
     useState(false);
 
-  const hasHistory = history.length > 0;
   const visible = open && hasHistory;
   const now = useNow(1_000, visible) - performance.timeOrigin;
 

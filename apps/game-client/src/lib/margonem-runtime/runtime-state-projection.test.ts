@@ -412,11 +412,27 @@ describe("RuntimeStateProjection", () => {
       createEnvelope(
         decodeGameEvent({
           npcs_del: [null, { id: 502, respBaseSeconds: 120 }],
+          npcs: [
+            {
+              id: 501,
+              nick: "New spawn",
+              lvl: 90,
+              icon: "new.gif",
+              prof: "m",
+              type: 2,
+              wt: 25,
+              x: 2,
+              y: 3,
+            },
+          ],
         }),
       ),
     );
 
+    projection.apply(deletion);
     expect(deletion.ingress.npcsById[502]?.name).toBe("Elite");
+    expect(deletion.ingress.npcsById[501]).toBeUndefined();
+    expect(useNpcsStore.getState().getNpc(501)?.name).toBe("New spawn");
     expect(deletion.raw?.npcs_del).toEqual([{ id: 502, respBaseSeconds: 120 }]);
   });
 

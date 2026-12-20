@@ -33,8 +33,17 @@ const getGapStart = (status: MapStatus, gap?: CoverageGap | null) => {
   return Number.isFinite(start) ? Math.floor(start / 1000) : null;
 };
 
-const formatElapsed = (startSecond: number, currentSecond: number) =>
-  parseMsToTime(Math.max(0, currentSecond - startSecond) * 1000);
+const formatElapsed = (
+  startSecond: number,
+  currentSecond: number,
+  estimated: boolean,
+) => {
+  const elapsed = parseMsToTime(
+    Math.max(0, currentSecond - startSecond) * 1000,
+  );
+
+  return estimated ? `≈${elapsed}` : elapsed;
+};
 
 export const MapCoverageTimer = ({
   mapId,
@@ -60,27 +69,44 @@ export const MapCoverageTimer = ({
     });
   }
 
-  const startSecond =
-    isWindowActive(windowStatus) && activeGap?.id !== coverage.coveredGapId
+  const active = isWindowActive(windowStatus);
+
+  const uncovered =
+    active && (status === "ASSIGNED_ABSENT" || status === "ASSIGNED_AFK");
+
+  const [observedSince, setObservedSince] = useState(() =>
+    uncovered ? getClockSecond() : null,
+  );
+
+  if (uncovered !== (observedSince !== null)) {
+    setObservedSince(uncovered ? getClockSecond() : null);
+  }
+
+  const confirmedSince =
+    active && activeGap?.id !== coverage.coveredGapId
       ? getGapStart(status, activeGap)
       : null;
 
+  const startSecond = confirmedSince ?? observedSince;
+  const estimated = confirmedSince === null && observedSince !== null;
   const isUnassigned = status === "UNASSIGNED";
 
   const gapTextClassName = isUnassigned
     ? COVERAGE_SEGMENT_TEXT_CLASS_NAMES.UNASSIGNED
     : COVERAGE_SEGMENT_TEXT_CLASS_NAMES.UNCOVERED;
 
-  const tooltipContent = isUnassigned
-    ? t("events.maps.gap.unassignedTooltip")
-    : t("events.maps.gap.uncoveredTooltip");
+  const tooltipContent = estimated
+    ? t("events.maps.gap.estimatedTooltip")
+    : isUnassigned
+      ? t("events.maps.gap.unassignedTooltip")
+      : t("events.maps.gap.uncoveredTooltip");
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that writes the elapsed time straight into the DOM
   useEffect(() => {
     if (startSecond === null) return;
 
     const updateTimerValue = (currentSecond: number) => {
-      const nextDuration = formatElapsed(startSecond, currentSecond);
+      const nextDuration = formatElapsed(startSecond, currentSecond, estimated);
 
       if (timerValueRef.current) {
         timerValueRef.current.textContent = nextDuration;
@@ -95,10 +121,15 @@ export const MapCoverageTimer = ({
     updateTimerValue(getClockSecond());
 
     return subscribeToSecondClock(updateTimerValue);
-  }, [startSecond, tooltipContent]);
+  }, [startSecond, tooltipContent, estimated]);
 
   if (startSecond === null) return null;
-  const formattedDuration = formatElapsed(startSecond, getClockSecond());
+
+  const formattedDuration = formatElapsed(
+    startSecond,
+    getClockSecond(),
+    estimated,
+  );
 
   return (
     <span

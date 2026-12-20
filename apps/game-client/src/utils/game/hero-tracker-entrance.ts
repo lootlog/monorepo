@@ -1,8 +1,8 @@
 export const getEntranceClosesAt = (
   killSeconds: number | undefined,
   current: number | undefined,
-  now = Date.now(),
+  now?: number,
 ): number | undefined =>
   killSeconds !== undefined && killSeconds > 0
-    ? now + killSeconds * 1000
+    ? (now ?? Date.now()) + killSeconds * 1000
     : current;

@@ -326,13 +326,11 @@ export class MargonemRuntimeBridge {
   }
 
   private parseIntent(command: unknown): RuntimeIntent | null {
-    if (typeof command !== "string") return null;
-    const [action, ...queryParts] = command.split("&");
-
-    if (action !== "talk") return null;
+    if (typeof command !== "string" || !command.startsWith("talk&"))
+      return null;
 
     const npcId = Number(
-      new URLSearchParams(queryParts.join("&")).get("id") ?? "",
+      new URLSearchParams(command.slice("talk&".length)).get("id"),
     );
 
     if (!Number.isSafeInteger(npcId) || npcId <= 0) return null;

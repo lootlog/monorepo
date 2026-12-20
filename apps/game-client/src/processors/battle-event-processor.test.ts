@@ -483,6 +483,32 @@ const deferNextDigest = () => {
   return { release: async () => pending.resolve() };
 };
 
+it("finishes a common fight without a submission and accepts its loot only once", async () => {
+  const fixture = createBattleTest();
+  const processor = new BattleEventProcessor();
+  await processor.handle({
+    f: {
+      init: "1",
+      w: {
+        "111": createBattleWarrior(111),
+        "-1": createBattleWarrior(-1, { wt: 0, hpp: 100 }),
+      },
+    },
+  });
+  await processor.handle(
+    decodeGameEvent({
+      f: { endBattle: 1, w: { "-1": { hp: { hpp: 0 }, prof: 0 } } },
+    }),
+  );
+
+  const battle = useBattleStore.getState();
+  expect(battle.battleState).toBe("idle");
+  expect(battle.battleWarriors["-1"]).toMatchObject({ prof: "w", hpp: 0 });
+  expect(battle.claimBattleLoot(Date.now())).toBe(true);
+  expect(battle.claimBattleLoot(Date.now())).toBe(false);
+  expect(fixture.requests).toHaveLength(0);
+});
+
 it("keeps the final kill when another warrior is invalid and a health patch has bad metadata", async () => {
   const fixture = createBattleTest();
   const processor = new BattleEventProcessor();
@@ -491,7 +517,10 @@ it("keeps the final kill when another warrior is invalid and a health patch has 
       f: {
         init: 1,
         auto: 0,
-        w: { "-100": createBattleWarrior(-100, { hpp: 100 }) },
+        w: {
+          "-1": createBattleWarrior(-1, { wt: 0 }),
+          "-100": createBattleWarrior(-100, { hpp: 100 }),
+        },
       },
     }),
   );

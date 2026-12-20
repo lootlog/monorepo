@@ -185,6 +185,8 @@ const updateOwnView = (
 };
 
 const closeOwnWindow = (state: LootSplitState): LootSplitState => {
+  if (state.ownSplitId === null && !state.acceptRequested) return state;
+
   const closed = updateOwnView(state, (view) =>
     view.accepted ? view : { ...view, accepted: true, autoAccept: "newFight" },
   );
@@ -267,7 +269,7 @@ const openSplit = (
 ): LootSplitState => {
   const loot = event.loot;
 
-  const grouped = loot?.init !== undefined && loot.init > 1;
+  if (loot?.init === undefined || loot.init <= 1) return closeOwnWindow(state);
 
   const items = Object.entries(event.item ?? {})
     .filter(([, item]) => item.loc === "l")
@@ -283,7 +285,7 @@ const openSplit = (
   const [first] = items;
   const known = state.splits.find(({ id }) => id === first?.id);
 
-  if (grouped && known?.phase === "open")
+  if (known?.phase === "open")
     return resumeSplit(
       { ...state, heroId: context.heroId },
       known,
@@ -293,7 +295,7 @@ const openSplit = (
 
   const closed = closeOwnWindow({ ...state, heroId: context.heroId });
 
-  if (!loot || !grouped || !first) return closed;
+  if (!first) return closed;
 
   const seconds =
     loot.endTs !== undefined && event.ev !== undefined
@@ -583,7 +585,7 @@ export const changedOwnSplits = (
 ): LootSplit[] => {
   const heroId = next.heroId;
 
-  if (!heroId) return [];
+  if (!heroId || previous === next) return [];
 
   return next.splits.filter((split) => {
     const before = previous.splits.find(({ id }) => id === split.id);

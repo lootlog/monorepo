@@ -1,9 +1,12 @@
 import { createSHA256Hash } from "@/helpers/create-sha-256-hash";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
 import { mapBattleEventsToPayload } from "@/helpers/mappers/battlelog.mappers";
-import { getNpcType } from "@lootlog/domain/npc-type";
+import { getNpcType, MIN_LOOT_NPC_WT } from "@lootlog/domain/npc-type";
 import { NpcType } from "@/api/npcs.api";
 import {
+  type BattleData,
+  getBattleEnding,
+  restartsCapturedBattle,
   isWarriorDead,
   mergeBattleWarriorPatches,
 } from "@/hooks/game-events/helpers/battle.helpers";
@@ -49,8 +52,6 @@ const TRACKABLE_NPC_TYPES: ReadonlySet<NpcType> = new Set([
 type BattleStoreState = ReturnType<typeof useBattleStore.getState>;
 
 type BattleCapture = ReturnType<BattleStoreState["getCaptureSnapshot"]>;
-
-type BattleData = NonNullable<GameEvent["f"]>;
 
 type KillIntent = Parameters<typeof createKill>[0];
 
@@ -147,15 +148,6 @@ const getTrackableNpcs = (
     ];
   });
 
-const getBattleEnding = (
-  battleData: BattleData,
-  startsBattle: boolean,
-): "ended" | "left" | null => {
-  if (battleData.endBattle === 1) return "ended";
-
-  return battleData.close !== undefined && !startsBattle ? "left" : null;
-};
-
 type BattleConclusion = "ended" | "left" | "interrupted";
 
 const MATCHMAKING_BATTLE_STATE = 5;
@@ -180,22 +172,6 @@ const withMatchSummary = (
     : events;
 };
 
-const restartsCapturedBattle = (
-  battleData: BattleData,
-  capturedTurns: readonly string[],
-  warriors: BattleWarriorsWithAccountId,
-): boolean => {
-  if (capturedTurns.length > 0) {
-    const turns = battleData.m ?? [];
-
-    return capturedTurns.every((turn, index) => turns[index] === turn);
-  }
-
-  return Object.keys(warriors).every(
-    (key) => !key.startsWith("-") || battleData.w?.[key] !== undefined,
-  );
-};
-
 type KillSkipReason =
   | "battle-start-not-seen"
   | "left-battle"
@@ -216,15 +192,16 @@ export class BattleEventProcessor {
   private hasMultipleTeams = false;
   private hasNpcWarrior = false;
   private hasWarnedCaptureOverflow = false;
-  private lastEndedBattleNpcKeys = new Set<string>();
+  private readonly lastEndedBattleNpcKeys = new Set<string>();
   private matchmakingState: number | undefined;
   private inMatchmakingBattle = false;
   private pendingMatchmakingBattle: PendingMatchmakingBattle | null = null;
 
-  async handle(
+  handle(
     event: GameEvent,
     ingress?: RuntimeIngressSnapshot,
-  ): Promise<void> {
+    observedAt?: number,
+  ): Promise<void> | void {
     this.observeMatchmaking(event);
 
     if (!event.f) return;
@@ -239,7 +216,7 @@ export class BattleEventProcessor {
           collectsBattles: battlePanelStore.isBattleCollectionEnabled,
           game,
         })
-      : null;
+      : undefined;
 
     this.beginBattleIfNeeded(startsBattle, battleStore);
 
@@ -273,49 +250,73 @@ export class BattleEventProcessor {
         unclaimedLootBattleEndedAt: startsBattle ? null : undefined,
       });
 
-      await interrupted;
-
-      return;
+      return interrupted;
     }
 
-    const capture = battleStore.getCaptureSnapshot();
-
-    this.lastEndedBattleNpcKeys = new Set(
-      Object.keys(battleWarriors).filter((key) => key.startsWith("-")),
-    );
-
+    const capture = this.captureEndedBattle(battleWarriors, battleStore);
     const hasMultipleTeams = this.hasMultipleTeams;
 
     battleStore.clearEvents();
     battleStore.applyBatch({
       battleState: "idle",
       battleWarriors,
-      unclaimedLootBattleEndedAt: ending === "ended" ? Date.now() : null,
+      unclaimedLootBattleEndedAt:
+        ending === "ended" ? (observedAt ?? Date.now()) : null,
     });
 
-    await Promise.all([
-      interrupted,
-      this.concludeBattle({
-        battleWarriors,
-        capture,
-        collectsBattles: battlePanelStore.isBattleCollectionEnabled,
-        conclusion: ending,
-        game,
-        hasMultipleTeams,
-        awaitsMatchSummary:
-          ending === "ended" &&
-          this.inMatchmakingBattle &&
-          !capture.events.some((captured) => captured.match_summary),
-      }),
-    ]);
+    if (!capture) return interrupted;
+
+    const conclusion = this.concludeBattle({
+      battleWarriors,
+      capture,
+      collectsBattles: battlePanelStore.isBattleCollectionEnabled,
+      conclusion: ending,
+      game,
+      hasMultipleTeams,
+      awaitsMatchSummary: this.awaitsMatchSummary(ending, capture),
+    });
+
+    return interrupted
+      ? Promise.all([interrupted, conclusion]).then(() => undefined)
+      : conclusion;
+  }
+
+  private awaitsMatchSummary(ending: BattleConclusion, capture: BattleCapture) {
+    return (
+      ending === "ended" &&
+      this.inMatchmakingBattle &&
+      !capture.events.some((captured) => captured.match_summary)
+    );
+  }
+
+  private captureEndedBattle(
+    battleWarriors: BattleWarriorsWithAccountId,
+    battleStore: BattleStoreState,
+  ) {
+    this.lastEndedBattleNpcKeys.clear();
+    let hasTrackableWeight = false;
+
+    for (const key of Object.keys(battleWarriors)) {
+      if (!key.startsWith("-")) continue;
+      this.lastEndedBattleNpcKeys.add(key);
+      const warrior = battleWarriors[key];
+
+      if (warrior && warrior.wt > MIN_LOOT_NPC_WT - 1)
+        hasTrackableWeight = true;
+    }
+
+    const commonFight =
+      this.lastEndedBattleNpcKeys.size > 0 && !hasTrackableWeight;
+
+    return commonFight ? null : battleStore.getCaptureSnapshot();
   }
 
   private concludeInterruptedBattle(
     battleData: BattleData,
     battleStore: BattleStoreState,
     context: { collectsBattles: boolean; game: RuntimeGameSnapshot | null },
-  ): Promise<void> | null {
-    if (battleStore.battleState !== "in-battle") return null;
+  ): Promise<void> | undefined {
+    if (battleStore.battleState !== "in-battle") return undefined;
 
     const capture = battleStore.getCaptureSnapshot();
 
@@ -326,7 +327,7 @@ export class BattleEventProcessor {
         battleStore.battleWarriors,
       )
     ) {
-      return null;
+      return undefined;
     }
 
     return this.concludeBattle({
@@ -413,7 +414,9 @@ export class BattleEventProcessor {
     battleStore: BattleStoreState,
   ): void {
     if (!startsBattle) return;
-    void this.flushPendingMatchmakingBattle(undefined);
+
+    if (this.pendingMatchmakingBattle)
+      void this.flushPendingMatchmakingBattle(undefined);
     this.inMatchmakingBattle =
       this.matchmakingState === MATCHMAKING_BATTLE_STATE;
     battleStore.clearEvents();
@@ -495,8 +498,9 @@ export class BattleEventProcessor {
       params.ingress,
       params.continuesBattle,
     );
-    this.observeBattleTeams(params.battleData.w);
     this.observeNpcWarriors(params.battleData.w);
+
+    if (!this.hasNpcWarrior) this.observeBattleTeams(params.battleData.w);
 
     return warriors;
   }

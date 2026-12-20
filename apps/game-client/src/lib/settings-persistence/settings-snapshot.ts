@@ -1,6 +1,9 @@
 import { queryClient } from "@/lib/query-client";
 import type { ServerSettingsCatalogKey } from "@lootlog/domain/settings-documents";
-import { selectSettingsValue } from "./settings-documents";
+import {
+  selectSettingsValue,
+  type SettingsDocuments,
+} from "./settings-documents";
 import {
   getCurrentSettingsDocumentsQueryKey,
   readCurrentSettingsDocuments,
@@ -10,10 +13,10 @@ export const readSettingsValue = <TKey extends ServerSettingsCatalogKey>(
   key: TKey,
 ) => selectSettingsValue(readCurrentSettingsDocuments(), key);
 
-export const areSettingsDocumentsSettled = () => {
-  const queryKey = getCurrentSettingsDocumentsQueryKey();
+export const readSettledSettings = () => {
+  const state = queryClient.getQueryState<SettingsDocuments>(
+    getCurrentSettingsDocumentsQueryKey(),
+  );
 
-  if (queryClient.getQueryData(queryKey)) return true;
-
-  return queryClient.getQueryState(queryKey)?.status === "error";
+  return state?.data || state?.status === "error" ? state : undefined;
 };

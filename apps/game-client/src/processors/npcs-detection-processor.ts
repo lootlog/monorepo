@@ -1,4 +1,7 @@
-import { composeNpcFromEvent } from "@/hooks/game-events/helpers/npc.helpers";
+import {
+  composeNpcFromEvent,
+  getRuntimeNpcType,
+} from "@/hooks/game-events/helpers/npc.helpers";
 import {
   type GameNpcWithLocation,
   useNpcDetectorStore,
@@ -33,10 +36,9 @@ import {
 } from "@/utils/notifications-and-detector/npc-notification";
 import { playSound } from "@/lib/sound-playback";
 import { getGameAccountPreferences } from "@/lib/settings-persistence/use-game-account-preferences";
-import { readCurrentSettingsDocuments } from "@/lib/settings-persistence/settings-patch-client";
-import { areSettingsDocumentsSettled } from "@/lib/settings-persistence/settings-snapshot";
+import { readSettledSettings } from "@/lib/settings-persistence/settings-snapshot";
 import { selectSettingsValue } from "@/lib/settings-persistence/settings-documents";
-import { getEffectiveDetectorSettings } from "@/lib/game-account-preferences";
+import { readDetectorSettings } from "@/lib/game-account-preferences";
 
 type PendingDetection =
   | { accountId: string; type: "event"; event: GameEvent }
@@ -84,15 +86,29 @@ export class NpcsDetectionProcessor {
   handle(event: GameEvent): void {
     const accountId = this.getCurrentAccountId();
 
-    if (!accountId) return;
+    if (!accountId || !event.npcs?.length || event.f?.init === "1") return;
 
-    if (!this.isDetectorReady(accountId)) {
+    if (!event.npc_tpls?.length) {
+      const { npcsById } = useNpcsStore.getState();
+
+      const needsDetection = event.npcs.some(({ id }) => {
+        const npc = npcsById[id];
+
+        return !npc || isDetectorNpcType(getRuntimeNpcType(npc));
+      });
+
+      if (!needsDetection) return;
+    }
+
+    const context = this.createDetectionContext(accountId);
+
+    if (!context) {
       this.queuePendingEvent(accountId, event);
 
       return;
     }
 
-    this.processEvent(event);
+    this.processEvent(event, context);
   }
 
   bootstrapProjection(): void {
@@ -100,19 +116,22 @@ export class NpcsDetectionProcessor {
 
     if (!accountId) return;
 
-    const detectorReady = this.isDetectorReady(accountId);
+    const context = this.createDetectionContext(accountId);
 
-    if (!detectorReady || !this.processInitialDetectionFromStore()) {
+    if (!context || !this.processInitialDetectionFromStore(context)) {
       this.queueRescan(accountId);
     }
   }
 
   flushPending(accountId: string): void {
-    const detectorReady = this.isDetectorReady(accountId);
-
-    if (!detectorReady) {
+    if (
+      !this.pendingDetections.length ||
+      accountId !== this.getCurrentAccountId()
+    )
       return;
-    }
+    const context = this.createDetectionContext(accountId);
+
+    if (!context) return;
 
     const pendingDetections: PendingDetection[] = [];
     const remainingDetections: PendingDetection[] = [];
@@ -134,14 +153,14 @@ export class NpcsDetectionProcessor {
 
     pendingDetections.forEach((pendingDetection) => {
       if (pendingDetection.type !== "event") {
-        if (!this.processInitialDetectionFromStore()) {
+        if (!this.processInitialDetectionFromStore(context)) {
           deferredDetections.push(pendingDetection);
         }
 
         return;
       }
 
-      this.processEvent(pendingDetection.event);
+      this.processEvent(pendingDetection.event, context);
     });
 
     this.pendingDetections = [...remainingDetections, ...deferredDetections];
@@ -174,16 +193,11 @@ export class NpcsDetectionProcessor {
     );
   }
 
-  private processEvent(event: GameEvent): void {
-    if (!event.npcs?.length) {
-      return;
-    }
-
-    if (event.f?.init === "1") {
-      return;
-    }
-
-    const context = this.createDetectionContext();
+  private processEvent(
+    event: GameEvent,
+    context: DetectionProcessingContext,
+  ): void {
+    if (!event.npcs) return;
     const intents = this.createDetectionIntents();
 
     const detectedNpcsById = new Map(
@@ -310,32 +324,29 @@ export class NpcsDetectionProcessor {
     };
   }
 
-  private processInitialDetectionFromStore(): boolean {
+  private processInitialDetectionFromStore(
+    context: DetectionProcessingContext,
+  ): boolean {
     const { npcsById, status } = useNpcsStore.getState();
 
     if (status !== "ready") return false;
     const npcs = Object.values(npcsById);
 
-    if (npcs.length > 0) this.processInitialDetection(npcs);
+    if (npcs.length > 0) this.processInitialDetection(npcs, context);
 
     return true;
   }
 
-  private processInitialDetection(npcs: RuntimeNpc[]): void {
-    const context = this.createDetectionContext();
+  private processInitialDetection(
+    npcs: RuntimeNpc[],
+    context: DetectionProcessingContext,
+  ): void {
     const intents = this.createDetectionIntents();
 
     const calculatedNpcs: GameNpcWithLocation[] = [];
 
     for (const npc of npcs) {
-      const npcType = getNpcType(NpcType, {
-        wt: npc.weight,
-        prof: npc.profession,
-        type: npc.type,
-        icon: npc.icon,
-        isHeroFromEvent: npc.isHeroFromEvent,
-        name: npc.name,
-      });
+      const npcType = getRuntimeNpcType(npc);
 
       if (!isDetectorNpcType(npcType)) continue;
 
@@ -505,23 +516,18 @@ export class NpcsDetectionProcessor {
     );
   }
 
-  private getDetectorSettings(): DetectorSettings {
-    const accountId = this.getCurrentAccountId();
+  private createDetectionContext(
+    accountId: string,
+  ): DetectionProcessingContext | undefined {
+    const settings = readSettledSettings();
 
-    if (!accountId) {
-      return getEffectiveDetectorSettings();
-    }
+    if (!settings) return undefined;
+    const preferences = getGameAccountPreferences(settings.data, accountId);
 
-    return getEffectiveDetectorSettings(
-      getGameAccountPreferences(readCurrentSettingsDocuments(), accountId),
-    );
-  }
-
-  private createDetectionContext(): DetectionProcessingContext {
     return {
-      detectorSettings: this.getDetectorSettings(),
+      detectorSettings: readDetectorSettings(preferences),
       characterAutoSendEnabled: selectSettingsValue(
-        readCurrentSettingsDocuments(),
+        settings.data,
         "gameData.detectorAutoSendEnabled",
       ),
       routedGuildIdsByLevel: new Map<number, string[]>(),
@@ -548,12 +554,6 @@ export class NpcsDetectionProcessor {
 
   private getCurrentAccountId() {
     return useGameStore.getState().game?.hero.accountId;
-  }
-
-  private isDetectorReady(accountId: string) {
-    if (accountId !== this.getCurrentAccountId()) return false;
-
-    return areSettingsDocumentsSettled();
   }
 }
 

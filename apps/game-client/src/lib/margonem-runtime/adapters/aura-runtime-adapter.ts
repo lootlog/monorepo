@@ -178,19 +178,17 @@ export const auraRuntimeAdapter = {
 
   getView(): { mapId?: number; camera: readonly [number, number] } | null {
     const runtimeWindow = getRuntimeWindow();
-    const map = runtimeWindow.Engine?.map;
-    const camera = map?.getOffset?.();
 
-    if (
-      !camera ||
-      runtimeWindow.checkBattleWindowActive?.() ||
-      !Number.isFinite(camera[0]) ||
-      !Number.isFinite(camera[1])
-    ) {
+    const map = runtimeWindow.Engine?.map;
+
+    if (!map || runtimeWindow.checkBattleWindowActive?.()) return null;
+    const camera = map.getOffset?.();
+
+    if (!camera || !Number.isFinite(camera[0]) || !Number.isFinite(camera[1])) {
       return null;
     }
 
-    return { mapId: map?.d?.id, camera };
+    return { mapId: map.d?.id, camera };
   },
 
   getHero(): RuntimeAuraCharacter | null {

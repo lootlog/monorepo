@@ -53,6 +53,7 @@ export class LootEventProcessor {
   handleLootFromBattle(
     event: GameEvent,
     ingress?: RuntimeIngressSnapshot,
+    observedAt?: number,
   ): void {
     if (!event.item || event.loot?.source !== "fight") return;
 
@@ -78,7 +79,7 @@ export class LootEventProcessor {
 
     lootStore.setLastLootId(null);
 
-    if (!battleStore.claimBattleLoot(Date.now())) {
+    if (!battleStore.claimBattleLoot(observedAt ?? Date.now())) {
       logLootCreateDebug("skipped", {
         ...debugContext,
         reason: "no-unclaimed-ended-battle",

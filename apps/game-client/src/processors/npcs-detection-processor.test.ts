@@ -589,11 +589,12 @@ describe("NpcsDetectionProcessor", () => {
     expect(play).not.toHaveBeenCalled();
   });
 
-  it("uses the normalized NPC store as template and icon fallback", () => {
+  it("detects the hero after a common mob using the stored template and icon", () => {
     readyPreferences({
       notifySound: true,
     });
     setInitialNpcs([
+      createGameNpc({ id: 501, wt: 0 }),
       createGameNpc({
         id: 500,
         nick: "Fallback npc",
@@ -602,12 +603,11 @@ describe("NpcsDetectionProcessor", () => {
       }),
     ]);
 
-    processor.handle(
-      createNpcEvent({
-        npcTpls: [],
-        icons: [],
-      }),
-    );
+    const event = createNpcEvent({ npcTpls: [], icons: [] });
+    processor.handle({
+      ...event,
+      npcs: [{ id: 501 }, ...(event.npcs ?? [])],
+    });
 
     expect(useNpcDetectorStore.getState().npcs).toEqual([
       expect.objectContaining({
