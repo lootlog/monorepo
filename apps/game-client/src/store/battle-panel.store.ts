@@ -30,7 +30,8 @@ interface BattlePanelState {
   pvp: PvpPreferences;
   updatePvp: (patch: Partial<PvpPreferences>) => void;
   isBattleCollectionEnabled: boolean;
-  hydrate: (settings: SettingsCatalogValue<"gameData.battlePanel">) => void;
+  setBattleCollectionEnabled: (enabled: boolean) => void;
+  hydratePvp: (settings: SettingsCatalogValue<"gameData.pvp">) => void;
   toggleBattleCollection: () => void;
 }
 
@@ -39,25 +40,24 @@ export const useBattlePanelStore = create<BattlePanelState>()(
     (set, get) => ({
       isBattleCollectionEnabled: false,
       pvp: defaults,
-      hydrate: (settings) => {
-        const isBattleCollectionEnabled =
-          settings.isBattleCollectionEnabled ?? false;
-
-        const pvp = { ...defaults, ...settings.pvp };
-
-        if (
-          get().isBattleCollectionEnabled !== isBattleCollectionEnabled ||
-          !areSettingsValuesEqual(get().pvp, pvp)
-        ) {
-          set({ isBattleCollectionEnabled, pvp });
+      setBattleCollectionEnabled: (isBattleCollectionEnabled) => {
+        if (get().isBattleCollectionEnabled === isBattleCollectionEnabled) {
+          return;
         }
+
+        set({ isBattleCollectionEnabled });
+      },
+      hydratePvp: (settings) => {
+        const pvp = { ...defaults, ...settings };
+
+        if (!areSettingsValuesEqual(get().pvp, pvp)) set({ pvp });
       },
       updatePvp: (patch) => {
         set({ pvp: { ...get().pvp, ...patch } });
         enqueueSettingsPatch({
           domain: "gameData",
           scopeType: "CHARACTER",
-          set: { battlePanel: { pvp: patch } },
+          set: { pvp: patch },
         });
       },
       toggleBattleCollection: () => {

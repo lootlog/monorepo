@@ -174,10 +174,8 @@ describe("useSettingsHydration", () => {
       harness.queryClient,
       createSettingsDocuments(
         {
-          "gameData.battlePanel": {
-            isBattleCollectionEnabled: true,
-            pvp: { mapIcons: ["skull"], mapEnabled: true },
-          },
+          "gameData.battlePanel": { isBattleCollectionEnabled: true },
+          "gameData.pvp": { mapIcons: ["skull"], mapEnabled: true },
           "gameData.detector": {},
           "notifications.presentation": {},
         },
@@ -194,11 +192,12 @@ describe("useSettingsHydration", () => {
     });
     expect(
       readSeededSettingsDocuments(harness.queryClient)?.domains.gameData
-        ?.effective.battlePanel,
-    ).toEqual({
-      isBattleCollectionEnabled: true,
+        ?.effective,
+    ).toMatchObject({
+      battlePanel: { isBattleCollectionEnabled: true },
       pvp: { summaryEnabled: false, mapEnabled: true, mapIcons: ["skull"] },
     });
+    expect(useBattlePanelStore.getState().isBattleCollectionEnabled).toBe(true);
     expect(useBattlePanelStore.getState().pvp).toMatchObject({
       whoEnabled: false,
       summaryEnabled: false,

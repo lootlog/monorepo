@@ -168,10 +168,11 @@ const pvpPreferences = Schema.Struct({
 
 export type PvpPreferences = Required<typeof pvpPreferences.Type>;
 
-const battlePanelRecord = Schema.Struct({
-  isBattleCollectionEnabled: Schema.optionalKey(Schema.Boolean),
-  pvp: Schema.optionalKey(pvpPreferences),
-});
+const isBattlePanelRecord = Schema.is(
+  Schema.Struct({
+    isBattleCollectionEnabled: Schema.optionalKey(Schema.Boolean),
+  }),
+);
 
 const userScopes = ["USER"] as const;
 
@@ -417,10 +418,15 @@ export const SETTINGS_CATALOG = {
         characterScopes,
         Predicate.isObject,
       ),
-      battlePanel: field<typeof battlePanelRecord.Type>(
+      battlePanel: field<{ isBattleCollectionEnabled?: boolean }>(
         {},
         characterScopes,
-        Schema.is(battlePanelRecord),
+        isBattlePanelRecord,
+      ),
+      pvp: field<typeof pvpPreferences.Type>(
+        {},
+        characterScopes,
+        Schema.is(pvpPreferences),
       ),
       lootlog: field<OpaqueSettingsRecord>(
         {},

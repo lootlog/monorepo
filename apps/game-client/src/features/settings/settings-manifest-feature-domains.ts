@@ -205,13 +205,13 @@ export const FEATURE_SETTINGS_DOMAINS = [
             id: "battle-summary-options",
             labelKey: "settings.battlePanel.summaryTitle",
             aliases: ["pvp", "okno walki", "otchłań"],
-            settingKeys: ["gameData.battlePanel"],
+            settingKeys: ["gameData.pvp"],
           },
           {
             id: "battle-record-options",
             labelKey: "settings.battlePanel.recordTitle",
             aliases: ["winratio", "czaszka", "kto tu jest", "tooltip"],
-            settingKeys: ["gameData.battlePanel"],
+            settingKeys: ["gameData.pvp"],
           },
           {
             id: "battle-data-collection",

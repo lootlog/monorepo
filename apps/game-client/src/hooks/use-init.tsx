@@ -2,7 +2,7 @@ import { useGlobalStore } from "@/store/global.store";
 
 import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 import { useEffect, useRef } from "react";
-import { installCharacterTooltipTransforms } from "@/lib/margonem-tooltips/patcher";
+import { installCharacterTooltipSections } from "@/lib/margonem-tooltips/patcher";
 import { installWeaponKillsTooltips } from "@/lib/margonem-tooltips/weapon-kills";
 import { runtimeEventPipeline } from "@/lib/margonem-runtime/runtime-event-pipeline";
 import { runtimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";
@@ -38,7 +38,7 @@ export const useInit = () => {
       });
 
       runtimeEventPipeline.setReady(true);
-      cleanupTooltipTransforms.current = installCharacterTooltipTransforms();
+      cleanupTooltipTransforms.current = installCharacterTooltipSections();
       cleanupWeaponKillsTooltips.current = installWeaponKillsTooltips();
 
       return true;

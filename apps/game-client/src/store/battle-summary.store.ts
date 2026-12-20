@@ -45,7 +45,10 @@ export function dismissBattleSummary() {
   if (windows["battle-summary"].open) windows.setOpen("battle-summary", false);
 }
 
-export function recordBattleSummary(entry: HistoryEntry, current: boolean) {
+export function recordBattleSummary(
+  entry: HistoryEntry,
+  current: boolean,
+): boolean {
   const { pvp } = useBattlePanelStore.getState();
   const { history } = useBattleSummaryStore.getState();
 
@@ -73,4 +76,6 @@ export function recordBattleSummary(entry: HistoryEntry, current: boolean) {
   if (show) useWindowsStore.getState().setOpen("battle-summary", true);
 
   if (entry.opponentId !== null) refreshPvpRecords(entry.opponentId);
+
+  return show;
 }

@@ -3,11 +3,11 @@ import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { createNativeCharacterTips } from "@/test/native-character-tips";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  installCharacterTooltipTransforms,
+  installCharacterTooltipSections,
   refreshActiveOtherTooltip,
   restoreLegacyTooltip,
 } from "./patcher";
-import { characterTooltipTransforms } from "./registry";
+import { characterTooltipSections } from "./registry";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
 import { runtimeOtherHandles } from "@/lib/margonem-runtime/runtime-other-handles";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
@@ -64,19 +64,17 @@ function setOnlineOwner(other: Other): void {
 }
 
 function registerShiftSection(): void {
-  characterTooltipTransforms.register(({ currentHtml }) => {
-    if (!useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed) {
-      return currentHtml;
-    }
-
-    return `${currentHtml}<span>shift</span>`;
-  });
+  characterTooltipSections.register(() =>
+    useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed
+      ? "<span>shift</span>"
+      : undefined,
+  );
 }
 
-describe("installCharacterTooltipTransforms", () => {
+describe("installCharacterTooltipSections", () => {
   beforeEach(() => {
     tips = createNativeCharacterTips();
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useOnlineCharacterOwnersStore.getState().clearOwners();
     useOthersStore.getState().clearOthers();
@@ -84,7 +82,7 @@ describe("installCharacterTooltipTransforms", () => {
   });
 
   afterEach(() => {
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useOnlineCharacterOwnersStore.getState().clearOwners();
     useOthersStore.getState().clearOthers();
@@ -103,11 +101,9 @@ describe("installCharacterTooltipTransforms", () => {
   it("extends every other tooltip the game builds", () => {
     const other = tips.createOther("Other");
     setRuntime();
-    characterTooltipTransforms.register(
-      ({ currentHtml }) => `${currentHtml}<span>extra</span>`,
-    );
+    characterTooltipSections.register(() => "<span>extra</span>");
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     other.tipUpdate?.();
     expect(other.tip?.[0]).toBe("<div>Other</div><span>extra</span>");
@@ -120,9 +116,9 @@ describe("installCharacterTooltipTransforms", () => {
 
   it("leaves party member and hero tooltips unchanged", () => {
     setRuntime();
-    characterTooltipTransforms.register(() => "<div>replacement</div>");
+    characterTooltipSections.register(() => "<div>replacement</div>");
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     expect(tips.createStrTip({ nick: "Member" })).toBe("<div>Member</div>");
     expect(
@@ -136,11 +132,11 @@ describe("installCharacterTooltipTransforms", () => {
     const other = tips.createOther("Other");
     setRuntime();
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    characterTooltipTransforms.register(() => {
+    characterTooltipSections.register(() => {
       throw new Error("broken");
     });
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     expect(() => other.tipUpdate?.()).not.toThrow();
     expect(other.tip?.[0]).toBe("<div>Other</div>");
@@ -151,10 +147,10 @@ describe("installCharacterTooltipTransforms", () => {
   it("subscribes once and unsubscribes on cleanup", () => {
     const other = tips.createOther("Other");
     setRuntime();
-    characterTooltipTransforms.register(() => "<div>replacement</div>");
+    characterTooltipSections.register(() => "<div>replacement</div>");
 
-    const cleanupA = installCharacterTooltipTransforms();
-    const cleanupB = installCharacterTooltipTransforms();
+    const cleanupA = installCharacterTooltipSections();
+    const cleanupB = installCharacterTooltipSections();
 
     expect(cleanupA).toBe(cleanupB);
     expect(tips.handlerCount()).toBe(1);
@@ -172,7 +168,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: other });
     registerShiftSection();
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     other.tipUpdate?.();
@@ -194,7 +190,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: first, 2: second });
     setOnlineOwner(first);
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     canvasTip.show({}, first);
     expect(
@@ -229,7 +225,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: other });
     setOnlineOwner(other);
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     canvasTip.show({}, other);
@@ -252,7 +248,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: other });
     registerShiftSection();
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
     const hoverEvent = { clientX: 10, clientY: 20 };
 
     other.tipUpdate?.();
@@ -276,7 +272,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: other });
     registerShiftSection();
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
     const hoverEvent = { clientX: 10, clientY: 20 };
 
     other.tipUpdate?.();
@@ -297,7 +293,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: other });
     registerShiftSection();
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
     const hoverEvent = { clientX: 10, clientY: 20 };
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
@@ -325,7 +321,7 @@ describe("installCharacterTooltipTransforms", () => {
     seedRuntimeOthers({ 1: hovered, 2: idle, 3: departed });
     registerShiftSection();
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     hovered.tipUpdate?.();
@@ -357,13 +353,11 @@ describe("installCharacterTooltipTransforms", () => {
 
     let builtTooltips = 0;
 
-    characterTooltipTransforms.register(({ currentHtml }) => {
+    characterTooltipSections.register(() => {
       builtTooltips += 1;
-
-      return currentHtml;
     });
 
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     canvasTip.show({ clientX: 1, clientY: 2 }, other);
@@ -384,7 +378,7 @@ describe("installCharacterTooltipTransforms", () => {
   });
 });
 
-describe("installCharacterTooltipTransforms on SI", () => {
+describe("installCharacterTooltipSections on SI", () => {
   const originalWindowG = Object.getOwnPropertyDescriptor(window, "g");
 
   function setLegacyRuntime(ids: string[]) {
@@ -434,14 +428,14 @@ describe("installCharacterTooltipTransforms on SI", () => {
     document.getElementById(`other${id}`)?.getAttribute("tip");
 
   beforeEach(() => {
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useOnlineCharacterOwnersStore.getState().clearOwners();
     registerShiftSection();
   });
 
   afterEach(() => {
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     document.body.innerHTML = "";
     Object.defineProperty(window, "Engine", {
@@ -458,12 +452,10 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("keeps the normal SI record and other add-ons when exiting Shift and resets on leaving the player", () => {
     setLegacyRuntime(["617"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
     const element = document.getElementById("other617");
     element?.setAttribute("tip", "<b>Title</b>");
-    characterTooltipTransforms.register(
-      ({ currentHtml }) => currentHtml + "record",
-    );
+    characterTooltipSections.register(() => "record");
     hover("617");
     expect(tipOf("617")).toBe("<b>Title</b>record");
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
@@ -479,7 +471,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("adds the section to the player hovered while Shift is held", () => {
     setLegacyRuntime(["617", "618"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     hover("617");
     expect(tipOf("617")).toBe("<b>Other 617</b>");
@@ -499,7 +491,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("keeps the active player when the hovered SI tooltip is refreshed", () => {
     setLegacyRuntime(["617"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     hover("617");
@@ -520,7 +512,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("removes the section from every SI tooltip when Shift is released", () => {
     setLegacyRuntime(["617", "618"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     hover("617");
@@ -541,7 +533,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("re-adds the section after SI rewrites the hovered tooltip", () => {
     setLegacyRuntime(["617", "618"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     hover("617");
@@ -562,7 +554,7 @@ describe("installCharacterTooltipTransforms on SI", () => {
 
   it("stops following the cursor and restores tooltips on cleanup", () => {
     setLegacyRuntime(["617"]);
-    const cleanup = installCharacterTooltipTransforms();
+    const cleanup = installCharacterTooltipSections();
 
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
     hover("617");

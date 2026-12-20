@@ -8,7 +8,7 @@ import {
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import * as tooltipPatcher from "@/lib/margonem-tooltips/patcher";
@@ -71,7 +71,7 @@ function setOnlineOwner(characterId = "617"): void {
 
 describe("useCharacterTooltipCatchingGuilds", () => {
   beforeEach(() => {
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useOnlineCharacterOwnersStore.getState().clearOwners();
     useSettingsStore.setState({

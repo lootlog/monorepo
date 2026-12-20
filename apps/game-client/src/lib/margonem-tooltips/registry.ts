@@ -1,34 +1,34 @@
 import type {
-  CharacterTooltipTransform,
-  CharacterTooltipTransformContext,
+  CharacterTooltipSection,
+  CharacterTooltipSectionContext,
 } from "./types";
 
-const transforms = new Set<CharacterTooltipTransform>();
+const sections = new Set<CharacterTooltipSection>();
 
-export const characterTooltipTransforms = {
-  register(transform: CharacterTooltipTransform): () => void {
-    transforms.add(transform);
+export const characterTooltipSections = {
+  register(section: CharacterTooltipSection): () => void {
+    sections.add(section);
 
     return () => {
-      transforms.delete(transform);
+      sections.delete(section);
     };
   },
 
   clear(): void {
-    transforms.clear();
+    sections.clear();
   },
 
-  apply(context: CharacterTooltipTransformContext): string {
-    let { currentHtml } = context;
+  render(context: CharacterTooltipSectionContext): string {
+    let html = "";
 
-    for (const transform of transforms) {
+    for (const section of sections) {
       try {
-        currentHtml = transform({ ...context, currentHtml }) ?? currentHtml;
+        html += section(context) ?? "";
       } catch (error) {
-        console.warn("[MargonemTooltips] Failed to transform tooltip:", error);
+        console.warn("[MargonemTooltips] Failed to render section:", error);
       }
     }
 
-    return currentHtml;
+    return html;
   },
 };

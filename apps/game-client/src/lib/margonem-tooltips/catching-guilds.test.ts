@@ -7,7 +7,7 @@ import {
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
-import { appendCatchingGuildsTooltipSection } from "./catching-guilds";
+import { renderCatchingGuildsTooltipSection } from "./catching-guilds";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -74,7 +74,7 @@ function getTarget() {
   return target;
 }
 
-describe("appendCatchingGuildsTooltipSection", () => {
+describe("renderCatchingGuildsTooltipSection", () => {
   beforeEach(() => {
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useOnlineCharacterOwnersStore.getState().clearOwners();
@@ -108,13 +108,11 @@ describe("appendCatchingGuildsTooltipSection", () => {
 
   it("does not extend other tooltips while shift is not pressed", () => {
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
-    ).toBe("<div>Other</div>");
+    ).toBeUndefined();
   });
 
   it("does not extend tooltips when all Discords are selected", () => {
@@ -124,13 +122,11 @@ describe("appendCatchingGuildsTooltipSection", () => {
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
-    ).toBe("<div>Other</div>");
+    ).toBeUndefined();
   });
 
   it("shows loading state before a cache entry exists", () => {
@@ -138,11 +134,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     setOnlineOwner();
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Ładowanie…");
   });
@@ -154,11 +148,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     store.setLoading(getTarget());
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Ładowanie…");
   });
@@ -176,11 +168,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
       fixedNow.getTime(),
     );
 
-    const result = appendCatchingGuildsTooltipSection({
-      baseHtml: "<div>Other</div>",
+    const result = renderCatchingGuildsTooltipSection({
       character: createOther(),
       interface: "ni",
-      currentHtml: "<div>Other</div>",
     });
 
     expect(result).toContain("Gra dla:");
@@ -196,11 +186,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     store.setSuccess(getTarget(), [], fixedNow.getTime());
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Brak wspólnych Lootlogów");
   });
@@ -209,11 +197,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Nie gra z Twoim Lootlogiem");
   });
@@ -225,11 +211,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     store.setError(getTarget());
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Nie udało się pobrać danych z Lootloga");
   });
@@ -239,11 +223,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     useOnlineCharacterOwnersStore.getState().setError();
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Nie udało się pobrać danych z Lootloga");
   });
@@ -253,11 +235,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     useOnlineCharacterOwnersStore.getState().setForbidden();
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Nie masz dostępu do graczy online");
   });
@@ -268,11 +248,9 @@ describe("appendCatchingGuildsTooltipSection", () => {
     useOnlineCharacterOwnersStore.getState().setLoading();
 
     expect(
-      appendCatchingGuildsTooltipSection({
-        baseHtml: "<div>Other</div>",
+      renderCatchingGuildsTooltipSection({
         character: createOther(),
         interface: "ni",
-        currentHtml: "<div>Other</div>",
       }),
     ).toContain("Nie gra z Twoim Lootlogiem");
   });

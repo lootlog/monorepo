@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { characterTooltipCatchingGuildsCoordinator } from "@/lib/character-tooltip-catching-guilds-coordinator";
-import { appendCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
+import { renderCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
 import { refreshActiveOtherTooltip } from "@/lib/margonem-tooltips/patcher";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import {
@@ -44,8 +44,8 @@ export function useCharacterTooltipCatchingGuilds(): void {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the catching guilds section in Margonem's character tooltips
   useEffect(() => {
-    return characterTooltipTransforms.register(
-      appendCatchingGuildsTooltipSection,
+    return characterTooltipSections.register(
+      renderCatchingGuildsTooltipSection,
     );
   }, []);
 

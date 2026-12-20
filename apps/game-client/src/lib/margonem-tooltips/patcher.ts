@@ -3,7 +3,7 @@ import type { LegacyGameOther, Other } from "@lootlog/margonem/others";
 import type { CharacterTipUpdate } from "@lootlog/margonem/tooltip";
 import { runtimeOtherHandles } from "@/lib/margonem-runtime/runtime-other-handles";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
-import { characterTooltipTransforms } from "./registry";
+import { characterTooltipSections } from "./registry";
 import {
   buildLegacyOtherTip,
   getLegacyOtherIdAt,
@@ -48,16 +48,14 @@ function extendCharacterTip(update: CharacterTipUpdate): void {
 
   if (!isOtherCanvasObject(other)) return;
 
-  const html = characterTooltipTransforms.apply({
+  const addition = characterTooltipSections.render({
     character: other,
     interface: "ni",
-    baseHtml: update.text,
-    currentHtml: update.text,
   });
 
-  if (html === update.text) return;
+  if (!addition) return;
 
-  update.text = html;
+  update.text += addition;
 
   if (useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed) {
     othersWithShiftSection.add(other);
@@ -223,14 +221,12 @@ function refreshActiveLegacyOtherTooltip(): void {
     ? current.replace(legacyAddition, "")
     : current;
 
-  const html = characterTooltipTransforms.apply({
+  legacyAddition = characterTooltipSections.render({
     character,
     interface: "si",
-    baseHtml,
-    currentHtml: baseHtml,
   });
 
-  legacyAddition = html.slice(baseHtml.length);
+  const html = baseHtml + legacyAddition;
 
   if (html !== current) setLegacyOtherTip(id, html);
 }
@@ -277,7 +273,7 @@ export function refreshActiveOtherTooltip(): void {
   }
 }
 
-export function installCharacterTooltipTransforms(): () => void {
+export function installCharacterTooltipSections(): () => void {
   if (cleanupCurrentInstallation) {
     return cleanupCurrentInstallation;
   }

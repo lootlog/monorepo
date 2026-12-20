@@ -9,8 +9,8 @@ import {
   LOOTLOG_OTHER_GLOW_RED_ORANGE,
   LOOTLOG_OTHER_GLOW_UNKNOWN,
 } from "@/lib/margonem-runtime/adapters/glow-runtime-adapter";
-import { appendCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { renderCatchingGuildsTooltipSection } from "@/lib/margonem-tooltips/catching-guilds";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 import {
   getOtherCatchingGuildsTarget,
   useCharacterTooltipCatchingGuildsStore,
@@ -23,7 +23,7 @@ import { testRuntimeWindow } from "@/test/test-runtime-window";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import { createNativeCharacterTips } from "@/test/native-character-tips";
-import { installCharacterTooltipTransforms } from "@/lib/margonem-tooltips/patcher";
+import { installCharacterTooltipSections } from "@/lib/margonem-tooltips/patcher";
 
 let endpoint: ReturnType<typeof createCatchingGuildsHttp>;
 
@@ -252,7 +252,7 @@ describe("useWhoIsHereLootlogHighlight", () => {
   beforeEach(() => {
     document.head.innerHTML = "";
     document.body.innerHTML = "";
-    characterTooltipTransforms.clear();
+    characterTooltipSections.clear();
     endpoint = createCatchingGuildsHttp();
     useCharacterTooltipCatchingGuildsStore.getState().clear();
     useGameStore.getState().clearGame();
@@ -587,14 +587,14 @@ describe("useWhoIsHereLootlogHighlight", () => {
     const other = createOther();
     const { createTipWrapper, readTooltipHtml } = cacheTipWithAvatar(other);
 
-    characterTooltipTransforms.register(appendCatchingGuildsTooltipSection);
+    characterTooltipSections.register(renderCatchingGuildsTooltipSection);
     seedRuntimeOthers({ "617": other });
     setRuntime(other, createTipWrapper);
     setSelectedGuild();
     setOnlineOwner("617", false);
     setSuccess();
 
-    const cleanupTransforms = installCharacterTooltipTransforms();
+    const cleanupTransforms = installCharacterTooltipSections();
     renderHook(() => useWhoIsHereLootlogHighlight());
 
     act(() => {
@@ -635,14 +635,14 @@ describe("useWhoIsHereLootlogHighlight", () => {
     const other = createOther();
     const { createTipWrapper, readTooltipHtml } = cacheTipWithAvatar(other);
 
-    characterTooltipTransforms.register(appendCatchingGuildsTooltipSection);
+    characterTooltipSections.register(renderCatchingGuildsTooltipSection);
     seedRuntimeOthers({ "617": other });
     setRuntime(other, createTipWrapper);
     setSelectedGuild();
     setOnlineOwner();
     setSuccess();
 
-    const cleanupTransforms = installCharacterTooltipTransforms();
+    const cleanupTransforms = installCharacterTooltipSections();
     renderHook(() => useWhoIsHereLootlogHighlight());
 
     act(() => {

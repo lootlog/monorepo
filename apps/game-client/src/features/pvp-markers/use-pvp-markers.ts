@@ -9,7 +9,7 @@ import {
   isLegacyTooltipRuntimeAvailable,
 } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
 import { refreshActiveOtherTooltip } from "@/lib/margonem-tooltips/patcher";
-import { characterTooltipTransforms } from "@/lib/margonem-tooltips/registry";
+import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
 import { useOthersStore } from "@/store/others.store";
@@ -118,21 +118,16 @@ function installPvpMarkers() {
     draw: (ctx) => drawMarkers(ctx, markers),
   };
 
-  const unregister = characterTooltipTransforms.register(
-    ({ currentHtml, character }) => {
-      const record = displayed.get(String(character.d.id));
+  const unregister = characterTooltipSections.register(({ character }) => {
+    const record = displayed.get(String(character.d.id));
 
-      if (!record) return;
+    if (!record) return;
 
-      return (
-        currentHtml +
-        pvpTip(
-          record,
-          useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed,
-        )
-      );
-    },
-  );
+    return pvpTip(
+      record,
+      useCharacterTooltipCatchingGuildsStore.getState().isShiftPressed,
+    );
+  });
 
   function updateTips(next: Map<string, PvpRecord>, legacy: boolean) {
     const changed = new Set<string>();

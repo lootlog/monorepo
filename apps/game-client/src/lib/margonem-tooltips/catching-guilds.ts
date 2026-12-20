@@ -16,7 +16,7 @@ import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.s
 import { useSettingsStore } from "@/store/settings.store";
 import { escapeTooltipHtml } from "./html";
 import type { RuntimeInterface } from "@/lib/margonem-runtime/runtime.types";
-import type { CharacterTooltipTransform } from "./types";
+import type { CharacterTooltipSection } from "./types";
 
 const TEXT_COLOR = "#e6d6bf";
 
@@ -150,25 +150,23 @@ function renderWithoutOwner(): string {
   return `${renderHeader(NO_LOOTLOG_DOT_COLOR)}${renderMessage(t("characterTooltip.notInLootlog"))}`;
 }
 
-export const appendCatchingGuildsTooltipSection: CharacterTooltipTransform = ({
+export const renderCatchingGuildsTooltipSection: CharacterTooltipSection = ({
   character,
-  currentHtml,
   interface: runtimeInterface,
 }) => {
   const state = useCharacterTooltipCatchingGuildsStore.getState();
 
-  if (!state.isShiftPressed) return currentHtml;
+  if (!state.isShiftPressed) return;
 
   const selectedGuildId = getSelectedLootlogGuildId(
     useSettingsStore.getState().guildIdByCharId,
   );
 
-  if (!isConcreteLootlogGuildId(selectedGuildId)) return currentHtml;
+  if (!isConcreteLootlogGuildId(selectedGuildId)) return;
 
   const target = getOtherCatchingGuildsTarget(character);
 
-  if (!target)
-    return `${currentHtml}${renderSection(runtimeInterface, renderWithoutOwner())}`;
+  if (!target) return renderSection(runtimeInterface, renderWithoutOwner());
 
   const entry = state.entriesByKey[target.key];
 
@@ -177,5 +175,8 @@ export const appendCatchingGuildsTooltipSection: CharacterTooltipTransform = ({
     target.ownerName,
   );
 
-  return `${currentHtml}${renderSection(runtimeInterface, `${header}${renderOwnerBody(entry, selectedGuildId)}`)}`;
+  return renderSection(
+    runtimeInterface,
+    `${header}${renderOwnerBody(entry, selectedGuildId)}`,
+  );
 };

@@ -4,6 +4,8 @@ import {
   getErrorStatusCode,
   shouldRetryLoggedActionStatus,
 } from "@/lib/logs/log-actions";
+import { getFixedT } from "@/i18n/get-fixed-t";
+import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
   recordBattleSummary,
   type SummaryContext,
@@ -22,7 +24,13 @@ export function submitBattle(
   createBattle(request)
     .then(
       ({ battleId }) => {
-        recordBattleSummary({ ...summary, battleId }, isCurrent());
+        const shown = recordBattleSummary(
+          { ...summary, battleId },
+          isCurrent(),
+        );
+
+        if (!shown)
+          showRuntimeMessage(getFixedT("timers")("messages.battleLinkCreated"));
       },
       (error) => {
         if (

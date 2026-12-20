@@ -825,6 +825,11 @@ it("explains an elite battle that began before Lootlog saw it, once", async () =
 
 it("submits a battle whose final packet was replaced by the start of the next one", async () => {
   useBattleSummaryStore.setState(useBattleSummaryStore.getInitialState());
+  const message = vi.fn();
+  vi.stubGlobal("message", message);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   const fixture = createBattleTest();
   const processor = new BattleEventProcessor();
   await processor.handle(pvpStart(["first"]));
@@ -834,10 +839,12 @@ it("submits a battle whose final packet was replaced by the start of the next on
     expect(useBattleSummaryStore.getState().history).toHaveLength(1),
   );
   expect(useWindowsStore.getState()["battle-summary"].open).toBe(false);
+  expect(message).toHaveBeenCalledExactlyOnceWith("Walka została dodana");
   await processor.handle(end);
   await waitFor(() =>
     expect(useWindowsStore.getState()["battle-summary"].open).toBe(true),
   );
+  expect(message).toHaveBeenCalledOnce();
   await processor.handle(pvpStart(["third"]));
   expect(useWindowsStore.getState()["battle-summary"].open).toBe(false);
 

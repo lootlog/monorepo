@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { installLegacyMap } from "@/test/legacy-map";
 import { createNativeCharacterTips } from "@/test/native-character-tips";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
-import { installCharacterTooltipTransforms } from "@/lib/margonem-tooltips/patcher";
+import { installCharacterTooltipSections } from "@/lib/margonem-tooltips/patcher";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { usePvpRecordsStore } from "@/store/pvp-records.store";
 import { usePvpMarkers } from "./use-pvp-markers";
@@ -17,7 +17,7 @@ it("keeps an SI losing record in the tip but only flags an opponent after five d
   });
 
   element.setAttribute("tip", "Other");
-  const cleanup = installCharacterTooltipTransforms();
+  const cleanup = installCharacterTooltipSections();
   const { pvp } = useBattlePanelStore.getState();
   useBattlePanelStore.setState({
     isBattleCollectionEnabled: true,

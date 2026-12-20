@@ -166,7 +166,8 @@
     "deleteFailed": "Nie udało się usunąć timera {{name}}.",
     "createFailed": "Nie udało się dodać timera {{name}}.",
     "resetSuccess": "Zresetowano timer {{name}}.",
-    "deleteSuccess": "Usunięto timer {{name}}."
+    "deleteSuccess": "Usunięto timer {{name}}.",
+    "battleLinkCreated": "Walka została dodana"
   },
   "colorNames": {
     "red": "Czerwony",
