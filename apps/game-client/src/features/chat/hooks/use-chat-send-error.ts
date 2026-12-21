@@ -1,13 +1,13 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
   NotificationChatPublishError,
   isNotificationRateLimitError,
 } from "./use-notification-chat-orchestration";
 
-export const useChatSendError = () => {
-  const { t } = useTranslation("chat");
+const t = getFixedT("chat");
 
+export const useChatSendError = () => {
   return (cause: unknown) => {
     if (cause instanceof NotificationChatPublishError) {
       showRuntimeMessage(t("quickActions.partialDelivery"));

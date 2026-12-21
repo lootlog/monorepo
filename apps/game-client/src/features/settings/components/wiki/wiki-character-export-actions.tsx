@@ -8,7 +8,7 @@ import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
 import { BookmarkPlus, ExternalLink, Link2, Swords } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { CopyStateIcon } from "@/components/copy-state-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,8 @@ import {
 } from "@/features/wiki-export/character-export";
 import { getHeroWornItems } from "@/lib/margonem-runtime/adapters/hero-equipment-runtime-adapter";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
+
+const t = getFixedT();
 
 const EQUIPMENT_SET_LIMIT_REACHED = "USER_EQUIPMENT_SET_LIMIT_REACHED";
 
@@ -34,7 +36,6 @@ export const WikiCharacterExportActions = ({
   hero,
   build,
 }: WikiCharacterExportActionsProps) => {
-  const { t } = useTranslation();
   const { state: copyState, copy } = useClipboardCopy();
 
   const save = useMutation({

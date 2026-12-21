@@ -1,11 +1,11 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { openLootlogApp } from "@/lib/open-lootlog-app";
 
-export const NoLootlogEmptyState: FC = () => {
-  const { t } = useTranslation("common");
+const t = getFixedT("common");
 
+export const NoLootlogEmptyState: FC = () => {
   return (
     <EmptyState
       action={{ label: t("noLootlog.action"), onClick: () => openLootlogApp() }}

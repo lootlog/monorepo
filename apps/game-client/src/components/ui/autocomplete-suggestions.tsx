@@ -1,9 +1,11 @@
 import type React from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Loader2, RotateCcw } from "lucide-react";
 import { cn } from "cn";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { IconButton } from "@/components/ui/icon-button";
+
+const t = getFixedT("common");
 
 export const SUGGESTIONS_PANEL_CLASS_NAME =
   "ll:z-50 ll:w-full ll:border ll:border-solid ll:border-separator ll:bg-black/95";
@@ -48,7 +50,6 @@ export const AutocompleteSuggestions = <T,>({
   loadingMessage,
   onRetry,
 }: AutocompleteSuggestionsProps<T>) => {
-  const { t } = useTranslation("common");
   const showLoading = useDelayedVisibility(isLoading);
   const hasResults = items.length > 0;
 

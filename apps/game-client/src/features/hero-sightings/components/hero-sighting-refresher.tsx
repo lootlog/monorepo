@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { HeroSightingMemberDto } from "@lootlog/client/main";
 import {
   Tooltip,
@@ -8,6 +8,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
+
+const t = getFixedT("heroSightings");
 
 export function HeroSightingRefresher({
   member,
@@ -18,8 +20,6 @@ export function HeroSightingRefresher({
   memberColors: HeroSightingMemberColors;
   children: ReactNode;
 }) {
-  const { t } = useTranslation("heroSightings");
-
   if (!member) {
     return <span className="ll:shrink-0">{children}</span>;
   }

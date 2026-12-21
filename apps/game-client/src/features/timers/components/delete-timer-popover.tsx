@@ -12,8 +12,10 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 import { TimerActionConfirmation } from "@/features/timers/components/timer-action-confirmation";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Loader2, Trash2 } from "lucide-react";
+
+const t = getFixedT("timers");
 
 type DeleteTimerPopoverProps = {
   timer: TimerWithTimeLeft;
@@ -26,7 +28,6 @@ export const DeleteTimerPopover: FC<DeleteTimerPopoverProps> = ({
   onDeleteTimer,
   pending,
 }) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
 
   const {

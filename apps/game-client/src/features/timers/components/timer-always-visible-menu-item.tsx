@@ -1,7 +1,9 @@
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import { Eye, EyeOff } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 type TimerAlwaysVisibleMenuItemProps = {
   active: boolean;
@@ -11,7 +13,6 @@ type TimerAlwaysVisibleMenuItemProps = {
 export const TimerAlwaysVisibleMenuItem: FC<
   TimerAlwaysVisibleMenuItemProps
 > = ({ active, onToggle }) => {
-  const { t } = useTranslation("timers");
   const Icon = active ? EyeOff : Eye;
 
   return (

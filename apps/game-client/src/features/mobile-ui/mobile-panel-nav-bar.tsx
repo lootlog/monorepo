@@ -1,17 +1,18 @@
 import { MessageSquareText, MessagesSquare, Timer } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useWindowsStore } from "@/store/windows.store";
 import { MobileMoreMenu } from "./mobile-more-menu";
 import { MOBILE_NAV_BUTTON_CLASS_NAME } from "./mobile-nav-button";
 
+const t = getFixedT("quickAccess");
+
 type MobilePanelNavBarProps = {
   activePanel: MobilePanelWindowId;
 };
 
 export const MobilePanelNavBar = ({ activePanel }: MobilePanelNavBarProps) => {
-  const { t } = useTranslation("quickAccess");
   const toggleOpen = useWindowsStore((state) => state.toggleOpen);
 
   return (

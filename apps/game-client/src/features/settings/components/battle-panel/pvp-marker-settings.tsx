@@ -1,4 +1,4 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { PVP_ICON_TYPES } from "@lootlog/domain/settings-documents";
 import { pvpIcons } from "@/lib/pvp-marker";
 import { Switch } from "@/components/ui/switch";
@@ -6,8 +6,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SettingsRow } from "@/features/settings/components/shared/settings-row";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 
+const t = getFixedT("settings", "battlePanel");
+
 export function PvpMarkerSettings({ surface }: { surface: "map" | "who" }) {
-  const { t } = useTranslation("settings", { keyPrefix: "battlePanel" });
   const { pvp, updatePvp } = useBattlePanelStore();
   const enabled = surface === "map" ? "mapEnabled" : "whoEnabled";
   const icons = surface === "map" ? "mapIcons" : "whoIcons";

@@ -1,9 +1,11 @@
 import { SettingsSectionHeader } from "@/features/settings/components/shared/settings-section-header";
 import { Button } from "@/components/ui/button";
 import { type FC, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { alphaToHex, type ColorEditData } from "./color-utils";
 import { TimerColorEditorFields } from "./timer-color-editor-fields";
+
+const t = getFixedT();
 
 interface AddColorFormProps {
   onAdd: (data: {
@@ -22,7 +24,6 @@ const EMPTY_DRAFT: ColorEditData = {
 
 export const AddColorForm: FC<AddColorFormProps> = ({ onAdd }) => {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const { t } = useTranslation();
   const name = draft.name.trim();
 
   const handleAdd = () => {

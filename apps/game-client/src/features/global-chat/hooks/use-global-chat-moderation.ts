@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
@@ -23,12 +23,13 @@ import {
 } from "../global-chat.helpers";
 import { getGlobalChatMessagesQueryKey } from "./use-global-chat";
 
+const t = getFixedT("globalChat");
+
 export type GlobalChatMuteDuration =
   | (typeof GLOBAL_CHAT_MUTE_DURATIONS_MINUTES)[number]
   | null;
 
 export const useGlobalChatModeration = (channel: GlobalChatChannel) => {
-  const { t } = useTranslation("globalChat");
   const queryClient = useQueryClient();
   const world = getGlobalChatWorld(channel);
   const channelParams = world === undefined ? {} : { world };
@@ -124,7 +125,6 @@ export const useGlobalChatModeration = (channel: GlobalChatChannel) => {
 };
 
 export const useGlobalChatUnmute = () => {
-  const { t } = useTranslation("globalChat");
   const queryClient = useQueryClient();
 
   return useUnmuteGlobalChatSender({

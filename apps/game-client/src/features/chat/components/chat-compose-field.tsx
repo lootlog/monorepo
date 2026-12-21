@@ -7,7 +7,9 @@ import {
 import type { useChatInputController } from "./use-chat-input-controller";
 import { cn } from "cn";
 import { Loader2 } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("chat");
 
 type ChatComposeFieldProps = {
   controller: ReturnType<typeof useChatInputController>;
@@ -22,8 +24,6 @@ export function ChatComposeField({
   shellClassName,
   size,
 }: ChatComposeFieldProps) {
-  const { t } = useTranslation("chat");
-
   const {
     editorRef,
     clearConfirmAnchorRef,

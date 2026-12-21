@@ -1,9 +1,11 @@
 import { cn } from "cn";
 import { LogIn } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { useWindowsStore } from "@/store/windows.store";
+
+const t = getFixedT("common");
 
 export type ConnectionNotice = {
   kind: "error" | "loading" | "warning";
@@ -22,7 +24,6 @@ export const ConnectionStatusNotice: FC<ConnectionStatusNoticeProps> = ({
   leaving,
   onRetry,
 }) => {
-  const { t } = useTranslation("common");
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
   const signsIn = notice.action === "signIn";
 

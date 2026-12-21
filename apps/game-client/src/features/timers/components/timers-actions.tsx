@@ -6,7 +6,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useState, type FC, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/popover";
 import { IconButton } from "@/components/ui/icon-button";
 import { GlobalTimerHistoryPopover } from "./global-timer-history-popover";
+
+const t = getFixedT("timers");
 
 type TimersActionsProps = {
   timerFiltersEnabled?: boolean;
@@ -59,7 +61,6 @@ export const TimersActions: FC<TimersActionsProps> = ({
   canAddTimer,
   onAddTimer,
 }) => {
-  const { t } = useTranslation("timers");
   const [optionsOpen, setOptionsOpen] = useState(false);
   const sortDesc = timersSortOrder === "desc";
 

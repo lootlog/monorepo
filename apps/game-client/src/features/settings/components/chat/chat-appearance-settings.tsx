@@ -16,8 +16,10 @@ import {
   type ChatNpcLayout,
 } from "@lootlog/schema/chat-appearance";
 import { getChatAppearancePreset } from "@lootlog/domain/chat-appearance";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { SettingsHelpPopover } from "../shared/settings-help-popover";
+
+const t = getFixedT();
 
 const METADATA_KEYS = [
   "showTimestamp",
@@ -30,8 +32,6 @@ const METADATA_KEYS = [
 type ChatPresetChoice = "readable" | "compact";
 
 export const ChatAppearanceSettingsForm = () => {
-  const { t } = useTranslation();
-
   const allowWorldSelection = useSettingsStore(
     (state) => state.allowWorldSelection ?? false,
   );

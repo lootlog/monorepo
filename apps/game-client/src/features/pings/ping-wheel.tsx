@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { pingInteractionController } from "./ping-interaction-controller";
 import { PingPill } from "./ping-pill";
 import { PING_TONES, getPingPresentation } from "./ping-presentation";
@@ -14,13 +14,13 @@ import {
 import { PingWheelIcon } from "./ping-wheel-icon";
 import { PingWheelRing } from "./ping-wheel-ring";
 
+const t = getFixedT("pings");
+
 export const PingWheel = () => {
   const snapshot = useSyncExternalStore(
     pingInteractionController.subscribe,
     pingInteractionController.getSnapshot,
   );
-
-  const { t } = useTranslation("pings");
 
   if (!snapshot) {
     return null;

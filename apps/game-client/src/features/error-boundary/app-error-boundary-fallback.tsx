@@ -1,6 +1,6 @@
 import { CircleAlert, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { FallbackProps } from "react-error-boundary";
 import { CopyDiagnosticsButton } from "@/components/copy-diagnostics-button";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
@@ -19,11 +19,12 @@ import {
 } from "@/constants/app-error-window";
 import { getErrorBoundaryDetails } from "./get-error-boundary-details";
 
+const t = getFixedT("errorBoundary");
+
 export const AppErrorBoundaryFallback = ({
   error,
   resetErrorBoundary,
 }: FallbackProps) => {
-  const { t } = useTranslation("errorBoundary");
   const setOpen = useWindowsStore((state) => state.setOpen);
   const [isVisible, setIsVisible] = useState(true);
 

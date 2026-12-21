@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import {
   createContext,
   useLayoutEffect,
@@ -15,6 +15,8 @@ import {
   type FC,
   type ReactNode,
 } from "react";
+
+const t = getFixedT();
 
 export type SettingsMatrixColumn = {
   key: string;
@@ -60,7 +62,6 @@ export const SettingsMatrix: FC<SettingsMatrixProps> = ({
   children,
   className,
 }) => {
-  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const rowHeaderRef = useRef<HTMLTableCellElement>(null);

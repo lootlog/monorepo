@@ -3,10 +3,11 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { Button } from "@/components/ui/button";
 import { clearLootlogLocalData } from "@/lib/local-data";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const LocalDataSection: FC = () => {
-  const { t } = useTranslation();
   const [armed, setArmed] = useState(false);
 
   return (

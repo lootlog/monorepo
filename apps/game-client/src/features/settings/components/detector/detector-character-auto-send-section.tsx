@@ -2,11 +2,11 @@ import { SettingsRow } from "@/features/settings/components/shared/settings-row"
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { useSettingField } from "@/lib/settings-persistence/use-setting-field";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const DetectorCharacterAutoSendSection = () => {
-  const { t } = useTranslation();
-
   const { value, setValue } = useSettingField(
     "gameData.detectorAutoSendEnabled",
   );

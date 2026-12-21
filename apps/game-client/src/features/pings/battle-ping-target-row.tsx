@@ -1,9 +1,11 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Notice } from "@/components/notice";
 import { battlePingStore } from "./battle-ping-store";
 import { PingBadge } from "./ping-badge";
 import { getPingPresentation } from "./ping-presentation";
+
+const t = getFixedT("pings");
 
 type BattlePingTargetRowProps = {
   ago: string;
@@ -18,7 +20,6 @@ export const BattlePingTargetRow: FC<BattlePingTargetRowProps> = ({
   target,
   warriorId,
 }) => {
-  const { t } = useTranslation("pings");
   const attack = getPingPresentation("attack");
 
   return (

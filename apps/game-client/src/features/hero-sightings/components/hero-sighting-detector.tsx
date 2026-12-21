@@ -1,8 +1,10 @@
 import { cn } from "cn";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { HeroSightingMemberDto } from "@lootlog/client/main";
 import { TruncatedText } from "@/components/truncated-text";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
+
+const t = getFixedT("heroSightings");
 
 export function HeroSightingDetector({
   member,
@@ -15,7 +17,6 @@ export function HeroSightingDetector({
   memberColors: HeroSightingMemberColors;
   className?: string;
 }) {
-  const { t } = useTranslation("heroSightings");
   const color = memberColors.get(member.memberId) ?? "FFF";
 
   return (

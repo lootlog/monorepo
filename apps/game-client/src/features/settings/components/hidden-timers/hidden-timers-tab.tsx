@@ -5,9 +5,11 @@ import { GuildSelect } from "@/components/guild-select";
 import { HiddenTimers } from "@/features/settings/components/hidden-timers/hidden-timers";
 import { useTimersStore } from "@/store/timers.store";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
+
+const t = getFixedT();
 
 export const HiddenTimersTab = () => {
   const timersGrouping = useTimersStore(
@@ -20,7 +22,6 @@ export const HiddenTimersTab = () => {
   } = useLootlogGuilds();
 
   const [requestedGuildId, setRequestedGuildId] = useState("");
-  const { t } = useTranslation();
 
   const requestedGuildExists = guilds.some(
     (guild) => guild.id === requestedGuildId,

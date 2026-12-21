@@ -1,5 +1,5 @@
 import { SendHorizontal } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { inputVariantClasses } from "@/components/ui/input";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
@@ -15,6 +15,8 @@ import {
   type ChatInputProps,
 } from "./use-chat-input-controller";
 
+const tCommon = getFixedT("common");
+
 const FOCUS_RING_CLASSES =
   "ll:focus-within:border-ring ll:focus-within:ring-ring/50 ll:focus-within:ring-[3px]";
 
@@ -25,7 +27,6 @@ const CHAT_INPUT_FOCUS_CLASSES = {
 };
 
 export function ChatInput(props: ChatInputProps) {
-  const { t: tCommon } = useTranslation("common");
   const { isMobile } = useMobileMode();
   const controller = useChatInputController(props);
 

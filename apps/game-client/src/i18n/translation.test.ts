@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFixedT, useTranslation } from "./translation";
+import { getFixedT } from "./translation";
 
 describe("translation", () => {
   it("picks the Polish plural form for the count", () => {
@@ -17,9 +17,7 @@ describe("translation", () => {
 
   it("resolves a key through its prefix, the listed namespaces and the root", () => {
     expect(getFixedT("timers")("common:actions.cancel")).toBe("Anuluj");
-    expect(useTranslation(["timers", "common"]).t("actions.cancel")).toBe(
-      "Anuluj",
-    );
+    expect(getFixedT(["timers", "common"])("actions.cancel")).toBe("Anuluj");
     expect(getFixedT()("common.actions.cancel")).toBe("Anuluj");
     expect(getFixedT("timers")("actions.cancel", { ns: "common" })).toBe(
       "Anuluj",

@@ -1,11 +1,11 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 
-export const GuildsLoadStatus: FC<{ className?: string }> = ({ className }) => {
-  const { t } = useTranslation("common");
+const t = getFixedT("common");
 
+export const GuildsLoadStatus: FC<{ className?: string }> = ({ className }) => {
   const { areVisibleGuildsResolved, guildsQuery, preferencesQuery } =
     useLootlogGuilds();
 

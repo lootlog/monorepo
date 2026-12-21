@@ -1,8 +1,10 @@
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useRef, useState, type ReactElement } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { ConfirmPopover } from "@/components/confirm-popover";
 import { ContextMenuItem } from "@/components/ui/context-menu";
+
+const t = getFixedT("timers");
 
 type TimerActionConfirmationProps = {
   action: "reset" | "delete";
@@ -25,7 +27,6 @@ export const TimerActionConfirmation = ({
   onOpen,
   trigger,
 }: TimerActionConfirmationProps) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
   const confirming = useRef(false);
   const isDelete = action === "delete";

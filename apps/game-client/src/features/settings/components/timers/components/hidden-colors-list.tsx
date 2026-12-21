@@ -10,8 +10,10 @@ import {
 import { getDefaultColorName } from "@/features/timers/utils/get-default-color-name";
 import { ChevronRight, RotateCcw } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { getTimerColorHex } from "./color-utils";
+
+const t = getFixedT();
 
 interface HiddenColorsListProps {
   hiddenColors: string[];
@@ -24,8 +26,6 @@ export const HiddenColorsList: FC<HiddenColorsListProps> = ({
   colorNames,
   onRestore,
 }) => {
-  const { t } = useTranslation();
-
   const legacyAppearance = useTimersStore(
     (state) => state.displayConfig.legacyAppearance,
   );

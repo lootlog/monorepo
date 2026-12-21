@@ -23,9 +23,11 @@ import {
 } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
 import { Plus } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { OnlinePlayerContextMenu } from "./online-player-context-menu";
 import { useOnlinePlayerTooltipHandle } from "./online-players-popups-context";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayersAccountListEntryProps = {
   presence: PlayerPresence;
@@ -95,7 +97,6 @@ const resolveOnlinePlayerActionState = ({
 export const OnlinePlayersAccountListEntry: FC<
   OnlinePlayersAccountListEntryProps
 > = ({ presence, guildMember }) => {
-  const { t } = useTranslation("onlinePlayers");
   const character = getPresenceCharacter(presence);
   const characterId = character.id;
 

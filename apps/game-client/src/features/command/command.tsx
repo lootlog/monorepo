@@ -1,11 +1,12 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useWindowsStore } from "@/store/windows.store";
 import { clearCommandDraft } from "./command-draft";
 import { CommandComposer } from "./components/command-composer";
 import { CommandOverlay } from "./components/command-overlay";
 
+const t = getFixedT("command");
+
 export const CommandWindow = () => {
-  const { t } = useTranslation("command");
   const open = useWindowsStore((state) => state.command.open);
   const setOpen = useWindowsStore((state) => state.setOpen);
   const close = () => setOpen("command", false);

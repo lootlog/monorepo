@@ -1,6 +1,6 @@
 import { Ban, Settings2, TimerReset } from "lucide-react";
 import type { ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { ReadyRoomMinutesLeft } from "@/components/common/ready-room-minutes-left";
 import { useReadyRoomMinutesLeft } from "@/components/common/use-ready-room-minutes-left";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useExtendPartyGathering } from "@/features/party-finder/hooks/use-extend-party-gathering";
 import { useWindowsStore } from "@/store/windows.store";
 import { ChatGatheringMenu } from "./chat-gathering-menu";
+
+const t = getFixedT("chat");
 
 const EXTEND_OFFER_MINUTES = 2;
 
@@ -28,7 +30,6 @@ export function ChatOwnGatheringOrganizerBar({
   cancelPending,
   onCancel,
 }: ChatOwnGatheringOrganizerBarProps) {
-  const { t } = useTranslation("chat");
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
   const extension = useExtendPartyGathering();
   const minutesLeft = useReadyRoomMinutesLeft(expiresAt);

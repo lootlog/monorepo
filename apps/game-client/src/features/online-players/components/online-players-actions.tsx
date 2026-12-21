@@ -2,7 +2,9 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import { List, ListFilter, MapPinned } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayersActionsProps = {
   viewMode: OnlinePlayersViewMode;
@@ -19,7 +21,6 @@ export const OnlinePlayersActions: FC<OnlinePlayersActionsProps> = ({
   filtersVisible,
   toggleFiltersVisible,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
   const isAccountsView = viewMode === "accounts";
 
   return (

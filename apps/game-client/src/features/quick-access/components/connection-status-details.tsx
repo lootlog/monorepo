@@ -1,10 +1,14 @@
 import { cn } from "cn";
 import { LogIn, type LucideIcon } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { useSocket } from "@/contexts/socket-context";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
+
+const t = getFixedT("quickAccess");
+
+const tCommon = getFixedT("common");
 
 type ConnectionStatusDetailsProps = {
   Icon: LucideIcon;
@@ -27,8 +31,6 @@ export const ConnectionStatusDetails: FC<ConnectionStatusDetailsProps> = ({
   canReconnect,
   onSignIn,
 }) => {
-  const { t } = useTranslation("quickAccess");
-  const { t: tCommon } = useTranslation("common");
   const { socket, joinedGuilds } = useSocket();
 
   const {

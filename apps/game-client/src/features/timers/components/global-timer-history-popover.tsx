@@ -9,8 +9,10 @@ import { useGetRecentTimerHistory } from "@lootlog/client/main";
 import { History } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { TimerHistoryList } from "./timer-history-list";
+
+const t = getFixedT("timers");
 
 type GlobalTimerHistoryPopoverProps = {
   guildId: string;
@@ -25,7 +27,6 @@ export const GlobalTimerHistoryPopover: FC<GlobalTimerHistoryPopoverProps> = ({
   guildId,
   world,
 }) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
 
   const { restoreTimer: handleRestore, isPending: restorePending } =

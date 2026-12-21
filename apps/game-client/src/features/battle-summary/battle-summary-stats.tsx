@@ -10,9 +10,11 @@ import {
   Swords,
   Zap,
 } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { BattleSummary } from "./battle-summary-model";
 import { usePvpRecordsStore } from "@/store/pvp-records.store";
+
+const t = getFixedT("battleSummary");
 
 const icons = {
   legbonVerycrit: Zap,
@@ -33,8 +35,6 @@ export function BattleSummaryStats({
   expanded: boolean;
   opponentId: number | null;
 }) {
-  const { t } = useTranslation("battleSummary");
-
   const record = usePvpRecordsStore((state) =>
     opponentId === null ? undefined : state.records.get(opponentId),
   );

@@ -11,7 +11,9 @@ import { cn } from "cn";
 import { format } from "@/utils/local-date";
 import { Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 type TimerHistoryListEntryProps = {
   entry: TimerHistoryResponseDto;
@@ -59,7 +61,6 @@ export const TimerHistoryListEntry: FC<TimerHistoryListEntryProps> = ({
   restorePending,
   rowLayout,
 }) => {
-  const { t } = useTranslation("timers");
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const actionConfig = ACTION_CONFIG[entry.action];
   const ActionIcon = actionConfig.Icon;

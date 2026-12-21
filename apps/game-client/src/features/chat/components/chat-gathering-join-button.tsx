@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/tooltip";
 import { HotkeyCaps } from "@/components/hotkey-caps";
 import { useHotkeysStore } from "@/store/hotkeys.store";
+
+const t = getFixedT("chat");
 
 const getTooltipContent = (
   label: string,
@@ -39,8 +41,6 @@ export function ChatGatheringJoinButton({
   status?: "applied" | "inParty";
   onClick: () => void;
 }) {
-  const { t } = useTranslation("chat");
-
   const binding = useHotkeysStore(
     (state) => state.bindings["join-party-gathering"],
   );

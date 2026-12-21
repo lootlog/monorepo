@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
 import { UsersRound, X } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/popover";
 import { ChatGatheringListItem } from "./chat-gathering-list-item";
 import { EmptyState } from "@/components/empty-state";
+
+const t = getFixedT("chat");
 
 export function ChatHiddenGatherings({
   gatherings,
@@ -35,7 +37,6 @@ export function ChatHiddenGatherings({
   stale?: boolean;
   triggerRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(gatherings.length > 0);
   const count = gatherings.length + activeGatherings.length;

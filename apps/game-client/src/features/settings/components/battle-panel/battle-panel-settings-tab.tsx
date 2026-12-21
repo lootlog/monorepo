@@ -19,14 +19,15 @@ import { SettingsTabLayout } from "@/features/settings/components/shared/setting
 import { Switch } from "@/components/ui/switch";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("settings", "battlePanel");
 
 export const BattlePanelSettingsTab: FC = () => {
   const { isBattleCollectionEnabled, toggleBattleCollection, pvp, updatePvp } =
     useBattlePanelStore();
 
   const isNi = useGameStore((state) => state.game?.interface === "ni");
-  const { t } = useTranslation("settings", { keyPrefix: "battlePanel" });
 
   return (
     <SettingsTabLayout>

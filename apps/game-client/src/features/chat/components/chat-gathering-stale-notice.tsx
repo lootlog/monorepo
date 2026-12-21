@@ -1,6 +1,8 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { CHAT_GATHERING_ACTION_CLASS } from "../chat.constants";
+
+const t = getFixedT("chat");
 
 type ChatGatheringStaleNoticeProps = {
   failed: boolean;
@@ -13,8 +15,6 @@ export function ChatGatheringStaleNotice({
   fetching,
   onRetry,
 }: ChatGatheringStaleNoticeProps) {
-  const { t } = useTranslation("chat");
-
   return (
     <div className="ll:flex ll:items-center ll:gap-1 ll:px-1.5">
       <p

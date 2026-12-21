@@ -1,8 +1,10 @@
 import { useTimersStore } from "@/store/timers.store";
 import { ColorSwatchToggle } from "@/components/ui/color-swatch-toggle";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { FC } from "react";
 import { getTimerColorOptions } from "../utils/get-timer-color-options";
+
+const t = getFixedT("timers");
 
 type CustomColor = {
   id: string;
@@ -33,8 +35,6 @@ export const TimerColorPicker: FC<TimerColorPickerProps> = ({
   hiddenDefaultColors,
   onColorChange,
 }) => {
-  const { t } = useTranslation("timers");
-
   const legacyAppearance = useTimersStore(
     (state) => state.displayConfig.legacyAppearance,
   );

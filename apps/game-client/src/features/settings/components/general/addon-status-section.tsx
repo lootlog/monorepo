@@ -18,7 +18,11 @@ import { useLoginState } from "@/hooks/auth/use-login-state";
 import { useWindowsStore } from "@/store/windows.store";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
+
+const tCommon = getFixedT("common");
 
 const STATUS_VALUE_CLASS_NAME =
   "ll:min-w-0 ll:flex-1 ll:select-text ll:truncate ll:text-right ll:text-xs ll:text-muted-foreground";
@@ -33,8 +37,6 @@ const ACCOUNT_VALUE_KEY = {
 } as const satisfies Record<LoginState, string>;
 
 export const AddonStatusSection: FC = () => {
-  const { t } = useTranslation();
-  const { t: tCommon } = useTranslation("common");
   const { state, session, check } = useLoginState();
   const openAndFocus = useWindowsStore((windows) => windows.openAndFocus);
   const { joinedGuilds, status: connection } = useSocket();

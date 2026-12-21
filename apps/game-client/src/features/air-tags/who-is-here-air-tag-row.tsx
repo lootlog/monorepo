@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { formatLevel } from "@lootlog/domain/profession";
 import {
   buildPlayerTipHtml,
@@ -11,6 +11,8 @@ import {
 } from "@/lib/margonem-runtime/adapters/who-is-here-runtime-adapter";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 
+const t = getFixedT("settings");
+
 const FALLBACK_ENEMY_COLOR = "#fc3e40";
 
 export function WhoIsHereAirTagRow({
@@ -20,8 +22,6 @@ export function WhoIsHereAirTagRow({
   enemy: AirTagTarget;
   now: number;
 }) {
-  const { t } = useTranslation("settings");
-
   const color =
     getWhoIsHereRelationColor(enemy.targetId, enemy.relation) ??
     FALLBACK_ENEMY_COLOR;

@@ -1,5 +1,7 @@
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("chat");
 
 type Props = {
   status: { partialError: boolean; hasData: boolean; refreshing: boolean };
@@ -12,8 +14,6 @@ export function ChatConnectionStatus({
   failedGuildCount,
   onRetry,
 }: Props) {
-  const { t } = useTranslation("chat");
-
   return (
     <ConnectionStatusStrip
       error={status.partialError}

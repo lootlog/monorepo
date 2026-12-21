@@ -119,12 +119,10 @@ const scopedTranslation = (
   return translation;
 };
 
-export const useTranslation = (
+export const getFixedT = (
   namespace?: string | readonly string[],
-  options?: { keyPrefix?: string },
-) => scopedTranslation(namespace, options?.keyPrefix);
-
-export const getFixedT = (namespace?: string) => scopedTranslation(namespace).t;
+  keyPrefix?: string,
+) => scopedTranslation(namespace, keyPrefix).t;
 
 export const translate = getFixedT();
 

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 import { useGameStore } from "@/store/game.store";
-import { addTranslations, useTranslation } from "@/i18n/translation";
+import { addTranslations, getFixedT } from "@/i18n/translation";
 import settingsDebugTranslations from "@/i18n/translations/settings-debug.json";
 import { createDebugLegendaryLootEvent } from "./debug-legendary-loot-event";
 import {
@@ -26,6 +26,8 @@ import {
 } from "./debug-game-events";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { useState, type FC } from "react";
+
+const t = getFixedT();
 
 const DETECTOR_NPC_ENTRIES = [
   {
@@ -68,7 +70,6 @@ const registerDebugTranslations = () => {
 
 export const DebugTab: FC = () => {
   useState(registerDebugTranslations);
-  const { t } = useTranslation();
 
   const eventLabels = {
     npcSpawn: t("settings.debug.events.npcSpawn"),

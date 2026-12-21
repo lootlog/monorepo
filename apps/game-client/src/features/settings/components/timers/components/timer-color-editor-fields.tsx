@@ -1,10 +1,12 @@
 import { Input } from "@/components/ui/input";
 import { SettingsSliderField } from "@/features/settings/components/shared/settings-slider-field";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { SettingsColorHexField } from "@/features/settings/components/shared/settings-color-hex-field";
 import { alphaToHex, type ColorEditData } from "./color-utils";
 import { TimerColorPreviewChip } from "./timer-color-preview-chip";
+
+const t = getFixedT();
 
 type TimerColorEditorFieldsProps = {
   idPrefix: string;
@@ -21,8 +23,6 @@ export const TimerColorEditorFields: FC<TimerColorEditorFieldsProps> = ({
   onDraftChange,
   onCommit,
 }) => {
-  const { t } = useTranslation();
-
   const commitName = (name: string) => {
     const normalizedName = name.trim();
 

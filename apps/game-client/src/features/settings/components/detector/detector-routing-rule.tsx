@@ -12,7 +12,9 @@ import {
 import type { GuildIdentity as Guild } from "@/lib/api/generated-helpers";
 import { MapPin, Trash2, TriangleAlert } from "lucide-react";
 import { useId, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type DetectorRoutingRuleProps = {
   index: number;
@@ -45,7 +47,6 @@ export const DetectorRoutingRule: FC<DetectorRoutingRuleProps> = ({
   onWorldCommit,
   onNameCommit,
 }) => {
-  const { t } = useTranslation();
   const worldInputId = useId();
 
   const label =

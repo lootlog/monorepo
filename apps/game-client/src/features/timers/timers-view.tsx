@@ -1,6 +1,6 @@
 import { useTimerFilters } from "@/features/timers/hooks/use-timer-filters";
 import { useDeferredValue, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { AddTimerPanel } from "@/features/timers/components/add-timer-panel";
@@ -17,6 +17,8 @@ import { GLOBAL_TIMER_SETTINGS_KEY } from "@/store/timer-settings-sync";
 import { useWindowsStore } from "@/store/windows.store";
 import { useAddTimerAccess } from "@/features/timers/hooks/use-add-timer-access";
 
+const t = getFixedT("timers");
+
 const forSettings = <Entry,>(
   bySettingsKey: Record<string, Entry[] | undefined>,
   settingsKey: string | undefined,
@@ -29,7 +31,6 @@ interface TimersViewProps {
 }
 
 export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
-  const { t } = useTranslation("timers");
   const { isMobile } = useMobileMode();
 
   const {

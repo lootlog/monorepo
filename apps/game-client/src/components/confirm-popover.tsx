@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactElement, useId, useRef } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -7,6 +7,8 @@ import {
   PopoverTrigger,
   preservePopoverOnMenuPress,
 } from "@/components/ui/popover";
+
+const t = getFixedT("common");
 
 type PopoverContentProps = ComponentProps<typeof PopoverContent>;
 
@@ -41,7 +43,6 @@ export const ConfirmPopover = ({
   pending = false,
   onConfirm,
 }: ConfirmPopoverProps) => {
-  const { t } = useTranslation("common");
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();

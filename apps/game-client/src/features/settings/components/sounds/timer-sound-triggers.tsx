@@ -6,7 +6,9 @@ import {
   type TimerSoundSettings,
 } from "@/lib/settings-persistence/use-sound-settings";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type TimerSoundTriggersProps = {
   settings: TimerSoundSettings | undefined;
@@ -21,7 +23,6 @@ const TRIGGERS = [
 export const TimerSoundTriggers: FC<TimerSoundTriggersProps> = ({
   settings,
 }) => {
-  const { t } = useTranslation();
   const { mutate: updateSettings } = useUpdateSoundSettings();
   const minutes = settings?.timerWindowSoonMinutes ?? 5;
 

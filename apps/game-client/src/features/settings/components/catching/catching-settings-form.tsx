@@ -2,8 +2,10 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { SettingsGuildPicker } from "@/features/settings/components/shared/settings-guild-picker";
 import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import type { FC, ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useCharacterCatchingSelection } from "@/hooks/use-character-catching-selection";
+
+const t = getFixedT();
 
 type CatchingSettingsFormProps = {
   characterId: string;
@@ -19,8 +21,6 @@ export const CatchingSettingsForm: FC<CatchingSettingsFormProps> = ({
   disabled = false,
   actions,
 }) => {
-  const { t } = useTranslation();
-
   const {
     guilds,
     selectedGuildIds,

@@ -1,6 +1,6 @@
 import { Copy, Pin, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { GlobalChatMessageResponse } from "@lootlog/client/main";
 import { GLOBAL_CHAT_MUTE_DURATIONS_MINUTES } from "@lootlog/schema/chat";
 import { ConfirmPopover } from "@/components/confirm-popover";
@@ -16,6 +16,8 @@ import {
   useGlobalChatModeration,
   type GlobalChatMuteDuration,
 } from "../hooks/use-global-chat-moderation";
+
+const t = getFixedT("globalChat");
 
 const MUTE_DURATIONS: GlobalChatMuteDuration[] = [
   ...GLOBAL_CHAT_MUTE_DURATIONS_MINUTES,
@@ -35,7 +37,6 @@ export const GlobalChatMessageMenu = ({
   message,
   canModerate,
 }: GlobalChatMessageMenuProps) => {
-  const { t } = useTranslation("globalChat");
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   const { deleteMessage, pinMessage, muteSender, unmuteSender, isPending } =

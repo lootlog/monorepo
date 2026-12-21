@@ -7,9 +7,11 @@ import {
 } from "@/components/ui/popover";
 import { EyeOff, RotateCcw, Trash2 } from "lucide-react";
 import type { FC, ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { ColorEditData } from "./color-utils";
 import { TimerColorEditorFields } from "./timer-color-editor-fields";
+
+const t = getFixedT();
 
 type TimerColorEditorPopoverProps = {
   children: ReactNode;
@@ -40,8 +42,6 @@ export const TimerColorEditorPopover: FC<TimerColorEditorPopoverProps> = ({
   onReset,
   onDelete,
 }) => {
-  const { t } = useTranslation();
-
   const status = isDefault
     ? isModified
       ? t("settings.timers.colors.modified")

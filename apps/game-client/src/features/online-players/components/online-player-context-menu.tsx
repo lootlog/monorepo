@@ -1,7 +1,9 @@
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import { Shirt, UserPlus, UserRound } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayerContextMenuProps = {
   canAddFriend: boolean;
@@ -18,8 +20,6 @@ export const OnlinePlayerContextMenu: FC<OnlinePlayerContextMenuProps> = ({
   onShowEquipment,
   onShowProfile,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
-
   return (
     <>
       {canShowGameContextActions ? (

@@ -1,10 +1,12 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_EXPANDED_MAX_ROWS,
   TIMER_TOOLTIP_MAX_ROWS,
 } from "../constants/timer-tooltip";
+
+const t = getFixedT("timers");
 
 const LIST_CLASS_NAME =
   "ll:m-0 ll:flex ll:list-none ll:flex-col ll:gap-0.5 ll:p-0";
@@ -24,7 +26,6 @@ export function TimerTooltipRows<Item>({
   getRowClassName?: (item: Item) => string | undefined;
   renderRow: (item: Item) => ReactNode;
 }) {
-  const { t } = useTranslation("timers");
   const shown = items.slice(0, TIMER_TOOLTIP_MAX_ROWS);
 
   const rest = items.slice(

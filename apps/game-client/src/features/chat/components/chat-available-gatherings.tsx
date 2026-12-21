@@ -10,9 +10,11 @@ import { GatheringPartyCounter } from "@/components/common/gathering-party-count
 import { ChatGatheringHideButton } from "./chat-gathering-hide-button";
 import { UserPlus, LoaderCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { getSummaryOrganizer } from "@/features/chat/party-gathering-organizer";
+
+const t = getFixedT("chat");
 
 type Props = {
   candidates: PartyGatheringSummary[];
@@ -41,7 +43,6 @@ export function ChatAvailableGatherings({
   onApply,
   onHide,
 }: Props) {
-  const { t } = useTranslation("chat");
   const [expanded, setExpanded] = useState(false);
 
   const availableCandidates = [

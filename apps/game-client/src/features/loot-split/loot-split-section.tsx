@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { LootSplitItemTile } from "./loot-split-item-tile";
 import {
   getLootSplitStatus,
@@ -9,6 +9,8 @@ import {
 } from "./loot-split-model";
 import { LootSplitParticipantRow } from "./loot-split-participant-row";
 import { LootSplitStatusCounts } from "./loot-split-status-counts";
+
+const t = getFixedT("lootSplit");
 
 const STATUS_ORDER: Record<LootSplitStatus, number> = {
   choosing: 0,
@@ -30,8 +32,6 @@ export const LootSplitSection: FC<LootSplitSectionProps> = ({
   isOwn,
   now,
 }) => {
-  const { t } = useTranslation("lootSplit");
-
   const rows = split.participants
     .map((participant) => ({
       participant,

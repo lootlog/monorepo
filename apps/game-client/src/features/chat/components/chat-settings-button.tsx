@@ -1,10 +1,11 @@
 import { useWindowsStore } from "@/store/windows.store";
 import { Settings } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 
+const t = getFixedT("chat");
+
 export const ChatSettingsButton = () => {
-  const { t } = useTranslation("chat");
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
 
   return (

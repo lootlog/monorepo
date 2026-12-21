@@ -1,7 +1,7 @@
 import { useReadyRoomWithdrawal } from "@/features/party-finder/hooks/use-ready-room-withdrawal";
 import { ChatAvailableGatherings } from "./chat-available-gatherings";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { applyToReadyRoom } from "@lootlog/client/main";
 import {
@@ -25,6 +25,8 @@ import {
 } from "@/store/hidden-party-gatherings.store";
 import { ChatGatheringStaleNotice } from "./chat-gathering-stale-notice";
 import { ChatHiddenGatherings } from "./chat-hidden-gatherings";
+
+const t = getFixedT("chat");
 
 export function selectFeaturedGathering(
   candidates: PartyGatheringSummary[],
@@ -51,7 +53,6 @@ export function ChatGatheringBar({
     ownGathering: ReactNode,
   ) => ReactNode;
 }) {
-  const { t } = useTranslation("chat");
   const discovery = useActivePartyGatherings();
   const level = useGameStore((state) => state.game?.hero.level ?? 0);
 

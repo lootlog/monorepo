@@ -1,8 +1,10 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { WindowOverlayPanel } from "@/components/draggable-window/window-overlay-panel";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { AddTimerForm } from "./add-timer-form";
+
+const t = getFixedT("timers");
 
 type AddTimerPanelProps = {
   guildId?: string;
@@ -17,7 +19,6 @@ export const AddTimerPanel: FC<AddTimerPanelProps> = ({
   onClose,
   className,
 }) => {
-  const { t } = useTranslation("timers");
   const { visibleGuilds } = useLootlogGuilds();
   const guildName = visibleGuilds.find((guild) => guild.id === guildId)?.name;
 

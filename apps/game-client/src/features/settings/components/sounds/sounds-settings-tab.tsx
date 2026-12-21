@@ -25,7 +25,9 @@ import { useSoundPlayback } from "@/hooks/use-sound-playback";
 import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const DEFAULT_NPC_CONFIG = { volume: 0.5, soundUrl: "" };
 
@@ -57,7 +59,6 @@ export function SoundsSettingsTab() {
   );
 
   const { playSoundTest } = useSoundPlayback();
-  const { t } = useTranslation();
 
   const [urlErrors, setUrlErrors] = useState<
     Record<string, Record<string, string>>

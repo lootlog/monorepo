@@ -20,7 +20,9 @@ import {
   UserRound,
 } from "lucide-react";
 import { type FC, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("chat");
 
 export type ChatMessageContextMenuProps = {
   canDelete: boolean;
@@ -45,7 +47,6 @@ export const ChatMessageContextMenu: FC<ChatMessageContextMenuProps> = ({
   onDelete,
   onReply,
 }) => {
-  const { t } = useTranslation("chat");
   const { characterData } = message;
   const isCurrentCharacter = characterData.nick === heroName;
   const isNewInterface = gameInterface === "ni";

@@ -6,7 +6,7 @@ import type { WrappedTitle } from "@lootlog/domain/wrapped";
 import { GameVersion } from "@lootlog/schema/game-version";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { useEffect, useRef } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { rendererRuntimeAdapter } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -19,6 +19,8 @@ import {
   type TitleTargets,
 } from "./legacy-title-tips";
 import { titleTipLine } from "./wrapped-title-tip";
+
+const t = getFixedT();
 
 const TITLES_REFRESH_INTERVAL_MS = 5 * 60_000;
 
@@ -66,7 +68,6 @@ function resolveWrappedTitleTargets(
 }
 
 export const useWrappedTitles = () => {
-  const { t } = useTranslation();
   const canvas = rendererRuntimeAdapter.isAvailable();
   const legacyTips = canvas ? null : legacyTitleTipsOf();
   const shown = useSettingsStore((state) => state.wrappedTitlesShown);

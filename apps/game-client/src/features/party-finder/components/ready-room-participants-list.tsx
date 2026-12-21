@@ -1,9 +1,11 @@
 import type { PartyReadyRoomOrganizerProjection } from "@lootlog/schema/party-ready-room";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { selectParticipantsOutsideParty } from "@/features/party-finder/ready-room-cache";
 import { ReadyRoomParticipantItem } from "@/features/party-finder/components/ready-room-participant-item";
+
+const t = getFixedT("partyFinder");
 
 type ReadyRoomParticipantsListProps = {
   room: PartyReadyRoomOrganizerProjection;
@@ -12,7 +14,6 @@ type ReadyRoomParticipantsListProps = {
 export function ReadyRoomParticipantsList({
   room,
 }: ReadyRoomParticipantsListProps) {
-  const { t } = useTranslation("partyFinder");
   const participants = Object.values(room.participants);
 
   const waitingParticipants = selectParticipantsOutsideParty(room);

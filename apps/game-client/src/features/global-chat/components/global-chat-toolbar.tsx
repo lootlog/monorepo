@@ -1,5 +1,5 @@
 import { Globe, Users } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import {
   toolbarStripClassName,
@@ -19,6 +19,8 @@ import {
 } from "@/store/global-chat.store";
 import { GlobalChatMutes } from "./global-chat-mutes";
 
+const t = getFixedT("globalChat");
+
 type GlobalChatToolbarProps = {
   channel: GlobalChatChannel;
   worlds: ReadonlyArray<string>;
@@ -30,7 +32,6 @@ export const GlobalChatToolbar = ({
   worlds,
   isAdmin,
 }: GlobalChatToolbarProps) => {
-  const { t } = useTranslation("globalChat");
   const selectChannel = useGlobalChatStore((state) => state.selectChannel);
   const recentWorlds = useGlobalChatStore((state) => state.recentWorlds);
 

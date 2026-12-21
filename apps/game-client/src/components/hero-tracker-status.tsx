@@ -1,8 +1,10 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { DoorClosed, DoorOpen } from "lucide-react";
 import { parseMsToTime } from "@lootlog/datetime";
 import { useNow } from "@/hooks/ui/use-now";
+
+const t = getFixedT("common");
 
 type HeroTrackerStatusProps = {
   entranceClosesAt: number | undefined;
@@ -11,7 +13,6 @@ type HeroTrackerStatusProps = {
 export const HeroTrackerStatus: FC<HeroTrackerStatusProps> = ({
   entranceClosesAt,
 }) => {
-  const { t } = useTranslation("common");
   const now = useNow(1_000, entranceClosesAt !== undefined);
 
   if (entranceClosesAt === undefined) {

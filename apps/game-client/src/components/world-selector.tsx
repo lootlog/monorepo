@@ -10,10 +10,12 @@ import { useGameStore } from "@/store/game.store";
 import { type FC, useEffect } from "react";
 import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
+
+const t = getFixedT("common");
 
 const recentWorldsSchema = Schema.mutable(Schema.Array(Schema.String));
 
@@ -33,8 +35,6 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
   className = "",
   variant = "default",
 }) => {
-  const { t } = useTranslation("common");
-
   const { guildsQuery, preferencesQuery, visibleGuilds } = useLootlogGuilds();
 
   const characterId = useGameStore(

@@ -4,14 +4,15 @@ import { SETTINGS_SAVE_ICON_ENTER_CLASS_NAME } from "@/features/settings/compone
 import { cn } from "cn";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { useEffect, useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("settings");
 
 const SAVED_VISIBLE_MS = 1500;
 
 const LABEL_ENTER_CLASS_NAME = "ll:animate-in ll:fade-in-0 ll:duration-150";
 
 export const SettingsSaveStatus: FC = () => {
-  const { t } = useTranslation("settings");
   const status = useSettingsSaveStatusStore((state) => state.status);
   const savedAt = useSettingsSaveStatusStore((state) => state.savedAt);
   const retry = useSettingsSaveStatusStore((state) => state.retry);

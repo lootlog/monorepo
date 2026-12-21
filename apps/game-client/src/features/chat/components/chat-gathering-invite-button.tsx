@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { UserPlus, LoaderCircle } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -10,13 +10,13 @@ import {
 import { useReadyRoomInvitations } from "@/features/party-finder/hooks/use-ready-room-invitations";
 import { CHAT_GATHERING_ACTION_CLASS } from "../chat.constants";
 
+const t = getFixedT("chat");
+
 export function ChatGatheringInviteButton({
   onErrorChange,
 }: {
   onErrorChange: (failed: boolean) => void;
 }) {
-  const { t } = useTranslation("chat");
-
   const { inviteParticipants, canInviteParticipants } =
     useReadyRoomInvitations();
 

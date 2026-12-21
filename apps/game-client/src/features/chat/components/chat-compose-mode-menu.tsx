@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { ChecklistMenu } from "@/components/checklist-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { Kbd } from "@/components/ui/kbd";
@@ -17,6 +17,8 @@ import {
 } from "@/features/command/command-mode.helpers";
 import { ChatComposeModeIcon } from "./chat-compose-mode-icon";
 import type { useChatInputController } from "./use-chat-input-controller";
+
+const t = getFixedT("chat");
 
 const MODES = ["message", "notification", "party"] as const;
 
@@ -37,7 +39,6 @@ export const ChatComposeModeMenu = ({
   iconClassName,
   className,
 }: ChatComposeModeMenuProps) => {
-  const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
 

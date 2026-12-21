@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { getGetHeroSightingHistoryQueryOptions } from "@lootlog/client/main";
 import { AsyncContent } from "@/components/async-content";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -9,6 +9,8 @@ import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/u
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { getGuildNamesById } from "@/lib/api/generated-helpers";
 import { EmptyState } from "@/components/empty-state";
+
+const t = getFixedT("heroSightings");
 
 type HeroSightingHistoryProps = {
   row: HeroSightingRow;
@@ -21,8 +23,6 @@ export function HeroSightingHistory({
   now,
   memberColors,
 }: HeroSightingHistoryProps) {
-  const { t } = useTranslation("heroSightings");
-
   const {
     guildsQuery: { data: guilds },
   } = useLootlogGuilds();

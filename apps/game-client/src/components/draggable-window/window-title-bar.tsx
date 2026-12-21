@@ -3,7 +3,9 @@ import type { FC } from "react";
 import { Blend, Lock, Unlock, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import type { WindowOpacity } from "@/store/windows.store";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("common");
 
 const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
 
@@ -36,8 +38,6 @@ export const WindowTitleBar: FC<WindowTitleBarProps> = ({
   onClose,
   onPointerDown,
 }) => {
-  const { t } = useTranslation("common");
-
   const handleOpacityChange = () => {
     const currentIndex = OPACITY_LEVELS.indexOf(opacity);
     const nextIndex = (currentIndex + 1) % OPACITY_LEVELS.length;

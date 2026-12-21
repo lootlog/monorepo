@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import {
   updateOwnAura,
   getGetAurasQueryKey,
@@ -24,12 +24,13 @@ import { useOwnCharacterAura } from "@/features/character-auras/hooks/use-own-ch
 import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-status.store";
 import { useGameStore } from "@/store/game.store";
 
+const t = getFixedT();
+
 const NO_AURA = "none";
 
 type AuraChoice = CharacterAuraId | typeof NO_AURA;
 
 export const CharacterAuraSettings = () => {
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: own } = useOwnCharacterAura({ refetchOnMount: "always" });
   const accountId = useGameStore((state) => state.game?.hero.accountId);

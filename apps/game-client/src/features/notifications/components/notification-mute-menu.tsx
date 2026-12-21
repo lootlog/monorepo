@@ -14,7 +14,9 @@ import type {
 } from "@lootlog/schema/user-preferences";
 import { BellOff } from "lucide-react";
 import { type FC, useRef, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("notifications");
 
 type NotificationMuteMenuProps = {
   notification: StoredNotification;
@@ -35,7 +37,6 @@ export const NotificationMuteMenu: FC<NotificationMuteMenuProps> = ({
   onOpenChange,
   onMuted,
 }) => {
-  const { t } = useTranslation("notifications");
   const [open, setOpen] = useState(false);
   const muteButtonRef = useRef<HTMLButtonElement>(null);
   const mutedNpc = createMutedNpcPreference(notification);

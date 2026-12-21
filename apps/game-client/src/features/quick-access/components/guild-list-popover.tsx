@@ -17,11 +17,13 @@ import {
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("quickAccess");
+
+const tCommon = getFixedT("common");
 
 export const GuildListPopover = () => {
-  const { t } = useTranslation("quickAccess");
-  const { t: tCommon } = useTranslation("common");
   const [open, setOpen] = useState(false);
 
   const {

@@ -23,7 +23,9 @@ import { useSettingsUiStore } from "@/features/settings/settings-ui.store";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowsStore } from "@/store/windows.store";
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const SEARCH_RESULTS_ID = "settings-search-results";
 
@@ -33,7 +35,6 @@ const isSearchShortcut = (event: KeyboardEvent) =>
 const SETTINGS_COMPACT_WIDTH = 600;
 
 export const SettingsTabs = () => {
-  const { t } = useTranslation();
   const { isMobile } = useMobileMode();
   const activeTab = useWindowsStore((state) => state.settings.state?.activeTab);
 

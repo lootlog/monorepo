@@ -1,6 +1,6 @@
 import { History } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Popover,
@@ -10,6 +10,8 @@ import {
 import { HeroSightingHistory } from "@/features/hero-sightings/components/hero-sighting-history";
 import type { HeroSightingRow } from "@/features/hero-sightings/hero-sighting-rows";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
+
+const t = getFixedT("heroSightings");
 
 type HeroSightingHistoryPopoverProps = {
   row: HeroSightingRow;
@@ -22,7 +24,6 @@ export function HeroSightingHistoryPopover({
   now,
   memberColors,
 }: HeroSightingHistoryPopoverProps) {
-  const { t } = useTranslation("heroSightings");
   const [open, setOpen] = useState(false);
 
   return (

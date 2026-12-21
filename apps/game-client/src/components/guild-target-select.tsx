@@ -1,9 +1,11 @@
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import { GuildSelect } from "@/components/guild-select";
 import { GuildsLoadStatus } from "@/components/guilds-load-status";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
+
+const t = getFixedT("common");
 
 type GuildTargetSelectProps = {
   value: string | undefined;
@@ -22,8 +24,6 @@ export const GuildTargetSelect: FC<GuildTargetSelectProps> = ({
   disabled,
   className,
 }) => {
-  const { t } = useTranslation("common");
-
   const {
     areVisibleGuildsResolved,
     guildsQuery: { data: guilds },

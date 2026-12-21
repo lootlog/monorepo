@@ -5,10 +5,11 @@ import {
   useRestoreTimerFromHistory,
   type TimerHistoryResponseDto,
 } from "@lootlog/client/main";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 export const useRestoreTimer = (onRestored: () => void) => {
-  const { t } = useTranslation("timers");
   const { upsertTimer } = useTimersCache();
   const { mutate, isPending } = useRestoreTimerFromHistory();
 

@@ -34,7 +34,7 @@ import { SingleNotificationMessage } from "@/features/notifications/components/s
 import { SingleNotificationNpc } from "@/features/notifications/components/single-notification-npc";
 import { SingleNotificationPartyGathering } from "@/features/notifications/components/single-notification-party-gathering";
 import { NotificationGoingButton } from "@/features/notifications/components/notification-going-button";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { getNotificationSettingsKey } from "@/features/notifications/utils/get-notification-settings-key";
 import { getNotificationAutoHideDeadlineMs } from "@/features/notifications/notification-auto-hide";
 import { getCountdownRingEasing } from "@/lib/countdown-ring-easing";
@@ -45,6 +45,8 @@ import type {
 } from "@lootlog/schema/user-preferences";
 import type { NotificationSettings } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
+
+const t = getFixedT("notifications");
 
 type AutoHideHoldSource = "focus" | "menu" | "pointer";
 
@@ -232,7 +234,6 @@ export const SingleNotification = memo(function SingleNotification({
   showCloseButton = false,
   npcTypeColors,
 }: SingleNotificationProps) {
-  const { t } = useTranslation("notifications");
   const rowRef = useRef<HTMLDivElement>(null);
   const autoHideBarRef = useRef<HTMLSpanElement>(null);
   const autoHideHoldsRef = useRef(new Set<AutoHideHoldSource>());

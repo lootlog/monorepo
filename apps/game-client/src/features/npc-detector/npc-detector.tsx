@@ -5,11 +5,12 @@ import { useDetectorWindowNpcs } from "@/features/npc-detector/hooks/use-detecto
 import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useNpcTypeColors } from "@/lib/settings-persistence/use-appearance-settings";
 
+const t = getFixedT("npcDetector");
+
 export const NpcDetector = () => {
-  const { t } = useTranslation("npcDetector");
   const { npcTypeColors } = useNpcTypeColors();
   const open = useWindowsStore((state) => state["npc-detector"].open);
 

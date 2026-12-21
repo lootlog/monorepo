@@ -1,6 +1,6 @@
 import { ListPlus } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { ChecklistMenu } from "@/components/checklist-menu";
 import { ContextMenuItem } from "@/components/ui/context-menu";
@@ -14,12 +14,13 @@ import { useTimersStore } from "@/store/timers.store";
 import { TimerListNameForm } from "./timer-list-name-form";
 import { EmptyState } from "@/components/empty-state";
 
+const t = getFixedT("timers");
+
 type TimerListsPopoverProps = {
   npcName: string;
 };
 
 export const TimerListsPopover: FC<TimerListsPopoverProps> = ({ npcName }) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
 
   const { customLists, addCustomList, setTimerListMembership } = useTimersStore(

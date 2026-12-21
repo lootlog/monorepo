@@ -22,7 +22,9 @@ import { useGameStore } from "@/store/game.store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const CatchingSettings = () => {
   const queryClient = useQueryClient();
@@ -44,7 +46,6 @@ export const CatchingSettings = () => {
     useState(initialCharacterId);
 
   const keyMarks = useSettingsSaveStatusStore((state) => state.keyMarks);
-  const { t } = useTranslation();
 
   const characters = characterList ?? [];
 

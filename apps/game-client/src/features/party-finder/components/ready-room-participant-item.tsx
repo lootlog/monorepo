@@ -5,7 +5,7 @@ import {
 } from "@lootlog/schema/party-ready-room";
 import { Plus, UserMinus, UserPlus } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { cn } from "cn";
 import { CharacterTile } from "@/components/character-tile";
@@ -26,6 +26,8 @@ import { PLAYER_RELATION_FILLS } from "@/lib/player-relation";
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import { inviteCharacterToFriends } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
 
+const t = getFixedT(["partyFinder", "chat"]);
+
 type ReadyRoomParticipantItemProps = {
   room: PartyReadyRoomOrganizerProjection;
   participant: PartyReadyRoomParticipant;
@@ -35,7 +37,6 @@ export function ReadyRoomParticipantItem({
   room,
   participant,
 }: ReadyRoomParticipantItemProps) {
-  const { t } = useTranslation(["partyFinder", "chat"]);
   const { applyUpdate } = useReadyRoomsCache();
   const { character } = participant;
 

@@ -7,7 +7,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useTimersStore } from "@/store/timers.store";
 import { useShallow } from "zustand/react/shallow";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const formatFontSize = (value: number) =>
   `${Number.isInteger(value) ? value : value.toFixed(1)}px`;
@@ -19,8 +21,6 @@ export const TimersSettingsAppearance: FC = () => {
       setDisplayConfig,
     })),
   );
-
-  const { t } = useTranslation();
 
   return (
     <SettingsTabLayout>

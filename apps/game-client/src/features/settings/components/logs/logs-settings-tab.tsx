@@ -37,8 +37,10 @@ import {
 import { useSettingsStore } from "@/store/settings.store";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { type FC, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { comparePolish } from "@lootlog/domain/locale";
+
+const t = getFixedT();
 
 const getLogsExportFileName = (): string => {
   return `lootlog-logs-${new Date().toISOString().replaceAll(":", "-")}.json`;
@@ -61,7 +63,6 @@ export const LogsSettingsTab: FC = () => {
   const [actionTypeFilter, setActionTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<LogStatusFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const { t } = useTranslation();
 
   const logStatusOptions = LOG_STATUS_VALUES.map((value) => ({
     value,

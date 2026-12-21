@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Ellipsis, Swords } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import {
   CONNECTION_STATUS_TONE,
   CONNECTION_TONE_DOT_CLASS_NAME,
@@ -26,6 +26,10 @@ import { useSignInRequired } from "@/hooks/auth/use-login-state";
 import { useCountBump } from "@/hooks/ui/use-count-bump";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useWindowsStore, type WindowId } from "@/store/windows.store";
+
+const t = getFixedT("quickAccess");
+
+const tPartyFinder = getFixedT("partyFinder");
 
 const SECONDARY_ORDER: readonly WindowId[] = [
   "online-players",
@@ -57,8 +61,6 @@ export const MobileMoreMenu = ({
   triggerVariant,
   label,
 }: MobileMoreMenuProps) => {
-  const { t } = useTranslation("quickAccess");
-  const { t: tPartyFinder } = useTranslation("partyFinder");
   const [open, setOpen] = useState(false);
   const { status } = useSocket();
   const signedOut = useSignInRequired();

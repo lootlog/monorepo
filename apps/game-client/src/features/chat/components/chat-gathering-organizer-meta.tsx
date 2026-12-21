@@ -1,6 +1,8 @@
 import { MapPin } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { ChatGatheringOrganizerMember } from "./chat-gathering-organizer-member";
+
+const t = getFixedT("chat");
 
 type Props = {
   clanName?: string;
@@ -15,8 +17,6 @@ export function ChatGatheringOrganizerMeta({
   organizerDiscordId,
   guildIds,
 }: Props) {
-  const { t } = useTranslation("chat");
-
   return (
     <div className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:text-[10px] ll:leading-[15px] ll:text-muted-foreground">
       {clanName ? (

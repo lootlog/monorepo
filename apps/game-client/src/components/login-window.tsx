@@ -1,6 +1,6 @@
 import { LogIn } from "lucide-react";
 import { useEffect } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { LOOTLOG_APP_URL } from "@/config/app";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { WindowFooter } from "@/components/draggable-window/window-footer";
@@ -17,10 +17,11 @@ import { authClient } from "@/lib/auth-client";
 import { isExtensionClient } from "@/lib/game-client-platform";
 import { useWindowsStore } from "@/store/windows.store";
 
+const t = getFixedT("common");
+
 const LOGIN_WINDOW_MAX_WIDTH = 360;
 
 export function LoginWindow() {
-  const { t } = useTranslation("common");
   const { state, check } = useLoginState();
   const extension = isExtensionClient();
   const open = useWindowsStore((windows) => windows["extension-login"].open);

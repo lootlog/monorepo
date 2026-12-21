@@ -1,6 +1,6 @@
 import { UsersRound } from "lucide-react";
 import { useEffect, useRef, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { WarningWindow } from "@/components/warning-window/warning-window";
 import { SettingsGuildPicker } from "@/features/settings/components/shared/settings-guild-picker";
 import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklist";
@@ -9,9 +9,9 @@ import { useConfirmedCatchingCharacters } from "@/hooks/use-confirmed-catching-c
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 
-export const CatchingWhitelistWarning: FC = () => {
-  const { t } = useTranslation("catchingWhitelistWarning");
+const t = getFixedT("catchingWhitelistWarning");
 
+export const CatchingWhitelistWarning: FC = () => {
   const open = useWindowsStore(
     (state) => state["catching-whitelist-warning"].open,
   );

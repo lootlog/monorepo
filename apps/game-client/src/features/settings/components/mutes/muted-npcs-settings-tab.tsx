@@ -4,11 +4,12 @@ import {
   useCurrentUserNotificationMutes,
   updateNotificationMutesFromCurrent,
 } from "@/lib/settings-persistence/use-notification-mutes";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const MutedNpcsSettingsTab = () => {
   const { isReady, mutes } = useCurrentUserNotificationMutes();
-  const { t } = useTranslation();
 
   return (
     <MutedListTab

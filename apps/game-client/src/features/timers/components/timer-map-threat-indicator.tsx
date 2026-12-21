@@ -1,6 +1,8 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import type { MapThreat } from "@/lib/map-threat-source";
 import { TimerMapPlayersBadge } from "./timer-map-players-badge";
+
+const t = getFixedT("timers");
 
 export function TimerMapThreatIndicator({
   threat,
@@ -9,7 +11,6 @@ export function TimerMapThreatIndicator({
   threat: MapThreat;
   decorative?: boolean;
 }) {
-  const { t } = useTranslation("timers");
   const fresh = threat.freshCount > 0;
   const count = fresh ? threat.freshCount : threat.enemies.length;
 

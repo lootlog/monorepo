@@ -1,11 +1,12 @@
 import { useChatStore } from "@/store/chat.store";
 import { ListFilter, Pencil } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChatSettingsButton } from "./chat-settings-button";
 
+const t = getFixedT("chat");
+
 export const ChatWindowActions = () => {
-  const { t } = useTranslation("chat");
   const filtersVisible = useChatStore((state) => state.filtersVisible);
 
   const toggleFiltersVisible = useChatStore(

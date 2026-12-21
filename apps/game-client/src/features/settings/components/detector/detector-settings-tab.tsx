@@ -13,7 +13,9 @@ import { useDetectorTypesForm } from "@/features/settings/components/detector/us
 import { NpcType } from "@/api/npcs.api";
 import type { DetectorNpcType } from "@lootlog/schema/account-preferences";
 import { AppWindow, Highlighter, Radar, Send, Volume2 } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const COLUMNS = [
   { key: "detect", icon: Radar, primary: true },
@@ -24,7 +26,6 @@ const COLUMNS = [
 ] as const;
 
 export const DetectorSettingsTab = () => {
-  const { t } = useTranslation();
   const { setSwitch, setSwitchForAll, types } = useDetectorTypesForm();
 
   const categories: Array<{ label: string; key: DetectorNpcType }> = [

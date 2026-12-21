@@ -11,8 +11,10 @@ import { useGetTimerHistory } from "@lootlog/client/main";
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 import { History } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { TimerHistoryList } from "./timer-history-list";
+
+const t = getFixedT("timers");
 
 type TimerHistoryPopoverProps = {
   timer: TimerWithTimeLeft;
@@ -21,7 +23,6 @@ type TimerHistoryPopoverProps = {
 export const TimerHistoryPopover: FC<TimerHistoryPopoverProps> = ({
   timer,
 }) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
 
   const { restoreTimer: handleRestore, isPending: restorePending } =

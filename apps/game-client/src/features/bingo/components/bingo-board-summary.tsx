@@ -1,13 +1,13 @@
 import type { BingoBoardDetailResponseDto } from "@lootlog/client/main";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("bingo");
 
 type BingoBoardSummaryProps = {
   readonly detail: BingoBoardDetailResponseDto;
 };
 
 export const BingoBoardSummary = ({ detail }: BingoBoardSummaryProps) => {
-  const { t } = useTranslation("bingo");
-
   const viewerRank =
     detail.leaderboard.find(
       (entry) => entry.member.id === detail.viewerMemberId,

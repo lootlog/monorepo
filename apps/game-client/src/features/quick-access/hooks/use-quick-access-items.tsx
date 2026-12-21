@@ -16,12 +16,13 @@ import {
   Timer,
   Users,
 } from "lucide-react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("quickAccess");
 
 const ICON_CLASS_NAME = "ll:size-4";
 
 export const useQuickAccessItems = () => {
-  const { t } = useTranslation("quickAccess");
   const globalChatUnread = useGlobalChatStore((state) => state.unread);
   const whatsNewUnread = useWhatsNew().unreadIds.length;
 

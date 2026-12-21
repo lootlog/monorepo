@@ -1,10 +1,12 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import { ChatReplyPreviewText } from "./chat-reply-preview-text";
 import type { ChatReplyDraft } from "@/store/chat.store";
 import { X } from "lucide-react";
 import type { FC, MouseEvent } from "react";
 import { IconButton } from "@/components/ui/icon-button";
+
+const t = getFixedT("chat");
 
 type ChatReplyPreviewProps = {
   reply: Pick<ChatReplyDraft, "senderNick" | "message" | "type">;
@@ -21,7 +23,6 @@ export const ChatReplyPreview: FC<ChatReplyPreviewProps> = ({
   className,
   variant = "default",
 }) => {
-  const { t } = useTranslation("chat");
   const compact = variant === "compact";
   const Content = onClick ? "button" : "div";
 

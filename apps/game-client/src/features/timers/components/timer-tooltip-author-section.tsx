@@ -1,13 +1,15 @@
 import type { Timer } from "@/api/timers.api";
 import { format } from "@/utils/local-date";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_DATE_FORMAT,
   getMembersWithGuilds,
   getTimerMembers,
 } from "../utils/timer-helpers";
 import { TimerTooltipSection } from "./timer-tooltip-section";
+
+const t = getFixedT("timers");
 
 type TimerTooltipAuthorSectionProps = {
   guildNamesById: Record<string, string>;
@@ -18,7 +20,6 @@ export const TimerTooltipAuthorSection: FC<TimerTooltipAuthorSectionProps> = ({
   guildNamesById,
   timer,
 }) => {
-  const { t } = useTranslation("timers");
   const members = getTimerMembers(timer);
 
   const membersWithGuilds =

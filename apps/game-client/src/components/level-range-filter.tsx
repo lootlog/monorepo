@@ -1,9 +1,11 @@
 import { clamp } from "es-toolkit";
 import { cn } from "cn";
 import type { ChangeEvent, FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Input } from "@/components/ui/input";
 import { toolbarStripLightDividerClassName } from "@/components/ui/toolbar-strip";
+
+const t = getFixedT("common");
 
 export type LevelRange = {
   minLvl: number;
@@ -23,8 +25,6 @@ export const LevelRangeFilter: FC<LevelRangeFilterProps> = ({
   max,
   onChange,
 }) => {
-  const { t } = useTranslation("common");
-
   const handleChange = (
     field: keyof LevelRange,
     event: ChangeEvent<HTMLInputElement>,

@@ -6,7 +6,9 @@ import {
 import { TimerTileView } from "@/features/timers/components/timer-tile-view";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type TimerColorPreviewChipProps = {
   borderColor: string;
@@ -23,8 +25,6 @@ export const TimerColorPreviewChip: FC<TimerColorPreviewChipProps> = ({
   fontSize = 10,
   className,
 }) => {
-  const { t } = useTranslation();
-
   const legacyAppearance = useTimersStore(
     (state) => state.displayConfig.legacyAppearance,
   );

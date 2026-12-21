@@ -1,9 +1,11 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { HeroSightingRow } from "@/features/hero-sightings/hero-sighting-rows";
 import { HeroSightingItem } from "@/features/hero-sightings/components/hero-sighting-item";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
+
+const t = getFixedT("heroSightings");
 
 type HeroSightingsListProps = {
   now: number;
@@ -22,8 +24,6 @@ export function HeroSightingsList({
   writableGuildIds,
   memberColors,
 }: HeroSightingsListProps) {
-  const { t } = useTranslation("heroSightings");
-
   if (rows.length === 0) {
     return (
       <EmptyState

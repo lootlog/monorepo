@@ -9,8 +9,10 @@ import {
 import { deriveNpcSurfaceColors } from "@lootlog/domain/npc-appearance";
 import type { AppearanceNpcType } from "@lootlog/schema/npc-appearance";
 import { useRef, type FC, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { NpcColorPreviewChip } from "./npc-color-preview-chip";
+
+const t = getFixedT();
 
 type NpcColorEditorPopoverProps = {
   children: ReactNode;
@@ -37,7 +39,6 @@ export const NpcColorEditorPopover: FC<NpcColorEditorPopoverProps> = ({
   onCommit,
   onReset,
 }) => {
-  const { t } = useTranslation();
   const savedColor = useRef(color);
   const surfaceColors = deriveNpcSurfaceColors(color);
   const npcTypeLabel = t(`npcType:${npcType}`);

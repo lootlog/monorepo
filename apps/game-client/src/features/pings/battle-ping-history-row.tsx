@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/list-row";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { battlePingStore } from "./battle-ping-store";
 import { PingBadge } from "./ping-badge";
 import {
@@ -9,6 +9,8 @@ import {
   type PingIconName,
   type PingTone,
 } from "./ping-presentation";
+
+const t = getFixedT("pings");
 
 type BattlePingHistoryRowProps = {
   ago: string;
@@ -35,8 +37,6 @@ export const BattlePingHistoryRow: FC<BattlePingHistoryRowProps> = ({
   tone,
   warriorId,
 }) => {
-  const { t } = useTranslation("pings");
-
   return (
     <li
       className={cn("ll:flex", { "ll:opacity-55": !onField })}

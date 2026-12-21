@@ -10,7 +10,9 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
 import { BingoCompactCellStatus } from "./bingo-compact-cell-status";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("bingo");
 
 type BingoCompactCellProps = {
   readonly tile: BingoBoardDetailResponseDtoTilesItem | null;
@@ -45,8 +47,6 @@ export const BingoCompactCell = ({
   viewerMemberId,
   inCompletedLine,
 }: BingoCompactCellProps) => {
-  const { t } = useTranslation("bingo");
-
   if (!tile) {
     return (
       <div className="ll:flex ll:h-12 ll:items-center ll:justify-center ll:rounded ll:border ll:border-dashed ll:border-white/10 ll:bg-black/20 ll:text-[9px] ll:text-white/30">

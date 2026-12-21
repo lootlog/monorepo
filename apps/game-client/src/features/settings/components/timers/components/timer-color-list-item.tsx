@@ -2,10 +2,12 @@ import { SettingsColorRow } from "@/features/settings/components/shared/settings
 import { IconButton } from "@/components/ui/icon-button";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { alphaToHex, type ColorEditData } from "./color-utils";
 import { TimerColorEditorPopover } from "./timer-color-editor-popover";
 import { TimerColorPreviewChip } from "./timer-color-preview-chip";
+
+const t = getFixedT();
 
 type TimerColorListItemProps = {
   data: ColorEditData;
@@ -36,8 +38,6 @@ export const TimerColorListItem: FC<TimerColorListItemProps> = ({
   onDelete,
   className,
 }) => {
-  const { t } = useTranslation();
-
   const backgroundColor = `${data.backgroundColor}${alphaToHex(
     data.backgroundAlpha,
   )}`;

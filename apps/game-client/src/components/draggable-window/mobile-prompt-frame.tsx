@@ -5,7 +5,7 @@ import {
 import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
 import type { WindowId } from "@/store/windows.store";
@@ -13,6 +13,8 @@ import {
   useWindowAnimationCancel,
   useWindowFocusLifecycle,
 } from "./use-mobile-frame-lifecycle";
+
+const t = getFixedT("common");
 
 const ICON_SIZE = 16;
 
@@ -39,7 +41,6 @@ export const MobilePromptFrame = ({
   animationPhase,
   onWindowAnimationEnd,
 }: MobilePromptFrameProps) => {
-  const { t } = useTranslation("common");
   const dialogRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const titleId = `ll-${id}-title`;

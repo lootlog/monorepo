@@ -8,9 +8,11 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { SettingsControlId } from "@/features/settings/settings-manifest";
 import { Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { comparePolish } from "@lootlog/domain/locale";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
+
+const t = getFixedT();
 
 type MutedListTabProps<TItem> = {
   controlId: SettingsControlId;
@@ -53,7 +55,6 @@ export const MutedListTab = <TItem,>({
   onRemove,
 }: MutedListTabProps<TItem>) => {
   const [search, setSearch] = useState("");
-  const { t } = useTranslation();
 
   const visibleItems = items
     .filter((item) => matchesMuteSearch(search, getSearchValues(item)))

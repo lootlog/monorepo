@@ -7,7 +7,9 @@ import {
 import { docsPageUrl } from "@lootlog/domain/public-sites";
 import { cn } from "cn";
 import { UnreadDot } from "@/components/unread-dot";
-import { LANGUAGE, useTranslation } from "@/i18n/translation";
+import { getFixedT, LANGUAGE } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type WhatsNewEntryProps = {
   item: ChangelogItem;
@@ -21,8 +23,6 @@ const TYPE_BADGE_CLASSES = {
 } satisfies Record<ChangelogEntryType, string>;
 
 export const WhatsNewEntry = ({ item, isUnread }: WhatsNewEntryProps) => {
-  const { t } = useTranslation();
-
   return (
     <article className="ll:flex ll:flex-col ll:gap-1.5 ll:border-b ll:border-border ll:px-2 ll:py-2.5 ll:last:border-b-0">
       <div className="ll:flex ll:items-center ll:gap-2">

@@ -1,9 +1,11 @@
 import { Circle, CircleCheck, LoaderCircle } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import type { SetupStep } from "@/features/setup-checklist/setup-checklist-steps";
+
+const t = getFixedT("quickAccess");
 
 const ICON_CLASS_NAME = "ll:mt-px ll:size-3.5 ll:shrink-0";
 
@@ -46,7 +48,6 @@ export const SetupChecklistStep: FC<SetupChecklistStepProps> = ({
   step,
   onAction,
 }) => {
-  const { t } = useTranslation("quickAccess");
   const todo = step.status === "todo";
   const [shownStatus, setShownStatus] = useState(step.status);
   const [justDone, setJustDone] = useState(false);

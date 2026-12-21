@@ -1,12 +1,13 @@
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { useReadyRoomMinutesLeft } from "@/components/common/use-ready-room-minutes-left";
+
+const t = getFixedT("partyFinder");
 
 type ReadyRoomExpiryProps = {
   expiresAt: string;
 };
 
 export function ReadyRoomExpiry({ expiresAt }: ReadyRoomExpiryProps) {
-  const { t } = useTranslation("partyFinder");
   const minutes = useReadyRoomMinutesLeft(expiresAt);
 
   return (

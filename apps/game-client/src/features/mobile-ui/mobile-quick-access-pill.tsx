@@ -6,7 +6,7 @@ import {
   Timer,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { useAccountOwnedReadyRoom } from "@/features/party-finder/hooks/use-ready-rooms";
 import { useDrag } from "@/hooks/ui/use-drag";
@@ -20,6 +20,8 @@ import { useMobileUiStore } from "@/store/mobile-ui.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { MobileMoreMenu } from "./mobile-more-menu";
 
+const t = getFixedT("quickAccess");
+
 const DEFAULT_PILL_SIZE: WindowSize = { width: 196, height: 42 };
 
 const EDGE_MARGIN = 12;
@@ -29,7 +31,6 @@ const PORTRAIT_BOTTOM_OFFSET = 56;
 const PILL_ACTION_CLASS_NAME = "ll:h-10 ll:w-10 ll:rounded-none ll:px-0";
 
 export const MobileQuickAccessPill = () => {
-  const { t } = useTranslation("quickAccess");
   const { orientation } = useMobileMode();
   const viewport = useWindowViewport();
 

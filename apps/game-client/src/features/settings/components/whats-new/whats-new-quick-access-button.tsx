@@ -2,7 +2,7 @@ import { SparkleBurst } from "@lootlog/ui/components/sparkle-burst";
 import { cn } from "cn";
 import { Sparkles } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { COUNT_BADGE_CLASS_NAME } from "@/components/count-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,10 +17,11 @@ import { useWindowsStore } from "@/store/windows.store";
 import { useWhatsNew } from "./use-whats-new";
 import { WhatsNewEntry } from "./whats-new-entry";
 
+const t = getFixedT();
+
 const LISTED_UNREAD_COUNT = 3;
 
 export const WhatsNewQuickAccessButton: FC = () => {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
   const { weeks, unreadIds, markAllSeen } = useWhatsNew();
