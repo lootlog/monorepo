@@ -119,10 +119,12 @@ export const makeBattlePagination = (
       };
 
       return { data: items, pagination };
-    }).pipe(read);
+    });
 
     return validateCursor.pipe(
-      Effect.andThen(readPage),
+      Effect.andThen(
+        read(readPage, { consistentSnapshot: includeTotal ?? false }),
+      ),
       withAdapterSpan("BattlePagination_paginate", "drizzle"),
     );
   };

@@ -32,7 +32,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 
 ### Submission idempotency
 
-- **`createBattle`** (`apps/battlelog/src/battles/submission/battle-creation.ts`): a `battle_submissions` row claims the battle id first; a concurrent retry that loses the claim reads the winner's battle, so retries never create duplicates. The character upsert beside it logs and absorbs its own failures, so it can never abort the transaction and lose an accepted battle.
+- **`createBattle`** (`apps/battlelog/src/battles/submission/battle-creation.ts`): a `battle_submissions` row claims the battle id first; a concurrent retry that loses the claim reads the winner's battle, so retries never create duplicates. The Redis lock serializes matching submissions. Within ten seconds a second submission ID can refer to the same battle. INSERT SELECT records that alias while FOR KEY SHARE prevents concurrent deletion from orphaning it. Retries resolve through PostgreSQL for the full submission retention period. The character upsert beside it logs and absorbs its own failures, so it can never abort the transaction and lose an accepted battle.
 - **`battleSubmissions`** (`apps/battlelog/src/database/schema.ts`): submission ids live in a plain table because a unique index on a hypertable must contain the battle id.
 - **`createKillFingerprint`** and **`recordWeaponKills`** (`apps/battlelog/src/battles/weapon-kills/weapon-kills.ts`): weapon kills are fingerprinted by hashing the battle log up to the finishing blow, so a truncated log, the whole log and Margonem's resend agree. The server derives blows from the log, the client only names the weapon, and a re-submitted blow keeps its first weapon.
 - **`weaponKills`** (`apps/battlelog/src/database/schema.ts`): a weapon's kill counter is the count of its rows for its current owner, so a weapon that changes hands starts from zero.
@@ -40,7 +40,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 ### Query planning
 
 - **`makeBattleReadBudget`** (`apps/battlelog/src/database/battle-read-budget.ts`): use a parameterized `SELECT set_config` to set the transaction timeout. Drizzle requires a FROM source for a select query and PostgreSQL SET does not bind parameters.
-- **`paginateBattles`** counts the authenticated owner's matching rows only on request. Whole-table planner estimates cannot answer a filtered count.
+- **`paginateBattles`** counts the authenticated owner's matching rows only on request. The page and requested total use one repeatable-read snapshot so concurrent writes cannot change the count between the two reads.
 
 - **`source`** (`apps/battlelog/src/battles/analytics/battle-analytics-query.service.ts`): resolve both participants from the owner's covering index on `battle_warrior_filters`. The user lateral inner join already requires a selected participant. Only the PH filter needs a separate existence check because any selected character can earn PH. Profession statistics read the opponent's profession from the same covering index as the combat profile. Adding profession cost 7 MiB on the local history and avoids scattered heap reads.
 - **`getBattleRecords`** computes streaks, duration averages and both extremes from the same duel scan. Window functions group consecutive results by the number of opposite results since the latest battle. PostgreSQL ordered aggregates break duration ties by battle ID so the shortest link points to the earliest tie and the longest to the latest.
@@ -55,7 +55,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 
 ### Read caching
 
-- Five-minute, owner-scoped entries cover repeated history aggregates. A successful write drops the owner generation, so a concurrent fill cannot repopulate the new generation. Generation markers expire after one hour of existence. The submission lock and short result handoff coordinate concurrent retries independently.
+- Five-minute, owner-scoped entries cover repeated history aggregates. A successful write drops the owner generation, so a concurrent fill cannot repopulate the new generation. Generation markers expire after one hour of existence. Reading a generation that lacks an expiry sets its TTL.
 - Opponent standings share one aggregate across pages, sort orders, minimum counts and name searches. Apply these filters after reading the aggregate. A single opponent's history reads the page directly, counting only when requested. A preview needs at most one extra result to determine whether there is another page.
 - Character metadata, seasons and timeline views read from their sources. The panel reuses character and season data within a session. On the local compressed history, reading and decoding cached timelines took about as long as recomputing them. Raw moves stay available independently of chart computation.
 

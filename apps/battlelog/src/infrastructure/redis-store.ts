@@ -61,9 +61,6 @@ export const makeRedisStore = (redis: Redis.Redis["Service"]) => {
     set,
     get,
     del,
-    getJson,
-    setJson: <T>(key: string, value: T, ttlSeconds?: number) =>
-      set(key, JSON.stringify(value), ttlSeconds),
     setNX,
     evalScript,
     getOrSetJson,

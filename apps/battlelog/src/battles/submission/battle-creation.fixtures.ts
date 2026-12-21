@@ -1,4 +1,3 @@
-import type { JsonCodec } from "@lootlog/database/redis-cache-fill";
 import { PgliteClient } from "@effect/sql-pglite";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
 import { migrate } from "drizzle-orm/effect-pglite/migrator";
@@ -234,6 +233,7 @@ const createDatabaseBoundary = ({
       db: {
         query: database.query,
         select: database.select.bind(database),
+        insert: database.insert.bind(database),
         delete: database.delete.bind(database),
         update: database.update.bind(database),
         transaction,
@@ -256,11 +256,9 @@ export const createRedisBoundary = ({
   onRenew?: () => void;
   onContention?: () => void;
 } = {}) => {
-  const values = new Map<string, { expiresAt: number | null; value: string }>();
   const locks = new Map<string, { expiresAt: number | null; token: string }>();
 
   const boundary = {
-    del: mock(async (key: string) => (values.delete(key) ? 1 : 0)),
     eval: mock(
       async (_script: string, keys: string[], args: Array<string | number>) => {
         const [key] = keys;
@@ -288,19 +286,6 @@ export const createRedisBoundary = ({
         return 0;
       },
     ),
-    readCachedJson: mock(async (key: string) => {
-      const cached = values.get(key);
-
-      if (!cached) return null;
-
-      if (cached.expiresAt !== null && cached.expiresAt <= now()) {
-        values.delete(key);
-
-        return null;
-      }
-
-      return cached.value;
-    }),
     acquireLock: mock(
       async (key: string, token: string, ttlSeconds?: number) => {
         const existingLock = locks.get(key);
@@ -332,19 +317,6 @@ export const createRedisBoundary = ({
 
   return {
     ...boundary,
-    getJson: <T>(key: string, codec: Pick<JsonCodec<T>, "parse">) =>
-      fromPromise(async () => {
-        const serialized = await boundary.readCachedJson(key);
-
-        return serialized === null ? null : codec.parse(serialized);
-      }),
-    setJson: <T>(key: string, value: T, ttlSeconds?: number) =>
-      Effect.sync(() => {
-        values.set(key, {
-          expiresAt: ttlSeconds ? now() + ttlSeconds * 1_000 : null,
-          value: JSON.stringify(value),
-        });
-      }),
     setNX: (key: string, token: string, ttlSeconds: number) =>
       fromPromise(() => boundary.acquireLock(key, token, ttlSeconds)),
     evalScript: <TResult>(
@@ -391,7 +363,6 @@ export const createTestApplication = ({
       searchWarriors: () => Effect.die("Unexpected warrior search"),
     },
     {
-      cacheTtlSeconds: 10,
       lockRefreshIntervalMs: 10,
       lockTtlSeconds,
       waitIntervalMs: 1,

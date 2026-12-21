@@ -54,8 +54,6 @@ const unexpectedRedisOperation = () =>
 export const unusedRedisStore = {
   set: unexpectedRedisOperation,
   get: unexpectedRedisOperation,
-  getJson: unexpectedRedisOperation,
-  setJson: unexpectedRedisOperation,
   getOrSetJson: unexpectedRedisOperation,
   setNX: unexpectedRedisOperation,
   evalScript: unexpectedRedisOperation,

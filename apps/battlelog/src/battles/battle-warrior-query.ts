@@ -1,18 +1,6 @@
-import { and, asc, desc, eq, exists, sql, type SQL } from "drizzle-orm";
-import { type AnyPgColumn, QueryBuilder } from "drizzle-orm/pg-core";
-import {
-  battleWarriorFilters,
-  battleWarriors,
-  type battles,
-} from "#src/database/schema";
-
-export const selectedWarriorOrder = (
-  battlesRef: typeof battles,
-  warriors: { originalId: AnyPgColumn } = battleWarriors,
-) => [
-  desc(eq(warriors.originalId, battlesRef.characterId)),
-  asc(warriors.originalId),
-];
+import { and, eq, exists, sql, type SQL } from "drizzle-orm";
+import { QueryBuilder } from "drizzle-orm/pg-core";
+import { battleWarriorFilters, type battles } from "#src/database/schema";
 
 const query = new QueryBuilder();
 

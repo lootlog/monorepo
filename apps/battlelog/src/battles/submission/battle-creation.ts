@@ -1,6 +1,6 @@
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { and, eq, lt } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { CreateBattleInput } from "#src/battles/submission/create-battle";
 import type { BattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
@@ -16,10 +16,7 @@ import {
 } from "#src/database/schema";
 import { encodeBattleEvents } from "#src/battles/battle-timeline";
 import { createBattleId, firstBattleIdAt } from "#src/battles/battle-id";
-import type {
-  BattleDeduplication,
-  BattleDeduplicationTiming,
-} from "#src/battles/submission/battle-deduplication";
+import type { BattleDeduplication } from "#src/battles/submission/battle-deduplication";
 import {
   createBattleSemanticFingerprint,
   normalizeBattleSubmission,
@@ -31,19 +28,14 @@ import {
 } from "@lootlog/battle-processor/battle-processor";
 import type { Warrior } from "@lootlog/battle-processor/warrior";
 import type { BattleRecordedV1 } from "@lootlog/protocol/rabbit/events";
-import type {
-  CreateBattleParams,
-  CreateBattleResult,
-} from "#src/battles/battle-service";
+import type { CreateBattleParams } from "#src/battles/battle-service";
+
+const MATCH_WINDOW_MS = 10_000;
 
 type BattleCreationDatabase = Pick<
   DrizzleDatabase,
-  "select" | "update" | "transaction"
-> & {
-  query: {
-    battles: Pick<DrizzleDatabase["query"]["battles"], "findFirst">;
-  };
-};
+  "select" | "insert" | "update" | "transaction"
+>;
 
 const battleRecordedFact = (
   data: CreateBattleParams["data"],
@@ -74,7 +66,6 @@ export const makeBattleCreation = (
   battleAnalyticsService: Pick<BattleAnalytics, "invalidateAnalyticsCache">,
   battleMetadataService: Pick<BattleMetadata, "upsertUserCharacter">,
   deduplication: BattleDeduplication,
-  deduplicationTiming: Pick<BattleDeduplicationTiming, "cacheTtlSeconds">,
   battleRecordedQueued: Effect.Effect<void> = Effect.void,
 ) => {
   const processor = new BattleProcessor("statistics");
@@ -106,32 +97,47 @@ export const makeBattleCreation = (
     if (updated) yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
   });
 
-  const getRecentBattleIdBySemanticFingerprint = Effect.fnUntraced(function* (
-    semanticFingerprint: string,
-    userId: string,
-  ) {
-    const now = yield* Clock.currentTimeMillis;
-    const since = new Date(now - deduplicationTiming.cacheTtlSeconds * 1_000);
+  const matchRecentBattle = Effect.fnUntraced(
+    function* (
+      semanticFingerprint: string,
+      userId: string,
+      submissionId: string | undefined,
+      since: Date,
+    ) {
+      const recent = drizzle
+        .select({
+          userId: battles.userId,
+          submissionId: sql<string>`${submissionId ?? null}::text`.as(
+            "submissionId",
+          ),
+          battleId: battles.id,
+        })
+        .from(battles)
+        .where(
+          and(
+            eq(battles.userId, userId),
+            eq(battles.semanticFingerprint, semanticFingerprint),
+            gte(battles.id, firstBattleIdAt(since)),
+          ),
+        )
+        .orderBy(desc(battles.id))
+        .limit(1);
 
-    const battle = yield* drizzle.query.battles
-      .findFirst({
-        where: {
-          semanticFingerprint,
-          userId,
-          id: { gte: firstBattleIdAt(since) },
-        },
-        columns: { id: true },
-        orderBy: { id: "desc" },
-      })
-      .pipe(
-        withAdapterSpan(
-          "Battles_findRecentFingerprint",
-          "battlelog-infrastructure",
-        ),
-      );
+      const [match] = submissionId
+        ? yield* drizzle
+            .insert(battleSubmissions)
+            .select(recent.for("key share"))
+            .onConflictDoNothing()
+            .returning({ battleId: battleSubmissions.battleId })
+        : yield* recent;
 
-    return battle?.id;
-  });
+      return match?.battleId;
+    },
+    withAdapterSpan(
+      "Battles_findRecentFingerprint",
+      "battlelog-infrastructure",
+    ),
+  );
 
   const getMatchingBattleBySubmissionId = Effect.fnUntraced(function* (
     submissionId: string | undefined,
@@ -290,6 +296,13 @@ export const makeBattleCreation = (
     );
 
     if (existingBattle) {
+      if (existingBattle.semanticFingerprint !== null)
+        yield* preserveCanonicalBattleDuration(
+          existingBattle.id,
+          analysis.duration,
+          userId,
+        );
+
       return { id: existingBattle.id, created: false };
     }
 
@@ -307,7 +320,7 @@ export const makeBattleCreation = (
       userId,
     });
 
-    const reconcile = ({ battleId }: CreateBattleResult) =>
+    const reconcile = (battleId: string) =>
       preserveCanonicalBattleDuration(
         battleId,
         calculateBattleDuration(normalizedData.events),
@@ -321,23 +334,27 @@ export const makeBattleCreation = (
     );
 
     if (existing) {
-      const result = { battleId: existing.id };
+      if (existing.semanticFingerprint !== null) yield* reconcile(existing.id);
 
-      if (existing.semanticFingerprint !== null) yield* reconcile(result);
-
-      return result;
+      return { battleId: existing.id };
     }
+
+    const now = yield* Clock.currentTimeMillis;
+
+    const since = new Date(now - MATCH_WINDOW_MS);
 
     return yield* deduplication.runBattleCreationSingleFlight(
       semanticFingerprint,
       Effect.gen(function* () {
-        const battleId = yield* getRecentBattleIdBySemanticFingerprint(
+        const battleId = yield* matchRecentBattle(
           semanticFingerprint,
           userId,
+          normalizedData.submissionId,
+          since,
         );
 
         if (battleId) {
-          yield* reconcile({ battleId });
+          yield* reconcile(battleId);
 
           return { battleId };
         }
@@ -348,13 +365,13 @@ export const makeBattleCreation = (
           semanticFingerprint,
         );
 
-        yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
-
-        if (stored.created) yield* battleRecordedQueued;
+        if (stored.created) {
+          yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
+          yield* battleRecordedQueued;
+        }
 
         return { battleId: stored.id };
       }),
-      reconcile,
     );
   });
 

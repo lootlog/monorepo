@@ -1,8 +1,5 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import {
-  selectedWarriorOrder,
-  warriorExists,
-} from "#src/battles/battle-warrior-query";
+import { warriorExists } from "#src/battles/battle-warrior-query";
 import { firstBattleIdAt, lastBattleIdAt } from "#src/battles/battle-id";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import {
@@ -150,7 +147,10 @@ export const makeBattleAnalyticsQuery = (
           inArray(battleWarriorFilters.originalId, characterIds),
         ),
       )
-      .orderBy(...selectedWarriorOrder(battles, battleWarriorFilters))
+      .orderBy(
+        desc(eq(battleWarriorFilters.originalId, battles.characterId)),
+        asc(battleWarriorFilters.originalId),
+      )
       .limit(1)
       .as("analytics_user");
 

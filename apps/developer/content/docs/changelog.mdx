@@ -46,7 +46,9 @@ changes. Exact timestamps are no longer included.
 Battlelog routes now require UUIDv7 battle IDs. Save the ID returned by
 `createBattle`. Links with pre-UUIDv7 IDs no longer resolve. The dashboard
 always uses the signed-in user, so remove `userId` from `getDashboardBattles`.
-Pass integer levels and request between 1 and 100 records per page.
+Pass integer levels and request between 1 and 100 records per page for battle
+lists and single-opponent histories. `getHeadToHead` accepts up to 200 opponents
+per page for the game client's rival list.
 
 `deleteBattle` returns HTTP 204 with no body. Await it without reading a
 message. Updating or deleting someone else’s battle returns HTTP 404.

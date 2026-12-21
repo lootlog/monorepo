@@ -36,7 +36,6 @@ export const makeBattles = (
     battleAnalyticsService,
     battleMetadataService,
     makeBattleDeduplication(redisService, deduplicationTiming),
-    deduplicationTiming,
     battleRecordedQueued,
   );
 

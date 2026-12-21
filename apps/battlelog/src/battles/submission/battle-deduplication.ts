@@ -1,12 +1,10 @@
-import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import type { RedisStore } from "#src/infrastructure/redis-store";
-import { Clock, Effect, Schema } from "effect";
+import { Clock, Effect } from "effect";
 import type { CreateBattleResult } from "#src/battles/battle-service";
 
 export interface BattleDeduplicationTiming {
-  readonly cacheTtlSeconds: number;
   readonly lockRefreshIntervalMs: number;
   readonly lockTtlSeconds: number;
   readonly waitIntervalMs: number;
@@ -14,16 +12,11 @@ export interface BattleDeduplicationTiming {
 }
 
 export const defaultBattleDeduplicationTiming: BattleDeduplicationTiming = {
-  cacheTtlSeconds: 10,
   lockRefreshIntervalMs: 10_000,
   lockTtlSeconds: 30,
   waitIntervalMs: 50,
   waitTimeoutMs: 30_000,
 };
-
-const CreateBattleResultCodec = makeJsonCodec(
-  Schema.Struct({ battleId: Schema.String }),
-);
 
 const EXTEND_BATTLE_DEDUPLICATION_LOCK_SCRIPT = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
@@ -39,10 +32,7 @@ end
 return 0
 `;
 
-export type BattleDeduplicationStore = Pick<
-  RedisStore,
-  "getJson" | "setJson" | "setNX" | "evalScript"
->;
+export type BattleDeduplicationStore = Pick<RedisStore, "setNX" | "evalScript">;
 
 export const makeBattleDeduplication = (
   redisService: BattleDeduplicationStore,
@@ -112,38 +102,14 @@ export const makeBattleDeduplication = (
     return Effect.raceFirst(Effect.uninterruptible(operation), renewal);
   };
 
-  const runBattleCreationSingleFlight = Effect.fnUntraced(function* <E, E2>(
+  const runBattleCreationSingleFlight = Effect.fnUntraced(function* <E>(
     semanticFingerprint: string,
     create: Effect.Effect<CreateBattleResult, E>,
-    reconcile: (result: CreateBattleResult) => Effect.Effect<void, E2>,
   ) {
-    const cacheKey = `battle-submission:${semanticFingerprint}`;
-    const lockKey = `${cacheKey}:lock`;
+    const lockKey = `battle-submission:${semanticFingerprint}:lock`;
     const deadline = (yield* Clock.currentTimeMillis) + timing.waitTimeoutMs;
 
-    const readCached = requireRedis(
-      redisService.getJson(cacheKey, CreateBattleResultCodec),
-    ).pipe(Effect.tap((result) => (result ? reconcile(result) : Effect.void)));
-
-    const createIfMissing = Effect.gen(function* () {
-      const cached = yield* readCached;
-
-      if (cached) return cached;
-
-      const result = yield* create;
-
-      yield* requireRedis(
-        redisService.setJson(cacheKey, result, timing.cacheTtlSeconds),
-      );
-
-      return result;
-    });
-
     while (true) {
-      const cached = yield* readCached;
-
-      if (cached) return cached;
-
       if ((yield* Clock.currentTimeMillis) >= deadline) {
         return yield* new DependencyUnavailableError(
           "Battle deduplication timed out; retry the request",
@@ -155,9 +121,7 @@ export const makeBattleDeduplication = (
       const result = yield* Effect.acquireUseRelease(
         requireRedis(redisService.setNX(lockKey, token, timing.lockTtlSeconds)),
         (acquired) =>
-          acquired
-            ? withRenewal(lockKey, token, createIfMissing)
-            : Effect.succeed(null),
+          acquired ? withRenewal(lockKey, token, create) : Effect.succeed(null),
         (acquired) => (acquired ? releaseLock(lockKey, token) : Effect.void),
       );
 

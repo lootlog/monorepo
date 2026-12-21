@@ -15,7 +15,14 @@ import { makeBattlelogTestBoundary } from "../../test/battlelog-test-boundary.js
 const boundary = makeBattlelogTestBoundary(
   makeBattlelogOperations(
     unusedBattles,
-    unusedBattleAnalytics,
+    {
+      ...unusedBattleAnalytics,
+      getHeadToHead: ({ size }) =>
+        Effect.succeed({
+          records: [],
+          pagination: { size, hasNext: false, hasPrev: false },
+        }),
+    },
     unusedBattleMetadata,
     unusedDeleteQueue,
     unusedWeaponKills,
@@ -45,9 +52,25 @@ describe("Battlelog HTTP boundary", () => {
     expect(await response.json()).toEqual({ code: "AUTHENTICATION_REQUIRED" });
   });
 
+  it("accepts the game client's full 200-opponent refresh", async () => {
+    const response = await handler(
+      new Request(
+        "http://battlelog.test/battles/@me/statistics/head-to-head?size=200&sortBy=lastBattleDate&sortOrder=desc&characterId=123&world=alpha",
+        {
+          headers: { "x-auth-user-id": "user", "x-auth-discord-id": "discord" },
+        },
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ pagination: { size: 200 } });
+  });
+
   it.each([
     "/battles/@me?size=1.5",
-    "/battles/@me/statistics/head-to-head?size=101",
+    "/battles/@me?size=101",
+    "/battles/@me/statistics/player-vs-player?size=101&opponentId=1",
+    "/battles/@me/statistics/head-to-head?size=201",
     "/battles/public/not-a-uuid",
     "/battles/@me/statistics/player-vs-player?opponentId=1&excludeBattleId=invalid",
   ])("returns a validation error before querying %s", async (path) => {

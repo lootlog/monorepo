@@ -293,7 +293,7 @@ describe("battle creation deduplication", () => {
   it("returns 503 without storing a battle when Redis is unavailable", async () => {
     spyOn(ContextLogger.prototype, "error").mockImplementation(() => undefined);
     const redis = createRedisBoundary();
-    redis.readCachedJson.mockRejectedValue(new Error("Redis unavailable"));
+    redis.acquireLock.mockRejectedValue(new Error("Redis unavailable"));
     const testApplication = createTestApplication({ redis });
     app = testApplication.app;
 
@@ -309,7 +309,6 @@ describe("battle creation deduplication", () => {
   it("returns 503 without storing a battle when the deduplication lock times out", async () => {
     spyOn(ContextLogger.prototype, "error").mockImplementation(() => undefined);
     const redis = createRedisBoundary();
-    redis.readCachedJson.mockResolvedValue(null);
     redis.acquireLock.mockResolvedValue(false);
 
     const testApplication = createTestApplication({

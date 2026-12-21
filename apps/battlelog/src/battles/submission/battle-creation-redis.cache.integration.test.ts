@@ -28,8 +28,18 @@ it("invalidates only the user's cache generation and cannot restore a stale in-f
       decode,
     );
 
+  const legacyKey = "battle-cache-generation:two";
+  await integration.runtime.runPromise(
+    integration.services.redis.set(legacyKey, "old"),
+  );
+
   expect(await integration.runtime.runPromise(cached("one", 1))).toBe(1);
   expect(await integration.runtime.runPromise(cached("two", 2))).toBe(2);
+  expect(
+    await integration.runtime.runPromise(
+      integration.services.redisApi.send<number>("TTL", legacyKey),
+    ),
+  ).toBeGreaterThan(0);
   const { promise: started, resolve: begin } = Promise.withResolvers<void>();
   const { promise: result, resolve: finish } = Promise.withResolvers<number>();
 
@@ -67,7 +77,7 @@ it("invalidates only the user's cache generation and cannot restore a stale in-f
   expect(await integration.runtime.runPromise(cached("one", 3))).toBe(3);
   expect(await integration.runtime.runPromise(cached("two", 4))).toBe(2);
   await integration.runtime.runPromise(
-    integration.services.redis.del("battle-cache-generation:two"),
+    integration.services.redis.del(legacyKey),
   );
   expect(await integration.runtime.runPromise(cached("two", 6))).toBe(6);
   expect(

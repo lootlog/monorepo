@@ -108,7 +108,6 @@ const createServices = () =>
         makeBattleListFilter(database),
         makeBattleMetadata(database, read),
         {
-          cacheTtlSeconds: 10,
           lockTtlSeconds: 1,
           lockRefreshIntervalMs: 100,
           waitIntervalMs: 20,

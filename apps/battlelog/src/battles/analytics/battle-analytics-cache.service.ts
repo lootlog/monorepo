@@ -12,6 +12,8 @@ local generation = redis.call("GET", KEYS[1])
 if not generation then
   generation = ARGV[1]
   redis.call("SET", KEYS[1], generation, "EX", ARGV[2])
+elseif redis.call("TTL", KEYS[1]) == -1 then
+  redis.call("EXPIRE", KEYS[1], ARGV[2])
 end
 return generation
 `;

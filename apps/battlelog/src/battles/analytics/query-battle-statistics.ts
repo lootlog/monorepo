@@ -25,6 +25,9 @@ export type BattleStatisticsQuery = typeof QueryBattleStatisticsSchema.Type;
 export const QueryHeadToHeadSchema = Schema.Struct({
   ...QueryBattleStatisticsSchema.fields,
   ...BattlePaginationFields,
+  size: PositiveSafeInteger.check(Schema.isLessThanOrEqualTo(200))
+    .annotate({ default: 20 })
+    .pipe(Schema.withDecodingDefaultTypeKey(Effect.succeed(20))),
   sortBy: Schema.Literals([
     "wins",
     "losses",
