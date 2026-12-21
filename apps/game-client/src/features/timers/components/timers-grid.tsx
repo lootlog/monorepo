@@ -8,7 +8,6 @@ import { getGuildPermissionsQueryOptions } from "@/hooks/api/guild-permissions-q
 
 import { useQueries } from "@tanstack/react-query";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
-import { TimerClockProvider } from "./timer-clock-provider";
 import { TimerMapPresenceProvider } from "./timer-map-presence-provider";
 import { getTimerGroupingKey } from "../timer-list-projection";
 import { TimerGridPopups } from "./timer-grid-popups";
@@ -100,40 +99,38 @@ export const TimersGrid: FC<TimersGridProps> = ({
 
   return (
     <TimerMapPresenceProvider timers={timers}>
-      <TimerClockProvider>
-        <TimerGridPopups
-          className={cn(
-            "ll:grid ll:pb-1",
-            legacyAppearance
-              ? "ll:w-full ll:gap-0.5"
-              : "ll:-ml-px ll:w-[calc(100%+1px)] ll:[clip-path:inset(0_0_0_1px)]",
-          )}
-          style={{
-            gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${minColumnWidth}px), 1fr))`,
-          }}
-          guildNamesById={guildNamesById}
-          timersByKey={timersByKey}
-        >
-          {timers.map((timer) => {
-            const isHidden = hiddenTimerNames.has(timer.npc.name);
-            const tileKey = getTimerTileKey(timer);
+      <TimerGridPopups
+        className={cn(
+          "ll:grid ll:pb-1",
+          legacyAppearance
+            ? "ll:w-full ll:gap-0.5"
+            : "ll:-ml-px ll:w-[calc(100%+1px)] ll:[clip-path:inset(0_0_0_1px)]",
+        )}
+        style={{
+          gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${minColumnWidth}px), 1fr))`,
+        }}
+        guildNamesById={guildNamesById}
+        timersByKey={timersByKey}
+      >
+        {timers.map((timer) => {
+          const isHidden = hiddenTimerNames.has(timer.npc.name);
+          const tileKey = getTimerTileKey(timer);
 
-            return (
-              <SingleTimer
-                key={tileKey}
-                popupKey={tileKey}
-                guildIds={guildIds}
-                guildNamesById={guildNamesById}
-                accessPolicy={accessPoliciesByGuildId[timer.guildId]}
-                timer={timer}
-                settingsKey={settingsKey}
-                isHidden={isHidden}
-                arrives={arrivals.arrivedKeys.has(tileKey)}
-              />
-            );
-          })}
-        </TimerGridPopups>
-      </TimerClockProvider>
+          return (
+            <SingleTimer
+              key={tileKey}
+              popupKey={tileKey}
+              guildIds={guildIds}
+              guildNamesById={guildNamesById}
+              accessPolicy={accessPoliciesByGuildId[timer.guildId]}
+              timer={timer}
+              settingsKey={settingsKey}
+              isHidden={isHidden}
+              arrives={arrivals.arrivedKeys.has(tileKey)}
+            />
+          );
+        })}
+      </TimerGridPopups>
     </TimerMapPresenceProvider>
   );
 };

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type ClockListener = (epoch: number) => void;
 
 type Clock = {
+  epoch: number;
   listeners: Set<ClockListener>;
   interval: ReturnType<typeof setInterval> | null;
   syncVisibility: () => void;
@@ -11,9 +12,9 @@ type Clock = {
 const clocks = new Map<number, Clock>();
 
 const publish = (clock: Clock) => {
-  const epoch = Date.now();
+  clock.epoch = Date.now();
 
-  for (const listener of clock.listeners) listener(epoch);
+  for (const listener of clock.listeners) listener(clock.epoch);
 };
 
 const stop = (clock: Clock) => {
@@ -25,6 +26,7 @@ const stop = (clock: Clock) => {
 
 const createClock = (periodMs: number): Clock => {
   const clock: Clock = {
+    epoch: Date.now(),
     listeners: new Set(),
     interval: null,
     syncVisibility: () => {
@@ -82,3 +84,26 @@ export const useNow = (periodMs: number, enabled = true): number => {
 
   return now;
 };
+
+type TickSubscription = (onTick: () => void) => () => void;
+
+const tickSubscriptions = new Map<number, TickSubscription>();
+
+const getTickSubscription = (periodMs: number): TickSubscription => {
+  let tickSubscription = tickSubscriptions.get(periodMs);
+
+  if (!tickSubscription) {
+    tickSubscription = (onTick) => subscribe(periodMs, onTick);
+    tickSubscriptions.set(periodMs, tickSubscription);
+  }
+
+  return tickSubscription;
+};
+
+export const useNowSelector = <Selected extends string | number | boolean>(
+  periodMs: number,
+  select: (epoch: number) => Selected,
+): Selected =>
+  useSyncExternalStore(getTickSubscription(periodMs), () =>
+    select(clocks.get(periodMs)?.epoch ?? Date.now()),
+  );

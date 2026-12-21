@@ -22,7 +22,6 @@ import {
   createTimerMemberFixture,
 } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
-import { TimerClockProvider } from "./timer-clock-provider";
 import { SingleTimer } from "./single-timer";
 import { TimerGridPopups } from "./timer-grid-popups";
 
@@ -113,23 +112,21 @@ describe("SingleTimer", () => {
 
       const view = render(
         <QueryClientProvider client={fixture.queryClient}>
-          <TimerClockProvider>
-            <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
-              <SingleTimer
-                popupKey="tile"
-                guildIds={[displayedTimer.guildId]}
-                guildNamesById={{}}
-                accessPolicy={createAccessPolicy({
-                  capabilities: [
-                    Capability.LOOTLOG_TIMERS_DELETE,
-                    Capability.LOOTLOG_TIMERS_RESET,
-                  ],
-                })}
-                timer={displayedTimer}
-                settingsKey={displayedTimer.guildId}
-              />
-            </TimerGridPopups>
-          </TimerClockProvider>
+          <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
+            <SingleTimer
+              popupKey="tile"
+              guildIds={[displayedTimer.guildId]}
+              guildNamesById={{}}
+              accessPolicy={createAccessPolicy({
+                capabilities: [
+                  Capability.LOOTLOG_TIMERS_DELETE,
+                  Capability.LOOTLOG_TIMERS_RESET,
+                ],
+              })}
+              timer={displayedTimer}
+              settingsKey={displayedTimer.guildId}
+            />
+          </TimerGridPopups>
         </QueryClientProvider>,
       );
 
@@ -195,21 +192,19 @@ describe("SingleTimer", () => {
 
       const content = (capabilities: Capability[]) => (
         <QueryClientProvider client={fixture.queryClient}>
-          <TimerClockProvider>
-            <TimerGridPopups
+          <TimerGridPopups
+            guildNamesById={{ "guild-1": "Alpha" }}
+            timersByKey={new Map([["tile", timer]])}
+          >
+            <SingleTimer
+              popupKey="tile"
+              guildIds={["guild-1", "guild-2"]}
               guildNamesById={{ "guild-1": "Alpha" }}
-              timersByKey={new Map([["tile", timer]])}
-            >
-              <SingleTimer
-                popupKey="tile"
-                guildIds={["guild-1", "guild-2"]}
-                guildNamesById={{ "guild-1": "Alpha" }}
-                accessPolicy={createAccessPolicy({ capabilities })}
-                timer={timer}
-                settingsKey="guild-1"
-              />
-            </TimerGridPopups>
-          </TimerClockProvider>
+              accessPolicy={createAccessPolicy({ capabilities })}
+              timer={timer}
+              settingsKey="guild-1"
+            />
+          </TimerGridPopups>
         </QueryClientProvider>
       );
 
@@ -253,20 +248,18 @@ describe("SingleTimer", () => {
 
     const view = render(
       <QueryClientProvider client={fixture.queryClient}>
-        <TimerClockProvider>
-          <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
-            <SingleTimer
-              popupKey="tile"
-              guildIds={["guild-1"]}
-              guildNamesById={{}}
-              accessPolicy={createAccessPolicy({
-                capabilities: [Capability.LOOTLOG_TIMERS_DELETE],
-              })}
-              timer={createTimer()}
-              settingsKey="guild-1"
-            />
-          </TimerGridPopups>
-        </TimerClockProvider>
+        <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
+          <SingleTimer
+            popupKey="tile"
+            guildIds={["guild-1"]}
+            guildNamesById={{}}
+            accessPolicy={createAccessPolicy({
+              capabilities: [Capability.LOOTLOG_TIMERS_DELETE],
+            })}
+            timer={createTimer()}
+            settingsKey="guild-1"
+          />
+        </TimerGridPopups>
       </QueryClientProvider>,
     );
 
@@ -306,19 +299,17 @@ describe("SingleTimer", () => {
 
     const view = render(
       <QueryClientProvider client={fixture.queryClient}>
-        <TimerClockProvider>
-          <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
-            <SingleTimer
-              popupKey="tile"
-              guildIds={["guild-1"]}
-              guildNamesById={{}}
-              accessPolicy={createAccessPolicy({ capabilities: [] })}
-              timer={{ ...createTimer(), isPending: true }}
-              settingsKey="guild-1"
-              isHidden
-            />
-          </TimerGridPopups>
-        </TimerClockProvider>
+        <TimerGridPopups guildNamesById={{}} timersByKey={new Map()}>
+          <SingleTimer
+            popupKey="tile"
+            guildIds={["guild-1"]}
+            guildNamesById={{}}
+            accessPolicy={createAccessPolicy({ capabilities: [] })}
+            timer={{ ...createTimer(), isPending: true }}
+            settingsKey="guild-1"
+            isHidden
+          />
+        </TimerGridPopups>
       </QueryClientProvider>,
     );
 
