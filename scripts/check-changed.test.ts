@@ -122,14 +122,15 @@ describe("planChecks", () => {
     expect(plan([file]).leftToCi).toContain(file);
   });
 
-  test("lints and typechecks every package CI plans, dependents included", () => {
+  test("lints, typechecks and runs React Doctor on every package CI plans, dependents included", () => {
     const argv =
-      stepNamed("lint + typecheck", [], {
+      stepNamed("lint + typecheck + doctor", [], {
         packages: ["@lootlog/protocol", "@lootlog/web"],
       })?.argv ?? [];
 
     expect(argv).toEqual(
       expect.arrayContaining([
+        "doctor",
         "--filter=@lootlog/protocol",
         "--filter=@lootlog/web",
       ]),

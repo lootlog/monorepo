@@ -143,13 +143,14 @@ export function planChecks(input: {
 
     steps.push(
       step(
-        `lint + typecheck (${ciPlan.packages.length} packages)`,
+        `lint + typecheck + doctor (${ciPlan.packages.length} packages)`,
         [
           "bunx",
           "turbo",
           "run",
           "lint",
           "typecheck",
+          "doctor",
           `--concurrency=${workers}`,
           "--continue",
           "--output-logs=errors-only",
@@ -255,7 +256,7 @@ export function planChecks(input: {
 
   if (ciPlan.packages.length > 0) {
     leftToCi.push(
-      `full test, test:e2e, doctor and build of ${ciPlan.packages.length} packages`,
+      `full test, test:e2e and build of ${ciPlan.packages.length} packages`,
     );
   }
 
