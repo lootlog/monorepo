@@ -1,8 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTimerFixture } from "@/test/timer-fixtures";
-import { TimerClockProvider } from "./timer-clock-provider";
-
 import { TimerLiveTile } from "./timer-live-tile";
 import { TIMERS_COLORS } from "@lootlog/domain/timer-colors";
 
@@ -29,17 +27,15 @@ describe("TimerLiveTile", () => {
     "updates countdown and min/max phases on the shared clock (legacy: %s)",
     (legacyAppearance) => {
       render(
-        <TimerClockProvider>
-          <TimerLiveTile
-            legacyAppearance={legacyAppearance}
-            countdownMode="min"
-            displayMode="row"
-            fontSize={11}
-            label="Tanroth"
-            paint={TIMERS_COLORS.white}
-            timer={createTimer()}
-          />
-        </TimerClockProvider>,
+        <TimerLiveTile
+          legacyAppearance={legacyAppearance}
+          countdownMode="min"
+          displayMode="row"
+          fontSize={11}
+          label="Tanroth"
+          paint={TIMERS_COLORS.white}
+          timer={createTimer()}
+        />,
       );
 
       expect(screen.getByText("00:00:04")).toBeVisible();

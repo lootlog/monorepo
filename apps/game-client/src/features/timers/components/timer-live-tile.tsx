@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useTimersStore } from "@/store/timers.store";
 import type { Timer } from "@/api/timers.api";
-import { parseMsToTime } from "@lootlog/datetime";
 import {
-  getTimerCountdownMs,
   getTimerPhase,
+  type TimerCountdownMode,
   type TimerPhase,
 } from "@lootlog/domain/timers";
+import { useNowSelector } from "@/hooks/ui/use-now";
 import { getTimerTimeLeft } from "../utils/timers-utils";
-import { useTimerClockEpoch } from "./timer-clock-provider";
+import { TimerCountdownLabel } from "./timer-countdown-label";
 import { TimerTileView, type TimerTileViewProps } from "./timer-tile-view";
 
 const FLASHING_PHASES: ReadonlySet<TimerPhase> = new Set([
@@ -20,7 +20,7 @@ type TimerLiveTileProps = Omit<
   TimerTileViewProps,
   "phase" | "phaseFlashCount" | "timeLabel"
 > & {
-  countdownMode: "min" | "max";
+  countdownMode: TimerCountdownMode;
   timer: Timer;
 };
 
@@ -33,9 +33,10 @@ export const TimerLiveTile = ({
     (state) => state.generalConfig.removeTimerAfterMs,
   );
 
-  const epoch = useTimerClockEpoch();
-  const timeLeft = getTimerTimeLeft(timer, epoch);
-  const phase = getTimerPhase(timeLeft, removeTimerAfterMs);
+  const phase = useNowSelector(1_000, (epoch) =>
+    getTimerPhase(getTimerTimeLeft(timer, epoch), removeTimerAfterMs),
+  );
+
   const [phaseFlash, setPhaseFlash] = useState({ phase, count: 0 });
 
   if (phaseFlash.phase !== phase) {
@@ -50,7 +51,10 @@ export const TimerLiveTile = ({
       {...tileProps}
       phase={phase}
       phaseFlashCount={phaseFlash.count}
-      timeLabel={parseMsToTime(getTimerCountdownMs(timeLeft, countdownMode))}
+      timeLabel=<TimerCountdownLabel
+        countdownMode={countdownMode}
+        timer={timer}
+      />
     />
   );
 };

@@ -14,7 +14,7 @@ export type TimerTileViewProps = {
   isPending?: boolean;
   isStanding?: boolean;
   label: string;
-  timeLabel: string;
+  timeLabel: ReactNode;
   timeAdornment?: ReactNode;
   phaseFlashCount?: number;
   overlay?: ReactNode;
