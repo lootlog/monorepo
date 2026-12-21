@@ -44,7 +44,7 @@ export const LocationSection = ({
   presenceData,
   actionsDisabled,
   assignmentDisabled,
-  assignmentEnabledAt,
+  assignmentEnabledAt = null,
   assignmentDisabledMessage,
   windowStatus,
   activeGapsMap,
@@ -64,6 +64,11 @@ export const LocationSection = ({
     status: getMapStatus(map, presenceData, policy),
   }));
 
+  const canShowSignup =
+    windowStatus !== "NONE" ||
+    !assignmentDisabled ||
+    assignmentEnabledAt !== null;
+
   const rows = statuses.map(({ map, status }) => {
     const style = STATUS_STYLES[status];
 
@@ -74,8 +79,8 @@ export const LocationSection = ({
         map={map}
         status={status}
         style={style}
-        canManage={canManage}
-        canJoin={canJoin}
+        canManage={canManage && canShowSignup}
+        canJoin={canJoin && (canShowSignup || map.assignedMembers.length > 0)}
         currentMemberId={currentMemberId}
         presenceData={presenceData}
         actionsDisabled={actionsDisabled}
@@ -95,7 +100,7 @@ export const LocationSection = ({
     "divide-y divide-border/70",
     vertical
       ? "flex flex-col"
-      : "grid grid-cols-1 sm:grid-cols-2 sm:[&>*:nth-child(odd)]:border-r sm:[&>*:nth-child(odd)]:border-border/70",
+      : "grid grid-cols-1 @2xl/map-list:grid-cols-2 @2xl/map-list:[&>*:nth-child(odd)]:border-r @2xl/map-list:[&>*:nth-child(odd)]:border-border/70",
   );
 
   if (title === undefined) return <div className={layout}>{rows}</div>;

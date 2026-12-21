@@ -47,18 +47,23 @@ export const ScoringPresenceBreakdown = ({
   return (
     <div className="grid gap-3">
       <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-xs">
-        {items.map((item) => (
-          <Fragment key={item.label}>
-            <dt className="text-muted-foreground">{item.label}</dt>
-            <dd className="tabular-nums">{item.value}</dd>
-          </Fragment>
-        ))}
+        {items.map(
+          (item) =>
+            item.value !== null && (
+              <Fragment key={item.label}>
+                <dt className="text-muted-foreground">{item.label}</dt>
+                <dd className="tabular-nums">{item.value}</dd>
+              </Fragment>
+            ),
+        )}
       </dl>
-      <ScoringPresenceTimelineBar
-        analysis={analysis}
-        participantId={participantId}
-        label={facts.distribution ?? facts.counted}
-      />
+      {facts.counted !== null && (
+        <ScoringPresenceTimelineBar
+          analysis={analysis}
+          participantId={participantId}
+          label={facts.distribution ?? facts.counted}
+        />
+      )}
       <ScoringRuleEvaluationList
         explanation={explanation}
         rules={rules}

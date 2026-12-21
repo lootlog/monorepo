@@ -27,6 +27,8 @@ import { EventParticipantTile } from "./components/shared/event-participant-tile
 import { EventHeroLoots } from "./components/stats/event-hero-loots";
 import { HeroDetailHeader } from "./hero-detail-header";
 
+import { useHeroDetail } from "./use-hero-detail";
+
 const getMapCoverageLabel = (
   canShowCoverageCount: boolean,
   coveredMapsCount: number,
@@ -35,8 +37,6 @@ const getMapCoverageLabel = (
   canShowCoverageCount
     ? `${coveredMapsCount}/${totalMapsCount}`
     : totalMapsCount;
-
-import { useHeroDetail } from "./use-hero-detail";
 
 export const HeroDetail = () => {
   const model = useHeroDetail();
@@ -107,6 +107,11 @@ export const HeroDetail = () => {
   } = model;
 
   const memberId = currentMember?.id;
+
+  const canClearAssignments =
+    manageAssignments &&
+    hero.guardMode !== "AUTOMATIC" &&
+    uniqueMembers.length > 0;
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -184,9 +189,9 @@ export const HeroDetail = () => {
                 }
                 tiled
                 trailing={
-                  (canManage || manageAssignments) && (
+                  (canManage || canClearAssignments) && (
                     <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      {manageAssignments && hero.guardMode !== "AUTOMATIC" && (
+                      {canClearAssignments && (
                         <ConfirmDialog
                           trigger={
                             <Button
@@ -210,9 +215,7 @@ export const HeroDetail = () => {
                           cancelButtonLabel={t("common.cancel")}
                           pending={isClearingAssignments}
                           disabled={
-                            uniqueMembers.length === 0 ||
-                            pendingAssignmentCount > 0 ||
-                            isClearingAssignments
+                            pendingAssignmentCount > 0 || isClearingAssignments
                           }
                           onConfirm={handleClearAllAssignments}
                         />

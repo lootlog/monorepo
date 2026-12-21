@@ -59,5 +59,5 @@ export const EVENT_STATUS_PRESENTATION = {
 export function eventPinLabel(active: boolean, pinned: boolean) {
   if (pinned) return "events.unpinEvent";
 
-  return active ? "events.pinEvent" : "events.pinUnavailable";
+  return active ? "events.pinEvent" : null;
 }

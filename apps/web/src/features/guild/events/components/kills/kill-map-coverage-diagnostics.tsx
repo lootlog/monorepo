@@ -58,7 +58,14 @@ export const KillMapCoverageDiagnostics = ({
             detail: metric.detail,
           })}
         >
-          <dt className="truncate text-xs font-medium text-muted-foreground">
+          <dt className="flex items-center gap-1 wrap-anywhere text-xs font-medium text-muted-foreground">
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 shrink-0 rounded-full bg-current",
+                metric.colorClassName,
+              )}
+            />
             {metric.label}
           </dt>
           <dd className="mt-1 min-w-0 tabular-nums">

@@ -74,20 +74,20 @@ export const EventHeaderActions = ({
   isDeletePending,
 }: EventHeaderActionsProps) => (
   <>
-    <Button
-      {...DETAIL_BAR_BUTTON}
-      loading={isPinPending(event.id)}
-      aria-pressed={eventIsPinned}
-      data-active={eventIsPinned || undefined}
-      disabled={
-        !eventId || (!isEventActive && !eventIsPinned) || isPinPending(event.id)
-      }
-      title={pinActionLabel}
-      onClick={() => togglePin(event)}
-    >
-      <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
-      {t(eventIsPinned ? "events.unpinEvent" : "events.pinEvent")}
-    </Button>
+    {pinActionLabel && (
+      <Button
+        {...DETAIL_BAR_BUTTON}
+        loading={isPinPending(event.id)}
+        aria-pressed={eventIsPinned}
+        data-active={eventIsPinned || undefined}
+        disabled={!eventId || isPinPending(event.id)}
+        title={pinActionLabel}
+        onClick={() => togglePin(event)}
+      >
+        <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
+        {pinActionLabel}
+      </Button>
+    )}
     {(canManage || canScore || canDeleteEvent) && (
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -139,7 +139,7 @@ export const EventHeaderActions = ({
           )}
           {canDeleteEvent && (
             <>
-              <DropdownMenuSeparator />
+              {(canManage || canScore) && <DropdownMenuSeparator />}
               <DropdownMenuItem
                 variant="destructive"
                 disabled={isDeletePending}

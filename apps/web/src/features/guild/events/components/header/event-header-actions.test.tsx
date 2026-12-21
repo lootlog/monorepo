@@ -33,7 +33,7 @@ const renderActions = ({
       changeStatus={vi.fn()}
       isPinPending={() => false}
       eventIsPinned={pinnedAfterEnd}
-      pinActionLabel="events.pinEvent"
+      pinActionLabel={pinnedAfterEnd ? "events.unpinEvent" : "events.pinEvent"}
       isEventActive={!pinnedAfterEnd}
       canManage={canManage}
       canDeleteEvent={canDeleteEvent}

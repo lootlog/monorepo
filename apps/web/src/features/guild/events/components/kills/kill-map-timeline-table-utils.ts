@@ -4,7 +4,7 @@ export const getKillMapTimelineColumnWidthClassName = (columnId: string) => {
   }
 
   if (columnId === "participants") {
-    return "w-36";
+    return "w-28";
   }
 
   if (columnId === "coverage") {
@@ -19,17 +19,7 @@ export const getKillMapTimelineColumnWidthClassName = (columnId: string) => {
 };
 
 export const getKillMapTimelineColumnClassName = (columnId: string) => {
-  if (columnId === "id") {
-    return getKillMapTimelineColumnWidthClassName(columnId);
-  }
-
-  if (columnId === "map") {
-    return "min-w-0";
-  }
-
-  if (columnId === "participants") {
-    return getKillMapTimelineColumnWidthClassName(columnId);
-  }
+  if (columnId === "map") return "min-w-0 py-2";
 
   if (columnId === "coverage") {
     return "w-16 px-0! text-right md:w-20 md:px-2!";
@@ -39,5 +29,5 @@ export const getKillMapTimelineColumnClassName = (columnId: string) => {
     return "w-12 p-0! text-right";
   }
 
-  return "";
+  return getKillMapTimelineColumnWidthClassName(columnId);
 };

@@ -161,7 +161,7 @@ export function PeriodActivity({
             {(expanded ? rows : rows.slice(0, 5)).map((row) => (
               <div
                 key={row.id}
-                className="grid items-center gap-2 border-b p-3 text-sm tabular-nums sm:grid-cols-2 sm:px-4 xl:grid-cols-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-4"
               >
                 <ChevronLink
                   className="min-w-0"
@@ -174,15 +174,17 @@ export function PeriodActivity({
                 >
                   <span className="truncate">{row.name}</span>
                 </ChevronLink>
-                <span>
+                <span className="max-xl:text-right max-xl:font-semibold">
                   {t("events.statistics.points", {
                     points: formatPoints(row.points),
                   })}
                 </span>
-                <span>
+                <span className="max-xl:text-xs max-xl:text-muted-foreground">
                   {t("events.statistics.shifts")} · {row.shifts}
                 </span>
-                <span>{formatDuration(row.seconds, "human")}</span>
+                <span className="max-xl:text-right max-xl:text-xs max-xl:text-muted-foreground">
+                  {formatDuration(row.seconds, "human")}
+                </span>
               </div>
             ))}
             {rows.length > 5 && (

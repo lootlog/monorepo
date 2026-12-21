@@ -86,10 +86,8 @@ export const EventMapGrid = ({
     onManageClick,
   };
 
-  if (!locations.length) return <LocationSection maps={maps} {...common} />;
-
   return (
-    <div className="flex flex-col">
+    <div className="@container/map-list flex flex-col">
       {locations.map((location) => (
         <LocationSection
           {...common}
@@ -101,7 +99,9 @@ export const EventMapGrid = ({
       {maps.length > 0 && (
         <LocationSection
           {...common}
-          title={t("events.locations.noLocation")}
+          title={
+            locations.length ? t("events.locations.noLocation") : undefined
+          }
           maps={maps}
           isUngrouped
         />

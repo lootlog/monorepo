@@ -50,13 +50,13 @@ const getEventStatusView = (
   t: Translator,
 ) => {
   const status = event ? getEventStatusAtTimestamp(event, timestamp) : "ended";
-  const pinActionLabel = t(eventPinLabel(status === "active", eventIsPinned));
+  const pinAction = eventPinLabel(status === "active", eventIsPinned);
 
   const { labelKey, badgeVariant } = EVENT_STATUS_PRESENTATION[status];
 
   return {
     isActive: status === "active",
-    pinActionLabel,
+    pinActionLabel: pinAction && t(pinAction),
     statusLabel: t(labelKey),
     statusVariant: badgeVariant,
   };

@@ -55,7 +55,7 @@ const formatUnknownReason = (
 export type PresenceFacts = {
   window: string;
   join: string;
-  counted: string;
+  counted: string | null;
   distribution: string | null;
 };
 
@@ -91,13 +91,16 @@ export const getPresenceFacts = (
   return {
     window,
     join: joinText,
-    counted: t("events.scoring.presence.countedTime", {
-      duration: formatScoringDuration(
-        msToSeconds(participant?.countedMs ?? 0),
-        t,
-      ),
-      share: formatScoringPercentage((participant?.windowShare ?? 0) * 100),
-    }),
+    counted:
+      participant?.hasData && analysis.windowMs !== null
+        ? t("events.scoring.presence.countedTime", {
+            duration: formatScoringDuration(
+              msToSeconds(participant.countedMs),
+              t,
+            ),
+            share: formatScoringPercentage(participant.windowShare * 100),
+          })
+        : null,
     distribution:
       participant && participant.countedMs > 0
         ? formatGroupSizeDistribution(participant, t)

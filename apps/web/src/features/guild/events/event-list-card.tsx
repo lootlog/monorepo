@@ -61,9 +61,11 @@ export const EventListCard = ({
 
   const formattedWorld = upperFirst(event.world);
 
-  const pinActionLabel = t(eventPinLabel(isEventActive, isPinned(event.id)));
+  const pinned = isPinned(event.id);
+  const pinAction = eventPinLabel(isEventActive, pinned);
+  const pinActionLabel = pinAction && t(pinAction);
 
-  const showStats = isEventActive || isPinned(event.id);
+  const showStats = isEventActive || pinned;
 
   return (
     <div data-list-tile className={LIST_TILE_RULE_CLASS}>
@@ -117,50 +119,54 @@ export const EventListCard = ({
           <TileChevron />
         </Link>
 
-        <div className={LIST_TILE_ACTIONS_CLASS}>
-          {isEventActive && (
-            <Button
-              nativeButton={false}
-              variant="chip"
-              size="sm"
-              render={
-                <Link
-                  to="/$guildId/events/$eventId/guard"
-                  params={{ guildId: guildId ?? "", eventId: event.id }}
+        {(pinActionLabel || canDeleteEvent) && (
+          <div className={LIST_TILE_ACTIONS_CLASS}>
+            {isEventActive && (
+              <Button
+                nativeButton={false}
+                variant="chip"
+                size="sm"
+                render={
+                  <Link
+                    to="/$guildId/events/$eventId/guard"
+                    params={{ guildId: guildId ?? "", eventId: event.id }}
+                  />
+                }
+                aria-label={t("events.list.guard", { name: event.name })}
+              >
+                <Shield className="size-4" />
+                <span className="hidden sm:inline">
+                  {t("events.tabs.guard")}
+                </span>
+              </Button>
+            )}
+            {pinActionLabel && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-pressed={pinned}
+                title={pinActionLabel}
+                loading={isPinPending(event.id)}
+                aria-label={pinActionLabel}
+                disabled={isPinPending(event.id)}
+                onClick={() => togglePin(event)}
+              >
+                <Star
+                  className={cn(
+                    "size-4 text-muted-foreground",
+                    pinned && PINNED_STAR_CLASS,
+                  )}
                 />
-              }
-              aria-label={t("events.list.guard", { name: event.name })}
-            >
-              <Shield className="size-4" />
-              <span className="hidden sm:inline">{t("events.tabs.guard")}</span>
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-pressed={isPinned(event.id)}
-            title={pinActionLabel}
-            loading={isPinPending(event.id)}
-            aria-label={pinActionLabel}
-            disabled={
-              (!isEventActive && !isPinned(event.id)) || isPinPending(event.id)
-            }
-            onClick={() => togglePin(event)}
-          >
-            <Star
-              className={cn(
-                "size-4 text-muted-foreground",
-                isPinned(event.id) && PINNED_STAR_CLASS,
-              )}
-            />
-          </Button>
-          {canDeleteEvent && (
-            <EventListDelete
-              name={event.name}
-              onClick={() => setEventToDelete(event)}
-            />
-          )}
-        </div>
+              </Button>
+            )}
+            {canDeleteEvent && (
+              <EventListDelete
+                name={event.name}
+                onClick={() => setEventToDelete(event)}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
