@@ -30,7 +30,7 @@ const client = new Client({
   connectionString: requireIsolatedTestDatabase(),
 });
 
-const readAnalytics = (world?: string) =>
+const readAnalytics = (world?: string, npcLimit = 500) =>
   Effect.gen(function* () {
     yield* TestClock.setTime(Date.parse(now));
 
@@ -39,6 +39,7 @@ const readAnalytics = (world?: string) =>
       cache,
     ).getUserKillAnalytics("analytics-owner", {
       days: 7,
+      npcLimit,
       world: world || undefined,
     });
   }).pipe(
@@ -97,6 +98,10 @@ describe("personal kill analytics PostgreSQL boundary", () => {
     await bucket("2026-10-18T00:00:00Z", 5);
     await bucket("2026-10-25T00:00:00Z", 6, "lunia");
     await bucket("2026-10-25T00:00:00Z", 999, "tempest", "another-owner");
+    await client.query(
+      `update "UserKillBucket" set "npcName"='New name' where "discordUserId"='analytics-owner' and world='tempest' and "periodStart"='2026-10-25T02:00:00Z'`,
+    );
+    await bucket("2026-10-25T02:00:00Z", 999, "tempest", "another-owner");
     await totals();
     await totals("another-owner");
     const result = await readAnalytics("tempest");
@@ -109,19 +114,17 @@ describe("personal kill analytics PostgreSQL boundary", () => {
       result.hourlyWeekday.find((cell) => cell.weekday === 7 && cell.hour === 3)
         ?.kills,
     ).toBe(11);
-    expect(result.comparison.currentKills).toBe(7);
-    expect(result.comparison.previousKills).toBe(5);
-    expect(result.npcs[0]?.comparisonKills).toBe(7);
+    expect(result.comparison).toEqual({ deltaKills: 2, deltaPercent: 40 });
     expect(result.npcs[0]?.deltaKills).toBe(2);
     expect(result.worlds[0]?.deltaKills).toBe(2);
-    expect(result.meta.allTimeKills).toBe(23);
+
     expect(result.daily.at(-1)).toEqual({
       date: "2026-10-25",
       kills: 18,
-      worlds: ["tempest"],
+
       partial: true,
     });
-    expect(result.npcs).toHaveLength(1);
+    expect(result.npcs.map((npc) => npc.npcName)).toEqual(["New name"]);
   });
   it("returns source worlds for the lightweight calendar with owner and world filtering", async () => {
     await bucket("2026-10-24T22:00:00Z", 3, "tempest");
@@ -143,29 +146,16 @@ describe("personal kill analytics PostgreSQL boundary", () => {
     expect(filtered.daily.at(-1)?.worlds).toEqual(["tempest"]);
     expect(filtered.daily.at(-1)?.kills).toBe(7);
   });
-  it("returns real missing-history metadata and lightweight exactly-112-date activity", async () => {
+  it("keeps missing history unknown in the 112-day calendar", async () => {
     await bucket("2026-10-25T00:00:00Z", 4);
     await totals("analytics-owner", 96);
 
-    const result = await Effect.gen(function* () {
-      yield* TestClock.setTime(Date.parse(now));
-
-      return yield* makeUserKillAnalytics(
-        yield* ApiDatabase,
-        cache,
-      ).getUserKillActivity("analytics-owner", {});
-    }).pipe(
-      Effect.provide([TestClock.layer(), ApiDatabaseLive]),
-      Effect.runPromise,
-    );
-
+    const result = await readActivity();
     expect(result.daily).toHaveLength(112);
-    expect(result.meta.untimedKills).toBe(96);
-    expect(result.meta.coverage).toBe("partial");
+
     expect(result.daily[0]?.kills).toBeNull();
     expect(result.daily[0]?.worlds).toEqual([]);
     expect(result.daily.at(-1)?.kills).toBe(4);
-    expect(Object.keys(result).sort()).toEqual(["daily", "meta"]);
   });
   it("bounds rankings and query response on populated account history", async () => {
     await client.query(
@@ -209,6 +199,12 @@ describe("personal kill analytics PostgreSQL boundary", () => {
     const analytics = await readAnalytics();
     expect(analytics.overview.totalKills).toBe(10000);
     expect(analytics.npcs).toHaveLength(200);
+
+    const preview = await readAnalytics(undefined, 5);
+    expect(preview.npcs).toEqual(analytics.npcs.slice(0, 5));
+    expect(preview.overview).toEqual(analytics.overview);
+    expect(preview.types).toEqual(analytics.types);
+    expect(preview.worlds).toEqual(analytics.worlds);
     expect(analytics.daily).toHaveLength(7);
     expect(analytics.hourlyWeekday).toHaveLength(168);
     expect(JSON.stringify(analytics).length).toBeLessThan(100000);

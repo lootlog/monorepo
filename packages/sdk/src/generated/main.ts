@@ -6800,6 +6800,11 @@ export interface GuildKillStatsResponseDto {
   computedAt: string;
 }
 
+export interface UserKillStatsResponseDto {
+  totalKills: number;
+  worlds: string[];
+}
+
 export type NpcType = typeof NpcType[keyof typeof NpcType];
 
 
@@ -6816,48 +6821,6 @@ export const NpcType = {
   NPC: 'NPC',
 } as const;
 
-export type UserKillStatsResponseDtoOverviewKillsByType = {
-  COMMON?: number;
-  ELITE?: number;
-  ELITE2?: number;
-  ELITE3?: number;
-  HERO?: number;
-  TITAN?: number;
-  COLOSSUS?: number;
-  NPC?: number;
-  EVENT_HERO?: number;
-};
-
-export type UserKillStatsResponseDtoOverviewKillsByWorld = {[key: string]: number};
-
-export type UserKillStatsResponseDtoOverview = {
-  totalKills: number;
-  killsByType: UserKillStatsResponseDtoOverviewKillsByType;
-  killsByWorld: UserKillStatsResponseDtoOverviewKillsByWorld;
-};
-
-export type UserKillStatsResponseDtoTopNpcsItem = {
-  npcId: number;
-  npcName: string;
-  npcType: string;
-  npcLvl: number;
-  npcIcon: string | null;
-  npcProf?: string | null;
-  totalKills: number;
-};
-
-export interface UserKillStatsResponseDto {
-  overview: UserKillStatsResponseDtoOverview;
-  topNpcs: UserKillStatsResponseDtoTopNpcsItem[];
-}
-
-export type UserKillAnalyticsResponseDtoMetaTimezone = typeof UserKillAnalyticsResponseDtoMetaTimezone[keyof typeof UserKillAnalyticsResponseDtoMetaTimezone];
-
-
-export const UserKillAnalyticsResponseDtoMetaTimezone = {
-  'Europe/Warsaw': 'Europe/Warsaw',
-} as const;
-
 export type UserKillAnalyticsResponseDtoMetaCoverage = typeof UserKillAnalyticsResponseDtoMetaCoverage[keyof typeof UserKillAnalyticsResponseDtoMetaCoverage];
 
 
@@ -6868,36 +6831,10 @@ export const UserKillAnalyticsResponseDtoMetaCoverage = {
 } as const;
 
 export type UserKillAnalyticsResponseDtoMeta = {
-  timezone: UserKillAnalyticsResponseDtoMetaTimezone;
-  generatedAt: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  days: number;
-  world: string | null;
   characterId: string | null;
   trackedSince: string | null;
-  startDate: string;
   endDate: string;
-  firstBucketAt: string | null;
   coverage: UserKillAnalyticsResponseDtoMetaCoverage;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  allTimeKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  timedKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  untimedKills: number;
-  includesCurrentHour: true;
 };
 
 export type UserKillAnalyticsResponseDtoOverview = {
@@ -6906,11 +6843,6 @@ export type UserKillAnalyticsResponseDtoOverview = {
      * @maximum 9007199254740991
      */
   totalKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  activeDays: number;
   averagePerDay: number | null;
   /**
      * @minimum 0
@@ -6922,86 +6854,30 @@ export type UserKillAnalyticsResponseDtoOverview = {
      * @maximum 9007199254740991
      */
   longestStreak: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  uniqueNpcs: number;
 };
 
 export type UserKillAnalyticsResponseDtoDailyItem = {
   date: string;
-  worlds: string[];
   kills: number | null;
   partial: boolean;
 };
 
-export type UserKillAnalyticsResponseDtoWeeklyItem = {
-  startDate: string;
-  endDate: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  kills: number;
-  partial: boolean;
-};
-
 export type UserKillAnalyticsResponseDtoComparison = {
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  currentKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  previousKills: number;
   deltaKills: number;
   deltaPercent: number | null;
-  currentThrough: string;
-  previousThrough: string;
-  partial: boolean;
 };
 
 export type UserKillAnalyticsResponseDtoRecordsBestDay = {
   startDate: string;
-  endDate: string;
   /**
      * @minimum 0
      * @maximum 9007199254740991
      */
   kills: number;
-  partial: boolean;
-} | null;
-
-export type UserKillAnalyticsResponseDtoRecordsBestWeek = {
-  startDate: string;
-  endDate: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  kills: number;
-  partial: boolean;
-} | null;
-
-export type UserKillAnalyticsResponseDtoRecordsBestMonth = {
-  startDate: string;
-  endDate: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  kills: number;
-  partial: boolean;
 } | null;
 
 export type UserKillAnalyticsResponseDtoRecords = {
   bestDay: UserKillAnalyticsResponseDtoRecordsBestDay;
-  bestWeek: UserKillAnalyticsResponseDtoRecordsBestWeek;
-  bestMonth: UserKillAnalyticsResponseDtoRecordsBestMonth;
 };
 
 export type UserKillAnalyticsResponseDtoHourlyWeekdayItem = {
@@ -7029,12 +6905,6 @@ export type UserKillAnalyticsResponseDtoTypesItem = {
      * @maximum 9007199254740991
      */
   totalKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  uniqueNpcs: number;
-  share: number;
 };
 
 export type UserKillAnalyticsResponseDtoNpcsItem = {
@@ -7050,24 +6920,8 @@ export type UserKillAnalyticsResponseDtoNpcsItem = {
      * @maximum 9007199254740991
      */
   totalKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  previousKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  comparisonKills: number;
   deltaKills: number;
   deltaPercent: number | null;
-  share: number;
-};
-
-export type UserKillAnalyticsResponseDtoWorldsItemDailyItem = {
-  date: string;
-  kills: number | null;
 };
 
 export type UserKillAnalyticsResponseDtoWorldsItem = {
@@ -7077,27 +6931,15 @@ export type UserKillAnalyticsResponseDtoWorldsItem = {
      * @maximum 9007199254740991
      */
   totalKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  comparisonKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  previousKills: number;
   deltaKills: number;
   deltaPercent: number | null;
   share: number;
-  daily: UserKillAnalyticsResponseDtoWorldsItemDailyItem[];
 };
 
 export interface UserKillAnalyticsResponseDto {
   meta: UserKillAnalyticsResponseDtoMeta;
   overview: UserKillAnalyticsResponseDtoOverview;
   daily: UserKillAnalyticsResponseDtoDailyItem[];
-  weekly: UserKillAnalyticsResponseDtoWeeklyItem[];
   comparison: UserKillAnalyticsResponseDtoComparison;
   records: UserKillAnalyticsResponseDtoRecords;
   hourlyWeekday: UserKillAnalyticsResponseDtoHourlyWeekdayItem[];
@@ -7106,64 +6948,14 @@ export interface UserKillAnalyticsResponseDto {
   worlds: UserKillAnalyticsResponseDtoWorldsItem[];
 }
 
-export type UserKillActivityResponseDtoMetaTimezone = typeof UserKillActivityResponseDtoMetaTimezone[keyof typeof UserKillActivityResponseDtoMetaTimezone];
-
-
-export const UserKillActivityResponseDtoMetaTimezone = {
-  'Europe/Warsaw': 'Europe/Warsaw',
-} as const;
-
-export type UserKillActivityResponseDtoMetaCoverage = typeof UserKillActivityResponseDtoMetaCoverage[keyof typeof UserKillActivityResponseDtoMetaCoverage];
-
-
-export const UserKillActivityResponseDtoMetaCoverage = {
-  complete: 'complete',
-  partial: 'partial',
-  unavailable: 'unavailable',
-} as const;
-
-export type UserKillActivityResponseDtoMeta = {
-  timezone: UserKillActivityResponseDtoMetaTimezone;
-  generatedAt: string;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  days: number;
-  world: string | null;
-  characterId: string | null;
-  trackedSince: string | null;
-  startDate: string;
-  endDate: string;
-  firstBucketAt: string | null;
-  coverage: UserKillActivityResponseDtoMetaCoverage;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  allTimeKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  timedKills: number;
-  /**
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  untimedKills: number;
-  includesCurrentHour: true;
-};
-
 export type UserKillActivityResponseDtoDailyItem = {
   date: string;
-  worlds: string[];
   kills: number | null;
   partial: boolean;
+  worlds: string[];
 };
 
 export interface UserKillActivityResponseDto {
-  meta: UserKillActivityResponseDtoMeta;
   daily: UserKillActivityResponseDtoDailyItem[];
 }
 
@@ -7194,27 +6986,6 @@ export type GuildTopNpcsResponseDtoTopNpcsItem = {
 
 export interface GuildTopNpcsResponseDto {
   topNpcs: GuildTopNpcsResponseDtoTopNpcsItem[];
-}
-
-export type GuildTopKillersByTypeResponseDtoTITANItem = {
-  member: MemberSummary;
-  totalParticipations: number;
-};
-
-export type GuildTopKillersByTypeResponseDtoHEROItem = {
-  member: MemberSummary;
-  totalParticipations: number;
-};
-
-export type GuildTopKillersByTypeResponseDtoEVENTHEROItem = {
-  member: MemberSummary;
-  totalParticipations: number;
-};
-
-export interface GuildTopKillersByTypeResponseDto {
-  TITAN?: GuildTopKillersByTypeResponseDtoTITANItem[];
-  HERO?: GuildTopKillersByTypeResponseDtoHEROItem[];
-  EVENT_HERO?: GuildTopKillersByTypeResponseDtoEVENTHEROItem[];
 }
 
 export type NpcKillersResponseDtoNpc = {
@@ -8325,53 +8096,12 @@ export const GetGuildKillStatsPeriod = {
   all: 'all',
 } as const;
 
-export type GetUserKillStatsParams = {
-  npcTypes?: GetUserKillStatsNpcTypesItem[];
-  npcType?: NpcType;
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world?: string;
+export type GetUserKillAnalyticsParams = {
   /**
    * @minimum 1
-   * @maximum 100
+   * @maximum 500
    */
-  topNpcsLimit?: number;
-  period?: GetUserKillStatsPeriod;
-};
-
-export type GetUserKillStatsNpcTypesItem = typeof GetUserKillStatsNpcTypesItem[keyof typeof GetUserKillStatsNpcTypesItem];
-
-
-export const GetUserKillStatsNpcTypesItem = {
-  COMMON: 'COMMON',
-  ELITE: 'ELITE',
-  ELITE2: 'ELITE2',
-  ELITE3: 'ELITE3',
-  HERO: 'HERO',
-  EVENT_HERO: 'EVENT_HERO',
-  COLOSSUS: 'COLOSSUS',
-  TITAN: 'TITAN',
-  HERO_TRACKER: 'HERO_TRACKER',
-  NPC: 'NPC',
-} as const;
-
-export type GetUserKillStatsPeriod = typeof GetUserKillStatsPeriod[keyof typeof GetUserKillStatsPeriod];
-
-
-export const GetUserKillStatsPeriod = {
-  '24h': '24h',
-  '3d': '3d',
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-  '180d': '180d',
-  all: 'all',
-} as const;
-
-export type GetUserKillAnalyticsParams = {
+  npcLimit?: number;
   days?: GetUserKillAnalyticsDays;
   /**
    * @minLength 1
@@ -8523,32 +8253,6 @@ export type GetGuildTopNpcsPeriod = typeof GetGuildTopNpcsPeriod[keyof typeof Ge
 
 
 export const GetGuildTopNpcsPeriod = {
-  '24h': '24h',
-  '3d': '3d',
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-  '180d': '180d',
-  all: 'all',
-} as const;
-
-export type GetGuildTopKillersByTypePathParameters = {
- guildId: string,
- }
-export type GetGuildTopKillersByTypeParams = {
-  /**
-   * @minimum 1
-   * @maximum 100
-   */
-  limit?: number;
-  period?: GetGuildTopKillersByTypePeriod;
-};
-
-export type GetGuildTopKillersByTypePeriod = typeof GetGuildTopKillersByTypePeriod[keyof typeof GetGuildTopKillersByTypePeriod];
-
-
-export const GetGuildTopKillersByTypePeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -12724,36 +12428,21 @@ export const getGuildKillStats = async ({ guildId }: GetGuildKillStatsPathParame
 
 
 
-export const getGetUserKillStatsUrl = (params?: GetUserKillStatsParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getGetUserKillStatsUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["npcTypes"];
 
-    if (Array.isArray(value) && explodeParameters.includes(key)) {
-      value.forEach((v) => {
-        normalizedParams.append(key, v === null ? 'null' : String(v));
-      });
-      return;
-    }
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/users/@me/stats/kills?${stringifiedParams}` : `/users/@me/stats/kills`
+  return `/users/@me/stats/kills`
 }
 
 /**
- * Across all guilds, counting each kill once.
+ * Lifetime kill count and worlds for the authenticated user, counting each kill once.
  * @summary Get personal kill statistics
  */
-export const getUserKillStats = async (params?: GetUserKillStatsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillStatsResponseDto> => {
+export const getUserKillStats = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserKillStatsResponseDto> => {
 
-  return mainFetch<UserKillStatsResponseDto>(getGetUserKillStatsUrl(params),
+  return mainFetch<UserKillStatsResponseDto>(getGetUserKillStatsUrl(),
   {
     ...options,
     method: 'GET'
@@ -12781,7 +12470,7 @@ export const getGetUserKillAnalyticsUrl = (params?: GetUserKillAnalyticsParams,)
 }
 
 /**
- * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. Comparisons exclude the current incomplete hour.
+ * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.
  * @summary Get personal kill analytics
  */
 export const getUserKillAnalytics = async (params?: GetUserKillAnalyticsParams, options?: Parameters<typeof mainFetch>[1]): Promise<UserKillAnalyticsResponseDto> => {
@@ -12901,41 +12590,6 @@ export const getGuildTopNpcs = async ({ guildId }: GetGuildTopNpcsPathParameters
 
   },
   (v): v is GuildTopNpcsResponseDto => matches_GuildTopNpcsResponseDto(v)
-);}
-
-
-
-export const getGetGuildTopKillersByTypeUrl = ({ guildId }: GetGuildTopKillersByTypePathParameters,
-    params?: GetGuildTopKillersByTypeParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/guilds/${guildId}/stats/kills/top-killers?${stringifiedParams}` : `/guilds/${guildId}/stats/kills/top-killers`
-}
-
-/**
- * Members ranked by kill count for each of the TITAN, HERO and EVENT_HERO types.
- * @summary Get top killers by NPC type in guild
- */
-export const getGuildTopKillersByType = async ({ guildId }: GetGuildTopKillersByTypePathParameters,
-    params?: GetGuildTopKillersByTypeParams, options?: Parameters<typeof mainFetch>[1]): Promise<GuildTopKillersByTypeResponseDto> => {
-
-  return mainFetch<GuildTopKillersByTypeResponseDto>(getGetGuildTopKillersByTypeUrl({ guildId },params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is GuildTopKillersByTypeResponseDto => matches_GuildTopKillersByTypeResponseDto(v)
 );}
 
 
@@ -13359,10 +13013,8 @@ const one_of_41: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERE
 const one_of_42: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
 const one_of_43: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
 const one_of_44: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
-const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("Europe/Warsaw");
-const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
-const one_of_47: ResponseCheck = /*#__PURE__*/ is_one_of(true);
-const one_of_48: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
+const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
+const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -13487,17 +13139,16 @@ const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => i
 const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_43}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
 const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_44, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
-const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalKills": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "killsByWorld": is_object({}, {}, Number.isFinite)}), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite}, {"npcProf": is_any_of(is_string, is_null)}))}));
-const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"timezone": one_of_45, "generatedAt": is_string, "days": Number.isInteger, "world": is_any_of(is_string, is_null), "characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "startDate": is_string, "endDate": is_string, "firstBucketAt": is_any_of(is_string, is_null), "coverage": one_of_46, "allTimeKills": Number.isInteger, "timedKills": Number.isInteger, "untimedKills": Number.isInteger, "includesCurrentHour": one_of_47}), "overview": is_object({"totalKills": Number.isInteger, "activeDays": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger, "uniqueNpcs": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "worlds": is_array_of(is_string), "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "weekly": is_array_of(is_object({"startDate": is_string, "endDate": is_string, "kills": Number.isInteger, "partial": is_boolean})), "comparison": is_object({"currentKills": Number.isInteger, "previousKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "currentThrough": is_string, "previousThrough": is_string, "partial": is_boolean}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "endDate": is_string, "kills": Number.isInteger, "partial": is_boolean}), is_null), "bestWeek": is_any_of(is_object({"startDate": is_string, "endDate": is_string, "kills": Number.isInteger, "partial": is_boolean}), is_null), "bestMonth": is_any_of(is_object({"startDate": is_string, "endDate": is_string, "kills": Number.isInteger, "partial": is_boolean}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger, "uniqueNpcs": Number.isInteger, "share": Number.isFinite})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "previousKills": Number.isInteger, "comparisonKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "comparisonKills": Number.isInteger, "previousKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite, "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null)}))}))}));
-const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"timezone": one_of_45, "generatedAt": is_string, "days": Number.isInteger, "world": is_any_of(is_string, is_null), "characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "startDate": is_string, "endDate": is_string, "firstBucketAt": is_any_of(is_string, is_null), "coverage": one_of_46, "allTimeKills": Number.isInteger, "timedKills": Number.isInteger, "untimedKills": Number.isInteger, "includesCurrentHour": one_of_47}), "daily": is_array_of(is_object({"date": is_string, "worlds": is_array_of(is_string), "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean}))}));
+const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
+const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_45}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
+const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));
 const matches_UserNpcKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "nextCursor": is_any_of(is_string, is_null), "total": Number.isFinite}));
 const matches_GuildTopNpcsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcIcon": is_any_of(is_string, is_null), "uniqueKills": Number.isFinite}))}));
-const matches_GuildTopKillersByTypeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({}, {"TITAN": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite})), "HERO": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite})), "EVENT_HERO": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite}))}));
 const matches_NpcKillersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npc": is_any_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "uniqueGuildKills": Number.isFinite, "totalMemberParticipations": Number.isFinite}), is_null), "killers": is_array_of(is_object({"member": matches_MemberSummary, "participationCount": Number.isFinite}))}));
 const matches_MemberKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"member": is_any_of(matches_MemberSummary, is_null), "overview": is_any_of(is_object({"totalParticipations": Number.isFinite, "participationsByType": is_object({}, {}, Number.isFinite)}), is_null), "npcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "total": Number.isFinite, "nextCursor": is_any_of(is_string, is_null)}));
 const matches_GuildDocumentListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string})), "limit": is_object({"canCreate": is_boolean, "max": Number.isFinite, "trashed": Number.isFinite, "used": Number.isFinite})}));
 const matches_GuildDocumentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "content": matches_JsonValue}));
 const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "deletedAt": is_string, "deletedByMemberId": is_string, "deletedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)})}))}));
-const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_48, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
-const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_48, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
+const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_46, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
+const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_46, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));

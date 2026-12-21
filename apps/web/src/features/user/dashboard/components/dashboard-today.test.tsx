@@ -40,44 +40,26 @@ const online: UserOnlineResponseDto = {
 
 const analyticsDefaults: UserKillAnalyticsResponseDto = {
   meta: {
-    timezone: "Europe/Warsaw",
-    generatedAt: "2026-09-06T12:00:00Z",
-    days: 7,
-    world: null,
     characterId: null,
     trackedSince: null,
-    startDate: "2026-08-31",
     endDate: "2026-09-06",
-    firstBucketAt: null,
     coverage: "complete",
-    allTimeKills: 12,
-    timedKills: 12,
-    untimedKills: 0,
-    includesCurrentHour: true,
   },
   overview: {
     totalKills: 12,
-    activeDays: 1,
     averagePerDay: 10,
     currentStreak: 3,
     longestStreak: 5,
-    uniqueNpcs: 0,
   },
   daily: [],
-  weekly: [],
   hourlyWeekday: [],
   types: [],
   npcs: [],
   worlds: [],
-  records: { bestDay: null, bestWeek: null, bestMonth: null },
+  records: { bestDay: null },
   comparison: {
-    currentKills: 12,
-    previousKills: 0,
     deltaKills: 12,
     deltaPercent: null,
-    currentThrough: "2026-09-06T12:00:00Z",
-    previousThrough: "2026-08-30T12:00:00Z",
-    partial: true,
   },
 };
 
@@ -144,7 +126,7 @@ it("shows failed kill statistics as unknown with a retry, not as zero kills", as
       undefined,
       {
         ...analyticsDefaults,
-        daily: [{ date: today, kills: 12, partial: false, worlds: [] }],
+        daily: [{ date: today, kills: 12, partial: false }],
       },
     ],
   });

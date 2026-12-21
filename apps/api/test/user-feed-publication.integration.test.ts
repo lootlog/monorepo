@@ -6,7 +6,10 @@ import { Effect, Schema } from "effect";
 import { UserFeedItem } from "@lootlog/protocol/feed";
 import { MessagingError, type PublishOptions } from "@lootlog/messaging";
 import { memberTable } from "#src/database/drizzle/organization.schema";
-import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
+import {
+  guildKillActivityTable,
+  guildKillBucketTable,
+} from "#src/database/drizzle/kill-statistics.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { makeUserFeed } from "../src/users/user-feed.js";
 import {
@@ -216,23 +219,33 @@ describe("personal Organization activity feed publication", () => {
     await run(create(owner, input));
     expect(publicationCount).toBe(1);
 
-    const acceptedSums = await client.query(
-      `SELECT kills FROM "GuildKillBucket" WHERE "guildId"=$1`,
-      [guild.id],
-    );
+    const counts = () =>
+      run(
+        database
+          .select({
+            npcId: guildKillBucketTable.npcId,
+            kills: guildKillBucketTable.kills,
+          })
+          .from(guildKillBucketTable)
+          .where(eq(guildKillBucketTable.guildId, guild.id))
+          .orderBy(guildKillBucketTable.npcId),
+      );
 
-    expect(acceptedSums.rows).toEqual([{ kills: 1 }]);
+    const events = () =>
+      run(
+        database
+          .select({ npcId: guildKillActivityTable.npcId })
+          .from(guildKillActivityTable)
+          .where(eq(guildKillActivityTable.guildId, guild.id))
+          .orderBy(guildKillActivityTable.npcId),
+      );
+
+    const accepted = { npcId: input.npc.id, kills: 1 };
+    expect(await counts()).toEqual([accepted]);
+    expect(await events()).toEqual([{ npcId: input.npc.id }]);
     expect((await run(makeUserFeed(database)(owner))).items[0]?.npc?.prof).toBe(
       "p",
     );
-    expect(
-      await run(
-        database
-          .select()
-          .from(guildKillActivityTable)
-          .where(eq(guildKillActivityTable.guildId, guild.id)),
-      ),
-    ).toHaveLength(1);
     await client.query(
       `CREATE FUNCTION reject_feed_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW."npcName"='FAIL_FEED_TEST' THEN RAISE EXCEPTION 'journal rejected'; END IF; RETURN NEW; END $$`,
     );
@@ -240,25 +253,33 @@ describe("personal Organization activity feed publication", () => {
       `CREATE TRIGGER reject_feed_test BEFORE INSERT ON "GuildKillActivity" FOR EACH ROW EXECUTE FUNCTION reject_feed_test()`,
     );
 
+    const retryable = {
+      ...input,
+      npc: { ...input.npc, id: 456, name: "FAIL_FEED_TEST" },
+    };
+
     try {
-      await run(
-        create(owner, {
-          ...input,
-          npc: { ...input.npc, id: 456, name: "FAIL_FEED_TEST" },
-        }),
-      );
+      await expect(run(create(owner, retryable))).rejects.toMatchObject({
+        _tag: "OperationError",
+        operation: "kills.create.write",
+      });
 
-      const sums = await client.query(
-        `SELECT kills FROM "GuildKillBucket" WHERE "guildId"=$1 AND "npcName"='FAIL_FEED_TEST'`,
-        [guild.id],
-      );
-
-      expect(sums.rows).toEqual([]);
+      expect(await counts()).toEqual([accepted]);
     } finally {
       await client.query(
         `DROP TRIGGER reject_feed_test ON "GuildKillActivity"`,
       );
       await client.query(`DROP FUNCTION reject_feed_test()`);
     }
+
+    await run(create(owner, retryable));
+    expect(await counts()).toEqual([
+      accepted,
+      { npcId: retryable.npc.id, kills: 1 },
+    ]);
+    expect(await events()).toEqual([
+      { npcId: input.npc.id },
+      { npcId: retryable.npc.id },
+    ]);
   });
 });

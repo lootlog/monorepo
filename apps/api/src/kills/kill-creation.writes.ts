@@ -5,6 +5,7 @@ import type { Effect } from "effect";
 import { activityFeedNpcCategory } from "@lootlog/domain/activity-feed";
 import type { KillLootRolls } from "@lootlog/domain/loot-rolls";
 import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
+import type { CreateKillRequest } from "#src/contracts/kills/schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   bossKillTable,
@@ -34,14 +35,6 @@ export type KillInput = {
   readonly lootRolls: KillLootRolls | null;
 };
 
-type CharacterInput = {
-  readonly characterId: string;
-  readonly name: string | null;
-  readonly level: number | null;
-  readonly profession: string | null;
-  readonly icon: string | null;
-};
-
 type Transaction = Parameters<
   Parameters<(typeof ApiDatabase.Service)["transaction"]>[0]
 >[0];
@@ -60,7 +53,14 @@ const descriptive = (input: KillInput) => ({
 });
 
 export const incrementUser =
-  (input: KillInput, character: CharacterInput, periodStart: Date): KillWrite =>
+  (
+    input: KillInput,
+    {
+      characterId,
+      character,
+    }: Pick<CreateKillRequest, "character" | "characterId">,
+    periodStart: Date,
+  ): KillWrite =>
   (transaction) => {
     const key = {
       discordUserId: input.userId,
@@ -68,13 +68,13 @@ export const incrementUser =
       npcId: input.npcId,
     };
 
-    const characterKey = { ...key, characterId: character.characterId };
+    const characterKey = { ...key, characterId };
 
     const characterDetails = {
-      name: character.name,
-      level: character.level,
-      profession: character.profession,
-      icon: character.icon,
+      name: character?.name ?? null,
+      level: character?.lvl ?? null,
+      profession: character?.prof ?? null,
+      icon: character?.icon ?? null,
     };
 
     const characterCount = {
@@ -138,7 +138,7 @@ export const incrementUser =
         .values({
           discordUserId: input.userId,
           world: input.world,
-          characterId: character.characterId,
+          characterId,
           ...characterDetails,
           kills: 1,
           firstKilledAt: input.lastKilledAt,
@@ -151,34 +151,34 @@ export const incrementUser =
             userKillCharacterTable.characterId,
           ],
           set:
-            character.name === null
+            characterDetails.name === null
               ? characterCount
               : { ...characterCount, ...characterDetails },
         }),
     ];
   };
 
-export const incrementMember =
+export const incrementMembers =
   (
-    input: KillInput & {
-      readonly guildId: string;
-      readonly memberId: number;
-    },
+    input: KillInput,
+    members: readonly { guildId: string; memberId: number }[],
     periodStart: Date,
   ): KillWrite =>
   (transaction) => {
-    const key = {
-      guildId: input.guildId,
-      memberId: input.memberId,
+    const rows = members.map(({ guildId, memberId }) => ({
+      guildId,
+      memberId,
       discordUserId: input.userId,
       world: input.world,
       npcId: input.npcId,
-    };
+      ...descriptive(input),
+      kills: 1,
+    }));
 
     return [
       transaction
         .insert(memberKillTotalTable)
-        .values({ ...key, ...descriptive(input), kills: 1 })
+        .values(rows)
         .onConflictDoUpdate({
           target: [
             memberKillTotalTable.guildId,
@@ -193,7 +193,7 @@ export const incrementMember =
         }),
       transaction
         .insert(memberKillBucketTable)
-        .values({ ...key, periodStart, ...descriptive(input), kills: 1 })
+        .values(rows.map((row) => ({ ...row, periodStart })))
         .onConflictDoUpdate({
           target: [
             memberKillBucketTable.guildId,
@@ -261,26 +261,35 @@ export const recordBossKill =
 
 const incrementGuildDay = (
   transaction: Transaction,
-  input: KillInput & { readonly guildId: string },
+  input: KillInput,
+  guildIds: string[],
   periodStart: Date,
 ) => {
   const hour = toStatsHour(periodStart);
+  const day = toStatsDate(periodStart);
+
+  const hours = Array.from({ length: 24 }, (_, index) =>
+    index === hour ? 1 : 0,
+  );
+
   const table = guildKillDayTable;
   const slot = sql.raw(String(hour));
 
   return transaction
     .insert(table)
-    .values({
-      guildId: input.guildId,
-      world: input.world,
-      npcId: input.npcId,
-      day: toStatsDate(periodStart),
-      npcName: input.npcName,
-      npcType: input.npcType,
-      npcLvl: input.npcLvl,
-      kills: 1,
-      hours: Array.from({ length: 24 }, (_, index) => (index === hour ? 1 : 0)),
-    })
+    .values(
+      guildIds.map((guildId) => ({
+        guildId,
+        world: input.world,
+        npcId: input.npcId,
+        day,
+        npcName: input.npcName,
+        npcType: input.npcType,
+        npcLvl: input.npcLvl,
+        kills: 1,
+        hours,
+      })),
+    )
     .onConflictDoUpdate({
       target: [table.guildId, table.world, table.npcId, table.day],
       set: {
@@ -293,69 +302,65 @@ const incrementGuildDay = (
     });
 };
 
-export const incrementGuild =
-  (
-    input: KillInput & { readonly guildId: string },
-    periodStart: Date,
-  ): KillWrite =>
-  (transaction) => [
-    transaction
-      .insert(guildKillTotalTable)
-      .values({
-        guildId: input.guildId,
-        world: input.world,
-        npcId: input.npcId,
-        ...descriptive(input),
-        kills: 1,
-      })
-      .onConflictDoUpdate({
-        target: [
-          guildKillTotalTable.guildId,
-          guildKillTotalTable.world,
-          guildKillTotalTable.npcId,
-        ],
-        set: {
-          kills: sql`${guildKillTotalTable.kills} + 1`,
-          ...descriptive(input),
-        },
-      }),
-    transaction
-      .insert(guildKillBucketTable)
-      .values({
-        periodStart,
-        guildId: input.guildId,
-        world: input.world,
-        npcId: input.npcId,
-        ...descriptive(input),
-        kills: 1,
-      })
-      .onConflictDoUpdate({
-        target: [
-          guildKillBucketTable.guildId,
-          guildKillBucketTable.world,
-          guildKillBucketTable.npcId,
-          guildKillBucketTable.periodStart,
-        ],
-        set: {
-          kills: sql`${guildKillBucketTable.kills} + 1`,
-          ...descriptive(input),
-        },
-      }),
-    incrementGuildDay(transaction, input, periodStart),
-    ...(activityFeedNpcCategory(input.npcType) !== "OTHER"
-      ? [
-          transaction.insert(guildKillActivityTable).values({
-            id: Bun.randomUUIDv7(),
-            guildId: input.guildId,
-            world: input.world,
-            npcId: input.npcId,
-            npcName: input.npcName,
-            npcType: input.npcType,
-            npcLvl: input.npcLvl,
-            npcProf: input.npcProf,
-            npcIcon: input.npcIcon,
-            occurredAt: input.lastKilledAt,
-          }),
-        ]
-      : []),
-  ];
+export const incrementGuilds =
+  (input: KillInput, guildIds: string[], periodStart: Date): KillWrite =>
+  (transaction) => {
+    const rows = guildIds.map((guildId) => ({
+      guildId,
+      world: input.world,
+      npcId: input.npcId,
+      ...descriptive(input),
+      kills: 1,
+    }));
+
+    return [
+      transaction
+        .insert(guildKillTotalTable)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: [
+            guildKillTotalTable.guildId,
+            guildKillTotalTable.world,
+            guildKillTotalTable.npcId,
+          ],
+          set: {
+            kills: sql`${guildKillTotalTable.kills} + 1`,
+            ...descriptive(input),
+          },
+        }),
+      transaction
+        .insert(guildKillBucketTable)
+        .values(rows.map((row) => ({ ...row, periodStart })))
+        .onConflictDoUpdate({
+          target: [
+            guildKillBucketTable.guildId,
+            guildKillBucketTable.world,
+            guildKillBucketTable.npcId,
+            guildKillBucketTable.periodStart,
+          ],
+          set: {
+            kills: sql`${guildKillBucketTable.kills} + 1`,
+            ...descriptive(input),
+          },
+        }),
+      incrementGuildDay(transaction, input, guildIds, periodStart),
+      ...(activityFeedNpcCategory(input.npcType) !== "OTHER"
+        ? [
+            transaction.insert(guildKillActivityTable).values(
+              guildIds.map((guildId) => ({
+                id: Bun.randomUUIDv7(),
+                guildId,
+                world: input.world,
+                npcId: input.npcId,
+                npcName: input.npcName,
+                npcType: input.npcType,
+                npcLvl: input.npcLvl,
+                npcProf: input.npcProf,
+                npcIcon: input.npcIcon,
+                occurredAt: input.lastKilledAt,
+              })),
+            ),
+          ]
+        : []),
+    ];
+  };

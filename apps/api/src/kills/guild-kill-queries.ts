@@ -1,19 +1,15 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
-import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { DateTime, Effect, Schema } from "effect";
 import { sum } from "es-toolkit";
 import type { Period } from "@lootlog/schema/http-scalars";
 import {
-  GUILD_TOP_KILLERS_DEFAULT_LIMIT,
   GUILD_TOP_NPCS_DEFAULT_LIMIT,
   GuildKillStatsBody,
-  GuildTopKillersByTypeResponse,
   GuildTopNpcsResponse,
   NPC_KILLERS_DEFAULT_LIMIT,
   NpcKillersResponse,
   type GuildKillStatsQuery as GetGuildKillStatsDto,
-  type GuildTopKillersQuery,
   type GuildTopNpcsQuery,
 } from "#src/contracts/kills/schemas";
 import type { MemberSummary } from "#src/contracts/shared";
@@ -83,26 +79,17 @@ export const makeGuildKillQueries = (
           load: Effect.gen(function* () {
             const timelineUnit = getKillTimelineUnit(period);
 
-            const [memberStats, guildSummary, timeline, hourlyWeekday] =
+            const [memberStats, guildSummary, { timeline, hourlyWeekday }] =
               yield* Effect.all(
                 [
                   persistence.groupMemberStats(filter),
                   persistence.groupGuildSummaries(filter),
-                  persistence.guildKillTimeline(filter, timelineUnit),
-                  persistence.guildKillHourlyWeekday(filter),
+                  persistence.guildKillCharts(filter, timelineUnit),
                 ],
                 { concurrency: "unbounded" },
               );
 
             const now = yield* DateTime.nowAsDate;
-
-            const members = yield* persistence.findMembers([
-              ...new Set(memberStats.map((stat) => stat.memberId)),
-            ]);
-
-            const membersById = new Map(
-              members.map((member) => [member.id, member] as const),
-            );
 
             const killsByType: Record<string, number> = {};
             let guildUniqueKills = 0;
@@ -131,25 +118,17 @@ export const makeGuildKillQueries = (
               participationsByType[stat.npcType] =
                 (participationsByType[stat.npcType] ?? 0) + memberKills;
               totalMemberParticipations += memberKills;
-              const existing = ranking.get(stat.memberId);
+              const { member } = stat;
 
-              if (existing) {
-                existing.totalParticipations += memberKills;
-                existing.participationsByType[stat.npcType] =
-                  (existing.participationsByType[stat.npcType] ?? 0) +
-                  memberKills;
-                continue;
-              }
+              const entry = ranking.get(member.id) ?? {
+                member,
+                totalParticipations: 0,
+                participationsByType: {},
+              };
 
-              const member = membersById.get(stat.memberId);
-
-              if (member) {
-                ranking.set(stat.memberId, {
-                  member,
-                  totalParticipations: memberKills,
-                  participationsByType: { [stat.npcType]: memberKills },
-                });
-              }
+              entry.totalParticipations += memberKills;
+              entry.participationsByType[stat.npcType] = memberKills;
+              ranking.set(member.id, entry);
             }
 
             return {
@@ -161,17 +140,14 @@ export const makeGuildKillQueries = (
               },
               memberRanking: Array.from(ranking.values()).sort(
                 (left, right) =>
-                  right.totalParticipations - left.totalParticipations,
+                  right.totalParticipations - left.totalParticipations ||
+                  left.member.id - right.member.id,
               ),
               timeline: {
                 unit: timelineUnit,
                 untimedKills: periodStart
                   ? 0
-                  : Math.max(
-                      0,
-                      guildUniqueKills -
-                        sum(timeline.map(({ kills }) => kills)),
-                    ),
+                  : Math.max(0, guildUniqueKills - sum([...timeline.values()])),
                 points: fillKillTimeline(
                   timeline,
                   timelineUnit,
@@ -224,64 +200,6 @@ export const makeGuildKillQueries = (
       );
     });
 
-  const getGuildTopKillersByType = (
-    guildId: string,
-    accessPolicy: AccessPolicy,
-    roles: ReadonlyArray<KillQueryRole>,
-    npcTypes: ReadonlyArray<NpcType>,
-    query: GuildTopKillersQuery,
-  ) =>
-    Effect.gen(function* () {
-      const visibility = context(accessPolicy, roles);
-      const limit = query.limit ?? GUILD_TOP_KILLERS_DEFAULT_LIMIT;
-      const period = resolveKillStatsPeriod(query.period);
-      const periodStart = yield* currentStatsPeriodStart(period);
-
-      return yield* protect(
-        "kills.guild-top-killers",
-        cachedStaleKillQuery({
-          cache,
-          key: buildKillQueryCacheKey("guild-top-killers", guildId, {
-            limit,
-            npcTypes,
-            period,
-            visibility: visibility.cacheScope,
-          }),
-          schema: GuildTopKillersByTypeResponse,
-          load: persistence
-            .topMembersByType(
-              {
-                guildId,
-                npc: { npcTypes },
-                ...visibility.filter,
-                periodStart,
-              },
-              limit,
-            )
-            .pipe(
-              Effect.map((stats) =>
-                Object.fromEntries(
-                  npcTypes.map((npcType) => [
-                    npcType,
-                    stats
-                      .filter((stat) => stat.npcType === npcType)
-                      .map((stat) => ({
-                        member: {
-                          id: stat.memberId,
-                          name: stat.memberName,
-                          avatar: stat.memberAvatar,
-                          userId: stat.memberUserId,
-                        },
-                        totalParticipations: stat.totalParticipations,
-                      })),
-                  ]),
-                ),
-              ),
-            ),
-        }).pipe(Effect.map(({ value }) => value)),
-      );
-    });
-
   const getNpcKillers = (
     guildId: string,
     accessPolicy: AccessPolicy,
@@ -317,44 +235,32 @@ export const makeGuildKillQueries = (
           }),
           schema: Schema.NullOr(NpcKillersResponse),
           load: Effect.gen(function* () {
-            const [killers, summaries, memberNpc] = yield* Effect.all(
+            const [killers, summary, memberNpc] = yield* Effect.all(
               [
                 persistence.topNpcKillers(filter, limit),
-                persistence.topGuildNpcs(filter, 1),
+                persistence.guildNpcSummary(filter),
                 persistence.findMemberNpcMetadata(filter),
               ],
               { concurrency: "unbounded" },
             );
 
-            const fallback =
-              !memberNpc && summaries.length === 0
-                ? yield* persistence.topGuildNpcs(
-                    { guildId, npcId, ...visibility.filter },
-                    1,
-                  )
-                : [];
-
-            const summary = summaries[0] ?? fallback[0];
-
             const npc =
               memberNpc ??
-              (summary
-                ? {
-                    npcId: summary.npcId,
-                    npcName: summary.npcName,
-                    npcType: summary.npcType,
-                    npcLvl: summary.npcLvl,
-                    npcProf: summary.npcProf,
-                    npcIcon: summary.npcIcon,
-                  }
-                : null);
+              summary ??
+              (world || periodStart
+                ? yield* persistence.guildNpcSummary({
+                    guildId,
+                    npcId,
+                    ...visibility.filter,
+                  })
+                : undefined);
 
             if (!npc) return null;
 
             return {
               npc: {
                 ...npc,
-                uniqueGuildKills: summaries[0]?.uniqueKills ?? 0,
+                uniqueGuildKills: summary?.uniqueGuildKills ?? 0,
                 totalMemberParticipations:
                   killers[0]?.totalMemberParticipations ?? 0,
               },
@@ -371,7 +277,6 @@ export const makeGuildKillQueries = (
   return {
     getGuildKillStats,
     getGuildTopNpcs,
-    getGuildTopKillersByType,
     getNpcKillers,
   } as const;
 };

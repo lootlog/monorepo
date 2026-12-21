@@ -2,7 +2,6 @@ import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import type { BoundaryDecoder } from "#src/shared/schema/json";
 import type { makeUserFeed } from "#src/users/user-feed";
 import { Effect, Schema } from "effect";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import type { UserKillQueries } from "#src/kills/user-kill-queries";
 import type { MemberKillQuery } from "#src/kills/member-kill-query";
 import type { GuildKillQueries } from "#src/kills/guild-kill-queries";
@@ -78,16 +77,6 @@ const lootOperation = <A>(
     withAdapterSpan(operationId, "loots"),
   );
 
-const mutableNpcTypes = <
-  Item,
-  T extends { readonly npcTypes?: ReadonlyArray<Item> },
->(
-  query: T,
-) => ({
-  ...query,
-  npcTypes: query.npcTypes ? [...query.npcTypes] : undefined,
-});
-
 const mutableLootQuery = <
   T extends {
     readonly npcs?: ReadonlyArray<string>;
@@ -138,8 +127,8 @@ export const recordsDataLayer = (services: RecordsServices) => {
         services.guildKillQueries.getGuildKillStats(
           caller.guild.id,
           caller.accessPolicy,
-          [...caller.roles],
-          mutableNpcTypes(query),
+          caller.roles,
+          query,
         ),
       ),
     getUserFeed: (caller, query) =>
@@ -159,21 +148,15 @@ export const recordsDataLayer = (services: RecordsServices) => {
         "getUserKillCharacters",
         services.userKillQueries.getUserKillCharacters(caller.discordId),
       ),
-    getUserKillStats: (caller, query) =>
+    getUserKillStats: (caller) =>
       lootOperation(
         "getUserKillStats",
-        services.userKillQueries.getUserKillStats(
-          caller.discordId,
-          mutableNpcTypes(query),
-        ),
+        services.userKillQueries.getUserKillStats(caller.discordId),
       ),
     getUserNpcKills: (caller, query) =>
       lootOperation(
         "getUserNpcKills",
-        services.userKillQueries.getUserNpcKills(
-          caller.discordId,
-          mutableNpcTypes(query),
-        ),
+        services.userKillQueries.getUserNpcKills(caller.discordId, query),
       ),
     getGuildTopNpcs: (caller, query) =>
       lootOperation(
@@ -181,18 +164,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
         services.guildKillQueries.getGuildTopNpcs(
           caller.guild.id,
           caller.accessPolicy,
-          [...caller.roles],
-          query,
-        ),
-      ),
-    getGuildTopKillersByType: (caller, query) =>
-      lootOperation(
-        "getGuildTopKillersByType",
-        services.guildKillQueries.getGuildTopKillersByType(
-          caller.guild.id,
-          caller.accessPolicy,
-          [...caller.roles],
-          [NpcType.TITAN, NpcType.HERO, NpcType.EVENT_HERO],
+          caller.roles,
           query,
         ),
       ),
@@ -202,7 +174,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
         services.guildKillQueries.getNpcKillers(
           caller.guild.id,
           caller.accessPolicy,
-          [...caller.roles],
+          caller.roles,
           npcId,
           query.limit,
           query.world,
@@ -216,8 +188,8 @@ export const recordsDataLayer = (services: RecordsServices) => {
           caller.guild.id,
           memberId,
           caller.accessPolicy,
-          [...caller.roles],
-          mutableNpcTypes(query),
+          caller.roles,
+          query,
         ),
       ),
     fetchLoots: (caller, query) =>

@@ -3,17 +3,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetUserKillActivityQueryKey,
   getGetUserKillAnalyticsQueryKey,
+  getGetUserKillCharactersQueryKey,
   getGetUserKillStatsQueryKey,
   getGetUserNpcKillsQueryKey,
 } from "@lootlog/client/main";
 import type { GatewayClient } from "@/lib/gateway-client";
 
-const queryKeys = [
-  getGetUserKillStatsQueryKey(),
-  getGetUserKillActivityQueryKey(),
-  getGetUserKillAnalyticsQueryKey(),
-  getGetUserNpcKillsQueryKey(),
-];
+const killPaths = new Set<unknown>([
+  getGetUserKillCharactersQueryKey()[0],
+  getGetUserKillStatsQueryKey()[0],
+  getGetUserKillActivityQueryKey()[0],
+  getGetUserKillAnalyticsQueryKey()[0],
+  getGetUserNpcKillsQueryKey()[0],
+]);
 
 export function useKillStatsUpdates(socket: Pick<GatewayClient, "on" | "off">) {
   const queryClient = useQueryClient();
@@ -27,9 +29,9 @@ export function useKillStatsUpdates(socket: Pick<GatewayClient, "on" | "off">) {
       timer = setTimeout(() => {
         timer = undefined;
 
-        for (const queryKey of queryKeys) {
-          void queryClient.invalidateQueries({ queryKey });
-        }
+        void queryClient.invalidateQueries({
+          predicate: ({ queryKey }) => killPaths.has(queryKey[0]),
+        });
       }, 1_000);
     };
 

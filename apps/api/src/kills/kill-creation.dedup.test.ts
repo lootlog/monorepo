@@ -98,14 +98,14 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
       database
         .insert(guildTable)
         .values(
-          ["123", "456"].map((id) =>
+          ["123", "456", "789", "999"].map((id) =>
             createGuildFixture({ id, ownerId: "discord-1" }),
           ),
         ),
     );
     await boundary.run(
       database.insert(memberTable).values(
-        ["123", "456"].map((guildId, index) =>
+        ["123", "456", "789", "999"].map((guildId, index) =>
           createMemberFixture({
             id: index + 1,
             guildId,
@@ -120,7 +120,7 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
         userId: "discord-1",
         accountId: payload.accountId,
         characterId: payload.characterId,
-        catchingGuildIds: ["123", "456"],
+        catchingGuildIds: ["789", "123", "456"],
         updatedAt: fixedNow,
       }),
     );
@@ -160,7 +160,7 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
       await boundary.run(database.select().from(userKillBucketTable)),
     ).toEqual([]);
     expect(await boundary.run(personalRequest)).toEqual({
-      updated: 1,
+      updated: 2,
     });
     expect(await boundary.run(personalRequest)).toEqual({
       deduplicated: true,
@@ -173,14 +173,30 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
     await hinted.promise;
     expect(personalHints).toEqual(["user"]);
 
+    expect(
+      await boundary.run(
+        database
+          .select({
+            guildId: memberKillTotalTable.guildId,
+            memberId: memberKillTotalTable.memberId,
+          })
+          .from(memberKillTotalTable)
+          .orderBy(memberKillTotalTable.guildId),
+      ),
+    ).toEqual([
+      { guildId: "123", memberId: 1 },
+      { guildId: "456", memberId: 2 },
+      { guildId: "789", memberId: 3 },
+    ]);
+
     for (const [table, kills] of [
       [userKillTotalTable, [1]],
       [userKillBucketTable, [1]],
-      [memberKillTotalTable, [1, 1]],
-      [memberKillBucketTable, [1, 1]],
-      [guildKillTotalTable, [1, 1]],
-      [guildKillBucketTable, [1, 1]],
-      [guildKillDayTable, [1, 1]],
+      [memberKillTotalTable, [1, 1, 1]],
+      [memberKillBucketTable, [1, 1, 1]],
+      [guildKillTotalTable, [1, 1, 1]],
+      [guildKillBucketTable, [1, 1, 1]],
+      [guildKillDayTable, [1, 1, 1]],
     ] as const) {
       expect(
         (await boundary.run(database.select().from(table))).map(

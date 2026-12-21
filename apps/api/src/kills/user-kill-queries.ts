@@ -4,40 +4,20 @@ import type {
   UserKillAnalyticsQuery,
   UserKillActivityQuery,
 } from "#src/contracts/kills/analytics-schemas";
-import {
-  decodeNpcKillPageCursor,
-  readNpcKillPage,
-  toNpcKillPage,
-} from "./npc-kill-page.js";
-import { and, desc, eq, sql } from "drizzle-orm";
-import { Effect, type Schema } from "effect";
+import { resolveNpcKillPage, readNpcKillPage } from "./npc-kill-page.js";
+import { and, desc, eq, sum } from "drizzle-orm";
+import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { userKillCharacterTable } from "#src/database/drizzle/kill-statistics.schema";
 import {
-  USER_TOP_NPCS_DEFAULT_LIMIT,
-  UserKillStatsResponse,
-  UserNpcKillsResponse,
-  type UserKillStatsQuery as GetUserKillStatsDto,
-  type UserNpcKillsQuery as GetUserNpcKillsDto,
-} from "#src/contracts/kills/schemas";
-import { DEFAULT_PAGE_SIZE } from "#src/shared/keyset-page";
-import { npcConditions, type KillNpcFilter } from "./kill-stats.repository.js";
+  userKillCharacterTable,
+  userKillTotalTable,
+  userKillBucketTable,
+} from "#src/database/drizzle/kill-statistics.schema";
+import type { UserNpcKillsQuery as GetUserNpcKillsDto } from "#src/contracts/kills/schemas";
+import { npcConditions } from "./kill-stats.repository.js";
 
-import {
-  buildKillQueryCacheKey,
-  type KillQueryCache,
-} from "./kill-query-support.js";
-import {
-  currentStatsPeriodStart,
-  resolveKillStatsPeriod,
-} from "./kill-stats-period.js";
-import {
-  npcFields,
-  userKillSource,
-  type UserKillSource,
-} from "./kill-source.js";
-
-const CACHE_TTL_SECONDS = 30;
+import type { KillQueryCache } from "./kill-query-support.js";
+import { killPeriodCondition } from "./kill-source.js";
 
 export const makeUserKillQueries = (
   database: typeof ApiDatabase.Service,
@@ -45,161 +25,56 @@ export const makeUserKillQueries = (
 ) => {
   const protect = adapterOperation("kills.drizzle");
 
-  const statsCondition = (
-    source: UserKillSource,
+  const getUserKillStats = (userId: string) =>
+    protect(
+      "kills.user-overview",
+      database
+        .select({
+          world: userKillTotalTable.world,
+          kills: sum(userKillTotalTable.kills).mapWith(Number),
+        })
+        .from(userKillTotalTable)
+        .where(eq(userKillTotalTable.discordUserId, userId))
+        .groupBy(userKillTotalTable.world)
+        .orderBy(userKillTotalTable.world)
+        .pipe(
+          Effect.map((rows) => ({
+            totalKills: rows.reduce(
+              (total, row) => total + (row.kills ?? 0),
+              0,
+            ),
+            worlds: rows.map((row) => row.world),
+          })),
+        ),
+    );
+
+  const getUserNpcKills = Effect.fn("kills.user-npcs")(function* (
     userId: string,
-    options: KillNpcFilter,
-  ) =>
-    and(
+    query: GetUserNpcKillsDto,
+  ) {
+    const { limit, after, periodStart, npc, page } =
+      yield* resolveNpcKillPage(query);
+
+    const source = periodStart ? userKillBucketTable : userKillTotalTable;
+
+    const condition = and(
       eq(source.discordUserId, userId),
-      ...npcConditions(source, {
-        ...options,
-        npcTypes: options.npcTypes?.length ? options.npcTypes : undefined,
+      killPeriodCondition(source, periodStart),
+      ...npcConditions(source, npc),
+    );
+
+    const { npcs, total } = yield* protect(
+      "kills.user-npcs.query",
+      readNpcKillPage(database, source, condition, {
+        limit: limit + 1,
+        after,
+        sortBy: query.sortBy,
+        sortOrder: query.sortOrder,
       }),
     );
 
-  const readStats = (
-    userId: string,
-    options: KillNpcFilter & {
-      readonly periodStart?: Date;
-    },
-  ) => {
-    const source = userKillSource(options.periodStart);
-
-    const fields = {
-      world: source.world,
-      ...npcFields(source),
-    };
-
-    const condition = statsCondition(source, userId, options);
-
-    if (!options.periodStart) {
-      return database
-        .select({ ...fields, totalKills: source.kills })
-        .from(source)
-        .where(condition)
-        .orderBy(source.world, source.npcId);
-    }
-
-    return database
-      .selectDistinctOn([source.world, source.npcId], {
-        ...fields,
-        totalKills:
-          sql<number>`sum(${source.kills}) over (partition by ${source.world}, ${source.npcId})`.mapWith(
-            Number,
-          ),
-      })
-      .from(source)
-      .where(condition)
-      .orderBy(source.world, source.npcId, desc(source.lastKilledAt));
-  };
-
-  const cached = <S extends Schema.ConstraintDecoder<unknown>>(
-    userId: string,
-    key: string,
-    label: string,
-    schema: S,
-    load: Effect.Effect<S["Type"], unknown>,
-  ) =>
-    protect(
-      `kills.cache.${label}`,
-      cache.getOrSet(key, schema, load, CACHE_TTL_SECONDS, [
-        `kill-stats:user:${userId}`,
-      ]),
-    );
-
-  const getUserKillStats = (userId: string, query: GetUserKillStatsDto) =>
-    Effect.gen(function* () {
-      const npcTypes = query.npcType
-        ? [query.npcType, ...(query.npcTypes ?? [])]
-        : query.npcTypes;
-
-      const period = resolveKillStatsPeriod(query.period);
-      const periodStart = yield* currentStatsPeriodStart(period);
-
-      return yield* cached(
-        userId,
-        buildKillQueryCacheKey("user-overview", userId, {
-          query: { ...query, npcTypes, period },
-        }),
-        "user kill stats",
-        UserKillStatsResponse,
-        protect(
-          "kills.user-overview.query",
-          Effect.suspend(() =>
-            readStats(userId, { world: query.world, npcTypes, periodStart }),
-          ).pipe(
-            Effect.map((stats) => {
-              const killsByType: Record<string, number> = {};
-              const killsByWorld: Record<string, number> = {};
-              let totalKills = 0;
-
-              for (const stat of stats) {
-                killsByType[stat.npcType] =
-                  (killsByType[stat.npcType] ?? 0) + stat.totalKills;
-                killsByWorld[stat.world] =
-                  (killsByWorld[stat.world] ?? 0) + stat.totalKills;
-                totalKills += stat.totalKills;
-              }
-
-              return {
-                overview: { totalKills, killsByType, killsByWorld },
-                topNpcs: stats
-                  .sort((left, right) => right.totalKills - left.totalKills)
-                  .slice(0, query.topNpcsLimit ?? USER_TOP_NPCS_DEFAULT_LIMIT)
-                  .map(({ world: _world, ...npc }) => npc),
-              };
-            }),
-          ),
-        ),
-      );
-    });
-
-  const getUserNpcKills = (userId: string, query: GetUserNpcKillsDto) =>
-    Effect.gen(function* () {
-      const limit = query.limit ?? DEFAULT_PAGE_SIZE;
-      const period = resolveKillStatsPeriod(query.period);
-      const periodStart = yield* currentStatsPeriodStart(period);
-      const { cursor, limit: _limit, ...filters } = { ...query, period };
-
-      return yield* decodeNpcKillPageCursor(cursor, filters).pipe(
-        Effect.flatMap((after) =>
-          cached(
-            userId,
-            buildKillQueryCacheKey("user-npcs", userId, {
-              filters,
-              after,
-              limit,
-            }),
-            "user npc kills",
-            UserNpcKillsResponse,
-            protect(
-              "kills.user-npcs.query",
-              Effect.suspend(() => {
-                const source = userKillSource(periodStart);
-
-                return readNpcKillPage(
-                  database,
-                  source,
-                  statsCondition(source, userId, query),
-                  {
-                    limit: limit + 1,
-                    after,
-                    sortBy: query.sortBy,
-                    sortOrder: query.sortOrder,
-                  },
-                );
-              }).pipe(
-                Effect.map(({ npcs, total }) => ({
-                  ...toNpcKillPage(npcs, limit, filters, query.sortBy),
-                  total,
-                })),
-              ),
-            ),
-          ),
-        ),
-      );
-    });
+    return { ...page(npcs), total };
+  });
 
   const getUserKillCharacters = (userId: string) =>
     protect(
@@ -212,9 +87,6 @@ export const makeUserKillQueries = (
           level: userKillCharacterTable.level,
           profession: userKillCharacterTable.profession,
           icon: userKillCharacterTable.icon,
-          kills: userKillCharacterTable.kills,
-          firstKilledAt: userKillCharacterTable.firstKilledAt,
-          lastKilledAt: userKillCharacterTable.lastKilledAt,
         })
         .from(userKillCharacterTable)
         .where(eq(userKillCharacterTable.discordUserId, userId))
@@ -225,11 +97,7 @@ export const makeUserKillQueries = (
         )
         .pipe(
           Effect.map((characters) => ({
-            characters: characters.map((character) => ({
-              ...character,
-              firstKilledAt: character.firstKilledAt.toISOString(),
-              lastKilledAt: character.lastKilledAt.toISOString(),
-            })),
+            characters,
           })),
         ),
     );

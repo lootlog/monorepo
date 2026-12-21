@@ -73,7 +73,7 @@ const services = Effect.gen(function* () {
 
   return {
     memberId: owner.id,
-    member: makeMemberKillQuery(persistence, cache),
+    member: makeMemberKillQuery(persistence),
     personal: makeUserKillQueries(db, cache),
   };
 });
@@ -529,27 +529,16 @@ for (const period of ["all", "24h"] as const) {
     );
   });
 
-  test(`personal overview retains world-specific NPC groups while pages merge worlds (${period})`, async () => {
+  test(`personal overview lists worlds while pages merge worlds (${period})`, async () => {
     await runtime.runPromise(
       Effect.gen(function* () {
         const service = yield* services;
 
-        const overview = yield* service.personal.getUserKillStats(userId, {
-          period,
-          topNpcsLimit: 10,
-        });
-
-        expect(overview.overview).toEqual({
+        const overview = yield* service.personal.getUserKillStats(userId);
+        expect(overview).toEqual({
           totalKills: 52,
-          killsByType: { ELITE2: 19, HERO: 3, TITAN: 30 },
-          killsByWorld: { a: 43, b: 3, c: 5, d: 1 },
+          worlds: ["a", "b", "c", "d"],
         });
-        expect(overview.topNpcs).toHaveLength(6);
-        expect(
-          overview.topNpcs
-            .filter((npc) => npc.npcId === 7)
-            .map((npc) => npc.totalKills),
-        ).toEqual([5, 3, 2, 1]);
 
         const page = yield* service.personal.getUserNpcKills(userId, {
           period,

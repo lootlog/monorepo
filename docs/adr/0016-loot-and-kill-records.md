@@ -66,10 +66,11 @@ must keep consistent.
 
 ### Kill submission
 
-- **`writeKill`** and kill dedup claims (`apps/api/src/kills/kill-creation.ts`): every Redis claim is released unless the single write transaction commits, so a retry can write what a failure rolled back. Personal and Organization claims run independently and both finish before results are read, and a failed personal dedup still prevents every Organization write.
-- **Kill write order** (`apps/api/src/kills/kill-creation.ts`): personal rows first, then each Organization in id order, then shared boss rows, so no transaction holds a shared row while waiting for another's.
-- **`recordBossKill`** and **`bossKilledAt`** (`apps/api/src/kills/kill-creation.ts`): every report of one boss kill takes the first report's time from a shared Redis key (`buildBossKillDedupKey`), and adding an Organization again changes nothing, so the kill is recorded once in `BossKill`. The first report naming the party fills the party columns via `coalesce`.
-- **`incrementUser`** (`apps/api/src/kills/kill-creation.ts`): writes account-wide and per-character rows together, so a kill counts for its character exactly when it counts for the account.
+- **`writeKill`** (`apps/api/src/kills/kill-creation.ts`): wait for every concurrent claim before handling failures. A failed claim or transaction fails the request and releases acquired tokens so the client can retry. Commit and removal of the local release list are uninterruptible together. Cancellation during post-commit work must leave the Redis tokens in place.
+- **`incrementMembers` and `incrementGuilds`** (`apps/api/src/kills/kill-creation.writes.ts`): resolve writable Organizations and active Members in Organization id order. Write personal rows first, then batch each Member and Organization table in that order, then enqueue follow-ups and merge shared boss records last. This keeps overlapping transactions in the same lock order.
+- **`userKillAnalyticsSql`** (`apps/api/src/kills/user-kill-analytics-query.ts`): aggregate hourly counts before Warsaw calendar conversion. Resolve metadata at the latest matching bucket by the entire scoped key. Limit the ranking after computing totals so previews agree with the full analytics view.
+- **Kill read cache** (`apps/api/src/kills/kill-query-support.ts`): lifetime summaries and cursor pages read directly. Personal calendar and analytics responses are scoped to the User, filters and current hour, expire after 30 seconds and are invalidated after a personal write. Organization summaries and rankings share results only within a matching Organization and visibility scope. Versioned keys keep old projections out of the new read path.
+- **`incrementUser`** (`apps/api/src/kills/kill-creation.writes.ts`): writes account-wide and per-character rows together, so a kill counts for its character exactly when it counts for the account.
 
 ### Kill statistics storage
 

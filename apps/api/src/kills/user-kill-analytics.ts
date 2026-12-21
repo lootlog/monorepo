@@ -1,4 +1,4 @@
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
+import { decodeKillAggregate } from "./kill-source.js";
 import { DateTime, Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -18,7 +18,11 @@ import {
   type UserKillAnalyticsScope,
 } from "./user-kill-analytics-query.js";
 import { maxBy } from "es-toolkit";
-import { addStatsDays, toStatsDate } from "./kill-stats-period.js";
+import {
+  createKillHeatmap,
+  addStatsDays,
+  toStatsDate,
+} from "./kill-stats-period.js";
 
 const RawDaily = Schema.Struct({
   date: Schema.String,
@@ -45,14 +49,10 @@ const RawNpc = Schema.Struct({
   totalKills: Schema.Finite,
   previousKills: Schema.Finite,
   comparisonKills: Schema.Finite,
-  deltaKills: Schema.Finite,
 });
 
 const RawAnalytics = Schema.Struct({
   ...RawBase.fields,
-  currentKills: Schema.Finite,
-  previousKills: Schema.Finite,
-  uniqueNpcs: Schema.Finite,
   hourlyWeekday: Schema.Array(
     Schema.Struct({
       weekday: Schema.Finite,
@@ -64,18 +64,22 @@ const RawAnalytics = Schema.Struct({
     Schema.Struct({
       npcType: Schema.String,
       totalKills: Schema.Finite,
-      uniqueNpcs: Schema.Finite,
     }),
   ),
   npcs: Schema.Array(RawNpc),
   worldComparisons: Schema.Array(
     Schema.Struct({
+      totalKills: Schema.Finite,
       world: Schema.String,
       comparisonKills: Schema.Finite,
       previousKills: Schema.Finite,
     }),
   ),
 });
+
+const decodeAnalytics = decodeKillAggregate(RawAnalytics);
+
+const decodeActivity = decodeKillAggregate(RawBase);
 
 type DailyPoint = UserKillActivityResponse["daily"][number];
 
@@ -86,7 +90,7 @@ export const buildKillActivity = (
   raw: typeof RawBase.Type,
   range: KillAnalyticsRange,
   scope: UserKillAnalyticsScope = {},
-): UserKillActivityResponse => {
+) => {
   const untimedKills = Math.max(0, raw.allTimeKills - raw.timedKills);
 
   const historyStart = scope.characterId
@@ -127,87 +131,28 @@ export const buildKillActivity = (
     };
   });
 
-  const coverage = scope.characterId
-    ? firstDate === null || firstDate === undefined
-      ? "unavailable"
-      : firstDate > range.startDate
-        ? "partial"
-        : "complete"
-    : raw.timedKills === 0 && raw.allTimeKills > 0
-      ? "unavailable"
-      : raw.allTimeKills !== raw.timedKills
-        ? "partial"
-        : "complete";
+  const coverage: UserKillAnalyticsResponse["meta"]["coverage"] =
+    scope.characterId
+      ? firstDate === null || firstDate === undefined
+        ? "unavailable"
+        : firstDate > range.startDate
+          ? "partial"
+          : "complete"
+      : raw.timedKills === 0 && raw.allTimeKills > 0
+        ? "unavailable"
+        : raw.allTimeKills !== raw.timedKills
+          ? "partial"
+          : "complete";
 
   return {
     meta: {
-      timezone: MARGONEM_TIME_ZONE,
-      generatedAt: range.generatedAt,
-      days: range.days,
-      world: scope.world ?? null,
       characterId: scope.characterId ?? null,
       trackedSince: raw.trackedSince,
-      startDate: range.startDate,
       endDate: range.endDate,
-      firstBucketAt: raw.firstBucketAt,
       coverage,
-      allTimeKills: raw.allTimeKills,
-      timedKills: raw.timedKills,
-      untimedKills,
-      includesCurrentHour: true,
     },
     daily,
   };
-};
-
-type PeriodRecord = {
-  startDate: string;
-  endDate: string;
-  kills: number;
-  partial: boolean;
-};
-
-const periodRecords = (
-  daily: ReadonlyArray<DailyPoint>,
-  unit: "week" | "month",
-) => {
-  const periods: PeriodRecord[] = [];
-
-  for (const point of daily) {
-    if (point.kills === null) continue;
-    const previous = periods.at(-1);
-
-    if (previous && point.date <= previous.endDate) {
-      previous.kills += point.kills;
-      previous.partial ||= point.partial;
-      continue;
-    }
-
-    const date = DateTime.makeUnsafe(point.date);
-
-    const startDate = DateTime.formatIsoDate(
-      DateTime.startOf(date, unit, { weekStartsOn: 1 }),
-    );
-
-    const endDate = DateTime.formatIsoDate(
-      DateTime.endOf(date, unit, { weekStartsOn: 1 }),
-    );
-
-    periods.push({
-      startDate,
-      endDate,
-      kills: point.kills,
-      partial: point.partial || point.date !== startDate,
-    });
-  }
-
-  return periods;
-};
-
-const bestRecord = (records: PeriodRecord[]) => {
-  const best = maxBy(records, (record) => record.kills);
-
-  return best && best.kills > 0 ? best : null;
 };
 
 const killStreaks = (daily: ReadonlyArray<DailyPoint>) => {
@@ -241,127 +186,59 @@ export const buildKillAnalytics = (
   const activeDays = daily.filter((day) => (day.kills ?? 0) > 0).length;
   const bestDay = maxBy(daily, (point) => point.kills ?? 0);
 
-  const hourlyWeekday = Array.from({ length: 168 }, (_, i) => ({
-    weekday: Math.floor(i / 24) + 1,
-    hour: i % 24,
-    kills: 0,
-  }));
+  const { cells: hourlyWeekday, add } = createKillHeatmap();
 
-  for (const row of raw.hourlyWeekday) {
-    const cell = hourlyWeekday[(row.weekday - 1) * 24 + row.hour];
+  for (const { weekday, hour, kills } of raw.hourlyWeekday)
+    add(weekday, hour, kills);
 
-    if (cell) cell.kills = row.kills;
-  }
-
-  const weekly = periodRecords(daily, "week");
-
-  const mapNpc = (npc: typeof RawNpc.Type) => ({
-    ...npc,
-    share: totalKills ? (npc.totalKills / totalKills) * 100 : 0,
-    deltaPercent: percentChange(npc.comparisonKills, npc.previousKills),
+  const comparison = (current: number, previous: number) => ({
+    deltaKills: current - previous,
+    deltaPercent: percentChange(current, previous),
   });
 
-  const worlds = new Map<
-    string,
-    {
-      world: string;
-      totalKills: number;
-      comparisonKills: number;
-      previousKills: number;
-      daily: Array<{ date: string; kills: number | null }>;
-    }
-  >();
+  let current = 0;
+  let previous = 0;
 
-  for (const previous of raw.worldComparisons)
-    worlds.set(previous.world, {
-      world: previous.world,
-      totalKills: 0,
-      comparisonKills: previous.comparisonKills,
-      previousKills: previous.previousKills,
-      daily: [],
-    });
+  const worlds = raw.worldComparisons
+    .map(({ world, totalKills: kills, comparisonKills, previousKills }) => {
+      current += comparisonKills;
+      previous += previousKills;
 
-  for (const row of raw.daily) {
-    if (row.date < range.startDate) continue;
-
-    const entry = worlds.get(row.world) ?? {
-      world: row.world,
-      totalKills: 0,
-      comparisonKills: 0,
-      previousKills: 0,
-      daily: [],
-    };
-
-    entry.totalKills += row.kills;
-    entry.daily.push({ date: row.date, kills: row.kills });
-    worlds.set(row.world, entry);
-  }
-
-  for (const entry of worlds.values()) {
-    const counts = new Map(entry.daily.map((day) => [day.date, day.kills]));
-    entry.daily = daily.map((day) => ({
-      date: day.date,
-      kills: day.kills === null ? null : (counts.get(day.date) ?? 0),
-    }));
-  }
+      return {
+        world,
+        totalKills: kills,
+        ...comparison(comparisonKills, previousKills),
+        share: totalKills ? (kills / totalKills) * 100 : 0,
+      };
+    })
+    .sort(
+      (a, b) => b.totalKills - a.totalKills || a.world.localeCompare(b.world),
+    );
 
   return {
-    ...activity,
+    meta: activity.meta,
+    daily: daily.map(({ date, kills, partial }) => ({ date, kills, partial })),
     overview: {
       totalKills,
-      activeDays,
       averagePerDay: activeDays ? totalKills / activeDays : null,
       currentStreak,
       longestStreak,
-      uniqueNpcs: raw.uniqueNpcs,
     },
-    weekly,
-    comparison: {
-      currentKills: raw.currentKills,
-      previousKills: raw.previousKills,
-      deltaKills: raw.currentKills - raw.previousKills,
-      deltaPercent: percentChange(raw.currentKills, raw.previousKills),
-      currentThrough: range.through,
-      previousThrough: range.previousThrough,
-      partial: true,
-    },
+    comparison: comparison(current, previous),
     records: {
       bestDay: bestDay?.kills
-        ? {
-            startDate: bestDay.date,
-            endDate: bestDay.date,
-            kills: bestDay.kills,
-            partial: bestDay.partial,
-          }
+        ? { startDate: bestDay.date, kills: bestDay.kills }
         : null,
-      bestWeek: bestRecord(weekly),
-      bestMonth: bestRecord(periodRecords(daily, "month")),
     },
     hourlyWeekday,
-    types: raw.types.map((type) => ({
-      ...type,
-      share: totalKills ? (type.totalKills / totalKills) * 100 : 0,
+    types: raw.types,
+    npcs: raw.npcs.map(({ comparisonKills, previousKills, ...npc }) => ({
+      ...npc,
+      ...comparison(comparisonKills, previousKills),
     })),
-    npcs: raw.npcs.map(mapNpc),
-    worlds: [...worlds.values()]
-      .map((entry) => ({
-        ...entry,
-        deltaKills: entry.comparisonKills - entry.previousKills,
-        deltaPercent: percentChange(entry.comparisonKills, entry.previousKills),
-        share: totalKills ? (entry.totalKills / totalKills) * 100 : 0,
-      }))
-      .sort(
-        (a, b) => b.totalKills - a.totalKills || a.world.localeCompare(b.world),
-      ),
+    worlds,
   };
 };
-
-const scopeOf = (
-  query: UserKillAnalyticsQuery | UserKillActivityQuery,
-): UserKillAnalyticsScope => ({
-  world: query.world,
-  characterId: query.characterId,
-});
 
 export const makeUserKillAnalytics = (
   database: typeof ApiDatabase.Service,
@@ -375,36 +252,19 @@ export const makeUserKillAnalytics = (
 
     const load = Effect.gen(function* () {
       const rows = yield* database.execute(
-        userKillAnalyticsSql(
-          userId,
-          scopeOf(query),
-          range,
-          false,
-          query.npcType,
-        ),
+        userKillAnalyticsSql(userId, query, range, false),
       );
 
-      const decoded = yield* Schema.decodeUnknownEffect(
-        Schema.Struct({
-          rows: Schema.Array(Schema.Struct({ payload: RawAnalytics })),
-        }),
-      )(rows);
+      const payload = yield* decodeAnalytics(rows);
 
-      const row = decoded.rows[0];
-
-      if (!row) return yield* Effect.die("Missing kill analytics aggregate");
-
-      return buildKillAnalytics(row.payload, range, scopeOf(query));
+      return buildKillAnalytics(payload, range, query);
     });
 
     return yield* cache.getOrSet(
       buildKillQueryCacheKey("user-analytics", userId, {
-        days: query.days ?? 30,
-        world: query.world,
-        npcType: query.npcType,
-        characterId: query.characterId,
+        ...query,
+        days: range.days,
         through: range.through,
-        version: 3,
       }),
       UserKillAnalyticsResponse,
       load,
@@ -421,29 +281,18 @@ export const makeUserKillAnalytics = (
 
     const load = Effect.gen(function* () {
       const rows = yield* database.execute(
-        userKillAnalyticsSql(userId, scopeOf(query), range, true),
+        userKillAnalyticsSql(userId, query, range, true),
       );
 
-      const decoded = yield* Schema.decodeUnknownEffect(
-        Schema.Struct({
-          rows: Schema.Array(Schema.Struct({ payload: RawBase })),
-        }),
-      )(rows);
+      const payload = yield* decodeActivity(rows);
 
-      const row = decoded.rows[0];
-
-      if (!row) return yield* Effect.die("Missing kill activity aggregate");
-
-      return buildKillActivity(row.payload, range, scopeOf(query));
+      return { daily: buildKillActivity(payload, range, query).daily };
     });
 
     return yield* cache.getOrSet(
       buildKillQueryCacheKey("user-activity", userId, {
-        days: range.days,
-        world: query.world,
-        characterId: query.characterId,
+        ...query,
         through: range.through,
-        version: 3,
       }),
       UserKillActivityResponse,
       load,

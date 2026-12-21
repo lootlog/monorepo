@@ -28,7 +28,7 @@ import type { StatisticsTabProps } from "./statistics-content";
 import { StatisticsDelta } from "./statistics-delta";
 import { useStatisticsLootStats } from "./use-statistics-loot-stats";
 import { useStatisticsSort } from "./use-statistics-sort";
-import { matchesStatisticsQuery } from "./statistics-query";
+import { statisticsMatcher } from "./statistics-query";
 import { StatisticsSortableHeader } from "./statistics-sortable-header";
 import {
   sortStatisticsRows,
@@ -49,6 +49,7 @@ const SORT_COLUMNS: readonly StatisticsSortColumn[] = [
 
 export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
   const { t } = useTranslation();
+  const matches = statisticsMatcher(search.q);
   const navigate = useNavigate({ from: "/@me/statistics" });
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
   const { npcs } = data;
@@ -80,7 +81,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
   } satisfies Record<StatisticsSortValue["field"], (npc: Npc) => number>;
 
   const sorted = sortStatisticsRows(
-    npcs.filter((npc) => matchesStatisticsQuery(search.q, npc.npcName)),
+    npcs.filter((npc) => matches(npc.npcName)),
     sortValue[sort.field],
     sort.asc,
   );

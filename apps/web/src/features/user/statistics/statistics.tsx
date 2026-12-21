@@ -1,4 +1,3 @@
-import { LIFETIME_KILL_STATS_PARAMS } from "@/features/kills/lifetime-kill-stats-params";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
@@ -12,6 +11,7 @@ import { StatisticsQueryState } from "@/components/common/statistics-query-state
 import { STATISTICS_TABS, type StatisticsSearch } from "./statistics-search";
 import { useStatisticsSortFilter } from "./use-statistics-sort";
 import { StatisticsBarSearch } from "./statistics-bar-search";
+import { STATISTICS_PREVIEW_SIZE } from "./statistics-top-npcs";
 import { StatisticsContent } from "./statistics-content";
 import { StatisticsLoots } from "./statistics-loots";
 import { StatisticsLegendsTab } from "./statistics-legends-tab";
@@ -42,16 +42,21 @@ export function Statistics() {
       days: search.days,
       world: search.world,
       characterId: search.characterId,
+      npcLimit: isMonsters ? undefined : STATISTICS_PREVIEW_SIZE,
       npcType: isMonsters ? search.npcType : undefined,
     },
-    { query: { staleTime: 30_000, enabled: !isLoots } },
+    {
+      query: {
+        staleTime: 30_000,
+        enabled: !isLoots,
+        placeholderData: undefined,
+      },
+    },
   );
 
-  const lifetime = useGetUserKillStats(LIFETIME_KILL_STATS_PARAMS, {
-    query: { staleTime: 60_000 },
-  });
+  const lifetime = useGetUserKillStats();
 
-  const worlds = Object.keys(lifetime.data?.overview.killsByWorld ?? {});
+  const worlds = [...(lifetime.data?.worlds ?? [])];
 
   if (search.world && !worlds.includes(search.world)) worlds.push(search.world);
   const data = analytics.data;

@@ -1,102 +1,53 @@
-import {
-  OperationError,
-  withAdapterSpan,
-} from "@lootlog/instrumentation/operation";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
-import { Effect, Schema } from "effect";
-import {
-  MemberKillsResponse,
-  type MemberKillsQuery as GetMemberKillsDto,
-} from "#src/contracts/kills/schemas";
+import { Effect } from "effect";
+import type { MemberKillsQuery } from "#src/contracts/kills/schemas";
 
 import type { KillStatsPersistence } from "./kill-stats.repository.js";
 import {
-  buildKillQueryCacheKey,
-  cachedKillQuery,
-  type KillQueryCache,
   type KillQueryRole,
   readableRoles,
-  visibilityCacheScope,
   visibilityFilter,
 } from "./kill-query-support.js";
-import {
-  currentStatsPeriodStart,
-  resolveKillStatsPeriod,
-} from "./kill-stats-period.js";
-import { decodeNpcKillPageCursor, toNpcKillPage } from "./npc-kill-page.js";
-import { DEFAULT_PAGE_SIZE } from "#src/shared/keyset-page";
+import { resolveNpcKillPage } from "./npc-kill-page.js";
 
-export const makeMemberKillQuery =
-  (persistence: KillStatsPersistence, cache: KillQueryCache) =>
-  (
+export const makeMemberKillQuery = (persistence: KillStatsPersistence) =>
+  Effect.fn("kills.member-query")(function* (
     guildId: string,
     memberId: number,
     accessPolicy: AccessPolicy,
     roles: ReadonlyArray<KillQueryRole>,
-    query: GetMemberKillsDto,
-  ) =>
-    Effect.gen(function* () {
-      const visibleRoles = readableRoles(roles);
-      const visibility = visibilityFilter(accessPolicy, visibleRoles);
-      const limit = query.limit ?? DEFAULT_PAGE_SIZE;
-      const period = resolveKillStatsPeriod(query.period);
-      const periodStart = yield* currentStatsPeriodStart(period);
-      const { cursor, limit: _limit, ...filters } = { ...query, period };
+    query: MemberKillsQuery,
+  ) {
+    const visibleRoles = readableRoles(roles);
+    const visibility = visibilityFilter(accessPolicy, visibleRoles);
 
-      const filter = {
-        guildId,
-        memberId,
-        npc: {
-          ...query,
-          npcTypes: query.npcTypes?.length ? query.npcTypes : undefined,
-        },
-        ...visibility,
-        periodStart,
-      };
+    const { limit, after, periodStart, npc, page } =
+      yield* resolveNpcKillPage(query);
 
-      return yield* decodeNpcKillPageCursor(cursor, filters).pipe(
-        Effect.flatMap((after) =>
-          cachedKillQuery({
-            scopes: [`kill-stats:guild:${guildId}`],
-            cache,
-            key: buildKillQueryCacheKey("member-kills", guildId, {
-              memberId,
-              filters,
-              after,
-              limit,
-              visibility: visibilityCacheScope(accessPolicy, visibleRoles),
-            }),
-            schema: Schema.NullOr(MemberKillsResponse),
-            load: Effect.gen(function* () {
-              const member = yield* persistence.findMember(guildId, memberId);
+    const filter = {
+      guildId,
+      memberId,
+      npc,
+      ...visibility,
+      periodStart,
+    };
 
-              if (!member) return null;
+    const member = yield* persistence.findMember(guildId, memberId);
 
-              const { npcs, total, totalParticipations, participationsByType } =
-                yield* persistence.findMemberNpcPage(filter, limit, after);
+    if (!member) return null;
 
-              const page = toNpcKillPage(npcs, limit, filters, undefined);
+    const { npcs, total, totalParticipations, participationsByType } =
+      yield* persistence.findMemberNpcPage(filter, limit, after);
 
-              return {
-                member,
-                overview: { totalParticipations, participationsByType },
-                npcs: page.items,
-                total,
-                nextCursor: page.nextCursor,
-              };
-            }),
-          }).pipe(
-            Effect.mapError(
-              (cause) =>
-                new OperationError({
-                  operation: "kills.member-query",
-                  cause,
-                }),
-            ),
-          ),
-        ),
-        withAdapterSpan("kills.member-query", "kills"),
-      );
-    });
+    const { items, nextCursor } = page(npcs);
+
+    return {
+      member,
+      overview: { totalParticipations, participationsByType },
+      npcs: items,
+      total,
+      nextCursor,
+    };
+  });
 
 export type MemberKillQuery = ReturnType<typeof makeMemberKillQuery>;

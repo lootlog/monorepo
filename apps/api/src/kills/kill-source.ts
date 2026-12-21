@@ -1,6 +1,6 @@
-import { getTableColumns, gte } from "drizzle-orm";
-import { QueryBuilder } from "drizzle-orm/pg-core";
-import {
+import { Effect, Schema } from "effect";
+import { gte, type SQLWrapper } from "drizzle-orm";
+import type {
   guildKillBucketTable,
   guildKillTotalTable,
   memberKillBucketTable,
@@ -9,71 +9,20 @@ import {
   userKillTotalTable,
 } from "#src/database/drizzle/kill-statistics.schema";
 
-const query = new QueryBuilder();
+export type UserKillSource =
+  | typeof userKillBucketTable
+  | typeof userKillTotalTable;
 
-const userKillBuckets = (periodStart: Date) => {
-  const { periodStart: start, ...fields } =
-    getTableColumns(userKillBucketTable);
+export type MemberKillSource =
+  | typeof memberKillBucketTable
+  | typeof memberKillTotalTable;
 
-  return query
-    .select(fields)
-    .from(userKillBucketTable)
-    .where(gte(start, periodStart))
-    .as("kills");
-};
+type GuildKillSource = typeof guildKillBucketTable | typeof guildKillTotalTable;
 
-export type UserKillSource = ReturnType<typeof userKillBuckets>;
-
-export const userKillSource = (periodStart?: Date): UserKillSource =>
-  periodStart
-    ? userKillBuckets(periodStart)
-    : query
-        .select(getTableColumns(userKillTotalTable))
-        .from(userKillTotalTable)
-        .as("kills");
-
-const memberKillBuckets = (periodStart: Date) => {
-  const { periodStart: start, ...fields } = getTableColumns(
-    memberKillBucketTable,
-  );
-
-  return query
-    .select(fields)
-    .from(memberKillBucketTable)
-    .where(gte(start, periodStart))
-    .as("kills");
-};
-
-export type MemberKillSource = ReturnType<typeof memberKillBuckets>;
-
-export const memberKillSource = (periodStart?: Date): MemberKillSource =>
-  periodStart
-    ? memberKillBuckets(periodStart)
-    : query
-        .select(getTableColumns(memberKillTotalTable))
-        .from(memberKillTotalTable)
-        .as("kills");
-
-const guildKillBuckets = (periodStart: Date) => {
-  const { periodStart: start, ...fields } =
-    getTableColumns(guildKillBucketTable);
-
-  return query
-    .select(fields)
-    .from(guildKillBucketTable)
-    .where(gte(start, periodStart))
-    .as("kills");
-};
-
-type GuildKillSource = ReturnType<typeof guildKillBuckets>;
-
-export const guildKillSource = (periodStart?: Date): GuildKillSource =>
-  periodStart
-    ? guildKillBuckets(periodStart)
-    : query
-        .select(getTableColumns(guildKillTotalTable))
-        .from(guildKillTotalTable)
-        .as("kills");
+export const killPeriodCondition = (
+  source: { readonly world: SQLWrapper; readonly periodStart?: SQLWrapper },
+  start?: Date,
+) => (start && source.periodStart ? gte(source.periodStart, start) : undefined);
 
 export const npcFields = (
   source: GuildKillSource | MemberKillSource | UserKillSource,
@@ -85,3 +34,14 @@ export const npcFields = (
   npcProf: source.npcProf,
   npcIcon: source.npcIcon,
 });
+
+export const decodeKillAggregate = <A>(payload: Schema.Decoder<A>) => {
+  const decode = Schema.decodeUnknownEffect(
+    Schema.Struct({
+      rows: Schema.Tuple([Schema.Struct({ payload })]),
+    }),
+  );
+
+  return (result: { readonly rows: readonly unknown[] }) =>
+    Effect.map(decode(result), ({ rows }) => rows[0].payload);
+};

@@ -24,26 +24,6 @@ const onlineDefaults: UserOnlineResponseDto = {
   days: [],
 };
 
-const killsDefaults: UserKillActivityResponseDto = {
-  meta: {
-    timezone: "Europe/Warsaw",
-    generatedAt: "2026-09-06T12:00:00Z",
-    days: 112,
-    world: null,
-    characterId: null,
-    trackedSince: null,
-    startDate: "2026-05-18",
-    endDate: "2026-09-06",
-    firstBucketAt: null,
-    coverage: "complete",
-    allTimeKills: 0,
-    timedKills: 0,
-    untimedKills: 0,
-    includesCurrentHour: true,
-  },
-  daily: [],
-};
-
 let onlineResponse: UserOnlineResponseDto | undefined;
 
 let killsResponse: UserKillActivityResponseDto | undefined;
@@ -126,11 +106,6 @@ it("requests 112 inclusive days and hides older cached kill activity", async () 
     days: [],
   };
   killsResponse = {
-    ...killsDefaults,
-    meta: {
-      ...killsDefaults.meta,
-      coverage: "complete",
-    },
     daily: [
       {
         date: "2026-05-17",
@@ -179,11 +154,6 @@ it("marks missing days as having no data in both tabs without details or coverag
     ],
   };
   killsResponse = {
-    ...killsDefaults,
-    meta: {
-      ...killsDefaults.meta,
-      coverage: "partial",
-    },
     daily: [
       {
         date: "2026-09-01",
@@ -230,7 +200,6 @@ it("passes each day's source worlds independently in both activity tabs", async 
     ],
   };
   killsResponse = {
-    ...killsDefaults,
     daily: [
       {
         date: "2026-09-01",

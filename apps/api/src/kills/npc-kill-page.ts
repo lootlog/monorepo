@@ -23,9 +23,18 @@ import {
   type UserNpcKillsQuery,
 } from "#src/contracts/kills/schemas";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
-import { decodePageCursor, toPage } from "#src/shared/keyset-page";
+import {
+  currentStatsPeriodStart,
+  resolveKillStatsPeriod,
+} from "./kill-stats-period.js";
+import {
+  DEFAULT_PAGE_SIZE,
+  decodePageCursor,
+  toPage,
+} from "#src/shared/keyset-page";
 import {
   npcFields,
+  decodeKillAggregate,
   type MemberKillSource,
   type UserKillSource,
 } from "./kill-source.js";
@@ -53,46 +62,55 @@ const NpcKillPageCursor = Schema.Struct({
   npcId: FiniteNumber,
 });
 
-export type NpcKillPageFilters =
-  | Omit<UserNpcKillsQuery, "cursor" | "limit">
-  | Omit<MemberKillsQuery, "cursor" | "limit">;
+type KilledNpc = (typeof UserNpcKillsResponse.Type.items)[number];
 
-const filtersFingerprint = (filters: NpcKillPageFilters) =>
-  new Bun.CryptoHasher("sha256")
+export const resolveNpcKillPage = Effect.fnUntraced(function* (
+  query: UserNpcKillsQuery | MemberKillsQuery,
+) {
+  const period = resolveKillStatsPeriod(query.period);
+
+  const {
+    cursor,
+    limit = DEFAULT_PAGE_SIZE,
+    ...filters
+  } = { ...query, period };
+
+  const fingerprint = new Bun.CryptoHasher("sha256")
     .update(stableJsonStringify(filters))
     .digest("base64url")
     .slice(0, 22);
 
-export const decodeNpcKillPageCursor = (
-  cursor: string | undefined,
-  filters: NpcKillPageFilters,
-): Effect.Effect<NpcKillPageAfter | undefined, InvalidRequestError> =>
-  cursor === undefined
-    ? Effect.undefined
-    : decodePageCursor(NpcKillPageCursor, cursor).pipe(
-        Effect.flatMap(({ filters: issuedFor, sortValue, npcId }) =>
-          issuedFor === filtersFingerprint(filters)
-            ? Effect.succeed({ sortValue, npcId })
-            : Effect.fail(new InvalidRequestError({ code: "INVALID_CURSOR" })),
-        ),
-      );
+  const after =
+    cursor === undefined
+      ? undefined
+      : yield* decodePageCursor(NpcKillPageCursor, cursor);
 
-type KilledNpc = (typeof UserNpcKillsResponse.Type.items)[number];
+  if (after && after.filters !== fingerprint)
+    return yield* new InvalidRequestError({ code: "INVALID_CURSOR" });
 
-export const toNpcKillPage = (
-  npcs: ReadonlyArray<KilledNpc>,
-  limit: number,
-  filters: NpcKillPageFilters,
-  sortBy: SortBy | undefined,
-) => {
-  const fingerprint = filtersFingerprint(filters);
+  const periodStart = yield* currentStatsPeriodStart(period);
 
-  return toPage([...npcs], limit, NpcKillPageCursor, (npc) => ({
-    filters: fingerprint,
-    sortValue: sortBy === "level" ? npc.npcLvl : npc.totalKills,
-    npcId: npc.npcId,
-  }));
-};
+  const page = (npcs: ReadonlyArray<KilledNpc>) =>
+    toPage([...npcs], limit, NpcKillPageCursor, (npc) => ({
+      filters: fingerprint,
+      sortValue:
+        "sortBy" in query && query.sortBy === "level"
+          ? npc.npcLvl
+          : npc.totalKills,
+      npcId: npc.npcId,
+    }));
+
+  return {
+    limit,
+    after,
+    periodStart,
+    npc: {
+      ...filters,
+      npcTypes: filters.npcTypes?.length ? filters.npcTypes : undefined,
+    },
+    page,
+  };
+});
 
 const NpcKillPage = Schema.Struct({
   npcs: UserNpcKillsResponse.fields.items,
@@ -114,8 +132,8 @@ const buildNpcKillPageSql = (
     query
       .select({
         ...npcFields(source),
-        kills: source.kills,
         lastKilledAt: source.lastKilledAt,
+        kills: source.kills,
       })
       .from(source)
       .where(condition),
@@ -155,37 +173,23 @@ const buildNpcKillPageSql = (
       .limit(options.limit),
   );
 
-  const metadata = query.$with("metadata").as(
+  const ranked = query.$with("ranked").as(
     query
       .selectDistinctOn([filtered.npcId], {
         npcId: filtered.npcId,
         npcName: filtered.npcName,
         npcType: filtered.npcType,
+        npcLvl: filtered.npcLvl,
         npcProf: filtered.npcProf,
         npcIcon: filtered.npcIcon,
-      })
-      .from(filtered)
-      .innerJoin(page, eq(page.npcId, filtered.npcId))
-      .orderBy(
-        filtered.npcId,
-        desc(filtered.npcLvl),
-        desc(filtered.lastKilledAt),
-      ),
-  );
-
-  const ranked = query.$with("ranked").as(
-    query
-      .select({
-        npcId: page.npcId,
-        npcName: metadata.npcName,
-        npcType: metadata.npcType,
-        npcLvl: page.npcLvl,
-        npcProf: metadata.npcProf,
-        npcIcon: metadata.npcIcon,
         totalKills: page.totalKills,
       })
-      .from(page)
-      .innerJoin(metadata, eq(metadata.npcId, page.npcId)),
+      .from(filtered)
+      .innerJoin(
+        page,
+        and(eq(page.npcId, filtered.npcId), eq(page.npcLvl, filtered.npcLvl)),
+      )
+      .orderBy(filtered.npcId, desc(filtered.lastKilledAt)),
   );
 
   const npcs = query
@@ -210,7 +214,7 @@ const buildNpcKillPageSql = (
     .from(types);
 
   return query
-    .with(filtered, totals, page, metadata, ranked)
+    .with(filtered, totals, page, ranked)
     .select({
       payload: sql`json_build_object(
       'npcs', (${npcs}),
@@ -223,6 +227,8 @@ const buildNpcKillPageSql = (
     .getSQL();
 };
 
+const decodePage = decodeKillAggregate(NpcKillPage);
+
 export const readNpcKillPage = Effect.fn("kills.npc-page")(function* (
   database: typeof ApiDatabase.Service,
   source: UserKillSource | MemberKillSource,
@@ -233,15 +239,5 @@ export const readNpcKillPage = Effect.fn("kills.npc-page")(function* (
     buildNpcKillPageSql(source, condition, options),
   );
 
-  const decoded = yield* Schema.decodeUnknownEffect(
-    Schema.Struct({
-      rows: Schema.Array(Schema.Struct({ payload: NpcKillPage })),
-    }),
-  )(result);
-
-  const row = decoded.rows[0];
-
-  if (!row) return yield* Effect.die("Missing NPC kill aggregate");
-
-  return row.payload;
+  return yield* decodePage(result);
 });

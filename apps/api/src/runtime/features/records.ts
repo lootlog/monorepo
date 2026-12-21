@@ -228,10 +228,7 @@ export const recordsServicesLive = Layer.effect(
                 Effect.logWarning("Kill statistics cache unavailable", error),
             }),
         }),
-        memberKillQuery: makeMemberKillQuery(
-          killStatsPersistence,
-          killQueryCache,
-        ),
+        memberKillQuery: makeMemberKillQuery(killStatsPersistence),
         userKillQueries: makeUserKillQueries(database, killQueryCache),
         loots,
         lootStats,

@@ -13,8 +13,6 @@ const PERIOD_HOURS: Record<Exclude<Period, "all">, number> = {
   "180d": 4320,
 };
 
-export type StatsPeriod = Period;
-
 export const getKillStatsBucketStart = (date: Date): Date => {
   const bucketStart = new Date(date);
   bucketStart.setUTCMinutes(0, 0, 0);
@@ -26,15 +24,15 @@ export const resolveKillStatsPeriod = (period: Period | undefined): Period =>
   period ?? DEFAULT_PERIOD;
 
 export function getStatsPeriodStart(
-  period: Exclude<StatsPeriod, "all">,
+  period: Exclude<Period, "all">,
   now: Date,
 ): Date;
 export function getStatsPeriodStart(
-  period: StatsPeriod | undefined,
+  period: Period | undefined,
   now: Date,
 ): Date | undefined;
 export function getStatsPeriodStart(
-  period: StatsPeriod | undefined,
+  period: Period | undefined,
   now: Date,
 ): Date | undefined {
   if (!period || period === "all") {
@@ -47,7 +45,7 @@ export function getStatsPeriodStart(
   return getKillStatsBucketStart(periodStart);
 }
 
-export const currentStatsPeriodStart = (period: StatsPeriod | undefined) =>
+export const currentStatsPeriodStart = (period: Period | undefined) =>
   Effect.map(DateTime.nowAsDate, (now) => getStatsPeriodStart(period, now));
 
 export const toStatsDate = (instant: Date | string) =>
@@ -97,18 +95,36 @@ const nextTimelineDate = (unit: KillTimelineUnit, date: string) =>
     ? new Date(Date.parse(date) + HOUR_MS).toISOString()
     : addStatsDays(date, 1);
 
+export const createKillHeatmap = () => {
+  const cells = Array.from({ length: 168 }, (_, index) => ({
+    weekday: Math.floor(index / 24) + 1,
+    hour: index % 24,
+    kills: 0,
+  }));
+
+  const add = (weekday: number, hour: number, kills: number) => {
+    const cell = cells[(weekday - 1) * 24 + hour];
+
+    if (cell) cell.kills += kills;
+  };
+
+  return { cells, add };
+};
+
 export const fillKillTimeline = (
-  points: ReadonlyArray<{ readonly date: string; readonly kills: number }>,
+  killsByDate: ReadonlyMap<string, number>,
   unit: KillTimelineUnit,
   periodStart: Date | undefined,
   now: Date,
 ) => {
-  const first = periodStart ? timelineDate(unit, periodStart) : points[0]?.date;
+  const first = periodStart
+    ? timelineDate(unit, periodStart)
+    : killsByDate.keys().next().value;
 
   if (!first) return [];
 
   const last = timelineDate(unit, now);
-  const killsByDate = new Map(points.map((point) => [point.date, point.kills]));
+
   const filled: Array<{ date: string; kills: number }> = [];
 
   for (let date = first; date <= last; date = nextTimelineDate(unit, date)) {

@@ -71,7 +71,6 @@ const makeData = (overrides: Partial<RecordsData["Service"]> = {}) =>
     getUserKillCharacters: unimplemented,
     getUserNpcKills: unimplemented,
     getGuildTopNpcs: unimplemented,
-    getGuildTopKillersByType: unimplemented,
     getNpcKillers: unimplemented,
     getMemberKills: unimplemented,
     fetchLoots: unimplemented,
@@ -517,8 +516,10 @@ describe("Personal kill analytics authentication", () => {
 
     await Promise.all(
       [
-        getUserKillAnalytics({ days: 90, world: "tempest", npcType: "HERO" }),
-        getUserKillActivity({ world: "lunia" }),
+        Effect.asVoid(
+          getUserKillAnalytics({ days: 90, world: "tempest", npcType: "HERO" }),
+        ),
+        Effect.asVoid(getUserKillActivity({ world: "lunia" })),
       ].map(async (operation) => {
         expect(
           await Effect.runPromise(

@@ -73,7 +73,7 @@ export function DashboardToday() {
   const range = calendarRange(new Date(now), 7);
 
   const week = useGetUserKillAnalytics(
-    { days: 7 },
+    { days: 7, npcLimit: 1 },
     { query: { staleTime: 60_000 } },
   );
 

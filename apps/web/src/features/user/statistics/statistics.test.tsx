@@ -52,9 +52,6 @@ function renderStatistics(
                     level: 80,
                     profession: "w",
                     icon: null,
-                    kills: 3,
-                    firstKilledAt: "2026-09-01T10:00:00Z",
-                    lastKilledAt: "2026-09-05T10:00:00Z",
                   },
                   {
                     characterId: "7",
@@ -63,9 +60,6 @@ function renderStatistics(
                     level: 40,
                     profession: "m",
                     icon: null,
-                    kills: 1,
-                    firstKilledAt: "2026-09-02T10:00:00Z",
-                    lastKilledAt: "2026-09-02T10:00:00Z",
                   },
                 ],
               }),
@@ -87,12 +81,8 @@ function renderStatistics(
 
           return Promise.resolve(
             Response.json({
-              overview: {
-                totalKills: 5,
-                killsByWorld: { luvia: 5 },
-                killsByType: {},
-              },
-              topNpcs: [],
+              totalKills: 5,
+              worlds: ["luvia"],
             }),
           );
         },
@@ -212,44 +202,26 @@ it("restores URL filters, keeps them while changing tabs, narrows only the monst
 it("does not present unavailable dated history as zero kills", async () => {
   const response: UserKillAnalyticsResponseDto = {
     meta: {
-      timezone: "Europe/Warsaw",
-      generatedAt: "2026-09-06T12:00:00Z",
-      days: 30,
-      world: null,
       characterId: null,
       trackedSince: null,
-      startDate: "2026-08-08",
       endDate: "2026-09-06",
-      firstBucketAt: null,
       coverage: "unavailable",
-      allTimeKills: 0,
-      timedKills: 0,
-      untimedKills: 0,
-      includesCurrentHour: true,
     },
     overview: {
       totalKills: 0,
-      activeDays: 0,
       averagePerDay: null,
       currentStreak: 0,
       longestStreak: 0,
-      uniqueNpcs: 0,
     },
     daily: [],
-    weekly: [],
     hourlyWeekday: [],
     types: [],
     npcs: [],
     worlds: [],
-    records: { bestDay: null, bestWeek: null, bestMonth: null },
+    records: { bestDay: null },
     comparison: {
-      currentKills: 0,
-      previousKills: 0,
       deltaKills: 0,
       deltaPercent: null,
-      currentThrough: "2026-09-06T12:00:00Z",
-      previousThrough: "2026-08-07T12:00:00Z",
-      partial: true,
     },
   };
 
@@ -267,44 +239,26 @@ it("does not present unavailable dated history as zero kills", async () => {
 it("narrows to a character on its world, says when its history starts, and drops it for another world", async () => {
   const response: UserKillAnalyticsResponseDto = {
     meta: {
-      timezone: "Europe/Warsaw",
-      generatedAt: "2026-09-06T12:00:00Z",
-      days: 30,
-      world: "tempest",
       characterId: "7",
       trackedSince: "2026-09-01T10:00:00Z",
-      startDate: "2026-08-08",
       endDate: "2026-09-06",
-      firstBucketAt: "2026-09-01T10:00:00Z",
       coverage: "partial",
-      allTimeKills: 3,
-      timedKills: 3,
-      untimedKills: 0,
-      includesCurrentHour: true,
     },
     overview: {
       totalKills: 3,
-      activeDays: 1,
       averagePerDay: 3,
       currentStreak: 0,
       longestStreak: 1,
-      uniqueNpcs: 1,
     },
     daily: [],
-    weekly: [],
     hourlyWeekday: [],
     types: [],
     npcs: [],
     worlds: [],
-    records: { bestDay: null, bestWeek: null, bestMonth: null },
+    records: { bestDay: null },
     comparison: {
-      currentKills: 3,
-      previousKills: 0,
       deltaKills: 3,
       deltaPercent: null,
-      currentThrough: "2026-09-06T12:00:00Z",
-      previousThrough: "2026-08-07T12:00:00Z",
-      partial: true,
     },
   };
 

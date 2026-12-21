@@ -1,5 +1,9 @@
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import { Count, FiniteNumber, WorldParam } from "@lootlog/schema/http-scalars";
+import {
+  boundedInteger,
+  Count,
+  FiniteNumber,
+  WorldParam,
+} from "@lootlog/schema/http-scalars";
 import { Schema } from "effect";
 import { NpcType } from "./schemas.js";
 
@@ -19,7 +23,14 @@ export const characterNeedsWorld = Schema.makeFilter(
 
 export const UserStatsDays = Schema.Literals([7, 30, 90, 365]);
 
+export const KILL_RANKING_LIMIT = 500;
+
 export const UserKillAnalyticsQuery = Schema.Struct({
+  npcLimit: Schema.optionalKey(
+    boundedInteger(1, KILL_RANKING_LIMIT).annotate({
+      default: KILL_RANKING_LIMIT,
+    }),
+  ),
   days: Schema.optionalKey(UserStatsDays),
   world: Schema.optionalKey(WorldParam),
   npcType: Schema.optionalKey(NpcType),
@@ -36,33 +47,15 @@ export const UserKillActivityQuery = Schema.Struct({
 export type UserKillActivityQuery = typeof UserKillActivityQuery.Type;
 
 const KillAnalyticsMeta = Schema.Struct({
-  timezone: Schema.Literal(MARGONEM_TIME_ZONE),
-  generatedAt: Schema.String,
-  days: Count,
-  world: NullableString,
   characterId: NullableString,
   trackedSince: NullableString,
-  startDate: Schema.String,
   endDate: Schema.String,
-  firstBucketAt: NullableString,
   coverage: Schema.Literals(["complete", "partial", "unavailable"]),
-  allTimeKills: Count,
-  timedKills: Count,
-  untimedKills: Count,
-  includesCurrentHour: Schema.Literal(true),
 });
 
 const DailyActivity = Schema.Struct({
   date: Schema.String,
-  worlds: Schema.Array(Schema.String),
   kills: NullableNumber,
-  partial: Schema.Boolean,
-});
-
-const PeriodRecord = Schema.Struct({
-  startDate: Schema.String,
-  endDate: Schema.String,
-  kills: Count,
   partial: Schema.Boolean,
 });
 
@@ -75,16 +68,17 @@ const NpcAnalytics = Schema.Struct({
   npcProf: NullableString,
   npcIcon: NullableString,
   totalKills: Count,
-  previousKills: Count,
-  comparisonKills: Count,
   deltaKills: FiniteNumber,
   deltaPercent: NullableNumber,
-  share: FiniteNumber,
 });
 
 export const UserKillActivityResponse = Schema.Struct({
-  meta: KillAnalyticsMeta,
-  daily: Schema.Array(DailyActivity),
+  daily: Schema.Array(
+    Schema.Struct({
+      ...DailyActivity.fields,
+      worlds: Schema.Array(Schema.String),
+    }),
+  ),
 }).annotate({ identifier: "UserKillActivityResponseDto" });
 
 export type UserKillActivityResponse = typeof UserKillActivityResponse.Type;
@@ -93,27 +87,19 @@ export const UserKillAnalyticsResponse = Schema.Struct({
   meta: KillAnalyticsMeta,
   overview: Schema.Struct({
     totalKills: Count,
-    activeDays: Count,
     averagePerDay: NullableNumber,
     currentStreak: Count,
     longestStreak: Count,
-    uniqueNpcs: Count,
   }),
   daily: Schema.Array(DailyActivity),
-  weekly: Schema.Array(PeriodRecord),
   comparison: Schema.Struct({
-    currentKills: Count,
-    previousKills: Count,
     deltaKills: FiniteNumber,
     deltaPercent: NullableNumber,
-    currentThrough: Schema.String,
-    previousThrough: Schema.String,
-    partial: Schema.Boolean,
   }),
   records: Schema.Struct({
-    bestDay: Schema.NullOr(PeriodRecord),
-    bestWeek: Schema.NullOr(PeriodRecord),
-    bestMonth: Schema.NullOr(PeriodRecord),
+    bestDay: Schema.NullOr(
+      Schema.Struct({ startDate: Schema.String, kills: Count }),
+    ),
   }),
   hourlyWeekday: Schema.Array(
     Schema.Struct({ weekday: Count, hour: Count, kills: Count }),
@@ -122,8 +108,6 @@ export const UserKillAnalyticsResponse = Schema.Struct({
     Schema.Struct({
       npcType: Schema.String,
       totalKills: Count,
-      uniqueNpcs: Count,
-      share: FiniteNumber,
     }),
   ),
   npcs: Schema.Array(NpcAnalytics),
@@ -131,14 +115,9 @@ export const UserKillAnalyticsResponse = Schema.Struct({
     Schema.Struct({
       world: Schema.String,
       totalKills: Count,
-      comparisonKills: Count,
-      previousKills: Count,
       deltaKills: FiniteNumber,
       deltaPercent: NullableNumber,
       share: FiniteNumber,
-      daily: Schema.Array(
-        Schema.Struct({ date: Schema.String, kills: NullableNumber }),
-      ),
     }),
   ),
 }).annotate({ identifier: "UserKillAnalyticsResponseDto" });
@@ -154,9 +133,6 @@ export const UserKillCharactersResponse = Schema.Struct({
       level: NullableNumber,
       profession: NullableString,
       icon: NullableString,
-      kills: Count,
-      firstKilledAt: Schema.String,
-      lastKilledAt: Schema.String,
     }),
   ),
 }).annotate({ identifier: "UserKillCharactersResponseDto" });

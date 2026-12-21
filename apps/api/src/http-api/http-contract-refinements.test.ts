@@ -16,7 +16,6 @@ import {
 } from "#src/contracts/notifications/schemas";
 import {
   GuildKillStatsQuery,
-  GuildTopKillersQuery,
   GuildTopNpcsQuery,
   MemberKillsQuery,
   UserNpcKillsQuery,
@@ -155,10 +154,8 @@ describe("HttpApi contract refinements", () => {
   });
 
   it("bounds kill ranking sizes", () => {
-    for (const schema of [GuildTopNpcsQuery, GuildTopKillersQuery]) {
-      expect(rejects(schema)({ limit: 101 })).toBe(true);
-      expect(rejects(schema)({ limit: 0 })).toBe(true);
-      expect(rejects(schema)({ limit: 100 })).toBe(false);
-    }
+    expect(rejects(GuildTopNpcsQuery)({ limit: 101 })).toBe(true);
+    expect(rejects(GuildTopNpcsQuery)({ limit: 0 })).toBe(true);
+    expect(rejects(GuildTopNpcsQuery)({ limit: 100 })).toBe(false);
   });
 });

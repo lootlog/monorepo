@@ -33,13 +33,14 @@ it("refreshes personal statistics on the user's own kill hints only, coalesced, 
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue(undefined);
   const socket = gateway.socket;
-  const totals = ["/users/@me/stats/kills", { world: "alpha" }];
-  const activity = ["/users/@me/stats/kills/activity", { from: "2026-01-01" }];
+  const totals = ["/users/@me/stats/kills"];
+  const activity = ["/users/@me/stats/kills/activity", { world: "alpha" }];
   const analytics = ["/users/@me/stats/kills/analytics", { days: 30 }];
   const npcs = ["/users/@me/kills/npcs"];
+  const characters = ["/users/@me/stats/kills/characters"];
   const feed = ["/users/@me/feed"];
 
-  for (const key of [totals, activity, analytics, npcs, feed])
+  for (const key of [totals, activity, analytics, characters, npcs, feed])
     client.setQueryData(key, 10);
   const queryFn = vi.fn().mockResolvedValue(10);
 
@@ -76,7 +77,7 @@ it("refreshes personal statistics on the user's own kill hints only, coalesced, 
   expect(queryFn).toHaveBeenCalledTimes(1);
   expect(client.getQueryData(totals)).toBe(10);
 
-  for (const key of [activity, analytics, npcs])
+  for (const key of [activity, analytics, characters, npcs])
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   expect(client.getQueryState(feed)?.isInvalidated).toBe(false);
   await act(() => vi.advanceTimersByTimeAsync(60_000));

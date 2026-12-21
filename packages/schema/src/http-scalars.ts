@@ -47,7 +47,7 @@ export const JsonValue: Schema.Codec<Schema.Json> = Schema.Union([
   ),
 ]).annotate({ identifier: "JsonValue", expected: "JSON value" });
 
-const boundedInteger = (minimum: number, maximum: number) =>
+export const boundedInteger = (minimum: number, maximum: number) =>
   Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))
     .check(
       Schema.isGreaterThanOrEqualTo(minimum).annotate({

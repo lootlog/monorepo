@@ -16598,70 +16598,7 @@
       "get": {
         "tags": ["kills"],
         "operationId": "getUserKillStats",
-        "parameters": [
-          {
-            "name": "npcTypes",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "COMMON",
-                  "ELITE",
-                  "ELITE2",
-                  "ELITE3",
-                  "HERO",
-                  "EVENT_HERO",
-                  "COLOSSUS",
-                  "TITAN",
-                  "HERO_TRACKER",
-                  "NPC"
-                ]
-              }
-            },
-            "required": false
-          },
-          {
-            "name": "npcType",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/NpcType"
-            },
-            "required": false
-          },
-          {
-            "name": "world",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": false
-          },
-          {
-            "name": "topNpcsLimit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 5
-            },
-            "required": false
-          },
-          {
-            "name": "period",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": ["24h", "3d", "7d", "14d", "30d", "90d", "180d", "all"],
-              "default": "7d"
-            },
-            "required": false
-          }
-        ],
+        "parameters": [],
         "security": [
           {
             "apiKey": []
@@ -16726,7 +16663,7 @@
             }
           }
         },
-        "description": "Across all guilds, counting each kill once.",
+        "description": "Lifetime kill count and worlds for the authenticated user, counting each kill once.",
         "summary": "Get personal kill statistics",
         "x-lootlog-access": "read",
         "x-lootlog-data": "personal"
@@ -16737,6 +16674,17 @@
         "tags": ["kills"],
         "operationId": "getUserKillAnalytics",
         "parameters": [
+          {
+            "name": "npcLimit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 500
+            },
+            "required": false
+          },
           {
             "name": "days",
             "in": "query",
@@ -16839,7 +16787,7 @@
             }
           }
         },
-        "description": "Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. Comparisons exclude the current incomplete hour.",
+        "description": "Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.",
         "summary": "Get personal kill analytics",
         "x-lootlog-access": "read",
         "x-lootlog-data": "personal"
@@ -17290,128 +17238,6 @@
           }
         },
         "summary": "Get top killed NPCs in guild",
-        "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
-      }
-    },
-    "/guilds/{guildId}/stats/kills/top-killers": {
-      "get": {
-        "tags": ["kills"],
-        "operationId": "getGuildTopKillersByType",
-        "parameters": [
-          {
-            "name": "guildId",
-            "in": "path",
-            "schema": {
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 5
-            },
-            "required": false
-          },
-          {
-            "name": "period",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": ["24h", "3d", "7d", "14d", "30d", "90d", "180d", "all"],
-              "default": "7d"
-            },
-            "required": false
-          }
-        ],
-        "security": [
-          {
-            "apiKey": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "GuildTopKillersByTypeResponseDto",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuildTopKillersByTypeResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "RequestValidationError",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequestValidationError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "ReauthenticationRequired | HttpErrorResponse",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ReauthenticationRequiredEncoded"
-                    },
-                    {
-                      "$ref": "#/components/schemas/HttpErrorResponse"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "HttpErrorResponse",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/HttpErrorResponse"
-                    },
-                    {
-                      "$ref": "#/components/schemas/HttpErrorResponse"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "HttpErrorResponse",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "HttpErrorResponse",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "description": "Members ranked by kill count for each of the TITAN, HERO and EVENT_HERO types.",
-        "summary": "Get top killers by NPC type in guild",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
       }
@@ -35771,6 +35597,22 @@
         ],
         "additionalProperties": false
       },
+      "UserKillStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "totalKills": {
+            "type": "number"
+          },
+          "worlds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["totalKills", "worlds"],
+        "additionalProperties": false
+      },
       "NpcType": {
         "type": "string",
         "enum": [
@@ -35786,142 +35628,12 @@
           "NPC"
         ]
       },
-      "UserKillStatsResponseDto": {
-        "type": "object",
-        "properties": {
-          "overview": {
-            "type": "object",
-            "properties": {
-              "totalKills": {
-                "type": "number"
-              },
-              "killsByType": {
-                "type": "object",
-                "properties": {
-                  "COMMON": {
-                    "type": "number"
-                  },
-                  "ELITE": {
-                    "type": "number"
-                  },
-                  "ELITE2": {
-                    "type": "number"
-                  },
-                  "ELITE3": {
-                    "type": "number"
-                  },
-                  "HERO": {
-                    "type": "number"
-                  },
-                  "TITAN": {
-                    "type": "number"
-                  },
-                  "COLOSSUS": {
-                    "type": "number"
-                  },
-                  "NPC": {
-                    "type": "number"
-                  },
-                  "EVENT_HERO": {
-                    "type": "number"
-                  }
-                },
-                "additionalProperties": false
-              },
-              "killsByWorld": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "number"
-                }
-              }
-            },
-            "required": ["totalKills", "killsByType", "killsByWorld"],
-            "additionalProperties": false
-          },
-          "topNpcs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "npcId": {
-                  "type": "number"
-                },
-                "npcName": {
-                  "type": "string"
-                },
-                "npcType": {
-                  "type": "string"
-                },
-                "npcLvl": {
-                  "type": "number"
-                },
-                "npcIcon": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "npcProf": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "totalKills": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "npcId",
-                "npcName",
-                "npcType",
-                "npcLvl",
-                "npcIcon",
-                "totalKills"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": ["overview", "topNpcs"],
-        "additionalProperties": false
-      },
       "UserKillAnalyticsResponseDto": {
         "type": "object",
         "properties": {
           "meta": {
             "type": "object",
             "properties": {
-              "timezone": {
-                "type": "string",
-                "enum": ["Europe/Warsaw"]
-              },
-              "generatedAt": {
-                "type": "string"
-              },
-              "days": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "world": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
               "characterId": {
                 "anyOf": [
                   {
@@ -35942,73 +35654,21 @@
                   }
                 ]
               },
-              "startDate": {
-                "type": "string"
-              },
               "endDate": {
                 "type": "string"
-              },
-              "firstBucketAt": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
               },
               "coverage": {
                 "type": "string",
                 "enum": ["complete", "partial", "unavailable"]
-              },
-              "allTimeKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "timedKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "untimedKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "includesCurrentHour": {
-                "type": "boolean",
-                "enum": [true]
               }
             },
-            "required": [
-              "timezone",
-              "generatedAt",
-              "days",
-              "world",
-              "characterId",
-              "trackedSince",
-              "startDate",
-              "endDate",
-              "firstBucketAt",
-              "coverage",
-              "allTimeKills",
-              "timedKills",
-              "untimedKills",
-              "includesCurrentHour"
-            ],
+            "required": ["characterId", "trackedSince", "endDate", "coverage"],
             "additionalProperties": false
           },
           "overview": {
             "type": "object",
             "properties": {
               "totalKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "activeDays": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -36032,20 +35692,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
-              },
-              "uniqueNpcs": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
               }
             },
             "required": [
               "totalKills",
-              "activeDays",
               "averagePerDay",
               "currentStreak",
-              "longestStreak",
-              "uniqueNpcs"
+              "longestStreak"
             ],
             "additionalProperties": false
           },
@@ -36056,12 +35709,6 @@
               "properties": {
                 "date": {
                   "type": "string"
-                },
-                "worlds": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
                 },
                 "kills": {
                   "anyOf": [
@@ -36077,47 +35724,13 @@
                   "type": "boolean"
                 }
               },
-              "required": ["date", "worlds", "kills", "partial"],
-              "additionalProperties": false
-            }
-          },
-          "weekly": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "startDate": {
-                  "type": "string"
-                },
-                "endDate": {
-                  "type": "string"
-                },
-                "kills": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "partial": {
-                  "type": "boolean"
-                }
-              },
-              "required": ["startDate", "endDate", "kills", "partial"],
+              "required": ["date", "kills", "partial"],
               "additionalProperties": false
             }
           },
           "comparison": {
             "type": "object",
             "properties": {
-              "currentKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "previousKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "deltaKills": {
                 "type": "number"
               },
@@ -36130,26 +35743,9 @@
                     "type": "null"
                   }
                 ]
-              },
-              "currentThrough": {
-                "type": "string"
-              },
-              "previousThrough": {
-                "type": "string"
-              },
-              "partial": {
-                "type": "boolean"
               }
             },
-            "required": [
-              "currentKills",
-              "previousKills",
-              "deltaKills",
-              "deltaPercent",
-              "currentThrough",
-              "previousThrough",
-              "partial"
-            ],
+            "required": ["deltaKills", "deltaPercent"],
             "additionalProperties": false
           },
           "records": {
@@ -36163,75 +35759,13 @@
                       "startDate": {
                         "type": "string"
                       },
-                      "endDate": {
-                        "type": "string"
-                      },
                       "kills": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 9007199254740991
-                      },
-                      "partial": {
-                        "type": "boolean"
                       }
                     },
-                    "required": ["startDate", "endDate", "kills", "partial"],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "bestWeek": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "startDate": {
-                        "type": "string"
-                      },
-                      "endDate": {
-                        "type": "string"
-                      },
-                      "kills": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
-                      "partial": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": ["startDate", "endDate", "kills", "partial"],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "bestMonth": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "startDate": {
-                        "type": "string"
-                      },
-                      "endDate": {
-                        "type": "string"
-                      },
-                      "kills": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
-                      },
-                      "partial": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": ["startDate", "endDate", "kills", "partial"],
+                    "required": ["startDate", "kills"],
                     "additionalProperties": false
                   },
                   {
@@ -36240,7 +35774,7 @@
                 ]
               }
             },
-            "required": ["bestDay", "bestWeek", "bestMonth"],
+            "required": ["bestDay"],
             "additionalProperties": false
           },
           "hourlyWeekday": {
@@ -36280,17 +35814,9 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
-                },
-                "uniqueNpcs": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "share": {
-                  "type": "number"
                 }
               },
-              "required": ["npcType", "totalKills", "uniqueNpcs", "share"],
+              "required": ["npcType", "totalKills"],
               "additionalProperties": false
             }
           },
@@ -36339,16 +35865,6 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "previousKills": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "comparisonKills": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "deltaKills": {
                   "type": "number"
                 },
@@ -36361,9 +35877,6 @@
                       "type": "null"
                     }
                   ]
-                },
-                "share": {
-                  "type": "number"
                 }
               },
               "required": [
@@ -36375,11 +35888,8 @@
                 "npcProf",
                 "npcIcon",
                 "totalKills",
-                "previousKills",
-                "comparisonKills",
                 "deltaKills",
-                "deltaPercent",
-                "share"
+                "deltaPercent"
               ],
               "additionalProperties": false
             }
@@ -36397,16 +35907,6 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
-                "comparisonKills": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                "previousKills": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "deltaKills": {
                   "type": "number"
                 },
@@ -36422,40 +35922,14 @@
                 },
                 "share": {
                   "type": "number"
-                },
-                "daily": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "date": {
-                        "type": "string"
-                      },
-                      "kills": {
-                        "anyOf": [
-                          {
-                            "type": "number"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "required": ["date", "kills"],
-                    "additionalProperties": false
-                  }
                 }
               },
               "required": [
                 "world",
                 "totalKills",
-                "comparisonKills",
-                "previousKills",
                 "deltaKills",
                 "deltaPercent",
-                "share",
-                "daily"
+                "share"
               ],
               "additionalProperties": false
             }
@@ -36465,7 +35939,6 @@
           "meta",
           "overview",
           "daily",
-          "weekly",
           "comparison",
           "records",
           "hourlyWeekday",
@@ -36478,109 +35951,6 @@
       "UserKillActivityResponseDto": {
         "type": "object",
         "properties": {
-          "meta": {
-            "type": "object",
-            "properties": {
-              "timezone": {
-                "type": "string",
-                "enum": ["Europe/Warsaw"]
-              },
-              "generatedAt": {
-                "type": "string"
-              },
-              "days": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "world": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "characterId": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "trackedSince": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "startDate": {
-                "type": "string"
-              },
-              "endDate": {
-                "type": "string"
-              },
-              "firstBucketAt": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "coverage": {
-                "type": "string",
-                "enum": ["complete", "partial", "unavailable"]
-              },
-              "allTimeKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "timedKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "untimedKills": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "includesCurrentHour": {
-                "type": "boolean",
-                "enum": [true]
-              }
-            },
-            "required": [
-              "timezone",
-              "generatedAt",
-              "days",
-              "world",
-              "characterId",
-              "trackedSince",
-              "startDate",
-              "endDate",
-              "firstBucketAt",
-              "coverage",
-              "allTimeKills",
-              "timedKills",
-              "untimedKills",
-              "includesCurrentHour"
-            ],
-            "additionalProperties": false
-          },
           "daily": {
             "type": "array",
             "items": {
@@ -36588,12 +35958,6 @@
               "properties": {
                 "date": {
                   "type": "string"
-                },
-                "worlds": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
                 },
                 "kills": {
                   "anyOf": [
@@ -36607,14 +35971,20 @@
                 },
                 "partial": {
                   "type": "boolean"
+                },
+                "worlds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
-              "required": ["date", "worlds", "kills", "partial"],
+              "required": ["date", "kills", "partial", "worlds"],
               "additionalProperties": false
             }
           }
         },
-        "required": ["meta", "daily"],
+        "required": ["daily"],
         "additionalProperties": false
       },
       "UserNpcKillsResponseDto": {
@@ -36737,60 +36107,6 @@
           }
         },
         "required": ["topNpcs"],
-        "additionalProperties": false
-      },
-      "GuildTopKillersByTypeResponseDto": {
-        "type": "object",
-        "properties": {
-          "TITAN": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "member": {
-                  "$ref": "#/components/schemas/MemberSummary"
-                },
-                "totalParticipations": {
-                  "type": "number"
-                }
-              },
-              "required": ["member", "totalParticipations"],
-              "additionalProperties": false
-            }
-          },
-          "HERO": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "member": {
-                  "$ref": "#/components/schemas/MemberSummary"
-                },
-                "totalParticipations": {
-                  "type": "number"
-                }
-              },
-              "required": ["member", "totalParticipations"],
-              "additionalProperties": false
-            }
-          },
-          "EVENT_HERO": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "member": {
-                  "$ref": "#/components/schemas/MemberSummary"
-                },
-                "totalParticipations": {
-                  "type": "number"
-                }
-              },
-              "required": ["member", "totalParticipations"],
-              "additionalProperties": false
-            }
-          }
-        },
         "additionalProperties": false
       },
       "NpcKillersResponseDto": {

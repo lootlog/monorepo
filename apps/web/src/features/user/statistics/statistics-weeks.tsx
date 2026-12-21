@@ -14,7 +14,7 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
   const { t } = useTranslation();
 
   const activity = useGetUserKillActivity(
-    { world, characterId },
+    world ? { world, characterId } : undefined,
     { query: { staleTime: 60_000 } },
   );
 

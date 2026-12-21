@@ -1,3 +1,4 @@
+import { OperationError } from "@lootlog/instrumentation/operation";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   createGuildFixture,
@@ -40,9 +41,11 @@ for (const { name, failingTable, failedTotalTable } of [
     failedTotalTable: memberKillTotalTable,
   },
 ]) {
-  it(`retries rolled-back writes to ${name} stats without duplicating successful destinations`, async () => {
+  it(`retries rolled-back writes to ${name} stats without duplicating a commit interrupted during follow-up`, async () => {
     const boundary = await createDatabaseBoundary();
     const claims = new Map<string, string>();
+
+    let failBoss = false;
 
     const cache: KillCreationCache = {
       invalidateScopes: () => Effect.succeed(0),
@@ -53,7 +56,10 @@ for (const { name, failingTable, failedTotalTable } of [
 
           return true;
         }),
-      setNxGet: () => Effect.succeed(null),
+      setNxGet: () =>
+        failBoss
+          ? Effect.fail(new Error("Redis unavailable"))
+          : Effect.succeed(null),
       deleteIfValue: (key, token) =>
         Effect.sync(() => {
           return Number(claims.get(key) === token && claims.delete(key));
@@ -93,10 +99,10 @@ for (const { name, failingTable, failedTotalTable } of [
       );
       const personalData = failingTable === userKillBucketTable;
 
-      const request = makeKillCreation(database, cache)(
-        "discord-1",
-        payload,
-      ).pipe(
+      const request = makeKillCreation(database, cache, undefined, undefined, {
+        enqueue: () => () => [],
+        committed: Effect.interrupt,
+      })("discord-1", payload).pipe(
         Effect.provideService(ForwardAuthIdentity, {
           userId: "user",
           discordId: "discord-1",
@@ -110,7 +116,9 @@ for (const { name, failingTable, failedTotalTable } of [
         }),
       );
 
-      await boundary.run(request);
+      await expect(boundary.run(request)).rejects.toBeInstanceOf(
+        OperationError,
+      );
       expect(await boundary.run(database.select().from(failingTable))).toEqual(
         [],
       );
@@ -122,7 +130,12 @@ for (const { name, failingTable, failedTotalTable } of [
           sql`ALTER TABLE ${failingTable} DROP CONSTRAINT fail_write`,
         ),
       );
-      await boundary.run(request);
+      failBoss = true;
+      await expect(boundary.run(request)).rejects.toBeInstanceOf(
+        OperationError,
+      );
+      failBoss = false;
+      expect((await boundary.run(Effect.exit(request)))._tag).toBe("Failure");
       expect(await boundary.run(request)).toEqual({
         deduplicated: true,
         updated: 0,
@@ -181,7 +194,7 @@ it("does not release a replacement claim when a failed write outlives its claim"
 
     const request = makeKillCreation(database, cache)("discord-1", payload);
 
-    await boundary.run(request);
+    await expect(boundary.run(request)).rejects.toBeInstanceOf(OperationError);
     expect([...claims.values()]).toEqual([replacementToken]);
     await boundary.run(
       database.execute(
@@ -280,7 +293,7 @@ it("rolls back the first member's kill with its failed guild write and lets anot
         sql`ALTER TABLE ${guildKillBucketTable} ADD CONSTRAINT fail_write CHECK (false)`,
       ),
     );
-    await report(1);
+    await expect(report(1)).rejects.toBeInstanceOf(OperationError);
     await boundary.run(
       database.execute(
         sql`ALTER TABLE ${guildKillBucketTable} DROP CONSTRAINT fail_write`,
