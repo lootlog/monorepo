@@ -54,7 +54,7 @@ const BattlelogRpcHandlers = BattlelogRpcGroup.toLayer(
               operations.battles.getDashboardBattles(
                 {
                   characterId: [selected],
-                  world,
+                  ...(world !== undefined && { world }),
                   matchmaking: true,
                   size: 10,
                   sortOrder: "desc",
@@ -96,9 +96,9 @@ const BattlelogRpcHandlers = BattlelogRpcGroup.toLayer(
         Effect.gen(function* () {
           const result = yield* operations.battles.getDashboardBattles(
             {
-              characterId: characterId ? [characterId] : undefined,
-              world,
-              matchmaking,
+              ...(characterId && { characterId: [characterId] }),
+              ...(world !== undefined && { world }),
+              ...(matchmaking !== undefined && { matchmaking }),
               size: size ?? 10,
               sortOrder: "desc",
               includeTotal: false,
@@ -144,40 +144,22 @@ const BattlelogRpcHandlers = BattlelogRpcGroup.toLayer(
         }).pipe(rpcFail("Recent battles unavailable")),
       userOpponentRecords: ({ userId, search, characterId, world, size }) =>
         Effect.gen(function* () {
-          const [headToHead, ratingDeltas] = yield* Effect.all(
-            [
-              operations.battles.getHeadToHead(
-                {
-                  search,
-                  characterId,
-                  world,
-                  size: size ?? 10,
-                  sortBy: "totalBattles",
-                  sortOrder: "desc",
-                  includeTotal: false,
-                },
-                userId,
-              ),
-              operations.battles.getRatingDeltaByOpponent(
-                {
-                  characterId,
-                  world,
-                  size: 100,
-                  sortBy: "totalBattles",
-                  sortOrder: "desc",
-                  includeTotal: false,
-                },
-                userId,
-              ),
-            ],
-            { concurrency: "unbounded" },
-          );
+          const filters = {
+            ...(characterId !== undefined && { characterId }),
+            ...(world !== undefined && { world }),
+          } as const;
 
-          const ratingByOpponent = new Map(
-            ratingDeltas.map((entry) => [
-              entry.opponentId,
-              entry.totalRatingDelta,
-            ]),
+          const headToHead = yield* operations.battles.getHeadToHead(
+            {
+              ...filters,
+              search,
+              sortBy: "totalBattles",
+              sortOrder: "desc",
+              includeTotal: false,
+              size: size ?? 10,
+            },
+            userId,
+            true,
           );
 
           return {
@@ -190,7 +172,7 @@ const BattlelogRpcHandlers = BattlelogRpcGroup.toLayer(
               losses: record.losses,
               totalBattles: record.totalBattles,
               winRate: record.winRate,
-              totalRatingDelta: ratingByOpponent.get(record.opponentId) ?? null,
+              totalRatingDelta: record.totalRatingDelta ?? null,
               lastBattleDate: record.lastBattleDate,
               lastBattleResult: record.lastBattleResult,
             })),

@@ -154,7 +154,6 @@ const list = (filters: Partial<BattleListQuery>, userId = "owner") =>
           size: 20,
           sortOrder: "asc",
           includeTotal: false,
-          userId,
           ...filters,
         },
         userId,

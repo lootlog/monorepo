@@ -1,25 +1,23 @@
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api";
 import { NotFound } from "../errors.js";
 import {
-  GetPublicBattle200,
-  GetPublicBattlePathParams,
-  GetPublicBattleRaw200,
-  GetPublicBattleRawPathParams,
-  GetPublicBattleTimeline200,
-  GetPublicBattleTimelinePathParams,
-} from "./schemas.js";
+  BattlePathParams,
+  BattleRawResponseDto,
+  BattleTimelineResponseDto,
+  BattleResponseDto,
+} from "../shared.js";
 
 export class PublicBattlesGroup extends HttpApiGroup.make("public-battles").add(
   HttpApiEndpoint.get("getPublicBattle", "/battles/public/:battleId", {
-    params: GetPublicBattlePathParams,
-    success: GetPublicBattle200,
+    params: BattlePathParams,
+    success: BattleResponseDto,
     error: NotFound,
   })
     .annotate(OpenApi.Identifier, "getPublicBattle")
     .annotate(OpenApi.Summary, "Get a public battle"),
   HttpApiEndpoint.get("getPublicBattleRaw", "/battles/public/:battleId/raw", {
-    params: GetPublicBattleRawPathParams,
-    success: GetPublicBattleRaw200,
+    params: BattlePathParams,
+    success: BattleRawResponseDto,
     error: NotFound,
   })
     .annotate(OpenApi.Identifier, "getPublicBattleRaw")
@@ -28,8 +26,8 @@ export class PublicBattlesGroup extends HttpApiGroup.make("public-battles").add(
     "getPublicBattleTimeline",
     "/battles/public/:battleId/timeline",
     {
-      params: GetPublicBattleTimelinePathParams,
-      success: GetPublicBattleTimeline200,
+      params: BattlePathParams,
+      success: BattleTimelineResponseDto,
       error: NotFound,
     },
   )

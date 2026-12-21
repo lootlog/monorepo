@@ -1,4 +1,4 @@
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { Button } from "@lootlog/ui/components/button";
 import {
   DropdownMenu,
@@ -15,11 +15,11 @@ import {
 } from "./battle-table-events";
 
 type BattleTableActionsMenuProps = {
-  battle: Battle;
+  battle: BattleListItem;
   disabled?: boolean;
   loading?: boolean;
   onCopyLink: (battleId: string) => void;
-  onDelete: (battle: Battle) => void;
+  onDelete: (battle: BattleListItem) => void;
   onShare: (battleId: string) => void;
   onUnshare: (battleId: string) => void;
 };

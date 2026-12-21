@@ -1,532 +1,201 @@
-import { Clock, Effect, Schema } from "effect";
-import type { BattleAnalyticsCriteria } from "#src/battles/analytics/query-battle-analytics";
+import { filterAndSortHeadToHeadRecords } from "./head-to-head-calculator.service.js";
+import { Effect, Schema } from "effect";
 import type {
   AbyssSeasonsQuery,
   BattleStatisticsQuery,
+  HeadToHeadQuery,
   PlayerVsPlayerQuery,
 } from "#src/battles/analytics/query-battle-statistics";
+import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 import {
-  BattleStatisticsResponseSchemas,
-  type HeadToHeadPaginatedResponse,
-  type PlayerVsPlayerPaginatedResponse,
+  BattleStatisticsResponseSchemas as responses,
+  emptyBattleRecords,
 } from "#src/battles/analytics/battle-statistics-response";
 import type { BattleAnalyticsCache } from "#src/battles/analytics/battle-analytics-cache.service";
 import { battleAnalyticsPaging as paging } from "#src/battles/analytics/battle-analytics-paging.service";
 import type { BattleAnalyticsQuery } from "#src/battles/analytics/battle-analytics-query.service";
-import { battleSummaryCalculator as summaryCalculator } from "#src/battles/analytics/battle-summary-calculator.service";
-import { combatProfileCalculator } from "#src/battles/analytics/combat-profile-calculator.service";
+
 import type { BattleReadBudget } from "#src/database/battle-read-budget";
-import type { BattleCombatProfileRead } from "./battle-combat-profile-read.service.js";
 import type { BattleAnalyticsRead } from "./battle-analytics-read.service.js";
 
 const analyticsDecoders = {
-  cachedCharacterTotal: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Struct({
-        characterIds: Schema.mutable(Schema.Array(Schema.String)),
-        total: Schema.Finite,
-      }),
-    ),
-  ),
-  cachedHeadToHead: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Struct({
-        hasCharacter: Schema.Boolean,
-        records: Schema.mutable(
-          BattleStatisticsResponseSchemas.headToHead.fields.records,
-        ),
-      }),
-    ),
-  ),
-  abyssSeasons: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Array(BattleStatisticsResponseSchemas.abyssSeason),
-    ),
-  ),
-  analytics: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.analytics),
+  headToHead: Schema.decodeUnknownSync(
+    Schema.fromJsonString(Schema.mutable(responses.headToHead)),
   ),
   combatProfile: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.combatProfile),
+    Schema.fromJsonString(responses.combatProfile),
   ),
-  duration: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.duration),
-  ),
-  headToHead: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.headToHead),
-  ),
+  records: Schema.decodeUnknownSync(Schema.fromJsonString(responses.records)),
   phGrowth: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Array(BattleStatisticsResponseSchemas.phGrowth),
-    ),
-  ),
-  playerVsPlayer: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.playerVsPlayer),
+    Schema.fromJsonString(Schema.Array(responses.phGrowth)),
   ),
   professionWinRate: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Array(BattleStatisticsResponseSchemas.professionWinRate),
-    ),
-  ),
-  ratingDeltaByOpponent: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Array(BattleStatisticsResponseSchemas.ratingDeltaByOpponent),
-    ),
+    Schema.fromJsonString(Schema.Array(responses.professionWinRate)),
   ),
   ratingGrowth: Schema.decodeUnknownSync(
-    Schema.fromJsonString(
-      Schema.Array(BattleStatisticsResponseSchemas.ratingGrowth),
-    ),
-  ),
-  streak: Schema.decodeUnknownSync(
-    Schema.fromJsonString(BattleStatisticsResponseSchemas.streak),
+    Schema.fromJsonString(Schema.Array(responses.ratingGrowth)),
   ),
 } as const;
 
 export const makeBattleAnalytics = (
   reads: BattleAnalyticsRead,
-  combatReads: BattleCombatProfileRead,
   cache: BattleAnalyticsCache,
   queryModule: BattleAnalyticsQuery,
   read: BattleReadBudget,
+  history?: { read: BattleReadBudget; lockTtlSeconds: number },
 ) => {
-  const getBattleAnalytics = (query: BattleAnalyticsCriteria, userId: string) =>
-    getCached(
-      userId,
-      cache.buildAnalyticsCacheKey(userId, query),
-      () =>
-        Effect.gen(function* () {
-          const characterIds = yield* queryModule.getCharacterIds(
-            userId,
-            query,
-          );
-
-          if (characterIds.length === 0) {
-            return {
-              totalBattles: 0,
-              wins: 0,
-              losses: 0,
-              winRatio: 0,
-              totalPH: 0,
-            };
-          }
-
-          return yield* queryModule.getBattleSummary(
-            userId,
-            query,
-            characterIds,
-          );
-        }),
-      analyticsDecoders.analytics,
-    );
-
-  const getAbyssSeasons = (query: AbyssSeasonsQuery, userId: string) =>
-    getCached(
-      userId,
-      cache.buildQueryCacheKey("statistics", "abyss-seasons:v1", userId, query),
-      () => getAbyssSeasonsUncached(query, userId),
-      analyticsDecoders.abyssSeasons,
-    );
-
-  const calculateProfessionWinRate = (
-    query: BattleStatisticsQuery,
+  const getCached = <T>(
     userId: string,
+    metric: string,
+    filters: Pick<BattleStatisticsQuery, "characterId" | "world">,
+    decode: (value: string) => T,
+    load: (characterIds: string[]) => Effect.Effect<T, unknown>,
+    budget?: typeof history,
   ) =>
-    getCachedStatisticsResult(
+    cache.getOrSetJson(
       userId,
-      cache.buildStatisticsCacheKey("profession-win-rate", userId, query),
-      analyticsDecoders.professionWinRate,
+      `metrics:${metric}:${stableJsonCacheKey(filters)}`,
       () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return [];
-          }
-
-          return yield* queryModule.getProfessionWinRate(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
+        queryModule
+          .getCharacterIds(userId, filters)
+          .pipe(Effect.flatMap(load), budget?.read ?? read),
+      decode,
+      budget?.lockTtlSeconds,
     );
 
-  const getCombatProfile = (query: BattleStatisticsQuery, userId: string) =>
-    getCachedStatisticsResult(
-      userId,
-      cache.buildStatisticsCacheKey("combat-profile", userId, query),
-      analyticsDecoders.combatProfile,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return combatProfileCalculator.getEmptyProfile();
-          }
-
-          return yield* combatReads.getCombatProfile(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
-    );
-
-  const getHeadToHead = (query: BattleStatisticsQuery, userId: string) =>
-    Effect.gen(function* () {
-      const startTime = yield* Clock.currentTimeMillis;
-
-      const cached = yield* getCached(
+  const statistic =
+    <T>(
+      name: string,
+      decode: (value: string) => T,
+      empty: () => T,
+      load: (
+        userId: string,
+        query: BattleStatisticsQuery,
+        characterIds: string[],
+      ) => Effect.Effect<T, unknown>,
+      budget?: typeof history,
+    ) =>
+    (query: BattleStatisticsQuery, userId: string) =>
+      getCached(
         userId,
-        cache.buildQueryCacheKey(
-          "statistics",
-          "head-to-head:records:v3",
-          userId,
-          withoutPagination(query),
-        ),
-        () =>
-          Effect.gen(function* () {
-            const characterContext = yield* getCharacterContext(userId, query);
-
-            return {
-              hasCharacter: characterContext !== null,
-              records: characterContext
-                ? yield* reads.getHeadToHead(
-                    userId,
-                    query,
-                    characterContext.characterIds,
-                  )
-                : [],
-            };
-          }),
-        analyticsDecoders.cachedHeadToHead,
+        name,
+        query,
+        decode,
+        (ids) =>
+          ids.length ? load(userId, query, ids) : Effect.succeed(empty()),
+        budget,
       );
 
-      const queryTime = (yield* Clock.currentTimeMillis) - startTime;
-
-      if (!cached.hasCharacter)
-        return getEmptyHeadToHeadResponse(query, queryTime);
-      const page = paging.paginate(cached.records, query);
-
-      return {
-        records: page.records,
-        pagination: page.pagination,
-        meta: {
-          performance: {
-            queryTime,
-            ...(query.includeTotal && { totalItems: page.totalRecords }),
-          },
-        },
-      };
-    });
-
-  const getCurrentStreak = (query: BattleStatisticsQuery, userId: string) =>
-    getCachedStatisticsResult(
-      userId,
-      cache.buildStatisticsCacheKey("streak", userId, query),
-      analyticsDecoders.streak,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return summaryCalculator.getEmptyStreak();
-          }
-
-          return yield* reads.getStreak(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
+  const getAbyssSeasons = (query: AbyssSeasonsQuery, userId: string) =>
+    queryModule.getCharacterIds(userId, query).pipe(
+      Effect.flatMap((ids) => reads.getSeasons(userId, ids)),
+      read,
     );
 
-  const getBattleDurationStats = (
-    query: BattleStatisticsQuery,
+  const getHeadToHead = Effect.fnUntraced(function* (
+    query: HeadToHeadQuery,
     userId: string,
-  ) =>
-    getCachedStatisticsResult(
+    includeRating = query.matchmaking ?? false,
+  ) {
+    const records = yield* getCached(
       userId,
-      cache.buildStatisticsCacheKey("duration", userId, query),
-      analyticsDecoders.duration,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return summaryCalculator.getEmptyDurationStats();
-          }
-
-          return yield* reads.getDuration(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
+      "head-to-head",
+      statisticFilters(query),
+      analyticsDecoders.headToHead,
+      (ids) =>
+        ids.length
+          ? reads.getHeadToHead(userId, query, ids)
+          : Effect.succeed([]),
+      history,
     );
 
-  const getPhGrowthTimeSeries = (
-    query: BattleStatisticsQuery,
-    userId: string,
-  ) =>
-    getCachedStatisticsResult(
-      userId,
-      cache.buildStatisticsCacheKey("ph-growth", userId, query),
-      analyticsDecoders.phGrowth,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return [];
-          }
-
-          return yield* reads.getPhGrowth(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
+    const page = paging.paginate(
+      filterAndSortHeadToHeadRecords(records, query),
+      query,
     );
 
-  const invalidateAnalyticsCache = (userId: string) =>
-    cache.invalidateUserAnalytics(userId);
+    if (!includeRating) {
+      page.records = page.records.map(
+        ({ totalRatingDelta: _delta, avgRatingDelta: _average, ...record }) =>
+          record,
+      );
+    }
 
-  const getRatingGrowthTimeSeries = (
-    query: BattleStatisticsQuery,
-    userId: string,
-  ) =>
-    getCachedStatisticsResult(
-      userId,
-      cache.buildStatisticsCacheKey("rating-growth", userId, {
-        ...query,
-        matchmaking: true,
-      }),
-      analyticsDecoders.ratingGrowth,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return [];
-          }
-
-          return yield* reads.getRatingGrowth(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
-    );
-
-  const getRatingDeltaByOpponent = (
-    query: BattleStatisticsQuery,
-    userId: string,
-  ) =>
-    getCachedStatisticsResult(
-      userId,
-      cache.buildStatisticsCacheKey("rating-delta-by-opponent", userId, {
-        ...query,
-        matchmaking: true,
-      }),
-      analyticsDecoders.ratingDeltaByOpponent,
-      () =>
-        Effect.gen(function* () {
-          const characterContext = yield* getCharacterContext(userId, query);
-
-          if (!characterContext) {
-            return [];
-          }
-
-          return yield* reads.getRatingByOpponent(
-            userId,
-            query,
-            characterContext.characterIds,
-          );
-        }),
-    );
+    return page;
+  });
 
   const getPlayerVsPlayerBattles = (
     query: PlayerVsPlayerQuery,
     userId: string,
   ) =>
-    Effect.gen(function* () {
-      const startTime = yield* Clock.currentTimeMillis;
-
-      const cached = yield* getCached(
-        userId,
-        cache.buildQueryCacheKey(
-          "statistics",
-          "player-vs-player:count:v3",
-          userId,
-          withoutPagination(query),
-        ),
-        () =>
-          Effect.gen(function* () {
-            const characterIds = yield* queryModule.getCharacterIds(
-              userId,
-              query,
-            );
-
-            return {
-              characterIds,
-              total:
-                characterIds.length > 0
-                  ? yield* reads.getPlayerVsPlayerCount(
-                      userId,
-                      query,
-                      characterIds,
-                    )
-                  : 0,
-            };
-          }),
-        analyticsDecoders.cachedCharacterTotal,
-      );
-
-      if (cached.characterIds.length === 0)
-        return getEmptyPlayerVsPlayerResponse(
-          query,
-          (yield* Clock.currentTimeMillis) - startTime,
-        );
-      const page = paging.getPage(cached.total, query);
-
-      const battles =
-        page.startIndex >= cached.total
-          ? []
-          : yield* reads
-              .getPlayerVsPlayerPage(userId, query, cached.characterIds, {
-                offset: page.startIndex,
-                size: Math.min(
-                  page.pagination.size,
-                  cached.total - page.startIndex,
-                ),
-              })
-              .pipe(read);
-
-      return {
-        battles,
-        pagination: page.pagination,
-        meta: {
-          performance: {
-            queryTime: (yield* Clock.currentTimeMillis) - startTime,
-            ...(query.includeTotal && { totalItems: page.totalRecords }),
-          },
-        },
-      };
-    });
-
-  const getAbyssSeasonsUncached = (query: AbyssSeasonsQuery, userId: string) =>
-    Effect.gen(function* () {
-      const characterIds = yield* queryModule.getCharacterIds(userId, query);
-
-      if (characterIds.length === 0) return [];
-
-      return yield* reads.getSeasons(userId, characterIds);
-    });
-
-  const getCached = <T>(
-    userId: string,
-    cacheKey: string,
-    factory: () => Effect.Effect<T, unknown>,
-    decodeJsonValue: (value: string) => T,
-  ) =>
-    cache.getOrSetJson(
-      userId,
-      cacheKey,
-      () => factory().pipe(read),
-      decodeJsonValue,
+    queryModule.getCharacterIds(userId, query).pipe(
+      Effect.flatMap((ids) =>
+        ids.length
+          ? reads.getPlayerVsPlayerPage(userId, query, ids)
+          : Effect.succeed({
+              battles: [],
+              pagination: paging.getPage(0, query).pagination,
+            }),
+      ),
+      read,
     );
 
-  const getCachedStatisticsResult = <T>(
-    userId: string,
-    cacheKey: string,
-    decodeJsonValue: (value: string) => T,
-    factory: () => Effect.Effect<T, unknown>,
-  ) => getCached(userId, cacheKey, factory, decodeJsonValue);
-
-  const getCharacterContext = (
-    userId: string,
-    query: { characterId?: string | undefined; world?: string | undefined },
-  ): Effect.Effect<
-    {
-      characterIds: string[];
-    } | null,
-    unknown
-  > =>
-    Effect.gen(function* () {
-      const characterIds = yield* queryModule.getCharacterIds(userId, query);
-
-      if (characterIds.length === 0) {
-        return null;
-      }
-
-      return {
-        characterIds,
-      };
-    });
-
-  const getEmptyHeadToHeadResponse = (
-    query: BattleStatisticsQuery,
-    queryTime: number,
-  ): HeadToHeadPaginatedResponse => {
-    return {
-      records: [],
-      pagination: {
-        size: query.size ?? 20,
-        hasNext: false,
-        hasPrev: false,
-      },
-      meta: {
-        performance: {
-          queryTime,
-        },
-      },
-    };
-  };
-
-  const getEmptyPlayerVsPlayerResponse = (
-    query: PlayerVsPlayerQuery,
-    queryTime: number,
-  ): PlayerVsPlayerPaginatedResponse => {
-    return {
-      battles: [],
-      pagination: {
-        size: query.size ?? 20,
-        hasNext: false,
-        hasPrev: false,
-      },
-      meta: {
-        performance: {
-          queryTime,
-        },
-      },
-    };
-  };
+  const ratingGrowth = statistic(
+    "rating-growth-by-day",
+    analyticsDecoders.ratingGrowth,
+    () => [],
+    reads.getRatingGrowth,
+  );
 
   return {
-    calculateProfessionWinRate,
+    calculateProfessionWinRate: statistic(
+      "profession-win-rate",
+      analyticsDecoders.professionWinRate,
+      () => [],
+      queryModule.getProfessionWinRate,
+      history,
+    ),
     getAbyssSeasons,
-    getBattleAnalytics,
-    getBattleDurationStats,
-    getCombatProfile,
-    getCurrentStreak,
+    getBattleRecords: statistic(
+      "records",
+      analyticsDecoders.records,
+      emptyBattleRecords,
+      reads.getBattleRecords,
+    ),
+    getCombatProfile: (query: BattleStatisticsQuery, userId: string) =>
+      getCached(
+        userId,
+        "combat-profile",
+        query,
+        analyticsDecoders.combatProfile,
+        (ids) => reads.getCombatProfile(userId, query, ids),
+        history,
+      ),
     getHeadToHead,
-    getPhGrowthTimeSeries,
+    getPhGrowthTimeSeries: statistic(
+      "ph-growth-by-day",
+      analyticsDecoders.phGrowth,
+      () => [],
+      reads.getPhGrowth,
+    ),
     getPlayerVsPlayerBattles,
-    getRatingDeltaByOpponent,
-    getRatingGrowthTimeSeries,
-    invalidateAnalyticsCache,
+    getRatingGrowthTimeSeries: (query: BattleStatisticsQuery, userId: string) =>
+      ratingGrowth({ ...query, matchmaking: true }, userId),
+    invalidateAnalyticsCache: cache.invalidateUserAnalytics,
   };
 };
 
 export type BattleAnalytics = ReturnType<typeof makeBattleAnalytics>;
 
-const withoutPagination = <T extends BattleStatisticsQuery>(query: T) => {
+const statisticFilters = (query: HeadToHeadQuery) => {
   const {
     cursor: _cursor,
     size: _size,
     includeTotal: _includeTotal,
+    sortBy: _sortBy,
+    sortOrder: _sortOrder,
+    minBattles: _minBattles,
+    search: _search,
     ...filters
   } = query;
 

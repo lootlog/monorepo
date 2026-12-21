@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import {
+  type BattleRecordsResponseDto,
   type CombatProfileResponseDto,
   useGetCombatProfile,
 } from "@lootlog/client/battlelog";
@@ -74,8 +75,8 @@ it("finishes the route while panel data is still pending", async () => {
     const router = makeRouter(queryClient);
     await router.navigate({ href: "/statistics?characterId=42" });
     expect(router.state.status).toBe("idle");
-    expect(fetch).toHaveBeenCalledTimes(6);
-    expect(queryClient.isFetching()).toBe(6);
+    expect(fetch).toHaveBeenCalledTimes(5);
+    expect(queryClient.isFetching()).toBe(5);
   } finally {
     queryClient.clear();
     restore();
@@ -113,40 +114,30 @@ it("reuses the loader combat-profile response when its generated hook mounts", a
             avgTurns: 0,
             avgDuration: 0,
             damagePerTurn: 0,
-            mitigationRate: 0,
             controlRate: 0,
           },
-          damageMix: [],
-          mitigationMix: [],
-          spellUsage: [],
-          matchupByProfession: [],
-          phTrend: [],
-          ratingTrend: [],
-          highlights: [],
         } satisfies CombatProfileResponseDto);
       }
 
-      if (pathname.endsWith("/streak")) {
+      if (pathname.endsWith("/records")) {
         return Response.json({
-          current: { type: "none", count: 0 },
-          longest: { wins: 0, losses: 0 },
-        });
-      }
-
-      if (pathname.endsWith("/duration")) {
-        return Response.json({
-          avgWinDuration: 0,
-          avgLossDuration: 0,
-          fastest: null,
-          longest: null,
-        });
+          streak: {
+            current: { type: "none", count: 0 },
+            longest: { wins: 0, losses: 0 },
+          },
+          duration: {
+            avgWinDuration: 0,
+            avgLossDuration: 0,
+            fastest: null,
+            longest: null,
+          },
+        } satisfies BattleRecordsResponseDto);
       }
 
       if (pathname.endsWith("/head-to-head")) {
         return Response.json({
           records: [],
           pagination: { size: 10, hasNext: false, hasPrev: false },
-          meta: { performance: { queryTime: 0 } },
         });
       }
 

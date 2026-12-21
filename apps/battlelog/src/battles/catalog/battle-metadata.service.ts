@@ -1,9 +1,7 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { ContextLogger } from "@lootlog/instrumentation";
-import type { RedisStore } from "#src/infrastructure/redis-store";
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
-import { Effect, Schema } from "effect";
-import { makeBattleAnalyticsCache } from "#src/battles/analytics/battle-analytics-cache.service";
+import { Effect } from "effect";
 import type { BattleReadBudget } from "#src/database/battle-read-budget";
 import type { DrizzleDatabase } from "#src/database/database";
 import {
@@ -13,19 +11,6 @@ import {
   userCharacters,
 } from "#src/database/schema";
 
-const UserCharactersResponseSchema = Schema.Struct({
-  characters: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      name: Schema.String,
-      world: Schema.String,
-      icon: Schema.String,
-      lvl: Schema.NullOr(Schema.Finite),
-      prof: Schema.NullOr(Schema.String),
-    }),
-  ),
-});
-
 type BattleMetadataDatabase = Pick<
   DrizzleDatabase,
   "select" | "selectDistinctOn" | "insert"
@@ -33,14 +18,9 @@ type BattleMetadataDatabase = Pick<
 
 export const makeBattleMetadata = (
   drizzle: BattleMetadataDatabase,
-  redisService: RedisStore,
   read: BattleReadBudget,
 ) => {
   const logger = new ContextLogger("BattleMetadata");
-  const cache = makeBattleAnalyticsCache(redisService);
-
-  const getUserCharactersCacheKey = (userId: string) =>
-    `battle-characters:list:${userId}`;
 
   const latestBattleWarrior = drizzle
     .select({ lvl: battleWarriors.lvl, prof: battleWarriors.prof })
@@ -72,7 +52,7 @@ export const makeBattleMetadata = (
     .limit(1)
     .as("latest_character_warrior");
 
-  const getUserCharactersUncached = (userId: string) =>
+  const getUserCharacters = (userId: string) =>
     drizzle
       .select({
         id: userCharacters.characterId,
@@ -90,27 +70,6 @@ export const makeBattleMetadata = (
         read,
         Effect.map((characters) => ({ characters })),
       );
-
-  const cached = <S extends Schema.ConstraintDecoder<unknown>>(
-    userId: string,
-    key: string,
-    load: Effect.Effect<S["Type"], unknown>,
-    schema: S,
-  ) =>
-    cache.getOrSetJson(
-      userId,
-      key,
-      () => load,
-      Schema.decodeUnknownSync(Schema.fromJsonString(schema)),
-    );
-
-  const getUserCharacters = (userId: string) =>
-    cached(
-      userId,
-      getUserCharactersCacheKey(userId),
-      getUserCharactersUncached(userId),
-      UserCharactersResponseSchema,
-    );
 
   const upsertUserCharacter = ({
     characterId,

@@ -33,7 +33,7 @@ it.each(["none", "invalidation", "navigation"])(
     const fetch = vi
       .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(Response.json({}, { status: 500 }))
-      .mockResolvedValueOnce(Response.json({ message: "Deleted" }));
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
 
     onTestFinished(
       configureApiClients({

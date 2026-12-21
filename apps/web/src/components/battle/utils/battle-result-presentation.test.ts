@@ -64,7 +64,6 @@ const createPlayerVsPlayerBattle = (
   createdAt: "2026-01-01T12:00:00Z",
   duration: 15,
   winner: "User",
-  loser: "Opponent",
   hasFlee: false,
   matchmaking: false,
   ratingDelta: 12,
@@ -99,15 +98,11 @@ describe("battle panel battle presentation", () => {
     expect(getBattleResult(createBattle({ winningTeam: 1 }))).toBe("lost");
     expect(getBattleResult(createBattle({ hasFlee: true }))).toBe("flee");
     expect(
-      getBattleResult(
-        createBattle({ unfinished: true, winningTeam: 0, losingTeam: 0 }),
-      ),
+      getBattleResult(createBattle({ unfinished: true, winningTeam: 0 })),
     ).toBe("unfinished");
-    expect(
-      getBattleResult(
-        createBattle({ winner: "?", winningTeam: 0, losingTeam: 0 }),
-      ),
-    ).toBe("draw");
+    expect(getBattleResult(createBattle({ winner: "?", winningTeam: 0 }))).toBe(
+      "draw",
+    );
   });
 
   it("derives player-vs-player results from winner and flee state", () => {

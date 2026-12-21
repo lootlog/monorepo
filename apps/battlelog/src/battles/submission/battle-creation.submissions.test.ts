@@ -11,7 +11,6 @@ import {
   ageStoredBattles,
   storedTimelines,
   storedBattleIds,
-  createRedisBoundary,
   createTestApplication,
   databaseRuntime,
   sharedDatabase,
@@ -100,10 +99,9 @@ describe("battle creation submissions", () => {
     expect(await storedTimelines()).toEqual(timelines);
   });
 
-  it("resolves the owner's durable submission after the semantic cache expires", async () => {
+  it("resolves the owner's durable submission after the matching window closes", async () => {
     const processBattle = spyOn(BattleProcessor.prototype, "processBattle");
-    const redis = createRedisBoundary();
-    const testApplication = createTestApplication({ redis });
+    const testApplication = createTestApplication();
     app = testApplication.app;
 
     const data = {
@@ -113,7 +111,6 @@ describe("battle creation submissions", () => {
     };
 
     await postBattle(app.handler, data);
-    redis.readCachedJson.mockResolvedValue(null);
     await ageStoredBattles();
     const [stored] = await storedBattleIds();
     const retry = await postBattle(app.handler, data);
@@ -124,12 +121,29 @@ describe("battle creation submissions", () => {
     expect(processBattle).toHaveBeenCalledTimes(1);
   });
 
-  it("prefers a durable submission over a newer equivalent battle in the cache", async () => {
-    let now = 0;
+  it("keeps a second submission ID for the same battle after the matching window closes", async () => {
+    const testApplication = createTestApplication();
+    app = testApplication.app;
+    const data = { ...battleContext, events: [battleEvent] };
+    const retry = { ...data, submissionId: "second" };
 
-    const testApplication = createTestApplication({
-      redis: createRedisBoundary({ now: () => now }),
+    const first = await postBattle(app.handler, {
+      ...data,
+      submissionId: "first",
     });
+
+    expect((await postBattle(app.handler, retry)).body).toEqual(first.body);
+
+    await ageStoredBattles();
+    const stored = await storedBattleIds();
+    const repeated = await postBattle(app.handler, retry);
+
+    expect([repeated.body.battleId]).toEqual(stored);
+    expect(await storedBattleIds()).toEqual(stored);
+  });
+
+  it("prefers a durable submission over a newer equivalent battle", async () => {
+    const testApplication = createTestApplication();
 
     app = testApplication.app;
 
@@ -140,7 +154,6 @@ describe("battle creation submissions", () => {
     };
 
     const first = await postBattle(app.handler, data);
-    now = 11_000;
     await ageStoredBattles();
     const [older] = await storedBattleIds();
 
@@ -257,11 +270,9 @@ describe("battle creation submissions", () => {
   });
 
   it("does not recover another owner's submission after a database outage", async () => {
-    const redis = createRedisBoundary();
     let failTransaction = false;
 
     const testApplication = createTestApplication({
-      redis,
       beforeTransaction: async () => {
         if (failTransaction) throw new Error("Database unavailable");
       },
@@ -276,7 +287,6 @@ describe("battle creation submissions", () => {
     };
 
     await postBattle(app.handler, data);
-    redis.readCachedJson.mockResolvedValue(null);
     await ageStoredBattles();
     failTransaction = true;
     await requestJson(

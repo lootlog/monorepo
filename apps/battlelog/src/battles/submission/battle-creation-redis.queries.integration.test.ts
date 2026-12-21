@@ -12,7 +12,7 @@ const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 useBattleRedisIntegration();
 
-it("aggregates battle summaries in SQL without losing flee PH, level filters or user isolation", async () => {
+it("filters profession results by owner and opponent level and excludes groups, draws and escapes", async () => {
   await integration.pool.query(
     `INSERT INTO user_characters (id, "userId", "characterId", name, world) VALUES ('uc', 'owner', 'hero', 'Hero', 'world')`,
   );
@@ -60,43 +60,12 @@ it("aggregates battle summaries in SQL without losing flee PH, level filters or 
   const filters = { characterId: "hero", minLevel: 80, maxLevel: 120 };
   expect(
     await integration.runtime.runPromise(
-      integration.services.analytics.getBattleAnalytics(filters, "owner"),
-    ),
-  ).toEqual({
-    wins: 1,
-    losses: 1,
-    totalBattles: 2,
-    totalPH: 85,
-    winRatio: 50,
-  });
-  expect(
-    await integration.runtime.runPromise(
       integration.services.analytics.calculateProfessionWinRate(
-        {
-          ...filters,
-          size: 20,
-          sortBy: "totalBattles",
-          sortOrder: "desc",
-          includeTotal: false,
-        },
+        filters,
         "owner",
       ),
     ),
   ).toEqual([{ prof: "m", wins: 1, losses: 1, totalBattles: 2, winRate: 50 }]);
-  expect(
-    await integration.runtime.runPromise(
-      integration.services.analytics.getBattleAnalytics(
-        { ...filters, matchmaking: true },
-        "owner",
-      ),
-    ),
-  ).toEqual({
-    wins: 0,
-    losses: 0,
-    totalBattles: 0,
-    totalPH: 0,
-    winRatio: 0,
-  });
 });
 
 it("reports character metadata from the latest matching self warrior per owner and world", async () => {
@@ -286,7 +255,6 @@ it("applies combined dashboard filters and counts only the requesting owner's ma
         size: 1,
         sortOrder: "asc",
         includeTotal: true,
-        userId: "someone-else",
       },
       "owner",
     ),

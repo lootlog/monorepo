@@ -1,4 +1,8 @@
-import { updateBattle, getGetBattleQueryKey } from "@lootlog/client/battlelog";
+import {
+  type BattleResponseDto,
+  updateBattle,
+  getGetBattleQueryKey,
+} from "@lootlog/client/battlelog";
 import { useQueryClient } from "@tanstack/react-query";
 import { getFixedT } from "@/i18n/translation";
 import { useState } from "react";
@@ -28,8 +32,15 @@ export function BattleSummaryShare({
 
     if (!publish || !isPublic) {
       try {
-        const battle = await updateBattle({ battleId }, { public: publish });
-        client.setQueryData(getGetBattleQueryKey({ battleId }), battle);
+        const visibility = await updateBattle(
+          { battleId },
+          { public: publish },
+        );
+
+        client.setQueryData<BattleResponseDto>(
+          getGetBattleQueryKey({ battleId }),
+          (battle) => battle && { ...battle, public: visibility.public },
+        );
       } catch {
         setStatus("failed");
 

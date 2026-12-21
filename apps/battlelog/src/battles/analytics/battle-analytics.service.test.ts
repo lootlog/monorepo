@@ -1,6 +1,5 @@
 import type { CacheFillOptions } from "@lootlog/database/redis-cache-fill";
 import { makeBattleAnalyticsRead } from "./battle-analytics-read.service.js";
-import { makeBattleCombatProfileRead } from "./battle-combat-profile-read.service.js";
 import { unusedRedisStore } from "../../../test/battle-fixtures.js";
 import { Effect } from "effect";
 import { Redis } from "effect/persistence";
@@ -16,13 +15,13 @@ import {
   type BattleAnalyticsQuery,
 } from "./battle-analytics-query.service.js";
 import type {
-  BattleStatisticsQuery,
+  HeadToHeadQuery,
   PlayerVsPlayerQuery,
 } from "#src/battles/analytics/query-battle-statistics";
 
 const statisticsQuery = (
-  overrides: Partial<BattleStatisticsQuery> = {},
-): BattleStatisticsQuery => ({
+  overrides: Partial<HeadToHeadQuery> = {},
+): HeadToHeadQuery => ({
   size: 20,
   sortBy: "totalBattles",
   sortOrder: "desc",
@@ -71,16 +70,19 @@ const createRedisFixture = () => {
     async (_key: string, _value: string, _ttlSeconds?: number) => {},
   );
 
+  const deleteGeneration = mock(async (_key: string) => 1);
+
   return {
     ...unusedRedisStore,
+    deleteGeneration,
     cachedValue,
     storeValue,
     evalScript: <TResult>() =>
       // SAFETY: the analytics cache reads its generation script as a string.
       Effect.succeed("test-generation" as TResult),
-    set: (key: string, value: string, ttlSeconds?: number) =>
+    del: (key: string) =>
       Effect.tryPromise({
-        try: () => storeValue(key, value, ttlSeconds),
+        try: () => deleteGeneration(key),
         catch: (cause) => new Redis.RedisError({ cause }),
       }),
     getOrSetJson: <T, E, R>({
@@ -108,7 +110,6 @@ describe("battle analytics", () => {
   let drizzleService: ReturnType<typeof createDatabaseFixture>;
   let redisService: ReturnType<typeof createRedisFixture>;
   const mockUserId = "user-123";
-  const mockCharacterId = "char-123";
 
   beforeEach(() => {
     const mockDrizzleService = createDatabaseFixture();
@@ -121,7 +122,6 @@ describe("battle analytics", () => {
     queryService = makeBattleAnalyticsQuery(drizzle);
     service = makeBattleAnalytics(
       makeBattleAnalyticsRead(drizzle, queryService),
-      makeBattleCombatProfileRead(drizzle, queryService),
       cacheService,
       queryService,
       (effect) => effect,
@@ -130,94 +130,57 @@ describe("battle analytics", () => {
     redisService = mockRedisService;
   });
 
-  describe("getBattleAnalytics", () => {
-    it("should keep defined numeric filter values in cache keys", async () => {
-      const cachedData = JSON.stringify({
-        totalBattles: 0,
-        wins: 0,
-        losses: 0,
-        winRatio: 0,
-        totalPH: 0,
+  describe("calculateProfessionWinRate", () => {
+    it("keeps literal filter values distinct from omitted filters", async () => {
+      const entries = new Map<string, string>();
+      redisService.cachedValue.mockImplementation(
+        async (key) => entries.get(key) ?? null,
+      );
+      redisService.storeValue.mockImplementation(async (key, value) => {
+        entries.set(key, value);
       });
-
-      redisService.cachedValue.mockResolvedValue(cachedData);
-
-      await Effect.runPromise(
-        service.getBattleAnalytics(
-          { characterId: mockCharacterId, minLevel: 0, maxLevel: 0 },
-          mockUserId,
-        ),
+      drizzleService.db.query.userCharacters.findMany.mockReturnValue(
+        Effect.succeed([]),
       );
-
-      expect(redisService.cachedValue).toHaveBeenCalledWith(
-        expect.stringContaining(
-          `analytics:${mockUserId}:${mockCharacterId}:all:all:all:all:0-0:all:all`,
-        ),
-      );
-    });
-
-    it("should keep matchmaking false distinct in cache keys", async () => {
-      const cachedData = JSON.stringify({
-        totalBattles: 0,
-        wins: 0,
-        losses: 0,
-        winRatio: 0,
-        totalPH: 0,
-      });
-
-      redisService.cachedValue.mockResolvedValue(cachedData);
-
-      await Effect.runPromise(
-        service.getBattleAnalytics(
-          { characterId: mockCharacterId, matchmaking: false },
-          mockUserId,
-        ),
-      );
-
-      expect(redisService.cachedValue).toHaveBeenCalledWith(
-        expect.stringContaining(
-          `analytics:${mockUserId}:${mockCharacterId}:all:all:all:all:any-any:all:not-matchmaking`,
-        ),
-      );
-    });
-
-    it("should throw ResourceNotFoundError when character not found", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
       drizzleService.db.query.userCharacters.findFirst.mockReturnValue(
         Effect.succeed(null),
       );
 
+      await Effect.runPromise(
+        service.calculateProfessionWinRate({}, mockUserId),
+      );
+
       await expect(
         Effect.runPromise(
-          service.getBattleAnalytics(
-            { characterId: "nonexistent" },
+          service.calculateProfessionWinRate(
+            { characterId: "all" },
             mockUserId,
           ),
         ),
       ).rejects.toThrow(ResourceNotFoundError);
     });
 
-    it("should return zeros when no characters found", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
+    it("separates numeric and boolean filters from omitted filters", async () => {
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
         Effect.succeed([]),
       );
 
-      const result = await Effect.runPromise(
-        service.getBattleAnalytics({}, mockUserId),
-      );
+      for (const filters of [
+        {},
+        { minLevel: 1 },
+        { matchmaking: false },
+        { matchmaking: true },
+      ]) {
+        await Effect.runPromise(
+          service.calculateProfessionWinRate(filters, mockUserId),
+        );
+      }
 
-      expect(result).toEqual({
-        totalBattles: 0,
-        wins: 0,
-        losses: 0,
-        winRatio: 0,
-        totalPH: 0,
-      });
+      expect(
+        new Set(redisService.cachedValue.mock.calls.map(([key]) => key)).size,
+      ).toBe(4);
     });
-  });
 
-  describe("calculateProfessionWinRate", () => {
     it("should return empty array when no characters", async () => {
       redisService.cachedValue.mockResolvedValue(null);
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
@@ -278,21 +241,6 @@ describe("battle analytics", () => {
     });
   });
 
-  describe("getRatingDeltaByOpponent", () => {
-    it("should return empty array when no characters", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
-      drizzleService.db.query.userCharacters.findMany.mockReturnValue(
-        Effect.succeed([]),
-      );
-
-      const result = await Effect.runPromise(
-        service.getRatingDeltaByOpponent(statisticsQuery(), mockUserId),
-      );
-
-      expect(result).toEqual([]);
-    });
-  });
-
   describe("getPlayerVsPlayerBattles", () => {
     it("should return empty when no characters found", async () => {
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
@@ -314,7 +262,9 @@ describe("battle analytics", () => {
 
   describe("invalidateAnalyticsCache", () => {
     it("does not fail a persisted write when invalidation is unavailable", async () => {
-      redisService.storeValue.mockRejectedValue(new Error("Redis unavailable"));
+      redisService.deleteGeneration.mockRejectedValue(
+        new Error("Redis unavailable"),
+      );
       await expect(
         Effect.runPromise(service.invalidateAnalyticsCache(mockUserId)),
       ).resolves.toBeUndefined();

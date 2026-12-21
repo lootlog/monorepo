@@ -5,6 +5,56 @@ description: Every change to the HTTP, realtime and game client contracts, by th
 
 ## Unreleased — SDK 0.5.0, response validation and PNG cards (breaking)
 
+Remove calls to `getBattleAnalytics` and `getRatingDeltaByOpponent`. Both
+operations have been removed from Battlelog and the SDK. Use `getCombatProfile`
+for the panel summary (it includes group battles) and `getHeadToHead` with
+`matchmaking=true` for paginated ranked opponents. These use different filters
+and totals from the removed endpoints.
+
+`getPhGrowth` and `getRatingGrowth` return active calendar days in Europe/Warsaw
+in chronological order. Each `date` is a YYYY-MM-DD string. Sum entries in
+`ph` across days for cumulative PH. Pair `ratings[i]` with `deltas[i]` on
+the same day. Each entry represents one battle in save order, including zero
+changes. Exact timestamps are no longer included.
+
+`getCombatProfile` now returns only `summary`. Remove references to
+`damageMix`, `mitigationMix`, `spellUsage`, `matchupByProfession`, `highlights`,
+`phTrend` and `ratingTrend` before updating the SDK. The summary no longer includes
+`mitigationRate`.
+
+- Replace `getCurrentStreak` and `getBattleDuration` with `getBattleRecords`
+  at `GET /battles/@me/statistics/records`. Read `streak` and `duration` from
+  the same response. Send pagination parameters only to paginated endpoints.
+  Sorting, opponent search and minimum battle counts apply to head-to-head
+  standings. PH and rating chart points no longer carry battle IDs.
+- Read list totals from `pagination.total` with `includeTotal=true`. Battle lists
+  and opponent pages no longer include `meta.performance`. Head-to-head records
+  carry opponent identity directly and omit both last-battle warrior snapshots.
+  Duel pages omit `loser` and `critWoundDamageTaken`.
+- Fetch a battle by ID for full warrior statistics. Both public and private
+  details use `BattleResponseDto`. Use the enclosing battle ID for participants.
+  Details omit uploader and account IDs, update timestamps, computed awards,
+  redundant outcome fields and matchmaking counters. Use the statistics
+  endpoints for ranking history and season totals.
+- `updateBattle` returns only `public`. Merge it into the existing detail.
+  Both timeline endpoints now return the battle ID and chart turns. Get warrior
+  names and icons from the detail. Raw replay endpoints return the battle ID,
+  character ID, optional battleground and parsed moves without source events.
+- Deploy the service and updated Web and game clients together. Older clients
+  validate the previous response shapes and must refresh before reading battles.
+
+Battlelog routes now require UUIDv7 battle IDs. Save the ID returned by
+`createBattle`. Links with pre-UUIDv7 IDs no longer resolve. The dashboard
+always uses the signed-in user, so remove `userId` from `getDashboardBattles`.
+Pass integer levels and request between 1 and 100 records per page for battle
+lists and single-opponent histories. `getHeadToHead` accepts up to 200 opponents
+per page for the game client's rival list.
+
+`deleteBattle` returns HTTP 204 with no body. Await it without reading a
+message. Updating or deleting someone else’s battle returns HTTP 404.
+Omit the obsolete `battleKey` and `margonemAccountProof` fields from
+`recordWeaponKills`. Unknown request fields now return HTTP 400.
+
 Generated HTTP operations check successful response bodies against the
 OpenAPI response shape. A mismatch throws an `ApiError` with the original
 2xx status and no `data`. Check whether a write succeeded before retrying it.

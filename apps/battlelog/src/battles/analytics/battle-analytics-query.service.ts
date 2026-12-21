@@ -1,8 +1,5 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import {
-  selectedWarriorOrder,
-  warriorExists,
-} from "#src/battles/battle-warrior-query";
+import { warriorExists } from "#src/battles/battle-warrior-query";
 import { firstBattleIdAt, lastBattleIdAt } from "#src/battles/battle-id";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import {
@@ -12,20 +9,16 @@ import {
   gt,
   gte,
   inArray,
-  isNotNull,
   lte,
+  ne,
   notInArray,
   sql,
   desc,
-  type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { Effect } from "effect";
-import type {
-  AnalyticsDateRange,
-  DateRangeQuery,
-} from "#src/battles/analytics/battle-analytics.types";
+import type { BattleStatisticsQuery } from "./query-battle-statistics.js";
 import type { DrizzleDatabase } from "#src/database/database";
 import {
   battleWarriorFilters,
@@ -34,6 +27,16 @@ import {
 } from "#src/database/schema";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const periodDays = new Map<string, number>([
+  ["24h", 1],
+  ["3d", 3],
+  ["7d", 7],
+  ["14d", 14],
+  ["30d", 30],
+  ["90d", 90],
+  ["180d", 180],
+]);
 
 export const wonBy = (user: { team: SQLWrapper }) =>
   sql<boolean>`not ${battles.hasFlee} and ${user.team} = ${battles.winningTeam}`;
@@ -53,13 +56,14 @@ type BattleAnalyticsQueryDatabase = Pick<DrizzleDatabase, "select"> & {
 export const makeBattleAnalyticsQuery = (
   drizzle: BattleAnalyticsQueryDatabase,
 ) => {
-  const getCharacterIds = (
-    userId: string,
-    query: { characterId?: string | undefined; world?: string | undefined },
-  ) =>
-    Effect.gen(function* () {
+  const getCharacterIds = Effect.fnUntraced(
+    function* (
+      userId: string,
+      query: { characterId?: string | undefined; world?: string | undefined },
+    ) {
       if (query.characterId) {
         const userCharacter = yield* drizzle.query.userCharacters.findFirst({
+          columns: { characterId: true },
           where: {
             userId,
             characterId: query.characterId,
@@ -84,219 +88,138 @@ export const makeBattleAnalyticsQuery = (
       });
 
       return userChars.map((character) => character.characterId);
-    }).pipe(withAdapterSpan("BattleAnalyticsQuery_getCharacterIds", "drizzle"));
-
-  const getDateFilter = (period?: string): Date | undefined => {
-    if (!period || period === "all") {
-      return undefined;
-    }
-
-    const periodDays = new Map<string, number>([
-      ["24h", 1],
-      ["3d", 3],
-      ["7d", 7],
-      ["14d", 14],
-      ["30d", 30],
-      ["90d", 90],
-      ["180d", 180],
-    ]);
-
-    const days = periodDays.get(period);
-
-    return days === undefined
-      ? undefined
-      : new Date(Date.now() - days * DAY_MS);
-  };
-
-  const getDateRangeFilter = (query: DateRangeQuery): AnalyticsDateRange => {
-    if (query.startDate || query.endDate) {
-      const range: AnalyticsDateRange = {};
-
-      if (query.startDate) range.startDate = new Date(query.startDate);
-
-      if (query.endDate) range.endDate = new Date(query.endDate);
-
-      return range;
-    }
-
-    return {
-      startDate: getDateFilter(query.period),
-    };
-  };
-
-  const buildAnalyticsWhere = (
-    battlesRef: typeof battles,
-    params: {
-      userId: string;
-      world?: string | undefined;
-      startDate?: Date | undefined;
-      endDate?: Date | undefined;
-      matchmaking?: boolean | undefined;
-      characterIds: string[];
-      phFilter?: boolean | undefined;
-      hasFlee?: boolean | undefined;
-      ratingNotNull?: boolean | undefined;
-      ratingDeltaNotNull?: boolean | undefined;
     },
-  ): SQL | undefined => {
+    withAdapterSpan("BattleAnalyticsQuery_getCharacterIds", "drizzle"),
+  );
+
+  const historyWhere = (
+    userId: string,
+    query: Partial<BattleStatisticsQuery>,
+    characterIds: string[],
+    ph = query.ph,
+  ) => {
+    const endDate = query.endDate ? new Date(query.endDate) : undefined;
+
+    const days =
+      !endDate && query.period ? periodDays.get(query.period) : undefined;
+
+    const startDate = query.startDate
+      ? new Date(query.startDate)
+      : days
+        ? new Date(Date.now() - days * DAY_MS)
+        : undefined;
+
     return and(
-      buildCombatProfileWhere(battlesRef, params),
-      eq(battlesRef.type, "1v1"),
-      sql`${battlesRef.unfinished} is distinct from true`,
-      params.hasFlee !== undefined
-        ? eq(battlesRef.hasFlee, params.hasFlee)
+      eq(battles.userId, userId),
+      query.world ? eq(battles.world, query.world) : undefined,
+      startDate ? gte(battles.id, firstBattleIdAt(startDate)) : undefined,
+      endDate ? lte(battles.id, lastBattleIdAt(endDate)) : undefined,
+      query.matchmaking !== undefined
+        ? eq(battles.matchmaking, query.matchmaking)
         : undefined,
-      params.ratingNotNull ? isNotNull(battlesRef.rating) : undefined,
-      params.ratingDeltaNotNull ? isNotNull(battlesRef.ratingDelta) : undefined,
+      ph
+        ? warriorExists(
+            battles,
+            inArray(battleWarriorFilters.originalId, characterIds),
+            gt(battleWarriorFilters.ph, 0),
+          )
+        : undefined,
     );
   };
 
-  const buildCombatProfileWhere = (
-    battlesRef: typeof battles,
-    params: {
-      userId: string;
-      world?: string | undefined;
-      startDate?: Date | undefined;
-      endDate?: Date | undefined;
-      matchmaking?: boolean | undefined;
-      characterIds: string[];
-      phFilter?: boolean | undefined;
-    },
-  ): SQL | undefined => {
-    const conditions: (SQL | undefined)[] = [
-      eq(battlesRef.userId, params.userId),
-      ...(params.world ? [eq(battlesRef.world, params.world)] : []),
-      ...(params.startDate
-        ? [gte(battlesRef.id, firstBattleIdAt(params.startDate))]
-        : []),
-      ...(params.endDate
-        ? [lte(battlesRef.id, lastBattleIdAt(params.endDate))]
-        : []),
-      ...(params.matchmaking !== undefined
-        ? [eq(battlesRef.matchmaking, params.matchmaking)]
-        : []),
-    ];
+  const participants = and(
+    eq(battleWarriorFilters.userId, battles.userId),
+    eq(battleWarriorFilters.battleId, battles.id),
+  );
 
-    const warriorConditions: (SQL | undefined)[] = [
-      inArray(battleWarriorFilters.originalId, params.characterIds),
-      ...(params.phFilter ? [gt(battleWarriorFilters.ph, 0)] : []),
-    ];
-
-    conditions.push(warriorExists(battlesRef, ...warriorConditions));
-
-    return and(...conditions);
-  };
-
-  const summarySource = (
-    userId: string,
-    query: DateRangeQuery & {
-      world?: string | undefined;
-      matchmaking?: boolean | undefined;
-      ph?: boolean | undefined;
-      minLevel?: number | undefined;
-      maxLevel?: number | undefined;
-    },
-    characterIds: string[],
-    hasFlee?: boolean,
-  ) => {
-    const user = drizzle
-      .select({ team: battleWarriors.team, ph: battleWarriors.ph })
-      .from(battleWarriors)
+  const selectedUser = (characterIds: string[]) =>
+    drizzle
+      .select({
+        originalId: battleWarriorFilters.originalId,
+        team: battleWarriorFilters.team,
+        ph: battleWarriorFilters.ph,
+        lvl: battleWarriorFilters.lvl,
+      })
+      .from(battleWarriorFilters)
       .where(
         and(
-          eq(battleWarriors.battleId, battles.id),
-          inArray(battleWarriors.originalId, characterIds),
+          participants,
+          inArray(battleWarriorFilters.originalId, characterIds),
         ),
       )
-      .orderBy(...selectedWarriorOrder(battles))
+      .orderBy(
+        desc(eq(battleWarriorFilters.originalId, battles.characterId)),
+        asc(battleWarriorFilters.originalId),
+      )
       .limit(1)
       .as("analytics_user");
 
+  const source = (
+    userId: string,
+    query: Partial<BattleStatisticsQuery>,
+    characterIds: string[],
+    options: {
+      hasFlee?: boolean | undefined;
+      ph?: boolean | undefined;
+      allTypes?: boolean | undefined;
+      opponentId?: string | undefined;
+      excludeBattleId?: string | undefined;
+    } = {},
+  ) => {
+    const user = selectedUser(characterIds);
+
     const opponent = drizzle
-      .select({ prof: battleWarriors.prof, lvl: battleWarriors.lvl })
-      .from(battleWarriors)
+      .select({
+        battleId: battleWarriorFilters.battleId,
+        originalId: battleWarriorFilters.originalId,
+        name: battleWarriorFilters.name,
+        lvl: battleWarriorFilters.lvl,
+      })
+      .from(battleWarriorFilters)
       .where(
         and(
-          eq(battleWarriors.battleId, battles.id),
-          notInArray(battleWarriors.originalId, characterIds),
+          participants,
+          notInArray(battleWarriorFilters.originalId, characterIds),
+          options.opponentId === undefined
+            ? undefined
+            : eq(battleWarriorFilters.originalId, options.opponentId),
         ),
       )
-      .orderBy(asc(battleWarriors.originalId))
+      .orderBy(asc(battleWarriorFilters.originalId))
       .limit(1)
       .as("analytics_opponent");
 
     const where = and(
-      buildAnalyticsWhere(battles, {
-        userId,
-        ...getDateRangeFilter(query),
-        world: query.world,
-        matchmaking: query.matchmaking,
-        phFilter: query.ph,
-        characterIds,
-        hasFlee,
-      }),
-      query.minLevel !== undefined
-        ? gte(opponent.lvl, query.minLevel)
+      historyWhere(userId, query, characterIds, options.ph),
+      options.allTypes ? undefined : eq(battles.type, "1v1"),
+      options.allTypes
+        ? undefined
+        : sql`${battles.unfinished} is distinct from true`,
+      options.hasFlee !== undefined
+        ? eq(battles.hasFlee, options.hasFlee)
         : undefined,
-      query.maxLevel !== undefined
-        ? lte(opponent.lvl, query.maxLevel)
-        : undefined,
+      query.minLevel === undefined
+        ? undefined
+        : gte(opponent.lvl, query.minLevel),
+      query.maxLevel === undefined
+        ? undefined
+        : lte(opponent.lvl, query.maxLevel),
+      options.excludeBattleId === undefined
+        ? undefined
+        : ne(battles.id, options.excludeBattleId),
     );
 
     return { user, opponent, where };
   };
 
-  const getBattleSummary = Effect.fnUntraced(function* (
-    userId: string,
-    query: Parameters<typeof summarySource>[1],
-    characterIds: string[],
-  ) {
-    const { user, opponent, where } = summarySource(
-      userId,
-      query,
-      characterIds,
-    );
-
-    const [result] = yield* drizzle
-      .select({
-        wins: sql<number>`count(*) filter (where ${wonBy(user)})`.mapWith(
-          Number,
-        ),
-        losses: sql<number>`count(*) filter (where ${lostBy(user)})`.mapWith(
-          Number,
-        ),
-        totalPH: sql<number>`coalesce(sum(${user.ph}), 0)`.mapWith(Number),
-      })
-      .from(battles)
-      .innerJoinLateral(user, sql`true`)
-      .leftJoinLateral(opponent, sql`true`)
-      .where(where);
-
-    const wins = result?.wins ?? 0;
-    const losses = result?.losses ?? 0;
-    const totalBattles = wins + losses;
-
-    return {
-      wins,
-      losses,
-      totalBattles,
-      totalPH: result?.totalPH ?? 0,
-      winRatio:
-        totalBattles > 0 ? Math.round((wins / totalBattles) * 10000) / 100 : 0,
-    };
-  });
-
   const getProfessionWinRate = Effect.fnUntraced(function* (
     userId: string,
-    query: Parameters<typeof summarySource>[1],
+    query: Partial<BattleStatisticsQuery>,
     characterIds: string[],
   ) {
-    const { user, opponent, where } = summarySource(
-      userId,
-      query,
-      characterIds,
-      false,
-    );
+    const { user, opponent, where } = source(userId, query, characterIds, {
+      hasFlee: false,
+    });
 
     const wins =
       sql<number>`count(*) filter (where ${user.team} = ${battles.winningTeam})`.mapWith(
@@ -309,12 +232,19 @@ export const makeBattleAnalyticsQuery = (
       );
 
     const rows = yield* drizzle
-      .select({ prof: opponent.prof, wins, losses })
+      .select({ prof: battleWarriors.prof, wins, losses })
       .from(battles)
       .innerJoinLateral(user, sql`true`)
       .innerJoinLateral(opponent, sql`true`)
+      .innerJoin(
+        battleWarriors,
+        and(
+          eq(battleWarriors.battleId, battles.id),
+          eq(battleWarriors.originalId, opponent.originalId),
+        ),
+      )
       .where(where)
-      .groupBy(opponent.prof)
+      .groupBy(battleWarriors.prof)
       .orderBy(desc(sql`${wins} + ${losses}`));
 
     return rows.map(({ prof, wins, losses }) => {
@@ -334,13 +264,11 @@ export const makeBattleAnalyticsQuery = (
   });
 
   return {
-    getBattleSummary,
     getProfessionWinRate,
-    buildAnalyticsWhere,
-    buildCombatProfileWhere,
+    source,
+    historyWhere,
+    selectedUser,
     getCharacterIds,
-    getDateRangeFilter,
-    warriorExists,
   };
 };
 

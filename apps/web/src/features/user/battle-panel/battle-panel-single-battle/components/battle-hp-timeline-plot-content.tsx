@@ -1,3 +1,4 @@
+import type { Battle } from "@/lib/api/battlelog-types";
 import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { BATTLE_HEX_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { BattleHpTimelineEventMarker } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-event-marker";
@@ -55,7 +56,7 @@ import { CHART_SERIES_ANIMATION } from "@/lib/motion";
 
 type BattleHpTimelinePlotProps = {
   timeline: BattleTimelineResponseDto["timeline"];
-  warriors: BattleTimelineResponseDto["warriors"];
+  warriors: Battle["warriors"];
   characterId: string | null;
   groupSelection: BattleHpTimelineGroupSelection | null;
   layers: BattleHpTimelineLayerConfig;

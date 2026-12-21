@@ -1,5 +1,4 @@
-import { calculateBattleStatistics } from "@lootlog/battle-processor/statistics";
-import { Effect, Schema } from "effect";
+import type { Effect } from "effect";
 import {
   adapterOperation,
   promiseOperation,
@@ -7,48 +6,11 @@ import {
 } from "@lootlog/instrumentation/operation";
 import type { Battles } from "#src/battles/battles.service";
 import type { DeleteUserBattlesJobData } from "#src/battles/deletion/delete-user-battles.processor";
-import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
 import type { CreateBattleInput } from "#src/battles/submission/create-battle";
-import type { BattleAnalyticsCriteria } from "#src/battles/analytics/query-battle-analytics";
-import type {
-  AbyssSeasonsQuery,
-  BattleStatisticsQuery,
-  PlayerVsPlayerQuery,
-} from "#src/battles/analytics/query-battle-statistics";
-import type { BattleListQuery } from "#src/battles/catalog/query-battles";
-import type { BattleUpdate } from "#src/battles/catalog/update-battle";
-import type {
-  BattleWithRelations,
-  GetAllBattlesResult,
-} from "#src/battles/battle-service";
+
 import type { BattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
 import type { BattleMetadata } from "#src/battles/catalog/battle-metadata.service";
-import type {
-  RecordWeaponKillsInput,
-  WeaponKills,
-  WeaponKillsQuery,
-} from "#src/battles/weapon-kills/weapon-kills";
-
-const toBattleResponseInput = (battle: BattleWithRelations) => ({
-  ...battle,
-  createdAt: battle.createdAt.toISOString(),
-  updatedAt: battle.updatedAt.toISOString(),
-  statistics: calculateBattleStatistics(
-    [...battle.warriors].sort(
-      (left, right) => Number(left.originalId) - Number(right.originalId),
-    ),
-  ),
-});
-
-const normalizeBattleResponse = (battle: BattleWithRelations) =>
-  Schema.decodeSync(BattleResponseSchemas.battle)(
-    toBattleResponseInput(battle),
-  );
-
-const normalizePublicBattleResponse = (battle: BattleWithRelations) =>
-  Schema.decodeSync(BattleResponseSchemas.publicBattle)(
-    toBattleResponseInput(battle),
-  );
+import type { WeaponKills } from "#src/battles/weapon-kills/weapon-kills";
 
 const traceOperation = adapterOperation("battlelog");
 
@@ -59,11 +21,6 @@ const battlelogOperation =
   ) =>
   (...arguments_: Arguments) =>
     traceOperation(operation, run(...arguments_));
-
-const normalizeBattlesListResponse = (response: GetAllBattlesResult) => ({
-  ...response,
-  battles: response.battles.map(normalizeBattleResponse),
-});
 
 export const makeBattlelogOperations = (
   battles: Battles,
@@ -77,11 +34,6 @@ export const makeBattlelogOperations = (
   },
   weaponKills: WeaponKills,
 ) => {
-  const withBattleId = <A, E>(
-    battleId: string,
-    run: (battleId: string) => Effect.Effect<A, E>,
-  ) => battles.resolveBattleId(battleId).pipe(Effect.flatMap(run));
-
   return {
     battles: {
       createBattle: battlelogOperation(
@@ -91,160 +43,82 @@ export const makeBattlelogOperations = (
       ),
       getDashboardBattles: battlelogOperation(
         "getDashboardBattles",
-        (query: BattleListQuery, userId: string) =>
-          battles
-            .getDashboardBattles(query, userId)
-            .pipe(Effect.map(normalizeBattlesListResponse)),
+        battles.getDashboardBattles,
       ),
       getUserCharacters: battlelogOperation(
         "getUserCharacters",
-        (userId: string) => metadata.getUserCharacters(userId),
-      ),
-      getBattleAnalytics: battlelogOperation(
-        "getBattleAnalytics",
-        (query: BattleAnalyticsCriteria, userId: string) =>
-          analytics.getBattleAnalytics(query, userId),
+        metadata.getUserCharacters,
       ),
       getAbyssSeasons: battlelogOperation(
         "getAbyssSeasons",
-        (query: AbyssSeasonsQuery, userId: string) =>
-          analytics.getAbyssSeasons(query, userId),
+        analytics.getAbyssSeasons,
       ),
       getCombatProfile: battlelogOperation(
         "getCombatProfile",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getCombatProfile(query, userId),
+        analytics.getCombatProfile,
       ),
       getProfessionWinRate: battlelogOperation(
         "getProfessionWinRate",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.calculateProfessionWinRate(query, userId),
+        analytics.calculateProfessionWinRate,
       ),
       getHeadToHead: battlelogOperation(
         "getHeadToHead",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getHeadToHead(query, userId),
+        analytics.getHeadToHead,
       ),
-      getCurrentStreak: battlelogOperation(
-        "getCurrentStreak",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getCurrentStreak(query, userId),
-      ),
-      getBattleDuration: battlelogOperation(
-        "getBattleDuration",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getBattleDurationStats(query, userId),
+      getBattleRecords: battlelogOperation(
+        "getBattleRecords",
+        analytics.getBattleRecords,
       ),
       getPhGrowth: battlelogOperation(
         "getPhGrowth",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getPhGrowthTimeSeries(query, userId),
+        analytics.getPhGrowthTimeSeries,
       ),
       getRatingGrowth: battlelogOperation(
         "getRatingGrowth",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getRatingGrowthTimeSeries(query, userId),
-      ),
-      getRatingDeltaByOpponent: battlelogOperation(
-        "getRatingDeltaByOpponent",
-        (query: BattleStatisticsQuery, userId: string) =>
-          analytics.getRatingDeltaByOpponent(query, userId),
+        analytics.getRatingGrowthTimeSeries,
       ),
       getPlayerVsPlayerBattles: battlelogOperation(
         "getPlayerVsPlayerBattles",
-        (query: PlayerVsPlayerQuery, userId: string) =>
-          analytics.getPlayerVsPlayerBattles(query, userId),
+        analytics.getPlayerVsPlayerBattles,
       ),
       searchWarriors: battlelogOperation(
         "searchWarriors",
-        (query: string, userId: string) =>
-          metadata.searchWarriors(query, userId),
+        metadata.searchWarriors,
       ),
       getBattleTimeline: battlelogOperation(
         "getBattleTimeline",
-        (battleId: string, userId: string) =>
-          withBattleId(battleId, (id) => battles.getBattleTimeline(id, userId)),
+        battles.getBattleTimeline,
       ),
-      getBattle: battlelogOperation(
-        "getBattle",
-        (battleId: string, userId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .getBattleFromDatabase(id, userId)
-              .pipe(Effect.map(normalizeBattleResponse)),
-          ),
-      ),
+      getBattle: battlelogOperation("getBattle", battles.getBattleFromDatabase),
       getBattleRawData: battlelogOperation(
         "getBattleRawData",
-        (battleId: string, userId: string) =>
-          withBattleId(battleId, (id) => battles.getBattleRawData(id, userId)),
+        battles.getBattleRawData,
       ),
-      updateBattle: battlelogOperation(
-        "updateBattle",
-        (battleId: string, update: BattleUpdate, userId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .assertBattleOwner(id, userId)
-              .pipe(
-                Effect.andThen(battles.updateBattle(id, update)),
-                Effect.map(normalizeBattleResponse),
-              ),
-          ),
-      ),
-      deleteBattle: battlelogOperation(
-        "deleteBattle",
-        (battleId: string, userId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .assertBattleOwner(id, userId)
-              .pipe(Effect.andThen(battles.deleteBattle(id))),
-          ),
-      ),
+      updateBattle: battlelogOperation("updateBattle", battles.updateBattle),
+      deleteBattle: battlelogOperation("deleteBattle", battles.deleteBattle),
     },
     weaponKills: {
       recordWeaponKills: battlelogOperation(
         "recordWeaponKills",
-        (data: RecordWeaponKillsInput, userId: string) =>
-          weaponKills.recordWeaponKills(data, userId),
+        weaponKills.recordWeaponKills,
       ),
       getCharacterWeaponKills: battlelogOperation(
         "getCharacterWeaponKills",
-        (query: WeaponKillsQuery) => weaponKills.getCharacterWeaponKills(query),
+        weaponKills.getCharacterWeaponKills,
       ),
     },
     publicBattles: {
       getPublicBattle: battlelogOperation(
         "getPublicBattle",
-        (battleId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .getPublicBattle(id)
-              .pipe(Effect.map(normalizePublicBattleResponse)),
-          ),
+        battles.getPublicBattle,
       ),
       getPublicBattleRaw: battlelogOperation(
         "getPublicBattleRaw",
-        (battleId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .getPublicBattleRaw(id)
-              .pipe(
-                Effect.map(Schema.decodeUnknownSync(BattleResponseSchemas.raw)),
-              ),
-          ),
+        battles.getPublicBattleRaw,
       ),
       getPublicBattleTimeline: battlelogOperation(
         "getPublicBattleTimeline",
-        (battleId: string) =>
-          withBattleId(battleId, (id) =>
-            battles
-              .getPublicBattleTimeline(id)
-              .pipe(
-                Effect.map(
-                  Schema.decodeUnknownSync(BattleResponseSchemas.timeline),
-                ),
-              ),
-          ),
+        battles.getPublicBattleTimeline,
       ),
     },
     userData: {

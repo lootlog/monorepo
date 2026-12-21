@@ -119,221 +119,34 @@ export interface CreateBattleDto {
   events: CreateBattleDtoEventsItem[];
 }
 
-export type BattlesListResponseDtoBattlesItemStatisticsTopDamageDealer = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsTopTank = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsBestEfficiency = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsCriticalMaster = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsEvasionExpert = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsShieldWall = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsDamagePerTurn = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsMostActive = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsLegendaryWarrior = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatisticsUntouchable = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattlesListResponseDtoBattlesItemStatistics = {
-  topDamageDealer: BattlesListResponseDtoBattlesItemStatisticsTopDamageDealer;
-  topTank: BattlesListResponseDtoBattlesItemStatisticsTopTank;
-  bestEfficiency: BattlesListResponseDtoBattlesItemStatisticsBestEfficiency;
-  criticalMaster: BattlesListResponseDtoBattlesItemStatisticsCriticalMaster;
-  evasionExpert: BattlesListResponseDtoBattlesItemStatisticsEvasionExpert;
-  shieldWall: BattlesListResponseDtoBattlesItemStatisticsShieldWall;
-  damagePerTurn: BattlesListResponseDtoBattlesItemStatisticsDamagePerTurn;
-  mostActive: BattlesListResponseDtoBattlesItemStatisticsMostActive;
-  legendaryWarrior: BattlesListResponseDtoBattlesItemStatisticsLegendaryWarrior;
-  untouchable: BattlesListResponseDtoBattlesItemStatisticsUntouchable;
-};
-
-export type BattlesListResponseDtoBattlesItemWarriorsItemSpellsUsedMap = {[key: string]: number};
-
 export type BattlesListResponseDtoBattlesItemWarriorsItem = {
-  battleId: string;
   originalId: string;
   name: string;
   lvl: number;
   prof: string;
   icon: string;
   team: number;
-  turns: number;
-  turnsLost: number;
-  steps: number;
-  normalAttacks: number;
-  attacks: number;
-  attacksReceived: number;
-  spellsUsed: number;
-  spellsUsedMap: BattlesListResponseDtoBattlesItemWarriorsItemSpellsUsedMap;
-  isDead: boolean;
-  surrendered: boolean;
-  fled: boolean;
-  maxHp: number;
-  damageDealt: number;
-  distanceDamage: number;
-  meleeDamage: number;
-  auxiliaryDamage: number;
   fireDamage: number;
   frostDamage: number;
   lightningDamage: number;
-  thirdAttDamage: number;
-  damageDealtAfterDefensive: number;
-  damageDealtAfterDefensivePercentage: number;
-  damageTaken: number;
-  distanceDamageTaken: number;
-  meleeDamageTaken: number;
-  auxiliaryDamageTaken: number;
-  fireDamageTaken: number;
-  frostDamageTaken: number;
-  lightningDamageTaken: number;
-  thirdAttDamageTaken: number;
-  flatDamageTaken: number;
-  rageDamageDealt: number;
-  trueDamageDealt: number;
-  trueDamageTaken: number;
-  periodicDamageDealt: number;
-  stigmaDamageDealt: number;
-  stigmaDamageTaken: number;
-  passiveHealing: number;
-  activeHealing: number;
-  estimatedGroupHealing: number;
-  armorPierces: number;
-  criticalHits: number;
-  reducedArmor: number;
-  reducedPoisonResistance: number;
-  magicResistanceDestroyed: number;
-  evasions: number;
-  attacksEvaded: number;
-  counters: number;
-  fastArrows: number;
-  blocks: number;
-  attacksBlocked: number;
-  blockedDamage: number;
   woundDamageTaken: number;
   poisonDamageTaken: number;
-  injureDamageTaken: number;
-  injures: number;
-  critWoundDamageTaken: number;
-  firePassiveDamageTaken: number;
-  lightningPassiveDamageTaken: number;
-  destroyedEnergy: number;
-  destroyedMana: number;
-  regeneratedEnergy: number;
-  regeneratedMana: number;
-  reflectedDamage: number;
-  reflectedDamageTaken: number;
-  legbons: number;
-  legbonCurse: number;
-  legbonCleanse: number;
-  legbonLastheal: number;
-  legbonLasthealValue: number;
-  legbonGlare: number;
-  legbonHolytouch: number;
-  legbonHolytouchValue: number;
-  legbonCritredValue: number;
-  legbonFacadeValue: number;
-  legbonPunctureValue: number;
-  legbonVerycrit: number;
-  legbonAnguish: number;
-  legbonAnguishDamageTaken: number;
   ph: number;
 };
 
 export type BattlesListResponseDtoBattlesItem = {
   id: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$ */
   createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
   public: boolean;
-  userId: string;
-  accountId: string;
   characterId: string;
   world: string;
-  duration: number;
   type: string;
   winner: string;
-  loser: string;
   winningTeam: number;
-  losingTeam: number;
-  honorPoints: number;
   hasFlee: boolean;
   unfinished: boolean;
   matchmaking: boolean;
-  statistics: BattlesListResponseDtoBattlesItemStatistics;
-  difficultyRank: number | null;
-  result: number | null;
-  ratingDelta: number | null;
-  opponentLvl: number | null;
-  opponentOplvl: number | null;
-  opponentRating: number | null;
-  rating: number | null;
-  status: number | null;
-  pointsGained: number | null;
-  placementCur: number | null;
-  placementMax: number | null;
-  dailyStageId: number | null;
-  dailyPointsCur: number | null;
-  dailyPointsMax: number | null;
-  dailyPointsStep: number | null;
-  dailyRewardsLast: number | null;
-  dailyRewardsCur: number | null;
-  dailyRewardsMax: number | null;
   warriors: BattlesListResponseDtoBattlesItemWarriorsItem[];
 };
 
@@ -346,21 +159,9 @@ export type BattlesListResponseDtoPagination = {
   total?: number;
 };
 
-export type BattlesListResponseDtoMetaPerformance = {
-  queryTime: number;
-  countTime?: number;
-  totalItems?: number;
-  estimatedTotal?: boolean;
-};
-
-export type BattlesListResponseDtoMeta = {
-  performance: BattlesListResponseDtoMetaPerformance;
-};
-
 export interface BattlesListResponseDto {
   battles: BattlesListResponseDtoBattlesItem[];
   pagination: BattlesListResponseDtoPagination;
-  meta: BattlesListResponseDtoMeta;
 }
 
 export type BattleCharactersResponseDtoCharactersItem = {
@@ -376,19 +177,11 @@ export interface BattleCharactersResponseDto {
   characters: BattleCharactersResponseDtoCharactersItem[];
 }
 
-export interface BattleAnalyticsResponseDto {
-  totalBattles: number;
-  wins: number;
-  losses: number;
-  winRatio: number;
-  totalPH: number;
-}
-
 export interface AbyssSeasonResponseDto {
   id: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$ */
   startedAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$ */
   endedAt: string;
   totalBattles: number;
   wins: number;
@@ -409,73 +202,11 @@ export type CombatProfileResponseDtoSummary = {
   avgTurns: number;
   avgDuration: number;
   damagePerTurn: number;
-  mitigationRate: number;
   controlRate: number;
-};
-
-export type CombatProfileResponseDtoDamageMixItem = {
-  key: string;
-  label: string;
-  value: number;
-  share: number;
-};
-
-export type CombatProfileResponseDtoMitigationMixItem = {
-  key: string;
-  label: string;
-  value: number;
-  share: number;
-};
-
-export type CombatProfileResponseDtoSpellUsageItem = {
-  spell: string;
-  skillId: number | null;
-  casts: number;
-  share: number;
-};
-
-export type CombatProfileResponseDtoMatchupByProfessionItem = {
-  prof: string;
-  wins: number;
-  losses: number;
-  totalBattles: number;
-  winRate: number;
-};
-
-export type CombatProfileResponseDtoPhTrendItem = {
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  date: string;
-  value: number;
-  cumulativeValue: number;
-  battleId: string;
-};
-
-export type CombatProfileResponseDtoRatingTrendItem = {
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  date: string;
-  value: number;
-  cumulativeValue: number;
-  battleId: string;
-};
-
-export type CombatProfileResponseDtoHighlightsItem = {
-  battleId: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  type: string;
-  label: string;
-  value: number;
 };
 
 export interface CombatProfileResponseDto {
   summary: CombatProfileResponseDtoSummary;
-  damageMix: CombatProfileResponseDtoDamageMixItem[];
-  mitigationMix: CombatProfileResponseDtoMitigationMixItem[];
-  spellUsage: CombatProfileResponseDtoSpellUsageItem[];
-  matchupByProfession: CombatProfileResponseDtoMatchupByProfessionItem[];
-  phTrend: CombatProfileResponseDtoPhTrendItem[];
-  ratingTrend: CombatProfileResponseDtoRatingTrendItem[];
-  highlights: CombatProfileResponseDtoHighlightsItem[];
 }
 
 export interface ProfessionWinRateResponseDto {
@@ -495,32 +226,6 @@ export const HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult = {
   flee: 'flee',
 } as const;
 
-export type HeadToHeadPaginatedResponseDtoRecordsItemLastBattleUserWarrior = {
-  name: string;
-  lvl: number;
-  prof: string;
-  icon: string;
-  fireDamage: number;
-  frostDamage: number;
-  lightningDamage: number;
-  poisonDamageTaken: number;
-  woundDamageTaken: number;
-  critWoundDamageTaken: number;
-};
-
-export type HeadToHeadPaginatedResponseDtoRecordsItemLastBattleOpponentWarrior = {
-  name: string;
-  lvl: number;
-  prof: string;
-  icon: string;
-  fireDamage: number;
-  frostDamage: number;
-  lightningDamage: number;
-  poisonDamageTaken: number;
-  woundDamageTaken: number;
-  critWoundDamageTaken: number;
-};
-
 export type HeadToHeadPaginatedResponseDtoRecordsItem = {
   opponentId: string;
   opponentName: string;
@@ -528,13 +233,11 @@ export type HeadToHeadPaginatedResponseDtoRecordsItem = {
   opponentProf: string;
   opponentLvl: number;
   lastBattleResult: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleResult;
-  lastBattleUserWarrior: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleUserWarrior;
-  lastBattleOpponentWarrior: HeadToHeadPaginatedResponseDtoRecordsItemLastBattleOpponentWarrior;
   wins: number;
   losses: number;
   totalBattles: number;
   winRate: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$ */
   lastBattleDate: string;
   totalRatingDelta?: number;
   avgRatingDelta?: number;
@@ -549,93 +252,66 @@ export type HeadToHeadPaginatedResponseDtoPagination = {
   total?: number;
 };
 
-export type HeadToHeadPaginatedResponseDtoMetaPerformance = {
-  queryTime: number;
-  countTime?: number;
-  totalItems?: number;
-  estimatedTotal?: boolean;
-};
-
-export type HeadToHeadPaginatedResponseDtoMeta = {
-  performance: HeadToHeadPaginatedResponseDtoMetaPerformance;
-};
-
 export interface HeadToHeadPaginatedResponseDto {
   records: HeadToHeadPaginatedResponseDtoRecordsItem[];
   pagination: HeadToHeadPaginatedResponseDtoPagination;
-  meta: HeadToHeadPaginatedResponseDtoMeta;
 }
 
-export type StreakResponseDtoCurrentType = typeof StreakResponseDtoCurrentType[keyof typeof StreakResponseDtoCurrentType];
+export type BattleRecordsResponseDtoStreakCurrentType = typeof BattleRecordsResponseDtoStreakCurrentType[keyof typeof BattleRecordsResponseDtoStreakCurrentType];
 
 
-export const StreakResponseDtoCurrentType = {
+export const BattleRecordsResponseDtoStreakCurrentType = {
   wins: 'wins',
   losses: 'losses',
   none: 'none',
 } as const;
 
-export type StreakResponseDtoCurrent = {
-  type: StreakResponseDtoCurrentType;
+export type BattleRecordsResponseDtoStreakCurrent = {
+  type: BattleRecordsResponseDtoStreakCurrentType;
   count: number;
 };
 
-export type StreakResponseDtoLongest = {
+export type BattleRecordsResponseDtoStreakLongest = {
   wins: number;
   losses: number;
 };
 
-export interface StreakResponseDto {
-  current: StreakResponseDtoCurrent;
-  longest: StreakResponseDtoLongest;
-}
+export type BattleRecordsResponseDtoStreak = {
+  current: BattleRecordsResponseDtoStreakCurrent;
+  longest: BattleRecordsResponseDtoStreakLongest;
+};
 
-export type BattleDurationStatsResponseDtoFastest = {
+export type BattleRecordsResponseDtoDurationFastest = {
   duration: number;
   battleId: string;
 } | null;
 
-export type BattleDurationStatsResponseDtoLongest = {
+export type BattleRecordsResponseDtoDurationLongest = {
   duration: number;
   battleId: string;
 } | null;
 
-export interface BattleDurationStatsResponseDto {
+export type BattleRecordsResponseDtoDuration = {
   avgWinDuration: number;
   avgLossDuration: number;
-  fastest: BattleDurationStatsResponseDtoFastest;
-  longest: BattleDurationStatsResponseDtoLongest;
+  fastest: BattleRecordsResponseDtoDurationFastest;
+  longest: BattleRecordsResponseDtoDurationLongest;
+};
+
+export interface BattleRecordsResponseDto {
+  streak: BattleRecordsResponseDtoStreak;
+  duration: BattleRecordsResponseDtoDuration;
 }
 
-export interface PhGrowthDataPointResponseDto {
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+export interface PhGrowthDayResponseDto {
   date: string;
-  ph: number;
-  cumulativePh: number;
-  battleId: string;
+  ph: number[];
 }
 
-export interface RatingGrowthDataPointResponseDto {
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+export interface RatingGrowthDayResponseDto {
   date: string;
-  ratingDelta: number;
-  rating: number;
-  battleId: string;
-}
-
-export interface RatingDeltaByOpponentResponseDto {
-  opponentId: string;
-  opponentName: string;
-  opponentIcon: string;
-  opponentProf: string;
-  opponentLvl: number;
-  totalRatingDelta: number;
-  wins: number;
-  losses: number;
-  totalBattles: number;
-  avgRatingDelta: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  lastBattleDate: string;
+  ratings: number[];
+  deltas: number[];
 }
 
 export type PlayerVsPlayerPaginatedResponseDtoBattlesItemUserWarrior = {
@@ -648,7 +324,6 @@ export type PlayerVsPlayerPaginatedResponseDtoBattlesItemUserWarrior = {
   lightningDamage: number;
   poisonDamageTaken: number;
   woundDamageTaken: number;
-  critWoundDamageTaken: number;
 };
 
 export type PlayerVsPlayerPaginatedResponseDtoBattlesItemOpponentWarrior = {
@@ -661,7 +336,6 @@ export type PlayerVsPlayerPaginatedResponseDtoBattlesItemOpponentWarrior = {
   lightningDamage: number;
   poisonDamageTaken: number;
   woundDamageTaken: number;
-  critWoundDamageTaken: number;
 };
 
 export type PlayerVsPlayerPaginatedResponseDtoBattlesItem = {
@@ -670,7 +344,6 @@ export type PlayerVsPlayerPaginatedResponseDtoBattlesItem = {
   createdAt: string;
   duration: number;
   winner: string;
-  loser: string;
   hasFlee: boolean;
   matchmaking: boolean;
   ratingDelta: number | null;
@@ -689,19 +362,9 @@ export type PlayerVsPlayerPaginatedResponseDtoPagination = {
   total?: number;
 };
 
-export type PlayerVsPlayerPaginatedResponseDtoMetaPerformance = {
-  queryTime: number;
-  totalItems?: number;
-};
-
-export type PlayerVsPlayerPaginatedResponseDtoMeta = {
-  performance: PlayerVsPlayerPaginatedResponseDtoMetaPerformance;
-};
-
 export interface PlayerVsPlayerPaginatedResponseDto {
   battles: PlayerVsPlayerPaginatedResponseDtoBattlesItem[];
   pagination: PlayerVsPlayerPaginatedResponseDtoPagination;
-  meta: PlayerVsPlayerPaginatedResponseDtoMeta;
 }
 
 export type BattleWarriorsSearchResponseDtoWarriorsItem = {
@@ -719,53 +382,11 @@ export type BattleTimelineResponseDtoTimelineItemHpByWarrior = {[key: string]: n
 
 export type BattleTimelineResponseDtoTimelineItemTeamHp = {[key: string]: number};
 
-export type BattleTimelineResponseDtoTimelineItemTeamHpDelta = {[key: string]: number};
-
-export type BattleTimelineResponseDtoTimelineItemDeltasByWarrior = {[key: string]: {
-  damageDealt: number;
-  damageTaken: number;
-  healingDone: number;
-  healingReceived: number;
-  mitigation: number;
-  resourceDelta: number;
-  resourcePressure: number;
-  energyPressure: number;
-  manaPressure: number;
-  absorbGained: number;
-  absorbSpent: number;
-  magicAbsorbGained: number;
-  magicAbsorbSpent: number;
-  controlApplied: number;
-  controlTaken: number;
-}};
-
 export type BattleTimelineResponseDtoTimelineItemDeltas = {
   damage: number;
   healing: number;
   mitigation: number;
-  resourcePressure: number;
-  energyPressure: number;
-  manaPressure: number;
-  byWarrior: BattleTimelineResponseDtoTimelineItemDeltasByWarrior;
 };
-
-export type BattleTimelineResponseDtoTimelineItemCumulative = {[key: string]: {
-  damageDealt: number;
-  damageTaken: number;
-  healingDone: number;
-  healingReceived: number;
-  mitigation: number;
-  resourceDelta: number;
-  resourcePressure: number;
-  energyPressure: number;
-  manaPressure: number;
-  absorbGained: number;
-  absorbSpent: number;
-  magicAbsorbGained: number;
-  magicAbsorbSpent: number;
-  controlApplied: number;
-  controlTaken: number;
-}};
 
 export type BattleTimelineResponseDtoTimelineItemActionsItem = {
   actionType: string;
@@ -773,215 +394,27 @@ export type BattleTimelineResponseDtoTimelineItemActionsItem = {
   category: string;
   actorId: string | null;
   targetId: string | null;
-  value: number;
-  handled: boolean;
 };
 
 export type BattleTimelineResponseDtoTimelineItem = {
   turn: number;
   attackerId: string | null;
   defenderId: string | null;
-  attackerHpPercentage: number | null;
-  defenderHpPercentage: number | null;
   hpByWarrior: BattleTimelineResponseDtoTimelineItemHpByWarrior;
   teamHp: BattleTimelineResponseDtoTimelineItemTeamHp;
-  teamHpDelta: BattleTimelineResponseDtoTimelineItemTeamHpDelta;
   deltas: BattleTimelineResponseDtoTimelineItemDeltas;
-  cumulative: BattleTimelineResponseDtoTimelineItemCumulative;
   actions: BattleTimelineResponseDtoTimelineItemActionsItem[];
   flags: string[];
-  labels: string[];
-  significanceScore: number;
-  reason: string;
-};
-
-export type BattleTimelineResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
-
-export type BattleTimelineResponseDtoWarriorsItem = {
-  battleId: string;
-  originalId: string;
-  name: string;
-  lvl: number;
-  prof: string;
-  icon: string;
-  team: number;
-  turns: number;
-  turnsLost: number;
-  steps: number;
-  normalAttacks: number;
-  attacks: number;
-  attacksReceived: number;
-  spellsUsed: number;
-  spellsUsedMap: BattleTimelineResponseDtoWarriorsItemSpellsUsedMap;
-  isDead: boolean;
-  surrendered: boolean;
-  fled: boolean;
-  maxHp: number;
-  damageDealt: number;
-  distanceDamage: number;
-  meleeDamage: number;
-  auxiliaryDamage: number;
-  fireDamage: number;
-  frostDamage: number;
-  lightningDamage: number;
-  thirdAttDamage: number;
-  damageDealtAfterDefensive: number;
-  damageDealtAfterDefensivePercentage: number;
-  damageTaken: number;
-  distanceDamageTaken: number;
-  meleeDamageTaken: number;
-  auxiliaryDamageTaken: number;
-  fireDamageTaken: number;
-  frostDamageTaken: number;
-  lightningDamageTaken: number;
-  thirdAttDamageTaken: number;
-  flatDamageTaken: number;
-  rageDamageDealt: number;
-  trueDamageDealt: number;
-  trueDamageTaken: number;
-  periodicDamageDealt: number;
-  stigmaDamageDealt: number;
-  stigmaDamageTaken: number;
-  passiveHealing: number;
-  activeHealing: number;
-  estimatedGroupHealing: number;
-  armorPierces: number;
-  criticalHits: number;
-  reducedArmor: number;
-  reducedPoisonResistance: number;
-  magicResistanceDestroyed: number;
-  evasions: number;
-  attacksEvaded: number;
-  counters: number;
-  fastArrows: number;
-  blocks: number;
-  attacksBlocked: number;
-  blockedDamage: number;
-  woundDamageTaken: number;
-  poisonDamageTaken: number;
-  injureDamageTaken: number;
-  injures: number;
-  critWoundDamageTaken: number;
-  firePassiveDamageTaken: number;
-  lightningPassiveDamageTaken: number;
-  destroyedEnergy: number;
-  destroyedMana: number;
-  regeneratedEnergy: number;
-  regeneratedMana: number;
-  reflectedDamage: number;
-  reflectedDamageTaken: number;
-  legbons: number;
-  legbonCurse: number;
-  legbonCleanse: number;
-  legbonLastheal: number;
-  legbonLasthealValue: number;
-  legbonGlare: number;
-  legbonHolytouch: number;
-  legbonHolytouchValue: number;
-  legbonCritredValue: number;
-  legbonFacadeValue: number;
-  legbonPunctureValue: number;
-  legbonVerycrit: number;
-  legbonAnguish: number;
-  legbonAnguishDamageTaken: number;
-  ph: number;
 };
 
 export interface BattleTimelineResponseDto {
   battleId: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  generatedAt: string;
   timeline: BattleTimelineResponseDtoTimelineItem[];
-  warriors: BattleTimelineResponseDtoWarriorsItem[];
 }
-
-export type BattleResponseDtoStatisticsTopDamageDealer = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsTopTank = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsBestEfficiency = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsCriticalMaster = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsEvasionExpert = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsShieldWall = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsDamagePerTurn = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsMostActive = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsLegendaryWarrior = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatisticsUntouchable = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type BattleResponseDtoStatistics = {
-  topDamageDealer: BattleResponseDtoStatisticsTopDamageDealer;
-  topTank: BattleResponseDtoStatisticsTopTank;
-  bestEfficiency: BattleResponseDtoStatisticsBestEfficiency;
-  criticalMaster: BattleResponseDtoStatisticsCriticalMaster;
-  evasionExpert: BattleResponseDtoStatisticsEvasionExpert;
-  shieldWall: BattleResponseDtoStatisticsShieldWall;
-  damagePerTurn: BattleResponseDtoStatisticsDamagePerTurn;
-  mostActive: BattleResponseDtoStatisticsMostActive;
-  legendaryWarrior: BattleResponseDtoStatisticsLegendaryWarrior;
-  untouchable: BattleResponseDtoStatisticsUntouchable;
-};
 
 export type BattleResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
 
 export type BattleResponseDtoWarriorsItem = {
-  battleId: string;
   originalId: string;
   name: string;
   lvl: number;
@@ -1072,53 +505,23 @@ export type BattleResponseDtoWarriorsItem = {
 
 export interface BattleResponseDto {
   id: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$ */
   createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
   public: boolean;
-  userId: string;
-  accountId: string;
   characterId: string;
   world: string;
   duration: number;
   type: string;
   winner: string;
-  loser: string;
   winningTeam: number;
-  losingTeam: number;
-  honorPoints: number;
   hasFlee: boolean;
   unfinished: boolean;
   matchmaking: boolean;
-  statistics: BattleResponseDtoStatistics;
-  difficultyRank: number | null;
-  result: number | null;
-  ratingDelta: number | null;
-  opponentLvl: number | null;
-  opponentOplvl: number | null;
-  opponentRating: number | null;
-  rating: number | null;
-  status: number | null;
-  pointsGained: number | null;
-  placementCur: number | null;
-  placementMax: number | null;
-  dailyStageId: number | null;
-  dailyPointsCur: number | null;
-  dailyPointsMax: number | null;
-  dailyPointsStep: number | null;
-  dailyRewardsLast: number | null;
-  dailyRewardsCur: number | null;
-  dailyRewardsMax: number | null;
   warriors: BattleResponseDtoWarriorsItem[];
 }
 
 export interface UpdateBattleDto {
   public: boolean;
-}
-
-export interface BattleDeletedResponseDto {
-  message: string;
 }
 
 export type BattleRawResponseDtoRawDataEventsItemActionsItem = {
@@ -1135,236 +538,14 @@ export type BattleRawResponseDtoRawDataEventsItem = {
 };
 
 export type BattleRawResponseDtoRawData = {
-  accountId: string;
   characterId: string;
-  world: string;
   battleground?: string;
   events: BattleRawResponseDtoRawDataEventsItem[];
-  sourceEvents?: (JsonValue | null)[];
 };
 
 export interface BattleRawResponseDto {
   battleId: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  timestamp: string;
   rawData: BattleRawResponseDtoRawData;
-}
-
-export type PublicBattleResponseDtoStatisticsTopDamageDealer = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsTopTank = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsBestEfficiency = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsCriticalMaster = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsEvasionExpert = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsShieldWall = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsDamagePerTurn = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsMostActive = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsLegendaryWarrior = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatisticsUntouchable = {
-  warriorId: string;
-  name: string;
-  value: number;
-  formattedValue?: string;
-} | null;
-
-export type PublicBattleResponseDtoStatistics = {
-  topDamageDealer: PublicBattleResponseDtoStatisticsTopDamageDealer;
-  topTank: PublicBattleResponseDtoStatisticsTopTank;
-  bestEfficiency: PublicBattleResponseDtoStatisticsBestEfficiency;
-  criticalMaster: PublicBattleResponseDtoStatisticsCriticalMaster;
-  evasionExpert: PublicBattleResponseDtoStatisticsEvasionExpert;
-  shieldWall: PublicBattleResponseDtoStatisticsShieldWall;
-  damagePerTurn: PublicBattleResponseDtoStatisticsDamagePerTurn;
-  mostActive: PublicBattleResponseDtoStatisticsMostActive;
-  legendaryWarrior: PublicBattleResponseDtoStatisticsLegendaryWarrior;
-  untouchable: PublicBattleResponseDtoStatisticsUntouchable;
-};
-
-export type PublicBattleResponseDtoWarriorsItemSpellsUsedMap = {[key: string]: number};
-
-export type PublicBattleResponseDtoWarriorsItem = {
-  battleId: string;
-  originalId: string;
-  name: string;
-  lvl: number;
-  prof: string;
-  icon: string;
-  team: number;
-  turns: number;
-  turnsLost: number;
-  steps: number;
-  normalAttacks: number;
-  attacks: number;
-  attacksReceived: number;
-  spellsUsed: number;
-  spellsUsedMap: PublicBattleResponseDtoWarriorsItemSpellsUsedMap;
-  isDead: boolean;
-  surrendered: boolean;
-  fled: boolean;
-  maxHp: number;
-  damageDealt: number;
-  distanceDamage: number;
-  meleeDamage: number;
-  auxiliaryDamage: number;
-  fireDamage: number;
-  frostDamage: number;
-  lightningDamage: number;
-  thirdAttDamage: number;
-  damageDealtAfterDefensive: number;
-  damageDealtAfterDefensivePercentage: number;
-  damageTaken: number;
-  distanceDamageTaken: number;
-  meleeDamageTaken: number;
-  auxiliaryDamageTaken: number;
-  fireDamageTaken: number;
-  frostDamageTaken: number;
-  lightningDamageTaken: number;
-  thirdAttDamageTaken: number;
-  flatDamageTaken: number;
-  rageDamageDealt: number;
-  trueDamageDealt: number;
-  trueDamageTaken: number;
-  periodicDamageDealt: number;
-  stigmaDamageDealt: number;
-  stigmaDamageTaken: number;
-  passiveHealing: number;
-  activeHealing: number;
-  estimatedGroupHealing: number;
-  armorPierces: number;
-  criticalHits: number;
-  reducedArmor: number;
-  reducedPoisonResistance: number;
-  magicResistanceDestroyed: number;
-  evasions: number;
-  attacksEvaded: number;
-  counters: number;
-  fastArrows: number;
-  blocks: number;
-  attacksBlocked: number;
-  blockedDamage: number;
-  woundDamageTaken: number;
-  poisonDamageTaken: number;
-  injureDamageTaken: number;
-  injures: number;
-  critWoundDamageTaken: number;
-  firePassiveDamageTaken: number;
-  lightningPassiveDamageTaken: number;
-  destroyedEnergy: number;
-  destroyedMana: number;
-  regeneratedEnergy: number;
-  regeneratedMana: number;
-  reflectedDamage: number;
-  reflectedDamageTaken: number;
-  legbons: number;
-  legbonCurse: number;
-  legbonCleanse: number;
-  legbonLastheal: number;
-  legbonLasthealValue: number;
-  legbonGlare: number;
-  legbonHolytouch: number;
-  legbonHolytouchValue: number;
-  legbonCritredValue: number;
-  legbonFacadeValue: number;
-  legbonPunctureValue: number;
-  legbonVerycrit: number;
-  legbonAnguish: number;
-  legbonAnguishDamageTaken: number;
-  ph: number;
-};
-
-export interface PublicBattleResponseDto {
-  id: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  public: boolean;
-  accountId: string;
-  characterId: string;
-  world: string;
-  duration: number;
-  type: string;
-  winner: string;
-  loser: string;
-  winningTeam: number;
-  losingTeam: number;
-  honorPoints: number;
-  hasFlee: boolean;
-  unfinished: boolean;
-  matchmaking: boolean;
-  statistics: PublicBattleResponseDtoStatistics;
-  difficultyRank: number | null;
-  result: number | null;
-  ratingDelta: number | null;
-  opponentLvl: number | null;
-  opponentOplvl: number | null;
-  opponentRating: number | null;
-  rating: number | null;
-  status: number | null;
-  pointsGained: number | null;
-  placementCur: number | null;
-  placementMax: number | null;
-  dailyStageId: number | null;
-  dailyPointsCur: number | null;
-  dailyPointsMax: number | null;
-  dailyPointsStep: number | null;
-  dailyRewardsLast: number | null;
-  dailyRewardsCur: number | null;
-  dailyRewardsMax: number | null;
-  warriors: PublicBattleResponseDtoWarriorsItem[];
 }
 
 export type GetDashboardBattlesParams = {
@@ -1378,7 +559,6 @@ export type GetDashboardBattlesParams = {
   includeTotal?: boolean;
   world?: string;
   type?: GetDashboardBattlesTypeItem[];
-  userId?: string;
   public?: boolean;
   characterId?: string[];
   search?: string;
@@ -1426,41 +606,6 @@ export const GetDashboardBattlesResultItem = {
   flee: 'flee',
 } as const;
 
-export type GetBattleAnalyticsParams = {
-  characterId?: string;
-  world?: string;
-  period?: GetBattleAnalyticsPeriod;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minLevel?: number;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  maxLevel?: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  startDate?: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  endDate?: string;
-  ph?: boolean;
-  matchmaking?: boolean;
-};
-
-export type GetBattleAnalyticsPeriod = typeof GetBattleAnalyticsPeriod[keyof typeof GetBattleAnalyticsPeriod];
-
-
-export const GetBattleAnalyticsPeriod = {
-  '24h': '24h',
-  '3d': '3d',
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-  '180d': '180d',
-} as const;
-
 export type GetAbyssSeasonsParams = {
   characterId: string;
   world?: string;
@@ -1484,21 +629,6 @@ export type GetCombatProfileParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetCombatProfileSortBy;
-  sortOrder?: GetCombatProfileSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
   ph?: boolean;
   matchmaking?: boolean;
 };
@@ -1515,27 +645,6 @@ export const GetCombatProfilePeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetCombatProfileSortBy = typeof GetCombatProfileSortBy[keyof typeof GetCombatProfileSortBy];
-
-
-export const GetCombatProfileSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetCombatProfileSortOrder = typeof GetCombatProfileSortOrder[keyof typeof GetCombatProfileSortOrder];
-
-
-export const GetCombatProfileSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type GetProfessionWinRateParams = {
@@ -1556,21 +665,6 @@ export type GetProfessionWinRateParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetProfessionWinRateSortBy;
-  sortOrder?: GetProfessionWinRateSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
   ph?: boolean;
   matchmaking?: boolean;
 };
@@ -1587,27 +681,6 @@ export const GetProfessionWinRatePeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetProfessionWinRateSortBy = typeof GetProfessionWinRateSortBy[keyof typeof GetProfessionWinRateSortBy];
-
-
-export const GetProfessionWinRateSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetProfessionWinRateSortOrder = typeof GetProfessionWinRateSortOrder[keyof typeof GetProfessionWinRateSortOrder];
-
-
-export const GetProfessionWinRateSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type GetHeadToHeadParams = {
@@ -1628,23 +701,23 @@ export type GetHeadToHeadParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
+  ph?: boolean;
+  matchmaking?: boolean;
   cursor?: string;
   /**
    * @minimum 1
-   * @maximum 9007199254740991
+   * @maximum 200
    */
   size?: number;
-  sortBy?: GetHeadToHeadSortBy;
   sortOrder?: GetHeadToHeadSortOrder;
   includeTotal?: boolean;
+  sortBy?: GetHeadToHeadSortBy;
   search?: string;
   /**
    * @minimum 1
    * @maximum 9007199254740991
    */
   minBattles?: number;
-  ph?: boolean;
-  matchmaking?: boolean;
 };
 
 export type GetHeadToHeadPeriod = typeof GetHeadToHeadPeriod[keyof typeof GetHeadToHeadPeriod];
@@ -1661,6 +734,14 @@ export const GetHeadToHeadPeriod = {
   all: 'all',
 } as const;
 
+export type GetHeadToHeadSortOrder = typeof GetHeadToHeadSortOrder[keyof typeof GetHeadToHeadSortOrder];
+
+
+export const GetHeadToHeadSortOrder = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
 export type GetHeadToHeadSortBy = typeof GetHeadToHeadSortBy[keyof typeof GetHeadToHeadSortBy];
 
 
@@ -1674,18 +755,10 @@ export const GetHeadToHeadSortBy = {
   avgRatingDelta: 'avgRatingDelta',
 } as const;
 
-export type GetHeadToHeadSortOrder = typeof GetHeadToHeadSortOrder[keyof typeof GetHeadToHeadSortOrder];
-
-
-export const GetHeadToHeadSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
-} as const;
-
-export type GetCurrentStreakParams = {
+export type GetBattleRecordsParams = {
   characterId?: string;
   world?: string;
-  period?: GetCurrentStreakPeriod;
+  period?: GetBattleRecordsPeriod;
   /**
    * @minimum 1
    * @maximum 9007199254740991
@@ -1700,29 +773,14 @@ export type GetCurrentStreakParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetCurrentStreakSortBy;
-  sortOrder?: GetCurrentStreakSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
   ph?: boolean;
   matchmaking?: boolean;
 };
 
-export type GetCurrentStreakPeriod = typeof GetCurrentStreakPeriod[keyof typeof GetCurrentStreakPeriod];
+export type GetBattleRecordsPeriod = typeof GetBattleRecordsPeriod[keyof typeof GetBattleRecordsPeriod];
 
 
-export const GetCurrentStreakPeriod = {
+export const GetBattleRecordsPeriod = {
   '24h': '24h',
   '3d': '3d',
   '7d': '7d',
@@ -1731,99 +789,6 @@ export const GetCurrentStreakPeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetCurrentStreakSortBy = typeof GetCurrentStreakSortBy[keyof typeof GetCurrentStreakSortBy];
-
-
-export const GetCurrentStreakSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetCurrentStreakSortOrder = typeof GetCurrentStreakSortOrder[keyof typeof GetCurrentStreakSortOrder];
-
-
-export const GetCurrentStreakSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
-} as const;
-
-export type GetBattleDurationParams = {
-  characterId?: string;
-  world?: string;
-  period?: GetBattleDurationPeriod;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minLevel?: number;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  maxLevel?: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  startDate?: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetBattleDurationSortBy;
-  sortOrder?: GetBattleDurationSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
-  ph?: boolean;
-  matchmaking?: boolean;
-};
-
-export type GetBattleDurationPeriod = typeof GetBattleDurationPeriod[keyof typeof GetBattleDurationPeriod];
-
-
-export const GetBattleDurationPeriod = {
-  '24h': '24h',
-  '3d': '3d',
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-  '180d': '180d',
-  all: 'all',
-} as const;
-
-export type GetBattleDurationSortBy = typeof GetBattleDurationSortBy[keyof typeof GetBattleDurationSortBy];
-
-
-export const GetBattleDurationSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetBattleDurationSortOrder = typeof GetBattleDurationSortOrder[keyof typeof GetBattleDurationSortOrder];
-
-
-export const GetBattleDurationSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type GetPhGrowthParams = {
@@ -1844,21 +809,6 @@ export type GetPhGrowthParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetPhGrowthSortBy;
-  sortOrder?: GetPhGrowthSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
   ph?: boolean;
   matchmaking?: boolean;
 };
@@ -1875,27 +825,6 @@ export const GetPhGrowthPeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetPhGrowthSortBy = typeof GetPhGrowthSortBy[keyof typeof GetPhGrowthSortBy];
-
-
-export const GetPhGrowthSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetPhGrowthSortOrder = typeof GetPhGrowthSortOrder[keyof typeof GetPhGrowthSortOrder];
-
-
-export const GetPhGrowthSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type GetRatingGrowthParams = {
@@ -1916,21 +845,6 @@ export type GetRatingGrowthParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetRatingGrowthSortBy;
-  sortOrder?: GetRatingGrowthSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
   ph?: boolean;
   matchmaking?: boolean;
 };
@@ -1947,99 +861,6 @@ export const GetRatingGrowthPeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetRatingGrowthSortBy = typeof GetRatingGrowthSortBy[keyof typeof GetRatingGrowthSortBy];
-
-
-export const GetRatingGrowthSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetRatingGrowthSortOrder = typeof GetRatingGrowthSortOrder[keyof typeof GetRatingGrowthSortOrder];
-
-
-export const GetRatingGrowthSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
-} as const;
-
-export type GetRatingDeltaByOpponentParams = {
-  characterId?: string;
-  world?: string;
-  period?: GetRatingDeltaByOpponentPeriod;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minLevel?: number;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  maxLevel?: number;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  startDate?: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  endDate?: string;
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  size?: number;
-  sortBy?: GetRatingDeltaByOpponentSortBy;
-  sortOrder?: GetRatingDeltaByOpponentSortOrder;
-  includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
-  ph?: boolean;
-  matchmaking?: boolean;
-};
-
-export type GetRatingDeltaByOpponentPeriod = typeof GetRatingDeltaByOpponentPeriod[keyof typeof GetRatingDeltaByOpponentPeriod];
-
-
-export const GetRatingDeltaByOpponentPeriod = {
-  '24h': '24h',
-  '3d': '3d',
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-  '180d': '180d',
-  all: 'all',
-} as const;
-
-export type GetRatingDeltaByOpponentSortBy = typeof GetRatingDeltaByOpponentSortBy[keyof typeof GetRatingDeltaByOpponentSortBy];
-
-
-export const GetRatingDeltaByOpponentSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetRatingDeltaByOpponentSortOrder = typeof GetRatingDeltaByOpponentSortOrder[keyof typeof GetRatingDeltaByOpponentSortOrder];
-
-
-export const GetRatingDeltaByOpponentSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type GetPlayerVsPlayerBattlesParams = {
@@ -2060,24 +881,17 @@ export type GetPlayerVsPlayerBattlesParams = {
   startDate?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endDate?: string;
+  ph?: boolean;
+  matchmaking?: boolean;
   cursor?: string;
   /**
    * @minimum 1
-   * @maximum 9007199254740991
+   * @maximum 100
    */
   size?: number;
-  sortBy?: GetPlayerVsPlayerBattlesSortBy;
-  sortOrder?: GetPlayerVsPlayerBattlesSortOrder;
   includeTotal?: boolean;
-  search?: string;
-  /**
-   * @minimum 1
-   * @maximum 9007199254740991
-   */
-  minBattles?: number;
-  ph?: boolean;
-  matchmaking?: boolean;
   opponentId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$ */
   excludeBattleId?: string;
 };
 
@@ -2093,27 +907,6 @@ export const GetPlayerVsPlayerBattlesPeriod = {
   '90d': '90d',
   '180d': '180d',
   all: 'all',
-} as const;
-
-export type GetPlayerVsPlayerBattlesSortBy = typeof GetPlayerVsPlayerBattlesSortBy[keyof typeof GetPlayerVsPlayerBattlesSortBy];
-
-
-export const GetPlayerVsPlayerBattlesSortBy = {
-  wins: 'wins',
-  losses: 'losses',
-  totalBattles: 'totalBattles',
-  winRate: 'winRate',
-  lastBattleDate: 'lastBattleDate',
-  totalRatingDelta: 'totalRatingDelta',
-  avgRatingDelta: 'avgRatingDelta',
-} as const;
-
-export type GetPlayerVsPlayerBattlesSortOrder = typeof GetPlayerVsPlayerBattlesSortOrder[keyof typeof GetPlayerVsPlayerBattlesSortOrder];
-
-
-export const GetPlayerVsPlayerBattlesSortOrder = {
-  asc: 'asc',
-  desc: 'desc',
 } as const;
 
 export type SearchWarriorsParams = {
@@ -2258,38 +1051,6 @@ export const getUserCharacters = async ( options?: Parameters<typeof battlelogFe
 
 
 
-export const getGetBattleAnalyticsUrl = (params?: GetBattleAnalyticsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/battles/@me/analytics?${stringifiedParams}` : `/battles/@me/analytics`
-}
-
-/**
- * @summary Get authenticated user battle analytics
- */
-export const getBattleAnalytics = async (params?: GetBattleAnalyticsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleAnalyticsResponseDto> => {
-
-  return battlelogFetch<BattleAnalyticsResponseDto>(getGetBattleAnalyticsUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is BattleAnalyticsResponseDto => matches_BattleAnalyticsResponseDto(v)
-);}
-
-
-
 export const getGetAbyssSeasonsUrl = (params: GetAbyssSeasonsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2338,7 +1099,7 @@ export const getGetCombatProfileUrl = (params?: GetCombatProfileParams,) => {
 }
 
 /**
- * @summary Get combat profile statistics
+ * @summary Get the combat profile summary
  */
 export const getCombatProfile = async (params?: GetCombatProfileParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<CombatProfileResponseDto> => {
 
@@ -2418,7 +1179,7 @@ export const getHeadToHead = async (params?: GetHeadToHeadParams, options?: Para
 
 
 
-export const getGetCurrentStreakUrl = (params?: GetCurrentStreakParams,) => {
+export const getGetBattleRecordsUrl = (params?: GetBattleRecordsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2430,54 +1191,22 @@ export const getGetCurrentStreakUrl = (params?: GetCurrentStreakParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/battles/@me/statistics/streak?${stringifiedParams}` : `/battles/@me/statistics/streak`
+  return stringifiedParams.length > 0 ? `/battles/@me/statistics/records?${stringifiedParams}` : `/battles/@me/statistics/records`
 }
 
 /**
- * @summary Get current battle streak statistics
+ * @summary Get battle streaks and duration records
  */
-export const getCurrentStreak = async (params?: GetCurrentStreakParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<StreakResponseDto> => {
+export const getBattleRecords = async (params?: GetBattleRecordsParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleRecordsResponseDto> => {
 
-  return battlelogFetch<StreakResponseDto>(getGetCurrentStreakUrl(params),
+  return battlelogFetch<BattleRecordsResponseDto>(getGetBattleRecordsUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is StreakResponseDto => matches_StreakResponseDto(v)
-);}
-
-
-
-export const getGetBattleDurationUrl = (params?: GetBattleDurationParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/battles/@me/statistics/duration?${stringifiedParams}` : `/battles/@me/statistics/duration`
-}
-
-/**
- * @summary Get battle duration statistics
- */
-export const getBattleDuration = async (params?: GetBattleDurationParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDurationStatsResponseDto> => {
-
-  return battlelogFetch<BattleDurationStatsResponseDto>(getGetBattleDurationUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is BattleDurationStatsResponseDto => matches_BattleDurationStatsResponseDto(v)
+  (v): v is BattleRecordsResponseDto => matches_BattleRecordsResponseDto(v)
 );}
 
 
@@ -2498,18 +1227,18 @@ export const getGetPhGrowthUrl = (params?: GetPhGrowthParams,) => {
 }
 
 /**
- * @summary Get PH growth statistics
+ * @summary Get PH gains in battle order by calendar day in Europe/Warsaw
  */
-export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDataPointResponseDto[]> => {
+export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<PhGrowthDayResponseDto[]> => {
 
-  return battlelogFetch<PhGrowthDataPointResponseDto[]>(getGetPhGrowthUrl(params),
+  return battlelogFetch<PhGrowthDayResponseDto[]>(getGetPhGrowthUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PhGrowthDataPointResponseDto[] => responds_GetPhGrowth(v)
+  (v): v is PhGrowthDayResponseDto[] => responds_GetPhGrowth(v)
 );}
 
 
@@ -2530,50 +1259,18 @@ export const getGetRatingGrowthUrl = (params?: GetRatingGrowthParams,) => {
 }
 
 /**
- * @summary Get rating growth statistics
+ * @summary Get ratings and matching deltas in battle order by calendar day in Europe/Warsaw
  */
-export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDataPointResponseDto[]> => {
+export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingGrowthDayResponseDto[]> => {
 
-  return battlelogFetch<RatingGrowthDataPointResponseDto[]>(getGetRatingGrowthUrl(params),
+  return battlelogFetch<RatingGrowthDayResponseDto[]>(getGetRatingGrowthUrl(params),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is RatingGrowthDataPointResponseDto[] => responds_GetRatingGrowth(v)
-);}
-
-
-
-export const getGetRatingDeltaByOpponentUrl = (params?: GetRatingDeltaByOpponentParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/battles/@me/statistics/rating-delta-by-opponent?${stringifiedParams}` : `/battles/@me/statistics/rating-delta-by-opponent`
-}
-
-/**
- * @summary Get rating delta by opponent statistics
- */
-export const getRatingDeltaByOpponent = async (params?: GetRatingDeltaByOpponentParams, options?: Parameters<typeof battlelogFetch>[1]): Promise<RatingDeltaByOpponentResponseDto[]> => {
-
-  return battlelogFetch<RatingDeltaByOpponentResponseDto[]>(getGetRatingDeltaByOpponentUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is RatingDeltaByOpponentResponseDto[] => responds_GetRatingDeltaByOpponent(v)
+  (v): v is RatingGrowthDayResponseDto[] => responds_GetRatingGrowth(v)
 );}
 
 
@@ -2704,14 +1401,14 @@ export const getUpdateBattleUrl = ({ battleId }: UpdateBattlePathParameters,) =>
  * @summary Update battle visibility
  */
 export const updateBattle = async ({ battleId }: UpdateBattlePathParameters,
-    updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDto> => {
+    updateBattleDto: UpdateBattleDto, options?: Parameters<typeof battlelogFetch>[1]): Promise<UpdateBattleDto> => {
 
-  return battlelogFetch<BattleResponseDto>(getUpdateBattleUrl({ battleId }),
+  return battlelogFetch<UpdateBattleDto>(getUpdateBattleUrl({ battleId }),
   {
     ...options,
     ...jsonRequestOptions('PATCH', updateBattleDto, options?.headers)
   },
-  (v): v is BattleResponseDto => matches_BattleResponseDto(v)
+  (v): v is UpdateBattleDto => matches_UpdateBattleDto(v)
 );}
 
 
@@ -2727,16 +1424,16 @@ export const getDeleteBattleUrl = ({ battleId }: DeleteBattlePathParameters,) =>
 /**
  * @summary Delete a battle
  */
-export const deleteBattle = async ({ battleId }: DeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleDeletedResponseDto> => {
+export const deleteBattle = async ({ battleId }: DeleteBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<void> => {
 
-  return battlelogFetch<BattleDeletedResponseDto>(getDeleteBattleUrl({ battleId }),
+  return battlelogFetch<void>(getDeleteBattleUrl({ battleId }),
   {
     ...options,
     method: 'DELETE'
 
 
   },
-  (v): v is BattleDeletedResponseDto => matches_BattleDeletedResponseDto(v)
+  (v): v is void => is_empty(v)
 );}
 
 
@@ -2777,16 +1474,16 @@ export const getGetPublicBattleUrl = ({ battleId }: GetPublicBattlePathParameter
 /**
  * @summary Get a public battle
  */
-export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<PublicBattleResponseDto> => {
+export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameters, options?: Parameters<typeof battlelogFetch>[1]): Promise<BattleResponseDto> => {
 
-  return battlelogFetch<PublicBattleResponseDto>(getGetPublicBattleUrl({ battleId }),
+  return battlelogFetch<BattleResponseDto>(getGetPublicBattleUrl({ battleId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is PublicBattleResponseDto => matches_PublicBattleResponseDto(v)
+  (v): v is BattleResponseDto => matches_BattleResponseDto(v)
 );}
 
 
@@ -2845,6 +1542,7 @@ function isResponseObject(v: unknown): v is Record<string, unknown> { return typ
 function is_string(v: unknown): boolean { return typeof v === "string" }
 function is_boolean(v: unknown): boolean { return typeof v === "boolean" }
 function is_null(v: unknown): boolean { return v === null }
+function is_empty(v: unknown): boolean { return v === undefined || v === null }
 function is_one_of(...allowed: unknown[]): ResponseCheck { return (v) => allowed.includes(v) }
 function is_array_of(item: ResponseCheck): ResponseCheck { return (v) => Array.isArray(v) && v.every((entry: unknown) => item(entry)) }
 function is_any_of(...checks: ResponseCheck[]): ResponseCheck { return (v) => checks.some((check) => check(v)) }
@@ -2858,28 +1556,22 @@ function lazy_check(build: () => ResponseCheck): ResponseCheck { let check: Resp
 const one_of_1: ResponseCheck = /*#__PURE__*/ is_one_of("won", "lost", "flee");
 const one_of_2: ResponseCheck = /*#__PURE__*/ is_one_of("wins", "losses", "none");
 const matches_BattleCreatedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battleId": is_string}));
-const matches_BattlesListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": is_array_of(is_object({"id": is_string, "createdAt": is_string, "updatedAt": is_string, "public": is_boolean, "userId": is_string, "accountId": is_string, "characterId": is_string, "world": is_string, "duration": Number.isFinite, "type": is_string, "winner": is_string, "loser": is_string, "winningTeam": Number.isFinite, "losingTeam": Number.isFinite, "honorPoints": Number.isFinite, "hasFlee": is_boolean, "unfinished": is_boolean, "matchmaking": is_boolean, "statistics": is_object({"topDamageDealer": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "topTank": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "bestEfficiency": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "criticalMaster": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "evasionExpert": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "shieldWall": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "damagePerTurn": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "mostActive": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "legendaryWarrior": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "untouchable": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null)}), "difficultyRank": is_any_of(Number.isFinite, is_null), "result": is_any_of(Number.isFinite, is_null), "ratingDelta": is_any_of(Number.isFinite, is_null), "opponentLvl": is_any_of(Number.isFinite, is_null), "opponentOplvl": is_any_of(Number.isFinite, is_null), "opponentRating": is_any_of(Number.isFinite, is_null), "rating": is_any_of(Number.isFinite, is_null), "status": is_any_of(Number.isFinite, is_null), "pointsGained": is_any_of(Number.isFinite, is_null), "placementCur": is_any_of(Number.isFinite, is_null), "placementMax": is_any_of(Number.isFinite, is_null), "dailyStageId": is_any_of(Number.isFinite, is_null), "dailyPointsCur": is_any_of(Number.isFinite, is_null), "dailyPointsMax": is_any_of(Number.isFinite, is_null), "dailyPointsStep": is_any_of(Number.isFinite, is_null), "dailyRewardsLast": is_any_of(Number.isFinite, is_null), "dailyRewardsCur": is_any_of(Number.isFinite, is_null), "dailyRewardsMax": is_any_of(Number.isFinite, is_null), "warriors": is_array_of(is_object({"battleId": is_string, "originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "turns": Number.isFinite, "turnsLost": Number.isFinite, "steps": Number.isFinite, "normalAttacks": Number.isFinite, "attacks": Number.isFinite, "attacksReceived": Number.isFinite, "spellsUsed": Number.isFinite, "spellsUsedMap": is_object({}, {}, Number.isFinite), "isDead": is_boolean, "surrendered": is_boolean, "fled": is_boolean, "maxHp": Number.isFinite, "damageDealt": Number.isFinite, "distanceDamage": Number.isFinite, "meleeDamage": Number.isFinite, "auxiliaryDamage": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "thirdAttDamage": Number.isFinite, "damageDealtAfterDefensive": Number.isFinite, "damageDealtAfterDefensivePercentage": Number.isFinite, "damageTaken": Number.isFinite, "distanceDamageTaken": Number.isFinite, "meleeDamageTaken": Number.isFinite, "auxiliaryDamageTaken": Number.isFinite, "fireDamageTaken": Number.isFinite, "frostDamageTaken": Number.isFinite, "lightningDamageTaken": Number.isFinite, "thirdAttDamageTaken": Number.isFinite, "flatDamageTaken": Number.isFinite, "rageDamageDealt": Number.isFinite, "trueDamageDealt": Number.isFinite, "trueDamageTaken": Number.isFinite, "periodicDamageDealt": Number.isFinite, "stigmaDamageDealt": Number.isFinite, "stigmaDamageTaken": Number.isFinite, "passiveHealing": Number.isFinite, "activeHealing": Number.isFinite, "estimatedGroupHealing": Number.isFinite, "armorPierces": Number.isFinite, "criticalHits": Number.isFinite, "reducedArmor": Number.isFinite, "reducedPoisonResistance": Number.isFinite, "magicResistanceDestroyed": Number.isFinite, "evasions": Number.isFinite, "attacksEvaded": Number.isFinite, "counters": Number.isFinite, "fastArrows": Number.isFinite, "blocks": Number.isFinite, "attacksBlocked": Number.isFinite, "blockedDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "injureDamageTaken": Number.isFinite, "injures": Number.isFinite, "critWoundDamageTaken": Number.isFinite, "firePassiveDamageTaken": Number.isFinite, "lightningPassiveDamageTaken": Number.isFinite, "destroyedEnergy": Number.isFinite, "destroyedMana": Number.isFinite, "regeneratedEnergy": Number.isFinite, "regeneratedMana": Number.isFinite, "reflectedDamage": Number.isFinite, "reflectedDamageTaken": Number.isFinite, "legbons": Number.isFinite, "legbonCurse": Number.isFinite, "legbonCleanse": Number.isFinite, "legbonLastheal": Number.isFinite, "legbonLasthealValue": Number.isFinite, "legbonGlare": Number.isFinite, "legbonHolytouch": Number.isFinite, "legbonHolytouchValue": Number.isFinite, "legbonCritredValue": Number.isFinite, "legbonFacadeValue": Number.isFinite, "legbonPunctureValue": Number.isFinite, "legbonVerycrit": Number.isFinite, "legbonAnguish": Number.isFinite, "legbonAnguishDamageTaken": Number.isFinite, "ph": Number.isFinite}))})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite}), "meta": is_object({"performance": is_object({"queryTime": Number.isFinite}, {"countTime": Number.isFinite, "totalItems": Number.isFinite, "estimatedTotal": is_boolean})})}));
+const matches_BattlesListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": is_array_of(is_object({"id": is_string, "createdAt": is_string, "public": is_boolean, "characterId": is_string, "world": is_string, "type": is_string, "winner": is_string, "winningTeam": Number.isFinite, "hasFlee": is_boolean, "unfinished": is_boolean, "matchmaking": is_boolean, "warriors": is_array_of(is_object({"originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "ph": Number.isFinite}))})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite})}));
 const matches_BattleCharactersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"characters": is_array_of(is_object({"id": is_string, "name": is_string, "world": is_string, "icon": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(is_string, is_null)}))}));
-const matches_BattleAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalBattles": Number.isFinite, "wins": Number.isFinite, "losses": Number.isFinite, "winRatio": Number.isFinite, "totalPH": Number.isFinite}));
 const matches_AbyssSeasonResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "startedAt": is_string, "endedAt": is_string, "totalBattles": Number.isFinite, "wins": Number.isFinite, "losses": Number.isFinite, "winRate": Number.isFinite, "totalRatingDelta": Number.isFinite, "peakRating": is_any_of(Number.isFinite, is_null), "totalPointsGained": is_any_of(Number.isFinite, is_null)}));
 const responds_GetAbyssSeasons: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_AbyssSeasonResponseDto));
-const matches_CombatProfileResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"summary": is_object({"totalBattles": Number.isFinite, "wins": Number.isFinite, "losses": Number.isFinite, "winRate": Number.isFinite, "totalPH": Number.isFinite, "totalRatingDelta": Number.isFinite, "avgTurns": Number.isFinite, "avgDuration": Number.isFinite, "damagePerTurn": Number.isFinite, "mitigationRate": Number.isFinite, "controlRate": Number.isFinite}), "damageMix": is_array_of(is_object({"key": is_string, "label": is_string, "value": Number.isFinite, "share": Number.isFinite})), "mitigationMix": is_array_of(is_object({"key": is_string, "label": is_string, "value": Number.isFinite, "share": Number.isFinite})), "spellUsage": is_array_of(is_object({"spell": is_string, "skillId": is_any_of(Number.isFinite, is_null), "casts": Number.isFinite, "share": Number.isFinite})), "matchupByProfession": is_array_of(is_object({"prof": is_string, "wins": Number.isFinite, "losses": Number.isFinite, "totalBattles": Number.isFinite, "winRate": Number.isFinite})), "phTrend": is_array_of(is_object({"date": is_string, "value": Number.isFinite, "cumulativeValue": Number.isFinite, "battleId": is_string})), "ratingTrend": is_array_of(is_object({"date": is_string, "value": Number.isFinite, "cumulativeValue": Number.isFinite, "battleId": is_string})), "highlights": is_array_of(is_object({"battleId": is_string, "createdAt": is_string, "type": is_string, "label": is_string, "value": Number.isFinite}))}));
+const matches_CombatProfileResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"summary": is_object({"totalBattles": Number.isFinite, "wins": Number.isFinite, "losses": Number.isFinite, "winRate": Number.isFinite, "totalPH": Number.isFinite, "totalRatingDelta": Number.isFinite, "avgTurns": Number.isFinite, "avgDuration": Number.isFinite, "damagePerTurn": Number.isFinite, "controlRate": Number.isFinite})}));
 const matches_ProfessionWinRateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"prof": is_string, "wins": Number.isFinite, "losses": Number.isFinite, "totalBattles": Number.isFinite, "winRate": Number.isFinite}));
 const responds_GetProfessionWinRate: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ProfessionWinRateResponseDto));
-const matches_HeadToHeadPaginatedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"records": is_array_of(is_object({"opponentId": is_string, "opponentName": is_string, "opponentIcon": is_string, "opponentProf": is_string, "opponentLvl": Number.isFinite, "lastBattleResult": one_of_1, "lastBattleUserWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite, "critWoundDamageTaken": Number.isFinite}), "lastBattleOpponentWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite, "critWoundDamageTaken": Number.isFinite}), "wins": Number.isFinite, "losses": Number.isFinite, "totalBattles": Number.isFinite, "winRate": Number.isFinite, "lastBattleDate": is_string}, {"totalRatingDelta": Number.isFinite, "avgRatingDelta": Number.isFinite})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite}), "meta": is_object({"performance": is_object({"queryTime": Number.isFinite}, {"countTime": Number.isFinite, "totalItems": Number.isFinite, "estimatedTotal": is_boolean})})}));
-const matches_StreakResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"current": is_object({"type": one_of_2, "count": Number.isFinite}), "longest": is_object({"wins": Number.isFinite, "losses": Number.isFinite})}));
-const matches_BattleDurationStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"avgWinDuration": Number.isFinite, "avgLossDuration": Number.isFinite, "fastest": is_any_of(is_object({"duration": Number.isFinite, "battleId": is_string}), is_null), "longest": is_any_of(is_object({"duration": Number.isFinite, "battleId": is_string}), is_null)}));
-const matches_PhGrowthDataPointResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"date": is_string, "ph": Number.isFinite, "cumulativePh": Number.isFinite, "battleId": is_string}));
-const responds_GetPhGrowth: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PhGrowthDataPointResponseDto));
-const matches_RatingGrowthDataPointResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"date": is_string, "ratingDelta": Number.isFinite, "rating": Number.isFinite, "battleId": is_string}));
-const responds_GetRatingGrowth: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_RatingGrowthDataPointResponseDto));
-const matches_RatingDeltaByOpponentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"opponentId": is_string, "opponentName": is_string, "opponentIcon": is_string, "opponentProf": is_string, "opponentLvl": Number.isFinite, "totalRatingDelta": Number.isFinite, "wins": Number.isFinite, "losses": Number.isFinite, "totalBattles": Number.isFinite, "avgRatingDelta": Number.isFinite, "lastBattleDate": is_string}));
-const responds_GetRatingDeltaByOpponent: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_RatingDeltaByOpponentResponseDto));
-const matches_PlayerVsPlayerPaginatedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": is_array_of(is_object({"battleId": is_string, "createdAt": is_string, "duration": Number.isFinite, "winner": is_string, "loser": is_string, "hasFlee": is_boolean, "matchmaking": is_boolean, "ratingDelta": is_any_of(Number.isFinite, is_null), "userRating": is_any_of(Number.isFinite, is_null), "opponentRating": is_any_of(Number.isFinite, is_null), "userWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite, "critWoundDamageTaken": Number.isFinite}), "opponentWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite, "critWoundDamageTaken": Number.isFinite})})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite}), "meta": is_object({"performance": is_object({"queryTime": Number.isFinite}, {"totalItems": Number.isFinite})})}));
+const matches_HeadToHeadPaginatedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"records": is_array_of(is_object({"opponentId": is_string, "opponentName": is_string, "opponentIcon": is_string, "opponentProf": is_string, "opponentLvl": Number.isFinite, "lastBattleResult": one_of_1, "wins": Number.isFinite, "losses": Number.isFinite, "totalBattles": Number.isFinite, "winRate": Number.isFinite, "lastBattleDate": is_string}, {"totalRatingDelta": Number.isFinite, "avgRatingDelta": Number.isFinite})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite})}));
+const matches_BattleRecordsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"streak": is_object({"current": is_object({"type": one_of_2, "count": Number.isFinite}), "longest": is_object({"wins": Number.isFinite, "losses": Number.isFinite})}), "duration": is_object({"avgWinDuration": Number.isFinite, "avgLossDuration": Number.isFinite, "fastest": is_any_of(is_object({"duration": Number.isFinite, "battleId": is_string}), is_null), "longest": is_any_of(is_object({"duration": Number.isFinite, "battleId": is_string}), is_null)})}));
+const matches_PhGrowthDayResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"date": is_string, "ph": is_array_of(Number.isFinite)}));
+const responds_GetPhGrowth: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PhGrowthDayResponseDto));
+const matches_RatingGrowthDayResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"date": is_string, "ratings": is_array_of(Number.isFinite), "deltas": is_array_of(Number.isFinite)}));
+const responds_GetRatingGrowth: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_RatingGrowthDayResponseDto));
+const matches_PlayerVsPlayerPaginatedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": is_array_of(is_object({"battleId": is_string, "createdAt": is_string, "duration": Number.isFinite, "winner": is_string, "hasFlee": is_boolean, "matchmaking": is_boolean, "ratingDelta": is_any_of(Number.isFinite, is_null), "userRating": is_any_of(Number.isFinite, is_null), "opponentRating": is_any_of(Number.isFinite, is_null), "userWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite}), "opponentWarrior": is_object({"name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "poisonDamageTaken": Number.isFinite, "woundDamageTaken": Number.isFinite})})), "pagination": is_object({"size": Number.isFinite, "hasNext": is_boolean, "hasPrev": is_boolean}, {"nextCursor": is_string, "previousCursor": is_string, "total": Number.isFinite})}));
 const matches_BattleWarriorsSearchResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"warriors": is_array_of(is_object({"name": is_string, "icon": is_string, "prof": is_string, "lvl": Number.isFinite}))}));
-const matches_BattleTimelineResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battleId": is_string, "generatedAt": is_string, "timeline": is_array_of(is_object({"turn": Number.isFinite, "attackerId": is_any_of(is_string, is_null), "defenderId": is_any_of(is_string, is_null), "attackerHpPercentage": is_any_of(Number.isFinite, is_null), "defenderHpPercentage": is_any_of(Number.isFinite, is_null), "hpByWarrior": is_object({}, {}, Number.isFinite), "teamHp": is_object({}, {}, Number.isFinite), "teamHpDelta": is_object({}, {}, Number.isFinite), "deltas": is_object({"damage": Number.isFinite, "healing": Number.isFinite, "mitigation": Number.isFinite, "resourcePressure": Number.isFinite, "energyPressure": Number.isFinite, "manaPressure": Number.isFinite, "byWarrior": is_object({}, {}, is_object({"damageDealt": Number.isFinite, "damageTaken": Number.isFinite, "healingDone": Number.isFinite, "healingReceived": Number.isFinite, "mitigation": Number.isFinite, "resourceDelta": Number.isFinite, "resourcePressure": Number.isFinite, "energyPressure": Number.isFinite, "manaPressure": Number.isFinite, "absorbGained": Number.isFinite, "absorbSpent": Number.isFinite, "magicAbsorbGained": Number.isFinite, "magicAbsorbSpent": Number.isFinite, "controlApplied": Number.isFinite, "controlTaken": Number.isFinite}))}), "cumulative": is_object({}, {}, is_object({"damageDealt": Number.isFinite, "damageTaken": Number.isFinite, "healingDone": Number.isFinite, "healingReceived": Number.isFinite, "mitigation": Number.isFinite, "resourceDelta": Number.isFinite, "resourcePressure": Number.isFinite, "energyPressure": Number.isFinite, "manaPressure": Number.isFinite, "absorbGained": Number.isFinite, "absorbSpent": Number.isFinite, "magicAbsorbGained": Number.isFinite, "magicAbsorbSpent": Number.isFinite, "controlApplied": Number.isFinite, "controlTaken": Number.isFinite})), "actions": is_array_of(is_object({"actionType": is_string, "param": is_string, "category": is_string, "actorId": is_any_of(is_string, is_null), "targetId": is_any_of(is_string, is_null), "value": Number.isFinite, "handled": is_boolean})), "flags": is_array_of(is_string), "labels": is_array_of(is_string), "significanceScore": Number.isFinite, "reason": is_string})), "warriors": is_array_of(is_object({"battleId": is_string, "originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "turns": Number.isFinite, "turnsLost": Number.isFinite, "steps": Number.isFinite, "normalAttacks": Number.isFinite, "attacks": Number.isFinite, "attacksReceived": Number.isFinite, "spellsUsed": Number.isFinite, "spellsUsedMap": is_object({}, {}, Number.isFinite), "isDead": is_boolean, "surrendered": is_boolean, "fled": is_boolean, "maxHp": Number.isFinite, "damageDealt": Number.isFinite, "distanceDamage": Number.isFinite, "meleeDamage": Number.isFinite, "auxiliaryDamage": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "thirdAttDamage": Number.isFinite, "damageDealtAfterDefensive": Number.isFinite, "damageDealtAfterDefensivePercentage": Number.isFinite, "damageTaken": Number.isFinite, "distanceDamageTaken": Number.isFinite, "meleeDamageTaken": Number.isFinite, "auxiliaryDamageTaken": Number.isFinite, "fireDamageTaken": Number.isFinite, "frostDamageTaken": Number.isFinite, "lightningDamageTaken": Number.isFinite, "thirdAttDamageTaken": Number.isFinite, "flatDamageTaken": Number.isFinite, "rageDamageDealt": Number.isFinite, "trueDamageDealt": Number.isFinite, "trueDamageTaken": Number.isFinite, "periodicDamageDealt": Number.isFinite, "stigmaDamageDealt": Number.isFinite, "stigmaDamageTaken": Number.isFinite, "passiveHealing": Number.isFinite, "activeHealing": Number.isFinite, "estimatedGroupHealing": Number.isFinite, "armorPierces": Number.isFinite, "criticalHits": Number.isFinite, "reducedArmor": Number.isFinite, "reducedPoisonResistance": Number.isFinite, "magicResistanceDestroyed": Number.isFinite, "evasions": Number.isFinite, "attacksEvaded": Number.isFinite, "counters": Number.isFinite, "fastArrows": Number.isFinite, "blocks": Number.isFinite, "attacksBlocked": Number.isFinite, "blockedDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "injureDamageTaken": Number.isFinite, "injures": Number.isFinite, "critWoundDamageTaken": Number.isFinite, "firePassiveDamageTaken": Number.isFinite, "lightningPassiveDamageTaken": Number.isFinite, "destroyedEnergy": Number.isFinite, "destroyedMana": Number.isFinite, "regeneratedEnergy": Number.isFinite, "regeneratedMana": Number.isFinite, "reflectedDamage": Number.isFinite, "reflectedDamageTaken": Number.isFinite, "legbons": Number.isFinite, "legbonCurse": Number.isFinite, "legbonCleanse": Number.isFinite, "legbonLastheal": Number.isFinite, "legbonLasthealValue": Number.isFinite, "legbonGlare": Number.isFinite, "legbonHolytouch": Number.isFinite, "legbonHolytouchValue": Number.isFinite, "legbonCritredValue": Number.isFinite, "legbonFacadeValue": Number.isFinite, "legbonPunctureValue": Number.isFinite, "legbonVerycrit": Number.isFinite, "legbonAnguish": Number.isFinite, "legbonAnguishDamageTaken": Number.isFinite, "ph": Number.isFinite}))}));
-const matches_BattleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "createdAt": is_string, "updatedAt": is_string, "public": is_boolean, "userId": is_string, "accountId": is_string, "characterId": is_string, "world": is_string, "duration": Number.isFinite, "type": is_string, "winner": is_string, "loser": is_string, "winningTeam": Number.isFinite, "losingTeam": Number.isFinite, "honorPoints": Number.isFinite, "hasFlee": is_boolean, "unfinished": is_boolean, "matchmaking": is_boolean, "statistics": is_object({"topDamageDealer": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "topTank": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "bestEfficiency": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "criticalMaster": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "evasionExpert": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "shieldWall": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "damagePerTurn": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "mostActive": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "legendaryWarrior": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "untouchable": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null)}), "difficultyRank": is_any_of(Number.isFinite, is_null), "result": is_any_of(Number.isFinite, is_null), "ratingDelta": is_any_of(Number.isFinite, is_null), "opponentLvl": is_any_of(Number.isFinite, is_null), "opponentOplvl": is_any_of(Number.isFinite, is_null), "opponentRating": is_any_of(Number.isFinite, is_null), "rating": is_any_of(Number.isFinite, is_null), "status": is_any_of(Number.isFinite, is_null), "pointsGained": is_any_of(Number.isFinite, is_null), "placementCur": is_any_of(Number.isFinite, is_null), "placementMax": is_any_of(Number.isFinite, is_null), "dailyStageId": is_any_of(Number.isFinite, is_null), "dailyPointsCur": is_any_of(Number.isFinite, is_null), "dailyPointsMax": is_any_of(Number.isFinite, is_null), "dailyPointsStep": is_any_of(Number.isFinite, is_null), "dailyRewardsLast": is_any_of(Number.isFinite, is_null), "dailyRewardsCur": is_any_of(Number.isFinite, is_null), "dailyRewardsMax": is_any_of(Number.isFinite, is_null), "warriors": is_array_of(is_object({"battleId": is_string, "originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "turns": Number.isFinite, "turnsLost": Number.isFinite, "steps": Number.isFinite, "normalAttacks": Number.isFinite, "attacks": Number.isFinite, "attacksReceived": Number.isFinite, "spellsUsed": Number.isFinite, "spellsUsedMap": is_object({}, {}, Number.isFinite), "isDead": is_boolean, "surrendered": is_boolean, "fled": is_boolean, "maxHp": Number.isFinite, "damageDealt": Number.isFinite, "distanceDamage": Number.isFinite, "meleeDamage": Number.isFinite, "auxiliaryDamage": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "thirdAttDamage": Number.isFinite, "damageDealtAfterDefensive": Number.isFinite, "damageDealtAfterDefensivePercentage": Number.isFinite, "damageTaken": Number.isFinite, "distanceDamageTaken": Number.isFinite, "meleeDamageTaken": Number.isFinite, "auxiliaryDamageTaken": Number.isFinite, "fireDamageTaken": Number.isFinite, "frostDamageTaken": Number.isFinite, "lightningDamageTaken": Number.isFinite, "thirdAttDamageTaken": Number.isFinite, "flatDamageTaken": Number.isFinite, "rageDamageDealt": Number.isFinite, "trueDamageDealt": Number.isFinite, "trueDamageTaken": Number.isFinite, "periodicDamageDealt": Number.isFinite, "stigmaDamageDealt": Number.isFinite, "stigmaDamageTaken": Number.isFinite, "passiveHealing": Number.isFinite, "activeHealing": Number.isFinite, "estimatedGroupHealing": Number.isFinite, "armorPierces": Number.isFinite, "criticalHits": Number.isFinite, "reducedArmor": Number.isFinite, "reducedPoisonResistance": Number.isFinite, "magicResistanceDestroyed": Number.isFinite, "evasions": Number.isFinite, "attacksEvaded": Number.isFinite, "counters": Number.isFinite, "fastArrows": Number.isFinite, "blocks": Number.isFinite, "attacksBlocked": Number.isFinite, "blockedDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "injureDamageTaken": Number.isFinite, "injures": Number.isFinite, "critWoundDamageTaken": Number.isFinite, "firePassiveDamageTaken": Number.isFinite, "lightningPassiveDamageTaken": Number.isFinite, "destroyedEnergy": Number.isFinite, "destroyedMana": Number.isFinite, "regeneratedEnergy": Number.isFinite, "regeneratedMana": Number.isFinite, "reflectedDamage": Number.isFinite, "reflectedDamageTaken": Number.isFinite, "legbons": Number.isFinite, "legbonCurse": Number.isFinite, "legbonCleanse": Number.isFinite, "legbonLastheal": Number.isFinite, "legbonLasthealValue": Number.isFinite, "legbonGlare": Number.isFinite, "legbonHolytouch": Number.isFinite, "legbonHolytouchValue": Number.isFinite, "legbonCritredValue": Number.isFinite, "legbonFacadeValue": Number.isFinite, "legbonPunctureValue": Number.isFinite, "legbonVerycrit": Number.isFinite, "legbonAnguish": Number.isFinite, "legbonAnguishDamageTaken": Number.isFinite, "ph": Number.isFinite}))}));
-const matches_BattleDeletedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"message": is_string}));
-const matches_BattleRawResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battleId": is_string, "timestamp": is_string, "rawData": is_object({"accountId": is_string, "characterId": is_string, "world": is_string, "events": is_array_of(is_object({"attackerId": is_any_of(is_string, is_null), "defenderId": is_any_of(is_string, is_null), "attackerHpPercentage": is_any_of(Number.isFinite, is_null), "defenderHpPercentage": is_any_of(Number.isFinite, is_null), "actions": is_array_of(is_object({"actionType": is_string, "param": is_string}))}))}, {"battleground": is_string, "sourceEvents": is_array_of(matches_JsonValue)})}));
-const matches_JsonValue: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_string, Number.isFinite, is_boolean, is_null, is_array_of(matches_JsonValue), is_object({}, {}, matches_JsonValue)));
-const matches_PublicBattleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "createdAt": is_string, "updatedAt": is_string, "public": is_boolean, "accountId": is_string, "characterId": is_string, "world": is_string, "duration": Number.isFinite, "type": is_string, "winner": is_string, "loser": is_string, "winningTeam": Number.isFinite, "losingTeam": Number.isFinite, "honorPoints": Number.isFinite, "hasFlee": is_boolean, "unfinished": is_boolean, "matchmaking": is_boolean, "statistics": is_object({"topDamageDealer": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "topTank": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "bestEfficiency": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "criticalMaster": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "evasionExpert": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "shieldWall": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "damagePerTurn": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "mostActive": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "legendaryWarrior": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null), "untouchable": is_any_of(is_object({"warriorId": is_string, "name": is_string, "value": Number.isFinite}, {"formattedValue": is_string}), is_null)}), "difficultyRank": is_any_of(Number.isFinite, is_null), "result": is_any_of(Number.isFinite, is_null), "ratingDelta": is_any_of(Number.isFinite, is_null), "opponentLvl": is_any_of(Number.isFinite, is_null), "opponentOplvl": is_any_of(Number.isFinite, is_null), "opponentRating": is_any_of(Number.isFinite, is_null), "rating": is_any_of(Number.isFinite, is_null), "status": is_any_of(Number.isFinite, is_null), "pointsGained": is_any_of(Number.isFinite, is_null), "placementCur": is_any_of(Number.isFinite, is_null), "placementMax": is_any_of(Number.isFinite, is_null), "dailyStageId": is_any_of(Number.isFinite, is_null), "dailyPointsCur": is_any_of(Number.isFinite, is_null), "dailyPointsMax": is_any_of(Number.isFinite, is_null), "dailyPointsStep": is_any_of(Number.isFinite, is_null), "dailyRewardsLast": is_any_of(Number.isFinite, is_null), "dailyRewardsCur": is_any_of(Number.isFinite, is_null), "dailyRewardsMax": is_any_of(Number.isFinite, is_null), "warriors": is_array_of(is_object({"battleId": is_string, "originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "turns": Number.isFinite, "turnsLost": Number.isFinite, "steps": Number.isFinite, "normalAttacks": Number.isFinite, "attacks": Number.isFinite, "attacksReceived": Number.isFinite, "spellsUsed": Number.isFinite, "spellsUsedMap": is_object({}, {}, Number.isFinite), "isDead": is_boolean, "surrendered": is_boolean, "fled": is_boolean, "maxHp": Number.isFinite, "damageDealt": Number.isFinite, "distanceDamage": Number.isFinite, "meleeDamage": Number.isFinite, "auxiliaryDamage": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "thirdAttDamage": Number.isFinite, "damageDealtAfterDefensive": Number.isFinite, "damageDealtAfterDefensivePercentage": Number.isFinite, "damageTaken": Number.isFinite, "distanceDamageTaken": Number.isFinite, "meleeDamageTaken": Number.isFinite, "auxiliaryDamageTaken": Number.isFinite, "fireDamageTaken": Number.isFinite, "frostDamageTaken": Number.isFinite, "lightningDamageTaken": Number.isFinite, "thirdAttDamageTaken": Number.isFinite, "flatDamageTaken": Number.isFinite, "rageDamageDealt": Number.isFinite, "trueDamageDealt": Number.isFinite, "trueDamageTaken": Number.isFinite, "periodicDamageDealt": Number.isFinite, "stigmaDamageDealt": Number.isFinite, "stigmaDamageTaken": Number.isFinite, "passiveHealing": Number.isFinite, "activeHealing": Number.isFinite, "estimatedGroupHealing": Number.isFinite, "armorPierces": Number.isFinite, "criticalHits": Number.isFinite, "reducedArmor": Number.isFinite, "reducedPoisonResistance": Number.isFinite, "magicResistanceDestroyed": Number.isFinite, "evasions": Number.isFinite, "attacksEvaded": Number.isFinite, "counters": Number.isFinite, "fastArrows": Number.isFinite, "blocks": Number.isFinite, "attacksBlocked": Number.isFinite, "blockedDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "injureDamageTaken": Number.isFinite, "injures": Number.isFinite, "critWoundDamageTaken": Number.isFinite, "firePassiveDamageTaken": Number.isFinite, "lightningPassiveDamageTaken": Number.isFinite, "destroyedEnergy": Number.isFinite, "destroyedMana": Number.isFinite, "regeneratedEnergy": Number.isFinite, "regeneratedMana": Number.isFinite, "reflectedDamage": Number.isFinite, "reflectedDamageTaken": Number.isFinite, "legbons": Number.isFinite, "legbonCurse": Number.isFinite, "legbonCleanse": Number.isFinite, "legbonLastheal": Number.isFinite, "legbonLasthealValue": Number.isFinite, "legbonGlare": Number.isFinite, "legbonHolytouch": Number.isFinite, "legbonHolytouchValue": Number.isFinite, "legbonCritredValue": Number.isFinite, "legbonFacadeValue": Number.isFinite, "legbonPunctureValue": Number.isFinite, "legbonVerycrit": Number.isFinite, "legbonAnguish": Number.isFinite, "legbonAnguishDamageTaken": Number.isFinite, "ph": Number.isFinite}))}));
+const matches_BattleTimelineResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battleId": is_string, "timeline": is_array_of(is_object({"turn": Number.isFinite, "attackerId": is_any_of(is_string, is_null), "defenderId": is_any_of(is_string, is_null), "hpByWarrior": is_object({}, {}, Number.isFinite), "teamHp": is_object({}, {}, Number.isFinite), "deltas": is_object({"damage": Number.isFinite, "healing": Number.isFinite, "mitigation": Number.isFinite}), "actions": is_array_of(is_object({"actionType": is_string, "param": is_string, "category": is_string, "actorId": is_any_of(is_string, is_null), "targetId": is_any_of(is_string, is_null)})), "flags": is_array_of(is_string)}))}));
+const matches_BattleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "createdAt": is_string, "public": is_boolean, "characterId": is_string, "world": is_string, "duration": Number.isFinite, "type": is_string, "winner": is_string, "winningTeam": Number.isFinite, "hasFlee": is_boolean, "unfinished": is_boolean, "matchmaking": is_boolean, "warriors": is_array_of(is_object({"originalId": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "team": Number.isFinite, "turns": Number.isFinite, "turnsLost": Number.isFinite, "steps": Number.isFinite, "normalAttacks": Number.isFinite, "attacks": Number.isFinite, "attacksReceived": Number.isFinite, "spellsUsed": Number.isFinite, "spellsUsedMap": is_object({}, {}, Number.isFinite), "isDead": is_boolean, "surrendered": is_boolean, "fled": is_boolean, "maxHp": Number.isFinite, "damageDealt": Number.isFinite, "distanceDamage": Number.isFinite, "meleeDamage": Number.isFinite, "auxiliaryDamage": Number.isFinite, "fireDamage": Number.isFinite, "frostDamage": Number.isFinite, "lightningDamage": Number.isFinite, "thirdAttDamage": Number.isFinite, "damageDealtAfterDefensive": Number.isFinite, "damageDealtAfterDefensivePercentage": Number.isFinite, "damageTaken": Number.isFinite, "distanceDamageTaken": Number.isFinite, "meleeDamageTaken": Number.isFinite, "auxiliaryDamageTaken": Number.isFinite, "fireDamageTaken": Number.isFinite, "frostDamageTaken": Number.isFinite, "lightningDamageTaken": Number.isFinite, "thirdAttDamageTaken": Number.isFinite, "flatDamageTaken": Number.isFinite, "rageDamageDealt": Number.isFinite, "trueDamageDealt": Number.isFinite, "trueDamageTaken": Number.isFinite, "periodicDamageDealt": Number.isFinite, "stigmaDamageDealt": Number.isFinite, "stigmaDamageTaken": Number.isFinite, "passiveHealing": Number.isFinite, "activeHealing": Number.isFinite, "estimatedGroupHealing": Number.isFinite, "armorPierces": Number.isFinite, "criticalHits": Number.isFinite, "reducedArmor": Number.isFinite, "reducedPoisonResistance": Number.isFinite, "magicResistanceDestroyed": Number.isFinite, "evasions": Number.isFinite, "attacksEvaded": Number.isFinite, "counters": Number.isFinite, "fastArrows": Number.isFinite, "blocks": Number.isFinite, "attacksBlocked": Number.isFinite, "blockedDamage": Number.isFinite, "woundDamageTaken": Number.isFinite, "poisonDamageTaken": Number.isFinite, "injureDamageTaken": Number.isFinite, "injures": Number.isFinite, "critWoundDamageTaken": Number.isFinite, "firePassiveDamageTaken": Number.isFinite, "lightningPassiveDamageTaken": Number.isFinite, "destroyedEnergy": Number.isFinite, "destroyedMana": Number.isFinite, "regeneratedEnergy": Number.isFinite, "regeneratedMana": Number.isFinite, "reflectedDamage": Number.isFinite, "reflectedDamageTaken": Number.isFinite, "legbons": Number.isFinite, "legbonCurse": Number.isFinite, "legbonCleanse": Number.isFinite, "legbonLastheal": Number.isFinite, "legbonLasthealValue": Number.isFinite, "legbonGlare": Number.isFinite, "legbonHolytouch": Number.isFinite, "legbonHolytouchValue": Number.isFinite, "legbonCritredValue": Number.isFinite, "legbonFacadeValue": Number.isFinite, "legbonPunctureValue": Number.isFinite, "legbonVerycrit": Number.isFinite, "legbonAnguish": Number.isFinite, "legbonAnguishDamageTaken": Number.isFinite, "ph": Number.isFinite}))}));
+const matches_UpdateBattleDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"public": is_boolean}));
+const matches_BattleRawResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battleId": is_string, "rawData": is_object({"characterId": is_string, "events": is_array_of(is_object({"attackerId": is_any_of(is_string, is_null), "defenderId": is_any_of(is_string, is_null), "attackerHpPercentage": is_any_of(Number.isFinite, is_null), "defenderHpPercentage": is_any_of(Number.isFinite, is_null), "actions": is_array_of(is_object({"actionType": is_string, "param": is_string}))}))}, {"battleground": is_string})}));

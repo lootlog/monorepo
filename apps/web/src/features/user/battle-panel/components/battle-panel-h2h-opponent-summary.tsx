@@ -10,15 +10,13 @@ export function BattlePanelH2hOpponentSummary({
   className,
   record,
 }: BattlePanelH2hOpponentSummaryProps) {
-  const opponent = record.lastBattleOpponentWarrior;
-
   return (
     <BattlePanelPvpWarriorSummary
       warrior={{
-        name: opponent?.name ?? record.opponentName,
-        lvl: opponent?.lvl ?? record.opponentLvl,
-        prof: opponent?.prof ?? record.opponentProf,
-        icon: opponent?.icon ?? record.opponentIcon,
+        name: record.opponentName,
+        lvl: record.opponentLvl,
+        prof: record.opponentProf,
+        icon: record.opponentIcon,
       }}
       className={className}
     />

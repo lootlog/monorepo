@@ -12,7 +12,6 @@ describe("battleAnalyticsPaging", () => {
 
     expect(firstPage).toStrictEqual({
       records: ["a", "b"],
-      totalRecords: 3,
       pagination: {
         size: 2,
         hasNext: true,
@@ -30,7 +29,6 @@ describe("battleAnalyticsPaging", () => {
 
     expect(secondPage).toStrictEqual({
       records: ["c"],
-      totalRecords: 3,
       pagination: {
         size: 2,
         hasNext: false,

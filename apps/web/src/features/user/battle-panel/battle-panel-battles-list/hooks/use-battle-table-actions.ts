@@ -1,7 +1,7 @@
 import { createBattleVisibilityInvalidations } from "../../battle-visibility-queries";
 import { BATTLELOG_PUBLIC_URL } from "@/config/addon";
 import { useBattleSharing } from "@/features/user/battle-panel/battle-panel-single-battle/hooks/use-battle-sharing";
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { useDeleteBattle, useUpdateBattle } from "@lootlog/client/battlelog";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +13,7 @@ import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 type UseBattleTableActionsParams = {
   clearSelection: () => void;
   removeBattleFromSelection: (battleId: string) => void;
-  selectedBattles: Battle[];
+  selectedBattles: BattleListItem[];
 };
 
 const composeBattleUrl = (battleId: string) =>
@@ -45,9 +45,8 @@ export const useBattleTableActions = ({
 
   const operationBusy = useRef(false);
 
-  const [singleDeleteBattle, setSingleDeleteBattle] = useState<Battle | null>(
-    null,
-  );
+  const [singleDeleteBattle, setSingleDeleteBattle] =
+    useState<BattleListItem | null>(null);
 
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
 

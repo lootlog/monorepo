@@ -22,7 +22,6 @@ export type BattleHpTimelineEventTurn = {
   teamHp: Record<string, number>;
   actions: BattleHpTimelineEventAction[];
   flags: string[];
-  labels: string[];
 };
 
 export type BattleHpTimelineEventWarrior = {

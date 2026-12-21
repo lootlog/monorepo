@@ -1,11 +1,11 @@
-import type { BattleStatisticsQuery } from "#src/battles/analytics/query-battle-statistics";
+import type { HeadToHeadQuery } from "#src/battles/analytics/query-battle-statistics";
 import type { HeadToHeadRecord } from "#src/battles/analytics/battle-statistics-response";
 
-type HeadToHeadSortBy = NonNullable<BattleStatisticsQuery["sortBy"]>;
+type HeadToHeadSortBy = NonNullable<HeadToHeadQuery["sortBy"]>;
 
 const applyRecordFilters = (
   records: HeadToHeadRecord[],
-  query: BattleStatisticsQuery,
+  query: HeadToHeadQuery,
 ): HeadToHeadRecord[] => {
   let filteredRecords = records;
 
@@ -70,7 +70,7 @@ const sortRecords = (
 
 export const filterAndSortHeadToHeadRecords = (
   records: HeadToHeadRecord[],
-  query: BattleStatisticsQuery,
+  query: HeadToHeadQuery,
 ) =>
   sortRecords(
     applyRecordFilters(records, query),

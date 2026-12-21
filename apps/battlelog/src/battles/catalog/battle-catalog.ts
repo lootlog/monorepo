@@ -1,252 +1,105 @@
+import { battleListColumns } from "./battle-list-columns.js";
 import {
   PermissionDeniedError,
-  ApplicationError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { ContextLogger } from "@lootlog/instrumentation";
 import { and, eq } from "drizzle-orm";
-import { Effect, Predicate } from "effect";
+import { Effect } from "effect";
 import type { BattleListQuery } from "#src/battles/catalog/query-battles";
 import type { BattleUpdate } from "#src/battles/catalog/update-battle";
-import type { PaginationOptions } from "#src/battles/analytics/pagination";
 import type { BattleListFilter } from "#src/battles/catalog/battle-list-filter.service";
 import type { BattlePagination } from "#src/battles/analytics/pagination.service";
 import type { DrizzleDatabase } from "#src/database/database";
-import { battles } from "#src/database/schema";
-import { isBattleId } from "#src/battles/battle-id";
+import { battles, type Battle } from "#src/database/schema";
 
 type BattleCatalogDatabase = Pick<DrizzleDatabase, "update"> & {
   query: {
     battles: Pick<DrizzleDatabase["query"]["battles"], "findFirst">;
-    battleLegacyIds: Pick<
-      DrizzleDatabase["query"]["battleLegacyIds"],
-      "findFirst"
-    >;
   };
 };
 
-const buildPaginationOptions = (query: BattleListQuery): PaginationOptions => {
-  return {
-    sortOrder: query.sortOrder ?? "desc",
-    includeTotal: query.includeTotal ?? false,
-    cursor: query.cursor,
-    size: query.size,
-  };
-};
+export const readableBattle = (id: string, userId: string | null) =>
+  Effect.fnUntraced(function* <T extends Pick<Battle, "userId" | "public">>(
+    battle: T | undefined,
+  ) {
+    if (!battle || (userId === null && !battle.public))
+      return yield* new ResourceNotFoundError(`Battle with ID ${id} not found`);
+
+    if (!battle.public && battle.userId !== userId)
+      return yield* new PermissionDeniedError(
+        "Access denied: Battle is private",
+      );
+
+    return battle;
+  });
 
 export const makeBattleCatalog = (
   drizzle: BattleCatalogDatabase,
   paginationService: BattlePagination,
   battleListFilterService: BattleListFilter,
 ) => {
-  const logger = new ContextLogger("Battles");
-
-  const getDashboardBattles = (
+  const getDashboardBattles = Effect.fnUntraced(function* (
     query: BattleListQuery,
-    requestingUserId: string,
-  ) => {
-    return Effect.gen(function* () {
-      const { userId: _userId, ...filteredQuery } = query;
-
-      const filterBuilder =
-        yield* battleListFilterService.buildFilterConditions(
-          filteredQuery,
-          requestingUserId,
-        );
-
-      const paginationOptions = buildPaginationOptions(query);
-
-      const result = yield* paginationService.paginateBattles(
-        (table) =>
-          and(eq(table.userId, requestingUserId), filterBuilder(table)),
-        paginationOptions,
-      );
-
-      return {
-        battles: result.data,
-        pagination: result.pagination,
-        meta: {
-          performance: result.performance,
-        },
-      };
-    }).pipe(
-      Effect.tapError((error) =>
-        Effect.sync(() => {
-          if (error instanceof ApplicationError) return;
-
-          logger.error("Failed to retrieve dashboard battles:", error);
-        }),
-      ),
+    userId: string,
+  ) {
+    const filter = yield* battleListFilterService.buildFilterConditions(
+      query,
+      userId,
     );
-  };
 
-  const resolveBattleId = (battleId: string) => {
-    if (isBattleId(battleId)) return Effect.succeed(battleId.toLowerCase());
+    const { data, pagination } = yield* paginationService.paginateBattles(
+      filter,
+      query,
+    );
 
-    return drizzle.query.battleLegacyIds
+    return {
+      battles: data.map((battle) => ({
+        ...battle,
+        createdAt: battle.createdAt.toISOString(),
+      })),
+      pagination,
+    };
+  });
+
+  const getBattleFromDatabase = (id: string, userId: string | null) =>
+    drizzle.query.battles
       .findFirst({
-        where: { legacyId: battleId },
-        columns: { battleId: true },
+        where: userId === null ? { id, public: true } : { id },
+        columns: { ...battleListColumns, userId: true, duration: true },
+        with: { warriors: { columns: { battleId: false } } },
       })
       .pipe(
-        withAdapterSpan("Battles_resolveLegacyId", "battlelog-infrastructure"),
-        Effect.flatMap((legacy) =>
-          legacy
-            ? Effect.succeed(legacy.battleId)
-            : Effect.fail(
-                new ResourceNotFoundError(
-                  `Battle with ID ${battleId} not found`,
-                ),
-              ),
-        ),
+        withAdapterSpan("Battles_getFromDatabase", "battlelog-infrastructure"),
+        Effect.flatMap(readableBattle(id, userId)),
+        Effect.map(({ userId: _userId, createdAt, ...battle }) => ({
+          ...battle,
+          createdAt: createdAt.toISOString(),
+        })),
       );
-  };
 
-  const checkBattleAccess = (battleId: string, requestingUserId: string) => {
-    return drizzle.query.battles
-      .findFirst({
-        where: { id: battleId },
-        columns: { userId: true, public: true },
-      })
-      .pipe(
-        withAdapterSpan("Battles_checkAccess", "battlelog-infrastructure"),
-        Effect.flatMap((battle) => {
-          if (!battle) {
-            return Effect.fail(
-              new ResourceNotFoundError(`Battle with ID ${battleId} not found`),
-            );
-          }
+  const updateBattle = Effect.fnUntraced(function* (
+    id: string,
+    update: BattleUpdate,
+    userId: string,
+  ) {
+    const [updated] = yield* drizzle
+      .update(battles)
+      .set({ public: update.public, updatedAt: new Date() })
+      .where(and(eq(battles.id, id), eq(battles.userId, userId)))
+      .returning({ public: battles.public })
+      .pipe(withAdapterSpan("Battles_update", "battlelog-infrastructure"));
 
-          if (!battle.public && battle.userId !== requestingUserId) {
-            return Effect.fail(
-              new PermissionDeniedError("Access denied: Battle is private"),
-            );
-          }
+    if (!updated)
+      return yield* new ResourceNotFoundError(`Battle with ID ${id} not found`);
 
-          return Effect.void;
-        }),
-      );
-  };
-
-  const assertBattleOwner = (battleId: string, requestingUserId: string) => {
-    return drizzle.query.battles
-      .findFirst({
-        where: { id: battleId },
-        columns: { userId: true },
-      })
-      .pipe(
-        withAdapterSpan("Battles_assertOwner", "battlelog-infrastructure"),
-        Effect.flatMap((battle) => {
-          if (!battle) {
-            return Effect.fail(
-              new ResourceNotFoundError(`Battle with ID ${battleId} not found`),
-            );
-          }
-
-          if (battle.userId !== requestingUserId) {
-            return Effect.fail(
-              new PermissionDeniedError("You can only modify your own battles"),
-            );
-          }
-
-          return Effect.void;
-        }),
-      );
-  };
-
-  const getBattleFromDatabase = (
-    battleId: string,
-    requestingUserId?: string,
-  ) => {
-    return Effect.gen(function* () {
-      if (requestingUserId) {
-        yield* checkBattleAccess(battleId, requestingUserId);
-      }
-
-      const battle = yield* drizzle.query.battles
-        .findFirst({
-          where: { id: battleId },
-          with: { warriors: true },
-        })
-        .pipe(
-          withAdapterSpan(
-            "Battles_getFromDatabase",
-            "battlelog-infrastructure",
-          ),
-        );
-
-      if (!battle)
-        return yield* new ResourceNotFoundError(
-          `Battle with ID ${battleId} not found`,
-        );
-
-      return battle;
-    });
-  };
-
-  const getPublicBattle = (battleId: string) => {
-    return drizzle.query.battles
-      .findFirst({
-        where: { id: battleId, public: true },
-        with: { warriors: true },
-      })
-      .pipe(
-        withAdapterSpan("Battles_getPublic", "battlelog-infrastructure"),
-        Effect.filterOrFail(
-          Predicate.isNotNullish,
-          () =>
-            new ResourceNotFoundError(
-              `Public battle with ID ${battleId} not found`,
-            ),
-        ),
-      );
-  };
-
-  const updateBattle = (battleId: string, updateData: BattleUpdate) => {
-    return Effect.gen(function* () {
-      const updated = yield* drizzle
-        .update(battles)
-        .set({
-          public: updateData.public,
-          updatedAt: new Date(),
-        })
-        .where(eq(battles.id, battleId))
-        .returning()
-        .pipe(withAdapterSpan("Battles_update", "battlelog-infrastructure"));
-
-      if (updated.length === 0)
-        return yield* new ResourceNotFoundError(
-          `Battle with ID ${battleId} not found`,
-        );
-
-      const battle = yield* drizzle.query.battles
-        .findFirst({
-          where: { id: battleId },
-          with: { warriors: true },
-        })
-        .pipe(
-          withAdapterSpan("Battles_findUpdated", "battlelog-infrastructure"),
-        );
-
-      if (!battle)
-        return yield* new ResourceNotFoundError(
-          `Battle with ID ${battleId} not found`,
-        );
-
-      return battle;
-    });
-  };
+    return updated;
+  });
 
   return {
-    assertBattleOwner,
-    checkBattleAccess,
     getBattleFromDatabase,
     getDashboardBattles,
-    getPublicBattle,
-    resolveBattleId,
+    getPublicBattle: (id: string) => getBattleFromDatabase(id, null),
     updateBattle,
   };
 };
-
-export type BattleCatalog = ReturnType<typeof makeBattleCatalog>;

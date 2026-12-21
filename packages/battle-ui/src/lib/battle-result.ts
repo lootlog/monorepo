@@ -1,6 +1,6 @@
-import type { Battle } from "./battle-types";
+import type { Battle, TeamMember } from "./battle-types";
 
-type BattleResultInput = Battle & {
+type BattleResultInput = Battle<TeamMember> & {
   unfinished: boolean;
   winner: string;
   hasFlee: boolean;
