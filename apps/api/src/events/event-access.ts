@@ -67,6 +67,36 @@ export const makeEventAccess = (
       return span ? Effect.withSpan(operation, span) : operation;
     };
 
+  const visibleMap = (viewer: EventViewer, eventId: string, mapId: string) =>
+    query(
+      "events.access.map",
+      database
+        .select({
+          heroId: eventHeroNpcTable.id,
+          npcLvl: eventHeroNpcTable.npcLvl,
+        })
+        .from(eventMapTable)
+        .innerJoin(
+          eventHeroNpcTable,
+          eq(eventHeroNpcTable.id, eventMapTable.heroNpcId),
+        )
+        .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
+        .where(
+          and(
+            eq(eventMapTable.id, mapId),
+            eq(eventHeroNpcTable.eventId, eventId),
+            eq(eventTable.guildId, viewer.guild.id),
+          ),
+        )
+        .limit(1),
+    ).pipe(
+      Effect.flatMap(([hero]) =>
+        hero && visible(hero, viewer.roles, viewer.accessPolicy)
+          ? Effect.succeed(hero)
+          : Effect.fail(new ResourceNotFoundError("Map not found")),
+      ),
+    );
+
   return {
     isHeroVisible: visible,
     forHero: scoped((viewer, eventId: string, heroId: string) =>
@@ -81,26 +111,9 @@ export const makeEventAccess = (
       ).pipe(requireVisible(viewer, "Hero not found")),
     ),
 
-    forMap: scoped((viewer, eventId: string, mapId: string) =>
-      query(
-        "events.access.map",
-        database
-          .select({ npcLvl: eventHeroNpcTable.npcLvl })
-          .from(eventMapTable)
-          .innerJoin(
-            eventHeroNpcTable,
-            eq(eventHeroNpcTable.id, eventMapTable.heroNpcId),
-          )
-          .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-          .where(
-            and(
-              eq(eventMapTable.id, mapId),
-              eq(eventHeroNpcTable.eventId, eventId),
-              eq(eventTable.guildId, viewer.guild.id),
-            ),
-          )
-          .limit(1),
-      ).pipe(requireVisible(viewer, "Map not found")),
+    visibleMap,
+    forMap: scoped((viewer, eventId, id) =>
+      visibleMap(viewer, eventId, id).pipe(Effect.asVoid),
     ),
   };
 };

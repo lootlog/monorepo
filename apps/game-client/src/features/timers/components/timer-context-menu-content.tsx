@@ -3,7 +3,12 @@ import {
   isManualTimer,
   type TimerWithTimeLeft,
 } from "@/features/timers/utils/timers-utils";
-import { Loader2 } from "lucide-react";
+import { ContextMenuItem } from "@/components/ui/context-menu";
+import {
+  openTimerPatrol,
+  supportsPatrol,
+} from "@/features/events/event-selection";
+import { Loader2, CalendarRange } from "lucide-react";
 import type { FC } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { TimerActionConfirmation } from "./timer-action-confirmation";
@@ -124,6 +129,12 @@ export const TimerContextMenuContent: FC<TimerContextMenuContentProps> = ({
         onColorChange={onColorChange}
       />
       <TimerListsPopover npcName={timer.npc.name} />
+      {showAlwaysVisibleOption && supportsPatrol(timer.npc.type) && (
+        <ContextMenuItem onClick={() => openTimerPatrol(timer)}>
+          <CalendarRange className="ll:h-4 ll:w-4 ll:mr-2" />
+          {t("patrol", { ns: "events" })}
+        </ContextMenuItem>
+      )}
       <TimerVisibilityMenuItems
         isPinned={isPinned}
         isHidden={isHidden}

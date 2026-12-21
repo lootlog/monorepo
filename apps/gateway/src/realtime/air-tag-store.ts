@@ -1,4 +1,8 @@
 import {
+  admitWithinWindow,
+  type WindowAdmission,
+} from "./command-admission.js";
+import {
   AIR_TAG_MAP_THREAT_TTL_MS,
   AIR_TAG_REPORTER_LEASE_MS,
   AirTagMapThreatEventSchema,
@@ -54,51 +58,21 @@ const USER_BATCH_RATE_LIMIT = 45;
 
 const BATCH_RATE_WINDOW_MS = 3_000;
 
-export type BatchRateAdmission =
-  | { readonly admitted: true }
-  | { readonly admitted: false; readonly retryAfterMs: number };
-
-const admitWithinWindow = (
-  sentAt: number[],
-  limit: number,
-  now: number,
-): BatchRateAdmission => {
-  let kept = 0;
-
-  for (const at of sentAt) {
-    if (now - at < BATCH_RATE_WINDOW_MS) sentAt[kept++] = at;
-  }
-
-  sentAt.length = kept;
-
-  const oldest = sentAt[0];
-
-  if (oldest !== undefined && sentAt.length >= limit) {
-    return {
-      admitted: false,
-      retryAfterMs: Math.max(1, oldest + BATCH_RATE_WINDOW_MS - now),
-    };
-  }
-
-  sentAt.push(now);
-
-  return { admitted: true };
-};
-
 export const admitConnectionBatch = (
   session: Pick<SessionData, "airTagBatchesSentAt">,
   now: number,
-): BatchRateAdmission =>
+): WindowAdmission =>
   admitWithinWindow(
     (session.airTagBatchesSentAt ??= []),
     CONNECTION_BATCH_RATE_LIMIT,
     now,
+    BATCH_RATE_WINDOW_MS,
   );
 
 export class UserBatchLimiter {
   private readonly sentAtByUser = new Map<string, number[]>();
 
-  admit(userId: string, now: number): BatchRateAdmission {
+  admit(userId: string, now: number): WindowAdmission {
     let sentAt = this.sentAtByUser.get(userId);
 
     if (!sentAt) {
@@ -106,7 +80,12 @@ export class UserBatchLimiter {
       this.sentAtByUser.set(userId, sentAt);
     }
 
-    return admitWithinWindow(sentAt, USER_BATCH_RATE_LIMIT, now);
+    return admitWithinWindow(
+      sentAt,
+      USER_BATCH_RATE_LIMIT,
+      now,
+      BATCH_RATE_WINDOW_MS,
+    );
   }
 
   sweep(now: number): void {

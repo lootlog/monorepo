@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm";
 import {
   eventTable,
   eventHeroNpcTable,
   eventMapTable,
+  eventMapCoverageGapTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
 import {
@@ -42,8 +44,7 @@ describe("event map assignments Effect module", () => {
       const assignments = makeEventMapAssignments(
         boundary.database,
         {
-          invalidateScopes: () => Effect.void,
-          deleteByPattern: () =>
+          invalidateScopes: () =>
             Effect.die(new Error("Unexpected cache invalidation")),
         },
         { getEventRespawnTimer },
@@ -122,17 +123,25 @@ it.each([300, null])(
         boundary.database,
         {
           invalidateScopes: () => Effect.void,
-          deleteByPattern: () => Effect.succeed(0),
         },
         { getEventRespawnTimer: () => Effect.die("Unexpected timer read") },
         { publish },
       );
 
-      const result = await boundary.run(
+      await boundary.run(
         assignments.unassignMember({ id: "guild-1" }, "event-1", "map-1"),
       );
 
-      expect(result?.assignedMembers).toEqual([]);
+      expect(
+        await boundary.run(
+          boundary.database
+            .select({
+              mapId: eventMapCoverageGapTable.mapId,
+              type: eventMapCoverageGapTable.gapType,
+            })
+            .from(eventMapCoverageGapTable),
+        ),
+      ).toEqual([{ mapId: "map-1", type: "UNASSIGNED" }]);
       expect(publish).toHaveBeenCalledWith(
         RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE,
         {
@@ -211,7 +220,6 @@ it("keeps members who left the Discord server off map assignments", async () => 
       boundary.database,
       {
         invalidateScopes: () => Effect.void,
-        deleteByPattern: () => Effect.succeed(0),
       },
       {
         getEventRespawnTimer: () =>
@@ -246,11 +254,19 @@ it("keeps members who left the Discord server off map assignments", async () => 
       ),
     ).rejects.toBeInstanceOf(ResourceNotFoundError);
 
-    const result = await boundary.run(
+    await boundary.run(
       assignments.assignMember({ id: "guild-1" }, "event-1", "map-1", 1),
     );
 
-    expect(result?.assignedMembers.map(({ id }) => id)).toEqual([1]);
+    expect(
+      await boundary.run(
+        boundary.database
+          .select({ memberId: eventMapToMemberTable.B })
+          .from(eventMapToMemberTable)
+          .innerJoin(memberTable, eq(memberTable.id, eventMapToMemberTable.B))
+          .where(eq(memberTable.active, true)),
+      ),
+    ).toEqual([{ memberId: 1 }]);
   } finally {
     await boundary.dispose();
   }

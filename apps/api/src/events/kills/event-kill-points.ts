@@ -1,4 +1,4 @@
-import type { JsonValue } from "#src/database/json";
+import type { ScoringConfig } from "./event-scoring-revision.js";
 import { Effect } from "effect";
 import type {
   eventHeroNpcTable,
@@ -7,377 +7,335 @@ import type {
 } from "#src/database/drizzle/event.schema";
 import type { EventPoints } from "#src/events/kills/event-points.service";
 import {
-  normalizeEventScoringMode,
-  normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
-import {
   analyzeEventKillPresence,
   getPresenceScoringContext,
+  mergeIntervals,
   resolveEventScoringWindow,
 } from "@lootlog/domain/scoring-presence";
-import { clipIntervalToWindow } from "#src/events/monitoring/tracking-window";
+import {
+  guardCoverageEdges,
+  peakGuardCoverage,
+  presenceTotals,
+  type PresenceLog,
+} from "./event-presence-intervals.js";
+import { scoreTarget } from "./event-member-points.js";
+
+type Hero = typeof eventHeroNpcTable.$inferSelect;
 
 type Event = typeof eventTable.$inferSelect;
 
-type EventHeroNpc = typeof eventHeroNpcTable.$inferSelect;
+type Assignment = typeof eventMapAssignmentHistoryTable.$inferSelect;
 
-type MapPresenceEntry = {
+type GuardInterval = {
+  memberId: number;
   mapId: string;
-  mapName: string;
-  presenceTimeSeconds: number;
-  afkTimeSeconds: number;
+  start: number;
+  end: number;
 };
 
-type MemberPresenceStatsEntry = {
-  timeOnMapSeconds: number;
-  afkPercentage: number;
-  wasPresent: boolean;
-};
+function eligibleIntervals(
+  mode: Hero["guardMode"],
+  assignments: Assignment[],
+  logs: PresenceLog[],
+  start: number,
+  end: number,
+  fixed: boolean,
+) {
+  const manual = assignments.flatMap((row) => {
+    const from = Math.max(start, row.assignedAt.getTime());
+    const until = Math.min(end, row.unassignedAt?.getTime() ?? end);
 
-type MemberMapPresenceStatsEntry = {
-  presenceTimeSeconds: number;
-  afkTimeSeconds: number;
-};
+    if (
+      from > until ||
+      (from === until && start !== end) ||
+      row.assignedAt.getTime() >= end ||
+      (fixed && until < end)
+    )
+      return [];
+
+    return [
+      { memberId: row.memberId, mapId: row.mapId, start: from, end: until },
+    ];
+  });
+
+  if (mode === "ASSIGNED" || (fixed && mode === "ACTIVE_ASSIGNED"))
+    return manual;
+
+  const key = (value: { memberId: number; mapId: string }) =>
+    value.memberId + ":" + value.mapId;
+
+  const byMemberMap = Map.groupBy(manual, key);
+  const intervals: GuardInterval[] = [];
+
+  for (const log of logs) {
+    if (!log.eligible || log.isAfk) continue;
+    const from = Math.max(start, log.startedAt.getTime());
+    const until = Math.min(end, log.endedAt?.getTime() ?? end);
+
+    if (fixed && until < end) continue;
+
+    if (
+      from >= until &&
+      !(
+        fixed &&
+        from === until &&
+        until === end &&
+        log.startedAt.getTime() < end
+      )
+    )
+      continue;
+
+    if (mode === "AUTOMATIC") {
+      intervals.push({
+        mapId: log.mapId,
+        memberId: log.memberId,
+        start: from,
+        end: until,
+      });
+      continue;
+    }
+
+    for (const assignment of byMemberMap.get(key(log)) ?? []) {
+      const overlapStart = Math.max(from, assignment.start);
+      const overlapEnd = Math.min(until, assignment.end);
+
+      if (overlapStart < overlapEnd)
+        intervals.push({ ...assignment, start: overlapStart, end: overlapEnd });
+    }
+  }
+
+  return intervals;
+}
 
 export const makeEventKillPoints = (
-  pointsService: Pick<
-    EventPoints,
-    | "calculateMemberPoints"
-    | "getMembersPresenceStats"
-    | "getMembersPresenceStatsPerMap"
-  >,
-) => {
-  const logContext = Effect.annotateLogs({ context: "EventKills" });
-
-  function createMapNameLookup(
-    maps: Array<{ id: string; mapName: string }>,
-  ): Map<string, string> {
-    return new Map(maps.map((map) => [map.id, map.mapName]));
-  }
-
-  function buildMemberAssignmentContext(params: {
-    assignmentHistory: Array<{
-      mapId: string;
-      memberId: number;
-      assignedAt: Date;
-      unassignedAt: Date | null;
-    }>;
-    killedAt: Date;
-    trackingWindowStartTime: Date;
-  }) {
-    const memberMapIds = new Map<number, Set<string>>();
-
-    for (const historyEntry of params.assignmentHistory) {
-      const clippedTrackingInterval = clipIntervalToWindow({
-        start: historyEntry.assignedAt,
-        end: historyEntry.unassignedAt ?? params.killedAt,
-        windowStart: params.trackingWindowStartTime,
-        windowEnd: params.killedAt,
-      });
-
-      if (!clippedTrackingInterval) {
-        continue;
-      }
-
-      if (!memberMapIds.has(historyEntry.memberId)) {
-        memberMapIds.set(historyEntry.memberId, new Set<string>());
-      }
-
-      memberMapIds.get(historyEntry.memberId)?.add(historyEntry.mapId);
-    }
-
-    return memberMapIds;
-  }
-
-  function buildPresenceLookups(params: {
-    eventHeroId: string;
-    mapIds: string[];
-    memberIds: number[];
-    scoringWindowStartTime: Date;
-    scoringWindowEndTime: Date;
-  }) {
-    if (params.memberIds.length === 0) {
-      return Effect.succeed({
-        presenceByMemberId: new Map<number, MemberPresenceStatsEntry>(),
-        presenceByMemberMapKey: new Map<string, MemberMapPresenceStatsEntry>(),
-      });
-    }
-
-    return Effect.map(
-      Effect.all(
-        [
-          pointsService.getMembersPresenceStats(
-            params.eventHeroId,
-            params.memberIds,
-            params.scoringWindowStartTime,
-            params.scoringWindowEndTime,
-          ),
-          pointsService.getMembersPresenceStatsPerMap(
-            params.mapIds,
-            params.memberIds,
-            params.scoringWindowStartTime,
-            params.scoringWindowEndTime,
-          ),
-        ],
-        { concurrency: "unbounded" },
-      ),
-      ([presenceStatsByMember, presenceStatsByMemberMap]) => {
-        const presenceByMemberId = new Map<number, MemberPresenceStatsEntry>(
-          presenceStatsByMember.map((entry) => [
-            entry.memberId,
-            {
-              timeOnMapSeconds: entry.timeOnMapSeconds,
-              afkPercentage: entry.afkPercentage,
-              wasPresent: entry.wasPresent,
-            },
-          ]),
-        );
-
-        const presenceByMemberMapKey = new Map<
-          string,
-          MemberMapPresenceStatsEntry
-        >(
-          presenceStatsByMemberMap.map((entry) => [
-            `${entry.memberId}:${entry.mapId}`,
-            {
-              presenceTimeSeconds: entry.presenceTimeSeconds,
-              afkTimeSeconds: entry.afkTimeSeconds,
-            },
-          ]),
-        );
-
-        return {
-          presenceByMemberId,
-          presenceByMemberMapKey,
-        };
-      },
-    );
-  }
-
-  function buildMapPresenceData(params: {
-    mapIds: string[];
-    mapNameById: Map<string, string>;
-    memberId: number;
-    presenceByMemberMapKey: Map<string, MemberMapPresenceStatsEntry>;
-  }): MapPresenceEntry[] {
-    return params.mapIds.map((mapId) => {
-      const presenceStats = params.presenceByMemberMapKey.get(
-        `${params.memberId}:${mapId}`,
-      );
-
-      return {
-        mapId,
-        mapName: params.mapNameById.get(mapId) ?? "",
-        presenceTimeSeconds: presenceStats?.presenceTimeSeconds ?? 0,
-        afkTimeSeconds: presenceStats?.afkTimeSeconds ?? 0,
-      };
-    });
-  }
-
-  function resolveKillScoringConfig(event: Event, killedAt: Date) {
-    const scoringMode = normalizeEventScoringMode(event.scoringMode);
-
-    const scoringRules =
-      scoringMode === "ADVANCED"
-        ? normalizeEventScoringRules(event.scoringRules)
-        : null;
-
-    const confirmationMinutes = Math.max(
-      0,
-      event.participationConfirmationMinutes ?? 0,
-    );
-
-    return {
-      scoringMode,
-      scoringRules,
-      confirmationDeadlineAt:
-        confirmationMinutes > 0
-          ? new Date(killedAt.getTime() + confirmationMinutes * 60_000)
-          : null,
-      autoConfirmedAt: confirmationMinutes > 0 ? null : killedAt,
-    };
-  }
-
-  function buildKillPoints(params: {
-    eventHero: Pick<EventHeroNpc, "id">;
+  pointsService: Pick<EventPoints, "calculateMemberPoints">,
+) => ({
+  buildKillPoints(params: {
     event: Event;
     heroMaps: Array<{ id: string; mapName: string }>;
-    heroMapIds: string[];
     killedAt: Date;
     effectiveKilledAt: Date;
     minSpawnTimeAtKill: Date;
     maxSpawnTimeAtKill: Date;
-    scoringWindowStartTime: Date;
     trackingWindowStartTime: Date;
+    logs: PresenceLog[];
+    isFirst: boolean;
+    config: ScoringConfig;
+    npcId: number | null;
+    auto: boolean;
+    detection?: { at: Date; mapName: string } | undefined;
   }) {
     const {
-      eventHero,
       event,
-      heroMapIds,
       killedAt,
       effectiveKilledAt,
-      minSpawnTimeAtKill,
-      maxSpawnTimeAtKill,
-      scoringWindowStartTime,
       trackingWindowStartTime,
+      logs,
+      isFirst,
     } = params;
 
-    const mapIdToName = createMapNameLookup(params.heroMaps);
+    const start = trackingWindowStartTime.getTime();
+    const end = effectiveKilledAt.getTime();
 
-    const {
-      scoringMode,
-      scoringRules,
-      confirmationDeadlineAt,
-      autoConfirmedAt,
-    } = resolveKillScoringConfig(event, killedAt);
+    const rules = {
+      ...params.config,
+      fixed: isFirst ? params.config.fixed : null,
+    };
 
-    return (
-      assignmentHistory: Array<
-        typeof eventMapAssignmentHistoryTable.$inferSelect
-      >,
-      killId: string,
-    ) =>
-      Effect.gen(function* () {
-        const killPointsData: Array<{
-          killId: string;
-          memberId: number;
-          basePoints: number;
-          points: number;
-          trackingDurationSeconds: number | null;
-          trackingDurationPercentage: number | null;
-          timeOnMapSeconds: number;
-          afkPercentage: number;
-          wasPresent: boolean;
-          bonusBreakdown: JsonValue;
-          mapPresenceData: Array<{
-            mapId: string;
-            mapName: string;
-            presenceTimeSeconds: number;
-            afkTimeSeconds: number;
-          }>;
-          confirmationDeadlineAt: Date | null;
-          confirmedAt: Date | null;
-        }> = [];
+    const mapNames = new Map(
+      params.heroMaps.map((map) => [map.id, map.mapName]),
+    );
 
-        const memberMapIds = buildMemberAssignmentContext({
-          assignmentHistory,
-          killedAt: effectiveKilledAt,
-          trackingWindowStartTime,
-        });
+    const confirmationMinutes = Math.max(
+      0,
+      event.participationConfirmationMinutes,
+    );
 
-        const assignedMemberIds = Array.from(memberMapIds.keys());
+    const deadline =
+      confirmationMinutes > 0
+        ? new Date(killedAt.getTime() + confirmationMinutes * 60000)
+        : null;
 
-        const presenceAnalysis = analyzeEventKillPresence({
-          window: resolveEventScoringWindow({
-            killedAt,
-            minSpawnTimeAtKill,
-            maxSpawnTimeAtKill,
-          }),
-          participantIds: assignedMemberIds,
-          intervals: assignmentHistory.flatMap((assignment) =>
-            memberMapIds.has(assignment.memberId)
-              ? [
-                  {
-                    participantId: assignment.memberId,
-                    start: assignment.assignedAt,
-                    end: assignment.unassignedAt,
-                  },
-                ]
-              : [],
-          ),
-        });
+    return (assignments: Assignment[], killId: string) => {
+      const eligible = eligibleIntervals(
+        rules.fixed !== null && rules.firstSpawnEligibility === "ON_MAP"
+          ? "AUTOMATIC"
+          : rules.guardMode,
+        assignments,
+        logs,
+        start,
+        end,
+        rules.fixed !== null,
+      );
 
-        if (assignedMemberIds.length === 0) {
-          yield* Effect.logInfo({
-            message: "No assignments for hero kill in current window",
-            heroId: eventHero.id,
-            eventId: event.id,
-          }).pipe(logContext);
-        }
+      const members = Map.groupBy(eligible, (row) => row.memberId);
 
-        const { presenceByMemberId, presenceByMemberMapKey } =
-          yield* buildPresenceLookups({
-            eventHeroId: eventHero.id,
-            mapIds: heroMapIds,
-            memberIds: assignedMemberIds,
-            scoringWindowStartTime,
-            scoringWindowEndTime: effectiveKilledAt,
-          });
+      const logsByMember = Map.groupBy(
+        logs.filter((row) => row.eligible || rules.guardMode === "ASSIGNED"),
+        (row) => row.memberId,
+      );
 
-        for (const memberId of assignedMemberIds) {
-          const memberAssignedMapIds = Array.from(
-            memberMapIds.get(memberId) ?? [],
-          );
+      const intervals: Array<[number, number, number]> = [];
 
-          const presenceStats = presenceByMemberId.get(memberId) ?? {
-            timeOnMapSeconds: 0,
-            afkPercentage: 0,
-            wasPresent: false,
-          };
-
-          const mapPresenceData = buildMapPresenceData({
-            mapIds: memberAssignedMapIds,
-            mapNameById: mapIdToName,
+      for (const [memberId, rows] of members) {
+        for (const interval of mergeIntervals(rows))
+          intervals.push([
             memberId,
-            presenceByMemberMapKey,
-          });
+            interval.start - start,
+            interval.end - start,
+          ]);
+      }
 
-          const {
-            trackingDurationSeconds,
-            trackingDurationPercentage,
-            memberPresentAtKill,
-            memberLeaveTime,
-            presence,
-          } = getPresenceScoringContext(presenceAnalysis, memberId);
-
-          const { totalPoints, basePoints, appliedBonuses } =
-            pointsService.calculateMemberPoints({
-              scoringMode,
-              scoringRules,
-              eligible: true,
-              trackingDurationPercentage,
-              trackingDurationSeconds,
-              assignedMembersCount: assignedMemberIds.length,
-              killTime: effectiveKilledAt,
-              respawnStartTime: trackingWindowStartTime,
-              maxRespawnTime: maxSpawnTimeAtKill,
-              memberLeaveTime,
-              memberPresentAtKill,
-              timeOnMapSeconds: presenceStats.timeOnMapSeconds,
-              afkPercentage: presenceStats.afkPercentage,
-              wasPresent: presenceStats.wasPresent,
-              presence,
-            });
-
-          const memberLeftBeforeKill =
-            !memberPresentAtKill && memberLeaveTime !== null;
-
-          killPointsData.push({
-            killId,
-            memberId,
-            basePoints,
-            points: totalPoints,
-            trackingDurationSeconds,
-            trackingDurationPercentage: trackingDurationPercentage ?? null,
-            timeOnMapSeconds: presenceStats.timeOnMapSeconds,
-            afkPercentage: presenceStats.afkPercentage,
-            wasPresent: presenceStats.wasPresent,
-            bonusBreakdown: appliedBonuses,
-            mapPresenceData,
-            confirmationDeadlineAt: memberLeftBeforeKill
-              ? null
-              : confirmationDeadlineAt,
-            confirmedAt: memberLeftBeforeKill
-              ? effectiveKilledAt
-              : autoConfirmedAt,
-          });
-        }
-
-        return killPointsData;
+      const analysis = analyzeEventKillPresence({
+        window: resolveEventScoringWindow(params),
+        participantIds: [...members.keys()],
+        intervals: intervals.map(([participantId, from, to]) => ({
+          participantId,
+          start: new Date(start + from),
+          end: new Date(start + to),
+        })),
       });
-  }
 
-  return { buildKillPoints };
-};
+      const peaks: Record<string, [number, number]> = {};
+      const edges: ReturnType<typeof guardCoverageEdges> = [];
+      const confirmations: Record<string, { presentAtDetection: boolean }> = {};
+      const detectedAt = params.detection?.at.getTime();
+
+      const detectedMap = params.heroMaps.filter(
+        (m) => m.mapName === params.detection?.mapName,
+      );
+
+      const online =
+        rules.fixed !== null &&
+        rules.firstSpawnEligibility === "ONLINE_ON_WORLD" &&
+        rules.guardMode !== "AUTOMATIC";
+
+      const pendingOnline: Record<string, [number, number, boolean, number]> =
+        {};
+
+      const verifyFight =
+        params.auto &&
+        params.npcId !== null &&
+        effectiveKilledAt.getTime() === killedAt.getTime();
+
+      const activeGuards: number[] = [];
+
+      const points = [...members].map(([memberId, rows]) => {
+        const memberLogs = logsByMember.get(memberId) ?? [];
+
+        const totals = presenceTotals(
+          memberLogs,
+          trackingWindowStartTime,
+          effectiveKilledAt,
+        );
+
+        const byMap = Map.groupBy(memberLogs, (row) => row.mapId);
+
+        const mapPresenceData = [...new Set(rows.map((row) => row.mapId))].map(
+          (mapId) => {
+            const stats = presenceTotals(
+              byMap.get(mapId) ?? [],
+              trackingWindowStartTime,
+              effectiveKilledAt,
+            );
+
+            return {
+              mapId,
+              mapName: mapNames.get(mapId) ?? "",
+              presenceTimeSeconds: stats.timeSeconds,
+              afkTimeSeconds: stats.afkSeconds,
+            };
+          },
+        );
+
+        const active = guardCoverageEdges(memberLogs, rows);
+
+        if (
+          verifyFight &&
+          active.some((edge) => edge.time === end && edge.delta === -1)
+        )
+          activeGuards.push(memberId);
+        const coverage = peakGuardCoverage(active);
+
+        for (const edge of active) edges.push(edge);
+        peaks[memberId] = [
+          coverage.concurrentMaps,
+          coverage.concurrentCharacters,
+        ];
+
+        if (
+          detectedAt !== undefined &&
+          detectedMap.length === 1 &&
+          memberLogs.some(
+            (log) =>
+              log.mapId === detectedMap[0]?.id &&
+              log.eligible &&
+              !log.isAfk &&
+              log.startedAt.getTime() <= detectedAt &&
+              (!log.endedAt || log.endedAt.getTime() > detectedAt),
+          )
+        )
+          confirmations[memberId] = { presentAtDetection: true };
+        const context = getPresenceScoringContext(analysis, memberId);
+
+        const score = scoreTarget(pointsService.calculateMemberPoints, rules, {
+          ...context,
+          ...coverage,
+          evidence: confirmations[memberId],
+          eligible: true,
+          assignedMembersCount: members.size,
+          maxRespawnTime: params.maxSpawnTimeAtKill,
+          timeOnMapSeconds: totals.timeSeconds,
+          afkPercentage: totals.afkPercentage,
+          wasPresent: totals.wasPresent,
+        });
+
+        const needsConfirmation =
+          deadline !== null && context.memberPresentAtKill;
+
+        if (online)
+          pendingOnline[memberId] = [
+            totals.timeSeconds,
+            totals.afkPercentage,
+            totals.wasPresent,
+            needsConfirmation ? confirmationMinutes : 0,
+          ];
+
+        return {
+          killId,
+          memberId,
+          basePoints: score.basePoints,
+          points: score.totalPoints,
+          trackingDurationSeconds: context.trackingDurationSeconds,
+          trackingDurationPercentage:
+            context.trackingDurationPercentage ?? null,
+          timeOnMapSeconds: totals.timeSeconds,
+          afkPercentage: totals.afkPercentage,
+          wasPresent: totals.wasPresent,
+          bonusBreakdown: score.appliedBonuses,
+          mapPresenceData,
+          confirmationDeadlineAt: needsConfirmation ? deadline : null,
+          confirmedAt: needsConfirmation ? null : killedAt,
+        };
+      });
+
+      return Effect.succeed({
+        verify: points.length > 0 && (verifyFight || online),
+        points: online ? [] : points,
+        evidence: {
+          version: 1,
+          isFirst,
+          guardMode: rules.guardMode,
+          ...(verifyFight && { fightNpcId: params.npcId, activeGuards }),
+          ...(online && points.length > 0 && { pendingOnline }),
+          ...(Object.keys(confirmations).length && { confirmations }),
+          maxSimultaneousMaps: peakGuardCoverage(edges).concurrentMaps,
+          peaks,
+          intervals,
+        },
+      });
+    };
+  },
+});
 
 export type EventKillPoints = ReturnType<typeof makeEventKillPoints>;

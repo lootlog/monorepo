@@ -93,10 +93,10 @@ const loadOrganizationShell = (
 
         return ensureRouteQueryData(
           queryClient,
-          getListEventHeroTimersQueryOptions(
-            { guildId, eventId: featuredEvent.id },
-            { world: featuredEvent.world },
-          ),
+          getListEventHeroTimersQueryOptions({
+            guildId,
+            eventId: featuredEvent.id,
+          }),
         );
       }),
     );

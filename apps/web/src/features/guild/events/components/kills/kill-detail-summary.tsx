@@ -94,6 +94,11 @@ export const KillDetailSummary = ({
   return (
     <>
       <h1 className="sr-only">{kill.heroNpc.npcName}</h1>
+      {kill.pendingVerification && (
+        <p role="status" className="p-3 text-sm text-muted-foreground">
+          {t("events.guard.verifying")}
+        </p>
+      )}
       <DetailBar
         meta={
           <>
@@ -121,7 +126,11 @@ export const KillDetailSummary = ({
                   }
                 >
                   <Hand className="size-3" aria-hidden />
-                  {t("events.kills.manualCloseLabel")}
+                  {t(
+                    kill.outcome === "EFFORT"
+                      ? "events.review.effort"
+                      : "events.kills.manualCloseLabel",
+                  )}
                 </TooltipTrigger>
                 <TooltipContent className="max-w-72">
                   <p className="font-medium">

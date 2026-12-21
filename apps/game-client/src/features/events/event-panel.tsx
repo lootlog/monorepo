@@ -1,0 +1,198 @@
+import { EventTabs } from "./event-tabs";
+import { useState, type ReactNode } from "react";
+import { Bell, BellRing, Minus, Settings2, Maximize2 } from "lucide-react";
+import { DraggableWindow } from "@/components/draggable-window/draggable-window";
+import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
+import { getFixedT } from "@/i18n/translation";
+import { useEventSelection, type Monster } from "./event-selection";
+import { EventSelect } from "./event-select";
+import { EventAlertOptions } from "./event-alert-options";
+import { EventDisplayOptions } from "./event-display-options";
+import { EventTarget } from "./event-target";
+import { alertMode, useEventPreferences } from "./event-preferences";
+
+const t = getFixedT("events");
+
+type PanelProps = {
+  secondary: boolean;
+  mobile: boolean;
+  target: Monster | undefined;
+  other: Monster | undefined;
+  targets: Monster[];
+  guildName: string;
+  connected: boolean;
+  shared: boolean;
+  onClose: () => void;
+  onMerge: () => void;
+  guildPicker: ReactNode;
+  children: ReactNode;
+};
+
+export function EventPanel({
+  secondary,
+  mobile,
+  target,
+  other,
+  targets,
+  guildName,
+  connected,
+  shared,
+  onClose,
+  onMerge,
+  guildPicker,
+  children,
+}: PanelProps) {
+  const [sheet, setSheet] = useState<"settings" | "alerts" | null>(null);
+  const [mini, setMini] = useState(false);
+  const collapsed = !mobile && mini;
+  const { values } = useEventPreferences();
+
+  const alerts = target && alertMode(values, target) !== "muted";
+  const available = targets.filter((tar) => tar !== other);
+
+  const title = target
+    ? other || collapsed
+      ? target.name
+      : target.eventName
+    : t("title");
+
+  const select = (id: string) => {
+    useEventSelection.setState(
+      secondary ? { secondaryId: id } : { targetId: id },
+    );
+    setSheet(null);
+  };
+
+  const choice = available.map((item) => ({
+    id: item.id,
+    name: item.eventName + " · " + item.name,
+  }));
+
+  const settings =
+    sheet === "settings" ? (
+      <>
+        <strong>
+          {t("locationContext", { guild: guildName, world: target?.world })}
+        </strong>
+        {guildPicker}
+        {choice.length > 1 && (
+          <EventSelect
+            label={t("target")}
+            items={choice}
+            value={target?.id ?? ""}
+            onChange={select}
+          />
+        )}
+        <EventDisplayOptions />
+        <p className="ll:text-muted-foreground">{t("guardHint")}</p>
+      </>
+    ) : sheet === "alerts" && target ? (
+      <EventAlertOptions
+        targetRef={target}
+        name={target.name}
+        targets={targets}
+      />
+    ) : null;
+
+  function actions() {
+    return (
+      <>
+        {!mobile && (
+          <IconButton
+            label={t(collapsed ? "expand" : "collapse")}
+            onClick={() => setMini(!mini)}
+          >
+            {collapsed ? <Maximize2 /> : <Minus />}
+          </IconButton>
+        )}
+        {target && !collapsed && (
+          <>
+            <IconButton
+              label={t("options")}
+              active={sheet === "settings"}
+              onClick={() => setSheet(sheet === "settings" ? null : "settings")}
+            >
+              <Settings2 />
+            </IconButton>
+            <IconButton
+              label={t("notifications")}
+              active={sheet === "alerts"}
+              onClick={() => setSheet(sheet === "alerts" ? null : "alerts")}
+            >
+              {alerts ? <BellRing /> : <Bell />}
+            </IconButton>
+          </>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <DraggableWindow
+      id={secondary ? "event-secondary" : "events"}
+      title={title}
+      isOpen
+      onClose={onClose}
+      actions={actions()}
+      collapsed={collapsed}
+      resizable
+      minWidth={310}
+      minHeight={270}
+    >
+      <div
+        className={
+          collapsed
+            ? "ll:hidden"
+            : "ll:flex ll:h-full ll:min-h-0 ll:flex-col ll:text-xs"
+        }
+        onKeyDown={(e) => {
+          if (sheet && e.key === "Escape") {
+            e.stopPropagation();
+            setSheet(null);
+          }
+        }}
+      >
+        {!connected && <div role="status">{t("offline")}</div>}
+        {target ? (
+          <>
+            {sheet ? (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => setSheet(null)}
+              >
+                {t("back")}
+              </Button>
+            ) : (
+              <EventTabs
+                target={target}
+                other={other}
+                mobile={mobile}
+                available={available}
+                choice={choice}
+                onMerge={onMerge}
+                guildName={guildName}
+                select={select}
+              />
+            )}
+            <EventTarget
+              key={target.guildId + ":" + target.id}
+              targetRef={target}
+              shared={shared}
+              connected={connected}
+              guildName={guildName}
+              options={settings}
+              showManagement={sheet === "settings"}
+            />
+          </>
+        ) : (
+          <div className="ll:flex ll:min-h-0 ll:flex-1 ll:flex-col ll:gap-1 ll:p-1 ll:overflow-y-auto">
+            {guildPicker}
+            {children}
+          </div>
+        )}
+      </div>
+    </DraggableWindow>
+  );
+}

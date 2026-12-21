@@ -1,3 +1,6 @@
+import { EventSelect } from "./components/shared/event-select";
+import { WindowHistory } from "./components/kills/window-history";
+import { EventHistoryExport } from "./components/kills/event-history-export";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -32,6 +35,7 @@ export const EventKillsHistoryContent = ({
   const { t } = useTranslation();
 
   const [eventHeroId, setEventHeroId] = useState<string | undefined>();
+  const [mode, setMode] = useState<"closed" | "REVIEW" | "CANCELLED">("closed");
   const selectedHeroId = initialHeroId ?? eventHeroId;
 
   const navigate = useNavigate();
@@ -84,6 +88,7 @@ export const EventKillsHistoryContent = ({
     guildId: routeIds.guildId,
     eventId: routeIds.eventId,
     heroId: selectedHeroId,
+    enabled: mode === "closed",
     limit: EVENT_HISTORY_PAGE_SIZE,
   });
 
@@ -130,17 +135,41 @@ export const EventKillsHistoryContent = ({
           value={selectedHeroId}
           onValueChange={handleHeroChange}
         />
-        <EventKillsTable
-          kills={allKills}
-          guildId={routeIds.guildId}
-          eventId={routeIds.eventId}
-          scrollElement={scrollElement}
-          resetKey={selectedHeroId ?? "all"}
-          query={killsQuery}
-          onShowAllHeroes={
-            selectedHeroId ? () => handleHeroChange(undefined) : undefined
-          }
-        />
+        <div className="flex flex-wrap justify-between items-end gap-3 p-3">
+          <EventSelect
+            label={t("events.contributions.windowList")}
+            value={mode}
+            onChange={setMode}
+            values={["closed", "REVIEW", "CANCELLED"] as const}
+            describe={(value) => t("events.contributions." + value)}
+          />
+          {mode === "closed" && (
+            <EventHistoryExport
+              key={JSON.stringify([guildId, eventId, selectedHeroId])}
+              params={{ ...routeIds, heroId: selectedHeroId }}
+              disabled={!allKills.length || killsQuery.isError}
+            />
+          )}
+        </div>
+        {mode !== "closed" ? (
+          <WindowHistory
+            params={routeIds}
+            heroId={selectedHeroId}
+            outcome={mode}
+          />
+        ) : (
+          <EventKillsTable
+            kills={allKills}
+            guildId={routeIds.guildId}
+            eventId={routeIds.eventId}
+            scrollElement={scrollElement}
+            resetKey={selectedHeroId ?? "all"}
+            query={killsQuery}
+            onShowAllHeroes={
+              selectedHeroId ? () => handleHeroChange(undefined) : undefined
+            }
+          />
+        )}
       </ScrollArea>
     </div>
   );

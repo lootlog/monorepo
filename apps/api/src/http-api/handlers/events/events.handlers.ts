@@ -17,7 +17,11 @@ export const EventsHandlers = HttpApiBuilder.group(
   Effect.fn(function* (handlers) {
     const authorization = yield* EventsAuthorization;
     const operations = yield* EventOperations;
-    const endpoints = eventEndpointBuilders(authorization);
+
+    const endpoints = eventEndpointBuilders(
+      authorization,
+      operations.catalog.getStatus,
+    );
 
     return handlers.handleAll({
       ...eventCatalogHandlers(endpoints, operations),

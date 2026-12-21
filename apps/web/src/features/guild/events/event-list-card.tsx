@@ -1,3 +1,5 @@
+import { EventListDelete } from "./event-list-delete";
+import { EventCardMetrics } from "./event-card-metrics";
 import { TileChevron } from "@/components/common/tile-chevron";
 import { upperFirst } from "es-toolkit";
 import { MetaItem } from "@/components/common/meta-item";
@@ -16,7 +18,7 @@ import {
   Globe,
   Star,
   Swords,
-  Trash2,
+  Shield,
   Trophy,
 } from "lucide-react";
 import type { useEventList } from "./use-event-list";
@@ -60,11 +62,13 @@ export const EventListCard = ({
 
   let pinActionLabel = t("events.pinEvent");
 
-  if (!event.active) {
+  if (!isEventActive && !isPinned(event.id)) {
     pinActionLabel = t("events.pinUnavailable");
   } else if (isPinned(event.id)) {
     pinActionLabel = t("events.unpinEvent");
   }
+
+  const showStats = isEventActive || isPinned(event.id);
 
   return (
     <div data-list-tile className={LIST_TILE_RULE_CLASS}>
@@ -113,10 +117,10 @@ export const EventListCard = ({
               <MetaItem icon={Globe}>{formattedWorld}</MetaItem>
               <MetaItem icon={Swords}>
                 {t("events.heroes.count", {
-                  count: event.heroNpcs?.length ?? 0,
+                  count: event.heroNpcs.length,
                 })}
               </MetaItem>
-              <MetaItem icon={CalendarDays}>
+              <MetaItem icon={CalendarDays} className="whitespace-normal">
                 {formatDateRange(
                   new Date(event.startsAt ?? event.createdAt),
                   event.endsAt ? new Date(event.endsAt) : null,
@@ -124,19 +128,39 @@ export const EventListCard = ({
                 )}
               </MetaItem>
             </div>
+            {showStats && <EventCardMetrics event={event} />}
           </div>
 
           <TileChevron />
         </Link>
 
         <div className={LIST_TILE_ACTIONS_CLASS}>
+          {isEventActive && (
+            <Button
+              nativeButton={false}
+              variant="chip"
+              size="sm"
+              render={
+                <Link
+                  to="/$guildId/events/$eventId/guard"
+                  params={{ guildId: guildId ?? "", eventId: event.id }}
+                />
+              }
+              aria-label={t("events.list.guard", { name: event.name })}
+            >
+              <Shield className="size-4" />
+              <span className="hidden sm:inline">{t("events.tabs.guard")}</span>
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
             title={pinActionLabel}
             loading={isPinPending(event.id)}
             aria-label={pinActionLabel}
-            disabled={!event.active || isPinPending(event.id)}
+            disabled={
+              (!isEventActive && !isPinned(event.id)) || isPinPending(event.id)
+            }
             onClick={() => togglePin(event)}
           >
             <Star
@@ -147,15 +171,10 @@ export const EventListCard = ({
             />
           </Button>
           {canDeleteEvent && (
-            <Button
-              variant="ghost-destructive"
-              size="icon-sm"
-              aria-label={t("events.deleteNamed", { name: event.name })}
-              title={t("events.deleteNamed", { name: event.name })}
+            <EventListDelete
+              name={event.name}
               onClick={() => setEventToDelete(event)}
-            >
-              <Trash2 className="size-4" />
-            </Button>
+            />
           )}
         </div>
       </div>

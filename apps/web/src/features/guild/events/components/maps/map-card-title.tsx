@@ -19,7 +19,7 @@ export const MapCardTitle = ({
     <button
       type="button"
       onClick={onToggle}
-      className="flex min-w-0 items-center gap-1.5 text-left"
+      className="focus-ring flex min-h-6 min-w-0 items-center gap-1.5 text-left"
       aria-expanded={isExpanded}
     >
       <span className="truncate text-sm font-semibold">{map.mapName}</span>

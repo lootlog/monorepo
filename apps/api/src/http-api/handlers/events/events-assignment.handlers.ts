@@ -1,26 +1,71 @@
 import { Effect } from "effect";
 import type { EventDataOperations } from "#src/events/events.data-layer";
-import { eventRequirements } from "./events-authorization.js";
+import {
+  eventRequirements,
+  canConfigureTargets,
+  EventsAccessDenied,
+} from "./events-authorization.js";
 import type {
   EventEndpointBuilders,
   EventEndpointHandlers,
 } from "./events-endpoint.js";
 
-const { read, write, manage } = eventRequirements;
+const { read, write, manage, assignments } = eventRequirements;
 
 export const eventAssignmentHandlers = (
   { event }: EventEndpointBuilders,
   { assignment }: Pick<EventDataOperations, "assignment">,
 ) =>
   ({
+    clearEventHeroAssignments: ({ params }) =>
+      event("clearEventHeroAssignments", assignments, params, (caller, id) =>
+        assignment.clear(caller, id, params.heroId),
+      ),
+    updateEventSpots: ({ params, payload }) =>
+      event("updateEventSpots", manage, params, (caller, id) =>
+        assignment.setSpots(caller, id, params.mapId, payload),
+      ),
+    requestEventRelief: ({ params, payload }) =>
+      event("requestEventRelief", write, params, (caller, id) =>
+        assignment.relief(
+          caller,
+          id,
+          params.mapId,
+          caller.member.id,
+          "request",
+          payload,
+        ),
+      ),
+    acceptEventRelief: ({ params, payload }) =>
+      event("acceptEventRelief", write, params, (caller, id) =>
+        assignment.relief(
+          caller,
+          id,
+          params.mapId,
+          caller.member.id,
+          "accept",
+          payload,
+        ),
+      ),
+    cancelEventRelief: ({ params, payload }) =>
+      event("cancelEventRelief", write, params, (caller, id) =>
+        assignment.relief(
+          caller,
+          id,
+          params.mapId,
+          caller.member.id,
+          "cancel",
+          payload,
+        ),
+      ),
     assignEventMember: ({ params, payload }) =>
-      event("assignEventMember", manage, params, (caller, eventId) =>
+      event("assignEventMember", assignments, params, (caller, eventId) =>
         assignment
           .assignMember(caller, eventId, params.mapId, payload.memberId)
           .pipe(Effect.asVoid),
       ),
     unassignEventMember: ({ params, query }) =>
-      event("unassignEventMember", manage, params, (caller, eventId) =>
+      event("unassignEventMember", assignments, params, (caller, eventId) =>
         assignment
           .unassignMember(caller, eventId, params.mapId, query.memberId)
           .pipe(Effect.asVoid),
@@ -39,7 +84,18 @@ export const eventAssignmentHandlers = (
       ),
     addEventHero: ({ params, payload }) =>
       event("addEventHero", manage, params, (caller, eventId) =>
-        assignment.addHero(caller.guild, eventId, payload).pipe(Effect.asVoid),
+        !canConfigureTargets(caller, [payload])
+          ? Effect.fail(
+              new EventsAccessDenied({
+                status: 403,
+                code: "EVENT_EDIT_DENIED",
+              }),
+            )
+          : assignment
+              .addHero(caller.guild, eventId, payload, (hero) =>
+                canConfigureTargets(caller, [{ npcLvl: hero.npcLvl }]),
+              )
+              .pipe(Effect.asVoid),
       ),
     deleteEventHero: ({ params }) =>
       event("deleteEventHero", manage, params, (caller, eventId) =>
@@ -49,9 +105,16 @@ export const eventAssignmentHandlers = (
       ),
     updateEventHero: ({ params, payload }) =>
       event("updateEventHero", manage, params, (caller, eventId) =>
-        assignment
-          .updateHero(caller, eventId, params.heroId, payload)
-          .pipe(Effect.asVoid),
+        !canConfigureTargets(caller, [payload])
+          ? Effect.fail(
+              new EventsAccessDenied({
+                status: 403,
+                code: "EVENT_EDIT_DENIED",
+              }),
+            )
+          : assignment
+              .updateHero(caller, eventId, params.heroId, payload)
+              .pipe(Effect.asVoid),
       ),
     addEventMap: ({ params, payload }) =>
       event("addEventMap", manage, params, (caller, eventId) =>
@@ -65,9 +128,7 @@ export const eventAssignmentHandlers = (
       ),
     getEventLocations: ({ params }) =>
       event("getEventLocations", read, params, (caller, eventId) =>
-        assignment
-          .getLocations(caller, eventId, params.heroId)
-          .pipe(Effect.asVoid),
+        assignment.getLocations(caller, eventId, params.heroId),
       ),
     createEventLocation: ({ params, payload }) =>
       event("createEventLocation", manage, params, (caller, eventId) =>

@@ -76,7 +76,7 @@ export const createMemberKillsTableColumns = ({
     header: () => <span className="sr-only">{t("events.kills.actions")}</span>,
     cell: ({ row }) => (
       <MemberKillBreakdownToggle
-        monsterName={row.original.heroNpc.npcName}
+        kill={row.original}
         isExpanded={expandedKillIds.includes(row.original.id)}
         onToggle={() => onExpandedToggle(row.original.id)}
       />

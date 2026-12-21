@@ -8,6 +8,7 @@ interface UseEventKillHistoryOptions {
   guildId: string;
   eventId: string;
   heroId?: string;
+  enabled?: boolean;
   limit?: number;
 }
 
@@ -16,6 +17,7 @@ export const useEventKillHistory = ({
   eventId,
   heroId,
   limit = 20,
+  enabled = true,
 }: UseEventKillHistoryOptions) => {
   const baseParams: NonNullable<Parameters<typeof listEventKillHistory>[1]> = {
     limit,
@@ -25,22 +27,21 @@ export const useEventKillHistory = ({
 
   return useCursorInfiniteQuery({
     queryKey: getListEventKillHistoryQueryKey({ guildId, eventId }, baseParams),
-    fetchPage: async (cursor, signal) => {
-      const response = await listEventKillHistory(
-        { guildId, eventId },
-        {
-          ...baseParams,
-          cursor,
-        },
-        { signal },
-      );
-
-      if (response.kind !== "event") {
-        throw new Error("Unexpected kill history response");
-      }
-
-      return response;
-    },
-    enabled: !!guildId && !!eventId,
+    fetchPage: (cursor, signal) =>
+      eventHistoryPage({ guildId, eventId }, { ...baseParams, cursor }, signal),
+    enabled: enabled && !!guildId && !!eventId,
   });
 };
+
+export async function eventHistoryPage(
+  params: Parameters<typeof listEventKillHistory>[0],
+  query: Parameters<typeof listEventKillHistory>[1],
+  signal: AbortSignal,
+) {
+  const response = await listEventKillHistory(params, query, { signal });
+
+  if (response.kind !== "event")
+    throw new Error("Unexpected kill history response");
+
+  return response;
+}

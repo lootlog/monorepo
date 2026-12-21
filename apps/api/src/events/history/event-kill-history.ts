@@ -1,4 +1,7 @@
-import type { AccessPolicy } from "@lootlog/domain/access-policy";
+import {
+  AccessRequirement,
+  type AccessPolicy,
+} from "@lootlog/domain/access-policy";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
@@ -35,6 +38,7 @@ import {
 
 export type HistoryContext = {
   guildId: string;
+  viewerId?: number;
   eventId: string;
   roles: Array<typeof roleTable.$inferSelect>;
   accessPolicy: AccessPolicy;
@@ -59,10 +63,19 @@ const toHistorySummary = ({
   minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
   maxSpawnTimeAtKill: kill.maxSpawnTimeAtKill,
   isManualClose: kill.isManualClose,
+  outcome: kill.outcome,
   heroNpc,
   participantCount,
   killNumber,
 });
+
+function canInspect(context: HistoryContext, memberId: number) {
+  return (
+    memberId === context.viewerId ||
+    context.accessPolicy.allowsAny(AccessRequirement.MANAGE_EVENT_POINTS) ||
+    context.accessPolicy.allowsAny(AccessRequirement.MANAGE_EVENT_SCORING)
+  );
+}
 
 export const makeEventKillHistory = ({
   database,
@@ -160,6 +173,10 @@ export const makeEventKillHistory = ({
     query: KillHistoryQuery,
   ) {
     const limit = query.limit ?? DEFAULT_PAGE_SIZE;
+
+    const inspect =
+      query.memberId !== undefined && canInspect(context, query.memberId);
+
     const authorized = yield* authorize(context, query);
 
     const boundary =
@@ -171,8 +188,9 @@ export const makeEventKillHistory = ({
       readCache.getEventEntry(
         context.guildId,
         context.eventId,
-        "kill-history:v3",
+        "kill-history:v4",
         {
+          inspect,
           ...authorized.scope,
           visibleHeroIds: authorized.heroIds,
           limit,
@@ -206,11 +224,20 @@ export const makeEventKillHistory = ({
               member: authorized.member,
               items: result.rows.map((row) => ({
                 ...toHistorySummary(row),
-                memberPoint: normalizeKillPointTracking(
-                  row.memberPoint,
-                  row.kill.killedAt,
-                  row.kill.minSpawnTimeAtKill,
-                ),
+                memberPoint: inspect
+                  ? normalizeKillPointTracking(
+                      row.memberPoint,
+                      row.kill.killedAt,
+                      row.kill.minSpawnTimeAtKill,
+                    )
+                  : {
+                      points: row.memberPoint.points,
+                      basePoints: row.memberPoint.points,
+                      manualAdjustmentPoints: null,
+                      bonusBreakdown: null,
+                      trackingDurationSeconds: null,
+                      trackingDurationPercentage: null,
+                    },
               })),
               nextCursor,
             };
@@ -231,7 +258,11 @@ export const makeEventKillHistory = ({
   ) {
     const authorized = yield* authorize(context, { heroId: query.heroId });
 
-    return yield* authorized.projection.detail(query.heroId, query.killId);
+    return yield* authorized.projection.detail(
+      query.heroId,
+      query.killId,
+      (memberId) => canInspect(context, memberId),
+    );
   });
 
   const timeline = Effect.fn("events.history.timeline")(function* (
@@ -240,7 +271,11 @@ export const makeEventKillHistory = ({
   ) {
     const authorized = yield* authorize(context, { heroId: query.heroId });
 
-    return yield* authorized.projection.timeline(query.heroId, query.killId);
+    return yield* authorized.projection.timeline(
+      query.heroId,
+      query.killId,
+      (id) => canInspect(context, id),
+    );
   });
 
   return { list, detail, timeline };

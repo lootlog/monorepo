@@ -1,3 +1,5 @@
+import type { LootQueryResult } from "#src/loots/query/loot-query-result";
+import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
   LootSnapshot,
@@ -21,3 +23,11 @@ export const LootResponse = Schema.Struct({
 export type LootResponse = typeof LootResponse.Type;
 
 export const NullableLootResponse = Schema.NullOr(LootResponse);
+
+export const encodeLootPage = (page: {
+  items: LootQueryResult[];
+  nextCursor: string | null;
+}) => ({
+  items: page.items.map((loot) => encodeUnknownResponse(LootResponse, loot)),
+  nextCursor: page.nextCursor,
+});

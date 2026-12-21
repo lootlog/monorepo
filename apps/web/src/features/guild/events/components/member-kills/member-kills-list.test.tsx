@@ -92,6 +92,34 @@ describe("MemberKillsList", () => {
     ).toBeTruthy();
   });
 
+  it("keeps the settlement link without offering to reconstruct hidden corrections", () => {
+    renderList(
+      <MemberKillsList
+        allKills={[
+          createKill({
+            points: 1.75,
+            basePoints: 1,
+            manualAdjustmentPoints: null,
+            trackingDurationSeconds: null,
+            trackingDurationPercentage: null,
+            bonusBreakdown: null,
+          }),
+        ]}
+        guildId="guild-1"
+        eventId="event-1"
+        query={createHistoryQuery()}
+        resetKey="all"
+        scrollElement={document.createElement("div")}
+      />,
+    );
+    expect(screen.getByText("1.75")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "events.kills.openKillDetails" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "events.kills.expandBreakdown" }),
+    ).toBeNull();
+  });
   it("links to kill details and expands the scoring breakdown separately", () => {
     renderList(
       <MemberKillsList

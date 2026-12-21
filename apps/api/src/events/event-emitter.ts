@@ -4,6 +4,7 @@ import type { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { Effect } from "effect";
 
 export type EventEmitRoutingKey =
+  | typeof RabbitRoutingKey.PRESENCE_CHECK_REQUEST
   | typeof RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE
   | typeof RabbitRoutingKey.EVENT_HERO_KILLED
   | typeof RabbitRoutingKey.EVENT_RANKING_UPDATE

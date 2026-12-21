@@ -77,7 +77,7 @@ export const MemberKillTiles = ({
               </div>
               <div className="relative z-10">
                 <MemberKillBreakdownToggle
-                  monsterName={kill.heroNpc.npcName}
+                  kill={kill}
                   isExpanded={isExpanded}
                   onToggle={() => onExpandedToggle(kill.id)}
                 />

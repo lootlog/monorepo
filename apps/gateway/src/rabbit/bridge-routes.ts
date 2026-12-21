@@ -228,8 +228,13 @@ export const gatewayBridgeRoutes = ({
     };
 
   return {
-    [RabbitRoutingKey.PRESENCE_CHECK_REQUEST]: ({ guildId, mapName }) =>
-      presence.coverageForMap(guildId, mapName).pipe(
+    [RabbitRoutingKey.PRESENCE_CHECK_REQUEST]: ({
+      guildId,
+      mapName,
+      world,
+      mapId,
+    }) =>
+      presence.coverageForMap(guildId, mapName, world, mapId).pipe(
         Effect.flatMap((presences) =>
           Effect.forEach(
             presences,
@@ -237,9 +242,8 @@ export const gatewayBridgeRoutes = ({
               coverage.publish({
                 guildId,
                 mapName,
-                discordId: presence.discordId,
+                ...presence,
                 hasPlayer: true,
-                isAfk: presence.isAfk,
               }),
             { concurrency: "unbounded", discard: true },
           ),

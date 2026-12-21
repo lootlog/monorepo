@@ -1,3 +1,5 @@
+import { EventAuditAction } from "#src/events/event-audit";
+import type { EventsCatalogRead } from "#src/events/catalog/events-catalog-read";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { EventTimersError } from "#src/events/respawn/event-timers.port";
 import { statusCodeResponse } from "#src/shared/http/handler-response";
@@ -12,6 +14,7 @@ import type { HttpApiEndpoint } from "effect/http-api";
 import { applicationErrorResponse } from "../../application-error-response.js";
 import type { LootlogApi } from "../../lootlog-api.js";
 import {
+  eventRequirements,
   EventsAccessDenied,
   EventsNotFound,
   type AuthorizedEventCaller,
@@ -101,6 +104,7 @@ const toHttpResponse = <A, R>(effect: Effect.Effect<A, EventsHttpFailure, R>) =>
 
 export const eventEndpointBuilders = (
   authorization: EventsAuthorization["Service"],
+  getStatus: EventsCatalogRead["getStatus"],
 ) => {
   const authorized = <A>(
     endpoint: EventEndpointIdentifier,
@@ -129,6 +133,7 @@ export const eventEndpointBuilders = (
     params: {
       readonly guildId: string | undefined;
       readonly eventId: string;
+      readonly heroId?: string;
     },
     run: (
       caller: AuthorizedEventCaller,
@@ -146,7 +151,52 @@ export const eventEndpointBuilders = (
           );
       }
 
-      return run(caller, params.eventId);
+      const eventId = params.eventId;
+
+      return Effect.gen(function* () {
+        const status = yield* getStatus(caller.guild.id, eventId);
+
+        const manager = caller.accessPolicy.allowsAny(
+          eventRequirements.manage.capabilities,
+        );
+
+        if (!status || (status === "DRAFT" && !manager))
+          return yield* new EventsNotFound({
+            status: 404,
+            code: "EVENT_NOT_FOUND",
+          });
+
+        if (
+          (status === "ARCHIVED" || status === "DRAFT") &&
+          requirement !== eventRequirements.read &&
+          endpoint !== "listEventAudit" &&
+          endpoint !== "updateEvent" &&
+          endpoint !== "deleteEvent"
+        )
+          return yield* new EventsAccessDenied({
+            status: 403,
+            code: "EVENT_NOT_PUBLISHED",
+          });
+
+        const command = run(caller, eventId);
+
+        if (
+          requirement === eventRequirements.read ||
+          requirement === eventRequirements.write ||
+          endpoint === "listEventAudit"
+        )
+          return yield* command;
+
+        return yield* command.pipe(
+          Effect.provideService(EventAuditAction, {
+            guildId: caller.guild.id,
+            eventId,
+            actorId: caller.member.id,
+            action: endpoint,
+            heroId: params.heroId,
+          }),
+        );
+      });
     });
 
   return { authorized, event };

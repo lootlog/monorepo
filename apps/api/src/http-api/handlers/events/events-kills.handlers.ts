@@ -14,10 +14,11 @@ import {
   type EventEndpointHandlers,
 } from "./events-endpoint.js";
 
-const { read, administer } = eventRequirements;
+const { read, points } = eventRequirements;
 
 const historyContext = (caller: AuthorizedEventCaller, eventId: string) => ({
   guildId: caller.guild.id,
+  viewerId: caller.member.id,
   eventId,
   roles: [...caller.roles],
   accessPolicy: caller.accessPolicy,
@@ -44,7 +45,7 @@ export const eventKillHandlers = (
           .pipe(encodeEvent(KillDetailResponse)),
       ),
     updateEventKillPoint: ({ params, payload }) =>
-      event("updateEventKillPoint", administer, params, (caller, eventId) =>
+      event("updateEventKillPoint", points, params, (caller, eventId) =>
         operations.ranking
           .updateKillPoint(
             caller.guild,
@@ -52,7 +53,7 @@ export const eventKillHandlers = (
             params.killId,
             params.killPointId,
             payload,
-            caller.userId,
+            caller,
           )
           .pipe(Effect.asVoid),
       ),

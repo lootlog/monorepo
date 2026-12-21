@@ -1,20 +1,35 @@
+import { PageSize, PageCursor } from "@lootlog/schema/http-scalars";
+import { LootListResponse } from "#src/contracts/loots/schemas";
+import {
+  ActivityQuery,
+  WindowHistoryQuery,
+  EventActivityReport,
+  EventWindowHistory,
+} from "#src/events/analytics/event-activity.schema";
+
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   apiGroup,
-  BearerSecurityMiddleware,
   httpErrors,
+  BearerSecurityMiddleware,
 } from "#src/contracts/api-shared";
-import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   AcknowledgeExpiredParticipationConfirmationsResponse,
   EventPath,
+  RankingPeriodQuery,
   AcknowledgeExpiredParticipationConfirmationsRequest,
   ConfirmParticipationForKillResponse,
   EventKillPath,
+  RecalculationQuery,
+  RecalculationResponse,
+  CorrectEventAttendance,
   EventMutationResponse,
   EventOrganizationPath,
   CreateEventRequest,
   CreateEventHeroRequest,
   EventMapResponse,
+  UpdateEventSpotsRequest,
+  EventLocationsResponse,
   EventHeroPath,
   CreateEventMapRequest,
   EventHeroMapPath,
@@ -41,7 +56,6 @@ import {
   EventKillPointPath,
   UpdateKillPointRequest,
   EventTimersResponse,
-  EventTimersQuery,
   EventMapsResponse,
   EventRankingResponse,
   EventListResponse,
@@ -50,7 +64,7 @@ import {
   PinnedEventsResponse,
   PinnedEventResponse,
   EventOverviewResponse,
-  EventWrappedResponse,
+  EventAnalyticsResponse,
   UpdateEventRequest,
   EventRankingPath,
   UpdateRankingPointsRequest,
@@ -97,44 +111,134 @@ export class EventsGroup extends apiGroup("events")
         "heroNpcs lists every hero and map the event should have: heroes are matched by npcName and maps by mapId, so retained ones keep their kills and tracking history. It can add heroes and maps and rename maps; a list that omits an existing hero or map is rejected. Remove them with the hero and map delete operations.",
       ),
     HttpApiEndpoint.get(
-      "showEventWrapped",
-      "/guilds/:guildId/events/:eventId/wrapped",
+      "listEventAudit",
+      "/guilds/:guildId/events/:eventId/audit",
       {
         params: EventPath,
-        success: EventWrappedResponse,
+        success: Schema.Array(
+          Schema.Struct({
+            id: Schema.Int,
+            action: Schema.String,
+            at: Schema.String,
+            actor: Schema.NullOr(Schema.String),
+            heroName: Schema.NullOr(Schema.String),
+          }).annotate({ identifier: "EventAuditEntry" }),
+        ),
+        error: httpErrors(404),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "List the latest 100 administrative actions for an event visible in full",
+    ),
+    HttpApiEndpoint.get(
+      "getEventActivityReport",
+      "/guilds/:guildId/events/:eventId/statistics/activity",
+      {
+        params: EventPath,
+        query: ActivityQuery,
+        success: EventActivityReport,
+        error: httpErrors(404, 400),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets",
+    ),
+    HttpApiEndpoint.get(
+      "listEventWindowHistory",
+      "/guilds/:guildId/events/:eventId/windows/history",
+      {
+        params: EventPath,
+        query: WindowHistoryQuery,
+        success: EventWindowHistory,
+        error: httpErrors(404, 400),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "List cancelled windows and windows awaiting review",
+    ),
+    HttpApiEndpoint.get(
+      "listEventLoots",
+      "/guilds/:guildId/events/:eventId/loots",
+      {
+        params: EventPath,
+        query: Schema.Struct({
+          limit: Schema.optionalKey(PageSize),
+          cursor: Schema.optionalKey(PageCursor),
+          killId: Schema.optionalKey(
+            Schema.NonEmptyString.check(Schema.isMaxLength(128)),
+          ),
+          heroId: Schema.optionalKey(
+            Schema.NonEmptyString.check(Schema.isMaxLength(128)),
+          ),
+        }),
+        success: LootListResponse,
+        error: httpErrors(400, 404),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "List visible loot in the event world and date range",
+    ),
+    HttpApiEndpoint.get(
+      "showEventAnalytics",
+      "/guilds/:guildId/events/:eventId/statistics",
+      {
+        params: EventPath,
+        success: EventAnalyticsResponse,
         error: httpErrors(404),
       },
     )
-      .annotate(OpenApi.Summary, "Get event wrapped summary")
+      .annotate(OpenApi.Summary, "Get event analytics summary")
       .annotate(
         OpenApi.Description,
-        "Get cached event wrapped summary with loot, coverage and member highlights",
+        "Get cached event analytics summary with loot, coverage and member highlights",
       ),
     HttpApiEndpoint.get(
       "listEventMaps",
       "/guilds/:guildId/events/:eventId/maps",
       {
         params: EventPath,
+        query: Schema.Struct({
+          heroId: Schema.optionalKey(
+            Schema.NonEmptyString.check(Schema.isMaxLength(128)),
+          ),
+        }),
         success: EventMapsResponse,
         error: httpErrors(404),
       },
     )
       .annotate(OpenApi.Summary, "Get event maps")
-      .annotate(OpenApi.Description, "Map assignments grouped by hero."),
+      .annotate(
+        OpenApi.Description,
+        "Map assignments grouped by target. Supply heroId to fetch one visible target.",
+      ),
     HttpApiEndpoint.post(
       "recalculateEventPoints",
       "/guilds/:guildId/events/:eventId/recalculate-points",
       {
         params: EventPath,
-        success: SuccessResponse,
-        error: httpErrors(404),
+        query: RecalculationQuery,
+        success: RecalculationResponse,
+        error: httpErrors(404, 409, 400),
       },
     )
       .annotate(OpenApi.Summary, "Recalculate event points")
       .annotate(
         OpenApi.Description,
-        "Recalculates every kill's points with the current rules.",
+        "Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.",
       ),
+    HttpApiEndpoint.post(
+      "correctEventAttendance",
+      "/guilds/:guildId/events/:eventId/kills/:killId/attendance",
+      {
+        params: EventKillPath,
+        payload: CorrectEventAttendance,
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(404, 409, 400),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "Correct a Member's credited interval and recalculate this settlement",
+    ),
     HttpApiEndpoint.post(
       "assignEventMember",
       "/guilds/:guildId/events/:eventId/maps/:mapId/assign",
@@ -160,6 +264,58 @@ export class EventsGroup extends apiGroup("events")
         OpenApi.Description,
         "Removes the member given by `memberId`, or every assigned member when it is omitted.",
       ),
+    HttpApiEndpoint.post(
+      "clearEventHeroAssignments",
+      "/guilds/:guildId/events/:eventId/heroes/:heroId/clear-assignments",
+      {
+        params: EventHeroPath,
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(400, 403, 404, 409),
+      },
+    ).annotate(OpenApi.Summary, "Clear all assignments for a target"),
+    HttpApiEndpoint.post(
+      "resetRespawnWindow",
+      "/guilds/:guildId/events/:eventId/heroes/:heroId/reset-respawn-window",
+      {
+        params: EventHeroPath,
+        payload: Schema.Struct({
+          reason: Schema.NonEmptyString,
+          windowId: Schema.optionalKey(Schema.NonEmptyString),
+        }),
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(400, 403, 404, 409),
+      },
+    ).annotate(OpenApi.Summary, "Cancel an event window without credit"),
+    HttpApiEndpoint.post(
+      "requestEventRelief",
+      "/guilds/:guildId/events/:eventId/maps/:mapId/relief",
+      {
+        params: EventMapPath,
+        payload: Schema.Struct({ toMemberId: Schema.optionalKey(Schema.Int) }),
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(400, 403, 404, 409),
+      },
+    ).annotate(OpenApi.Summary, "Request a replacement"),
+    HttpApiEndpoint.post(
+      "acceptEventRelief",
+      "/guilds/:guildId/events/:eventId/maps/:mapId/relief/accept",
+      {
+        params: EventMapPath,
+        payload: Schema.Struct({ requestId: Schema.NonEmptyString }),
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(400, 403, 404, 409),
+      },
+    ).annotate(OpenApi.Summary, "Take over an assignment"),
+    HttpApiEndpoint.post(
+      "cancelEventRelief",
+      "/guilds/:guildId/events/:eventId/maps/:mapId/relief/cancel",
+      {
+        params: EventMapPath,
+        payload: Schema.Struct({ requestId: Schema.NonEmptyString }),
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(400, 403, 404, 409),
+      },
+    ).annotate(OpenApi.Summary, "Withdraw or decline a replacement request"),
     HttpApiEndpoint.post(
       "selfAssignEventMember",
       "/guilds/:guildId/events/:eventId/maps/:mapId/self-assign",
@@ -219,7 +375,7 @@ export class EventsGroup extends apiGroup("events")
       .annotate(OpenApi.Summary, "Update hero")
       .annotate(
         OpenApi.Description,
-        "Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.",
+        "Renaming moves rankings and rejects name collisions with 409. By default scoring changes start next window. Set applyScoringToWindowId to apply the new rules, multiplier and fixed first credit to the identified open window, retaining its original eligibility, guard mode and rollover. An outdated window returns 409.",
       ),
     HttpApiEndpoint.post(
       "addEventMap",
@@ -238,12 +394,25 @@ export class EventsGroup extends apiGroup("events")
         success: HttpApiSchema.Empty(200),
       },
     ).annotate(OpenApi.Summary, "Delete map"),
+    HttpApiEndpoint.put(
+      "updateEventSpots",
+      "/guilds/:guildId/events/:eventId/maps/:mapId/spots",
+      {
+        params: EventMapPath,
+        payload: UpdateEventSpotsRequest,
+        success: HttpApiSchema.Empty(200),
+        error: httpErrors(409),
+      },
+    ).annotate(
+      OpenApi.Summary,
+      "Replace or clear a target map's private checkpoints",
+    ),
     HttpApiEndpoint.get(
       "getEventLocations",
       "/guilds/:guildId/events/:eventId/heroes/:heroId/locations",
       {
         params: EventHeroPath,
-        success: HttpApiSchema.Empty(200),
+        success: EventLocationsResponse,
       },
     )
       .annotate(OpenApi.Summary, "Get hero locations")
@@ -350,6 +519,7 @@ export class EventsGroup extends apiGroup("events")
       "/guilds/:guildId/events/:eventId/ranking",
       {
         params: EventPath,
+        query: RankingPeriodQuery,
         success: EventRankingResponse,
         error: httpErrors(404),
       },
@@ -374,7 +544,7 @@ export class EventsGroup extends apiGroup("events")
       "/guilds/:guildId/events/:eventId/timers",
       {
         params: EventPath,
-        query: EventTimersQuery,
+
         success: EventTimersResponse,
         error: httpErrors(404),
       },

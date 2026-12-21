@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { eventHeroScope } from "#src/events/event-scope-query";
-import { makeEventReadInvalidator } from "#src/events/catalog/event-cache-invalidation";
+import { makeEventReadInvalidator } from "#src/events/catalog/event-read-cache.service";
 import { makeEventMapRead } from "#src/events/catalog/event-map-read";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
@@ -15,7 +15,7 @@ import type { RedisService } from "#src/redis/redis.service";
 
 export const makeEventCatalogLookups = (
   database: typeof ApiDatabase.Service,
-  redis: Pick<RedisService, "invalidateScopes" | "deleteByPattern">,
+  redis: Pick<RedisService, "invalidateScopes">,
 ) => {
   const query = adapterOperation("events.catalog.drizzle");
 

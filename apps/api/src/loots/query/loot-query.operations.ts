@@ -32,13 +32,14 @@ type LootQueryRecord = Effect.Success<
   ReturnType<LootQueryPersistence["findMany"]>
 >[number];
 
-export type LootNpcNameSummary = Effect.Success<
-  ReturnType<LootQueryPersistence["summarizeByNpcName"]>
+export type EventLootSummary = Effect.Success<
+  ReturnType<LootQueryPersistence["summarizeEventLoots"]>
 >;
 
-export type LootListParams = Omit<LootsQuery, "cursor"> & {
-  readonly cursor?: number;
-};
+export type LootListParams = Omit<LootsQuery, "cursor"> &
+  Pick<LootQueryFilters, "eventScope"> & {
+    readonly cursor?: number;
+  };
 
 type QueryEffect<A> = Effect.Effect<A, OperationError>;
 
@@ -71,12 +72,12 @@ export interface LootQueryOperations {
     roles: Role[],
     options: { readonly hid: string; readonly world?: string },
   ) => QueryEffect<LootItemDto | null>;
-  readonly summarizeLootsByNpcName: (
+  readonly summarizeEventLoots: (
     guild: Guild,
     permissions: Capability[],
     roles: Role[],
     filters: LootQueryFilters,
-  ) => QueryEffect<LootNpcNameSummary>;
+  ) => QueryEffect<EventLootSummary>;
 }
 
 const mapLoot = (guildId: string, loot: LootQueryRecord): LootQueryResult => ({
@@ -153,6 +154,7 @@ export const makeLootQueryOperations = (
             permissions,
             roles,
             filters: {
+              eventScope: params.eventScope,
               npcTypes: params.npcTypes ?? [],
               npcs: params.npcs ?? [],
               players: params.players ?? [],
@@ -218,10 +220,10 @@ export const makeLootQueryOperations = (
       ).pipe(Effect.map((item) => (item ? mapItem(item) : null)));
     },
 
-    summarizeLootsByNpcName: (guild, permissions, roles, filters) =>
+    summarizeEventLoots: (guild, permissions, roles, filters) =>
       attempt(
         "loots.query.npcSummary",
-        persistence.summarizeByNpcName({
+        persistence.summarizeEventLoots({
           guildId: guild.id,
           permissions,
           roles,

@@ -1,3 +1,4 @@
+import { MapRelief } from "./map-relief";
 import { MapCardSelfAssignButton } from "./map-card-self-assign-button";
 import { MapCardPlayers } from "./map-card-players";
 import { MapCardAssignees } from "./map-card-assignees";
@@ -23,14 +24,16 @@ import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main
 import { MapCoverageTimer } from "./map-coverage-timer";
 
 import {
-  getPlayersOnMap,
+  onEventMap,
   type STATUS_STYLES,
   WINDOW_CLOSED_STYLE,
   type MapStatus,
+  type GuardPolicy,
 } from "./map-status";
 
 interface MapCardProps {
   map: EventMap;
+  policy?: GuardPolicy;
   status: MapStatus;
   style: (typeof STATUS_STYLES)[MapStatus];
   canManage: boolean;
@@ -50,6 +53,7 @@ interface MapCardProps {
 
 export const MapCard = ({
   map,
+  policy,
   status,
   style,
   canManage,
@@ -85,10 +89,14 @@ export const MapCard = ({
     await changeAssignment(action).finally(() => setPendingAction(null));
   };
 
-  const assignedMembers = map.assignedMembers ?? [];
+  const assignedMembers = map.assignedMembers;
   const isAssignedToMe = assignedMembers.some((m) => m.id === currentMemberId);
 
-  const playersOnMap = getPlayersOnMap(map.mapName, presenceData);
+  const playersOnMap = presenceData
+    ? Array.from(presenceData.values()).flatMap((players) =>
+        players.filter((player) => onEventMap(map, player)),
+      )
+    : [];
 
   const { isEnabled: isAssignmentEnabled, formattedTime: countdownTime } =
     useAssignmentCountdown(assignmentDisabled, assignmentEnabledAt);
@@ -139,13 +147,15 @@ export const MapCard = ({
   return (
     <div
       className={cn("transition-colors", effectiveStyle.bg)}
+      role="group"
+      aria-label={map.mapName}
       data-map-card={map.id}
     >
       {/* oxlint-disable-next-line react-doctor/no-static-element-interactions -- double-click is a pointer shortcut for the assign button in this row, which stays the accessible control */}
       <div
         className={cn(
           "grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2",
-          isAssignmentEnabled && "cursor-pointer",
+          isAssignmentEnabled && canJoin && "cursor-pointer",
         )}
         onMouseDown={(event) => {
           if (event.detail > 1) event.preventDefault();
@@ -169,14 +179,18 @@ export const MapCard = ({
         </div>
 
         <div
-          className="col-start-1 row-start-2 mt-1 flex h-5 min-w-0 items-center gap-2"
+          className="col-start-1 row-start-2 mt-1 flex min-h-5 flex-wrap min-w-0 items-center gap-2"
           data-map-assignment-row
         >
-          <MapCardAssignees
-            map={map}
-            presenceData={presenceData}
-            windowStatus={windowStatus}
-          />
+          <span className="text-xs">{t(`events.guard.${status}`)}</span>
+          {map.assignedMembers.length > 0 && (
+            <MapCardAssignees
+              policy={policy}
+              map={map}
+              presenceData={presenceData}
+              windowStatus={windowStatus}
+            />
+          )}
         </div>
 
         <div
@@ -222,6 +236,16 @@ export const MapCard = ({
         </div>
       </div>
 
+      {canJoin &&
+        currentMemberId !== undefined &&
+        (isAssignedToMe || Boolean(map.reliefRequests?.length)) && (
+          <MapRelief
+            onConfirm={() => void runAssignment("assign")}
+            map={map}
+            memberId={currentMemberId}
+            assigned={isAssignedToMe}
+          />
+        )}
       {isExpanded && playersOnMap.length > 0 && (
         <MapCardPlayers players={playersOnMap} />
       )}

@@ -1,5 +1,11 @@
-import { selectEventKillPoints } from "#src/events/kills/event-point-query";
-
+import {
+  selectedKills,
+  confirmedPoint,
+  pointTotals,
+  type ScoreFilter,
+} from "./event-ranking-query.js";
+import { recordEventAction } from "#src/events/event-audit";
+import { scoringTargetColumns } from "./event-scoring-revision.js";
 import {
   and,
   asc,
@@ -7,6 +13,7 @@ import {
   gte,
   inArray,
   isNull,
+  not,
   lt,
   lte,
   or,
@@ -18,6 +25,7 @@ import { chunk } from "es-toolkit";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
+  eventScoringRevisionTable,
   eventHeroNpcTable,
   eventKillPointTable,
   eventMapAssignmentHistoryTable,
@@ -25,11 +33,19 @@ import {
   eventPointsEditHistoryTable,
   eventPresenceLogTable,
   eventRankingTable,
-  eventRespawnWindowSummaryTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
 
 type Database = ApiDatabaseValue;
+
+type RankingKeys = { members: number[]; names: string[] };
+
+const rankingFilter = (eventId: string, keys: RankingKeys) =>
+  and(
+    eq(eventRankingTable.eventId, eventId),
+    inArray(eventRankingTable.heroNpcName, keys.names),
+    inArray(eventRankingTable.memberId, keys.members),
+  );
 
 type RankingInsert = typeof eventRankingTable.$inferInsert;
 
@@ -68,7 +84,7 @@ const addKillToCurrentRanking = {
   totalPoints: increment(eventRankingTable.totalPoints),
   totalKills: increment(eventRankingTable.totalKills),
   totalTimeSeconds: increment(eventRankingTable.totalTimeSeconds),
-  avgAfkPercentage: sql`floor(((${eventRankingTable.avgAfkPercentage} * ${eventRankingTable.totalKills} + ${excluded(eventRankingTable.avgAfkPercentage)} * ${excluded(eventRankingTable.totalKills)}) / (${eventRankingTable.totalKills} + ${excluded(eventRankingTable.totalKills)})) * 100 + 0.5) / 100`,
+  avgAfkPercentage: sql`case when ${eventRankingTable.totalKills} + ${excluded(eventRankingTable.totalKills)} = 0 then 0 else floor(((${eventRankingTable.avgAfkPercentage} * ${eventRankingTable.totalKills} + ${excluded(eventRankingTable.avgAfkPercentage)} * ${excluded(eventRankingTable.totalKills)}) / (${eventRankingTable.totalKills} + ${excluded(eventRankingTable.totalKills)})) * 100 + 0.5) / 100 end`,
   pointsModified: sql`${eventRankingTable.pointsModified} or ${excluded(eventRankingTable.pointsModified)}`,
   updatedAt: excluded(eventRankingTable.updatedAt),
 };
@@ -94,6 +110,24 @@ export const addRankingRows = (
     { discard: true },
   );
 
+export function withEventLock<A>(
+  database: Database,
+  eventId: string,
+  work: Effect.Effect<A, unknown>,
+) {
+  return database.transaction((transaction) =>
+    Effect.gen(function* () {
+      yield* transaction
+        .select({ id: eventTable.id })
+        .from(eventTable)
+        .where(eq(eventTable.id, eventId))
+        .for("update");
+
+      return yield* work;
+    }),
+  );
+}
+
 export const makeEventPointsStore = (database: ApiDatabaseValue) => {
   function run<A>(
     operation: (database: Database) => Effect.Effect<A, unknown>,
@@ -116,18 +150,19 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     ).pipe(Effect.map((rows) => rows[0] ?? null));
   }
 
-  function findRankings(eventId: string) {
+  function findRankings(eventId: string, keys: RankingKeys) {
     return run((database) =>
       database
         .select()
         .from(eventRankingTable)
-        .where(eq(eventRankingTable.eventId, eventId)),
+        .where(rankingFilter(eventId, keys)),
     );
   }
 
   function findRankingAdjustments(
     eventId: string,
     legacyKillPointsBefore: Date,
+    keys: RankingKeys,
   ) {
     return run((database) =>
       database
@@ -145,7 +180,7 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
         )
         .where(
           and(
-            eq(eventRankingTable.eventId, eventId),
+            rankingFilter(eventId, keys),
             or(
               eq(eventPointsEditHistoryTable.editType, "RANKING"),
               and(
@@ -182,7 +217,10 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
       database.transaction((transaction) =>
         Effect.gen(function* () {
           const kills = yield* transaction
-            .select({ heroNpcName: eventHeroNpcTable.npcName })
+            .select({
+              heroNpcName: eventHeroNpcTable.npcName,
+              outcome: eventHeroKillTable.outcome,
+            })
             .from(eventHeroKillTable)
             .innerJoin(
               eventHeroNpcTable,
@@ -205,7 +243,7 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
               memberId: entry.memberId,
               heroNpcName,
               totalPoints: entry.points,
-              totalKills: 1,
+              totalKills: kills[0]?.outcome === "EFFORT" ? 0 : 1,
               totalTimeSeconds: entry.trackingSeconds,
               avgAfkPercentage: entry.afkPercentage,
               pointsModified: entry.pointsModified,
@@ -220,13 +258,94 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     );
   }
 
-  function findKillPointsForEvent(eventId: string) {
-    return Effect.gen(function* () {
-      const rows = yield* run((database) =>
-        selectEventKillPoints(database).where(
+  function findRankingCarry(
+    eventId: string,
+    scope: ScoreFilter,
+    keys: RankingKeys,
+  ) {
+    const selection = selectedKills(scope);
+
+    if (!selection || keys.members.length === 0) return Effect.succeed([]);
+
+    return database
+      .select({
+        memberId: eventKillPointTable.memberId,
+        heroNpcName: eventHeroNpcTable.npcName,
+        ...pointTotals,
+        afkSum:
+          sql<number>`coalesce(sum(${eventKillPointTable.afkPercentage}) filter (where ${eventHeroKillTable.outcome}='KILL'),0)`.mapWith(
+            Number,
+          ),
+      })
+      .from(eventKillPointTable)
+      .innerJoin(
+        eventHeroKillTable,
+        eq(eventHeroKillTable.id, eventKillPointTable.killId),
+      )
+      .innerJoin(
+        eventHeroNpcTable,
+        eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+      )
+      .where(
+        and(
           eq(eventHeroNpcTable.eventId, eventId),
+          inArray(eventHeroNpcTable.npcName, keys.names),
+          inArray(eventKillPointTable.memberId, keys.members),
+          confirmedPoint,
+          not(selection),
         ),
-      );
+      )
+      .groupBy(eventKillPointTable.memberId, eventHeroNpcTable.npcName);
+  }
+
+  function findKillPointsForEvent(eventId: string, scope: ScoreFilter) {
+    return Effect.gen(function* () {
+      const rows = yield* database
+        .select({
+          point: {
+            id: eventKillPointTable.id,
+            points: eventKillPointTable.points,
+            trackingDurationSeconds:
+              eventKillPointTable.trackingDurationSeconds,
+            memberId: eventKillPointTable.memberId,
+            killId: eventKillPointTable.killId,
+            manualAdjustmentPoints: eventKillPointTable.manualAdjustmentPoints,
+            timeOnMapSeconds: eventKillPointTable.timeOnMapSeconds,
+            afkPercentage: eventKillPointTable.afkPercentage,
+            wasPresent: eventKillPointTable.wasPresent,
+            confirmedAt: eventKillPointTable.confirmedAt,
+            confirmationDeadlineAt: eventKillPointTable.confirmationDeadlineAt,
+          },
+          kill: {
+            id: eventHeroKillTable.id,
+            killedAt: eventHeroKillTable.killedAt,
+            minSpawnTimeAtKill: eventHeroKillTable.minSpawnTimeAtKill,
+            maxSpawnTimeAtKill: eventHeroKillTable.maxSpawnTimeAtKill,
+            outcome: eventHeroKillTable.outcome,
+          },
+          hero: {
+            id: eventHeroNpcTable.id,
+            npcName: eventHeroNpcTable.npcName,
+            ...scoringTargetColumns,
+          },
+        })
+        .from(eventKillPointTable)
+        .innerJoin(
+          eventHeroKillTable,
+          eq(eventHeroKillTable.id, eventKillPointTable.killId),
+        )
+        .innerJoin(
+          eventHeroNpcTable,
+          eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+        )
+        .where(
+          and(
+            eq(eventHeroNpcTable.eventId, eventId),
+            scope.heroId ? eq(eventHeroNpcTable.id, scope.heroId) : undefined,
+            selectedKills(scope),
+          ),
+        )
+        .orderBy(asc(eventKillPointTable.id));
 
       const heroIds = [...new Set(rows.map(({ hero }) => hero.id))];
 
@@ -258,18 +377,25 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     });
   }
 
-  function findWindowSummaries(killIds: string[]) {
-    if (killIds.length === 0) return Effect.succeed([]);
-
-    return run((database) =>
+  function findScoringEvidence(eventId: string, killIds: string[]) {
+    return Effect.forEach(chunk(killIds, POINTS_BATCH_SIZE), (batch) =>
       database
         .select({
-          killId: eventRespawnWindowSummaryTable.killId,
-          windowOpenedAt: eventRespawnWindowSummaryTable.windowOpenedAt,
+          id: eventHeroKillTable.id,
+          evidence: eventHeroKillTable.scoringEvidence,
         })
-        .from(eventRespawnWindowSummaryTable)
-        .where(inArray(eventRespawnWindowSummaryTable.killId, killIds)),
-    );
+        .from(eventHeroKillTable)
+        .innerJoin(
+          eventHeroNpcTable,
+          eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+        )
+        .where(
+          and(
+            eq(eventHeroNpcTable.eventId, eventId),
+            inArray(eventHeroKillTable.id, batch),
+          ),
+        ),
+    ).pipe(Effect.map((rows) => rows.flat()));
   }
 
   function findAssignments(
@@ -316,10 +442,27 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
       creates: Omit<RankingInsert, "id" | "updatedAt">[];
       deletes: string[];
     },
+    revisions: Array<{
+      revision: typeof eventScoringRevisionTable.$inferInsert;
+      killIds: string[];
+    }>,
   ) {
     return run((database) =>
       database.transaction((transaction) =>
         Effect.gen(function* () {
+          for (const { revision, killIds } of revisions) {
+            yield* transaction
+              .insert(eventScoringRevisionTable)
+              .values(revision)
+              .onConflictDoNothing();
+
+            for (const batch of chunk(killIds, POINTS_BATCH_SIZE))
+              yield* transaction
+                .update(eventHeroKillTable)
+                .set({ scoringRevisionId: revision.id })
+                .where(inArray(eventHeroKillTable.id, batch));
+          }
+
           for (const batch of chunk(killPointUpdates, POINTS_BATCH_SIZE))
             yield* transaction
               .update(eventKillPointTable)
@@ -382,54 +525,42 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
             yield* transaction
               .delete(eventRankingTable)
               .where(inArray(eventRankingTable.id, batch));
+          yield* recordEventAction(transaction);
         }),
       ),
     );
   }
 
-  function findMaps(heroNpcId: string) {
-    return run((database) =>
-      database
-        .select({ id: eventMapTable.id, mapName: eventMapTable.mapName })
-        .from(eventMapTable)
-        .where(eq(eventMapTable.heroNpcId, heroNpcId)),
-    );
-  }
-
   function findPresenceLogs(
     mapIds: string[],
-    memberIds: number[] | undefined,
+    memberIds: number[],
+    until: Date,
     since?: Date,
   ) {
-    if (mapIds.length === 0) return Effect.succeed([]);
+    if (!mapIds.length || !memberIds.length) return Effect.succeed([]);
 
-    return run((database) =>
-      database
-        .select()
-        .from(eventPresenceLogTable)
-        .where(
-          and(
-            inArray(eventPresenceLogTable.mapId, mapIds),
-            memberIds
-              ? inArray(eventPresenceLogTable.memberId, memberIds)
-              : undefined,
-            since
-              ? or(
-                  gte(eventPresenceLogTable.startedAt, since),
-                  gte(eventPresenceLogTable.endedAt, since),
-                  and(
-                    isNull(eventPresenceLogTable.endedAt),
-                    lte(eventPresenceLogTable.startedAt, since),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(
-          asc(eventPresenceLogTable.memberId),
-          asc(eventPresenceLogTable.startedAt),
+    return database
+      .select({
+        memberId: eventPresenceLogTable.memberId,
+        mapId: eventPresenceLogTable.mapId,
+        isAfk: eventPresenceLogTable.isAfk,
+        startedAt: eventPresenceLogTable.startedAt,
+        endedAt: eventPresenceLogTable.endedAt,
+      })
+      .from(eventPresenceLogTable)
+      .where(
+        and(
+          inArray(eventPresenceLogTable.mapId, mapIds),
+          inArray(eventPresenceLogTable.memberId, memberIds),
+          lt(eventPresenceLogTable.startedAt, until),
+          since
+            ? or(
+                isNull(eventPresenceLogTable.endedAt),
+                gte(eventPresenceLogTable.endedAt, since),
+              )
+            : undefined,
         ),
-    );
+      );
   }
 
   return {
@@ -438,11 +569,13 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     findAssignments,
     findEvent,
     findKillPointsForEvent,
-    findMaps,
     findPresenceLogs,
     findRankingAdjustments,
     findRankings,
-    findWindowSummaries,
+    findRankingCarry,
+    findScoringEvidence,
+    withEventLock: <A>(eventId: string, work: Effect.Effect<A, unknown>) =>
+      withEventLock(database, eventId, work),
   };
 };
 

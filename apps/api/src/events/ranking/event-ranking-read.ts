@@ -1,3 +1,8 @@
+import {
+  selectedKills,
+  confirmedPoint,
+  pointTotals,
+} from "../kills/event-ranking-query.js";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
@@ -5,10 +10,13 @@ import {
   displayRolesByMember,
 } from "#src/members/member-display-role";
 import { roundEventDisplayValue } from "#src/events/round-event-display-value";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
+  eventHeroKillTable,
+  eventHeroNpcTable,
+  eventKillPointTable,
   eventPointsEditHistoryTable,
   eventRankingTable,
   eventTable,
@@ -18,6 +26,8 @@ import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { findMemberNames } from "#src/members/member-names";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { MemberSummary } from "#src/contracts/shared";
+
+type RankingPeriod = { from?: string; to?: string };
 
 const CachedEventRankingResponse = Schema.Array(
   Schema.Struct({
@@ -48,7 +58,73 @@ export const makeEventRankingRead = (
   database: typeof ApiDatabase.Service,
   cache: EventReadCache,
 ) => {
-  const getRankingUncached = (guildId: string, eventId: string) =>
+  const periodRanking = (
+    guildId: string,
+    eventId: string,
+    period: RankingPeriod,
+  ) => {
+    return database
+      .select({
+        ranking: {
+          id: eventRankingTable.id,
+          eventId: eventRankingTable.eventId,
+          memberId: eventRankingTable.memberId,
+          heroNpcName: eventRankingTable.heroNpcName,
+          ...pointTotals,
+          manualAdjustmentPoints:
+            sql<number>`sum(${eventKillPointTable.manualAdjustmentPoints})`.mapWith(
+              Number,
+            ),
+          avgAfkPercentage:
+            sql<number>`coalesce(avg(${eventKillPointTable.afkPercentage}) filter (where ${eventHeroKillTable.outcome}='KILL'),0)`.mapWith(
+              Number,
+            ),
+          updatedAt: eventRankingTable.updatedAt,
+        },
+        member: memberTable,
+      })
+      .from(eventRankingTable)
+      .innerJoin(
+        memberTable,
+        and(
+          eq(memberTable.id, eventRankingTable.memberId),
+          eq(memberTable.guildId, guildId),
+        ),
+      )
+      .innerJoin(
+        eventHeroNpcTable,
+        and(
+          eq(eventHeroNpcTable.eventId, eventRankingTable.eventId),
+          eq(eventHeroNpcTable.npcName, eventRankingTable.heroNpcName),
+        ),
+      )
+      .innerJoin(
+        eventHeroKillTable,
+        eq(eventHeroKillTable.heroNpcId, eventHeroNpcTable.id),
+      )
+      .innerJoin(
+        eventKillPointTable,
+        and(
+          eq(eventKillPointTable.killId, eventHeroKillTable.id),
+          eq(eventKillPointTable.memberId, eventRankingTable.memberId),
+        ),
+      )
+      .where(
+        and(
+          eq(eventRankingTable.eventId, eventId),
+          selectedKills(period),
+          confirmedPoint,
+        ),
+      )
+      .groupBy(eventRankingTable.id, memberTable.id)
+      .orderBy(desc(pointTotals.totalPoints));
+  };
+
+  const getRankingUncached = (
+    guildId: string,
+    eventId: string,
+    period: RankingPeriod,
+  ) =>
     Effect.gen(function* () {
       const eventRows = yield* database
         .select({ id: eventTable.id })
@@ -60,14 +136,24 @@ export const makeEventRankingRead = (
         return yield* new ResourceNotFoundError("Event not found");
       }
 
-      const rows = yield* database
-        .select({ ranking: eventRankingTable, member: memberTable })
-        .from(eventRankingTable)
-        .innerJoin(memberTable, eq(memberTable.id, eventRankingTable.memberId))
-        .where(eq(eventRankingTable.eventId, eventId))
-        .orderBy(desc(eventRankingTable.totalPoints));
+      const rows = yield* period.from || period.to
+        ? periodRanking(guildId, eventId, period)
+        : database
+            .select({ ranking: eventRankingTable, member: memberTable })
+            .from(eventRankingTable)
+            .innerJoin(
+              memberTable,
+              eq(memberTable.id, eventRankingTable.memberId),
+            )
+            .where(
+              and(
+                eq(eventRankingTable.eventId, eventId),
+                eq(memberTable.guildId, guildId),
+              ),
+            )
+            .orderBy(desc(eventRankingTable.totalPoints));
 
-      const memberIds = rows.map(({ member }) => member.id);
+      const memberIds = [...new Set(rows.map(({ member }) => member.id))];
 
       const roles =
         memberIds.length === 0
@@ -91,12 +177,12 @@ export const makeEventRankingRead = (
     );
 
   return {
-    getRanking(guildId: string, eventId: string) {
-      const key = cache.getEventEntry(guildId, eventId, "ranking:v2");
+    getRanking(guildId: string, eventId: string, period: RankingPeriod = {}) {
+      const key = cache.getEventEntry(guildId, eventId, "ranking:v3", period);
 
       return cache
         .getOrSet(key, CachedEventRankingResponse, () =>
-          getRankingUncached(guildId, eventId),
+          getRankingUncached(guildId, eventId, period),
         )
         .pipe(Effect.withSpan("events.ranking.read"));
     },

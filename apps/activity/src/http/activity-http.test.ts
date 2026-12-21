@@ -73,6 +73,7 @@ const readiness: ActivityReadinessValue = {
 };
 
 const unusedOnlineRepository = Layer.succeed(OnlineRepository, {
+  confirmEventPresence: () => Effect.die("Unexpected event lookup"),
   ingest: () =>
     Effect.die(new Error("Unexpected online ingest in activity route test")),
   find: () =>
@@ -326,7 +327,8 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     listGuildEvents: unused,
     getEventRanking: unused,
     getEventTimers: unused,
-    getEventWrapped: unused,
+    getEventAnalytics: unused,
+    listEventActions: unused,
     listGuildTimers: unused,
     getGuildKillStats: unused,
     getGuildTopKilledNpcs: unused,
@@ -352,7 +354,6 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     deleteUserReservation: unused,
     resetGuildTimer: unused,
     deleteGuildTimer: unused,
-    getEventWrappedCard: unused,
     listEventMaps: unused,
     selfAssignEventMap: unused,
     selfUnassignEventMap: unused,

@@ -1,4 +1,8 @@
-import { canManageGuild } from "@/lib/guild-permissions";
+import { AttendanceCorrection } from "./components/kills/attendance-correction";
+import { Button } from "@lootlog/ui/components/button";
+import { downloadEventCsv } from "./utils/event-csv";
+import { EVENT_SCORING_EVIDENCE_FACTORS } from "@lootlog/domain/scoring";
+import { canAdjustPoints, canReadMemberActivity } from "./utils/event-access";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -8,10 +12,9 @@ import { EventParticipationConfirmationDialog } from "./components/dialogs/event
 import { KillDetailSummary } from "./components/kills/kill-detail-summary";
 import { KillMapsTimelineSection } from "./components/kills/kill-maps-timeline-section";
 import { KillParticipantsCard } from "./components/kills/kill-participants-card";
-import { MatchingLootsSection } from "./components/kills/matching-loots-section";
+import { EventHeroLoots } from "./components/stats/event-hero-loots";
 import { MultipliersCard } from "./components/stats/multipliers-card";
 import { useKillDetail } from "./hooks/queries/use-kill-detail";
-import { useMatchingLoots } from "./hooks/queries/use-matching-loots";
 import { useEventHeroProfession } from "./hooks/queries/use-event-hero-profession";
 import { normalizeBonusBreakdown } from "./utils/normalize-bonus-breakdown";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -20,7 +23,10 @@ import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventLoadError } from "./components/event-load-error";
 import { EventKillDetailSkeleton } from "./event-kill-detail-skeleton";
 import { getKillDetailErrorKind } from "./utils/kill-detail-error";
-import { getKillParticipantScoring } from "./utils/scoring-applied-rules";
+import {
+  getKillParticipantScoring,
+  settlementWindow,
+} from "./utils/scoring-applied-rules";
 
 export const KillDetail = () => {
   const { t } = useTranslation();
@@ -28,7 +34,7 @@ export const KillDetail = () => {
   const isViewer = useIsViewer();
   const { data: accessPolicy } = useGuildPermissions();
 
-  const canEditPoints = canManageGuild(accessPolicy);
+  const canEditPoints = canAdjustPoints(accessPolicy);
 
   const queryGuildId = guildId ?? "";
   const queryEventId = eventId ?? "";
@@ -41,22 +47,6 @@ export const KillDetail = () => {
     heroId: queryHeroId,
     killId: queryKillId,
   });
-
-  const {
-    data: matchingLoots,
-    isLoading: isLootsLoading,
-    isError: lootsHasError,
-    isFetching: isFetchingLoots,
-    refetch: refetchLoots,
-  } = useMatchingLoots({
-    guildId: queryGuildId,
-    world: data?.kill.heroNpc.event.world ?? "",
-    killedAt: data?.kill.killedAt ?? "",
-    npcName: data?.kill.heroNpc.npcName ?? "",
-    enabled: Boolean(data),
-  });
-
-  const loots = matchingLoots ?? [];
 
   const heroProf = useEventHeroProfession({
     guildId: queryGuildId,
@@ -90,7 +80,11 @@ export const KillDetail = () => {
 
   const { kill, eventConfig } = data;
   const participants = kill.points ?? [];
-  const scoring = getKillParticipantScoring(kill, eventConfig.scoringRules);
+  const window = settlementWindow(kill);
+
+  const scoring = Number.isFinite(eventConfig.firstSpawnPoints)
+    ? null
+    : getKillParticipantScoring(kill, eventConfig.scoringRules);
 
   const getHighlightedRuleIds = () => {
     return Array.from(
@@ -136,7 +130,66 @@ export const KillDetail = () => {
             className={LIST_TILE_RULE_CLASS}
           />
         )}
+        {canEditPoints && (
+          <AttendanceCorrection
+            key={kill.id}
+            guildId={queryGuildId}
+            eventId={queryEventId}
+            kill={kill}
+          />
+        )}
         <KillDetailSummary kill={kill} heroProf={heroProf} />
+        <div className="flex justify-end p-2">
+          <Button
+            variant="chip"
+            disabled={!participants.length || Boolean(error)}
+            onClick={() =>
+              downloadEventCsv("settlement", [
+                [
+                  t("events.kills.monster"),
+                  t("events.kills.date"),
+                  t("events.statistics.outcome"),
+                  t("events.ranking.player"),
+                  t("events.kills.kpiPoints"),
+                  t("events.period.totalTimeSeconds"),
+                  t("events.kills.pointsTooltip.basePoints"),
+                  t("events.kills.pointsTooltip.manualAdjustment"),
+                  ...EVENT_SCORING_EVIDENCE_FACTORS.map((factor) =>
+                    t("events.scoring.factor." + factor),
+                  ),
+                ],
+                ...participants.map((row) => {
+                  const personal = canReadMemberActivity(
+                    accessPolicy,
+                    isViewer(row.member.userId),
+                  );
+
+                  return [
+                    kill.heroNpc.npcName,
+                    kill.killedAt,
+                    kill.outcome
+                      ? t("events.statistics." + kill.outcome)
+                      : null,
+                    row.member.name,
+                    row.points,
+                    row.trackingDurationSeconds,
+                    personal ? row.basePoints : null,
+                    personal ? row.manualAdjustmentPoints : null,
+                    ...EVENT_SCORING_EVIDENCE_FACTORS.map((factor) => {
+                      const value = row.evidence?.[factor];
+
+                      return personal && value !== null && value !== undefined
+                        ? t("events.scoring.booleanValue." + String(value))
+                        : null;
+                    }),
+                  ];
+                }),
+              ])
+            }
+          >
+            {t("events.statistics.csv")}
+          </Button>
+        </div>
 
         <KillDetailColumns
           participants={
@@ -155,27 +208,27 @@ export const KillDetail = () => {
               heroId={queryHeroId}
               killId={queryKillId}
               minSpawnTimeAtKill={kill.minSpawnTimeAtKill}
-              killedAt={kill.killedAt}
+              endTime={window.end}
               t={t}
             />
           }
           rules={
             <MultipliersCard
               eventConfig={eventConfig}
+              hasAnalysis={scoring !== null}
               highlightedRuleIds={highlightedRuleIds}
               t={t}
             />
           }
           loots={
-            <MatchingLootsSection
-              loots={loots}
-              isLoading={isLootsLoading}
-              hasError={lootsHasError}
-              onRetry={() => void refetchLoots()}
-              isRetrying={isFetchingLoots}
-              guildId={queryGuildId}
-              npcName={kill.heroNpc.npcName}
-            />
+            kill.outcome !== "EFFORT" && (
+              <EventHeroLoots
+                guildId={queryGuildId}
+                eventId={queryEventId}
+                heroId={queryHeroId}
+                killId={queryKillId}
+              />
+            )
           }
         />
       </ScrollArea>

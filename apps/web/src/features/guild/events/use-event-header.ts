@@ -1,4 +1,3 @@
-import { canManageGuild } from "@/lib/guild-permissions";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import {
   type EventOverviewResponseDto,
@@ -7,15 +6,16 @@ import {
   useShowEvent,
   useUpdateEvent,
 } from "@lootlog/client/main";
-import {
-  normalizeEventScoringMode,
-  normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { toast } from "@lootlog/ui/lib/toast";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { canManageEvent } from "./utils/event-access";
+import {
+  canManageEvent,
+  canRemoveEvent,
+  canConfigureScoring,
+} from "./utils/event-access";
 import {
   EVENT_STATUS_PRESENTATION,
   getEventStatusAtTimestamp,
@@ -64,18 +64,6 @@ const getEventStatusView = (
     pinActionLabel,
     statusLabel: t(labelKey),
     statusVariant: badgeVariant,
-  };
-};
-
-const getEventScoring = (event: EventOverview | undefined) => {
-  const scoringMode = normalizeEventScoringMode(event?.scoringMode);
-
-  return {
-    scoringMode,
-    scoringRules:
-      scoringMode === "ADVANCED"
-        ? normalizeEventScoringRules(event?.scoringRules)
-        : null,
   };
 };
 
@@ -137,10 +125,6 @@ export const useEventHeader = () => {
   const [endDialogOpen, setEndDialogOpen] = useState(false);
   const [resumeDialogOpen, setResumeDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [rulesDialogOpen, setRulesDialogOpen] = useState(false);
-  const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
-
-  const { scoringMode, scoringRules } = getEventScoring(event);
 
   const {
     isActive: isEventActive,
@@ -151,7 +135,9 @@ export const useEventHeader = () => {
 
   const navigateToEventEdit = () => {
     navigate({
-      to: "/$guildId/events/$eventId/edit",
+      to: canManageEvent(accessPolicy)
+        ? "/$guildId/events/$eventId/edit/settings"
+        : "/$guildId/events/$eventId/edit/scoring",
       params: { guildId: queryGuildId, eventId: queryEventId },
     });
   };
@@ -179,19 +165,25 @@ export const useEventHeader = () => {
     updateEvent,
     deleteEvent,
     canManage: canManageEvent(accessPolicy),
-    canDeleteEvent: canManageGuild(accessPolicy),
+    canScore: canConfigureScoring(accessPolicy),
+    changeStatus: async (status: "PUBLISHED" | "ARCHIVED") => {
+      try {
+        await updateEvent.mutateAsync({
+          pathParams: { guildId: queryGuildId, eventId: queryEventId },
+          data: { status, expectedUpdatedAt: event?.updatedAt },
+        });
+        toast.success(t("events.settings.saveSuccess"));
+      } catch {
+        toast.error(t("events.statusError"));
+      }
+    },
+    canDeleteEvent: canRemoveEvent(accessPolicy),
     endDialogOpen,
     setEndDialogOpen,
     resumeDialogOpen,
     setResumeDialogOpen,
     deleteDialogOpen,
     setDeleteDialogOpen,
-    rulesDialogOpen,
-    setRulesDialogOpen,
-    summaryDialogOpen,
-    setSummaryDialogOpen,
-    scoringMode,
-    scoringRules,
     eventStatusVariant,
     eventStatusLabel,
     eventDateRangeLabel: getEventDateRangeLabel(event, t),

@@ -1,14 +1,25 @@
+import { alias } from "drizzle-orm/pg-core";
 import {
   adapterOperation,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
 import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
-import { extractEventTimerNpc } from "#src/events/respawn/event-timer-npc";
-import { isObjectRecord } from "@lootlog/schema/records";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { indexEventTimers } from "#src/events/respawn/event-timer-npc";
+import { getEventHeroNpcId } from "@lootlog/domain/npc-identity";
+import {
+  or,
+  and,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
+  eventWindowTable,
   eventHeroKillTable,
   eventHeroNpcTable,
   eventTable,
@@ -33,17 +44,23 @@ export const makeEventHeroSummary = (
         database
           .select({
             world: eventTable.world,
+            startsAt: eventTable.startsAt,
             hero: {
               id: eventHeroNpcTable.id,
               npcId: eventHeroNpcTable.npcId,
               npcName: eventHeroNpcTable.npcName,
+              npcIcon: eventHeroNpcTable.npcIcon,
+              npcType: eventHeroNpcTable.npcType,
               npcLvl: eventHeroNpcTable.npcLvl,
             },
           })
           .from(eventTable)
           .leftJoin(
             eventHeroNpcTable,
-            eq(eventHeroNpcTable.eventId, eventTable.id),
+            and(
+              isNull(eventHeroNpcTable.retiredAt),
+              eq(eventHeroNpcTable.eventId, eventTable.id),
+            ),
           )
           .where(
             and(eq(eventTable.id, eventId), eq(eventTable.guildId, guildId)),
@@ -56,6 +73,7 @@ export const makeEventHeroSummary = (
 
       return {
         world: event.world,
+        startsAt: event.startsAt,
         heroNpcs: rows.flatMap(({ hero }) => (hero ? [hero] : [])),
       };
     });
@@ -84,29 +102,89 @@ export const makeEventHeroSummary = (
     getTimers: Effect.fn("listEventHeroTimers")(function* (
       guild: { id: string },
       eventId: string,
-      world: string,
     ) {
-      const { heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
+      const { heroNpcs, world, startsAt } = yield* eventWithHeroes(
+        guild.id,
+        eventId,
+      );
 
       if (heroNpcs.length === 0) return [];
 
-      const values = yield* timers.getTimersForEventHeroFilters(
-        guild.id,
-        world,
-        heroNpcs,
+      const last = alias(eventWindowTable, "last_event_window");
+
+      const [values, windows] = yield* Effect.all(
+        [
+          timers.getTimersForEventHeroFilters(guild.id, world, heroNpcs),
+          query(
+            "events.heroSummary.windows",
+            database
+              .select({
+                id: eventWindowTable.id,
+                heroNpcId: eventWindowTable.heroNpcId,
+                minSpawnTime: eventWindowTable.minSpawnTime,
+                maxSpawnTime: eventWindowTable.maxSpawnTime,
+                outcome: eventWindowTable.outcome,
+              })
+              .from(eventWindowTable)
+              .where(
+                and(
+                  inArray(
+                    eventWindowTable.heroNpcId,
+                    heroNpcs.map((hero) => hero.id),
+                  ),
+                  or(
+                    isNull(eventWindowTable.closedAt),
+                    eq(
+                      eventWindowTable.id,
+                      database
+                        .select({ id: last.id })
+                        .from(last)
+                        .where(eq(last.heroNpcId, eventWindowTable.heroNpcId))
+                        .orderBy(desc(last.openedAt))
+                        .limit(1),
+                    ),
+                  ),
+                ),
+              )
+              .orderBy(desc(eventWindowTable.openedAt)),
+          ),
+        ],
+        { concurrency: 2 },
       );
 
-      return values.map((timer) => {
-        const npc = isObjectRecord(timer.npc) ? timer.npc : {};
+      const byTarget = Map.groupBy(windows, (row) => row.heroNpcId);
+      const sharedTimer = indexEventTimers(heroNpcs, values, startsAt);
 
-        return {
-          npcLvl: Schema.is(Schema.Finite)(npc.lvl) ? npc.lvl : null,
-          npcId: timer.npcId,
-          world: timer.world,
-          minSpawnTime: timer.minSpawnTime,
-          maxSpawnTime: timer.maxSpawnTime,
-          npc: extractEventTimerNpc(timer.npc),
-        };
+      return heroNpcs.flatMap((hero) => {
+        const local = byTarget.get(hero.id) ?? [];
+        const active = local.find((row) => row.outcome === null);
+
+        const reviews = local.flatMap(
+          ({ id, minSpawnTime, maxSpawnTime, outcome }) =>
+            outcome === "REVIEW" ? [{ id, minSpawnTime, maxSpawnTime }] : [],
+        );
+
+        const shared = local.length === 0 ? sharedTimer(hero) : undefined;
+        const timer = active ?? reviews[0] ?? shared;
+
+        if (!timer) return [];
+
+        return [
+          {
+            sharedType: shared ? (shared.type ?? hero.npcType) : null,
+            sharedLevel: shared?.level ?? hero.npcLvl,
+            heroId: hero.id,
+            windowId: active?.id ?? null,
+            reviewOnly: !active && reviews.length > 0,
+            reviews,
+            npcLvl: hero.npcLvl ?? shared?.level ?? null,
+            npcId: shared?.npcId ?? getEventHeroNpcId(hero),
+            world,
+            minSpawnTime: timer.minSpawnTime,
+            maxSpawnTime: timer.maxSpawnTime,
+            npc: shared?.npc ?? { name: hero.npcName, icon: hero.npcIcon },
+          },
+        ];
       });
     }),
 
@@ -130,7 +208,12 @@ export const makeEventHeroSummary = (
                       count: sql<number>`count(*)`,
                     })
                     .from(eventHeroKillTable)
-                    .where(inArray(eventHeroKillTable.heroNpcId, heroIds))
+                    .where(
+                      and(
+                        inArray(eventHeroKillTable.heroNpcId, heroIds),
+                        eq(eventHeroKillTable.outcome, "KILL"),
+                      ),
+                    )
                     .groupBy(eventHeroKillTable.heroNpcId),
                 );
 

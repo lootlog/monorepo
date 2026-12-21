@@ -1,3 +1,4 @@
+import { ScoringEvidenceFields } from "./scoring-evidence-fields";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@lootlog/ui/components/input";
@@ -240,6 +241,31 @@ export const ScoringSimulatorManualInputs = ({
           </div>
         </ScoringField>
       </div>
+      {(["concurrentMaps", "concurrentCharacters"] as const).map((factor) => (
+        <ScoringField
+          key={factor}
+          label={t("events.scoring.factor." + factor)}
+          htmlFor={fieldId + factor}
+        >
+          <Input
+            id={fieldId + factor}
+            type="number"
+            min={0}
+            step={1}
+            value={simulator.peaks[factor]}
+            onChange={(event) =>
+              simulator.setPeaks({
+                ...simulator.peaks,
+                [factor]: Number(event.target.value),
+              })
+            }
+          />
+        </ScoringField>
+      ))}
+      <ScoringEvidenceFields
+        evidence={simulator.evidence}
+        onChange={simulator.setEvidence}
+      />
     </div>
   );
 };

@@ -23,6 +23,11 @@ const png = Uint8Array.from([137, 80, 78, 71]);
 const makeData = (overrides: Partial<PublicSystemData["Service"]> = {}) =>
   PublicSystemData.of({
     healthCheck: Effect.void,
+    worldMap: {
+      atlas: Effect.succeed([]),
+      read: () => Effect.succeed([]),
+      report: () => Effect.void,
+    },
     getMaps: Effect.succeed([{ id: 1, name: "Ithan" }]),
     refreshStatsCard: () =>
       Effect.succeed({ nextRefreshAt: "2026-09-02T12:00:00.000Z" }),

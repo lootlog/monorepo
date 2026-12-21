@@ -1618,6 +1618,12 @@
                       "LOOTLOG_NOTIFICATIONS_SEND",
                       "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                       "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                      "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                      "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                      "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                      "LOOTLOG_EVENTS_MANAGE_POINTS",
+                      "LOOTLOG_EVENTS_MANAGE_SCORING",
+                      "LOOTLOG_EVENTS_DELETE",
                       "LOOTLOG_EVENTS_MANAGE",
                       "LOOTLOG_EVENTS_READ",
                       "LOOTLOG_EVENTS_WRITE",
@@ -11079,6 +11085,14 @@
             "required": true
           },
           {
+            "name": "includeStats",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "required": false
+          },
+          {
             "name": "world",
             "in": "query",
             "schema": {
@@ -11593,10 +11607,10 @@
         "x-lootlog-data": "organization"
       }
     },
-    "/guilds/{guildId}/events/{eventId}/wrapped": {
+    "/guilds/{guildId}/events/{eventId}/statistics": {
       "get": {
         "tags": ["events"],
-        "operationId": "showEventWrapped",
+        "operationId": "showEventAnalytics",
         "parameters": [
           {
             "name": "eventId",
@@ -11622,11 +11636,11 @@
         ],
         "responses": {
           "200": {
-            "description": "EventWrappedApiResponseDto",
+            "description": "EventAnalyticsApiResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventWrappedApiResponseDto"
+                  "$ref": "#/components/schemas/EventAnalyticsApiResponseDto"
                 }
               }
             }
@@ -11689,8 +11703,8 @@
             }
           }
         },
-        "description": "Get cached event wrapped summary with loot, coverage and member highlights",
-        "summary": "Get event wrapped summary",
+        "description": "Get cached event analytics summary with loot, coverage and member highlights",
+        "summary": "Get event analytics summary",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
       }
@@ -11715,6 +11729,16 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "name": "heroId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required": false
           }
         ],
         "security": [
@@ -11791,7 +11815,7 @@
             }
           }
         },
-        "description": "Map assignments grouped by hero.",
+        "description": "Map assignments grouped by target. Supply heroId to fetch one visible target.",
         "summary": "Get event maps",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
@@ -11817,6 +11841,53 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            },
+            "required": false
+          },
+          {
+            "name": "heroId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false
+          },
+          {
+            "name": "preview",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true"]
+            },
+            "required": false
+          },
+          {
+            "name": "previewId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false
           }
         ],
         "security": [
@@ -11826,21 +11897,58 @@
         ],
         "responses": {
           "200": {
-            "description": "SuccessResponseDto",
+            "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto"
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "previewId": {
+                      "type": "string"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "memberId": {
+                            "type": "number"
+                          },
+                          "before": {
+                            "type": "number"
+                          },
+                          "after": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["memberId", "before", "after"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["success"],
+                  "additionalProperties": false
                 }
               }
             }
           },
           "400": {
-            "description": "RequestValidationError",
+            "description": "HttpErrorResponse | RequestValidationError",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RequestValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HttpErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RequestValidationError"
+                    }
+                  ]
                 }
               }
             }
@@ -11882,6 +11990,16 @@
               }
             }
           },
+          "409": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "HttpErrorResponse",
             "content": {
@@ -11893,7 +12011,7 @@
             }
           }
         },
-        "description": "Recalculates every kill's points with the current rules.",
+        "description": "Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.",
         "summary": "Recalculate event points",
         "x-lootlog-access": "write",
         "x-lootlog-data": "organization"
@@ -12637,7 +12755,7 @@
             }
           }
         },
-        "description": "Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.",
+        "description": "Renaming moves rankings and rejects name collisions with 409. By default scoring changes start next window. Set applyScoringToWindowId to apply the new rules, multiplier and fixed first credit to the identified open window, retaining its original eligibility, guard mode and rollover. An outdated window returns 409.",
         "summary": "Update hero",
         "requestBody": {
           "content": {
@@ -12899,7 +13017,194 @@
         ],
         "responses": {
           "200": {
-            "description": "<No Content>"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "order": {
+                        "type": "number"
+                      },
+                      "maps": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "spotOverrides": {
+                              "anyOf": [
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 1023
+                                    },
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  },
+                                  "maxItems": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reliefRequests": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "memberId": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "toMemberId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "memberId",
+                                  "toMemberId",
+                                  "expiresAt"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "mapId": {
+                              "type": "number"
+                            },
+                            "mapName": {
+                              "type": "string"
+                            },
+                            "locationId": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "assignedMembers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "number"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "avatar": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "userId": {
+                                    "type": "string"
+                                  },
+                                  "reconfirmBy": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "roles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "position": {
+                                          "type": "number"
+                                        },
+                                        "color": {
+                                          "anyOf": [
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": ["position", "color"],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name",
+                                  "avatar",
+                                  "userId",
+                                  "roles"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "mapId",
+                            "mapName",
+                            "locationId",
+                            "assignedMembers"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": ["id", "name", "order", "maps"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "RequestValidationError",
@@ -13828,6 +14133,26 @@
               "type": "string"
             },
             "required": true
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+            },
+            "required": false
           }
         ],
         "security": [
@@ -14043,16 +14368,6 @@
             "in": "path",
             "schema": {
               "type": "string"
-            },
-            "required": true
-          },
-          {
-            "name": "world",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
             },
             "required": true
           }
@@ -19888,6 +20203,12 @@
                           "LOOTLOG_NOTIFICATIONS_SEND",
                           "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                           "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                          "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                          "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                          "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                          "LOOTLOG_EVENTS_MANAGE_POINTS",
+                          "LOOTLOG_EVENTS_MANAGE_SCORING",
+                          "LOOTLOG_EVENTS_DELETE",
                           "LOOTLOG_EVENTS_MANAGE",
                           "LOOTLOG_EVENTS_READ",
                           "LOOTLOG_EVENTS_WRITE",
@@ -20214,6 +20535,12 @@
                       "LOOTLOG_NOTIFICATIONS_SEND",
                       "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                       "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                      "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                      "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                      "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                      "LOOTLOG_EVENTS_MANAGE_POINTS",
+                      "LOOTLOG_EVENTS_MANAGE_SCORING",
+                      "LOOTLOG_EVENTS_DELETE",
                       "LOOTLOG_EVENTS_MANAGE",
                       "LOOTLOG_EVENTS_READ",
                       "LOOTLOG_EVENTS_WRITE",
@@ -20866,6 +21193,12 @@
                 "LOOTLOG_NOTIFICATIONS_SEND",
                 "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                 "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                "LOOTLOG_EVENTS_MANAGE_POINTS",
+                "LOOTLOG_EVENTS_MANAGE_SCORING",
+                "LOOTLOG_EVENTS_DELETE",
                 "LOOTLOG_EVENTS_MANAGE",
                 "LOOTLOG_EVENTS_READ",
                 "LOOTLOG_EVENTS_WRITE",
@@ -20936,6 +21269,12 @@
                 "LOOTLOG_NOTIFICATIONS_SEND",
                 "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                 "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                "LOOTLOG_EVENTS_MANAGE_POINTS",
+                "LOOTLOG_EVENTS_MANAGE_SCORING",
+                "LOOTLOG_EVENTS_DELETE",
                 "LOOTLOG_EVENTS_MANAGE",
                 "LOOTLOG_EVENTS_READ",
                 "LOOTLOG_EVENTS_WRITE",
@@ -21174,6 +21513,12 @@
                           "LOOTLOG_NOTIFICATIONS_SEND",
                           "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                           "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                          "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                          "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                          "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                          "LOOTLOG_EVENTS_MANAGE_POINTS",
+                          "LOOTLOG_EVENTS_MANAGE_SCORING",
+                          "LOOTLOG_EVENTS_DELETE",
                           "LOOTLOG_EVENTS_MANAGE",
                           "LOOTLOG_EVENTS_READ",
                           "LOOTLOG_EVENTS_WRITE",
@@ -21608,6 +21953,12 @@
                           "LOOTLOG_NOTIFICATIONS_SEND",
                           "LOOTLOG_NOTIFICATIONS_TITANS_READ",
                           "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+                          "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+                          "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+                          "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+                          "LOOTLOG_EVENTS_MANAGE_POINTS",
+                          "LOOTLOG_EVENTS_MANAGE_SCORING",
+                          "LOOTLOG_EVENTS_DELETE",
                           "LOOTLOG_EVENTS_MANAGE",
                           "LOOTLOG_EVENTS_READ",
                           "LOOTLOG_EVENTS_WRITE",
@@ -31039,6 +31390,26 @@
       "EventListItemResponseDto": {
         "type": "object",
         "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+          },
+          "rankingPeriod": {
+            "type": "string",
+            "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+          },
+          "signupOpensAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -31093,6 +31464,142 @@
             "items": {
               "type": "object",
               "properties": {
+                "activeGuardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "activeRollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "activeMinCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeMaxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeFirstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "activeFirstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activePointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -31133,6 +31640,33 @@
               "required": ["id", "npcId", "npcName", "npcIcon", "npcLvl"],
               "additionalProperties": false
             }
+          },
+          "activeWindows": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "gapCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "memberCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "myPlace": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -31152,6 +31686,26 @@
       "EventMutationResponseDto": {
         "type": "object",
         "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+          },
+          "rankingPeriod": {
+            "type": "string",
+            "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+          },
+          "signupOpensAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -31263,6 +31817,142 @@
             "items": {
               "type": "object",
               "properties": {
+                "activeGuardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "activeRollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "activeMinCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeMaxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeFirstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "activeFirstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activePointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -31304,6 +31994,67 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "spotOverrides": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1023
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "maxItems": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reliefRequests": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "memberId": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "toMemberId": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "expiresAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "memberId",
+                            "toMemberId",
+                            "expiresAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
                       "id": {
                         "type": "string"
                       },
@@ -31346,6 +32097,16 @@
                             },
                             "userId": {
                               "type": "string"
+                            },
+                            "reconfirmBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "roles": {
                               "type": "array",
@@ -31442,6 +32203,26 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
           },
+          "status": {
+            "type": "string",
+            "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+          },
+          "rankingPeriod": {
+            "type": "string",
+            "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+          },
+          "signupOpensAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "basePointsPerKill": {
             "type": "integer",
             "minimum": 0,
@@ -31522,7 +32303,9 @@
                                   "afkPercentage",
                                   "respawnDurationSeconds",
                                   "respawnProgressPercentage",
-                                  "respawnJoinDelaySeconds"
+                                  "respawnJoinDelaySeconds",
+                                  "concurrentCharacters",
+                                  "concurrentMaps"
                                 ]
                               },
                               "operator": {
@@ -31546,6 +32329,10 @@
                               "factor": {
                                 "type": "string",
                                 "enum": [
+                                  "confirmedFinder",
+                                  "winningFight",
+                                  "guardedWithoutFight",
+                                  "presentAtDetection",
                                   "eligible",
                                   "memberPresentAtKill",
                                   "wasPresent"
@@ -31723,6 +32510,412 @@
             "items": {
               "type": "object",
               "properties": {
+                "locations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "order": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      }
+                    },
+                    "required": ["name", "order"],
+                    "additionalProperties": false
+                  }
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "npcLvl": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 1
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "hardCapPoints": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "minTrackingPercentForBonuses": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "rules": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "conditions": {
+                                "type": "array",
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["NUMERIC"]
+                                        },
+                                        "factor": {
+                                          "type": "string",
+                                          "enum": [
+                                            "trackingDurationPercentage",
+                                            "trackingDurationSeconds",
+                                            "assignedMembersCount",
+                                            "minutesSinceLeaveToKill",
+                                            "timeOnMapSeconds",
+                                            "afkPercentage",
+                                            "respawnDurationSeconds",
+                                            "respawnProgressPercentage",
+                                            "respawnJoinDelaySeconds",
+                                            "concurrentCharacters",
+                                            "concurrentMaps"
+                                          ]
+                                        },
+                                        "operator": {
+                                          "type": "string",
+                                          "enum": [
+                                            ">",
+                                            ">=",
+                                            "<",
+                                            "<=",
+                                            "==",
+                                            "!="
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "factor",
+                                        "operator",
+                                        "value"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["BOOLEAN"]
+                                        },
+                                        "factor": {
+                                          "type": "string",
+                                          "enum": [
+                                            "confirmedFinder",
+                                            "winningFight",
+                                            "guardedWithoutFight",
+                                            "presentAtDetection",
+                                            "eligible",
+                                            "memberPresentAtKill",
+                                            "wasPresent"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": ["type", "factor", "value"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["KILL_TIME_IN_WINDOW"]
+                                        },
+                                        "from": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        }
+                                      },
+                                      "required": ["type", "from", "to"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["RESPAWN_WINDOW_COVERAGE"]
+                                        },
+                                        "from": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "operator": {
+                                          "type": "string",
+                                          "enum": [
+                                            ">",
+                                            ">=",
+                                            "<",
+                                            "<=",
+                                            "==",
+                                            "!="
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "from",
+                                        "to",
+                                        "operator",
+                                        "value"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["RESPAWN_JOIN"]
+                                        },
+                                        "toleranceSeconds": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": ["type", "toleranceSeconds"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["GROUP_SIZE"]
+                                        },
+                                        "counting": {
+                                          "type": "string",
+                                          "enum": [
+                                            "WINDOW",
+                                            "AT_KILL",
+                                            "MIN_SHARE",
+                                            "TIMELINE"
+                                          ]
+                                        },
+                                        "size": {
+                                          "type": "object",
+                                          "properties": {
+                                            "comparison": {
+                                              "type": "string",
+                                              "enum": [
+                                                "EXACT",
+                                                "AT_MOST",
+                                                "AT_LEAST",
+                                                "BETWEEN"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            },
+                                            "to": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "required": [
+                                            "comparison",
+                                            "value",
+                                            "to"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "minSharePercentage": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        },
+                                        "minTimePercentage": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "counting",
+                                        "size",
+                                        "minSharePercentage",
+                                        "minTimePercentage"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "action": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "SET_BASE",
+                                      "ADD_BONUS",
+                                      "ZERO_BASE"
+                                    ]
+                                  },
+                                  "points": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": ["type"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": ["id", "conditions", "action"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "timezone",
+                        "hardCapPoints",
+                        "rules"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "npcId": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -31736,6 +32929,31 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "locationName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "spotOverrides": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1023
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "maxItems": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "mapId": {
                         "type": "integer",
                         "minimum": -9007199254740991,
@@ -31761,6 +32979,26 @@
       "EventOverviewResponseDto": {
         "type": "object",
         "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+          },
+          "rankingPeriod": {
+            "type": "string",
+            "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+          },
+          "signupOpensAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -31872,6 +33110,142 @@
             "items": {
               "type": "object",
               "properties": {
+                "activeGuardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "activeRollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "activeMinCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeMaxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeFirstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "activeFirstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activePointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -31933,6 +33307,18 @@
       "UpdateEventDto": {
         "type": "object",
         "properties": {
+          "applyScoringToWindowIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
           "name": {
             "type": "string"
           },
@@ -31958,6 +33344,412 @@
             "items": {
               "type": "object",
               "properties": {
+                "locations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "order": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      }
+                    },
+                    "required": ["name", "order"],
+                    "additionalProperties": false
+                  }
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "npcLvl": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 1
+                        },
+                        "timezone": {
+                          "type": "string"
+                        },
+                        "hardCapPoints": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "minTrackingPercentForBonuses": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "rules": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "enabled": {
+                                "type": "boolean"
+                              },
+                              "conditions": {
+                                "type": "array",
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["NUMERIC"]
+                                        },
+                                        "factor": {
+                                          "type": "string",
+                                          "enum": [
+                                            "trackingDurationPercentage",
+                                            "trackingDurationSeconds",
+                                            "assignedMembersCount",
+                                            "minutesSinceLeaveToKill",
+                                            "timeOnMapSeconds",
+                                            "afkPercentage",
+                                            "respawnDurationSeconds",
+                                            "respawnProgressPercentage",
+                                            "respawnJoinDelaySeconds",
+                                            "concurrentCharacters",
+                                            "concurrentMaps"
+                                          ]
+                                        },
+                                        "operator": {
+                                          "type": "string",
+                                          "enum": [
+                                            ">",
+                                            ">=",
+                                            "<",
+                                            "<=",
+                                            "==",
+                                            "!="
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "factor",
+                                        "operator",
+                                        "value"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["BOOLEAN"]
+                                        },
+                                        "factor": {
+                                          "type": "string",
+                                          "enum": [
+                                            "confirmedFinder",
+                                            "winningFight",
+                                            "guardedWithoutFight",
+                                            "presentAtDetection",
+                                            "eligible",
+                                            "memberPresentAtKill",
+                                            "wasPresent"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": ["type", "factor", "value"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["KILL_TIME_IN_WINDOW"]
+                                        },
+                                        "from": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        }
+                                      },
+                                      "required": ["type", "from", "to"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["RESPAWN_WINDOW_COVERAGE"]
+                                        },
+                                        "from": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "to": {
+                                          "type": "string",
+                                          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                        },
+                                        "operator": {
+                                          "type": "string",
+                                          "enum": [
+                                            ">",
+                                            ">=",
+                                            "<",
+                                            "<=",
+                                            "==",
+                                            "!="
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "from",
+                                        "to",
+                                        "operator",
+                                        "value"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["RESPAWN_JOIN"]
+                                        },
+                                        "toleranceSeconds": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": ["type", "toleranceSeconds"],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string",
+                                          "enum": ["GROUP_SIZE"]
+                                        },
+                                        "counting": {
+                                          "type": "string",
+                                          "enum": [
+                                            "WINDOW",
+                                            "AT_KILL",
+                                            "MIN_SHARE",
+                                            "TIMELINE"
+                                          ]
+                                        },
+                                        "size": {
+                                          "type": "object",
+                                          "properties": {
+                                            "comparison": {
+                                              "type": "string",
+                                              "enum": [
+                                                "EXACT",
+                                                "AT_MOST",
+                                                "AT_LEAST",
+                                                "BETWEEN"
+                                              ]
+                                            },
+                                            "value": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            },
+                                            "to": {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            }
+                                          },
+                                          "required": [
+                                            "comparison",
+                                            "value",
+                                            "to"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "minSharePercentage": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        },
+                                        "minTimePercentage": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 100
+                                        }
+                                      },
+                                      "required": [
+                                        "type",
+                                        "counting",
+                                        "size",
+                                        "minSharePercentage",
+                                        "minTimePercentage"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                }
+                              },
+                              "action": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "SET_BASE",
+                                      "ADD_BONUS",
+                                      "ZERO_BASE"
+                                    ]
+                                  },
+                                  "points": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                },
+                                "required": ["type"],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": ["id", "conditions", "action"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "timezone",
+                        "hardCapPoints",
+                        "rules"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "npcId": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -31971,6 +33763,31 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "locationName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "spotOverrides": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1023
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "maxItems": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "mapId": {
                         "type": "integer",
                         "minimum": -9007199254740991,
@@ -31988,6 +33805,26 @@
               "required": ["npcName", "maps"],
               "additionalProperties": false
             }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+          },
+          "rankingPeriod": {
+            "type": "string",
+            "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+          },
+          "signupOpensAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "basePointsPerKill": {
             "type": "integer",
@@ -32069,7 +33906,9 @@
                                   "afkPercentage",
                                   "respawnDurationSeconds",
                                   "respawnProgressPercentage",
-                                  "respawnJoinDelaySeconds"
+                                  "respawnJoinDelaySeconds",
+                                  "concurrentCharacters",
+                                  "concurrentMaps"
                                 ]
                               },
                               "operator": {
@@ -32093,6 +33932,10 @@
                               "factor": {
                                 "type": "string",
                                 "enum": [
+                                  "confirmedFinder",
+                                  "winningFight",
+                                  "guardedWithoutFight",
+                                  "presentAtDetection",
                                   "eligible",
                                   "memberPresentAtKill",
                                   "wasPresent"
@@ -32268,7 +34111,7 @@
         },
         "additionalProperties": false
       },
-      "EventWrappedApiResponseDto": {
+      "EventAnalyticsApiResponseDto": {
         "type": "object",
         "properties": {
           "generatedAt": {
@@ -33026,6 +34869,142 @@
             "items": {
               "type": "object",
               "properties": {
+                "activeGuardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "activeRollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "activeMinCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeMaxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activeFirstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "activeFirstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "activePointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "patrolFreshMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "firstSpawnEligibility": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                },
+                "guardMode": {
+                  "type": "string",
+                  "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                },
+                "npcType": {
+                  "type": "string",
+                  "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                },
+                "pointsMultiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "firstSpawnPoints": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiryPolicy": {
+                  "type": "string",
+                  "enum": ["HOLD", "RESTART", "REVIEW"]
+                },
+                "settlementPolicy": {
+                  "type": "string",
+                  "enum": ["BOTH", "KILL", "EFFORT"]
+                },
+                "rollover": {
+                  "type": "string",
+                  "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                },
+                "minCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxCharacterLevel": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lateToleranceMinutes": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scoringRules": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
                 "id": {
                   "type": "string"
                 },
@@ -33081,6 +35060,67 @@
                         "items": {
                           "type": "object",
                           "properties": {
+                            "spotOverrides": {
+                              "anyOf": [
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 1023
+                                    },
+                                    "minItems": 2,
+                                    "maxItems": 2
+                                  },
+                                  "maxItems": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "reliefRequests": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "memberId": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "toMemberId": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "expiresAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "memberId",
+                                  "toMemberId",
+                                  "expiresAt"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
                             "id": {
                               "type": "string"
                             },
@@ -33123,6 +35163,16 @@
                                   },
                                   "userId": {
                                     "type": "string"
+                                  },
+                                  "reconfirmBy": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
                                   },
                                   "roles": {
                                     "type": "array",
@@ -33179,6 +35229,67 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "spotOverrides": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1023
+                              },
+                              "minItems": 2,
+                              "maxItems": 2
+                            },
+                            "maxItems": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "reliefRequests": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "memberId": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "toMemberId": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "expiresAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "memberId",
+                            "toMemberId",
+                            "expiresAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
                       "id": {
                         "type": "string"
                       },
@@ -33221,6 +35332,16 @@
                             },
                             "userId": {
                               "type": "string"
+                            },
+                            "reconfirmBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "roles": {
                               "type": "array",
@@ -33299,6 +35420,365 @@
       "CreateHeroDto": {
         "type": "object",
         "properties": {
+          "patrolFreshMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "firstSpawnEligibility": {
+            "type": "string",
+            "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+          },
+          "guardMode": {
+            "type": "string",
+            "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+          },
+          "npcType": {
+            "type": "string",
+            "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+          },
+          "pointsMultiplier": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "firstSpawnPoints": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiryPolicy": {
+            "type": "string",
+            "enum": ["HOLD", "RESTART", "REVIEW"]
+          },
+          "settlementPolicy": {
+            "type": "string",
+            "enum": ["BOTH", "KILL", "EFFORT"]
+          },
+          "rollover": {
+            "type": "string",
+            "enum": ["CLEAR", "KEEP", "CONFIRM"]
+          },
+          "minCharacterLevel": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCharacterLevel": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lateToleranceMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "npcLvl": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scoringRules": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "hardCapPoints": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "minTrackingPercentForBonuses": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "conditions": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["NUMERIC"]
+                                  },
+                                  "factor": {
+                                    "type": "string",
+                                    "enum": [
+                                      "trackingDurationPercentage",
+                                      "trackingDurationSeconds",
+                                      "assignedMembersCount",
+                                      "minutesSinceLeaveToKill",
+                                      "timeOnMapSeconds",
+                                      "afkPercentage",
+                                      "respawnDurationSeconds",
+                                      "respawnProgressPercentage",
+                                      "respawnJoinDelaySeconds",
+                                      "concurrentCharacters",
+                                      "concurrentMaps"
+                                    ]
+                                  },
+                                  "operator": {
+                                    "type": "string",
+                                    "enum": [">", ">=", "<", "<=", "==", "!="]
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "factor",
+                                  "operator",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["BOOLEAN"]
+                                  },
+                                  "factor": {
+                                    "type": "string",
+                                    "enum": [
+                                      "confirmedFinder",
+                                      "winningFight",
+                                      "guardedWithoutFight",
+                                      "presentAtDetection",
+                                      "eligible",
+                                      "memberPresentAtKill",
+                                      "wasPresent"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["type", "factor", "value"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["KILL_TIME_IN_WINDOW"]
+                                  },
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  }
+                                },
+                                "required": ["type", "from", "to"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["RESPAWN_WINDOW_COVERAGE"]
+                                  },
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "operator": {
+                                    "type": "string",
+                                    "enum": [">", ">=", "<", "<=", "==", "!="]
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "from",
+                                  "to",
+                                  "operator",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["RESPAWN_JOIN"]
+                                  },
+                                  "toleranceSeconds": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["type", "toleranceSeconds"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["GROUP_SIZE"]
+                                  },
+                                  "counting": {
+                                    "type": "string",
+                                    "enum": [
+                                      "WINDOW",
+                                      "AT_KILL",
+                                      "MIN_SHARE",
+                                      "TIMELINE"
+                                    ]
+                                  },
+                                  "size": {
+                                    "type": "object",
+                                    "properties": {
+                                      "comparison": {
+                                        "type": "string",
+                                        "enum": [
+                                          "EXACT",
+                                          "AT_MOST",
+                                          "AT_LEAST",
+                                          "BETWEEN"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["comparison", "value", "to"],
+                                    "additionalProperties": false
+                                  },
+                                  "minSharePercentage": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "minTimePercentage": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "counting",
+                                  "size",
+                                  "minSharePercentage",
+                                  "minTimePercentage"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "action": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": ["SET_BASE", "ADD_BONUS", "ZERO_BASE"]
+                            },
+                            "points": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["type"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["id", "conditions", "action"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["version", "timezone", "hardCapPoints", "rules"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "npcId": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -33332,6 +35812,369 @@
       "UpdateHeroDto": {
         "type": "object",
         "properties": {
+          "applyScoringToWindowId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patrolFreshMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "firstSpawnEligibility": {
+            "type": "string",
+            "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+          },
+          "guardMode": {
+            "type": "string",
+            "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+          },
+          "npcType": {
+            "type": "string",
+            "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+          },
+          "pointsMultiplier": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "firstSpawnPoints": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiryPolicy": {
+            "type": "string",
+            "enum": ["HOLD", "RESTART", "REVIEW"]
+          },
+          "settlementPolicy": {
+            "type": "string",
+            "enum": ["BOTH", "KILL", "EFFORT"]
+          },
+          "rollover": {
+            "type": "string",
+            "enum": ["CLEAR", "KEEP", "CONFIRM"]
+          },
+          "minCharacterLevel": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxCharacterLevel": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lateToleranceMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "npcLvl": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scoringRules": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "hardCapPoints": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "minTrackingPercentForBonuses": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "conditions": {
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["NUMERIC"]
+                                  },
+                                  "factor": {
+                                    "type": "string",
+                                    "enum": [
+                                      "trackingDurationPercentage",
+                                      "trackingDurationSeconds",
+                                      "assignedMembersCount",
+                                      "minutesSinceLeaveToKill",
+                                      "timeOnMapSeconds",
+                                      "afkPercentage",
+                                      "respawnDurationSeconds",
+                                      "respawnProgressPercentage",
+                                      "respawnJoinDelaySeconds",
+                                      "concurrentCharacters",
+                                      "concurrentMaps"
+                                    ]
+                                  },
+                                  "operator": {
+                                    "type": "string",
+                                    "enum": [">", ">=", "<", "<=", "==", "!="]
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "factor",
+                                  "operator",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["BOOLEAN"]
+                                  },
+                                  "factor": {
+                                    "type": "string",
+                                    "enum": [
+                                      "confirmedFinder",
+                                      "winningFight",
+                                      "guardedWithoutFight",
+                                      "presentAtDetection",
+                                      "eligible",
+                                      "memberPresentAtKill",
+                                      "wasPresent"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": ["type", "factor", "value"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["KILL_TIME_IN_WINDOW"]
+                                  },
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  }
+                                },
+                                "required": ["type", "from", "to"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["RESPAWN_WINDOW_COVERAGE"]
+                                  },
+                                  "from": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "to": {
+                                    "type": "string",
+                                    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$"
+                                  },
+                                  "operator": {
+                                    "type": "string",
+                                    "enum": [">", ">=", "<", "<=", "==", "!="]
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "from",
+                                  "to",
+                                  "operator",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["RESPAWN_JOIN"]
+                                  },
+                                  "toleranceSeconds": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["type", "toleranceSeconds"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["GROUP_SIZE"]
+                                  },
+                                  "counting": {
+                                    "type": "string",
+                                    "enum": [
+                                      "WINDOW",
+                                      "AT_KILL",
+                                      "MIN_SHARE",
+                                      "TIMELINE"
+                                    ]
+                                  },
+                                  "size": {
+                                    "type": "object",
+                                    "properties": {
+                                      "comparison": {
+                                        "type": "string",
+                                        "enum": [
+                                          "EXACT",
+                                          "AT_MOST",
+                                          "AT_LEAST",
+                                          "BETWEEN"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "to": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["comparison", "value", "to"],
+                                    "additionalProperties": false
+                                  },
+                                  "minSharePercentage": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "minTimePercentage": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "counting",
+                                  "size",
+                                  "minSharePercentage",
+                                  "minTimePercentage"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        },
+                        "action": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": ["SET_BASE", "ADD_BONUS", "ZERO_BASE"]
+                            },
+                            "points": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": ["type"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["id", "conditions", "action"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["version", "timezone", "hardCapPoints", "rules"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "npcName": {
             "type": "string"
           },
@@ -33345,6 +36188,62 @@
       "EventMapResponseDto": {
         "type": "object",
         "properties": {
+          "spotOverrides": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1023
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "maxItems": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reliefRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "memberId": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "toMemberId": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                }
+              },
+              "required": ["id", "memberId", "toMemberId", "expiresAt"],
+              "additionalProperties": false
+            }
+          },
           "id": {
             "type": "string"
           },
@@ -33387,6 +36286,16 @@
                 },
                 "userId": {
                   "type": "string"
+                },
+                "reconfirmBy": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "roles": {
                   "type": "array",
@@ -33511,6 +36420,142 @@
                 "heroNpc": {
                   "type": "object",
                   "properties": {
+                    "activeGuardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "activeRollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "activeMinCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeMaxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeFirstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "activeFirstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activePointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "patrolFreshMinutes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "firstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "guardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "npcType": {
+                      "type": "string",
+                      "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                    },
+                    "pointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "firstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expiryPolicy": {
+                      "type": "string",
+                      "enum": ["HOLD", "RESTART", "REVIEW"]
+                    },
+                    "settlementPolicy": {
+                      "type": "string",
+                      "enum": ["BOTH", "KILL", "EFFORT"]
+                    },
+                    "rollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "minCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lateToleranceMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "scoringRules": {
+                      "$ref": "#/components/schemas/JsonValue"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -33582,6 +36627,142 @@
                 "heroNpc": {
                   "type": "object",
                   "properties": {
+                    "activeGuardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "activeRollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "activeMinCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeMaxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeFirstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "activeFirstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activePointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "patrolFreshMinutes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "firstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "guardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "npcType": {
+                      "type": "string",
+                      "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                    },
+                    "pointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "firstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expiryPolicy": {
+                      "type": "string",
+                      "enum": ["HOLD", "RESTART", "REVIEW"]
+                    },
+                    "settlementPolicy": {
+                      "type": "string",
+                      "enum": ["BOTH", "KILL", "EFFORT"]
+                    },
+                    "rollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "minCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lateToleranceMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "scoringRules": {
+                      "$ref": "#/components/schemas/JsonValue"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -33861,6 +37042,45 @@
       "EventTimerResponseDto": {
         "type": "object",
         "properties": {
+          "reviewOnly": {
+            "type": "boolean"
+          },
+          "heroId": {
+            "type": "string"
+          },
+          "windowId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "minSpawnTime": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                },
+                "maxSpawnTime": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                }
+              },
+              "required": ["id", "minSpawnTime", "maxSpawnTime"],
+              "additionalProperties": false
+            }
+          },
           "npcId": {
             "type": "number"
           },
@@ -34018,6 +37238,10 @@
           "isManualClose": {
             "type": "boolean"
           },
+          "outcome": {
+            "type": "string",
+            "enum": ["KILL", "EFFORT"]
+          },
           "heroNpc": {
             "type": "object",
             "properties": {
@@ -34071,7 +37295,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991,
-            "description": "One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it."
+            "description": "One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it."
           }
         },
         "required": [
@@ -34144,6 +37368,10 @@
           "isManualClose": {
             "type": "boolean"
           },
+          "outcome": {
+            "type": "string",
+            "enum": ["KILL", "EFFORT"]
+          },
           "heroNpc": {
             "type": "object",
             "properties": {
@@ -34197,7 +37425,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991,
-            "description": "One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it."
+            "description": "One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it."
           },
           "memberPoint": {
             "$ref": "#/components/schemas/KillHistoryMemberPoint"
@@ -34276,6 +37504,13 @@
           "kill": {
             "type": "object",
             "properties": {
+              "pendingVerification": {
+                "type": "boolean"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": ["KILL", "EFFORT"]
+              },
               "id": {
                 "type": "string"
               },
@@ -34343,6 +37578,142 @@
               "heroNpc": {
                 "type": "object",
                 "properties": {
+                  "activeGuardMode": {
+                    "type": "string",
+                    "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                  },
+                  "activeRollover": {
+                    "type": "string",
+                    "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                  },
+                  "activeMinCharacterLevel": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "activeMaxCharacterLevel": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "activeFirstSpawnEligibility": {
+                    "type": "string",
+                    "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                  },
+                  "activeFirstSpawnPoints": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "activePointsMultiplier": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "patrolFreshMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "firstSpawnEligibility": {
+                    "type": "string",
+                    "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                  },
+                  "guardMode": {
+                    "type": "string",
+                    "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                  },
+                  "npcType": {
+                    "type": "string",
+                    "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                  },
+                  "pointsMultiplier": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "firstSpawnPoints": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "expiryPolicy": {
+                    "type": "string",
+                    "enum": ["HOLD", "RESTART", "REVIEW"]
+                  },
+                  "settlementPolicy": {
+                    "type": "string",
+                    "enum": ["BOTH", "KILL", "EFFORT"]
+                  },
+                  "rollover": {
+                    "type": "string",
+                    "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                  },
+                  "minCharacterLevel": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "maxCharacterLevel": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "lateToleranceMinutes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "scoringRules": {
+                    "$ref": "#/components/schemas/JsonValue"
+                  },
                   "id": {
                     "type": "string"
                   },
@@ -34471,6 +37842,78 @@
                     },
                     "wasPresent": {
                       "type": "boolean"
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedFinder": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "winningFight": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "guardedWithoutFight": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "presentAtDetection": {
+                          "anyOf": [
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "guardIntervals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "number"
+                          },
+                          "to": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["from", "to"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "concurrentMaps": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "concurrentCharacters": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     },
                     "bonusBreakdown": {
                       "$ref": "#/components/schemas/JsonValue"
@@ -34618,6 +38061,26 @@
           "eventConfig": {
             "type": "object",
             "properties": {
+              "firstSpawnPoints": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pointsMultiplier": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "scoringMode": {
                 "type": "string",
                 "enum": ["SIMPLE", "ADVANCED"]
@@ -35034,6 +38497,25 @@
       "CloseRespawnWindowDto": {
         "type": "object",
         "properties": {
+          "effortOnly": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "killedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          },
+          "windowId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updateSharedTimer": {
+            "type": "boolean"
+          },
           "createNewWindow": {
             "type": "boolean"
           },
@@ -35053,6 +38535,20 @@
       "OpenRespawnWindowDto": {
         "type": "object",
         "properties": {
+          "additionalHeroIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 99
+          },
+          "isFirst": {
+            "type": "boolean"
+          },
+          "updateSharedTimer": {
+            "type": "boolean"
+          },
           "minSpawnTime": {
             "type": "string",
             "format": "date-time",
@@ -35080,6 +38576,26 @@
           "event": {
             "type": "object",
             "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["PUBLISHED", "DRAFT", "ARCHIVED"]
+              },
+              "rankingPeriod": {
+                "type": "string",
+                "enum": ["LIFETIME", "WEEKLY", "MONTHLY"]
+              },
+              "signupOpensAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "id": {
                 "type": "string"
               },
@@ -35134,6 +38650,142 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "activeGuardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "activeRollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "activeMinCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeMaxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activeFirstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "activeFirstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activePointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "patrolFreshMinutes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 60
+                    },
+                    "firstSpawnEligibility": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]
+                    },
+                    "guardMode": {
+                      "type": "string",
+                      "enum": ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]
+                    },
+                    "npcType": {
+                      "type": "string",
+                      "enum": ["HERO", "EVENT_HERO", "TITAN", "ELITE2"]
+                    },
+                    "pointsMultiplier": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "firstSpawnPoints": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "expiryPolicy": {
+                      "type": "string",
+                      "enum": ["HOLD", "RESTART", "REVIEW"]
+                    },
+                    "settlementPolicy": {
+                      "type": "string",
+                      "enum": ["BOTH", "KILL", "EFFORT"]
+                    },
+                    "rollover": {
+                      "type": "string",
+                      "enum": ["CLEAR", "KEEP", "CONFIRM"]
+                    },
+                    "minCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxCharacterLevel": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lateToleranceMinutes": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "scoringRules": {
+                      "$ref": "#/components/schemas/JsonValue"
+                    },
                     "id": {
                       "type": "string"
                     },

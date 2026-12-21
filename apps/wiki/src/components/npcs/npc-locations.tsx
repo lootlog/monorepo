@@ -1,3 +1,4 @@
+import { NpcWorldMap } from "./npc-world-map";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { CatalogNpcDto } from "@lootlog/client/catalog";
@@ -53,9 +54,12 @@ export function NpcLocations({ npc }: { npc: CatalogNpcDto }) {
 
   if (locations.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t("catalog.noLocationsYet")}
-      </p>
+      <>
+        <NpcWorldMap npc={npc} />
+        <p className="text-sm text-muted-foreground">
+          {t("catalog.noLocationsYet")}
+        </p>
+      </>
     );
   }
 
@@ -66,6 +70,7 @@ export function NpcLocations({ npc }: { npc: CatalogNpcDto }) {
 
   return (
     <div className="flex max-w-2xl flex-col gap-3">
+      <NpcWorldMap npc={npc} />
       <ul id="npc-location-list" className="flex flex-col">
         {shown.map(({ map, share, tiles }) => {
           const spawn = describeSpawnTiles(tiles, randomArea);

@@ -160,8 +160,11 @@ it("follows an event hero to its NPC's timer after Margonem renames the NPC", as
     const hasTimers = await boundary.run(
       timers.hasEventRespawnTimers([
         hero,
+        { ...hero, startsAt: new Date(61_000) },
+        { ...hero, startsAt: new Date(61_001) },
         { ...hero, npcId: 1, npcName: "Doppelganger" },
         { ...hero, npcId: 415783, npcName: "Drüde" },
+        { ...hero, npcId: 415783, npcName: "Drude" },
       ]),
     );
 
@@ -170,7 +173,22 @@ it("follows an event hero to its NPC's timer after Margonem renames the NPC", as
     expect(heroTimers.map((row) => row.timerKey)).toEqual([
       buildTimerKey(415782, "Doppelganger"),
     ]);
-    expect(hasTimers).toEqual([true, false, false]);
+    expect(hasTimers).toEqual([true, true, false, false, false, false]);
+    expect(
+      await boundary.run(
+        timers.getEventRespawnTimer({ ...hero, startsAt: new Date(61_001) }),
+      ),
+    ).toBeNull();
+    const removed = { ...hero, npcId: 415783, npcName: "Drude" };
+    expect(await boundary.run(timers.getEventRespawnTimer(removed))).toBeNull();
+    expect(
+      await boundary.run(
+        timers.getTimersForEventHeroFilters(hero.guildId, hero.world, [
+          removed,
+          { ...removed, npcId: null },
+        ]),
+      ),
+    ).toEqual([]);
   } finally {
     await boundary.dispose();
   }

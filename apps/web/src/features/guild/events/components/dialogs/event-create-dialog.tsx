@@ -1,203 +1,289 @@
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
+import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
 import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
-import { BookOpenText, Settings, Trophy } from "lucide-react";
+import { Button } from "@lootlog/ui/components/button";
+import { Trophy } from "lucide-react";
 import { useId } from "react";
-import { Controller } from "react-hook-form";
-import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import {
   useEventCreateDialog,
   type EventCreateDialogProps,
 } from "./use-event-create-dialog";
-
 import { ScoringModeSelector } from "../scoring/scoring-mode-selector";
 import { ScoringRulesEditor } from "../scoring/scoring-rules-editor";
-import { hasValidScoringNumbers } from "../../utils/scoring-number-validation";
+import { TargetFields } from "./target-fields";
+import { CopyEventConfig } from "./copy-event-config";
+import { EventAssignmentFields } from "../../event-assignment-fields";
+import { EventTargetReview } from "./event-target-review";
+import { WizardTargets } from "./wizard-targets";
+import { EventSelect } from "../shared/event-select";
 
-export const EventCreateDialog = ({
-  open,
-  onOpenChange,
-}: EventCreateDialogProps) => {
+const scoringTitles = {
+  ADVANCED: "events.scoring.modeAdvancedTitle",
+  SIMPLE: "events.scoring.modeSimpleTitle",
+} as const;
+
+export function EventCreateDialog(props: EventCreateDialogProps) {
   const {
-    createEvent,
-    handleClose,
-    t,
+    values,
+    set,
     step,
-    scoringMode,
-    form,
-    onSubmit,
     setStep,
-  } = useEventCreateDialog({ open, onOpenChange });
+    setCopying,
+    canScore,
+    close,
+    next,
+    busy,
+    t,
+    draft,
+    dirty,
+    failure,
+    save,
+    error,
+    guildId,
+  } = useEventCreateDialog(props);
 
-  const modeId = useId();
-  const dateId = useId();
-  const nameInputId = useId();
-  const worldInputId = useId();
-  const participationInputId = useId();
-  const rulebookInputId = useId();
+  const prefix = useId();
+
+  const updateTargets = (targets: typeof values.targets) =>
+    set({ ...values, targets });
 
   return (
     <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!createEvent.isPending) handleClose(nextOpen);
+      open={props.open}
+      onOpenChange={(open) => {
+        if (!open) void close();
       }}
     >
       <ScrollableDialogContent width="3xl">
         <IconDialogHeader
           icon={Trophy}
           title={t("events.createDialog.title")}
-          description={
-            step === 1
-              ? t("events.scoring.chooseMode")
-              : t("events.scoring.configureEvent")
-          }
+          description={t("events.wizard.step", {
+            step,
+            title: t("events.wizard.step" + step),
+          })}
         />
-
-        {step === 1 ? (
-          <div className="p-5 space-y-4 overflow-y-auto">
-            <p id={modeId} className="text-sm text-muted-foreground">
-              {t("events.scoring.modeHint")}
-            </p>
-            <ScoringModeSelector
-              aria-labelledby={modeId}
-              value={scoringMode}
-              onChange={(nextMode) =>
-                form.setValue("scoringMode", nextMode, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-            />
-          </div>
-        ) : (
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="p-5 space-y-5 overflow-y-auto"
-          >
-            <div className="space-y-2">
-              <Label htmlFor={nameInputId}>
-                {t("events.createDialog.nameLabel")}
-              </Label>
-              <Input
-                id={nameInputId}
-                {...form.register("name")}
-                placeholder={t("events.createDialog.namePlaceholder")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor={worldInputId}>
-                {t("events.createDialog.worldLabel")}
-              </Label>
-              <Input
-                id={worldInputId}
-                {...form.register("world")}
-                placeholder={t("events.createDialog.worldPlaceholder")}
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(["startsAt", "endsAt"] as const).map((field) => (
-                <div key={field} className="min-w-0 space-y-2">
-                  <Label htmlFor={`${dateId}-${field}`}>
+        <form
+          id={prefix}
+          className="space-y-4 overflow-y-auto p-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void next();
+          }}
+        >
+          {step === 1 && (
+            <>
+              {!draft && (
+                <CopyEventConfig
+                  guildId={guildId}
+                  canScore={canScore}
+                  onLoading={setCopying}
+                  disabled={busy}
+                  onSelect={(config) =>
+                    set((current) => ({ ...current, ...config }))
+                  }
+                />
+              )}{" "}
+              {(["name", "world"] as const).map((field) => (
+                <div key={field} className="space-y-2">
+                  <Label htmlFor={prefix + field}>
                     {t(`events.createDialog.${field}Label`)}
                   </Label>
-                  <DateTimePicker
-                    id={`${dateId}-${field}`}
-                    value={form.watch(field)}
-                    onChange={(value) => form.setValue(field, value)}
+                  <Input
+                    required
+                    id={prefix + field}
+                    disabled={busy || (field === "world" && Boolean(draft))}
+                    value={values[field]}
                     placeholder={t(`events.createDialog.${field}Placeholder`)}
-                    timeLabel={t("common.dateTimePicker.time")}
-                    clearLabel={t("common.dateTimePicker.clear")}
-                    className="w-full"
+                    onChange={(e) =>
+                      set({ ...values, [field]: e.target.value })
+                    }
                   />
                 </div>
               ))}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor={participationInputId}>
-                {t("events.settings.participationConfirmation")}
-              </Label>
-              <Input
-                id={participationInputId}
-                type="number"
-                min={0}
-                {...form.register("participationConfirmationMinutes", {
-                  valueAsNumber: true,
-                })}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label
-                htmlFor={rulebookInputId}
-                className="flex items-center gap-1.5"
-              >
-                <BookOpenText className="size-3" />
-                {t("events.rulebook.label")}
-              </Label>
-              <Textarea
-                id={rulebookInputId}
-                {...form.register("rulebookMarkdown")}
-                placeholder={t("events.rulebook.placeholder")}
-                className="min-h-[140px]"
-              />
-            </div>
-
-            {scoringMode === "ADVANCED" && (
-              <div className="space-y-3">
-                <Label className="flex items-center gap-1.5">
-                  <Settings className="size-3" />
-                  {t("events.scoring.title")}
-                </Label>
-                <Controller
-                  control={form.control}
-                  name="scoringRules"
-                  rules={{
-                    validate: (value) =>
-                      hasValidScoringNumbers(value) ||
-                      t("events.scoring.validation.invalidRules"),
-                  }}
-                  render={({ field, fieldState }) => (
-                    <ScoringRulesEditor
-                      value={field.value}
-                      onChange={field.onChange}
-                      error={fieldState.error?.message}
-                      ref={field.ref}
-                    />
-                  )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(["startsAt", "endsAt", "signupOpensAt"] as const).map(
+                  (field) => (
+                    <div key={field} className="min-w-0 space-y-2">
+                      <Label htmlFor={prefix + field}>
+                        {t(`events.settings.${field}`)}
+                      </Label>
+                      <DateTimePicker
+                        id={prefix + field}
+                        value={values[field]}
+                        onChange={(value) => {
+                          if (field !== "startsAt" || value)
+                            set({ ...values, [field]: value });
+                        }}
+                        placeholder={t("common.dateTimePicker.placeholder")}
+                        timeLabel={t("common.dateTimePicker.time")}
+                        clearLabel={t("common.dateTimePicker.clear")}
+                        className="w-full"
+                      />
+                    </div>
+                  ),
+                )}
+                <EventSelect
+                  label={t("events.period.label")}
+                  values={["LIFETIME", "WEEKLY", "MONTHLY"] as const}
+                  value={values.rankingPeriod}
+                  onChange={(rankingPeriod) =>
+                    set({ ...values, rankingPeriod })
+                  }
+                  describe={(value) => t(`events.period.${value}`)}
                 />
               </div>
-            )}
-          </form>
-        )}
-
-        {step === 1 ? (
-          <DialogActionFooter
-            cancelLabel={t("events.createDialog.cancel")}
-            confirmLabel={t("events.createDialog.next")}
-            confirmType="button"
-            isPending={false}
-            onCancel={() => handleClose(false)}
-            onConfirm={() => setStep(2)}
-          />
+              <p className="text-sm text-muted-foreground">
+                {t("events.wizard.draft", {
+                  zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                })}
+              </p>
+            </>
+          )}
+          {step === 2 && (
+            <WizardTargets
+              targets={values.targets}
+              onChange={updateTargets}
+              guildId={guildId}
+              world={values.world}
+            />
+          )}
+          {step === 3 && (
+            <>
+              <EventAssignmentFields
+                input={(field) => ({
+                  value: values[field],
+                  onChange: (event) =>
+                    set({ ...values, [field]: Number(event.target.value) }),
+                })}
+              />{" "}
+              {!values.targets.length && <p>{t("events.wizard.noTargets")}</p>}
+              {values.targets.map((target, index) => (
+                <details key={target.npcName} open={index === 0}>
+                  <summary className="focus-ring cursor-pointer py-3 font-medium">
+                    {target.npcName}
+                    {!target.npcId && t("events.wizard.unbound")} ·{" "}
+                    {t(`events.guard.${target.policy.guardMode}`)}
+                  </summary>
+                  <TargetFields
+                    value={target.policy}
+                    canScore={canScore}
+                    onChange={(policy) =>
+                      updateTargets(
+                        values.targets.map((item) =>
+                          item === target ? { ...item, policy } : item,
+                        ),
+                      )
+                    }
+                  />
+                </details>
+              ))}
+            </>
+          )}
+          {step === 4 &&
+            (canScore ? (
+              <>
+                <Label htmlFor={prefix + "rules"}>
+                  {t("events.rulebook.label")}
+                </Label>
+                <Textarea
+                  id={prefix + "rules"}
+                  value={values.rulebookMarkdown}
+                  onChange={(e) =>
+                    set({ ...values, rulebookMarkdown: e.target.value })
+                  }
+                />
+                <h2 id={prefix + "mode"}>{t("events.scoring.chooseMode")}</h2>
+                <ScoringModeSelector
+                  aria-labelledby={prefix + "mode"}
+                  value={values.scoringMode}
+                  onChange={(scoringMode) => set({ ...values, scoringMode })}
+                />
+                {values.scoringMode === "ADVANCED" && (
+                  <ScoringRulesEditor
+                    value={values.scoringRules}
+                    onChange={(scoringRules) =>
+                      set({
+                        ...values,
+                        scoringRules: structuredClone(scoringRules),
+                      })
+                    }
+                  />
+                )}
+              </>
+            ) : (
+              <p>{t("events.scoring.summary.simple")}</p>
+            ))}
+          {step === 5 && (
+            <>
+              <h2 className="font-semibold">
+                {values.name} · {values.world}
+              </h2>
+              <p>
+                {values.startsAt.toLocaleString()} –{" "}
+                {values.endsAt?.toLocaleString() ?? t("events.ongoing")} ·{" "}
+                {t(`events.period.${values.rankingPeriod}`)}
+              </p>
+              <p>{t(scoringTitles[values.scoringMode])}</p>
+              <div className="space-y-2 border-y py-3">
+                <p className="text-sm text-muted-foreground">
+                  {t("events.wizard.templateHint")}
+                </p>
+                <Button
+                  type="button"
+                  disabled={busy}
+                  variant="outline"
+                  onClick={() => void save("template")}
+                >
+                  {t("events.wizard.templateSave")}
+                </Button>
+              </div>
+              <EventTargetReview targets={values.targets} />
+            </>
+          )}
+        </form>
+        {failure ? (
+          <p className="px-5 text-sm text-destructive" role="alert">
+            {failure}{" "}
+            <Button size="sm" variant="outline" onClick={() => save()}>
+              {t("common.retry")}
+            </Button>
+          </p>
         ) : (
-          <DialogActionFooter
-            cancelLabel={t("events.createDialog.back")}
-            confirmLabel={t("events.createDialog.create")}
-            confirmType="button"
-            isPending={createEvent.isPending}
-            onCancel={() => setStep(1)}
-            onConfirm={form.handleSubmit(onSubmit)}
-          />
+          draft && (
+            <p
+              role="status"
+              className="px-5 pb-3 text-sm text-muted-foreground"
+            >
+              {error ??
+                t(
+                  busy || dirty
+                    ? "events.wizard.saving"
+                    : "events.wizard.saved",
+                )}
+            </p>
+          )
         )}
+        <DialogActionFooter
+          confirmType="button"
+          onConfirm={() => void next()}
+          cancelLabel={t(
+            step === 1
+              ? "events.createDialog.cancel"
+              : "events.createDialog.back",
+          )}
+          confirmLabel={t(
+            step === 5 ? "events.publish" : "events.createDialog.next",
+          )}
+          isPending={busy}
+          onCancel={() => (step === 1 ? void close() : setStep(step - 1))}
+        />
       </ScrollableDialogContent>
     </Dialog>
   );
-};
+}

@@ -3,6 +3,10 @@ import type { TOptions } from "i18next";
 import { normalizeBonusBreakdown } from "./normalize-bonus-breakdown";
 import { SCORING_TONE_TEXT_CLASS } from "./scoring-tone";
 
+export const canInspectEventPoint = (point: {
+  manualAdjustmentPoints?: number | null;
+}) => point.manualAdjustmentPoints !== null;
+
 export const getScoringBreakdown = ({
   points,
   basePoints,

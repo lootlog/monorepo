@@ -1,4 +1,8 @@
-import { canManageGuild } from "@/lib/guild-permissions";
+import {
+  getEventStatusAtTimestamp,
+  type EventStatus,
+} from "./utils/event-activity";
+import { canRemoveEvent, canManageEvent } from "./utils/event-access";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
@@ -16,7 +20,8 @@ import {
 
 import type { Event } from "@/lib/api/event-types";
 
-const listEventsParams = {
+export const listEventsParams = {
+  includeStats: true,
   activeOnly: false,
 };
 
@@ -26,6 +31,15 @@ export const useEventList = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
   const [searchValue, setSearchValue] = useState("");
+  const [status, setStatus] = useState<EventStatus | "all" | "pinned">("all");
+  const [order, setOrder] = useState<"recent" | "name" | "world">("recent");
+
+  const clearFilters = () => {
+    setStatus("all");
+    setSearchValue("");
+    setOrder("recent");
+  };
+
   const currentTimestamp = useMinuteTimestamp();
   const queryClient = useQueryClient();
   const { data: accessPolicy } = useGuildPermissions();
@@ -92,18 +106,51 @@ export const useEventList = () => {
       query: {
         enabled: hasGuildId,
         queryKey: listEventsQueryKey,
+        refetchInterval: (query) =>
+          query.state.data?.some(
+            (item) =>
+              getEventStatusAtTimestamp(item, currentTimestamp) === "active" ||
+              isPinned(item.id),
+          )
+            ? 60_000
+            : false,
       },
     },
   );
 
-  const canDeleteEvent = canManageGuild(accessPolicy);
+  const canDeleteEvent = canRemoveEvent(accessPolicy);
 
   const normalizedSearch = searchValue.trim().toLocaleLowerCase();
 
-  const filteredEvents =
-    events?.filter((event) =>
-      event.name.toLocaleLowerCase().includes(normalizedSearch),
-    ) ?? [];
+  const rank = (event: EventListItemResponseDto) =>
+    isPinned(event.id)
+      ? 2
+      : Number(getEventStatusAtTimestamp(event, currentTimestamp) === "active");
+
+  const filteredEvents = (events ?? [])
+    .filter((event) => {
+      if (status === "pinned") {
+        if (!isPinned(event.id)) return false;
+      } else if (
+        status !== "all" &&
+        getEventStatusAtTimestamp(event, currentTimestamp) !== status
+      )
+        return false;
+
+      return [
+        event.name,
+        event.world,
+        ...event.heroNpcs.map((hero) => hero.npcName),
+      ].some((text) => text.toLocaleLowerCase().includes(normalizedSearch));
+    })
+    .sort(
+      (a, b) =>
+        rank(b) - rank(a) ||
+        (order === "recent"
+          ? Date.parse(b.startsAt ?? b.createdAt) -
+            Date.parse(a.startsAt ?? a.createdAt)
+          : a[order].localeCompare(b[order], "pl")),
+    );
 
   const hasEvents = (events?.length ?? 0) > 0;
   const hasFilteredEvents = filteredEvents.length > 0;
@@ -112,13 +159,20 @@ export const useEventList = () => {
     t,
     searchValue,
     setSearchValue,
+    status,
+    setStatus,
+    order,
+    setOrder,
+    clearFilters,
     isLoading,
     setCreateDialogOpen,
     canDeleteEvent,
+    canCreate: canManageEvent(accessPolicy),
     hasEvents,
     hasFilteredEvents,
     filteredEvents,
     currentTimestamp,
+    isFeatured: (event: EventListItemResponseDto) => rank(event) > 0,
     isPinned,
     guildId,
     isPinPending,

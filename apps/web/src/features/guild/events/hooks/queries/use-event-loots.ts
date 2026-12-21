@@ -1,37 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
 import {
-  getFetchLootsByGuildIdQueryKey,
-  fetchLootsByGuildId,
-  type FetchLootsByGuildIdParams,
+  getListEventLootsQueryKey,
+  listEventLoots,
 } from "@lootlog/client/main";
+import { useCursorInfiniteQuery } from "./use-cursor-infinite-query";
 
-interface UseEventLootsOptions {
-  guildId: string;
-  npcNames: string[];
-  world: string;
-  limit?: number;
-}
-
-const EVENT_LIVE_QUERY_STALE_TIME_MS = 10_000;
-
-export const useEventLoots = ({
-  guildId,
-  npcNames,
-  world,
-  limit = 10,
-}: UseEventLootsOptions) => {
-  const params = {
-    limit,
-    npcs: npcNames,
-    world,
-  } satisfies FetchLootsByGuildIdParams;
-
-  return useQuery({
-    queryKey: getFetchLootsByGuildIdQueryKey({ guildId }, params),
-    queryFn: ({ signal }) =>
-      fetchLootsByGuildId({ guildId }, params, { signal }),
-    select: (page) => page.items,
-    enabled: !!guildId && !!world && npcNames.length > 0,
-    staleTime: EVENT_LIVE_QUERY_STALE_TIME_MS,
+export const useEventLoots = (
+  path: Parameters<typeof listEventLoots>[0],
+  params: Parameters<typeof listEventLoots>[1],
+  enabled: boolean,
+) =>
+  useCursorInfiniteQuery({
+    enabled: enabled && !!path.guildId && !!path.eventId,
+    queryKey: getListEventLootsQueryKey(path, params),
+    fetchPage: (cursor, signal) =>
+      listEventLoots(path, { ...params, cursor }, { signal }),
   });
-};

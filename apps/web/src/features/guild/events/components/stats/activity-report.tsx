@@ -1,0 +1,91 @@
+import {
+  useGetEventActivityReport,
+  type GetEventActivityReportParams,
+  type GetEventActivityReportPathParameters,
+} from "@lootlog/client/main";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { BandSection } from "@lootlog/ui/components/band-section";
+import { Button } from "@lootlog/ui/components/button";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
+import { EventSelect } from "../shared/event-select";
+import {
+  exportActivity,
+  reportViews,
+  type ReportView,
+} from "../../utils/activity-projection";
+import { ActivityMembers } from "./activity-members";
+import { ActivityLocations } from "./activity-locations";
+import { CoverageGrid } from "./coverage-grid";
+
+type Props = {
+  params: GetEventActivityReportPathParameters;
+  query: GetEventActivityReportParams;
+  target?: string;
+};
+
+export function ActivityReport({ params, query, target }: Props) {
+  const { t } = useTranslation();
+  const [view, setView] = useState<ReportView>("members");
+  const result = useGetEventActivityReport(params, query);
+  const report = result.data;
+
+  if (result.isLoading)
+    return (
+      <p className="p-3 text-sm" role="status">
+        {t("common.loading")}
+      </p>
+    );
+
+  if (result.error || !report)
+    return (
+      <QueryErrorNotice
+        message={t("events.error")}
+        onRetry={() => void result.refetch()}
+      />
+    );
+
+  return (
+    <BandSection
+      id="statistics-activity-report"
+      title={t("events.contributions.title")}
+      tiled
+      trailing={
+        <Button
+          variant="chip"
+          size="sm"
+          disabled={!report[view].length}
+          onClick={() => exportActivity(report, view, t, { ...query, target })}
+        >
+          {t("events.contributions.periodCsv")}
+        </Button>
+      }
+    >
+      <div className="grid gap-3 p-3 text-sm">
+        <div className="flex items-end gap-3 flex-wrap">
+          <EventSelect
+            label={t("events.contributions.view")}
+            value={view}
+            values={reportViews}
+            onChange={setView}
+            describe={(item) => t("events.contributions." + item)}
+          />
+          <p className="text-muted-foreground">
+            {t("events.contributions.incomplete", {
+              maps: report.summaries,
+              hours: report.hourlySamples,
+              total: report.settlements,
+            })}
+          </p>
+        </div>
+        {view === "members" && (
+          <ActivityMembers report={report} params={params} />
+        )}
+        {view === "hours" && <CoverageGrid hours={report.hours} />}
+        {(view === "maps" || view === "targets") && (
+          <ActivityLocations report={report} view={view} params={params} />
+        )}
+      </div>
+    </BandSection>
+  );
+}

@@ -15,6 +15,8 @@ interface OpenRespawnWindowDialogProps {
   heroName: string;
   onConfirm: (options: OpenRespawnWindowOptions) => Promise<void>;
   isLoading?: boolean;
+  canUpdateTimer?: boolean;
+  additionalTargets?: { id: string; npcName: string }[];
 }
 
 export const OpenRespawnWindowDialog = ({
@@ -23,6 +25,8 @@ export const OpenRespawnWindowDialog = ({
   heroName,
   onConfirm,
   isLoading = false,
+  canUpdateTimer,
+  additionalTargets,
 }: OpenRespawnWindowDialogProps) => {
   const { t } = useTranslation();
   const [openedTimes, setOpenedTimes] = useState({ open, count: 0 });
@@ -50,6 +54,8 @@ export const OpenRespawnWindowDialog = ({
 
         <OpenRespawnWindowForm
           key={openedTimes.count}
+          canUpdateTimer={canUpdateTimer}
+          additionalTargets={additionalTargets}
           onConfirm={onConfirm}
           onCancel={() => handleOpenChange(false)}
           isLoading={isLoading}

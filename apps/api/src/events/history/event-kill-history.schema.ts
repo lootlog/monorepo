@@ -42,6 +42,7 @@ const KillHistoryEntry = Schema.Struct({
   minSpawnTimeAtKill: IsoDateTime,
   maxSpawnTimeAtKill: IsoDateTime,
   isManualClose: Schema.Boolean,
+  outcome: Schema.optionalKey(Schema.Literals(["KILL", "EFFORT"])),
   heroNpc: Schema.Struct({
     id: Schema.String,
     npcId: Schema.NullOr(FiniteNumber),
@@ -55,7 +56,7 @@ const KillHistoryEntry = Schema.Struct({
   }),
   killNumber: PositiveSafeInteger.annotate({
     description:
-      "One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.",
+      "One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.",
   }),
 }).annotate({ identifier: "KillHistoryEntry" });
 

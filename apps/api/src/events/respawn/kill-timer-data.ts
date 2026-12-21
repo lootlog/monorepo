@@ -1,4 +1,5 @@
 export interface KillTimerData {
+  killedAt?: Date;
   minSpawnTime: Date;
   maxSpawnTime: Date;
   memberId: number;

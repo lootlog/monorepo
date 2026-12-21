@@ -15,6 +15,7 @@ import {
 } from "@lootlog/domain/member-display-role";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
 import { HeroTabs } from "./components/shared/hero-tabs";
+import { MemberDailySummary } from "./components/member-kills/member-daily-summary";
 import { MemberKillsList } from "./components/member-kills/member-kills-list";
 import { MemberEventMeta } from "./components/member-kills/member-event-meta";
 import { MemberSummaryStrip } from "./components/member-kills/member-summary-strip";
@@ -193,6 +194,7 @@ export const EventMemberKillsPageContent = ({
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    undefined,
     {
       query: {
         enabled: hasEventRouteParams,
@@ -292,6 +294,12 @@ export const EventMemberKillsPageContent = ({
       <MemberSummaryStrip
         contextStats={contextStats}
         eventKillCount={eventKillCount}
+      />
+      <MemberDailySummary
+        kills={allKills}
+        discordId={member?.userId}
+        partial={killsQuery.hasNextPage}
+        unavailable={killsQuery.isError}
       />
       <MemberKillsList
         guildId={queryGuildId}

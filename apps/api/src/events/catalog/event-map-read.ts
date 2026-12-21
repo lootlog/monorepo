@@ -2,7 +2,7 @@ import {
   memberDisplayRolesQuery,
   displayRolesByMember,
 } from "#src/members/member-display-role";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -33,8 +33,12 @@ export const makeEventMapRead = <Failure>(
       database
         .select({
           mapId: eventMapToMemberTable.A,
+          reliefId: eventMapToMemberTable.reliefId,
+          reliefTo: eventMapToMemberTable.reliefTo,
+          expiresAt: eventMapToMemberTable.reliefExpiresAt,
           member: {
             id: memberTable.id,
+            reconfirmBy: eventMapToMemberTable.reconfirmBy,
             name: memberTable.name,
             avatar: memberTable.avatar,
             userId: memberTable.userId,
@@ -69,9 +73,23 @@ export const makeEventMapRead = <Failure>(
 
     return maps.map((map) => ({
       ...map,
+      reliefRequests: (assignmentsByMap.get(map.id) ?? []).flatMap(
+        ({ member, reliefId, reliefTo, expiresAt }) =>
+          reliefId && expiresAt && expiresAt.getTime() > Date.now()
+            ? [
+                {
+                  id: reliefId,
+                  memberId: member.id,
+                  toMemberId: reliefTo,
+                  expiresAt: expiresAt.toISOString(),
+                },
+              ]
+            : [],
+      ),
       assignedMembers: (assignmentsByMap.get(map.id) ?? []).map(
-        ({ member }) => ({
+        ({ member: { reconfirmBy, ...member } }) => ({
           ...member,
+          ...(reconfirmBy && { reconfirmBy: reconfirmBy.toISOString() }),
           roles: rolesByMember.get(member.id) ?? [],
         }),
       ),
@@ -88,6 +106,7 @@ export const makeEventMapRead = <Failure>(
             .from(eventMapTable)
             .where(
               and(
+                isNull(eventMapTable.retiredAt),
                 inArray(eventMapTable.heroNpcId, heroIds),
                 locationId
                   ? eq(eventMapTable.locationId, locationId)
@@ -124,16 +143,17 @@ export const makeEventMapRead = <Failure>(
         const mapsByHero = Map.groupBy(maps, ({ heroNpcId }) => heroNpcId);
 
         return (heroId: string) => {
-          const ownMaps = mapsByHero.get(heroId) ?? [];
+          const ownMaps = Map.groupBy(
+            mapsByHero.get(heroId) ?? [],
+            (map) => map.locationId,
+          );
 
           return {
             locations: (locationsByHero.get(heroId) ?? []).map((location) => ({
               ...location,
-              maps: ownMaps.filter(
-                ({ locationId }) => locationId === location.id,
-              ),
+              maps: ownMaps.get(location.id) ?? [],
             })),
-            maps: ownMaps.filter(({ locationId }) => locationId === null),
+            maps: ownMaps.get(null) ?? [],
           };
         };
       }),

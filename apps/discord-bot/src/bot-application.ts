@@ -70,6 +70,24 @@ const liveBoardReservationsRoute = consumerRoute(
   { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
+const liveBoardOpens = consumerRoute(
+  "discord-bot-live-boards-event-open",
+  RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED,
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
+);
+
+const liveBoardCloses = consumerRoute(
+  "discord-bot-live-boards-event-close",
+  RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED,
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
+);
+
+const liveBoardPoints = consumerRoute(
+  "discord-bot-live-boards-event-ranking",
+  RabbitRoutingKey.EVENT_RANKING_UPDATE,
+  { failure: "nack", prefetch: 20, singleActiveConsumer: true },
+);
+
 const liveBoardEventMapsRoute = consumerRoute(
   "discord-bot-live-boards-event-maps",
   RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE,
@@ -256,9 +274,19 @@ const BotConsumer = Layer.effectDiscard(
         }
       }),
     );
-    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, ({ guildId }) =>
-      Effect.sync(() => refresh(guildId, "event")),
+
+    const refreshEvent = ({ guildId }: { guildId: string }) =>
+      Effect.sync(() => {
+        refresh(guildId, "event-alerts");
+        refresh(guildId, "event-audit");
+      });
+
+    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, (event) =>
+      event.reason === "presence" ? Effect.void : refreshEvent(event),
     );
+    yield* consumeEvent(rabbit, liveBoardOpens, refreshEvent);
+    yield* consumeEvent(rabbit, liveBoardCloses, refreshEvent);
+    yield* consumeEvent(rabbit, liveBoardPoints, refreshEvent);
   }),
 );
 
@@ -293,6 +321,9 @@ const RabbitLive = Layer.unwrap(
         ...liveBoardTimerDeleteRoute.queues,
         ...liveBoardReservationsRoute.queues,
         ...liveBoardEventMapsRoute.queues,
+        ...liveBoardOpens.queues,
+        ...liveBoardCloses.queues,
+        ...liveBoardPoints.queues,
       ],
     });
   }),

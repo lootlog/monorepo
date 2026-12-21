@@ -1,4 +1,5 @@
 type EventActivityWindow = {
+  status?: string;
   startsAt: Date | null;
   endsAt: Date | null;
   createdAt: Date;
@@ -13,6 +14,7 @@ export function isEventActiveAt(
   referenceTime: Date,
 ): boolean {
   return (
+    (event.status === undefined || event.status === "PUBLISHED") &&
     getEventEffectiveStartDate(event) <= referenceTime &&
     (event.endsAt === null || referenceTime < event.endsAt)
   );

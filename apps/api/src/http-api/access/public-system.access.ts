@@ -11,7 +11,12 @@ import type { Capability as PermissionValue } from "@lootlog/schema/permissions"
 import type { PublicGuildStatsCard } from "#src/public-guild-stats-card/public-guild-stats-card.service";
 
 import type { RefreshStatsCardResponse } from "#src/contracts/guild-stats-card/schemas";
-import type { GameMapsResponse } from "#src/contracts/maps/schemas";
+import type {
+  WorldMapObservation,
+  WorldMapSnapshot,
+  WorldAtlasArea,
+  GameMapsResponse,
+} from "#src/contracts/maps/schemas";
 import type { PublicWrappedResponse } from "#src/contracts/loots/wrapped-schemas";
 import {
   toPublicWrapped,
@@ -49,10 +54,29 @@ export class PublicSystemAuthorization extends Context.Service<
   }
 >()("@lootlog/api/http-api/public-system/authorization") {}
 
+type WorldMapAccess = {
+  atlas: Effect.Effect<
+    ReadonlyArray<WorldAtlasArea>,
+    PublicSystemOperationError
+  >;
+  read: (query: {
+    npcName?: string;
+    ids?: string;
+  }) => Effect.Effect<
+    ReadonlyArray<WorldMapSnapshot>,
+    PublicSystemOperationError
+  >;
+  report: (
+    map: WorldMapObservation,
+    userId: string,
+  ) => Effect.Effect<void, PublicSystemOperationError>;
+};
+
 export class PublicSystemData extends Context.Service<
   PublicSystemData,
   {
     readonly healthCheck: Effect.Effect<void, PublicSystemOperationError>;
+    readonly worldMap: WorldMapAccess;
     readonly getMaps: Effect.Effect<
       GameMapsResponse,
       PublicSystemOperationError
@@ -73,6 +97,7 @@ export class PublicSystemData extends Context.Service<
   }
 >()("@lootlog/api/http-api/public-system/data") {
   static layerServices(options: {
+    readonly worldMap: WorldMapAccess;
     readonly getMaps: Effect.Effect<
       GameMapsResponse,
       PublicSystemOperationError
@@ -91,6 +116,7 @@ export class PublicSystemData extends Context.Service<
   }
 
   static makeServices(options: {
+    readonly worldMap: WorldMapAccess;
     readonly getMaps: Effect.Effect<
       GameMapsResponse,
       PublicSystemOperationError
@@ -109,6 +135,7 @@ export class PublicSystemData extends Context.Service<
 
     return PublicSystemData.of({
       healthCheck: Effect.void,
+      worldMap: options.worldMap,
       getMaps: options.getMaps,
       refreshStatsCard: (guildId) =>
         operation(options.statsCard.refreshStatsCard(guildId)),

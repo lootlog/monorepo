@@ -41,6 +41,7 @@ describe("kill history points and presence", () => {
             [
               { id: "crosses-start", start: -1000, end: 400, isAfk: false },
               { id: "short-session", start: 700, end: 1100, isAfk: false },
+              { id: "second-session", start: -1000, end: 400, isAfk: true },
               { id: "open-afk", start: 1600, end: null, isAfk: true },
               { id: "after-window", start: 3000, end: 4000, isAfk: false },
             ].map((log) => ({
@@ -65,28 +66,6 @@ describe("kill history points and presence", () => {
 
       for (const since of [start, undefined]) {
         const presenceTimeSeconds = since ? 1 : 2;
-        const afkPercentage = since ? 33.33 : 18.18;
-
-        expect(
-          await f.run(
-            f.points.getMembersPresenceStats("low", [1, 2], since, at(2000)),
-          ),
-        ).toEqual([
-          {
-            memberId: 1,
-            timeOnMapSeconds: presenceTimeSeconds,
-            afkPercentage,
-            wasPresent: true,
-            mapName: "Map",
-          },
-          {
-            memberId: 2,
-            timeOnMapSeconds: 1,
-            afkPercentage: 100,
-            wasPresent: true,
-            mapName: "Map",
-          },
-        ]);
 
         const members = await f.run(
           f.points.getMembersPresenceStatsPerMap(
@@ -156,6 +135,31 @@ describe("kill history points and presence", () => {
           }),
       });
 
+      const hidden = { ...context(10), userId: "user-1" };
+      await expect(
+        f.run(
+          edits.updateKillPoint(
+            { id: "guild-1" },
+            "event-1",
+            orderedIds[0],
+            "point-0",
+            { pointsDelta: 4 },
+            hidden,
+          ),
+        ),
+      ).rejects.toThrow("Kill point not found");
+      await expect(
+        f.run(
+          edits.updateRanking(
+            { id: "guild-1" },
+            "event-1",
+            "ranking-2",
+            { pointsDelta: 4 },
+            hidden,
+          ),
+        ),
+      ).rejects.toThrow("Ranking not found");
+
       const updated = await f.run(
         edits.updateKillPoint(
           { id: "guild-1" },
@@ -163,19 +167,43 @@ describe("kill history points and presence", () => {
           orderedIds[0],
           "point-0",
           { pointsDelta: 3 },
-          "user-1",
+          { ...context(), userId: "user-1" },
         ),
       );
 
       expect(updated?.points).toBe(10.25);
       expect(
-        await f.run(f.history.list(context(), { memberId: 2, limit: 1 })),
+        await f.run(
+          f.history.list(
+            { ...context(), viewerId: 2 },
+            { memberId: 2, limit: 1 },
+          ),
+        ),
       ).toMatchObject({
         kind: "member",
         items: [
           {
             id: orderedIds[0],
             memberPoint: { points: 10.25, manualAdjustmentPoints: 5 },
+          },
+        ],
+      });
+      expect(
+        await f.run(
+          f.history.list(
+            { ...context(), viewerId: 1 },
+            { memberId: 2, limit: 1 },
+          ),
+        ),
+      ).toMatchObject({
+        items: [
+          {
+            memberPoint: {
+              points: 10.25,
+              basePoints: 10.25,
+              manualAdjustmentPoints: null,
+              trackingDurationSeconds: null,
+            },
           },
         ],
       });
@@ -206,6 +234,16 @@ describe("kill history points and presence", () => {
             .update(eventHeroKillTable)
             .set({
               killedAt: time("12:30"),
+              scoringEvidence: {
+                version: 1,
+                isFirst: false,
+                intervals: [
+                  [1, 0, 5000],
+                  [2, 0, 10000],
+                ],
+                confirmations: { "1": { confirmedFinder: true } },
+                corrections: [{ userId: "private" }],
+              },
               minSpawnTimeAtKill: time("10:00"),
               maxSpawnTimeAtKill: time("12:00"),
               isManualClose: true,
@@ -287,9 +325,16 @@ describe("kill history points and presence", () => {
       );
 
       const detail = await f.run(
-        f.history.detail(context(), { heroId: "low", killId }),
+        f.history.detail(
+          { ...context(), viewerId: 1 },
+          { heroId: "low", killId },
+        ),
       );
 
+      expect(detail.kill).not.toHaveProperty("scoringEvidence");
+      expect(
+        detail.kill.points.find((point) => point.memberId === 2),
+      ).not.toHaveProperty("guardIntervals");
       expect(detail.kill).toMatchObject({
         respawnDurationSeconds: 7200,
         windowDurationSeconds: 7200,
@@ -300,6 +345,8 @@ describe("kill history points and presence", () => {
       ).toMatchObject({
         points: 7.25,
         basePoints: 1,
+        evidence: { confirmedFinder: true },
+        guardIntervals: [{ from: 0, to: 5000 }],
         manualAdjustmentPoints: 2,
         trackingDurationSeconds: 240,
         mapData: [
@@ -314,17 +361,19 @@ describe("kill history points and presence", () => {
         detail.kill.points.find((point) => point.memberId === 2),
       ).toMatchObject({
         points: 7.25,
-        mapData: [
-          {
-            assignmentDurationSeconds: 7200,
-            presenceTimeSeconds: 3600,
-            afkTimeSeconds: 0,
-          },
-        ],
+        basePoints: 7.25,
+        timeOnMapSeconds: 0,
+        afkPercentage: 0,
+        wasPresent: false,
+        mapData: [],
+        manualAdjustmentPoints: null,
       });
 
       const timeline = await f.run(
-        f.history.timeline(context(), { heroId: "low", killId }),
+        f.history.timeline(
+          { ...context(), viewerId: 1 },
+          { heroId: "low", killId },
+        ),
       );
 
       expect(timeline).toMatchObject([
@@ -333,11 +382,6 @@ describe("kill history points and presence", () => {
           assignments: [
             {
               member: { id: 1 },
-              assignedAt: time("09:00").toISOString(),
-              unassignedAt: time("12:30").toISOString(),
-            },
-            {
-              member: { id: 2 },
               assignedAt: time("09:00").toISOString(),
               unassignedAt: time("12:30").toISOString(),
             },

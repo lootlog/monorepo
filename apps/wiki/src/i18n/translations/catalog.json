@@ -1,4 +1,5 @@
 {
+  "spawnMaps": "Mapy respów",
   "droppedBy": "Z:",
   "attackSpeed": "{{value}} SA",
   "attackSpeedHint": "Szybkość ataku z przedmiotu razem ze zręcznością i wszystkimi cechami (0,002 SA za punkt), dla postaci z co najmniej 100 zręczności.",

@@ -1,3 +1,4 @@
+import { makeWorldMap } from "#src/maps/world-map";
 import { makeMapsOperation } from "#src/maps/maps.operations";
 import { PublicGuildStatsCardRepository } from "#src/public-guild-stats-card/public-guild-stats-card.repository";
 import {
@@ -47,14 +48,17 @@ export const publicSystemData = Layer.unwrap(
           },
     });
 
+    const getMaps = makeMapsOperation({
+      httpClient,
+      redis,
+      url: config.mapsApiUrl,
+    }).pipe(
+      Effect.mapError((cause) => new PublicSystemOperationError({ cause })),
+    );
+
     return PublicSystemData.layerServices({
-      getMaps: makeMapsOperation({
-        httpClient,
-        redis,
-        url: config.mapsApiUrl,
-      }).pipe(
-        Effect.mapError((cause) => new PublicSystemOperationError({ cause })),
-      ),
+      getMaps,
+      worldMap: makeWorldMap(database, getMaps, redis),
       statsCard: makePublicGuildStatsCard({
         repository,
         environment: config.environment,

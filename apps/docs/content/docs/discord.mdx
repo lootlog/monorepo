@@ -146,7 +146,7 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 | `/pojedynek`                                                            | Porównanie bić i łupów dwóch graczy                                                   |
 | `/online`                                                               | Ile postaci członków jest w grze na każdym świecie, w tym AFK                         |
 | `/rezerwacje moje`, `/rezerwacje miejsca`, `/rezerwacje zarezerwuj`     | Twoje rezerwacje (z anulowaniem), zajętość expowisk i szybka rezerwacja z Discorda    |
-| `/event ranking`, `/event status`, `/event podsumowanie`, `/event mapy` | Punkty, okna respawnu, karta PNG podsumowania i przypisywanie się do map eventu       |
+| `/event ranking`, `/event status`, `/event podsumowanie`, `/event mapy` | Punkty, okna respawnu, statystyki i przypisywanie się do map eventu                   |
 | `/dokument`                                                             | Szybki podgląd dokumentu organizacji z Lootloga                                       |
 | `/otchlan`, `/walki`, `/przeciwnik`                                     | Aktualny rating i sezon Otchłani, ostatnie walki PvP oraz bilans z przeciwnikiem      |
 | `/tablica ustaw`, `/tablica usun`                                       | Tablice na żywo (`Timery`, `Rezerwacje`, `Event`), odświeżane automatycznie           |
@@ -155,8 +155,18 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 | `/lootlog link`, `/lootlog diagnostyka`, `/lootlog uprawnienia`         | Linki do Lootloga, stan konta i uprawnień bota oraz podgląd mapowania ról             |
 
 - Odpowiedź domyślnie widzisz tylko Ty. Opcja `publiczne` pokazuje ją
-  wszystkim na kanale. `/rezerwacje moje` i `/lootlog diagnostyka` są zawsze
-  prywatne.
+  wszystkim na kanale. Polecenia `/event`, `/rezerwacje moje` i `/lootlog diagnostyka`
+  zawsze zwracają prywatną odpowiedź.
+- W `/event ranking` wybierz cały event, tydzień od poniedziałku lub miesiąc.
+  Bot liczy okresy według czasu polskiego. Domyślnie używa okresu z ustawień
+  eventu. Po zakończeniu pokazuje ostatni okres, w którym trwał event.
+- W `/event alerty` sprawdzisz liczbę otwartych okien, wolnych map,
+  próśb o zmianę i okien do sprawdzenia. W `/event zmiany` organizatorzy
+  zobaczą podział ostatnich 100 decyzji z ostatniej doby.
+- W `/event status` zobaczysz okna potworów i liczbę okien do sprawdzenia.
+  W `/event mapy` możesz zapisać się na mapę lub się z niej wypisać.
+  Przy automatycznej obstawie wystarczy obecność w grze na właściwej mapie.
+  Pełną listę map znajdziesz pod przyciskiem otwierającym Lootlog.
 - `/ranking`, `/statystyki` i `/npc` mają opcję `okres`: od ostatnich 24
   godzin do całej historii.
 - `/noob-dnia`, `/pasozyt`, `/pechowiec` i `/pojedynek` uwzględniają tylko osoby,
@@ -179,7 +189,24 @@ Organizacja może mieć do 5 tablic łącznie na wszystkich kanałach. Użyj
 tablicy na tym kanale aktualizuje istniejącą wiadomość. Aby zwolnić miejsce,
 użyj `/tablica usun` na kanale z tablicą.
 
-Bot łączy zmiany i automatycznie odświeża tablicę najwyżej raz na 20 sekund.
+Na tablicy **Event** wybierz **Okna respawnu**, **Obstawa**, **Alerty**, **Ranking** lub
+**Statystyki**. Bot pobiera aktualne dane po kliknięciu i pokazuje je tylko
+Tobie, zgodnie z uprawnieniami w organizacji. Na kanale widoczne są przyciski,
+a nazwy potworów i zapisy graczy pozostają w prywatnej odpowiedzi.
+
+W `/tablica ustaw` możesz też wybrać **Event · alerty obstawy** albo
+**Event · decyzje organizatorów**. Opcjonalnie wskaż świat. Bot aktualizuje
+jedną wiadomość po zmianach obstawy, okien i rankingu. Użyj przycisku
+odświeżania, aby sprawdzić stan po upływie czasu lub edycji ustawień.
+
+Do kanału trafiają same liczby, jeśli bot potwierdzi, że wszyscy widzą
+ten sam aktywny event, cele i wynik. Sprawdza do ośmiu odbiorców łącznie
+z administratorami i autorem tablicy, na serwerach poniżej 1000 kont.
+Przy braku pewności, innym bocie na kanale lub kilku aktywnych eventach
+pozostaje przycisk prywatnej odpowiedzi. Przed udostępnieniem kanału
+nowym osobom usuń tablicę przez `/tablica usun`.
+
+Na pozostałych tablicach bot łączy zmiany i odświeża dane najwyżej raz na 20 sekund.
 Przycisk **Odśwież** działa raz na 15 sekund dla całej tablicy, niezależnie
 od tego, kto go kliknie. Odpowiedź widzi tylko osoba, która kliknęła przycisk.
 Gdy dane pozostają takie same, bot nie edytuje wiadomości.

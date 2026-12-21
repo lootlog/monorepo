@@ -44,8 +44,8 @@ export const MAIN_EVENT_OPERATIONS = [
   {
     service: "main",
     method: "GET",
-    path: "/guilds/{guildId}/events/{eventId}/wrapped",
-    operationId: "showEventWrapped",
+    path: "/guilds/{guildId}/events/{eventId}/statistics",
+    operationId: "showEventAnalytics",
     access: "read",
     data: "organization",
   },

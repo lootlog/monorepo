@@ -28,7 +28,74 @@ const ScoringClockTime = Schema.String.check(
   Schema.isPattern(new RegExp("^([01]\\d|2[0-3]):([0-5]\\d)$", "u")),
 );
 
+export const eventTargetFields = {
+  patrolFreshMinutes: Schema.optionalKey(
+    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 60 })),
+  ),
+  firstSpawnEligibility: Schema.optionalKey(
+    Schema.Literals(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"]),
+  ),
+  guardMode: Schema.optionalKey(
+    Schema.Literals(["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"]),
+  ),
+  npcType: Schema.optionalKey(
+    Schema.Literals(["HERO", "EVENT_HERO", "TITAN", "ELITE2"]),
+  ),
+  pointsMultiplier: Schema.optionalKey(
+    FiniteNumber.check(Schema.isBetween({ minimum: 0, maximum: 1000 })),
+  ),
+  firstSpawnPoints: Schema.optionalKey(
+    Schema.NullOr(FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0))),
+  ),
+  expiryPolicy: Schema.optionalKey(
+    Schema.Literals(["HOLD", "RESTART", "REVIEW"]),
+  ),
+  settlementPolicy: Schema.optionalKey(
+    Schema.Literals(["BOTH", "KILL", "EFFORT"]),
+  ),
+  rollover: Schema.optionalKey(Schema.Literals(["CLEAR", "KEEP", "CONFIRM"])),
+  minCharacterLevel: Schema.optionalKey(Schema.NullOr(NonNegativeSafeInteger)),
+  maxCharacterLevel: Schema.optionalKey(Schema.NullOr(NonNegativeSafeInteger)),
+  lateToleranceMinutes: Schema.optionalKey(
+    Schema.NullOr(NonNegativeSafeInteger),
+  ),
+};
+
+export const eventStateFields = {
+  status: Schema.optionalKey(
+    Schema.Literals(["PUBLISHED", "DRAFT", "ARCHIVED"]),
+  ),
+  rankingPeriod: Schema.optionalKey(
+    Schema.Literals(["LIFETIME", "WEEKLY", "MONTHLY"]),
+  ),
+};
+
+const EventRelief = Schema.Struct({
+  id: Schema.String,
+  memberId: SafeInteger,
+  toMemberId: Schema.NullOr(SafeInteger),
+  expiresAt: DateTimeString,
+});
+
+export const RankingPeriodQuery = Schema.Struct({
+  from: Schema.optionalKey(DateTimeString),
+  to: Schema.optionalKey(DateTimeString),
+});
+
+export const activeTargetPolicyFields = {
+  activeGuardMode: eventTargetFields.guardMode,
+  activeRollover: eventTargetFields.rollover,
+  activeMinCharacterLevel: eventTargetFields.minCharacterLevel,
+  activeMaxCharacterLevel: eventTargetFields.maxCharacterLevel,
+  activeFirstSpawnEligibility: eventTargetFields.firstSpawnEligibility,
+  activeFirstSpawnPoints: eventTargetFields.firstSpawnPoints,
+  activePointsMultiplier: eventTargetFields.pointsMultiplier,
+};
+
 const EventHeroSummary = Schema.Struct({
+  ...activeTargetPolicyFields,
+  ...eventTargetFields,
+  scoringRules: Schema.optionalKey(JsonValue),
   id: Schema.String,
   npcId: Schema.NullOr(FiniteNumber),
   npcName: Schema.String,
@@ -140,12 +207,41 @@ const EventScoringRules = Schema.Struct({
   ),
 );
 
+const spotCoordinate = Schema.Int.check(
+  Schema.isBetween({ minimum: 0, maximum: 1023 }),
+);
+
+const SpotOverrides = Schema.NullOr(
+  Schema.Array(
+    Schema.Array(spotCoordinate).check(
+      Schema.isMinLength(2),
+      Schema.isMaxLength(2),
+    ),
+  ).check(Schema.isMaxLength(64)),
+);
+
+const mapFields = { mapId: SafeInteger, mapName: Schema.String };
+
 const EventMapDefinition = Schema.Struct({
-  mapId: SafeInteger,
-  mapName: Schema.String,
+  locationName: Schema.optionalKey(Schema.NonEmptyString),
+  spotOverrides: Schema.optionalKey(SpotOverrides),
+  ...mapFields,
 });
 
 const EventHeroDefinition = Schema.Struct({
+  locations: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        name: Schema.NonEmptyString.check(Schema.isMaxLength(160)),
+        order: Schema.Int.check(
+          Schema.isBetween({ minimum: 0, maximum: 2147483647 }),
+        ),
+      }),
+    ),
+  ),
+  ...eventTargetFields,
+  npcLvl: Schema.optionalKey(Schema.NullOr(NonNegativeSafeInteger)),
+  scoringRules: Schema.optionalKey(Schema.NullOr(EventScoringRules)),
   npcId: Schema.optionalKey(SafeInteger),
   npcName: Schema.String,
   maps: Schema.Array(EventMapDefinition),
@@ -158,10 +254,20 @@ const EventRoleAppearance = Schema.Struct({
 
 const EventAssignedMember = Schema.Struct({
   ...MemberSummary.fields,
+  reconfirmBy: Schema.optionalKey(Schema.NullOr(Schema.String)),
   roles: Schema.Array(EventRoleAppearance),
 });
 
+export const UpdateEventSpotsRequest = Schema.Struct({
+  spotOverrides: SpotOverrides,
+  expectedSpotOverrides: SpotOverrides,
+}).annotate({ identifier: "UpdateEventSpotsRequest" });
+
+export type UpdateEventSpotsRequest = typeof UpdateEventSpotsRequest.Type;
+
 const EventMapAssignment = Schema.Struct({
+  spotOverrides: Schema.optionalKey(SpotOverrides),
+  reliefRequests: Schema.optionalKey(Schema.Array(EventRelief)),
   id: Schema.String,
   mapId: FiniteNumber,
   mapName: Schema.String,
@@ -219,6 +325,8 @@ const EventCoverageGap = Schema.Struct({
 });
 
 const EventSummary = Schema.Struct({
+  ...eventStateFields,
+  signupOpensAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,
@@ -233,11 +341,23 @@ const EventSummary = Schema.Struct({
 
 type EventListItemResponse = typeof EventListItemResponse.Type;
 
-const EventListItemResponse = EventSummary.annotate({
+export const eventCardFields = {
+  activeWindows: Schema.optionalKey(Schema.Int),
+  gapCount: Schema.optionalKey(Schema.Int),
+  memberCount: Schema.optionalKey(Schema.Int),
+  myPlace: Schema.optionalKey(Schema.NullOr(Schema.Int)),
+};
+
+const EventListItemResponse = Schema.Struct({
+  ...EventSummary.fields,
+  ...eventCardFields,
+}).annotate({
   identifier: "EventListItemResponseDto",
 });
 
 const eventConfigurationInputFields = {
+  ...eventStateFields,
+  signupOpensAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
   basePointsPerKill: Schema.optionalKey(NonNegativeSafeInteger),
   assignmentTimeoutMinutes: Schema.optionalKey(NonNegativeSafeInteger),
   participationConfirmationMinutes: Schema.optionalKey(NonNegativeSafeInteger),
@@ -271,6 +391,8 @@ export const CreateEventRequest = Schema.Struct({
   .annotate({ identifier: "CreateEventDto" });
 
 const eventResponseFields = {
+  ...eventStateFields,
+  signupOpensAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,
@@ -314,6 +436,8 @@ export const EventOverviewResponse = Schema.Struct({
 export type UpdateEventRequest = typeof UpdateEventRequest.Type;
 
 export const UpdateEventRequest = Schema.Struct({
+  applyScoringToWindowIds: Schema.optionalKey(Schema.Array(NonEmptyString)),
+  expectedUpdatedAt: Schema.optionalKey(DateTimeString),
   name: Schema.optionalKey(Schema.String),
   startsAt: Schema.optionalKey(DateTimeString),
   endsAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
@@ -321,9 +445,9 @@ export const UpdateEventRequest = Schema.Struct({
   ...eventConfigurationInputFields,
 }).annotate({ identifier: "UpdateEventDto" });
 
-export type EventWrappedResponse = typeof EventWrappedResponse.Type;
+export type EventAnalyticsResponse = typeof EventAnalyticsResponse.Type;
 
-export const EventWrappedResponse = Schema.Struct({
+export const EventAnalyticsResponse = Schema.Struct({
   generatedAt: DateTimeString,
   event: Schema.Struct({
     id: Schema.String,
@@ -394,23 +518,25 @@ export const EventWrappedResponse = Schema.Struct({
       }),
     ),
   }),
-}).annotate({ identifier: "EventWrappedApiResponseDto" });
+}).annotate({ identifier: "EventAnalyticsApiResponseDto" });
 
 export type EventMapsResponse = typeof EventMapsResponse.Type;
+
+export const EventLocationsResponse = Schema.Array(
+  Schema.Struct({
+    id: Schema.String,
+    name: Schema.String,
+    order: FiniteNumber,
+    maps: Schema.Array(EventMapAssignment),
+  }),
+);
 
 export const EventMapsResponse = Schema.Struct({
   id: Schema.String,
   heroNpcs: Schema.Array(
     Schema.Struct({
       ...EventHeroSummary.fields,
-      locations: Schema.Array(
-        Schema.Struct({
-          id: Schema.String,
-          name: Schema.String,
-          order: FiniteNumber,
-          maps: Schema.Array(EventMapAssignment),
-        }),
-      ),
+      locations: EventLocationsResponse,
       maps: Schema.Array(EventMapAssignment),
     }),
   ),
@@ -425,21 +551,28 @@ export const AssignEventMemberRequest = Schema.Struct({
 export type CreateEventHeroRequest = typeof CreateEventHeroRequest.Type;
 
 export const CreateEventHeroRequest = Schema.Struct({
+  ...eventTargetFields,
+  npcLvl: Schema.optionalKey(Schema.NullOr(NonNegativeSafeInteger)),
+  scoringRules: Schema.optionalKey(Schema.NullOr(EventScoringRules)),
   npcId: Schema.optionalKey(SafeInteger),
   npcName: Schema.String,
-  maps: Schema.optionalKey(Schema.Array(EventMapDefinition)),
+  maps: Schema.optionalKey(Schema.Array(Schema.Struct(mapFields))),
 }).annotate({ identifier: "CreateHeroDto" });
 
 export type UpdateEventHeroRequest = typeof UpdateEventHeroRequest.Type;
 
 export const UpdateEventHeroRequest = Schema.Struct({
+  applyScoringToWindowId: Schema.optionalKey(NonEmptyString),
+  ...eventTargetFields,
+  npcLvl: Schema.optionalKey(Schema.NullOr(NonNegativeSafeInteger)),
+  scoringRules: Schema.optionalKey(Schema.NullOr(EventScoringRules)),
   npcName: Schema.String,
   npcId: Schema.optionalKey(FiniteNumber),
 }).annotate({ identifier: "UpdateHeroDto" });
 
 export type CreateEventMapRequest = typeof CreateEventMapRequest.Type;
 
-export const CreateEventMapRequest = EventMapDefinition.annotate({
+export const CreateEventMapRequest = Schema.Struct(mapFields).annotate({
   identifier: "CreateMapDto",
 });
 
@@ -553,6 +686,18 @@ export const UpdateRankingPointsRequest = PointAdjustment.annotate({
 type EventTimerResponse = typeof EventTimerResponse.Type;
 
 const EventTimerResponse = Schema.Struct({
+  reviewOnly: Schema.optionalKey(Schema.Boolean),
+  heroId: Schema.optionalKey(Schema.String),
+  windowId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  reviews: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        minSpawnTime: DateTimeString,
+        maxSpawnTime: DateTimeString,
+      }),
+    ),
+  ),
   npcId: FiniteNumber,
   world: Schema.String,
   minSpawnTime: DateTimeString,
@@ -574,10 +719,23 @@ const EventHeroStatsResponse = Schema.Struct({
   killCount: FiniteNumber,
 }).annotate({ identifier: "EventHeroStatsResponseDto" });
 
+export const EventScoringEvidence = Schema.Struct({
+  confirmedFinder: Schema.optionalKey(Schema.NullOr(Schema.Boolean)),
+  winningFight: Schema.optionalKey(Schema.NullOr(Schema.Boolean)),
+  guardedWithoutFight: Schema.optionalKey(Schema.NullOr(Schema.Boolean)),
+  presentAtDetection: Schema.optionalKey(Schema.NullOr(Schema.Boolean)),
+});
+
+export const GuardIntervals = Schema.Array(
+  Schema.Struct({ from: Schema.Finite, to: Schema.Finite }),
+);
+
 export type EventKillDetailResponse = typeof EventKillDetailResponse.Type;
 
 export const EventKillDetailResponse = Schema.Struct({
   kill: Schema.Struct({
+    pendingVerification: Schema.optionalKey(Schema.Boolean),
+    outcome: Schema.optionalKey(Schema.Literals(["KILL", "EFFORT"])),
     id: Schema.String,
     heroNpcId: Schema.String,
     killedAt: DateTimeString,
@@ -609,6 +767,10 @@ export const EventKillDetailResponse = Schema.Struct({
         timeOnMapSeconds: FiniteNumber,
         afkPercentage: FiniteNumber,
         wasPresent: Schema.Boolean,
+        evidence: Schema.optionalKey(EventScoringEvidence),
+        guardIntervals: Schema.optionalKey(GuardIntervals),
+        concurrentMaps: Schema.optionalKey(NonNegativeSafeInteger),
+        concurrentCharacters: Schema.optionalKey(NonNegativeSafeInteger),
         bonusBreakdown: Schema.optionalKey(JsonValue),
         member: Schema.Struct({
           ...MemberSummary.fields,
@@ -636,6 +798,8 @@ export const EventKillDetailResponse = Schema.Struct({
     ),
   }),
   eventConfig: Schema.Struct({
+    firstSpawnPoints: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
+    pointsMultiplier: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
     scoringMode: Schema.Literals(EVENT_SCORING_MODES),
     scoringRules: JsonValue,
   }),
@@ -722,6 +886,11 @@ export const HeroRespawnConfigResponse = Schema.Struct({
 export type CloseRespawnWindowRequest = typeof CloseRespawnWindowRequest.Type;
 
 export const CloseRespawnWindowRequest = Schema.Struct({
+  effortOnly: Schema.optionalKey(Schema.Boolean),
+  reason: Schema.optionalKey(NonEmptyString),
+  killedAt: Schema.optionalKey(DateTimeString),
+  windowId: Schema.optionalKey(NonEmptyString),
+  updateSharedTimer: Schema.optionalKey(Schema.Boolean),
   createNewWindow: Schema.optionalKey(Schema.Boolean),
   newMinSpawnTime: Schema.optionalKey(DateTimeString),
   newMaxSpawnTime: Schema.optionalKey(DateTimeString),
@@ -729,7 +898,9 @@ export const CloseRespawnWindowRequest = Schema.Struct({
   .check(
     Schema.makeFilter((data) =>
       !data.createNewWindow ||
-      (data.newMinSpawnTime !== undefined && data.newMaxSpawnTime !== undefined)
+      (data.newMinSpawnTime !== undefined &&
+        data.newMaxSpawnTime !== undefined &&
+        Date.parse(data.newMinSpawnTime) < Date.parse(data.newMaxSpawnTime))
         ? undefined
         : "newMinSpawnTime and newMaxSpawnTime are required when createNewWindow is true",
     ),
@@ -739,12 +910,17 @@ export const CloseRespawnWindowRequest = Schema.Struct({
 export type OpenRespawnWindowRequest = typeof OpenRespawnWindowRequest.Type;
 
 export const OpenRespawnWindowRequest = Schema.Struct({
+  additionalHeroIds: Schema.optionalKey(
+    Schema.Array(Schema.NonEmptyString).check(Schema.isMaxLength(99)),
+  ),
+  isFirst: Schema.optionalKey(Schema.Boolean),
+  updateSharedTimer: Schema.optionalKey(Schema.Boolean),
   minSpawnTime: SpawnWindowTimestamp,
   maxSpawnTime: SpawnWindowTimestamp,
 })
   .check(
     Schema.makeFilter((data) =>
-      Date.parse(data.maxSpawnTime) >= Date.parse(data.minSpawnTime)
+      Date.parse(data.maxSpawnTime) > Date.parse(data.minSpawnTime)
         ? undefined
         : {
             path: ["maxSpawnTime"],
@@ -768,6 +944,7 @@ export const EventOrganizationPath = Schema.Struct({ guildId: Schema.String });
 export type EventListQuery = typeof EventListQuery.Type;
 
 export const EventListQuery = Schema.Struct({
+  includeStats: Schema.optionalKey(BooleanQuery),
   world: Schema.optionalKey(WorldParam),
   activeOnly: Schema.optionalKey(
     BooleanQuery.annotate({
@@ -848,10 +1025,6 @@ export const EventRankingPath = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type EventTimersQuery = typeof EventTimersQuery.Type;
-
-export const EventTimersQuery = Schema.Struct({ world: WorldParam });
-
 export type EventTimersResponse = typeof EventTimersResponse.Type;
 
 export const EventTimersResponse = Schema.Array(EventTimerResponse);
@@ -893,3 +1066,32 @@ export const CoverageGapsResponse = Schema.Array(CoverageGapResponse);
 export type PinnedEventsResponse = typeof PinnedEventsResponse.Type;
 
 export const PinnedEventsResponse = Schema.Array(PinnedEventResponse);
+
+export const RecalculationQuery = Schema.Struct({
+  ...RankingPeriodQuery.fields,
+  heroId: Schema.optionalKey(NonEmptyString),
+  preview: Schema.optionalKey(Schema.Literal("true")),
+  previewId: Schema.optionalKey(NonEmptyString),
+});
+
+export const RecalculationResponse = Schema.Struct({
+  success: Schema.Literal(true),
+  previewId: Schema.optionalKey(Schema.String),
+  changes: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        memberId: FiniteNumber,
+        before: FiniteNumber,
+        after: FiniteNumber,
+      }),
+    ),
+  ),
+});
+
+export const CorrectEventAttendance = Schema.Struct({
+  memberId: SafeInteger,
+  evidence: Schema.optionalKey(EventScoringEvidence),
+  from: Schema.optionalKey(DateTimeString),
+  to: Schema.optionalKey(DateTimeString),
+  reason: NonEmptyString.check(Schema.isMaxLength(500)),
+});

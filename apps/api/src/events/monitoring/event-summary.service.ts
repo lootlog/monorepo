@@ -1,10 +1,10 @@
+import { mapMembership } from "./event-map-membership.js";
+import { hourlyActivity } from "../analytics/event-hourly-activity.js";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { Effect } from "effect";
 import type { eventMapCoverageGapTable } from "#src/database/drizzle/event.schema";
-import {
-  clipToWindow,
-  clipToWindowSeconds,
-} from "#src/events/monitoring/tracking-window";
+import { presenceTotals } from "../kills/event-presence-intervals.js";
+import { clipToWindow } from "#src/events/monitoring/tracking-window";
 import type { EventSummaryStore } from "#src/events/monitoring/event-summary.repository";
 
 type CoverageGapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
@@ -23,6 +23,8 @@ interface MapStat {
   mapId: string;
   mapName: string;
   coverageSeconds: number;
+  activeMsByHour?: number[];
+  activeRangeMs?: [number, number];
   gapSeconds: number;
 }
 
@@ -39,6 +41,7 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
   const logContext = Effect.annotateLogs({ context: "EventSummary" });
 
   return {
+    findPresenceLogs: repository.findPresenceLogs,
     createWindowSummary(
       heroNpcId: string,
       killId: string | null,
@@ -47,9 +50,20 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
       minSpawnTime: Date,
       maxSpawnTime: Date,
       wasManualClose: boolean,
+      evidence?: {
+        assignedMode: boolean;
+        maps: Effect.Success<ReturnType<EventSummaryStore["findMaps"]>>;
+        logs: Effect.Success<ReturnType<EventSummaryStore["findPresenceLogs"]>>;
+      },
     ) {
       return Effect.gen(function* () {
-        const maps = yield* repository.findMaps(heroNpcId);
+        const membership = mapMembership(
+          evidence?.maps ?? (yield* repository.findMaps(heroNpcId)),
+          windowOpenedAt,
+          windowClosedAt,
+        );
+
+        const maps = membership.maps;
 
         if (maps.length === 0) {
           yield* Effect.logDebug({
@@ -63,13 +77,25 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
         const mapIds = maps.map((m) => m.id);
         const mapNameById = new Map(maps.map((m) => [m.id, m.mapName]));
 
-        const [presenceLogs, gaps] = yield* Effect.all(
+        const [rawLogs, rawGaps] = yield* Effect.all(
           [
-            repository.findPresenceLogs(mapIds, windowOpenedAt, windowClosedAt),
+            evidence
+              ? Effect.succeed(evidence.logs)
+              : repository.findPresenceLogs(
+                  mapIds,
+                  windowOpenedAt,
+                  windowClosedAt,
+                ),
             repository.findGaps(heroNpcId, windowOpenedAt, windowClosedAt),
           ],
           { concurrency: "unbounded" },
         );
+
+        const presenceLogs = evidence
+          ? rawLogs
+          : membership.observations(rawLogs);
+
+        const gaps = membership.observations(rawGaps);
 
         const totalWindowSeconds = Math.max(
           0,
@@ -78,81 +104,82 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
           ),
         );
 
-        const memberStatsMap = new Map<number, MemberStat>();
+        const memberStats: MemberStat[] = [];
 
-        for (const log of presenceLogs) {
-          const durationSeconds = clipToWindowSeconds({
-            start: log.startedAt,
-            end: log.endedAt,
-            windowStart: windowOpenedAt,
-            windowEnd: windowClosedAt,
+        for (const [memberId, logs] of Map.groupBy(
+          presenceLogs,
+          (log) => log.memberId,
+        )) {
+          const member = logs[0]?.member;
+
+          if (!member) continue;
+
+          const { timeSeconds, afkSeconds, afkPercentage, wasPresent } =
+            presenceTotals(logs, windowOpenedAt, windowClosedAt);
+
+          if (!wasPresent) continue;
+          memberStats.push({
+            memberId,
+            name: member.name,
+            avatar: member.avatar,
+            timeSeconds,
+            afkSeconds,
+            afkPercentage,
+            maps: [
+              ...new Set(
+                logs.flatMap((log) => mapNameById.get(log.mapId) ?? []),
+              ),
+            ],
           });
-
-          let stat = memberStatsMap.get(log.memberId);
-
-          if (!stat) {
-            stat = {
-              memberId: log.member.id,
-              name: log.member.name,
-              avatar: log.member.avatar,
-              timeSeconds: 0,
-              afkSeconds: 0,
-              afkPercentage: 0,
-              maps: [],
-            };
-            memberStatsMap.set(log.memberId, stat);
-          }
-
-          stat.timeSeconds += durationSeconds;
-
-          if (log.isAfk) {
-            stat.afkSeconds += durationSeconds;
-          }
-
-          const mapName = mapNameById.get(log.mapId);
-
-          if (mapName && !stat.maps.includes(mapName)) {
-            stat.maps.push(mapName);
-          }
         }
 
-        for (const stat of memberStatsMap.values()) {
-          stat.afkPercentage =
-            stat.timeSeconds > 0
-              ? Math.round((stat.afkSeconds / stat.timeSeconds) * 10000) / 100
-              : 0;
-        }
+        memberStats.sort((a, b) => b.timeSeconds - a.timeSeconds);
 
-        const memberStats: MemberStat[] = Array.from(
-          memberStatsMap.values(),
-        ).sort((a, b) => b.timeSeconds - a.timeSeconds);
+        const byMap = Map.groupBy(
+          presenceLogs.filter(
+            (log) =>
+              !log.isAfk &&
+              (log.eligible ||
+                (evidence?.assignedMode && log.sessionId === null)),
+          ),
+          (log) => log.mapId,
+        );
 
         const mapStatsMap = new Map<string, MapStat>();
 
+        let coverageMs = 0,
+          capacityMs = 0;
+
         for (const map of maps) {
-          mapStatsMap.set(map.id, {
+          const bounds = membership.bounds(map);
+          capacityMs += bounds.end.getTime() - bounds.start.getTime();
+
+          const { activeMs, activeIntervals } = presenceTotals(
+            byMap.get(map.id) ?? [],
+            windowOpenedAt,
+            windowClosedAt,
+          );
+
+          coverageMs += activeMs;
+
+          const stat: MapStat = {
             mapId: map.id,
             mapName: map.mapName,
-            coverageSeconds: 0,
+            coverageSeconds: Math.round(activeMs / 1000),
+            activeMsByHour: hourlyActivity(
+              windowOpenedAt,
+              windowClosedAt,
+              activeIntervals,
+            ),
             gapSeconds: 0,
-          });
-        }
+          };
 
-        for (const log of presenceLogs) {
-          if (log.isAfk) continue;
-
-          const durationSeconds = clipToWindowSeconds({
-            start: log.startedAt,
-            end: log.endedAt,
-            windowStart: windowOpenedAt,
-            windowEnd: windowClosedAt,
-          });
-
-          const stat = mapStatsMap.get(log.mapId);
-
-          if (stat) {
-            stat.coverageSeconds += durationSeconds;
-          }
+          if (bounds.start > windowOpenedAt || bounds.end < windowClosedAt)
+            stat.activeRangeMs = [
+              bounds.start.getTime() - windowOpenedAt.getTime(),
+              bounds.end.getTime() - windowOpenedAt.getTime(),
+            ];
+          mapStatsMap.set(map.id, stat);
         }
 
         let totalUncoveredSeconds = 0;
@@ -196,18 +223,11 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
 
         const mapStats: MapStat[] = Array.from(mapStatsMap.values());
 
-        const totalCoverageSeconds = Math.min(
-          memberStats.reduce(
-            (sum, m) => sum + (m.timeSeconds - m.afkSeconds),
-            0,
-          ),
-          totalWindowSeconds * maps.length,
-        );
+        const totalCoverageSeconds = Math.round(coverageMs / 1000);
 
         const coveragePercentage =
-          totalWindowSeconds > 0
-            ? Math.round((totalCoverageSeconds / totalWindowSeconds) * 10000) /
-              100
+          capacityMs > 0
+            ? Math.round((coverageMs / capacityMs) * 10000) / 100
             : 0;
 
         const deleted = yield* repository

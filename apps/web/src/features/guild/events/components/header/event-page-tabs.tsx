@@ -1,7 +1,13 @@
 import { PageTabs } from "@/components/layout/page-tabs";
 import { useTranslation } from "react-i18next";
 
-export type EventTab = "overview" | "ranking" | "kills";
+export type EventTab =
+  | "overview"
+  | "ranking"
+  | "kills"
+  | "guard"
+  | "statistics"
+  | "rules";
 
 type EventPageTabsProps = {
   guildId: string;
@@ -23,8 +29,15 @@ export const EventPageTabs = ({
       activeId={activeId}
       tabs={[
         { id: "overview", label: t("events.tabs.overview"), href: "" },
+        { id: "guard", label: t("events.tabs.guard"), href: "/guard" },
         { id: "ranking", label: t("events.tabs.ranking"), href: "/ranking" },
         { id: "kills", label: t("events.tabs.kills"), href: "/kills" },
+        {
+          id: "statistics",
+          label: t("events.tabs.statistics"),
+          href: "/statistics",
+        },
+        { id: "rules", label: t("events.tabs.rules"), href: "/rules" },
       ]}
     />
   );

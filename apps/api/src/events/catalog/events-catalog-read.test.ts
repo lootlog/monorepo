@@ -1,12 +1,16 @@
+import { eq } from "drizzle-orm";
+import { snapshotOpenWindows } from "../kills/event-scoring-revision.js";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { describe, expect, it, mock } from "bun:test";
+import { setSystemTime, describe, expect, it, mock } from "bun:test";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Effect } from "effect";
 import {
   eventHeroNpcTable,
+  eventWindowTable,
   eventMapLocationTable,
   eventMapTable,
   eventMapToMemberTable,
+  eventRankingTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
 import {
@@ -81,6 +85,8 @@ describe("event catalog read Effect module", () => {
     try {
       const database = boundary.database;
       const now = new Date("2026-09-02T10:00:00.000Z");
+      const current = new Date("2026-09-02T11:00:00.000Z");
+      setSystemTime(current);
       await boundary.run(
         database.insert(guildTable).values({
           id: "guild-1",
@@ -95,6 +101,7 @@ describe("event catalog read Effect module", () => {
           guildId: "guild-1",
           name: "Event",
           world: "tempest",
+          createdAt: now,
           updatedAt: now,
         }),
       );
@@ -223,27 +230,108 @@ describe("event catalog read Effect module", () => {
 
       const catalog = makeEventsCatalogRead(database, redis);
 
-      const result = await boundary.run(
-        catalog.getEventMaps(
-          { id: "guild-1" },
-          "event-1",
-          [
-            {
-              id: "viewer",
-              guildId: "guild-1",
-              name: "Viewer",
-              color: null,
-              position: 0,
-              permissions: [],
-              lvlRangeFrom: 0,
-              lvlRangeTo: 200,
-              createdAt: now,
-              updatedAt: now,
-            },
-          ],
-          createAccessPolicy({ capabilities: [] }),
+      await boundary.run(
+        database.insert(eventWindowTable).values({
+          id: "active",
+          heroNpcId: "hero-a",
+          actorMemberId: 1,
+          openedAt: now,
+          minSpawnTime: now,
+          maxSpawnTime: new Date(now.getTime() + 60000),
+        }),
+      );
+      await boundary.run(snapshotOpenWindows(database, "event-1"));
+      await boundary.run(
+        database
+          .update(eventHeroNpcTable)
+          .set({ guardMode: "AUTOMATIC", maxCharacterLevel: 90 })
+          .where(eq(eventHeroNpcTable.id, "hero-a")),
+      );
+
+      const roles = [
+        {
+          id: "viewer",
+          guildId: "guild-1",
+          name: "Viewer",
+          color: null,
+          position: 0,
+          permissions: [],
+          lvlRangeFrom: 0,
+          lvlRangeTo: 200,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ];
+
+      const fetchLayout = (heroId?: string) =>
+        boundary.run(
+          catalog.getEventMaps(
+            { id: "guild-1" },
+            "event-1",
+            roles,
+            createAccessPolicy({ capabilities: [] }),
+            heroId,
+          ),
+        );
+
+      await boundary.run(
+        database.insert(eventWindowTable).values(
+          ["hero-b", "hidden"].map((heroNpcId) => ({
+            id: "open-" + heroNpcId,
+            heroNpcId,
+            actorMemberId: 1,
+            openedAt: now,
+            minSpawnTime: new Date(current.getTime() - 60000),
+            maxSpawnTime: new Date(current.getTime() + 60000),
+          })),
         ),
       );
+      await boundary.run(
+        database.insert(eventRankingTable).values(
+          [
+            { id: "r1", heroNpcName: "A", memberId: 1, totalPoints: 2 },
+            { id: "r2", heroNpcName: "B", memberId: 2, totalPoints: 1 },
+            { id: "r3", heroNpcName: "Hidden", memberId: 2, totalPoints: 20 },
+          ].map((row) => ({ ...row, eventId: "event-1", updatedAt: now })),
+        ),
+      );
+
+      const list = (memberId?: number) =>
+        boundary.run(
+          catalog.getEvents(
+            { id: "guild-1" },
+            createAccessPolicy({ capabilities: [] }),
+            undefined,
+            false,
+            roles,
+            memberId,
+          ),
+        );
+
+      expect((await list(1))[0]).toMatchObject({
+        activeWindows: 1,
+        memberCount: 2,
+        gapCount: 0,
+        myPlace: 1,
+      });
+      expect((await list(2))[0]?.myPlace).toBe(2);
+      expect((await list())[0]).not.toHaveProperty("myPlace");
+
+      const result = await fetchLayout();
+      const focused = await fetchLayout("hero-a");
+      expect(focused.heroNpcs).toEqual(
+        result.heroNpcs.filter((hero) => hero.id === "hero-a"),
+      );
+      expect((await fetchLayout("not-in-scope")).heroNpcs).toEqual([]);
+
+      expect(
+        result.heroNpcs.find((hero) => hero.id === "hero-a"),
+      ).toMatchObject({
+        guardMode: "AUTOMATIC",
+        maxCharacterLevel: 90,
+        activeGuardMode: "ASSIGNED",
+        activeMaxCharacterLevel: null,
+      });
 
       const layout = result.heroNpcs.map((hero) => ({
         id: hero.id,
@@ -320,6 +408,7 @@ describe("event catalog read Effect module", () => {
         { id: "hidden", maps: ["hidden-map"] },
       ]);
     } finally {
+      setSystemTime();
       await boundary.dispose();
     }
   });

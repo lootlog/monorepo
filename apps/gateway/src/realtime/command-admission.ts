@@ -1,5 +1,37 @@
 import { Context, Layer } from "effect";
 
+export type WindowAdmission =
+  | { readonly admitted: true }
+  | { readonly admitted: false; readonly retryAfterMs: number };
+
+export const admitWithinWindow = (
+  sentAt: number[],
+  limit: number,
+  now: number,
+  windowMs: number,
+): WindowAdmission => {
+  let kept = 0;
+
+  for (const at of sentAt) {
+    if (now - at < windowMs) sentAt[kept++] = at;
+  }
+
+  sentAt.length = kept;
+
+  const oldest = sentAt[0];
+
+  if (oldest !== undefined && sentAt.length >= limit) {
+    return {
+      admitted: false,
+      retryAfterMs: Math.max(1, oldest + windowMs - now),
+    };
+  }
+
+  sentAt.push(now);
+
+  return { admitted: true };
+};
+
 interface CommandAdmissionLimits {
   readonly ratePerSecond: number;
   readonly burst: number;

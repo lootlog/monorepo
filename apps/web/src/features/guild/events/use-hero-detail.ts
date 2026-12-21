@@ -1,12 +1,15 @@
+import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
+import type { OpenRespawnWindowOptions } from "./components/dialogs/open-respawn-window-form";
+import { useSelfAssignment } from "./hooks/mutations/use-self-assignment";
+
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import {
   type EventOverviewResponseDto as EventOverview,
   useAssignEventMember,
-  useSelfAssignEventMember,
-  useSelfUnassignEventMember,
   useUnassignEventMember,
   useCloseRespawnWindow,
+  useClearEventHeroAssignments,
   useGetActiveGapsForHero,
   useOpenRespawnWindow,
   useGetGuildById,
@@ -29,7 +32,14 @@ import {
   useWindowStatus,
   type WindowStatus,
 } from "./hooks/use-window-status";
-import { canManageEvent } from "./utils/event-access";
+import {
+  canManageEvent,
+  canUpdateSharedTimer,
+  canOperateWindow,
+  canManageWindows,
+  canSettleWindows,
+  canManageAssignments,
+} from "./utils/event-access";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
 
@@ -50,7 +60,7 @@ const getEventHero = (
   const heroMapsData = eventMaps?.heroNpcs?.find((hero) => hero.id === heroId);
 
   return {
-    ...heroBase,
+    ...activeEventTarget(heroBase),
     locations: heroMapsData?.locations ?? [],
     maps: heroMapsData?.maps ?? [],
   };
@@ -71,7 +81,7 @@ const getHeroMapsView = (
 
   const coveredMapsCount = canShowCoverageCount
     ? allMaps.filter(
-        (map) => getMapStatus(map, presenceData) === "ASSIGNED_PRESENT",
+        (map) => getMapStatus(map, presenceData, hero) === "ASSIGNED_PRESENT",
       ).length
     : 0;
 
@@ -145,15 +155,14 @@ const getHeroDetailRouteQuery = (
   heroId: heroId ?? "",
 });
 
-const getHeroTimerQuery = (world: string | null | undefined) => ({
-  world: world ?? "",
-});
-
 const getHeroAssignmentAvailability = (
   event: EventOverview | undefined,
   timer: ReturnType<typeof findEventHeroTimer>,
+  unscoredAfterMax: boolean,
 ) =>
   getMapAssignmentAvailability({
+    unscoredAfterMax,
+    signupOpensAt: event?.signupOpensAt,
     assignmentTimeoutMinutes: event?.assignmentTimeoutMinutes ?? 5,
     timer,
   });
@@ -184,12 +193,12 @@ export const useHeroDetail = () => {
     },
   );
 
-  const [isClearingAssignments, setIsClearingAssignments] = useState(false);
+  const clearAssignments = useClearEventHeroAssignments();
   const [pendingAssignmentCount, setPendingAssignmentCount] = useState(0);
   const [mapManageOpen, setMapManageOpen] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [selectedMapId, setSelectedMapId] = useState<string | null>(null);
-  const [closeWindowOpen, setCloseWindowOpen] = useState(false);
+  const [selectedWindow, setSelectedWindow] = useState<string>();
   const [openWindowOpen, setOpenWindowOpen] = useState(false);
 
   const { data: accessPolicy } = useGuildPermissions();
@@ -222,31 +231,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const selfAssignMember = useSelfAssignEventMember({
-    mutation: {
-      onSuccess: (_data, variables) => {
-        invalidateMapQueries(
-          queryClient,
-          variables.pathParams.guildId,
-          variables.pathParams.eventId,
-          variables.pathParams.mapId,
-        );
-      },
-    },
-  });
-
-  const selfUnassignMember = useSelfUnassignEventMember({
-    mutation: {
-      onSuccess: (_data, variables) => {
-        invalidateMapQueries(
-          queryClient,
-          variables.pathParams.guildId,
-          variables.pathParams.eventId,
-          variables.pathParams.mapId,
-        );
-      },
-    },
-  });
+  const selfAssignment = useSelfAssignment(queryGuildId, queryEventId);
 
   const closeRespawnWindow = useCloseRespawnWindow({
     mutation: {
@@ -321,6 +306,7 @@ export const useHeroDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    undefined,
     {
       query: {
         enabled: hasEventRouteParams,
@@ -339,6 +325,7 @@ export const useHeroDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    { heroId: queryHeroId },
     {
       query: {
         enabled: hasEventRouteParams,
@@ -351,7 +338,7 @@ export const useHeroDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
-    getHeroTimerQuery(event?.world),
+
     {
       query: {
         enabled: canLoadHeroTimers(hasEventRouteParams, event?.world),
@@ -369,10 +356,14 @@ export const useHeroDetail = () => {
 
   const hero = getEventHero(event, eventMaps, heroId);
 
-  const heroTimer = findEventHeroTimer(timers, {
+  const record = findEventHeroTimer(timers, {
+    heroId,
+    includeReviewOnly: true,
     heroNpcId: hero?.npcId,
     heroName: hero?.npcName,
   });
+
+  const heroTimer = record?.reviewOnly ? undefined : record;
 
   const windowStatus = useWindowStatus(
     heroTimer?.minSpawnTime ?? null,
@@ -386,7 +377,11 @@ export const useHeroDetail = () => {
     allowed: assignmentAllowed,
     enabledAt: assignmentEnabledAt,
     reason: assignmentDisabledReason,
-  } = getHeroAssignmentAvailability(event, heroTimer);
+  } = getHeroAssignmentAvailability(
+    event,
+    heroTimer,
+    hero?.expiryPolicy === "RESTART",
+  );
 
   const assignmentDisabledMessage = getAssignmentDisabledMessage(
     assignmentDisabledReason,
@@ -414,73 +409,17 @@ export const useHeroDetail = () => {
     uniqueMembers,
   } = getHeroMapsView(hero, windowStatus, presenceData);
 
-  const respawnAction = getRespawnActionView(Boolean(heroTimer), t);
+  const respawnAction = getRespawnActionView(Boolean(heroTimer?.windowId), t);
   const RespawnActionIcon = respawnAction.Icon;
 
   const handleRespawnActionClick = () => {
-    if (heroTimer) {
-      setCloseWindowOpen(true);
+    if (heroTimer?.windowId) {
+      setSelectedWindow(heroTimer.windowId ?? undefined);
 
       return;
     }
 
     setOpenWindowOpen(true);
-  };
-
-  const handleSelfAssignClick = async (mapId: string) => {
-    if (!eventId) return;
-
-    const availability = getHeroAssignmentAvailability(event, heroTimer);
-
-    if (!availability.allowed) {
-      const assignmentErrorCandidate = getAssignmentDisabledMessage(
-        availability.reason,
-        t,
-      );
-
-      const assignmentErrorFallback = t("events.maps.assignError");
-      toast.error(assignmentErrorCandidate ?? assignmentErrorFallback);
-
-      return;
-    }
-
-    setPendingAssignmentCount((count) => count + 1);
-
-    try {
-      await selfAssignMember.mutateAsync({
-        pathParams: {
-          guildId: queryGuildId,
-          eventId,
-          mapId,
-        },
-      });
-      toast.success(t("events.maps.assignSuccess"));
-    } catch {
-      toast.error(t("events.maps.assignError"));
-    }
-
-    setPendingAssignmentCount((count) => count - 1);
-  };
-
-  const handleSelfUnassignClick = async (mapId: string) => {
-    if (!eventId) return;
-
-    setPendingAssignmentCount((count) => count + 1);
-
-    try {
-      await selfUnassignMember.mutateAsync({
-        pathParams: {
-          guildId: queryGuildId,
-          eventId,
-          mapId,
-        },
-      });
-      toast.success(t("events.maps.unassignSuccess"));
-    } catch {
-      toast.error(t("events.maps.unassignError"));
-    }
-
-    setPendingAssignmentCount((count) => count - 1);
   };
 
   const handleManageClick = (mapId: string) => {
@@ -491,7 +430,11 @@ export const useHeroDetail = () => {
   const handleAssignFromModal = async (memberId: number) => {
     if (!selectedMapId || !guildId || !eventId) return;
 
-    const availability = getHeroAssignmentAvailability(event, heroTimer);
+    const availability = getHeroAssignmentAvailability(
+      event,
+      heroTimer,
+      hero?.expiryPolicy === "RESTART",
+    );
 
     if (!availability.allowed) {
       const assignmentErrorCandidate = getAssignmentDisabledMessage(
@@ -553,32 +496,17 @@ export const useHeroDetail = () => {
   const selectedMap = allMaps.find((m) => m.id === selectedMapId);
 
   const handleClearAllAssignments = async () => {
-    if (!eventId || allMaps.length === 0 || isClearingAssignments) return;
-    setIsClearingAssignments(true);
+    if (!eventId || !heroId || clearAssignments.isPending) return;
 
     try {
-      const results = await Promise.allSettled(
-        allMaps.map((map) =>
-          unassignMember.mutateAsync({
-            pathParams: {
-              guildId: queryGuildId,
-              eventId,
-              mapId: map.id,
-            },
-          }),
-        ),
-      );
-
-      if (results.some((result) => result.status === "rejected")) {
-        toast.error(t("events.maps.clearAllError"));
-      } else {
-        toast.success(t("events.maps.clearAllSuccess"));
-      }
+      await clearAssignments.mutateAsync({
+        pathParams: { guildId: queryGuildId, eventId, heroId },
+      });
+      invalidateRespawnQueries(queryClient, queryGuildId, eventId, heroId);
+      toast.success(t("events.maps.clearAllSuccess"));
     } catch {
       toast.error(t("events.maps.clearAllError"));
     }
-
-    setIsClearingAssignments(false);
   };
 
   const handleCloseRespawnWindow = async (options: {
@@ -597,20 +525,18 @@ export const useHeroDetail = () => {
         },
         data: {
           ...options,
+          windowId: selectedWindow,
         },
       });
       toast.success(t("events.respawn.closeSuccess"));
-      setCloseWindowOpen(false);
+      setSelectedWindow(undefined);
     } catch (error) {
       toast.error(t("events.respawn.closeError"));
       throw error;
     }
   };
 
-  const handleOpenRespawnWindow = async (options: {
-    minSpawnTime: string;
-    maxSpawnTime: string;
-  }) => {
+  const handleOpenRespawnWindow = async (options: OpenRespawnWindowOptions) => {
     if (!eventId || !heroId) return;
 
     try {
@@ -621,8 +547,7 @@ export const useHeroDetail = () => {
           heroId,
         },
         data: {
-          minSpawnTime: options.minSpawnTime,
-          maxSpawnTime: options.maxSpawnTime,
+          ...options,
         },
       });
       toast.success(t("events.respawn.openSuccess"));
@@ -645,6 +570,11 @@ export const useHeroDetail = () => {
     windowStatus,
     t,
     canManage,
+    manageAssignments: canManageAssignments(accessPolicy),
+    manageWindows: canManageWindows(accessPolicy),
+    settleWindows: canSettleWindows(accessPolicy),
+    reviews: record?.reviews,
+    canOperateWindow: canOperateWindow(accessPolicy, heroTimer),
     respawnAction,
     handleRespawnActionClick,
     RespawnActionIcon,
@@ -654,12 +584,12 @@ export const useHeroDetail = () => {
     coveredMapsCount,
     totalMapsCount,
     handleClearAllAssignments,
-    isClearingAssignments,
+    isClearingAssignments: clearAssignments.isPending,
     uniqueMembers,
-    pendingAssignmentCount,
+    pendingAssignmentCount: pendingAssignmentCount + selfAssignment.pending,
     setMapManageOpen,
-    handleSelfAssignClick,
-    handleSelfUnassignClick,
+    handleSelfAssignClick: selfAssignment.assign,
+    handleSelfUnassignClick: selfAssignment.leave,
     handleManageClick,
     currentMember,
     presenceData,
@@ -679,11 +609,13 @@ export const useHeroDetail = () => {
     setAssignmentOpen,
     handleAssignFromModal,
     handleUnassignFromModal,
-    closeWindowOpen,
-    setCloseWindowOpen,
+    selectedWindow,
+    setSelectedWindow,
+    canUpdateTimer: canUpdateSharedTimer(accessPolicy),
     handleCloseRespawnWindow,
     isLoading,
     closeRespawnWindow,
+    timers,
     openWindowOpen,
     setOpenWindowOpen,
     handleOpenRespawnWindow,

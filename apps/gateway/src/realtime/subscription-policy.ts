@@ -1,3 +1,6 @@
+import { AccessRequirement } from "@lootlog/domain/access-policy";
+import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
+import type { UserGuildData } from "#src/guilds/guild";
 import { Capability } from "@lootlog/schema/permissions";
 import {
   LOOT_SETTINGS_FEATURE,
@@ -37,7 +40,7 @@ const TOPIC_PERMISSIONS = new Map<Topic, readonly Capability[]>([
     "organization.timers",
     [Capability.LOOTLOG_TIMERS_READ, Capability.LOOTLOG_HERO_SIGHTINGS_READ],
   ],
-  ["event.coordination", [Capability.LOOTLOG_EVENTS_READ]],
+  ["event.coordination", AccessRequirement.READ_EVENTS],
   ["map.air-tags", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
   ["map.pings", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
 ]);
@@ -129,6 +132,20 @@ export const canSubscribe = (session: SessionData, scope: Scope): boolean => {
 
   return permissions.some((permission) =>
     hasPermission(session, organizationId, permission),
+  );
+};
+
+export const canReadEventTarget = (
+  session: SessionData,
+  membership: UserGuildData,
+  npcLvl: number | null,
+) => {
+  const organizationId = membership.guild.id;
+
+  return (
+    canSubscribe(session, { topic: "event.coordination", organizationId }) &&
+    (hasPermission(session, organizationId, Capability.ADMIN) ||
+      canViewEventHero({ npcLvl }, membership.roles, []))
   );
 };
 

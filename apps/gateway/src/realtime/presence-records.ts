@@ -72,6 +72,9 @@ export const decodeMetadataOption = Schema.decodeUnknownOption(
       userId: Schema.String,
       discordId: Schema.String,
       presence: Schema.optional(BasicPresence),
+      coverageMap: Schema.optionalKey(
+        Schema.Struct({ map: Schema.NonEmptyString, mapId: Schema.Int }),
+      ),
     }),
   ),
 );

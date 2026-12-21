@@ -12,30 +12,15 @@ type EventRouteParams = {
   eventId: string;
 };
 
-const prefetchEventHeroTimers = async (
-  queryClient: QueryClient,
-  params: EventRouteParams,
-) => {
-  const event = await queryClient
-    .ensureQueryData(getShowEventQueryOptions(params))
-    .catch(() => undefined);
-
-  if (!event?.world) {
-    return;
-  }
-
-  await prefetchRouteQuery(
-    queryClient,
-    getListEventHeroTimersQueryOptions(params, { world: event.world }),
-  );
-};
-
 export const prefetchEventDetailQueries = (
   queryClient: QueryClient,
   params: EventRouteParams,
-  { heroStats }: { heroStats: boolean },
+  { heroStats, heroId }: { heroStats: boolean; heroId?: string },
 ) => {
-  void prefetchRouteQuery(queryClient, getListEventMapsQueryOptions(params));
+  void prefetchRouteQuery(
+    queryClient,
+    getListEventMapsQueryOptions(params, heroId ? { heroId } : undefined),
+  );
 
   if (heroStats) {
     void prefetchRouteQuery(
@@ -44,5 +29,9 @@ export const prefetchEventDetailQueries = (
     );
   }
 
-  void prefetchEventHeroTimers(queryClient, params);
+  void prefetchRouteQuery(queryClient, getShowEventQueryOptions(params));
+  void prefetchRouteQuery(
+    queryClient,
+    getListEventHeroTimersQueryOptions(params),
+  );
 };

@@ -13,7 +13,7 @@ interface KillMapsTimelineSectionProps {
   heroId: string;
   killId: string;
   minSpawnTimeAtKill: string;
-  killedAt: string;
+  endTime: Date;
   t: TFunction;
 }
 
@@ -22,7 +22,7 @@ export const KillMapsTimelineSection = ({
   heroId,
   killId,
   minSpawnTimeAtKill,
-  killedAt,
+  endTime,
   t,
 }: KillMapsTimelineSectionProps) => {
   const { guildId } = useParams({ strict: false });
@@ -58,7 +58,6 @@ export const KillMapsTimelineSection = ({
   if (!mapsTimeline?.length && !isError) return null;
 
   const startTime = new Date(minSpawnTimeAtKill);
-  const endTime = new Date(killedAt);
 
   const sortedMaps = [...(mapsTimeline ?? [])].sort((leftMap, rightMap) => {
     const gapCountDifference = rightMap.gaps.length - leftMap.gaps.length;

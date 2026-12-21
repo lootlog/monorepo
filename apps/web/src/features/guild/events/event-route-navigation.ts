@@ -22,16 +22,6 @@ const decodeEventRouteLoaderData = Schema.decodeUnknownOption(
         ),
       }),
     ),
-    rankings: Schema.optional(
-      Schema.Array(
-        Schema.Struct({
-          memberId: Schema.Finite,
-          member: Schema.optional(
-            Schema.Struct({ name: Schema.optional(Schema.String) }),
-          ),
-        }),
-      ),
-    ),
   }),
 );
 

@@ -17,6 +17,8 @@ const BOARD_KINDS: ReadonlyArray<{
   { name: COMMAND_TEXT.boards.kindTimers, value: "timers" },
   { name: COMMAND_TEXT.boards.kindReservations, value: "reservations" },
   { name: COMMAND_TEXT.boards.kindEvent, value: "event" },
+  { name: COMMAND_TEXT.boards.alerts, value: "event-alerts" },
+  { name: COMMAND_TEXT.boards.audit, value: "event-audit" },
 ];
 
 const hasMemberManagePermission = (permissions?: bigint) =>

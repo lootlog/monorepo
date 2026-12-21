@@ -140,11 +140,14 @@ export const makeEventHeroKillCheck = (
           return;
         }
 
-        const matches = yield* findActiveEventHeroesByNpc(
+        const matches = yield* findActiveEventHeroMatchesByNpc(
+          activeEventHeroRepository,
           guildId,
           world,
           npcId,
           npcName,
+          npcLvl,
+          timerData.killedAt,
         );
 
         if (matches.length === 0) {
@@ -184,16 +187,8 @@ export const makeEventHeroKillCheck = (
                 return;
               }
 
-              yield* Effect.logWarning({
-                message: "Updating hero NPC ID based on timer data",
-                guildId,
-                world,
-                newNpcId: npcId,
-                oldHeroNpcId: eventHero.npcId,
-              }).pipe(logContext);
-
               const updateData = {
-                ...((eventHero.npcId === null || eventHero.npcId !== npcId) && {
+                ...(eventHero.npcId === null && {
                   npcId,
                 }),
                 ...(eventHero.npcIcon === null && { npcIcon }),
@@ -289,21 +284,6 @@ export const makeEventHeroKillCheck = (
       );
     },
   );
-
-  function findActiveEventHeroesByNpc(
-    guildId: string,
-    world: string,
-    npcId: number,
-    npcName: string,
-  ) {
-    return findActiveEventHeroMatchesByNpc(
-      activeEventHeroRepository,
-      guildId,
-      world,
-      npcId,
-      npcName,
-    );
-  }
 
   function getEventKillLockKey(
     guildId: string,

@@ -1,4 +1,4 @@
-type TilePosition = { readonly x: number; readonly y: number };
+export type TilePosition = { readonly x: number; readonly y: number };
 
 export const isWithinHeroSight = (
   position: TilePosition,
@@ -10,9 +10,27 @@ export const isWithinHeroSight = (
   Math.max(Math.abs(position.x - hero.x), Math.abs(position.y - hero.y)) <=
     visibility - marginTiles;
 
-export const isWithinHeroRadius = (
+const isWithinHeroRadius = (
   position: TilePosition,
   hero: TilePosition,
   radiusTiles: number,
 ): boolean =>
   (position.x - hero.x) ** 2 + (position.y - hero.y) ** 2 < radiusTiles ** 2;
+
+const REGULAR_HERO_SIGHT_RADIUS_TILES = 12;
+
+export const isNpcInSight = (
+  npcType: string,
+  npc: TilePosition,
+  hero: TilePosition,
+  visibility: number,
+  marginTiles = 1,
+): boolean =>
+  npcType === "EVENT_HERO" ||
+  (isWithinHeroSight(npc, hero, visibility, marginTiles) &&
+    (npcType !== "HERO" ||
+      isWithinHeroRadius(
+        npc,
+        hero,
+        REGULAR_HERO_SIGHT_RADIUS_TILES - marginTiles,
+      )));

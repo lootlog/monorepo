@@ -8,6 +8,7 @@ import { Chat } from "@/features/chat/chat";
 import { CommandWindow } from "@/features/command/command";
 import { GlobalChat } from "@/features/global-chat/global-chat";
 import { HeroSightings } from "@/features/hero-sightings/hero-sightings";
+import { Events } from "@/features/events/events";
 import { Bingo } from "@/features/bingo/bingo";
 import { LootSplitWindow } from "@/features/loot-split/loot-split-window";
 import { useLootSplitSync } from "@/features/loot-split/use-loot-split-sync";
@@ -101,6 +102,7 @@ export const AppContent = () => {
       <NpcDetector />
       <HeroSightings />
       <Bingo />
+      <Events />
       <Notifications />
       <QuickAccess />
       <CatchingWhitelistWarning />

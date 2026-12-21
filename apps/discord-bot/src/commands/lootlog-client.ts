@@ -107,18 +107,19 @@ const makeClient = Effect.gen(function* () {
       userId,
       api: {
         listGuildEvents: retryable(() => apiRpc.listGuildEvents(guildActor)),
-        getEventRanking: (eventId: string) =>
-          retryable(() => apiRpc.getEventRanking({ ...guildActor, eventId })),
-        getEventTimers: (eventId: string, world: string) =>
+        getEventRanking: (
+          eventId: string,
+          period?: { from: string; to: string },
+        ) =>
           retryable(() =>
-            apiRpc.getEventTimers({ ...guildActor, eventId, world }),
+            apiRpc.getEventRanking({ ...guildActor, eventId, ...period }),
           ),
-        getEventWrapped: (eventId: string) =>
-          retryable(() => apiRpc.getEventWrapped({ ...guildActor, eventId })),
-        getEventWrappedCard: (eventId: string) =>
-          retryable(() =>
-            apiRpc.getEventWrappedCard({ ...guildActor, eventId }),
-          ),
+        getEventTimers: (eventId: string) =>
+          retryable(() => apiRpc.getEventTimers({ ...guildActor, eventId })),
+        getEventAnalytics: (eventId: string) =>
+          retryable(() => apiRpc.getEventAnalytics({ ...guildActor, eventId })),
+        listEventActions: (eventId: string) =>
+          retryable(() => apiRpc.listEventActions({ ...guildActor, eventId })),
         listEventMaps: (eventId: string) =>
           retryable(() => apiRpc.listEventMaps({ ...guildActor, eventId })),
         selfAssignEventMap: (eventId: string, mapId: string) =>

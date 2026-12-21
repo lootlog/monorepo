@@ -438,6 +438,12 @@ export const NullableMemberResponseDtoRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -550,6 +556,12 @@ export const MemberResponseDtoRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -789,6 +801,12 @@ export const RoleResponseDtoPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -841,6 +859,12 @@ export const UpdateRolePermissionsDtoPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -936,6 +960,12 @@ export const TimerResponseDtoMemberRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -1101,6 +1131,12 @@ export const TimerHistoryResponseDtoMemberRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -5296,7 +5332,139 @@ export interface PartyReadyRoomExpectedRevisionDto {
   expectedRevision: number;
 }
 
+export type EventListItemResponseDtoStatus = typeof EventListItemResponseDtoStatus[keyof typeof EventListItemResponseDtoStatus];
+
+
+export const EventListItemResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventListItemResponseDtoRankingPeriod = typeof EventListItemResponseDtoRankingPeriod[keyof typeof EventListItemResponseDtoRankingPeriod];
+
+
+export const EventListItemResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveGuardMode = typeof EventListItemResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveRollover = typeof EventListItemResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemGuardMode = typeof EventListItemResponseDtoHeroNpcsItemGuardMode[keyof typeof EventListItemResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventListItemResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemNpcType = typeof EventListItemResponseDtoHeroNpcsItemNpcType[keyof typeof EventListItemResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventListItemResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemExpiryPolicy = typeof EventListItemResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventListItemResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventListItemResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemSettlementPolicy = typeof EventListItemResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventListItemResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventListItemResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemRollover = typeof EventListItemResponseDtoHeroNpcsItemRollover[keyof typeof EventListItemResponseDtoHeroNpcsItemRollover];
+
+
+export const EventListItemResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type EventListItemResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventListItemResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventListItemResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventListItemResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventListItemResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventListItemResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventListItemResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventListItemResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -5305,6 +5473,9 @@ export type EventListItemResponseDtoHeroNpcsItem = {
 };
 
 export interface EventListItemResponseDto {
+  status?: EventListItemResponseDtoStatus;
+  rankingPeriod?: EventListItemResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -5317,7 +5488,41 @@ export interface EventListItemResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   heroNpcs: EventListItemResponseDtoHeroNpcsItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  activeWindows?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  gapCount?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberCount?: number;
+  myPlace?: number | null;
 }
+
+export type EventMutationResponseDtoStatus = typeof EventMutationResponseDtoStatus[keyof typeof EventMutationResponseDtoStatus];
+
+
+export const EventMutationResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventMutationResponseDtoRankingPeriod = typeof EventMutationResponseDtoRankingPeriod[keyof typeof EventMutationResponseDtoRankingPeriod];
+
+
+export const EventMutationResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
 
 export type EventMutationResponseDtoScoringMode = typeof EventMutationResponseDtoScoringMode[keyof typeof EventMutationResponseDtoScoringMode];
 
@@ -5326,6 +5531,100 @@ export const EventMutationResponseDtoScoringMode = {
   SIMPLE: 'SIMPLE',
   ADVANCED: 'ADVANCED',
 } as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMutationResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveRollover = typeof EventMutationResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemGuardMode = typeof EventMutationResponseDtoHeroNpcsItemGuardMode[keyof typeof EventMutationResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventMutationResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemNpcType = typeof EventMutationResponseDtoHeroNpcsItemNpcType[keyof typeof EventMutationResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventMutationResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemExpiryPolicy = typeof EventMutationResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventMutationResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventMutationResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemSettlementPolicy = typeof EventMutationResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventMutationResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventMutationResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemRollover = typeof EventMutationResponseDtoHeroNpcsItemRollover[keyof typeof EventMutationResponseDtoHeroNpcsItemRollover];
+
+
+export const EventMutationResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
 
 export type EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
@@ -5337,10 +5636,13 @@ export type EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMutationResponseDtoHeroNpcsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMutationResponseDtoHeroNpcsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -5349,6 +5651,38 @@ export type EventMutationResponseDtoHeroNpcsItemMapsItem = {
 };
 
 export type EventMutationResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventMutationResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventMutationResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventMutationResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventMutationResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventMutationResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventMutationResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventMutationResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -5358,6 +5692,9 @@ export type EventMutationResponseDtoHeroNpcsItem = {
 };
 
 export interface EventMutationResponseDto {
+  status?: EventMutationResponseDtoStatus;
+  rankingPeriod?: EventMutationResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -5379,14 +5716,32 @@ export interface EventMutationResponseDto {
   heroNpcs: EventMutationResponseDtoHeroNpcsItem[];
 }
 
+export type CreateEventDtoStatus = typeof CreateEventDtoStatus[keyof typeof CreateEventDtoStatus];
+
+
+export const CreateEventDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type CreateEventDtoRankingPeriod = typeof CreateEventDtoRankingPeriod[keyof typeof CreateEventDtoRankingPeriod];
+
+
+export const CreateEventDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type CreateEventDtoScoringRulesRulesItemConditionsItem = {
   type: 'NUMERIC';
-  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
   operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -5485,7 +5840,176 @@ export const CreateEventDtoScoringMode = {
   ADVANCED: 'ADVANCED',
 } as const;
 
+export type CreateEventDtoHeroNpcsItemLocationsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  order: number;
+};
+
+export type CreateEventDtoHeroNpcsItemFirstSpawnEligibility = typeof CreateEventDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof CreateEventDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const CreateEventDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemGuardMode = typeof CreateEventDtoHeroNpcsItemGuardMode[keyof typeof CreateEventDtoHeroNpcsItemGuardMode];
+
+
+export const CreateEventDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemNpcType = typeof CreateEventDtoHeroNpcsItemNpcType[keyof typeof CreateEventDtoHeroNpcsItemNpcType];
+
+
+export const CreateEventDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemExpiryPolicy = typeof CreateEventDtoHeroNpcsItemExpiryPolicy[keyof typeof CreateEventDtoHeroNpcsItemExpiryPolicy];
+
+
+export const CreateEventDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemSettlementPolicy = typeof CreateEventDtoHeroNpcsItemSettlementPolicy[keyof typeof CreateEventDtoHeroNpcsItemSettlementPolicy];
+
+
+export const CreateEventDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemRollover = typeof CreateEventDtoHeroNpcsItemRollover[keyof typeof CreateEventDtoHeroNpcsItemRollover];
+
+
+export const CreateEventDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = typeof CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType[keyof typeof CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType];
+
+
+export const CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemAction = {
+  type: CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem[];
+  action: CreateEventDtoHeroNpcsItemScoringRulesRulesItemAction;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: CreateEventDtoHeroNpcsItemScoringRulesRulesItem[];
+} | null;
+
 export type CreateEventDtoHeroNpcsItemMapsItem = {
+  /** @minLength 1 */
+  locationName?: string;
+  spotOverrides?: number[][] | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -5495,6 +6019,29 @@ export type CreateEventDtoHeroNpcsItemMapsItem = {
 };
 
 export type CreateEventDtoHeroNpcsItem = {
+  locations?: CreateEventDtoHeroNpcsItemLocationsItem[];
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: CreateEventDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: CreateEventDtoHeroNpcsItemGuardMode;
+  npcType?: CreateEventDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: CreateEventDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: CreateEventDtoHeroNpcsItemSettlementPolicy;
+  rollover?: CreateEventDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: CreateEventDtoHeroNpcsItemScoringRules;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -5515,6 +6062,9 @@ export interface CreateEventDto {
   startsAt?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endsAt?: string;
+  status?: CreateEventDtoStatus;
+  rankingPeriod?: CreateEventDtoRankingPeriod;
+  signupOpensAt?: string | null;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -5542,6 +6092,24 @@ export interface CreateEventDto {
   heroNpcs?: CreateEventDtoHeroNpcsItem[];
 }
 
+export type EventOverviewResponseDtoStatus = typeof EventOverviewResponseDtoStatus[keyof typeof EventOverviewResponseDtoStatus];
+
+
+export const EventOverviewResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventOverviewResponseDtoRankingPeriod = typeof EventOverviewResponseDtoRankingPeriod[keyof typeof EventOverviewResponseDtoRankingPeriod];
+
+
+export const EventOverviewResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type EventOverviewResponseDtoScoringMode = typeof EventOverviewResponseDtoScoringMode[keyof typeof EventOverviewResponseDtoScoringMode];
 
 
@@ -5550,7 +6118,121 @@ export const EventOverviewResponseDtoScoringMode = {
   ADVANCED: 'ADVANCED',
 } as const;
 
+export type EventOverviewResponseDtoHeroNpcsItemActiveGuardMode = typeof EventOverviewResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemActiveRollover = typeof EventOverviewResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemGuardMode = typeof EventOverviewResponseDtoHeroNpcsItemGuardMode[keyof typeof EventOverviewResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemNpcType = typeof EventOverviewResponseDtoHeroNpcsItemNpcType[keyof typeof EventOverviewResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemExpiryPolicy = typeof EventOverviewResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventOverviewResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemSettlementPolicy = typeof EventOverviewResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventOverviewResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemRollover = typeof EventOverviewResponseDtoHeroNpcsItemRollover[keyof typeof EventOverviewResponseDtoHeroNpcsItemRollover];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type EventOverviewResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventOverviewResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventOverviewResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventOverviewResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventOverviewResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventOverviewResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventOverviewResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventOverviewResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -5559,6 +6241,9 @@ export type EventOverviewResponseDtoHeroNpcsItem = {
 };
 
 export interface EventOverviewResponseDto {
+  status?: EventOverviewResponseDtoStatus;
+  rankingPeriod?: EventOverviewResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -5580,7 +6265,176 @@ export interface EventOverviewResponseDto {
   heroNpcs: EventOverviewResponseDtoHeroNpcsItem[];
 }
 
+export type UpdateEventDtoHeroNpcsItemLocationsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  order: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemFirstSpawnEligibility = typeof UpdateEventDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof UpdateEventDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const UpdateEventDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemGuardMode = typeof UpdateEventDtoHeroNpcsItemGuardMode[keyof typeof UpdateEventDtoHeroNpcsItemGuardMode];
+
+
+export const UpdateEventDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemNpcType = typeof UpdateEventDtoHeroNpcsItemNpcType[keyof typeof UpdateEventDtoHeroNpcsItemNpcType];
+
+
+export const UpdateEventDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemExpiryPolicy = typeof UpdateEventDtoHeroNpcsItemExpiryPolicy[keyof typeof UpdateEventDtoHeroNpcsItemExpiryPolicy];
+
+
+export const UpdateEventDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemSettlementPolicy = typeof UpdateEventDtoHeroNpcsItemSettlementPolicy[keyof typeof UpdateEventDtoHeroNpcsItemSettlementPolicy];
+
+
+export const UpdateEventDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemRollover = typeof UpdateEventDtoHeroNpcsItemRollover[keyof typeof UpdateEventDtoHeroNpcsItemRollover];
+
+
+export const UpdateEventDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = typeof UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType[keyof typeof UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType];
+
+
+export const UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemAction = {
+  type: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem[];
+  action: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemAction;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: UpdateEventDtoHeroNpcsItemScoringRulesRulesItem[];
+} | null;
+
 export type UpdateEventDtoHeroNpcsItemMapsItem = {
+  /** @minLength 1 */
+  locationName?: string;
+  spotOverrides?: number[][] | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -5590,6 +6444,29 @@ export type UpdateEventDtoHeroNpcsItemMapsItem = {
 };
 
 export type UpdateEventDtoHeroNpcsItem = {
+  locations?: UpdateEventDtoHeroNpcsItemLocationsItem[];
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: UpdateEventDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: UpdateEventDtoHeroNpcsItemGuardMode;
+  npcType?: UpdateEventDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: UpdateEventDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: UpdateEventDtoHeroNpcsItemSettlementPolicy;
+  rollover?: UpdateEventDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: UpdateEventDtoHeroNpcsItemScoringRules;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -5599,14 +6476,32 @@ export type UpdateEventDtoHeroNpcsItem = {
   maps: UpdateEventDtoHeroNpcsItemMapsItem[];
 };
 
+export type UpdateEventDtoStatus = typeof UpdateEventDtoStatus[keyof typeof UpdateEventDtoStatus];
+
+
+export const UpdateEventDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type UpdateEventDtoRankingPeriod = typeof UpdateEventDtoRankingPeriod[keyof typeof UpdateEventDtoRankingPeriod];
+
+
+export const UpdateEventDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type UpdateEventDtoScoringRulesRulesItemConditionsItem = {
   type: 'NUMERIC';
-  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
   operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -5706,11 +6601,18 @@ export const UpdateEventDtoScoringMode = {
 } as const;
 
 export interface UpdateEventDto {
+  /** @items.minLength 1 */
+  applyScoringToWindowIds?: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expectedUpdatedAt?: string;
   name?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   startsAt?: string;
   endsAt?: string | null;
   heroNpcs?: UpdateEventDtoHeroNpcsItem[];
+  status?: UpdateEventDtoStatus;
+  rankingPeriod?: UpdateEventDtoRankingPeriod;
+  signupOpensAt?: string | null;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -5737,7 +6639,7 @@ export interface UpdateEventDto {
   scoringMode?: UpdateEventDtoScoringMode;
 }
 
-export type EventWrappedApiResponseDtoEvent = {
+export type EventAnalyticsApiResponseDtoEvent = {
   id: string;
   name: string;
   world: string;
@@ -5748,13 +6650,13 @@ export type EventWrappedApiResponseDtoEvent = {
   spawnCount: number;
 };
 
-export type EventWrappedApiResponseDtoOverviewRarityTotals = {
+export type EventAnalyticsApiResponseDtoOverviewRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoOverview = {
+export type EventAnalyticsApiResponseDtoOverview = {
   totalKills: number;
   participantCount: number;
   totalPoints: number;
@@ -5765,91 +6667,91 @@ export type EventWrappedApiResponseDtoOverview = {
   busiestHour: number | null;
   busiestHourKills: number;
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoOverviewRarityTotals;
+  rarityTotals: EventAnalyticsApiResponseDtoOverviewRarityTotals;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopHunterWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopHunterWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopHunter = {
-  winner: EventWrappedApiResponseDtoLeadersTopHunterWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopHunter = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopHunterWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopScorerWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopScorerWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopScorer = {
-  winner: EventWrappedApiResponseDtoLeadersTopScorerWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopScorer = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopScorerWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersLongestDutyWinner = {
+export type EventAnalyticsApiResponseDtoLeadersLongestDutyWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersLongestDuty = {
-  winner: EventWrappedApiResponseDtoLeadersLongestDutyWinner;
+export type EventAnalyticsApiResponseDtoLeadersLongestDuty = {
+  winner: EventAnalyticsApiResponseDtoLeadersLongestDutyWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopAfkWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopAfkWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopAfk = {
-  winner: EventWrappedApiResponseDtoLeadersTopAfkWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopAfk = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopAfkWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersMostFlexibleWinner = {
+export type EventAnalyticsApiResponseDtoLeadersMostFlexibleWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersMostFlexible = {
-  winner: EventWrappedApiResponseDtoLeadersMostFlexibleWinner;
+export type EventAnalyticsApiResponseDtoLeadersMostFlexible = {
+  winner: EventAnalyticsApiResponseDtoLeadersMostFlexibleWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopEfficiencyWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopEfficiencyWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopEfficiency = {
-  winner: EventWrappedApiResponseDtoLeadersTopEfficiencyWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopEfficiency = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopEfficiencyWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeaders = {
-  topHunter: EventWrappedApiResponseDtoLeadersTopHunter;
-  topScorer: EventWrappedApiResponseDtoLeadersTopScorer;
-  longestDuty: EventWrappedApiResponseDtoLeadersLongestDuty;
-  topAfk: EventWrappedApiResponseDtoLeadersTopAfk;
-  mostFlexible: EventWrappedApiResponseDtoLeadersMostFlexible;
-  topEfficiency: EventWrappedApiResponseDtoLeadersTopEfficiency;
+export type EventAnalyticsApiResponseDtoLeaders = {
+  topHunter: EventAnalyticsApiResponseDtoLeadersTopHunter;
+  topScorer: EventAnalyticsApiResponseDtoLeadersTopScorer;
+  longestDuty: EventAnalyticsApiResponseDtoLeadersLongestDuty;
+  topAfk: EventAnalyticsApiResponseDtoLeadersTopAfk;
+  mostFlexible: EventAnalyticsApiResponseDtoLeadersMostFlexible;
+  topEfficiency: EventAnalyticsApiResponseDtoLeadersTopEfficiency;
 };
 
-export type EventWrappedApiResponseDtoCoverageBestHeroCoverage = {
+export type EventAnalyticsApiResponseDtoCoverageBestHeroCoverage = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
@@ -5858,7 +6760,7 @@ export type EventWrappedApiResponseDtoCoverageBestHeroCoverage = {
   coveragePercentage: number;
 } | null;
 
-export type EventWrappedApiResponseDtoCoverageRoughestHeroCoverage = {
+export type EventAnalyticsApiResponseDtoCoverageRoughestHeroCoverage = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
@@ -5867,7 +6769,7 @@ export type EventWrappedApiResponseDtoCoverageRoughestHeroCoverage = {
   coveragePercentage: number;
 } | null;
 
-export type EventWrappedApiResponseDtoCoverage = {
+export type EventAnalyticsApiResponseDtoCoverage = {
   totalWindowCount: number;
   totalWindowSeconds: number;
   totalCoverageSeconds: number;
@@ -5875,29 +6777,29 @@ export type EventWrappedApiResponseDtoCoverage = {
   totalUnassignedSeconds: number;
   coveragePercentage: number;
   avgMapsPerSpawnWindow: number;
-  bestHeroCoverage: EventWrappedApiResponseDtoCoverageBestHeroCoverage;
-  roughestHeroCoverage: EventWrappedApiResponseDtoCoverageRoughestHeroCoverage;
+  bestHeroCoverage: EventAnalyticsApiResponseDtoCoverageBestHeroCoverage;
+  roughestHeroCoverage: EventAnalyticsApiResponseDtoCoverageRoughestHeroCoverage;
 };
 
-export type EventWrappedApiResponseDtoHeroesItemRarityTotals = {
+export type EventAnalyticsApiResponseDtoHeroesItemRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoHeroesItemTopHunterWinner = {
+export type EventAnalyticsApiResponseDtoHeroesItemTopHunterWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoHeroesItemTopHunter = {
-  winner: EventWrappedApiResponseDtoHeroesItemTopHunterWinner;
+export type EventAnalyticsApiResponseDtoHeroesItemTopHunter = {
+  winner: EventAnalyticsApiResponseDtoHeroesItemTopHunterWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoHeroesItem = {
+export type EventAnalyticsApiResponseDtoHeroesItem = {
   heroNpcId: string;
   npcId: number | null;
   npcName: string;
@@ -5906,46 +6808,140 @@ export type EventWrappedApiResponseDtoHeroesItem = {
   totalKills: number;
   totalPoints: number;
   coveragePercentage: number;
-  rarityTotals: EventWrappedApiResponseDtoHeroesItemRarityTotals;
-  topHunter: EventWrappedApiResponseDtoHeroesItemTopHunter;
+  rarityTotals: EventAnalyticsApiResponseDtoHeroesItemRarityTotals;
+  topHunter: EventAnalyticsApiResponseDtoHeroesItemTopHunter;
 };
 
-export type EventWrappedApiResponseDtoLootRarityTotals = {
+export type EventAnalyticsApiResponseDtoLootRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoLootHeroBreakdownItemRarityTotals = {
+export type EventAnalyticsApiResponseDtoLootHeroBreakdownItemRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoLootHeroBreakdownItem = {
+export type EventAnalyticsApiResponseDtoLootHeroBreakdownItem = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoLootHeroBreakdownItemRarityTotals;
+  rarityTotals: EventAnalyticsApiResponseDtoLootHeroBreakdownItemRarityTotals;
 };
 
-export type EventWrappedApiResponseDtoLoot = {
+export type EventAnalyticsApiResponseDtoLoot = {
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoLootRarityTotals;
-  heroBreakdown: EventWrappedApiResponseDtoLootHeroBreakdownItem[];
+  rarityTotals: EventAnalyticsApiResponseDtoLootRarityTotals;
+  heroBreakdown: EventAnalyticsApiResponseDtoLootHeroBreakdownItem[];
 };
 
-export interface EventWrappedApiResponseDto {
+export interface EventAnalyticsApiResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   generatedAt: string;
-  event: EventWrappedApiResponseDtoEvent;
-  overview: EventWrappedApiResponseDtoOverview;
-  leaders: EventWrappedApiResponseDtoLeaders;
-  coverage: EventWrappedApiResponseDtoCoverage;
-  heroes: EventWrappedApiResponseDtoHeroesItem[];
-  loot: EventWrappedApiResponseDtoLoot;
+  event: EventAnalyticsApiResponseDtoEvent;
+  overview: EventAnalyticsApiResponseDtoOverview;
+  leaders: EventAnalyticsApiResponseDtoLeaders;
+  coverage: EventAnalyticsApiResponseDtoCoverage;
+  heroes: EventAnalyticsApiResponseDtoHeroesItem[];
+  loot: EventAnalyticsApiResponseDtoLoot;
 }
+
+export type EventMapsResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemActiveRollover = typeof EventMapsResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemGuardMode = typeof EventMapsResponseDtoHeroNpcsItemGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventMapsResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemNpcType = typeof EventMapsResponseDtoHeroNpcsItemNpcType[keyof typeof EventMapsResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventMapsResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemExpiryPolicy = typeof EventMapsResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventMapsResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventMapsResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemSettlementPolicy = typeof EventMapsResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventMapsResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventMapsResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemRollover = typeof EventMapsResponseDtoHeroNpcsItemRollover[keyof typeof EventMapsResponseDtoHeroNpcsItemRollover];
+
+
+export const EventMapsResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
 
 export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
@@ -5957,10 +6953,13 @@ export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembers
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -5975,6 +6974,18 @@ export type EventMapsResponseDtoHeroNpcsItemLocationsItem = {
   maps: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItem[];
 };
 
+export type EventMapsResponseDtoHeroNpcsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
 export type EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
   color: number | null;
@@ -5985,10 +6996,13 @@ export type EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMapsResponseDtoHeroNpcsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapsResponseDtoHeroNpcsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -5997,6 +7011,38 @@ export type EventMapsResponseDtoHeroNpcsItemMapsItem = {
 };
 
 export type EventMapsResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventMapsResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventMapsResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventMapsResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventMapsResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventMapsResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventMapsResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventMapsResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -6019,6 +7065,159 @@ export interface AssignMemberDto {
   memberId: number;
 }
 
+export type CreateHeroDtoFirstSpawnEligibility = typeof CreateHeroDtoFirstSpawnEligibility[keyof typeof CreateHeroDtoFirstSpawnEligibility];
+
+
+export const CreateHeroDtoFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type CreateHeroDtoGuardMode = typeof CreateHeroDtoGuardMode[keyof typeof CreateHeroDtoGuardMode];
+
+
+export const CreateHeroDtoGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type CreateHeroDtoNpcType = typeof CreateHeroDtoNpcType[keyof typeof CreateHeroDtoNpcType];
+
+
+export const CreateHeroDtoNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type CreateHeroDtoExpiryPolicy = typeof CreateHeroDtoExpiryPolicy[keyof typeof CreateHeroDtoExpiryPolicy];
+
+
+export const CreateHeroDtoExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type CreateHeroDtoSettlementPolicy = typeof CreateHeroDtoSettlementPolicy[keyof typeof CreateHeroDtoSettlementPolicy];
+
+
+export const CreateHeroDtoSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type CreateHeroDtoRollover = typeof CreateHeroDtoRollover[keyof typeof CreateHeroDtoRollover];
+
+
+export const CreateHeroDtoRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type CreateHeroDtoScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type CreateHeroDtoScoringRulesRulesItemActionType = typeof CreateHeroDtoScoringRulesRulesItemActionType[keyof typeof CreateHeroDtoScoringRulesRulesItemActionType];
+
+
+export const CreateHeroDtoScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type CreateHeroDtoScoringRulesRulesItemAction = {
+  type: CreateHeroDtoScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type CreateHeroDtoScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: CreateHeroDtoScoringRulesRulesItemConditionsItem[];
+  action: CreateHeroDtoScoringRulesRulesItemAction;
+};
+
+export type CreateHeroDtoScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: CreateHeroDtoScoringRulesRulesItem[];
+} | null;
+
 export type CreateHeroDtoMapsItem = {
   /**
      * @minimum -9007199254740991
@@ -6030,6 +7229,28 @@ export type CreateHeroDtoMapsItem = {
 
 export interface CreateHeroDto {
   /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: CreateHeroDtoFirstSpawnEligibility;
+  guardMode?: CreateHeroDtoGuardMode;
+  npcType?: CreateHeroDtoNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: CreateHeroDtoExpiryPolicy;
+  settlementPolicy?: CreateHeroDtoSettlementPolicy;
+  rollover?: CreateHeroDtoRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: CreateHeroDtoScoringRules;
+  /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
      */
@@ -6038,10 +7259,199 @@ export interface CreateHeroDto {
   maps?: CreateHeroDtoMapsItem[];
 }
 
+export type UpdateHeroDtoFirstSpawnEligibility = typeof UpdateHeroDtoFirstSpawnEligibility[keyof typeof UpdateHeroDtoFirstSpawnEligibility];
+
+
+export const UpdateHeroDtoFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type UpdateHeroDtoGuardMode = typeof UpdateHeroDtoGuardMode[keyof typeof UpdateHeroDtoGuardMode];
+
+
+export const UpdateHeroDtoGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type UpdateHeroDtoNpcType = typeof UpdateHeroDtoNpcType[keyof typeof UpdateHeroDtoNpcType];
+
+
+export const UpdateHeroDtoNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type UpdateHeroDtoExpiryPolicy = typeof UpdateHeroDtoExpiryPolicy[keyof typeof UpdateHeroDtoExpiryPolicy];
+
+
+export const UpdateHeroDtoExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type UpdateHeroDtoSettlementPolicy = typeof UpdateHeroDtoSettlementPolicy[keyof typeof UpdateHeroDtoSettlementPolicy];
+
+
+export const UpdateHeroDtoSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type UpdateHeroDtoRollover = typeof UpdateHeroDtoRollover[keyof typeof UpdateHeroDtoRollover];
+
+
+export const UpdateHeroDtoRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type UpdateHeroDtoScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type UpdateHeroDtoScoringRulesRulesItemActionType = typeof UpdateHeroDtoScoringRulesRulesItemActionType[keyof typeof UpdateHeroDtoScoringRulesRulesItemActionType];
+
+
+export const UpdateHeroDtoScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type UpdateHeroDtoScoringRulesRulesItemAction = {
+  type: UpdateHeroDtoScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type UpdateHeroDtoScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: UpdateHeroDtoScoringRulesRulesItemConditionsItem[];
+  action: UpdateHeroDtoScoringRulesRulesItemAction;
+};
+
+export type UpdateHeroDtoScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: UpdateHeroDtoScoringRulesRulesItem[];
+} | null;
+
 export interface UpdateHeroDto {
+  /** @minLength 1 */
+  applyScoringToWindowId?: string;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: UpdateHeroDtoFirstSpawnEligibility;
+  guardMode?: UpdateHeroDtoGuardMode;
+  npcType?: UpdateHeroDtoNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: UpdateHeroDtoExpiryPolicy;
+  settlementPolicy?: UpdateHeroDtoSettlementPolicy;
+  rollover?: UpdateHeroDtoRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: UpdateHeroDtoScoringRules;
   npcName: string;
   npcId?: number;
 }
+
+export type EventMapResponseDtoReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
 
 export type EventMapResponseDtoAssignedMembersItemRolesItem = {
   position: number;
@@ -6053,10 +7463,13 @@ export type EventMapResponseDtoAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapResponseDtoAssignedMembersItemRolesItem[];
 };
 
 export interface EventMapResponseDto {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapResponseDtoReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -6097,7 +7510,121 @@ export interface AssignMapLocationDto {
   locationId?: string | null;
 }
 
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpc = {
+  activeGuardMode?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode;
+  activeRollover?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility;
+  guardMode?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode;
+  npcType?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy;
+  settlementPolicy?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy;
+  rollover?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -6114,7 +7641,121 @@ export type PendingParticipationConfirmationsResponseDtoItemsItem = {
   heroNpc: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpc;
 };
 
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpc = {
+  activeGuardMode?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode;
+  activeRollover?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility;
+  guardMode?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode;
+  npcType?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy;
+  settlementPolicy?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy;
+  rollover?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -6211,12 +7852,24 @@ export interface UpdateRankingPointsDto {
   comment?: string;
 }
 
+export type EventTimerResponseDtoReviewsItem = {
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  minSpawnTime: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  maxSpawnTime: string;
+};
+
 export type EventTimerResponseDtoNpc = {
   name: string;
   icon: string | null;
 };
 
 export interface EventTimerResponseDto {
+  reviewOnly?: boolean;
+  heroId?: string;
+  windowId?: string | null;
+  reviews?: EventTimerResponseDtoReviewsItem[];
   npcId: number;
   world: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -6242,6 +7895,14 @@ export const KillHistoryEventResponseKind = {
   event: 'event',
 } as const;
 
+export type KillHistoryEntryOutcome = typeof KillHistoryEntryOutcome[keyof typeof KillHistoryEntryOutcome];
+
+
+export const KillHistoryEntryOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
 export type KillHistoryEntryHeroNpc = {
   id: string;
   npcId: number | null;
@@ -6260,6 +7921,7 @@ export interface KillHistoryEntry {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   maxSpawnTimeAtKill: string;
   isManualClose: boolean;
+  outcome?: KillHistoryEntryOutcome;
   heroNpc: KillHistoryEntryHeroNpc;
   /**
      * Number of recorded participants with a point record, including participants marked absent.
@@ -6268,7 +7930,7 @@ export interface KillHistoryEntry {
      */
   participantCount: number;
   /**
-     * One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
+     * One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
      * @minimum 1
      * @maximum 9007199254740991
      */
@@ -6286,6 +7948,14 @@ export type KillHistoryMemberResponseKind = typeof KillHistoryMemberResponseKind
 
 export const KillHistoryMemberResponseKind = {
   member: 'member',
+} as const;
+
+export type KillHistoryMemberEntryOutcome = typeof KillHistoryMemberEntryOutcome[keyof typeof KillHistoryMemberEntryOutcome];
+
+
+export const KillHistoryMemberEntryOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
 } as const;
 
 export interface KillHistoryMemberPoint {
@@ -6315,6 +7985,7 @@ export interface KillHistoryMemberEntry {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   maxSpawnTimeAtKill: string;
   isManualClose: boolean;
+  outcome?: KillHistoryMemberEntryOutcome;
   heroNpc: KillHistoryMemberEntryHeroNpc;
   /**
      * Number of recorded participants with a point record, including participants marked absent.
@@ -6323,7 +7994,7 @@ export interface KillHistoryMemberEntry {
      */
   participantCount: number;
   /**
-     * One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
+     * One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
      * @minimum 1
      * @maximum 9007199254740991
      */
@@ -6340,6 +8011,96 @@ export interface KillHistoryMemberResponse {
 
 export type KillHistoryResponse = KillHistoryEventResponse | KillHistoryMemberResponse;
 
+export type KillDetailResponseDtoKillOutcome = typeof KillDetailResponseDtoKillOutcome[keyof typeof KillDetailResponseDtoKillOutcome];
+
+
+export const KillDetailResponseDtoKillOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveGuardMode = typeof KillDetailResponseDtoKillHeroNpcActiveGuardMode[keyof typeof KillDetailResponseDtoKillHeroNpcActiveGuardMode];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveRollover = typeof KillDetailResponseDtoKillHeroNpcActiveRollover[keyof typeof KillDetailResponseDtoKillHeroNpcActiveRollover];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility = typeof KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility[keyof typeof KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility = typeof KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility[keyof typeof KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility];
+
+
+export const KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcGuardMode = typeof KillDetailResponseDtoKillHeroNpcGuardMode[keyof typeof KillDetailResponseDtoKillHeroNpcGuardMode];
+
+
+export const KillDetailResponseDtoKillHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcNpcType = typeof KillDetailResponseDtoKillHeroNpcNpcType[keyof typeof KillDetailResponseDtoKillHeroNpcNpcType];
+
+
+export const KillDetailResponseDtoKillHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcExpiryPolicy = typeof KillDetailResponseDtoKillHeroNpcExpiryPolicy[keyof typeof KillDetailResponseDtoKillHeroNpcExpiryPolicy];
+
+
+export const KillDetailResponseDtoKillHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcSettlementPolicy = typeof KillDetailResponseDtoKillHeroNpcSettlementPolicy[keyof typeof KillDetailResponseDtoKillHeroNpcSettlementPolicy];
+
+
+export const KillDetailResponseDtoKillHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcRollover = typeof KillDetailResponseDtoKillHeroNpcRollover[keyof typeof KillDetailResponseDtoKillHeroNpcRollover];
+
+
+export const KillDetailResponseDtoKillHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type KillDetailResponseDtoKillHeroNpcEvent = {
   id: string;
   name: string;
@@ -6347,12 +8108,56 @@ export type KillDetailResponseDtoKillHeroNpcEvent = {
 };
 
 export type KillDetailResponseDtoKillHeroNpc = {
+  activeGuardMode?: KillDetailResponseDtoKillHeroNpcActiveGuardMode;
+  activeRollover?: KillDetailResponseDtoKillHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility;
+  guardMode?: KillDetailResponseDtoKillHeroNpcGuardMode;
+  npcType?: KillDetailResponseDtoKillHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: KillDetailResponseDtoKillHeroNpcExpiryPolicy;
+  settlementPolicy?: KillDetailResponseDtoKillHeroNpcSettlementPolicy;
+  rollover?: KillDetailResponseDtoKillHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
   npcIcon: string | null;
   npcLvl: number | null;
   event: KillDetailResponseDtoKillHeroNpcEvent;
+};
+
+export type KillDetailResponseDtoKillPointsItemEvidence = {
+  confirmedFinder?: boolean | null;
+  winningFight?: boolean | null;
+  guardedWithoutFight?: boolean | null;
+  presentAtDetection?: boolean | null;
+};
+
+export type KillDetailResponseDtoKillPointsItemGuardIntervalsItem = {
+  from: number;
+  to: number;
 };
 
 export type KillDetailResponseDtoKillPointsItemMemberRolesItem = {
@@ -6390,12 +8195,26 @@ export type KillDetailResponseDtoKillPointsItem = {
   timeOnMapSeconds: number;
   afkPercentage: number;
   wasPresent: boolean;
+  evidence?: KillDetailResponseDtoKillPointsItemEvidence;
+  guardIntervals?: KillDetailResponseDtoKillPointsItemGuardIntervalsItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  concurrentMaps?: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  concurrentCharacters?: number;
   bonusBreakdown?: JsonValue | null;
   member: KillDetailResponseDtoKillPointsItemMember;
   mapData?: KillDetailResponseDtoKillPointsItemMapDataItem[];
 };
 
 export type KillDetailResponseDtoKill = {
+  pendingVerification?: boolean;
+  outcome?: KillDetailResponseDtoKillOutcome;
   id: string;
   heroNpcId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -6423,6 +8242,8 @@ export const KillDetailResponseDtoEventConfigScoringMode = {
 } as const;
 
 export type KillDetailResponseDtoEventConfig = {
+  firstSpawnPoints?: number | null;
+  pointsMultiplier?: number | null;
   scoringMode: KillDetailResponseDtoEventConfigScoringMode;
   scoringRules: JsonValue | null;
 };
@@ -6566,6 +8387,14 @@ export interface HeroRespawnConfigResponseDto {
 }
 
 export interface CloseRespawnWindowDto {
+  effortOnly?: boolean;
+  /** @minLength 1 */
+  reason?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  killedAt?: string;
+  /** @minLength 1 */
+  windowId?: string;
+  updateSharedTimer?: boolean;
   createNewWindow?: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   newMinSpawnTime?: string;
@@ -6574,6 +8403,13 @@ export interface CloseRespawnWindowDto {
 }
 
 export interface OpenRespawnWindowDto {
+  /**
+     * @maxItems 99
+     * @items.minLength 1
+     */
+  additionalHeroIds?: string[];
+  isFirst?: boolean;
+  updateSharedTimer?: boolean;
   /**
      * @minLength 1
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
@@ -6586,7 +8422,139 @@ export interface OpenRespawnWindowDto {
   maxSpawnTime: string;
 }
 
+export type PinnedEventResponseDtoEventStatus = typeof PinnedEventResponseDtoEventStatus[keyof typeof PinnedEventResponseDtoEventStatus];
+
+
+export const PinnedEventResponseDtoEventStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type PinnedEventResponseDtoEventRankingPeriod = typeof PinnedEventResponseDtoEventRankingPeriod[keyof typeof PinnedEventResponseDtoEventRankingPeriod];
+
+
+export const PinnedEventResponseDtoEventRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveRollover = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveRollover[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveRollover];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility = typeof PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemGuardMode = typeof PinnedEventResponseDtoEventHeroNpcsItemGuardMode[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemGuardMode];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemNpcType = typeof PinnedEventResponseDtoEventHeroNpcsItemNpcType[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemNpcType];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy = typeof PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy = typeof PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemRollover = typeof PinnedEventResponseDtoEventHeroNpcsItemRollover[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemRollover];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PinnedEventResponseDtoEventHeroNpcsItem = {
+  activeGuardMode?: PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode;
+  activeRollover?: PinnedEventResponseDtoEventHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: PinnedEventResponseDtoEventHeroNpcsItemGuardMode;
+  npcType?: PinnedEventResponseDtoEventHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy;
+  rollover?: PinnedEventResponseDtoEventHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -6595,6 +8563,9 @@ export type PinnedEventResponseDtoEventHeroNpcsItem = {
 };
 
 export type PinnedEventResponseDtoEvent = {
+  status?: PinnedEventResponseDtoEventStatus;
+  rankingPeriod?: PinnedEventResponseDtoEventRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -7294,6 +9265,12 @@ export const GetGuildPermissions200Item = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -7775,6 +9752,7 @@ export type ListEventsPathParameters = {
  guildId: string,
  }
 export type ListEventsParams = {
+  includeStats?: boolean;
   /**
    * @minLength 1
    * @maxLength 64
@@ -7799,7 +9777,7 @@ export type UpdateEventPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type ShowEventWrappedPathParameters = {
+export type ShowEventAnalyticsPathParameters = {
  guildId: string,
     eventId: string,
  }
@@ -7807,10 +9785,49 @@ export type ListEventMapsPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type ListEventMapsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  heroId?: string;
+};
+
 export type RecalculateEventPointsPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type RecalculateEventPointsParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+  /** @minLength 1 */
+  heroId?: string;
+  preview?: RecalculateEventPointsPreview;
+  /** @minLength 1 */
+  previewId?: string;
+};
+
+export type RecalculateEventPointsPreview = typeof RecalculateEventPointsPreview[keyof typeof RecalculateEventPointsPreview];
+
+
+export const RecalculateEventPointsPreview = {
+  true: 'true',
+} as const;
+
+export type RecalculateEventPoints200ChangesItem = {
+  memberId: number;
+  before: number;
+  after: number;
+};
+
+export type RecalculateEventPoints200 = {
+  success: true;
+  previewId?: string;
+  changes?: RecalculateEventPoints200ChangesItem[];
+};
+
 export type AssignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
@@ -7869,6 +9886,49 @@ export type GetEventLocationsPathParameters = {
     eventId: string,
     heroId: string,
  }
+export type GetEventLocations200ItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
+export type GetEventLocations200ItemMapsItemAssignedMembersItemRolesItem = {
+  position: number;
+  color: number | null;
+};
+
+export type GetEventLocations200ItemMapsItemAssignedMembersItem = {
+  id: number;
+  name: string;
+  avatar: string | null;
+  userId: string;
+  reconfirmBy?: string | null;
+  roles: GetEventLocations200ItemMapsItemAssignedMembersItemRolesItem[];
+};
+
+export type GetEventLocations200ItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: GetEventLocations200ItemMapsItemReliefRequestsItem[];
+  id: string;
+  mapId: number;
+  mapName: string;
+  locationId: string | null;
+  assignedMembers: GetEventLocations200ItemMapsItemAssignedMembersItem[];
+};
+
+export type GetEventLocations200Item = {
+  id: string;
+  name: string;
+  order: number;
+  maps: GetEventLocations200ItemMapsItem[];
+};
+
 export type CreateEventLocationPathParameters = {
  guildId: string,
     eventId: string,
@@ -7914,6 +9974,13 @@ export type ListEventRankingPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type ListEventRankingParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+};
+
 export type UpdateRankingPointsPathParameters = {
  guildId: string,
     eventId: string,
@@ -7923,14 +9990,6 @@ export type ListEventHeroTimersPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type ListEventHeroTimersParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world: string;
-};
-
 export type GetEventHeroStatsPathParameters = {
  guildId: string,
     eventId: string,
@@ -11198,47 +13257,56 @@ export const updateEvent = async ({ guildId, eventId }: UpdateEventPathParameter
 
 
 
-export const getShowEventWrappedUrl = ({ guildId, eventId }: ShowEventWrappedPathParameters,) => {
+export const getShowEventAnalyticsUrl = ({ guildId, eventId }: ShowEventAnalyticsPathParameters,) => {
 
 
 
 
-  return `/guilds/${guildId}/events/${eventId}/wrapped`
+  return `/guilds/${guildId}/events/${eventId}/statistics`
 }
 
 /**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
  */
-export const showEventWrapped = async ({ guildId, eventId }: ShowEventWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventWrappedApiResponseDto> => {
+export const showEventAnalytics = async ({ guildId, eventId }: ShowEventAnalyticsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventAnalyticsApiResponseDto> => {
 
-  return mainFetch<EventWrappedApiResponseDto>(getShowEventWrappedUrl({ guildId, eventId }),
+  return mainFetch<EventAnalyticsApiResponseDto>(getShowEventAnalyticsUrl({ guildId, eventId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is EventWrappedApiResponseDto => matches_EventWrappedApiResponseDto(v)
+  (v): v is EventAnalyticsApiResponseDto => matches_EventAnalyticsApiResponseDto(v)
 );}
 
 
 
-export const getListEventMapsUrl = ({ guildId, eventId }: ListEventMapsPathParameters,) => {
+export const getListEventMapsUrl = ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/maps`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/maps?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/maps`
 }
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
-export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapsResponseDto> => {
+export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapsResponseDto> => {
 
-  return mainFetch<EventMapsResponseDto>(getListEventMapsUrl({ guildId, eventId }),
+  return mainFetch<EventMapsResponseDto>(getListEventMapsUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'GET'
@@ -11250,28 +13318,37 @@ export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParam
 
 
 
-export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,) => {
+export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,
+    params?: RecalculateEventPointsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/recalculate-points`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/recalculate-points?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/recalculate-points`
 }
 
 /**
- * Recalculates every kill's points with the current rules.
+ * Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.
  * @summary Recalculate event points
  */
-export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEventPointsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDto> => {
+export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEventPointsPathParameters,
+    params?: RecalculateEventPointsParams, options?: Parameters<typeof mainFetch>[1]): Promise<RecalculateEventPoints200> => {
 
-  return mainFetch<SuccessResponseDto>(getRecalculateEventPointsUrl({ guildId, eventId }),
+  return mainFetch<RecalculateEventPoints200>(getRecalculateEventPointsUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'POST'
 
 
   },
-  (v): v is SuccessResponseDto => matches_SuccessResponseDto(v)
+  (v): v is RecalculateEventPoints200 => responds_RecalculateEventPoints(v)
 );}
 
 
@@ -11445,7 +13522,7 @@ export const getUpdateEventHeroUrl = ({ guildId, eventId, heroId }: UpdateEventH
 }
 
 /**
- * Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.
+ * Renaming moves rankings and rejects name collisions with 409. By default scoring changes start next window. Set applyScoringToWindowId to apply the new rules, multiplier and fixed first credit to the identified open window, retaining its original eligibility, guard mode and rollover. An outdated window returns 409.
  * @summary Update hero
  */
 export const updateEventHero = async ({ guildId, eventId, heroId }: UpdateEventHeroPathParameters,
@@ -11522,16 +13599,16 @@ export const getGetEventLocationsUrl = ({ guildId, eventId, heroId }: GetEventLo
  * Each location includes its maps.
  * @summary Get hero locations
  */
-export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GetEventLocations200Item[]> => {
 
-  return mainFetch<void>(getGetEventLocationsUrl({ guildId, eventId, heroId }),
+  return mainFetch<GetEventLocations200Item[]>(getGetEventLocationsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is void => is_empty(v)
+  (v): v is GetEventLocations200Item[] => responds_GetEventLocations(v)
 );}
 
 
@@ -11736,20 +13813,29 @@ export const confirmParticipationForKill = async ({ guildId, eventId, killId }: 
 
 
 
-export const getListEventRankingUrl = ({ guildId, eventId }: ListEventRankingPathParameters,) => {
+export const getListEventRankingUrl = ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/ranking`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/ranking?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/ranking`
 }
 
 /**
  * @summary Get event ranking
  */
-export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventRankingEntryResponseDto[]> => {
+export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventRankingEntryResponseDto[]> => {
 
-  return mainFetch<EventRankingEntryResponseDto[]>(getListEventRankingUrl({ guildId, eventId }),
+  return mainFetch<EventRankingEntryResponseDto[]>(getListEventRankingUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'GET'
@@ -11786,29 +13872,20 @@ export const updateRankingPoints = async ({ guildId, eventId, rankingId }: Updat
 
 
 
-export const getListEventHeroTimersUrl = ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getListEventHeroTimersUrl = ({ guildId, eventId }: ListEventHeroTimersPathParameters,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/timers?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/timers`
+  return `/guilds/${guildId}/events/${eventId}/timers`
 }
 
 /**
  * @summary Get event hero timers
  */
-export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventTimerResponseDto[]> => {
+export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTimersPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventTimerResponseDto[]> => {
 
-  return mainFetch<EventTimerResponseDto[]>(getListEventHeroTimersUrl({ guildId, eventId },params),
+  return mainFetch<EventTimerResponseDto[]>(getListEventHeroTimersUrl({ guildId, eventId }),
   {
     ...options,
     method: 'GET'
@@ -12977,7 +15054,7 @@ const one_of_5: ResponseCheck = /*#__PURE__*/ is_one_of("COMMON", "ELITE", "ELIT
 const one_of_6: ResponseCheck = /*#__PURE__*/ is_one_of("tile", "inline", "text");
 const one_of_7: ResponseCheck = /*#__PURE__*/ is_one_of("ELITE2", "HERO", "EVENT_HERO", "COLOSSUS", "TITAN", "HERO_TRACKER");
 const one_of_8: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "USER", "BOT");
-const one_of_9: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
+const one_of_9: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("resolved", "missing_snapshot", "invalid_character_ref");
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "COMPLETED", "FAILED");
 const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("CREATE", "RESET", "DELETE", "RESTORE");
@@ -13005,16 +15082,26 @@ const one_of_33: ResponseCheck = /*#__PURE__*/ is_one_of("OUTSIDE", "IN_PARTY");
 const one_of_34: ResponseCheck = /*#__PURE__*/ is_one_of("ACTIVE");
 const one_of_35: ResponseCheck = /*#__PURE__*/ is_one_of("ORGANIZER", "PARTICIPANT");
 const one_of_36: ResponseCheck = /*#__PURE__*/ is_one_of("UPSERT", "REMOVE");
-const one_of_37: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
-const one_of_38: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
-const one_of_39: ResponseCheck = /*#__PURE__*/ is_one_of("event");
-const one_of_40: ResponseCheck = /*#__PURE__*/ is_one_of("member");
-const one_of_41: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
-const one_of_42: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
-const one_of_43: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
-const one_of_44: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
-const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
-const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
+const one_of_37: ResponseCheck = /*#__PURE__*/ is_one_of("PUBLISHED", "DRAFT", "ARCHIVED");
+const one_of_38: ResponseCheck = /*#__PURE__*/ is_one_of("LIFETIME", "WEEKLY", "MONTHLY");
+const one_of_39: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC");
+const one_of_40: ResponseCheck = /*#__PURE__*/ is_one_of("CLEAR", "KEEP", "CONFIRM");
+const one_of_41: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD");
+const one_of_42: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "ELITE2");
+const one_of_43: ResponseCheck = /*#__PURE__*/ is_one_of("HOLD", "RESTART", "REVIEW");
+const one_of_44: ResponseCheck = /*#__PURE__*/ is_one_of("BOTH", "KILL", "EFFORT");
+const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
+const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of(true);
+const one_of_47: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
+const one_of_48: ResponseCheck = /*#__PURE__*/ is_one_of("event");
+const one_of_49: ResponseCheck = /*#__PURE__*/ is_one_of("KILL", "EFFORT");
+const one_of_50: ResponseCheck = /*#__PURE__*/ is_one_of("member");
+const one_of_51: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
+const one_of_52: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
+const one_of_53: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
+const one_of_54: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
+const one_of_55: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
+const one_of_56: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -13097,50 +15184,52 @@ const matches_PartyReadyRoomProjectionDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const responds_ListReadyRooms: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PartyReadyRoomProjectionDto));
 const matches_PartyReadyRoomClientUpdateDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_30, "type": one_of_36}, {"projection": is_object({"schemaVersion": one_of_30, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_34, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_35, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_33, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_31}), is_object({"status": one_of_32, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_33}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}), "notificationId": is_string, "revision": Number.isInteger}));
 const matches_PartyReadyRoomInvitationTargetsDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"targets": is_array_of(is_object({"participantId": is_string, "characterId": is_string}))}));
-const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))}));
+const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_37, "rankingPeriod": one_of_38, "signupOpensAt": is_any_of(is_string, is_null), "activeWindows": Number.isInteger, "gapCount": Number.isInteger, "memberCount": Number.isInteger, "myPlace": is_any_of(Number.isInteger, is_null)}));
 const responds_ListEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventListItemResponseDto));
-const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_37, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))}))}, {"basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
-const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_37, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))}, {"basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
-const matches_EventWrappedApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
-const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))}))}));
-const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}));
-const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)})}))}));
+const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_45, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_37, "rankingPeriod": one_of_38, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_45, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_37, "rankingPeriod": one_of_38, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventAnalyticsApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
+const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}));
+const responds_RecalculateEventPoints: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_46}, {"previewId": is_string, "changes": is_array_of(is_object({"memberId": Number.isFinite, "before": Number.isFinite, "after": Number.isFinite}))}));
+const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}));
+const responds_GetEventLocations: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})));
+const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})}))}));
 const matches_AcknowledgeExpiredParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"acknowledgedCount": Number.isInteger}));
 const matches_ConfirmParticipationForKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean, "confirmedNow": is_boolean}));
-const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_38, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
+const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_47, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
 const responds_ListEventRanking: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventRankingEntryResponseDto));
-const matches_EventTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcId": Number.isFinite, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"name": is_string, "icon": is_any_of(is_string, is_null)})}));
+const matches_EventTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcId": Number.isFinite, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"name": is_string, "icon": is_any_of(is_string, is_null)})}, {"reviewOnly": is_boolean, "heroId": is_string, "windowId": is_any_of(is_string, is_null), "reviews": is_array_of(is_object({"id": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string}))}));
 const responds_ListEventHeroTimers: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventTimerResponseDto));
 const matches_EventHeroStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"heroId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcLvl": is_any_of(Number.isFinite, is_null), "npcProf": is_any_of(is_string, is_null), "killCount": Number.isFinite}));
 const responds_GetEventHeroStats: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventHeroStatsResponseDto));
 const matches_KillHistoryResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_KillHistoryEventResponse, matches_KillHistoryMemberResponse));
-const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_39, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}));
-const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_40, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}));
+const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_48, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}, {"outcome": one_of_49}));
+const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_50, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}, {"outcome": one_of_49}));
 const matches_KillHistoryMemberPoint: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"points": Number.isFinite, "basePoints": Number.isFinite, "manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "bonusBreakdown": matches_JsonValue, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null)}));
-const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}), "eventConfig": is_object({"scoringMode": one_of_37, "scoringRules": matches_JsonValue})}));
-const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_41, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
+const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "evidence": is_object({}, {"confirmedFinder": is_any_of(is_boolean, is_null), "winningFight": is_any_of(is_boolean, is_null), "guardedWithoutFight": is_any_of(is_boolean, is_null), "presentAtDetection": is_any_of(is_boolean, is_null)}), "guardIntervals": is_array_of(is_object({"from": Number.isFinite, "to": Number.isFinite})), "concurrentMaps": Number.isInteger, "concurrentCharacters": Number.isInteger, "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}, {"pendingVerification": is_boolean, "outcome": one_of_49}), "eventConfig": is_object({"scoringMode": one_of_45, "scoringRules": matches_JsonValue}, {"firstSpawnPoints": is_any_of(Number.isFinite, is_null), "pointsMultiplier": is_any_of(Number.isFinite, is_null)})}));
+const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_51, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
 const responds_GetEventKillTimeline: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_KillTimelineMapResponseDto));
-const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_41, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
+const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_51, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
 const responds_GetHeroCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroCoverageGapResponseDto));
-const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_41, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
+const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_51, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
 const responds_GetMapCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
-const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_41, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
+const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_51, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
 const responds_GetActiveGapsForHero: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
 const matches_HeroPresenceStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalCoverageSeconds": Number.isFinite, "totalEventSeconds": Number.isFinite, "presencePercentage": Number.isFinite, "memberStats": is_array_of(is_object({"member": matches_MemberSummary, "totalTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite, "afkPercentage": Number.isFinite}))}));
-const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_42, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
-const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))})}));
+const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_52, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
+const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_39, "activeRollover": one_of_40, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_41, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_41, "guardMode": one_of_39, "npcType": one_of_42, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_43, "settlementPolicy": one_of_44, "rollover": one_of_40, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_37, "rankingPeriod": one_of_38, "signupOpensAt": is_any_of(is_string, is_null)})}));
 const responds_ListPinnedEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PinnedEventResponseDto));
 const matches_GameMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "name": is_string}));
 const responds_GetMaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_GameMapResponseDto));
 const matches_MapTemplateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "maps": is_array_of(is_object({"id": Number.isInteger, "name": is_string})), "createdAt": is_string}));
 const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MapTemplateResponseDto));
-const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_43}));
+const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_53}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
-const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_44, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
+const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_54, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
 const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
-const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_45}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
+const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_55}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
 const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));
 const matches_UserNpcKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "nextCursor": is_any_of(is_string, is_null), "total": Number.isFinite}));
 const matches_GuildTopNpcsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcIcon": is_any_of(is_string, is_null), "uniqueKills": Number.isFinite}))}));
@@ -13149,6 +15238,6 @@ const matches_MemberKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check((
 const matches_GuildDocumentListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string})), "limit": is_object({"canCreate": is_boolean, "max": Number.isFinite, "trashed": Number.isFinite, "used": Number.isFinite})}));
 const matches_GuildDocumentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "content": matches_JsonValue}));
 const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "deletedAt": is_string, "deletedByMemberId": is_string, "deletedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)})}))}));
-const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_46, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
-const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_46, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
+const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_56, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
+const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_56, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));

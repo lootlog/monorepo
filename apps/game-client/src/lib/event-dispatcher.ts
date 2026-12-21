@@ -11,6 +11,7 @@ import { npcsDetectionProcessor } from "@/processors/npcs-detection-processor";
 import { NpcsDeleteProcessor } from "@/processors/npcs-delete-processor";
 import { HeroTrackerTimerProcessor } from "@/processors/hero-tracker-timer-processor";
 import { HeroDetectorProcessor } from "@/processors/hero-detector-processor";
+import { WorldMapProcessor } from "@/processors/world-map-processor";
 import { MapChangeProcessor } from "@/processors/map-change-processor";
 import { AfkProcessor } from "@/processors/afk-processor";
 import type { GameEventObserver } from "@/processors/game-event-observer";
@@ -46,6 +47,7 @@ export class EventDispatcher {
   private npcsDelete = new NpcsDeleteProcessor();
   private heroTrackerTimers = new HeroTrackerTimerProcessor();
   private heroDetector = new HeroDetectorProcessor();
+  private readonly worldMap = new WorldMapProcessor();
   private readonly mapChange: MapChangeProcessor;
   private afk = new AfkProcessor();
   private releaseProcessor: (() => boolean) | null = null;
@@ -81,6 +83,8 @@ export class EventDispatcher {
     const event = fact.event;
 
     if (fact.kind === "reload") {
+      this.worldMap.reset();
+
       for (const observer of this.observers) {
         if (observer.reload) runSafe("reload", observer.reload);
       }
@@ -101,6 +105,7 @@ export class EventDispatcher {
 
     if (fact.kind === "map") {
       runSafe("map-change", () => this.mapChange.handle(event));
+      runSafe("world-map", () => this.worldMap.handle(event));
     }
 
     if (fact.kind === "npc-upsert") {
@@ -152,6 +157,7 @@ export class EventDispatcher {
   cleanup(): void {
     const releasedActiveProcessor = this.releaseProcessor?.() ?? false;
     this.releaseProcessor = null;
+    this.worldMap.reset();
 
     if (releasedActiveProcessor) {
       this.npcsDetection.cleanup();

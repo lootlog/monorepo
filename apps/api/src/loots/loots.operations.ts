@@ -45,7 +45,7 @@ import { ErrorKey } from "#src/loots/error-key";
 import type { LootPersistence } from "#src/loots/loot.repository";
 import type {
   LootListParams,
-  LootNpcNameSummary,
+  EventLootSummary,
   LootQueryOperations,
 } from "#src/loots/query/loot-query.operations";
 import type { LootQueryFilters } from "#src/loots/query/loot-query-filter";
@@ -141,7 +141,7 @@ export interface LootsOperations {
     guild: Guild,
     accessPolicy: AccessPolicy,
     roles: Role[],
-    params: LootsQuery,
+    params: LootsQuery & Pick<LootQueryFilters, "eventScope">,
   ) => LootsEffect<LootPage>;
   readonly fetchLootById: (
     guild: Guild,
@@ -155,12 +155,12 @@ export interface LootsOperations {
     roles: Role[],
     options: { readonly hid: string; readonly world?: string },
   ) => LootsEffect<ResolvedLootItem>;
-  readonly summarizeLootsByNpcName: (
+  readonly summarizeEventLoots: (
     guild: Guild,
     accessPolicy: AccessPolicy,
     roles: Role[],
     filters: LootQueryFilters,
-  ) => LootsEffect<LootNpcNameSummary>;
+  ) => LootsEffect<EventLootSummary>;
 }
 
 interface LootsDependencies {
@@ -560,8 +560,8 @@ export const makeLootsOperations = ({
         options,
       ),
 
-    summarizeLootsByNpcName: (guild, accessPolicy, roles, filters) =>
-      query.summarizeLootsByNpcName(
+    summarizeEventLoots: (guild, accessPolicy, roles, filters) =>
+      query.summarizeEventLoots(
         guild,
         getEffectiveCapabilities(accessPolicy),
         roles,

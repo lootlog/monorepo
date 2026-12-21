@@ -402,24 +402,6 @@
       }
     },
     {
-      "files": ["src/events/respawn/event-timer-npc.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["extractEventTimerNpc"]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["extractEventTimerNpc"]
-          }
-        ]
-      }
-    },
-    {
       "files": [
         "src/timers/timer-auto-guild-write.ts",
         "src/timers/timer-auto.repository.ts"
@@ -503,7 +485,7 @@
       }
     },
     {
-      "files": ["src/events/wrapped/event-wrapped.aggregates.ts"],
+      "files": ["src/events/analytics/event-analytics.aggregates.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",

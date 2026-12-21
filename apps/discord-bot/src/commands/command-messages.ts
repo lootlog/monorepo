@@ -144,7 +144,41 @@ export const COMMAND_TEXT = {
   events: {
     description: "Eventy Lootloga",
     rankingDescription: "Ranking punktów eventu",
-    statusDescription: "Herosi eventu i ich okna respawnu",
+    statusDescription: "Potwory w evencie i ich okna respawnu",
+    periodOption:
+      "Okres rankingu według czasu polskiego. Domyślnie ustawienie eventu.",
+    periods: { LIFETIME: "Cały event", MONTHLY: "Miesiąc", WEEKLY: "Tydzień" },
+    privateBoard:
+      "Wybierz widok. Tylko Ty zobaczysz aktualne dane zgodne z Twoimi uprawnieniami.",
+    alertsDescription: "Zbiorcze alerty o obstawie i oknach respu",
+    changesDescription: "Decyzje organizatorów z ostatnich 24 godzin",
+    noAlerts: "Brak aktualnych zgłoszeń.",
+    noChanges: "Brak zmian w ostatniej dobie.",
+    groupCounts: (open: number, review: number, free: number, relief: number) =>
+      `Otwarte okna · ${open}\nDo sprawdzenia · ${review}\nWolne mapy · ${free}\nPotrzebna zmiana · ${relief}`,
+    actions: {
+      windows: "Okna respu",
+      assignments: "Zmiany obstawy",
+      scoring: "Punktacja",
+      settings: "Ustawienia",
+    },
+    boardActions: {
+      alerty: "Alerty",
+      status: "Okna respawnu",
+      mapy: "Obstawa",
+      ranking: "Ranking",
+      podsumowanie: "Statystyki",
+    },
+    review: (count: number) => " · Do sprawdzenia (" + count + ")",
+    upcomingBadge: "🕓 Zaplanowany",
+    archivedBadge: "⚪ Zarchiwizowany",
+    automatic: "obstawa automatyczna",
+    freeMap: "_wolna_",
+    assignedMaps: (name: string, count: number) =>
+      name + " · zapisani gracze (" + count + ")",
+    mapPlaceholder: "Zapisz się lub wypisz z mapy…",
+    moreMaps: "Pozostałe mapy znajdziesz w Lootlogu.",
+
     summaryDescription: "Podsumowanie eventu",
     eventOption: "Event (domyślnie trwający)",
     none: "Ten Lootlog nie ma żadnego eventu.",
@@ -153,15 +187,16 @@ export const COMMAND_TEXT = {
     rankingEmpty: "Nikt jeszcze nie zdobył punktów w tym evencie.",
     ownMissing: "Nie masz jeszcze punktów w tym evencie.",
     moreHeroes: (count: number) =>
-      `Kolejni herosi (${count}) są na stronie Lootloga.`,
-    points: (points: number, kills: number) => `${points} pkt · ${kills} bić`,
+      `Pozostałe potwory (${count}) są na stronie Lootloga.`,
+    points: (points: number, kills: number) =>
+      `${points} pkt · udziały (${kills})`,
     statusTitle: (name: string) => `🎪 Event: ${name}`,
     active: "Trwa",
     finished: "Zakończony",
     activeBadge: "🟢 Trwa",
     finishedBadge: "⚪ Zakończony",
-    heroes: "⚔️ Herosi",
-    noHeroes: "Event nie ma jeszcze herosów.",
+    heroes: "⚔️ Potwory",
+    noHeroes: "Brak potworów w tym evencie.",
     noTimer: "brak timera",
     summaryTitle: (name: string) => `🎉 Podsumowanie eventu: ${name}`,
     summaryUnavailable: "Podsumowanie tego eventu nie jest jeszcze dostępne.",
@@ -182,7 +217,7 @@ export const COMMAND_TEXT = {
         points: string,
         kills: number,
       ) =>
-        `**${position}.** miejsce z ${members} · ${points} pkt · ${kills} bić`,
+        `**${position}.** miejsce z ${members} · ${points} pkt · udziały (${kills})`,
     },
   },
   loots: {
@@ -313,6 +348,8 @@ export const COMMAND_TEXT = {
     worldOption: "Filtr świata (opcjonalnie)",
     kindTimers: "Timery",
     kindReservations: "Rezerwacje",
+    alerts: "Event · alerty obstawy",
+    audit: "Event · decyzje organizatorów",
     kindEvent: "Event (obstawka map)",
     timersTitle: (world?: string) =>
       world ? `📌 Timery na żywo · ${world}` : "📌 Timery na żywo",

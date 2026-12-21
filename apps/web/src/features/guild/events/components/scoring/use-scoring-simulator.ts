@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { EventScoringRules } from "@lootlog/domain/scoring";
+import type {
+  EventScoringRules,
+  EventScoringEvidence,
+} from "@lootlog/domain/scoring";
 import {
   evaluateEventScoring,
   type EvaluationContext,
@@ -101,6 +104,12 @@ export function useScoringSimulator(scoringRules: EventScoringRules) {
   const [timeOnMapSecondsOverride, setTimeOnMapSecondsOverride] =
     useState<string>("");
 
+  const [peaks, setPeaks] = useState({
+    concurrentMaps: 1,
+    concurrentCharacters: 1,
+  });
+
+  const [evidence, setEvidence] = useState<EventScoringEvidence>({});
   const [wasPresent, setWasPresent] = useState(true);
   const [mode, setMode] = useState<ScoringSimulatorMode>("timeline");
 
@@ -144,12 +153,19 @@ export function useScoringSimulator(scoringRules: EventScoringRules) {
     timezone: scoringRules.timezone,
   });
 
-  const result = evaluateEventScoring(rulesWithOverrides, context);
+  const result = evaluateEventScoring(rulesWithOverrides, {
+    ...context,
+    ...peaks,
+    evidence,
+  });
+
   const timelineResult = simulateScoringTimeline(rulesWithOverrides, timeline);
 
   const killTimeStr = `${String(killTimeHour).padStart(2, "0")}:${String(killTimeMinute).padStart(2, "0")}`;
 
   return {
+    peaks,
+    setPeaks,
     mode,
     setMode,
     timeline,
@@ -176,6 +192,8 @@ export function useScoringSimulator(scoringRules: EventScoringRules) {
     setTimeOnMapSecondsOverride,
     wasPresent,
     setWasPresent,
+    evidence,
+    setEvidence,
     ruleOverrides,
     toggleRule,
     result,

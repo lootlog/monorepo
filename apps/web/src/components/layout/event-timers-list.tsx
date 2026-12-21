@@ -126,9 +126,7 @@ export const EventTimersList: FC<EventTimersListProps> = ({
       guildId,
       eventId: event.id,
     },
-    {
-      world: event.world,
-    },
+
     {
       query: {
         enabled: Boolean(guildId && event.id && event.world),

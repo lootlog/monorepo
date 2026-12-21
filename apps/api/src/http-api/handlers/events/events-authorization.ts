@@ -1,3 +1,4 @@
+import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import type { ReauthenticationRequired } from "@lootlog/protocol/http/errors";
 import type {
@@ -6,6 +7,7 @@ import type {
   roleTable,
 } from "#src/database/drizzle/organization.schema";
 import {
+  getEffectiveCapabilities,
   AccessRequirement,
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
@@ -78,14 +80,76 @@ const manage = {
   mode: "any",
 } as const;
 
-const administer = {
-  capabilities: AccessRequirement.ADMINISTER,
+const assignments = {
+  capabilities: AccessRequirement.MANAGE_EVENT_ASSIGNMENTS,
   mode: "any",
 } as const;
 
-const timers = {
-  capabilities: [Capability.LOOTLOG_TIMERS_READ],
-  mode: "all",
+const windows = {
+  capabilities: AccessRequirement.MANAGE_EVENT_WINDOWS,
+  mode: "any",
 } as const;
 
-export const eventRequirements = { read, write, manage, administer, timers };
+const settle = {
+  capabilities: AccessRequirement.SETTLE_EVENT_WINDOWS,
+  mode: "any",
+} as const;
+
+const points = {
+  capabilities: AccessRequirement.MANAGE_EVENT_POINTS,
+  mode: "any",
+} as const;
+
+const scoring = {
+  capabilities: AccessRequirement.MANAGE_EVENT_SCORING,
+  mode: "any",
+} as const;
+
+const remove = {
+  capabilities: AccessRequirement.DELETE_EVENTS,
+  mode: "any",
+} as const;
+
+const scoringFields = new Set([
+  "scoringMode",
+  "scoringRules",
+  "basePointsPerKill",
+  "rulebookMarkdown",
+  "firstSpawnPoints",
+  "applyScoringToWindowId",
+  "applyScoringToWindowIds",
+  "pointsMultiplier",
+  "firstSpawnEligibility",
+]);
+
+export const isScoringField = (key: string) => scoringFields.has(key);
+
+export function canConfigureTargets(
+  caller: AuthorizedEventCaller,
+  targets: readonly { npcLvl?: number | null }[],
+) {
+  const capabilities = getEffectiveCapabilities(caller.accessPolicy);
+  const canScore = caller.accessPolicy.allowsAny(scoring.capabilities);
+
+  return targets.every(
+    (target) =>
+      canViewEventHero(
+        { npcLvl: target.npcLvl ?? null },
+        caller.roles,
+        capabilities,
+      ) &&
+      (canScore || !Object.keys(target).some(isScoringField)),
+  );
+}
+
+export const eventRequirements = {
+  read,
+  write,
+  manage,
+  assignments,
+  windows,
+  settle,
+  points,
+  scoring,
+  remove,
+};

@@ -6,8 +6,6 @@ import {
   MARGONEM_TIME_ZONE,
 } from "@lootlog/datetime";
 import {
-  GROUP_COUNTINGS,
-  GROUP_SIZE_COMPARISONS,
   getGroupTimeShare,
   isGroupSizeInRange,
   type EventKillPresence,
@@ -15,8 +13,6 @@ import {
   type GroupSizeRange,
   type PresenceParticipantId,
 } from "./scoring-presence.js";
-
-const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 export const EVENT_SCORING_MODES = ["SIMPLE", "ADVANCED"] as const;
 
@@ -39,9 +35,23 @@ export const EVENT_SCORING_NUMERIC_FACTORS = [
   "respawnDurationSeconds",
   "respawnProgressPercentage",
   "respawnJoinDelaySeconds",
+  "concurrentCharacters",
+  "concurrentMaps",
 ] as const;
 
+export const EVENT_SCORING_EVIDENCE_FACTORS = [
+  "confirmedFinder",
+  "winningFight",
+  "guardedWithoutFight",
+  "presentAtDetection",
+] as const;
+
+export type EventScoringEvidence = Partial<
+  Record<(typeof EVENT_SCORING_EVIDENCE_FACTORS)[number], boolean | null>
+>;
+
 export const EVENT_SCORING_BOOLEAN_FACTORS = [
+  ...EVENT_SCORING_EVIDENCE_FACTORS,
   "eligible",
   "memberPresentAtKill",
   "wasPresent",
@@ -144,6 +154,9 @@ export type EventScoringContext = {
   timeOnMapSeconds: number;
   afkPercentage: number;
   wasPresent: boolean;
+  concurrentCharacters?: number | undefined;
+  concurrentMaps?: number | undefined;
+  evidence?: EventScoringEvidence;
   presence?: {
     analysis: EventKillPresence;
     participantId: PresenceParticipantId;
@@ -151,6 +164,7 @@ export type EventScoringContext = {
 };
 
 type EventScoringUnknownReason =
+  | "NO_CONFIRMED_EVIDENCE"
   | "NO_PRESENCE_DATA"
   | "WINDOW_UNKNOWN"
   | "PARTICIPANT_DATA_MISSING"
@@ -348,241 +362,17 @@ export function calculateRespawnProgressPercentage(params: {
   return Math.round((elapsedWindowMs / fullWindowMs) * 100);
 }
 
-function isOneOf<const Values extends readonly string[]>(
-  values: Values,
+export function scoringNumber(
   value: unknown,
-): value is Values[number] {
-  return typeof value === "string" && values.includes(value);
-}
-
-function toNumber(value: unknown, fallback: number, min = 0, max?: number) {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
+  fallback: number,
+  min = 0,
+  max?: number,
+) {
+  if (!Predicate.isNumber(value) || !Number.isFinite(value)) {
     return fallback;
   }
 
   return max === undefined ? Math.max(min, value) : clamp(value, min, max);
-}
-
-function toClock(value: unknown, fallback: string): string {
-  return typeof value === "string" && CLOCK_PATTERN.test(value)
-    ? value
-    : fallback;
-}
-
-function parseAction(value: unknown): EventScoringAction | null {
-  if (
-    !Predicate.isObject(value) ||
-    !isOneOf(EVENT_SCORING_ACTION_TYPES, value.type)
-  ) {
-    return null;
-  }
-
-  if (value.type === "ZERO_BASE") {
-    return { type: "ZERO_BASE" };
-  }
-
-  const points = toNumber(value.points, Number.NaN);
-
-  if (!Number.isFinite(points)) {
-    return null;
-  }
-
-  return {
-    type: value.type,
-    points: Math.round(points * 100) / 100,
-  };
-}
-
-function parseCondition(value: unknown): EventScoringCondition | null {
-  if (
-    !Predicate.isObject(value) ||
-    !isOneOf(EVENT_SCORING_CONDITION_TYPES, value.type)
-  ) {
-    return null;
-  }
-
-  if (value.type === "NUMERIC") {
-    if (
-      !isOneOf(EVENT_SCORING_NUMERIC_FACTORS, value.factor) ||
-      !isOneOf(EVENT_SCORING_NUMERIC_OPERATORS, value.operator)
-    ) {
-      return null;
-    }
-
-    const parsedValue = toNumber(value.value, Number.NaN);
-
-    return Number.isFinite(parsedValue)
-      ? {
-          type: "NUMERIC",
-          factor: value.factor,
-          operator: value.operator,
-          value: Math.round(parsedValue * 100) / 100,
-        }
-      : null;
-  }
-
-  if (value.type === "BOOLEAN") {
-    if (
-      !isOneOf(EVENT_SCORING_BOOLEAN_FACTORS, value.factor) ||
-      typeof value.value !== "boolean"
-    ) {
-      return null;
-    }
-
-    return {
-      type: "BOOLEAN",
-      factor: value.factor,
-      value: value.value,
-    };
-  }
-
-  if (value.type === "KILL_TIME_IN_WINDOW") {
-    return {
-      type: "KILL_TIME_IN_WINDOW",
-      from: toClock(value.from, "00:00"),
-      to: toClock(value.to, "23:59"),
-    };
-  }
-
-  if (value.type === "RESPAWN_JOIN") {
-    const toleranceSeconds = toNumber(value.toleranceSeconds, Number.NaN);
-
-    return Number.isFinite(toleranceSeconds)
-      ? { type: "RESPAWN_JOIN", toleranceSeconds: Math.round(toleranceSeconds) }
-      : null;
-  }
-
-  if (value.type === "GROUP_SIZE") {
-    return parseGroupSizeCondition(value);
-  }
-
-  if (!isOneOf(EVENT_SCORING_NUMERIC_OPERATORS, value.operator)) {
-    return null;
-  }
-
-  const parsedValue = toNumber(value.value, Number.NaN, 0, 100);
-
-  return Number.isFinite(parsedValue)
-    ? {
-        type: "RESPAWN_WINDOW_COVERAGE",
-        from: toClock(value.from, "00:00"),
-        to: toClock(value.to, "23:59"),
-        operator: value.operator,
-        value: Math.round(parsedValue * 100) / 100,
-      }
-    : null;
-}
-
-function toPercentage(value: unknown, fallback: number) {
-  return Math.round(toNumber(value, fallback, 0, 100) * 100) / 100;
-}
-
-function parseGroupSizeCondition(value: unknown): EventScoringCondition | null {
-  if (!Predicate.isObject(value)) {
-    return null;
-  }
-
-  const size = Predicate.isObject(value.size) ? value.size : null;
-
-  if (
-    !size ||
-    !isOneOf(GROUP_COUNTINGS, value.counting) ||
-    !isOneOf(GROUP_SIZE_COMPARISONS, size.comparison)
-  ) {
-    return null;
-  }
-
-  const sizeValue = Math.round(toNumber(size.value, Number.NaN, 1));
-
-  if (!Number.isFinite(sizeValue)) {
-    return null;
-  }
-
-  return {
-    type: "GROUP_SIZE",
-    counting: value.counting,
-    size: {
-      comparison: size.comparison,
-      value: sizeValue,
-      to: Math.max(sizeValue, Math.round(toNumber(size.to, sizeValue, 1))),
-    },
-    minSharePercentage: toPercentage(value.minSharePercentage, 50),
-    minTimePercentage: toPercentage(value.minTimePercentage, 90),
-  };
-}
-
-function cloneDefaultRules(): EventScoringRules {
-  return structuredClone(DEFAULT_ADVANCED_EVENT_SCORING_RULES);
-}
-
-export function normalizeEventScoringMode(value: unknown): EventScoringMode {
-  return isOneOf(EVENT_SCORING_MODES, value) ? value : "SIMPLE";
-}
-
-function parseRule(rule: unknown, index: number): EventScoringRule | null {
-  if (!Predicate.isObject(rule)) {
-    return null;
-  }
-
-  const action = parseAction(rule.action);
-
-  if (!action) {
-    return null;
-  }
-
-  const conditions = Array.isArray(rule.conditions)
-    ? rule.conditions
-        .map(parseCondition)
-        .filter(
-          (condition): condition is EventScoringCondition => condition !== null,
-        )
-    : [];
-
-  const normalizedRule: EventScoringRule = {
-    id:
-      typeof rule.id === "string" && rule.id.trim()
-        ? rule.id.trim()
-        : `rule-${index + 1}`,
-    enabled: rule.enabled !== false,
-    conditions,
-    action,
-  };
-
-  if (typeof rule.name === "string" && rule.name.trim()) {
-    normalizedRule.name = rule.name.trim();
-  }
-
-  return normalizedRule;
-}
-
-export function normalizeEventScoringRules(value: unknown): EventScoringRules {
-  if (!Predicate.isObject(value)) {
-    return cloneDefaultRules();
-  }
-
-  const normalizedRules = (
-    Array.isArray(value.rules) ? value.rules.map(parseRule) : []
-  ).filter((rule): rule is EventScoringRule => rule !== null);
-
-  return {
-    version: 1,
-    timezone:
-      typeof value.timezone === "string" && value.timezone.trim()
-        ? value.timezone.trim()
-        : MARGONEM_TIME_ZONE,
-    hardCapPoints: toNumber(
-      value.hardCapPoints,
-      DEFAULT_ADVANCED_EVENT_SCORING_RULES.hardCapPoints,
-    ),
-    minTrackingPercentForBonuses: toNumber(
-      value.minTrackingPercentForBonuses,
-      DEFAULT_ADVANCED_EVENT_SCORING_RULES.minTrackingPercentForBonuses,
-      0,
-      100,
-    ),
-    rules:
-      normalizedRules.length > 0 ? normalizedRules : cloneDefaultRules().rules,
-  };
 }
 
 function compareNumeric(
@@ -723,6 +513,8 @@ function evaluateCondition(params: {
       trackingDurationSeconds: context.trackingDurationSeconds,
       assignedMembersCount: context.assignedMembersCount,
       minutesSinceLeaveToKill: params.minutesSinceLeaveToKill,
+      concurrentCharacters: context.concurrentCharacters,
+      concurrentMaps: context.concurrentMaps,
       timeOnMapSeconds: context.timeOnMapSeconds,
       afkPercentage: context.afkPercentage,
       respawnDurationSeconds: params.respawnDurationSeconds,
@@ -740,13 +532,18 @@ function evaluateCondition(params: {
   }
 
   if (condition.type === "BOOLEAN") {
-    const values: Record<EventScoringBooleanFactor, boolean> = {
+    const values: Partial<Record<EventScoringBooleanFactor, boolean | null>> = {
+      ...context.evidence,
       eligible: context.eligible,
       memberPresentAtKill: context.memberPresentAtKill,
       wasPresent: context.wasPresent,
     };
 
-    return toOutcome(values[condition.factor] === condition.value);
+    const observed = values[condition.factor];
+
+    return observed === undefined || observed === null
+      ? unknown("NO_CONFIRMED_EVIDENCE")
+      : toOutcome(observed === condition.value);
   }
 
   if (condition.type === "KILL_TIME_IN_WINDOW") {
@@ -848,7 +645,7 @@ export function explainEventScoring(params: {
         60_000
       : null);
 
-  const minimumTrackingPercentage = toNumber(
+  const minimumTrackingPercentage = scoringNumber(
     rules.minTrackingPercentForBonuses,
     50,
     0,

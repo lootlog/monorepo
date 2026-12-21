@@ -101,6 +101,12 @@ export const RpcAccessibleGuild = Schema.Struct({
 export type RpcAccessibleGuild = typeof RpcAccessibleGuild.Type;
 
 export const RpcEventSummary = Schema.Struct({
+  status: Schema.optionalKey(
+    Schema.Literals(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  ),
+  rankingPeriod: Schema.optionalKey(
+    Schema.Literals(["LIFETIME", "WEEKLY", "MONTHLY"]),
+  ),
   id: Schema.String,
   name: Schema.String,
   world: Schema.String,
@@ -110,6 +116,7 @@ export const RpcEventSummary = Schema.Struct({
   createdAt: Schema.String,
   heroNpcs: Schema.Array(
     Schema.Struct({
+      id: Schema.optionalKey(Schema.String),
       npcId: Schema.NullOr(Schema.Finite),
       npcName: Schema.String,
       npcLvl: Schema.NullOr(Schema.Finite),
@@ -125,12 +132,17 @@ export const RpcEventRankingEntry = Schema.Struct({
 });
 
 export const RpcEventTimer = Schema.Struct({
+  heroId: Schema.optionalKey(Schema.String),
+  reviewOnly: Schema.optionalKey(Schema.Boolean),
+  reviews: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ id: Schema.String })),
+  ),
   npcId: Schema.Finite,
   minSpawnTime: Schema.String,
   maxSpawnTime: Schema.String,
 });
 
-const RpcEventWrappedLeader = Schema.Struct({
+const RpcEventAnalyticsLeader = Schema.Struct({
   winner: Schema.NullOr(
     Schema.Struct({
       member: Schema.Struct({ name: Schema.String }),
@@ -139,7 +151,7 @@ const RpcEventWrappedLeader = Schema.Struct({
   ),
 });
 
-export const RpcEventWrapped = Schema.Struct({
+export const RpcEventAnalytics = Schema.Struct({
   overview: Schema.Struct({
     totalKills: Schema.Finite,
     participantCount: Schema.Finite,
@@ -148,9 +160,9 @@ export const RpcEventWrapped = Schema.Struct({
     totalLoots: Schema.Finite,
   }),
   leaders: Schema.Struct({
-    topHunter: RpcEventWrappedLeader,
-    topScorer: RpcEventWrappedLeader,
-    longestDuty: RpcEventWrappedLeader,
+    topHunter: RpcEventAnalyticsLeader,
+    topScorer: RpcEventAnalyticsLeader,
+    longestDuty: RpcEventAnalyticsLeader,
   }),
 });
 
@@ -343,7 +355,16 @@ export const RpcGuildNotificationTargetSummary = Schema.Struct({
   canSend: Schema.Boolean,
 });
 
+export const RpcEventAction = Schema.Struct({
+  id: Schema.Int,
+  action: Schema.String,
+  at: Schema.String,
+});
+
 export const RpcEventHeroMaps = Schema.Struct({
+  guardMode: Schema.optionalKey(
+    Schema.Literals(["AUTOMATIC", "ASSIGNED", "ACTIVE_ASSIGNED"]),
+  ),
   heroId: Schema.String,
   npcName: Schema.String,
   npcLvl: Schema.NullOr(Schema.Finite),
@@ -352,6 +373,7 @@ export const RpcEventHeroMaps = Schema.Struct({
       id: Schema.String,
       mapId: Schema.Finite,
       mapName: Schema.String,
+      reliefUntil: Schema.optionalKey(Schema.Array(Schema.String)),
       assignedMembers: Schema.Array(
         Schema.Struct({
           id: Schema.Finite,
@@ -367,6 +389,8 @@ export const RpcLiveBoardKind = Schema.Literals([
   "timers",
   "reservations",
   "event",
+  "event-alerts",
+  "event-audit",
 ]);
 
 export const RpcLiveBoard = Schema.Struct({
@@ -503,6 +527,8 @@ export class ApiRpcGroup extends RpcGroup.make(
   }).annotate(RpcCallers, ["discord-bot"]),
   Rpc.make("getEventRanking", {
     payload: {
+      from: Schema.optionalKey(Schema.String),
+      to: Schema.optionalKey(Schema.String),
       ...MemberGuildActor,
       eventId: Schema.String,
     },
@@ -513,17 +539,21 @@ export class ApiRpcGroup extends RpcGroup.make(
     payload: {
       ...MemberGuildActor,
       eventId: Schema.String,
-      world: Schema.String,
     },
     success: Schema.Array(RpcEventTimer),
     error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
-  Rpc.make("getEventWrapped", {
+  Rpc.make("listEventActions", {
+    payload: { ...MemberGuildActor, eventId: Schema.String },
+    success: Schema.Array(RpcEventAction),
+    error: MemberReadError,
+  }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("getEventAnalytics", {
     payload: {
       ...MemberGuildActor,
       eventId: Schema.String,
     },
-    success: RpcEventWrapped,
+    success: RpcEventAnalytics,
     error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
   Rpc.make("listGuildTimers", {
@@ -724,14 +754,6 @@ export class ApiRpcGroup extends RpcGroup.make(
     },
     success: RpcSuccess,
     error: MemberMutationError,
-  }).annotate(RpcCallers, ["discord-bot"]),
-  Rpc.make("getEventWrappedCard", {
-    payload: {
-      ...MemberGuildActor,
-      eventId: Schema.String,
-    },
-    success: Schema.Uint8Array,
-    error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
   Rpc.make("listEventMaps", {
     payload: {

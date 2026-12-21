@@ -10,6 +10,15 @@ const ActivityRpcHandlers = ActivityRpcGroup.toLayer(
     const online = yield* OnlineRepository;
 
     return ActivityRpcGroup.of({
+      confirmEventPresence: (request) =>
+        online.confirmEventPresence(request).pipe(
+          Effect.mapError(
+            () =>
+              new RpcUnavailableError({
+                message: "Event attendance unavailable",
+              }),
+          ),
+        ),
       userWrappedOnline: (range) =>
         online.wrapped(range).pipe(
           Effect.tapError((error) =>

@@ -24,12 +24,19 @@ export const makeEventRespawn = (
 
     const now = new Date(yield* Clock.currentTimeMillis);
 
-    const timer = yield* timers.getEventRespawnTimer({
-      guildId,
-      world: hero.event.world,
-      npcId: getEventHeroNpcId(hero),
-      npcName: hero.npcName,
-    });
+    const local = yield* repository.findWindow(heroId);
+
+    const timer = local
+      ? local.closedAt || local.outcome
+        ? null
+        : local
+      : yield* timers.getEventRespawnTimer({
+          guildId,
+          world: hero.event.world,
+          startsAt: hero.event.startsAt,
+          npcId: getEventHeroNpcId(hero),
+          npcName: hero.npcName,
+        });
 
     if (!timer) {
       return {

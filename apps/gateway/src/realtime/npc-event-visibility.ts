@@ -15,7 +15,7 @@ import {
 import { Capability } from "@lootlog/schema/permissions";
 import { NonNegativeInt } from "@lootlog/schema/primitives";
 import { PartyGatheringUpdateEnvelopeSchema } from "@lootlog/schema/party-ready-room";
-import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
+import { canReadEventTarget } from "./subscription-policy.js";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
 import { Function, Option, Predicate, Schema } from "effect";
 import type { UserGuildData } from "#src/guilds/guild";
@@ -226,20 +226,10 @@ const canReadEventHeroSource = (
   if (Option.isNone(source) || source.value.guildId !== organizationId)
     return false;
 
-  if (!guild) return false;
-  const administrator = isOrganizationAdministrator(session, guild);
-
-  const permissions = administrator
-    ? [Capability.ADMIN]
-    : guild.roles.flatMap((role) => role.permissions);
-
   return (
-    (administrator || permissions.includes(Capability.LOOTLOG_EVENTS_READ)) &&
-    canViewEventHero(
-      { npcLvl: source.value.heroNpcLvl },
-      guild.roles,
-      permissions,
-    )
+    !!guild &&
+    guild.guild.id === organizationId &&
+    canReadEventTarget(session, guild, source.value.heroNpcLvl)
   );
 };
 

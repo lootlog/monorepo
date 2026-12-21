@@ -1,3 +1,4 @@
+import { EventSelect } from "./components/shared/event-select";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { CreateButton } from "@/components/common/create-button";
 
@@ -5,6 +6,9 @@ import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
+import { useMediaQuery } from "usehooks-ts";
+import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
+import { EventListTable } from "./event-list-table";
 import { EventListCard } from "./event-list-card";
 import { EventListCardSkeleton } from "./event-list-card-skeleton";
 import { EventLoadError } from "./components/event-load-error";
@@ -22,12 +26,19 @@ export const Events = () => {
     t,
     searchValue,
     setSearchValue,
+    status,
+    setStatus,
+    order,
+    setOrder,
+    clearFilters,
     isLoading,
     setCreateDialogOpen,
     canDeleteEvent,
+    canCreate,
     hasEvents,
     hasFilteredEvents,
     filteredEvents,
+    isFeatured,
     currentTimestamp,
     isPinned,
     guildId,
@@ -41,6 +52,8 @@ export const Events = () => {
     refetch,
   } = useEventList();
 
+  const wide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
+
   if (error) {
     return (
       <EventLoadError
@@ -52,6 +65,36 @@ export const Events = () => {
       />
     );
   }
+
+  const filters = (
+    <>
+      <EventSelect
+        label={t("events.list.status")}
+        value={status}
+        values={
+          [
+            "all",
+            "pinned",
+            "active",
+            "upcoming",
+            "ended",
+            "draft",
+            "template",
+            "archived",
+          ] as const
+        }
+        describe={(item) => t("events." + item)}
+        onChange={setStatus}
+      />
+      <EventSelect
+        label={t("events.list.sort")}
+        value={order}
+        values={["recent", "name", "world"] as const}
+        describe={(item) => t("events.list." + item)}
+        onChange={setOrder}
+      />
+    </>
+  );
 
   const renderContent = () => {
     if (isLoading) {
@@ -72,9 +115,11 @@ export const Events = () => {
             title={t("events.noEvents")}
             description={t("events.emptyDescription")}
             action={
-              <CreateButton onClick={() => setCreateDialogOpen(true)}>
-                {t("events.create")}
-              </CreateButton>
+              canCreate && (
+                <CreateButton onClick={() => setCreateDialogOpen(true)}>
+                  {t("events.create")}
+                </CreateButton>
+              )
             }
           />
         </div>
@@ -89,26 +134,45 @@ export const Events = () => {
             icon={SearchX}
             title={t("events.noResults")}
             description={t("events.noResultsDescription")}
-            action={<ClearFiltersButton onClear={() => setSearchValue("")} />}
+            action={<ClearFiltersButton onClear={clearFilters} />}
           />
         </div>
       );
     }
 
-    return filteredEvents.map((event) => (
-      <EventListCard
-        key={event.id}
-        event={event}
-        currentTimestamp={currentTimestamp}
-        t={t}
-        isPinned={isPinned}
-        guildId={guildId}
-        isPinPending={isPinPending}
-        togglePin={togglePin}
-        canDeleteEvent={canDeleteEvent}
-        setEventToDelete={setEventToDelete}
-      />
-    ));
+    const restStart = wide
+      ? filteredEvents.findIndex((event) => !isFeatured(event))
+      : -1;
+
+    const cards =
+      restStart < 0 ? filteredEvents : filteredEvents.slice(0, restStart);
+
+    return (
+      <>
+        {cards.map((event) => (
+          <EventListCard
+            key={event.id}
+            event={event}
+            currentTimestamp={currentTimestamp}
+            t={t}
+            isPinned={isPinned}
+            guildId={guildId}
+            isPinPending={isPinPending}
+            togglePin={togglePin}
+            canDeleteEvent={canDeleteEvent}
+            setEventToDelete={setEventToDelete}
+          />
+        ))}
+        {restStart >= 0 && (
+          <EventListTable
+            events={filteredEvents.slice(restStart)}
+            guildId={guildId ?? ""}
+            now={currentTimestamp}
+            onDelete={canDeleteEvent ? setEventToDelete : undefined}
+          />
+        )}
+      </>
+    );
   };
 
   return (
@@ -124,19 +188,31 @@ export const Events = () => {
             />
           }
           createAction={
-            <CreateButton toolbar onClick={() => setCreateDialogOpen(true)}>
-              {t("events.create")}
-            </CreateButton>
+            canCreate && (
+              <CreateButton toolbar onClick={() => setCreateDialogOpen(true)}>
+                {t("events.create")}
+              </CreateButton>
+            )
           }
+          filters={filters}
+          stackedFilters={filters}
+          activeFilterCount={
+            Number(status !== "all") + Number(order !== "recent")
+          }
+          onClearFilters={clearFilters}
+          scrollResetKey={JSON.stringify([searchValue, status, order])}
           filtersLabel={t("events.filterLabel")}
         >
           {renderContent()}
         </ResultsSurface>
       </ScrollArea>
-      <EventCreateDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
-      />
+      {canCreate && createDialogOpen && (
+        <EventCreateDialog
+          key={guildId}
+          open={createDialogOpen}
+          onOpenChange={setCreateDialogOpen}
+        />
+      )}
       <ConfirmDialog
         key={eventToDelete?.id}
         open={!!eventToDelete}

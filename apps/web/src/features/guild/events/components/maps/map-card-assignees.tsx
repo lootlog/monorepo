@@ -1,5 +1,5 @@
+import { getGuardPresence, type GuardPolicy } from "./map-status";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
@@ -11,18 +11,19 @@ import {
 } from "../../hooks/use-window-status";
 
 type MapCardAssigneesProps = {
-  map: Pick<EventMap, "mapName" | "assignedMembers">;
+  policy?: GuardPolicy;
+  map: Pick<EventMap, "mapId" | "mapName" | "assignedMembers">;
   presenceData: Map<string, PlayerPresence[]> | undefined;
   windowStatus: WindowStatus;
 };
 
 export const MapCardAssignees = ({
   map,
+  policy,
   presenceData,
   windowStatus,
 }: MapCardAssigneesProps) => {
-  const { t } = useTranslation();
-  const assignedMembers = map.assignedMembers ?? [];
+  const assignedMembers = map.assignedMembers;
   const memberCount = assignedMembers.length;
   const displayedAssignedMembers = assignedMembers.slice(0, 3);
 
@@ -30,7 +31,9 @@ export const MapCardAssignees = ({
     () => new Set(assignedMembers.map((member) => member.id)),
   );
 
-  return memberCount > 0 ? (
+  if (policy?.guardMode === "AUTOMATIC") return null;
+
+  return (
     <>
       <div
         className="flex shrink-0 -space-x-1.5"
@@ -39,20 +42,16 @@ export const MapCardAssignees = ({
         {displayedAssignedMembers.map((member) => {
           const memberPlayers = presenceData?.get(member.userId) ?? [];
 
-          const playerOnThisMap = memberPlayers.find(
-            (player) => player.mapName === map.mapName,
-          );
+          const status = isWindowActive(windowStatus)
+            ? getGuardPresence(map, [memberPlayers], policy)
+            : undefined;
 
-          const isOnMap = Boolean(playerOnThisMap);
-          const isAfk = playerOnThisMap?.isAfk ?? false;
-
-          let avatarBorderClassName = "border-background";
-
-          if (isWindowActive(windowStatus) && isOnMap && !isAfk) {
-            avatarBorderClassName = "border-signal-ready";
-          } else if (isWindowActive(windowStatus) && isAfk) {
-            avatarBorderClassName = "border-signal-timer";
-          }
+          const avatarBorderClassName =
+            status === "ASSIGNED_PRESENT"
+              ? "border-signal-ready"
+              : status === "ASSIGNED_AFK"
+                ? "border-signal-timer"
+                : "border-background";
 
           return (
             <MemberIdentity
@@ -90,9 +89,5 @@ export const MapCardAssignees = ({
         {memberCount > 3 ? ` +${memberCount - 3}` : ""}
       </span>
     </>
-  ) : (
-    <span className="truncate text-xs font-semibold text-signal-alert">
-      {t("events.maps.gap.unassigned")}
-    </span>
   );
 };

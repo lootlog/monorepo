@@ -5,7 +5,7 @@ import { formatDuration } from "@/utils/date/format-duration";
 type KillRespawnTimeProps = {
   kill: Pick<
     KillHistoryEntry,
-    "isManualClose" | "killedAt" | "minSpawnTimeAtKill"
+    "outcome" | "isManualClose" | "killedAt" | "minSpawnTimeAtKill"
   >;
 };
 
@@ -15,7 +15,11 @@ export const KillRespawnTime = ({ kill }: KillRespawnTimeProps) => {
   if (kill.isManualClose) {
     return (
       <span className="block text-right text-xs font-medium text-signal-timer">
-        {t("events.kills.manualCloseLabel")}
+        {t(
+          kill.outcome === "EFFORT"
+            ? "events.review.effort"
+            : "events.kills.manualCloseLabel",
+        )}
       </span>
     );
   }

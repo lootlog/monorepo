@@ -14,6 +14,37 @@ const baseTimer: EventTimer = {
 };
 
 describe("findEventHeroTimer", () => {
+  it("keeps unresolved windows reviewable without inheriting another target's live timer", () => {
+    const timers = [
+      { ...baseTimer, heroId: "other", windowId: "live" },
+      {
+        ...baseTimer,
+        heroId: "selected",
+        reviewOnly: true,
+        reviews: [
+          {
+            id: "old",
+            minSpawnTime: baseTimer.minSpawnTime,
+            maxSpawnTime: baseTimer.maxSpawnTime,
+          },
+        ],
+      },
+    ];
+
+    const target = {
+      heroId: "selected",
+      heroNpcId: baseTimer.npcId,
+      heroName: baseTimer.npc.name,
+    };
+
+    expect(findEventHeroTimer(timers, target)).toBeUndefined();
+    expect(
+      findEventHeroTimer(timers, {
+        ...target,
+        includeReviewOnly: true,
+      })?.reviews?.map((review) => review.id),
+    ).toEqual(["old"]);
+  });
   it("should prefer exact npcId and name match", () => {
     const timers: EventTimer[] = [
       {

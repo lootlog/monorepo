@@ -1,3 +1,4 @@
+import { snapshotOpenWindows } from "../kills/event-scoring-revision.js";
 import {
   afterEach,
   beforeEach,
@@ -18,10 +19,12 @@ import {
 import {
   eventHeroNpcTable,
   eventMapCoverageGapTable,
+  eventMapAssignmentHistoryTable,
   eventMapTable,
   eventMapToMemberTable,
   eventPresenceLogTable,
   eventTable,
+  eventWindowTable,
 } from "#src/database/drizzle/event.schema";
 import {
   guildTable,
@@ -250,6 +253,235 @@ describe("event presence tracking", () => {
       tracking.handlePlayerPresenceChange("guild-1", EVENT_MAP, "user-1", true),
     );
     expect(freshAtPublish).toEqual([false, true, true]);
+  });
+
+  it("tracks only the local window's world and map, preserving other sessions through AFK, duplicates and delayed arrivals", async () => {
+    const { tracking, lockCalls } = makeTracking();
+    const db = boundary.database;
+    await boundary.run(
+      db
+        .update(guildTable)
+        .set({ ownerId: "user-1" })
+        .where(eq(guildTable.id, "guild-1")),
+    );
+    await boundary.run(
+      db
+        .update(eventHeroNpcTable)
+        .set({ guardMode: "AUTOMATIC", npcType: "EVENT_HERO" }),
+    );
+    await boundary.run(db.delete(eventMapToMemberTable));
+    await boundary.run(db.delete(timerTable));
+    await boundary.run(
+      db.insert(eventWindowTable).values({
+        id: "window",
+        heroNpcId: "hero-active",
+        actorMemberId: 1,
+        openedAt: fixedNow,
+        minSpawnTime: fixedNow,
+        maxSpawnTime: new Date(+fixedNow + 60000),
+      }),
+    );
+
+    await boundary.run(snapshotOpenWindows(db, "active"));
+    await boundary.run(
+      db
+        .update(eventHeroNpcTable)
+        .set({ guardMode: "ACTIVE_ASSIGNED", minCharacterLevel: 90 })
+        .where(eq(eventHeroNpcTable.id, "hero-active")),
+    );
+
+    const scope = {
+      userId: "user",
+      world: "Aldous",
+      mapId: 1,
+      characterId: 1,
+      characterLevel: 50,
+      sessionId: "A",
+      observedAt: +fixedNow,
+    };
+
+    const send = (change: Partial<typeof scope>, present = true, afk = false) =>
+      boundary.run(
+        tracking.handlePlayerPresenceChange(
+          "guild-1",
+          EVENT_MAP,
+          "user-1",
+          present,
+          afk,
+          { ...scope, ...change },
+        ),
+      );
+
+    await send({ world: "Other" });
+    await send({ mapId: 2 });
+    expect(lockCalls).not.toHaveBeenCalled();
+    await send({});
+    await send({ sessionId: "B", characterId: 2, characterLevel: 49 });
+    setSystemTime(+fixedNow + 5000);
+    await send({ observedAt: +fixedNow + 3000 }, true, true);
+    await send({ observedAt: +fixedNow + 3000 }, true, true);
+    await send({ observedAt: +fixedNow + 1000 });
+    await send({ observedAt: +fixedNow + 5000 }, false);
+    await send({ observedAt: +fixedNow + 4000 });
+    const late = { sessionId: "C", characterId: 3 };
+    await send({ ...late, observedAt: +fixedNow + 5000 }, false);
+    await send({ ...late, observedAt: +fixedNow + 5000 }, false);
+    await send({ ...late, observedAt: +fixedNow + 1000 });
+
+    const rows = await boundary.run(
+      db
+        .select()
+        .from(eventPresenceLogTable)
+        .orderBy(
+          eventPresenceLogTable.characterId,
+          eventPresenceLogTable.startedAt,
+        ),
+    );
+
+    expect(rows).toMatchObject([
+      {
+        sessionId: "A",
+        eligible: true,
+        isAfk: false,
+        endedAt: new Date(+fixedNow + 3000),
+      },
+      { sessionId: "A", isAfk: true, endedAt: new Date(+fixedNow + 5000) },
+      { sessionId: "B", eligible: true, isAfk: false, endedAt: null },
+      {
+        sessionId: "C",
+        eligible: true,
+        isAfk: false,
+        startedAt: new Date(+fixedNow + 1000),
+        endedAt: new Date(+fixedNow + 5000),
+      },
+    ]);
+  });
+
+  it("bridges only a confirmed return by the same character after a short disconnect", async () => {
+    const { tracking } = makeTracking();
+    const db = boundary.database;
+    await boundary.run(db.update(guildTable).set({ ownerId: "user-1" }));
+    await boundary.run(
+      db
+        .update(eventHeroNpcTable)
+        .set({ guardMode: "AUTOMATIC", npcType: "EVENT_HERO" }),
+    );
+
+    const send = (
+      seconds: number,
+      sessionId: string,
+      characterId: number,
+      present = true,
+      disconnected = false,
+    ) => {
+      setSystemTime(+fixedNow + seconds * 1000);
+
+      return boundary.run(
+        tracking.handlePlayerPresenceChange(
+          "guild-1",
+          EVENT_MAP,
+          "user-1",
+          present,
+          false,
+          {
+            userId: "user",
+            world: "Aldous",
+            mapId: 1,
+            characterId,
+            characterLevel: 50,
+            sessionId,
+            observedAt: +fixedNow + seconds * 1000,
+            disconnected,
+          },
+        ),
+      );
+    };
+
+    await send(0, "A", 1);
+    await send(1, "A", 1, false, true);
+    await send(3, "B", 2);
+    await send(16, "C", 1);
+    await send(19, "C", 1, false);
+    await send(21, "D", 1);
+    await send(22, "D", 1, false, true);
+    await send(38, "E", 1);
+
+    const rows = await boundary.run(
+      db
+        .select()
+        .from(eventPresenceLogTable)
+        .orderBy(eventPresenceLogTable.startedAt),
+    );
+
+    expect(
+      rows.map((row) => [
+        row.sessionId,
+        row.endedAt && (+row.endedAt - +fixedNow) / 1000,
+      ]),
+    ).toEqual([
+      ["A", 16],
+      ["B", null],
+      ["C", 19],
+      ["D", 22],
+      ["E", null],
+    ]);
+  });
+
+  it("does not reactivate a cancelled local window from a shared timer", async () => {
+    const { tracking } = makeTracking();
+    const db = boundary.database;
+    await boundary.run(
+      db.insert(eventWindowTable).values({
+        id: "window",
+        heroNpcId: "hero-active",
+        actorMemberId: 1,
+        openedAt: fixedNow,
+        minSpawnTime: fixedNow,
+        maxSpawnTime: new Date(+fixedNow + 60000),
+        closedAt: fixedNow,
+        outcome: "CANCELLED",
+      }),
+    );
+    await boundary.run(
+      tracking.handlePlayerPresenceChange("guild-1", EVENT_MAP, "user-1", true),
+    );
+    expect(
+      await boundary.run(db.select().from(eventPresenceLogTable)),
+    ).toHaveLength(0);
+  });
+
+  it("expires only overdue volunteers and closes their history once at the deadline", async () => {
+    const { tracking } = makeTracking();
+    const db = boundary.database;
+    const deadline = new Date(+fixedNow + 5000);
+    await boundary.run(
+      db.insert(eventMapAssignmentHistoryTable).values({
+        id: "history",
+        mapId: "map-active",
+        heroNpcId: "hero-active",
+        memberId: 1,
+        assignedAt: fixedNow,
+      }),
+    );
+    await boundary.run(
+      db.update(eventMapToMemberTable).set({ reconfirmBy: deadline }),
+    );
+    await boundary.run(tracking.expireAssignments());
+    expect(
+      await boundary.run(db.select().from(eventMapToMemberTable)),
+    ).toHaveLength(1);
+    setSystemTime(+fixedNow + 6000);
+    await boundary.run(tracking.expireAssignments());
+    await boundary.run(tracking.expireAssignments());
+    expect(
+      await boundary.run(db.select().from(eventMapToMemberTable)),
+    ).toHaveLength(0);
+    expect(
+      await boundary.run(db.select().from(eventMapAssignmentHistoryTable)),
+    ).toMatchObject([{ unassignedAt: deadline }]);
+    expect(
+      await boundary.run(db.select().from(eventMapCoverageGapTable)),
+    ).toMatchObject([{ gapType: "UNASSIGNED", startedAt: deadline }]);
   });
 
   it("moves a map whose assignees all left from uncovered to unassigned", async () => {

@@ -83,6 +83,10 @@ so a lost entry would strand a job unless something recovers it.
 
 ### Live boards
 
+- Event alert and audit boards depend on assignments, relief, windows and recorded actions. Presence-only map updates skip the audience lookup and refresh because they cannot change either digest.
+
+- Event alert and audit boards are opt-in. Before publishing grouped counts, verify the guild text channel, roles and all readers. Bound the audience check to guilds below 1,000 members and at most eight human readers including the installer. Require one matching published active event, identical visible targets and identical results for every reader. Another bot, missing access or an inconclusive check leaves a private action. Recheck access for each private response. Timestamp a shared snapshot only when writing it so repeated reads cannot cause a refresh loop. Remove the board before opening the channel to a wider audience.
+
 - The API reserves a slot under the Organization row lock before Discord receives a new message. A pending publication counts toward the five-board limit. An existing board can still be changed or removed when the Organization is at capacity.
 - A two-minute database lease serializes changes to one board across bot replicas. Only the current token can commit a message id, content digest or deletion. Completion retries once with the same token because the conditional write cannot be applied twice. Clearing the expiry invalidates the lease. Keeping its token until the next claim lets a retry recognize an already committed save with matching content. A deletion succeeds when the row is already absent. The Discord mutation itself is never replayed. The API records manual attempts for 15 seconds and automatic refresh attempts for 20 seconds. Bot instances merge bursts locally and read the channel list from the API on the next batch.
 - The digest includes rendered content and controls and excludes the generated timestamp. Unchanged boards skip Discord edits. An automatic refresh verifies an unchanged message after an hour without a write. Only a confirmed missing message or channel retires a board automatically.

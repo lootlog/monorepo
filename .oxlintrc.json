@@ -274,9 +274,17 @@
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",
+          { "boundaryFunctions": ["scoringNumber"] }
+        ]
+      }
+    },
+    {
+      "files": ["packages/domain/src/scoring-normalization.ts"],
+      "rules": {
+        "anti-slop/no-unknown-parameters": [
+          "error",
           {
             "boundaryFunctions": [
-              "toNumber",
               "toClock",
               "parseAction",
               "parseCondition",
@@ -284,19 +292,6 @@
               "toPercentage",
               "parseRule",
               "normalizeEventScoringMode",
-              "normalizeEventScoringRules"
-            ]
-          }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": [
-              "toNumber",
-              "toClock",
-              "parseCondition",
-              "parseRule",
               "normalizeEventScoringRules"
             ]
           }

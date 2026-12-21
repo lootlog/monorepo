@@ -1,3 +1,4 @@
+import { sharedEventDigest } from "./event-board-audience.js";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -11,6 +12,7 @@ import {
 import { Clock, Effect } from "effect";
 import { readCurrentTimers, spawnWindow } from "#src/commands/timer-commands";
 import { BotConfig } from "#src/config/bot-config";
+import { eventBoardComponentHandler } from "#src/commands/event-commands";
 import { COMMAND_TEXT } from "#src/commands/command-messages";
 import { CommandFailure, LootlogClient } from "#src/commands/lootlog-client";
 import {
@@ -83,11 +85,6 @@ export const makeLiveBoards = (client: Client) => {
     const { webAppUrl } = yield* BotConfig;
     const lootlog = yield* LootlogClient;
 
-    const session = yield* lootlog.member(
-      record.guildId,
-      record.ownerDiscordId,
-    );
-
     const refreshRow =
       new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
         new ButtonBuilder()
@@ -95,6 +92,46 @@ export const makeLiveBoards = (client: Client) => {
           .setLabel(`🔄 ${COMMAND_TEXT.buttons.refresh}`)
           .setStyle(ButtonStyle.Secondary),
       );
+
+    if (record.kind === "event-alerts" || record.kind === "event-audit") {
+      const body = yield* sharedEventDigest(
+        client,
+        record,
+        yield* Clock.currentTimeMillis,
+      ).pipe(
+        Effect.timeout("15 seconds"),
+        Effect.orElseSucceed(() => undefined),
+      );
+
+      const title =
+        record.kind === "event-audit"
+          ? COMMAND_TEXT.boards.audit
+          : COMMAND_TEXT.boards.alerts;
+
+      const button = new ButtonBuilder()
+        .setStyle(ButtonStyle.Secondary)
+        .setCustomId(
+          eventBoardComponentHandler.prefix +
+            ":" +
+            (record.kind === "event-audit" ? "zmiany" : "alerty"),
+        )
+        .setLabel(title);
+
+      return {
+        embed: lootlogEmbed(title).setDescription(
+          body ?? COMMAND_TEXT.events.privateBoard,
+        ),
+        components: [
+          refreshRow.addComponents(button),
+          ...openInLootlog(webAppUrl, record.guildId, "/events"),
+        ],
+      };
+    }
+
+    const session = yield* lootlog.member(
+      record.guildId,
+      record.ownerDiscordId,
+    );
 
     if (record.kind !== "event") {
       const timers = record.kind === "timers";
@@ -150,56 +187,24 @@ export const makeLiveBoards = (client: Client) => {
       };
     }
 
-    const events = yield* session.api.listGuildEvents;
-
-    const activeEvent =
-      events.find((event) => event.active) ?? events[0] ?? null;
-
-    if (!activeEvent) {
-      return {
-        embed: lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
-          COMMAND_TEXT.events.none,
+    const actions =
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        Object.entries(COMMAND_TEXT.events.boardActions).map(
+          ([action, label]) =>
+            new ButtonBuilder()
+              .setStyle(ButtonStyle.Secondary)
+              .setCustomId(eventBoardComponentHandler.prefix + ":" + action)
+              .setLabel(label),
         ),
-        components: [refreshRow],
-      };
-    }
-
-    const heroes = yield* session.api.listEventMaps(activeEvent.id);
-
-    const embed = lootlogEmbed(COMMAND_TEXT.boards.eventTitle(activeEvent.name))
-      .setDescription(`🌍 ${escapeMarkdown(activeEvent.world)}`)
-      .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter });
-
-    for (const hero of heroes.slice(0, 8)) {
-      const lines = hero.maps.slice(0, 8).map((map) => {
-        const members = map.assignedMembers
-          .map((member) => escapeMarkdown(member.name))
-          .join(", ");
-
-        return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${members || COMMAND_TEXT.boards.freeMap}`;
-      });
-
-      if (lines.length > 0) {
-        const name = hero.npcName.slice(0, 256);
-        const remaining = 6000 - embed.length - name.length;
-
-        if (remaining <= 0) break;
-        embed.addFields({
-          name,
-          value: lines.join("\n").slice(0, Math.min(1024, remaining)),
-        });
-      }
-    }
+      );
 
     return {
-      embed,
+      embed: lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
+        COMMAND_TEXT.events.privateBoard,
+      ),
       components: [
-        refreshRow,
-        ...openInLootlog(
-          webAppUrl,
-          record.guildId,
-          `/events/${encodeURIComponent(activeEvent.id)}`,
-        ),
+        actions,
+        ...openInLootlog(webAppUrl, record.guildId, "/events"),
       ],
     };
   });

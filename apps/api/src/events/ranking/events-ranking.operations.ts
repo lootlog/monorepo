@@ -1,3 +1,5 @@
+import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
+import { canReadNpcFeatureSource } from "@lootlog/domain/npc-permissions";
 import {
   AccessRequirement,
   type AccessPolicy,
@@ -16,8 +18,14 @@ import type { EventRankingRead } from "#src/events/ranking/event-ranking-read";
 import { Effect } from "effect";
 import type { EventsCatalogRead } from "#src/events/catalog/events-catalog-read";
 import type { EventAccess } from "#src/events/event-access";
-import type { EventParticipation } from "#src/events/coordination/event-participation";
-import type { EventPointEdits } from "#src/events/kills/event-point-edits";
+import type {
+  EventParticipation,
+  Participant,
+} from "#src/events/coordination/event-participation";
+import type {
+  EventPointEdits,
+  PointEditor,
+} from "#src/events/kills/event-point-edits";
 import type { EventHeroSummary } from "#src/events/kills/event-hero-summary";
 
 export const makeEventsRanking = (
@@ -34,7 +42,7 @@ export const makeEventsRanking = (
   getPendingParticipationConfirmations(
     guildData: { id: string },
     eventId: string,
-    member: { id: number },
+    member: Participant,
   ) {
     return participation.getPending(guildData, eventId, member);
   },
@@ -42,7 +50,7 @@ export const makeEventsRanking = (
   acknowledgeExpiredParticipationConfirmations(
     guildData: { id: string },
     eventId: string,
-    member: { id: number },
+    member: Participant,
     data: AcknowledgeExpiredParticipationConfirmationsRequest,
   ) {
     return participation.acknowledgeExpired(guildData, eventId, member, data);
@@ -52,7 +60,7 @@ export const makeEventsRanking = (
     guildData: { id: string },
     eventId: string,
     killId: string,
-    member: { id: number },
+    member: Participant,
   ) {
     return participation.confirm(guildData, eventId, killId, member);
   },
@@ -62,6 +70,7 @@ export const makeEventsRanking = (
     eventId: string,
     roles: Role[] = [],
     accessPolicy: AccessPolicy,
+    period: { from?: string; to?: string } = {},
   ) {
     return Effect.gen(function* () {
       const { filteredOverview, rankings } = yield* Effect.all(
@@ -71,8 +80,9 @@ export const makeEventsRanking = (
             eventId,
             roles,
             accessPolicy,
+            true,
           ),
-          rankings: rankingRead.getRanking(guildData.id, eventId),
+          rankings: rankingRead.getRanking(guildData.id, eventId, period),
         },
         { concurrency: "unbounded" },
       );
@@ -93,7 +103,7 @@ export const makeEventsRanking = (
         AccessRequirement.ADMINISTER,
       );
 
-      if (!canViewEditHistory) {
+      if (!canViewEditHistory || period.from || period.to) {
         return visibleRankings.map((ranking) => ({
           ...ranking,
           editHistory: [],
@@ -118,35 +128,40 @@ export const makeEventsRanking = (
     eventId: string,
     rankingId: string,
     data: UpdateRankingPointsRequest,
-    userId: string,
+    caller: PointEditor,
   ) {
     return pointEdits.updateRanking(
       guildData,
       eventId,
       rankingId,
       data,
-      userId,
+      caller,
     );
   },
 
   getEventHeroTimers(
     guildData: { id: string },
     eventId: string,
-    world: string,
     roles: Role[] = [],
     accessPolicy: AccessPolicy,
   ) {
-    return heroSummary
-      .getTimers(guildData, eventId, world)
-      .pipe(
-        Effect.map((timers) =>
-          timers.flatMap(({ npcLvl, ...timer }) =>
-            eventAccess.isHeroVisible({ npcLvl }, roles, accessPolicy)
-              ? [timer]
-              : [],
-          ),
+    const admin = accessPolicy.allowsAny(AccessRequirement.ADMINISTER);
+
+    return heroSummary.getTimers(guildData, eventId).pipe(
+      Effect.map((timers) =>
+        timers.flatMap(({ npcLvl, sharedType, sharedLevel, ...timer }) =>
+          (admin ||
+            !sharedType ||
+            canReadNpcFeatureSource(roles, "timers", {
+              tier: getNpcTypeRoutingTier(sharedType),
+              npcLevel: sharedLevel ?? undefined,
+            })) &&
+          eventAccess.isHeroVisible({ npcLvl }, roles, accessPolicy)
+            ? [timer]
+            : [],
         ),
-      );
+      ),
+    );
   },
 
   getEventHeroStats(
@@ -176,7 +191,7 @@ export const makeEventsRanking = (
     killId: string,
     killPointId: string,
     data: UpdateKillPointRequest,
-    userId: string,
+    caller: PointEditor,
   ) {
     return pointEdits.updateKillPoint(
       guildData,
@@ -184,7 +199,7 @@ export const makeEventsRanking = (
       killId,
       killPointId,
       data,
-      userId,
+      caller,
     );
   },
 });

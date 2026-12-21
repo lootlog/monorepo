@@ -5,7 +5,7 @@ import type {
   EventTimerResponseDto,
   EventOverviewResponseDtoHeroNpcsItem,
   EventRankingEntryResponseDto,
-  EventWrappedApiResponseDto,
+  EventAnalyticsApiResponseDto,
   KillTimelineMapResponseDto,
   KillTimelineMapResponseDtoAssignmentsItem,
   KillTimelineMapResponseDtoGapsItem,
@@ -20,15 +20,18 @@ export type Member = {
   name: string;
   avatar?: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles?: MemberRole[];
 };
 
 export type EventMap = {
+  spotOverrides?: number[][] | null;
   id: string;
   mapId: number;
   mapName: string;
   locationId: string | null;
   assignedMembers: Member[];
+  reliefRequests?: EventMapsResponseDto["heroNpcs"][number]["maps"][number]["reliefRequests"];
 };
 
 export type EventMapLocation = {
@@ -55,19 +58,19 @@ export type EventMapsResponse = Omit<EventMapsResponseDto, "heroNpcs"> & {
   heroNpcs: EventHeroNpc[];
 };
 
-export type EventWrappedLeader = {
+export type EventAnalyticsLeader = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 };
 
-export type EventWrappedLeaderResult = {
-  winner: EventWrappedLeader | null;
+export type EventAnalyticsLeaderResult = {
+  winner: EventAnalyticsLeader | null;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrapped = EventWrappedApiResponseDto;
+export type EventAnalytics = EventAnalyticsApiResponseDto;
 
 export type MapAssignment = KillTimelineMapResponseDtoAssignmentsItem;
 

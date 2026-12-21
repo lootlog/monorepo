@@ -80,6 +80,7 @@ describe("SocketProvider", () => {
         "hero-sighting-capabilities",
         "loot-draw-capability",
         "bingo",
+        "event-patrol-v1",
         "loot-settings-invalidation",
       ],
     });

@@ -1,31 +1,35 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { useQueryClient } from "@tanstack/react-query";
-import { useId } from "react";
+import { Checkbox } from "@lootlog/ui/components/checkbox";
+import { Label } from "@lootlog/ui/components/label";
+import { useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
-import { RefreshCw } from "lucide-react";
-import { Button } from "@lootlog/ui/components/button";
+import { RecalculateDialog } from "./components/scoring/recalculate-dialog";
+
 import {
   DEFAULT_ADVANCED_EVENT_SCORING_RULES,
   type EventScoringMode,
   type EventScoringRules,
+} from "@lootlog/domain/scoring";
+import {
   normalizeEventScoringMode,
   normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
+} from "@lootlog/domain/scoring-normalization";
 
 import { getApiErrorMessage } from "@lootlog/client/transport";
 import { ScoringRulesEditor } from "./components/scoring/scoring-rules-editor";
 import { ScoringModeSelector } from "./components/scoring/scoring-mode-selector";
 import {
   type EventOverviewResponseDto,
-  useRecalculateEventPoints,
   useUpdateEvent,
+  useListEventHeroTimers,
 } from "@lootlog/client/main";
 
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
-import { invalidateKillQueries } from "./hooks/mutations/invalidate-kill-queries";
+
 import { hasValidScoringNumbers } from "./utils/scoring-number-validation";
 
 interface EventScoringFormData {
@@ -73,26 +77,26 @@ export const EventEditScoringForm = ({
     },
   });
 
-  const recalculatePoints = useRecalculateEventPoints({
-    mutation: {
-      onSuccess: () => {
-        invalidateEventDetailQueries(
-          queryClient,
-          routeParams.guildId,
-          routeParams.eventId,
-        );
-        invalidateKillQueries(
-          queryClient,
-          routeParams.guildId,
-          routeParams.eventId,
-        );
-      },
-    },
-  });
-
   const form = useForm<EventScoringFormData>({
     defaultValues: toScoringDefaults(event),
   });
+
+  const activationId = useId();
+  const [selected, setSelected] = useState<string[]>([]);
+
+  const timers = useListEventHeroTimers(routeParams, {
+    query: { enabled: form.formState.isDirty },
+  });
+
+  const windows =
+    timers.data?.flatMap((timer) =>
+      timer.windowId && !timer.reviewOnly ? [timer.windowId] : [],
+    ) ?? [];
+
+  const immediate =
+    selected.length > 0 &&
+    windows.length === selected.length &&
+    windows.every((id) => selected.includes(id));
 
   const scoringMode = normalizeEventScoringMode(
     useWatch({
@@ -113,6 +117,10 @@ export const EventEditScoringForm = ({
     try {
       const request: Parameters<typeof updateEvent.mutateAsync>[0]["data"] = {
         scoringMode: normalizedMode,
+        ...(immediate && {
+          applyScoringToWindowIds: selected,
+          expectedUpdatedAt: event.updatedAt,
+        }),
       };
 
       if (normalizedMode === "ADVANCED")
@@ -121,6 +129,7 @@ export const EventEditScoringForm = ({
         pathParams: routeParams,
         data: request,
       });
+      setSelected([]);
       form.reset({
         scoringMode: normalizedMode,
         scoringRules: normalizedScoringRules,
@@ -128,17 +137,6 @@ export const EventEditScoringForm = ({
       toast.success(t("events.scoring.saveSuccess"));
     } catch (error) {
       toast.error(getApiErrorMessage(error) ?? t("events.scoring.saveError"));
-    }
-  };
-
-  const handleRecalculate = async () => {
-    try {
-      await recalculatePoints.mutateAsync({
-        pathParams: routeParams,
-      });
-      toast.success(t("events.scoring.recalculateSuccess"));
-    } catch {
-      toast.error(t("events.scoring.recalculateError"));
     }
   };
 
@@ -151,17 +149,11 @@ export const EventEditScoringForm = ({
           id={modeHeadingId}
           title={t("events.scoring.mode")}
           trailing={
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={handleRecalculate}
-              loading={recalculatePoints.isPending}
-              icon=<RefreshCw className="size-3.5" />
-              title={t("events.scoring.recalculateHint")}
-            >
-              {t("events.scoring.recalculateButton")}
-            </Button>
+            <RecalculateDialog
+              event={event}
+              params={routeParams}
+              disabled={form.formState.isDirty}
+            />
           }
         >
           <Controller
@@ -203,10 +195,25 @@ export const EventEditScoringForm = ({
           </BandSection>
         )}
 
+        {form.formState.isDirty && windows.length > 0 && (
+          <div className="flex items-start gap-2 p-5">
+            <Checkbox
+              id={activationId}
+              checked={immediate}
+              onCheckedChange={(checked) => setSelected(checked ? windows : [])}
+            />
+            <Label htmlFor={activationId}>
+              {t("events.guard.applyEvent", { count: windows.length })}
+            </Label>
+          </div>
+        )}
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={form.formState.isSubmitting}
-          onReset={() => form.reset(toScoringDefaults(event))}
+          onReset={() => {
+            setSelected([]);
+            form.reset(toScoringDefaults(event));
+          }}
         />
       </form>
     </>

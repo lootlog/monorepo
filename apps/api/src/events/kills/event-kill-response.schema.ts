@@ -1,3 +1,7 @@
+import {
+  EventScoringEvidence,
+  GuardIntervals,
+} from "#src/contracts/events/schemas";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import { EVENT_SCORING_MODES } from "@lootlog/domain/scoring";
 import { Schema } from "effect";
@@ -56,6 +60,8 @@ const KillDetailParticipantMemberResponse = Schema.Struct({
 
 const KillDetailParticipantResponse = Schema.Struct({
   ...EventKillParticipantResponse.fields,
+  evidence: Schema.optionalKey(EventScoringEvidence),
+  guardIntervals: Schema.optionalKey(GuardIntervals),
   member: KillDetailParticipantMemberResponse,
 });
 
@@ -77,6 +83,7 @@ export const KillDetailResponse = Schema.Struct({
     maxSpawnTimeAtKill: IsoDateTime,
     timerCreatedById: Schema.NullOr(Schema.Finite),
     isManualClose: Schema.Boolean,
+    outcome: Schema.optionalKey(Schema.Literals(["KILL", "EFFORT"])),
     respawnDurationSeconds: Schema.NullOr(Schema.Finite),
     windowDurationSeconds: Schema.NullOr(Schema.Finite),
     resolvedAfterMaxSpawnTimeMs: Schema.NullOr(Schema.Finite),
@@ -85,6 +92,8 @@ export const KillDetailResponse = Schema.Struct({
     points: Schema.Array(KillDetailParticipantResponse),
   }),
   eventConfig: Schema.Struct({
+    firstSpawnPoints: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
+    pointsMultiplier: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
     scoringMode: Schema.Literals(EVENT_SCORING_MODES),
     scoringRules: Schema.NullOr(jsonValueSchema),
   }),

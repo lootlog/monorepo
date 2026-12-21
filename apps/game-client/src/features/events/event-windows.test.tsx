@@ -1,0 +1,248 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { expect, it } from "vitest";
+import {
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetGuildPermissionsQueryKey,
+  getListEventHeroTimersQueryKey,
+  getListEventMapsQueryKey,
+  getListEventsQueryKey,
+} from "@lootlog/client/main";
+import { Capability } from "@lootlog/schema/permissions";
+import {
+  createOnlinePlayersTest,
+  createOnlinePresence,
+} from "@/test/online-players-fixtures";
+import { captureRuntimeMessages } from "@/test/test-runtime-window";
+import { EventWindows } from "./event-windows";
+
+const targetRef = {
+  guildId: "guild-1",
+  eventId: "ev",
+  heroId: "ice",
+  world: "luvia",
+};
+
+async function openEvents(
+  capabilities: Capability[],
+  test = createOnlinePlayersTest(),
+  dual = false,
+) {
+  test.setSessionDiscordId("mine");
+  const { rerender } = render(<></>, { wrapper: test.wrapper });
+  test.open();
+  await test.join();
+  const { guildId, world, heroId, eventId } = targetRef;
+
+  const hero = {
+    id: heroId,
+    npcName: "Hipotermia",
+    npcLvl: 120,
+    npcId: 1,
+    guardMode: "ACTIVE_ASSIGNED",
+    locations: [],
+    maps: [
+      {
+        id: "map",
+        mapName: "Grota",
+        mapId: 8,
+        assignedMembers: [{ id: 1, userId: "mine", name: "Guard" }],
+      },
+    ],
+  };
+
+  test.queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    { id: guildId, name: "Clan", hasLootlogAccess: true },
+  ]);
+  test.queryClient.setQueryData(
+    getGetGuildPermissionsQueryKey(targetRef),
+    capabilities,
+  );
+
+  const frost = {
+    ...hero,
+    id: "frost",
+    npcName: "Władca Mrozu",
+    npcId: 2,
+    maps: [
+      {
+        ...hero.maps[0],
+        id: "snow",
+        mapId: 15,
+        mapName: "Śnieżna Knieja",
+        assignedMembers: [],
+      },
+    ],
+  };
+
+  const heroNpcs = dual ? [hero, frost] : [hero];
+
+  test.queryClient.setQueryData(getListEventsQueryKey(targetRef, { world }), [
+    { id: eventId, name: "Event", heroNpcs },
+  ]);
+  test.queryClient.setQueryData(
+    getListEventMapsQueryKey(targetRef, { heroId }),
+    {
+      heroNpcs: [hero],
+    },
+  );
+  test.queryClient.setQueryData(getListEventHeroTimersQueryKey(targetRef), []);
+
+  if (dual) {
+    test.queryClient.setQueryData(getListEventMapsQueryKey(targetRef), {
+      heroNpcs,
+    });
+    test.queryClient.setQueryData(
+      getListEventMapsQueryKey(targetRef, { heroId: frost.id }),
+      { heroNpcs: [frost] },
+    );
+  }
+
+  rerender(<EventWindows open />);
+
+  return { ...test, rerender };
+}
+
+it("lets a delegated window manager open a target without a separate event reader role", async () => {
+  await openEvents([Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS]);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Ustawienia i zarządzanie" }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Otwórz okno" }));
+  expect(screen.getByRole("button", { name: "Potwierdź" })).toBeDisabled();
+});
+
+it("keeps the chosen monster on merge without duplicating a second assignment list", async () => {
+  const test = await openEvents(
+    [Capability.LOOTLOG_EVENTS_READ],
+    undefined,
+    true,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Obok siebie" }));
+  expect(await screen.findByText("Śnieżna Knieja")).toBeVisible();
+  expect(screen.getAllByText("Grota")).toHaveLength(1);
+  const second = screen.getAllByRole("button", { name: "Połącz okna" })[1];
+
+  if (!second) throw new Error("Missing second window");
+  fireEvent.click(second);
+  expect(screen.queryByText("Grota")).toBeNull();
+  expect(screen.getByText("Śnieżna Knieja")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Hipotermia" }));
+  expect(screen.getByText("Grota")).toBeVisible();
+  expect(test.requests.filter((path) => path.includes("/maps"))).toEqual([]);
+});
+
+it("receives one settlement with background alerts both while open and after closing the map list", async () => {
+  const test = await openEvents([Capability.LOOTLOG_EVENTS_READ]);
+  fireEvent.click(await screen.findByRole("button", { name: "Powiadomienia" }));
+  fireEvent.click(
+    await screen.findByLabelText("Powiadamiaj także po zamknięciu okna"),
+  );
+  await test.receive({
+    v: 1,
+    type: "event.hero-killed",
+    data: {
+      organizationId: targetRef.guildId,
+      payload: { ...targetRef, killId: "k" },
+    },
+  });
+  expect(
+    test.requests.filter((path) => path.endsWith("/kills/k")),
+  ).toHaveLength(1);
+  test.rerender(<EventWindows open={false} />);
+  await test.receive({
+    v: 1,
+    type: "event.hero-killed",
+    data: {
+      organizationId: targetRef.guildId,
+      payload: { ...targetRef, killId: "k2" },
+    },
+  });
+  expect(
+    test.requests.filter((path) => path.endsWith("/kills/k2")),
+  ).toHaveLength(1);
+  test.rerender(<EventWindows open />);
+  fireEvent.click(await screen.findByRole("button", { name: "Powiadomienia" }));
+  fireEvent.click(
+    await screen.findByLabelText("Powiadamiaj także po zamknięciu okna"),
+  );
+});
+
+it("warns when an assigned guard goes AFK while a bystander remains", async () => {
+  const test = createOnlinePlayersTest();
+  const messages = captureRuntimeMessages();
+
+  const guard = createOnlinePresence({
+    discordId: "mine",
+    location: { map: "Grota", mapId: 8 },
+    character: {
+      world: targetRef.world,
+      name: "Guard",
+      lvl: 120,
+      icon: "hero.png",
+      characterId: "10",
+      accountId: "20",
+      prof: "w",
+    },
+  });
+
+  const visitor = {
+    ...guard,
+    userId: "other",
+    discordId: "bystander",
+    sessionId: "other-session",
+  };
+
+  test.fetchPresence.mockResolvedValue({
+    organizationId: targetRef.guildId,
+    world: targetRef.world,
+    revision: 1,
+    presences: [guard, visitor],
+  });
+
+  await openEvents(
+    [
+      Capability.LOOTLOG_EVENTS_READ,
+      Capability.LOOTLOG_ONLINE_PLAYERS_READ,
+      Capability.LOOTLOG_PRESENCE_LOCATION_READ,
+    ],
+    test,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Powiadomienia" }));
+
+  const alerts = await screen.findByLabelText(
+    "Domyślnie powiadamiaj o obstawie",
+  );
+
+  fireEvent.click(alerts);
+  act(() =>
+    test.queryClient.setQueryData(getListEventHeroTimersQueryKey(targetRef), [
+      {
+        heroId: targetRef.heroId,
+        minSpawnTime: "2025-01-01T00:00:00Z",
+        maxSpawnTime: "2099-01-01T00:00:00Z",
+      },
+    ]),
+  );
+  await screen.findByText("Obserwujesz obstawę");
+  expect(messages).toEqual([]);
+  await test.receive({
+    v: 1,
+    type: "presence.delta",
+    data: {
+      organizationId: targetRef.guildId,
+      revision: 2,
+      changes: [{ action: "upsert", presence: { ...guard, isAfk: true } }],
+    },
+  });
+  await waitFor(() => expect(messages).toHaveLength(1));
+  expect(messages[0]).toContain("Grota");
+  fireEvent.click(alerts);
+});

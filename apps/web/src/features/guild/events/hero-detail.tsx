@@ -1,3 +1,5 @@
+import { EventWorldMap } from "./components/maps/event-world-map";
+import { HeroDialogs } from "./hero-dialogs";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
@@ -14,11 +16,8 @@ import { Eraser, Plus } from "lucide-react";
 import { EventLoadError } from "./components/event-load-error";
 import { EventHeroSkeleton } from "./event-hero-skeleton";
 import { getCoveredMapsColorClassName } from "./utils/get-map-coverage-color-class-name";
-import { CloseRespawnWindowDialog } from "./components/dialogs/close-respawn-window-dialog";
+import { ResetWindow } from "./components/dialogs/reset-window";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
-import { MapManageDialog } from "./components/dialogs/map-manage-dialog";
-import { MemberAssignmentModal } from "./components/dialogs/member-assignment-modal";
-import { OpenRespawnWindowDialog } from "./components/dialogs/open-respawn-window-dialog";
 import { HeroDetailResponsiveLayout } from "./components/heroes/hero-detail-responsive-layout";
 import { RecentKillsPreview } from "./components/kills/recent-kills-preview";
 import { EventMapGrid } from "./components/maps/event-map-grid";
@@ -69,9 +68,13 @@ export const HeroDetail = () => {
     heroProf,
     event,
     heroTimer,
+    reviews,
     windowStatus,
     t,
     canManage,
+    manageAssignments,
+    manageWindows,
+    settleWindows,
     respawnAction,
     handleRespawnActionClick,
     RespawnActionIcon,
@@ -99,21 +102,10 @@ export const HeroDetail = () => {
     queryEventId,
     rankings,
     queryHeroId,
-    mapManageOpen,
-    selectedMap,
-    assignmentOpen,
-    setAssignmentOpen,
-    handleAssignFromModal,
-    handleUnassignFromModal,
-    closeWindowOpen,
-    setCloseWindowOpen,
-    handleCloseRespawnWindow,
-    closeRespawnWindow,
-    openWindowOpen,
-    setOpenWindowOpen,
-    handleOpenRespawnWindow,
-    openRespawnWindow,
+    setSelectedWindow,
   } = model;
+
+  const memberId = currentMember?.id;
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -127,12 +119,34 @@ export const HeroDetail = () => {
           hero={hero}
           heroProf={heroProf}
           heroTimer={heroTimer}
-          canManage={canManage}
+          manageWindows={manageWindows}
+          canManage={model.canOperateWindow}
           respawnAction={respawnAction}
           handleRespawnActionClick={handleRespawnActionClick}
           RespawnActionIcon={RespawnActionIcon}
         />
 
+        {reviews?.map((review) => (
+          <div
+            key={review.id}
+            className="flex flex-wrap items-center gap-2 border-b p-3 text-sm"
+          >
+            <span>
+              {t("events.respawn.review")} ·{" "}
+              {new Date(review.minSpawnTime).toLocaleString()} –{" "}
+              {new Date(review.maxSpawnTime).toLocaleString()}
+            </span>
+            {settleWindows && (
+              <Button
+                variant="chip"
+                onClick={() => setSelectedWindow(review.id)}
+              >
+                {t("events.respawn.closeWindow")}
+              </Button>
+            )}
+            {manageWindows && <ResetWindow windowId={review.id} />}
+          </div>
+        ))}
         {mapsError && (
           <QueryErrorNotice
             message={t("events.maps.error")}
@@ -167,70 +181,93 @@ export const HeroDetail = () => {
                 }
                 tiled
                 trailing={
-                  canManage && (
+                  (canManage || manageAssignments) && (
                     <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <span className="inline-flex">
+                      {manageAssignments && hero.guardMode !== "AUTOMATIC" && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <span className="inline-flex">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="w-8 px-0 @2xl/maps:w-auto @2xl/maps:px-3"
+                                  onClick={handleClearAllAssignments}
+                                  loading={isClearingAssignments}
+                                  icon=<Eraser className="size-4" />
+                                  disabled={
+                                    uniqueMembers.length === 0 ||
+                                    pendingAssignmentCount > 0
+                                  }
+                                  aria-label={t("events.maps.clearAll")}
+                                >
+                                  <span className="hidden @2xl/maps:inline">
+                                    {t("events.maps.clearAll")}
+                                  </span>
+                                </Button>
+                              </span>
+                            }
+                          />
+                          <TooltipContent>
+                            {t("events.maps.clearAll")}
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                      {canManage && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className="w-8 px-0 @2xl/maps:w-auto @2xl/maps:px-3"
-                                onClick={handleClearAllAssignments}
-                                loading={isClearingAssignments}
-                                icon=<Eraser className="size-4" />
-                                disabled={
-                                  uniqueMembers.length === 0 ||
-                                  pendingAssignmentCount > 0
-                                }
-                                aria-label={t("events.maps.clearAll")}
+                                onClick={() => setMapManageOpen(true)}
+                                aria-label={t("events.maps.manage")}
                               >
+                                <Plus className="size-4" />
                                 <span className="hidden @2xl/maps:inline">
-                                  {t("events.maps.clearAll")}
+                                  {t("events.maps.manage")}
                                 </span>
                               </Button>
-                            </span>
-                          }
-                        />
-                        <TooltipContent>
-                          {t("events.maps.clearAll")}
-                        </TooltipContent>
-                      </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="w-8 px-0 @2xl/maps:w-auto @2xl/maps:px-3"
-                              onClick={() => setMapManageOpen(true)}
-                              aria-label={t("events.maps.manage")}
-                            >
-                              <Plus className="size-4" />
-                              <span className="hidden @2xl/maps:inline">
-                                {t("events.maps.manage")}
-                              </span>
-                            </Button>
-                          }
-                        />
-                        <TooltipContent>
-                          {t("events.maps.manage")}
-                        </TooltipContent>
-                      </Tooltip>
+                            }
+                          />
+                          <TooltipContent>
+                            {t("events.maps.manage")}
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
                     </div>
                   )
                 }
               >
                 <OrganizationPresenceStatus guildId={presenceGuildId} />
+                <EventWorldMap
+                  organizationId={event.guildId}
+                  eventId={queryEventId}
+                  world={event.world}
+                  maxSpawnTime={heroTimer?.maxSpawnTime}
+                  key={JSON.stringify([
+                    event.guildId,
+                    event.id,
+                    hero.id,
+                    memberId,
+                  ])}
+                  hero={hero}
+                  presence={presenceData}
+                  memberId={memberId}
+                  disabled={!assignmentAllowed || isClearingAssignments}
+                  assign={handleSelfAssignClick}
+                  unassign={handleSelfUnassignClick}
+                />
                 <EventMapGrid
+                  policy={hero}
                   locations={hero.locations}
                   maps={hero.maps}
                   actionsDisabled={isClearingAssignments}
                   onSelfAssignClick={handleSelfAssignClick}
                   onSelfUnassignClick={handleSelfUnassignClick}
                   onManageClick={handleManageClick}
-                  currentMemberId={currentMember?.id}
+                  currentMemberId={memberId}
                   presenceData={presenceData}
                   assignmentDisabled={!assignmentAllowed}
                   assignmentEnabledAt={assignmentEnabledAt}
@@ -275,7 +312,7 @@ export const HeroDetail = () => {
                 guildId={queryGuildId}
                 eventId={queryEventId}
                 limit={5}
-                currentMemberId={currentMember?.id}
+                currentMemberId={memberId}
               />
 
               <RecentKillsPreview
@@ -287,49 +324,15 @@ export const HeroDetail = () => {
 
               <EventHeroLoots
                 guildId={queryGuildId}
-                heroNpcNames={[hero.npcName]}
-                world={event.world}
+                eventId={queryEventId}
+                heroId={queryHeroId}
                 limit={5}
               />
             </>
           }
         />
       </ScrollArea>
-      <MapManageDialog
-        key={hero.id}
-        open={mapManageOpen}
-        onOpenChange={setMapManageOpen}
-        guildId={queryGuildId}
-        eventId={queryEventId}
-        hero={hero}
-      />
-      {selectedMap && (
-        <MemberAssignmentModal
-          open={assignmentOpen}
-          onOpenChange={setAssignmentOpen}
-          mapName={selectedMap.mapName}
-          assignedMembers={selectedMap.assignedMembers ?? []}
-          onAssign={handleAssignFromModal}
-          onUnassign={handleUnassignFromModal}
-          disabled={!assignmentAllowed}
-          enabledAt={assignmentEnabledAt}
-          disabledMessage={assignmentDisabledMessage}
-        />
-      )}
-      <CloseRespawnWindowDialog
-        open={closeWindowOpen}
-        onOpenChange={setCloseWindowOpen}
-        heroName={hero.npcName}
-        onConfirm={handleCloseRespawnWindow}
-        isLoading={closeRespawnWindow.isPending}
-      />
-      <OpenRespawnWindowDialog
-        open={openWindowOpen}
-        onOpenChange={setOpenWindowOpen}
-        heroName={hero.npcName}
-        onConfirm={handleOpenRespawnWindow}
-        isLoading={openRespawnWindow.isPending}
-      />
+      <HeroDialogs model={model} />
     </div>
   );
 };

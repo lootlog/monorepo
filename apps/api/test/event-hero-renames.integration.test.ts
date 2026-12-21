@@ -44,7 +44,6 @@ test("concurrent hero renames onto one name give it to exactly one hero", async 
 
       const mutations = makeEventCatalogMutations(db, {
         invalidateScopes: () => Effect.void,
-        deleteByPattern: () => Effect.succeed(0),
       });
 
       yield* db.insert(eventTable).values({
@@ -65,30 +64,30 @@ test("concurrent hero renames onto one name give it to exactly one hero", async 
       const guild = { id: guildId };
       const npcName = "Wspólna nazwa";
 
-      const heroesLocked = yield* Deferred.make<void>();
+      const eventLocked = yield* Deferred.make<void>();
 
-      const holdHeroes = db.transaction((transaction) =>
+      const holdEvent = db.transaction((transaction) =>
         Effect.gen(function* () {
           yield* transaction
-            .select({ id: eventHeroNpcTable.id })
-            .from(eventHeroNpcTable)
-            .where(eq(eventHeroNpcTable.eventId, eventId))
-            .for("update");
-          yield* Deferred.succeed(heroesLocked, undefined);
-          yield* heroRowWaiters(2);
+            .select({ id: eventTable.id })
+            .from(eventTable)
+            .where(eq(eventTable.id, eventId))
+            .for("no key update");
+          yield* Deferred.succeed(eventLocked, undefined);
+          yield* Effect.promise(() => waitForLockWaiters(client, '"Event"', 2));
         }),
       );
 
       const rename = (heroId: string) =>
         Effect.result(
           Effect.andThen(
-            Deferred.await(heroesLocked),
+            Deferred.await(eventLocked),
             mutations.updateHero(guild, eventId, heroId, { npcName }),
           ),
         );
 
       const [, ...results] = yield* Effect.all(
-        [holdHeroes, rename(`${eventId}-a`), rename(`${eventId}-b`)],
+        [holdEvent, rename(`${eventId}-a`), rename(`${eventId}-b`)],
         { concurrency: "unbounded" },
       );
 
@@ -119,7 +118,6 @@ test("renaming a hero deleted while the rename waits for its row is a 404", asyn
 
       const mutations = makeEventCatalogMutations(db, {
         invalidateScopes: () => Effect.void,
-        deleteByPattern: () => Effect.succeed(0),
       });
 
       yield* db.insert(eventTable).values({

@@ -15,7 +15,7 @@ import { requireStartedWrappedYear } from "#src/wrapped/user-wrapped";
 import type { WrappedTitles } from "#src/wrapped/wrapped-titles";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import {
-  LootResponse,
+  encodeLootPage,
   NullableLootResponse,
 } from "#src/loots/loot-response.schema";
 import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
@@ -202,12 +202,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           mutableLootQuery(query),
         ),
       ).pipe(
-        Effect.map((page) => ({
-          items: page.items.map((loot) =>
-            encodeUnknownResponse(LootResponse, loot),
-          ),
-          nextCursor: page.nextCursor,
-        })),
+        Effect.map(encodeLootPage),
         Effect.flatMap((result) =>
           decode(Schema.decodeUnknownSync(LootListResponse), result),
         ),

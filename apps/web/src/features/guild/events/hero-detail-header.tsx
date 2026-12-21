@@ -1,3 +1,4 @@
+import { ResetWindow } from "./components/dialogs/reset-window";
 import { DetailBar } from "@/components/common/detail-bar";
 import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import { formatLevel } from "@lootlog/domain/profession";
@@ -17,6 +18,7 @@ type Props = Pick<
   | "heroProf"
   | "heroTimer"
   | "canManage"
+  | "manageWindows"
   | "respawnAction"
   | "handleRespawnActionClick"
   | "RespawnActionIcon"
@@ -27,6 +29,7 @@ export const HeroDetailHeader = ({
   heroProf,
   heroTimer,
   canManage,
+  manageWindows,
   respawnAction,
   handleRespawnActionClick,
   RespawnActionIcon,
@@ -51,23 +54,31 @@ export const HeroDetailHeader = ({
         </>
       }
       actions={
-        canManage && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  {...DETAIL_BAR_BUTTON}
-                  aria-label={respawnAction.label}
-                  onClick={handleRespawnActionClick}
-                >
-                  <RespawnActionIcon className="size-4" />
-                  {respawnAction.label}
-                </Button>
-              }
+        <>
+          {manageWindows && heroTimer?.windowId && (
+            <ResetWindow
+              key={heroTimer.windowId}
+              windowId={heroTimer.windowId}
             />
-            <TooltipContent>{respawnAction.label}</TooltipContent>
-          </Tooltip>
-        )
+          )}{" "}
+          {canManage && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    {...DETAIL_BAR_BUTTON}
+                    aria-label={respawnAction.label}
+                    onClick={handleRespawnActionClick}
+                  >
+                    <RespawnActionIcon className="size-4" />
+                    {respawnAction.label}
+                  </Button>
+                }
+              />
+              <TooltipContent>{respawnAction.label}</TooltipContent>
+            </Tooltip>
+          )}
+        </>
       }
     />
   </>

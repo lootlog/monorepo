@@ -1,3 +1,4 @@
+import { auditEventRows } from "#src/events/event-audit";
 import {
   OperationError,
   withAdapterSpan,
@@ -7,7 +8,7 @@ import {
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
 import { filterHeroesByLevel } from "@lootlog/domain/event-hero-visibility";
-import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
+import { invalidateEventCache } from "#src/events/catalog/event-read-cache.service";
 import { and, eq } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
@@ -17,13 +18,12 @@ import {
 } from "#src/database/drizzle/event.schema";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import type { RedisService } from "#src/redis/redis.service";
-import { getEventWrappedCachePattern } from "#src/shared/cache";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 
 export const makeEventDeletion =
   (
     database: typeof ApiDatabase.Service,
-    redis: Pick<RedisService, "deleteByPattern" | "invalidateScopes">,
+    redis: Pick<RedisService, "invalidateScopes">,
   ) =>
   (
     guild: { id: string },
@@ -77,28 +77,30 @@ export const makeEventDeletion =
         return yield* new ResourceNotFoundError("Hero not found");
       }
 
-      yield* database
-        .delete(eventTable)
-        .where(
-          and(eq(eventTable.id, eventId), eq(eventTable.guildId, guild.id)),
-        )
-        .pipe(
-          Effect.mapError(
-            (cause) =>
-              new OperationError({
-                operation: "events.delete.transaction",
-                cause,
-              }),
-          ),
-          withAdapterSpan("events.delete.transaction", "events.drizzle"),
-        );
+      yield* auditEventRows(
+        database,
+        database
+          .delete(eventTable)
+          .where(
+            and(eq(eventTable.id, eventId), eq(eventTable.guildId, guild.id)),
+          )
+          .returning({ id: eventTable.id }),
+      ).pipe(
+        Effect.mapError(
+          (cause) =>
+            new OperationError({
+              operation: "events.delete.transaction",
+              cause,
+            }),
+        ),
+        withAdapterSpan("events.delete.transaction", "events.drizzle"),
+      );
 
       yield* invalidateEventCache(
         redis,
         guild.id,
         eventId,
         "Failed to invalidate event cache",
-        getEventWrappedCachePattern(guild.id, eventId),
       );
 
       return { success: true };

@@ -3,6 +3,47 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — Event windows, assignments and statistics (breaking)
+
+Use `showEventAnalytics` at `GET /guilds/{guildId}/events/{eventId}/statistics`.
+This replaces `showEventWrapped`. Event statistics and rankings are scoped to
+the targets visible to the caller. Treat a missing attendance detail as
+unavailable. The viewer may lack permission to inspect it.
+
+- Pass `includeStats=true` to `listEvents` for active window counts, maps with
+  gaps, distinct assigned members and the caller’s lifetime rank. These fields
+  are optional and scoped to visible targets. A null rank means no ranking row.
+- Remove the world query parameter from `listEventHeroTimers`. The event owns
+  its world. Use the returned target and window identifiers for mutations.
+- `getEventLocations` now returns the ordered locations and maps in the
+  response body. An event map ID identifies an assignment location. Its
+  numeric Margonem map ID identifies the game map.
+- Manual windows belong to the event by default. Updating an Organization
+  timer requires an explicit request and timer access. Opening, settling,
+  correcting points, changing scoring and permanent deletion are distinct
+  capabilities. Refresh the window after a conflict before retrying.
+- A settlement with outcome `EFFORT` credits guarding without a confirmed kill.
+  Exclude it from kill counts. Use the actual observation timestamp in history
+  and the maximum spawn time as the upper bound for scored duration.
+- Scope `listEventMaps` with the optional `heroId` for one target. Omit it
+  to load all visible targets together. Use `getWorldAtlas` for the public
+  transition graph and `getWorldMap` for individual map revisions and gateways.
+  Keep Organization overlays separate from public catalog data.
+  `reportWorldMap` rate limits reports per User. Honor `Retry-After` on HTTP 429.
+- Page through `listEventLoots` with the returned cursor and the same optional
+  `heroId` and `killId`. Both event and loot visibility apply. The server
+  derives the world, targets and dates. A kill restricts the interval to
+  15 seconds on either side of the recorded kill within the event.
+  A match by time alone does not establish winning party membership.
+- Use `listEventWindowHistory` for window outcomes and `getEventActivityReport`
+  for activity and coverage. Fetch `listEventAudit` only for authorized
+  managers. Unknown historical measures can be absent.
+- Omit `applyScoringToWindowIds` on event updates to leave current scoring
+  unchanged. Pass selected open window IDs for immediate activation.
+  A pending verification can change credit after settlement.
+- Update the generated client and callers together. No parallel event routes
+  are provided for older clients.
+
 ## Unreleased — kill statistics (breaking)
 
 Update the API, Web app and generated clients together. The underlying kill

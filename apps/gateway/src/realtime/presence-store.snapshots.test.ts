@@ -403,9 +403,19 @@ describe("PresenceStore", () => {
 
     const get = spyOn(redis, "get");
     const mget = spyOn(redis, "mget");
-    expect(
-      await Effect.runPromise(store.coverageForMap("organization-1", "Target")),
-    ).toEqual([
+
+    const [target, other] = await Effect.runPromise(
+      Effect.all(
+        [
+          store.coverageForMap("organization-1", "Target"),
+          store.coverageForMap("organization-1", "Other"),
+        ],
+        { concurrency: 2 },
+      ),
+    );
+
+    expect(other).toEqual([{ discordId: "discord-4", isAfk: false }]);
+    expect(target).toEqual([
       { discordId: "discord-0", isAfk: false },
       { discordId: "discord-1", isAfk: true },
       { discordId: "discord-2", isAfk: false },
