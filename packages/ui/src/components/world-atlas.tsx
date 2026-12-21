@@ -3,14 +3,15 @@ import { useState } from "react";
 import { ZoomIn, ZoomOut, Maximize, LocateFixed } from "lucide-react";
 import { atlasLayout, type Region } from "../lib/atlas-layout";
 import labels from "../i18n/translations/world-map.json";
+import atlas from "../i18n/translations/world-atlas.json";
 import { Button } from "./button";
 
 interface Props {
   areas: readonly Region[] | undefined;
   selected?: number;
   onSelect: (id: number) => void;
-  status?: ReadonlyMap<number, string>;
-  gaps?: ReadonlySet<number>;
+  status: ReadonlyMap<number, string>;
+  gaps: ReadonlySet<number>;
 }
 
 function scene(areas: readonly Region[]) {
@@ -89,7 +90,7 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
   const narrow = useMaxWidth(640);
   const [override, setZoom] = useState<number>();
   const focus = narrow ? 2.5 : 1;
-  const zoom = override ?? (status && !narrow ? 0 : focus);
+  const zoom = override ?? (narrow ? focus : 0);
   const [paths, showPaths] = useState(true);
   const layout = scene(areas ?? []);
 
@@ -126,11 +127,11 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
 
   return (
     <section
-      aria-label={labels.overview}
+      aria-label={atlas.overview}
       className="min-w-0 space-y-2 p-3 text-sm"
     >
       <div className="flex flex-wrap items-center gap-1">
-        <span className="mr-auto font-medium">{labels.overview}</span>
+        <span className="mr-auto font-medium">{atlas.overview}</span>
         <Button
           variant="ghost"
           size="sm"
@@ -150,7 +151,7 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
         <Button
           variant="outline"
           size="sm"
-          aria-label={labels.focus}
+          aria-label={atlas.focus}
           onClick={() => setZoom(focus)}
         >
           <LocateFixed />
@@ -176,7 +177,7 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
       </div>
       <svg
         role="group"
-        aria-label={labels.overview}
+        aria-label={atlas.overview}
         viewBox={viewBox}
         className="aspect-square w-full rounded-md border bg-muted/40 sm:aspect-2/1"
       >
@@ -201,8 +202,7 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
               key={String(gap)}
               d={visible
                 .filter(
-                  (n) =>
-                    n.mapId !== selected && Boolean(gaps?.has(n.mapId)) === gap,
+                  (n) => n.mapId !== selected && gaps.has(n.mapId) === gap,
                 )
                 .map(
                   (n) => "M" + (n.x - 77) + " " + (n.y - 31) + "h154v62h-154z",
@@ -236,8 +236,8 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
         {visible
           .filter((n) => !compact || n.mapId === selected)
           .map(({ mapId, name, x: cx, y: cy }) => {
-            const note = status?.get(mapId),
-              gap = gaps?.has(mapId),
+            const note = status.get(mapId),
+              gap = gaps.has(mapId),
               active = mapId === selected;
 
             const label = [name, note].filter(Boolean).join(" · ");
@@ -312,7 +312,7 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
             );
           })}
       </svg>
-      <p className="text-xs text-muted-foreground">{labels.scheme}</p>
+      <p className="text-xs text-muted-foreground">{atlas.scheme}</p>
     </section>
   );
 }

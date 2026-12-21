@@ -18,7 +18,6 @@ interface WorldMapProps {
   areas: Area[] | undefined;
   npcName: string;
   level?: number | null;
-  destinations?: { id: number; name: string }[];
   selected?: number;
   onSelect: (mapId: number) => void;
   error: boolean;
@@ -34,7 +33,6 @@ export function WorldMap({
   areas,
   npcName,
   level,
-  destinations,
   selected,
   onSelect,
   error,
@@ -78,10 +76,7 @@ export function WorldMap({
     active.gateways.some((g) => g.id === a.mapId),
   );
 
-  const names = new Map(
-    destinations?.map((m) => [m.id, m.name]) ??
-      links.map((m) => [m.mapId, m.name]),
-  );
+  const names = new Map(links.map((m) => [m.mapId, m.name]));
 
   const gates = active.gateways.flatMap((g) => {
     const name = names.get(g.id);

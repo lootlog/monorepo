@@ -1,8 +1,5 @@
 {
-  "scheme": "Układ orientacyjny według przejść. Przerywane linie oznaczają przejścia w głębi mapy. Wybierz lokację, żeby zobaczyć okolicę.",
-  "focus": "Wróć do wybranej lokacji",
-  "overview": "Połączenia map",
-  "title": "Mapa świata",
+  "title": "Mapa lokacji",
   "map": "Wybierz mapę",
   "loading": "Wczytywanie map…",
   "empty": "Brak potwierdzonych danych mapy. Lista lokacji pozostaje dostępna.",

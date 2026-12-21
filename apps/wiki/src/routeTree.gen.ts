@@ -17,7 +17,6 @@ import { Route as ModerationRouteRouteImport } from './routes/moderation/route'
 import { Route as SimulatorRouteRouteImport } from './routes/simulator/route'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SocketsRouteImport } from './routes/sockets'
-import { Route as WorldMapRouteImport } from './routes/world-map'
 import { Route as CalculatorsIndexRouteImport } from './routes/calculators/index'
 import { Route as CalculatorsCalculatorRouteImport } from './routes/calculators/$calculator'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
@@ -90,11 +89,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SocketsRoute = SocketsRouteImport.update({
   id: '/sockets',
   path: '/sockets',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WorldMapRoute = WorldMapRouteImport.update({
-  id: '/world-map',
-  path: '/world-map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalculatorsIndexRoute = CalculatorsIndexRouteImport.update({
@@ -277,7 +271,6 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/world-map': typeof WorldMapRoute
   '/simulator/build-finder': typeof SimulatorBuildFinderRouteRouteWithChildren
   '/calculators/$calculator': typeof CalculatorsCalculatorRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
@@ -318,7 +311,6 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/world-map': typeof WorldMapRoute
   '/calculators/$calculator': typeof CalculatorsCalculatorRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
   '/items/$itemSlug': typeof ItemsItemSlugRoute
@@ -357,7 +349,6 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sockets': typeof SocketsRoute
-  '/world-map': typeof WorldMapRoute
   '/simulator/build-finder': typeof SimulatorBuildFinderRouteRouteWithChildren
   '/calculators/$calculator': typeof CalculatorsCalculatorRoute
   '/events/$eventSlug': typeof EventsEventSlugRoute
@@ -403,7 +394,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/sitemap.xml'
     | '/sockets'
-    | '/world-map'
     | '/simulator/build-finder'
     | '/calculators/$calculator'
     | '/events/$eventSlug'
@@ -444,7 +434,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/sitemap.xml'
     | '/sockets'
-    | '/world-map'
     | '/calculators/$calculator'
     | '/events/$eventSlug'
     | '/items/$itemSlug'
@@ -482,7 +471,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/sitemap.xml'
     | '/sockets'
-    | '/world-map'
     | '/simulator/build-finder'
     | '/calculators/$calculator'
     | '/events/$eventSlug'
@@ -527,7 +515,6 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SocketsRoute: typeof SocketsRoute
-  WorldMapRoute: typeof WorldMapRoute
   EventsEventSlugRoute: typeof EventsEventSlugRoute
   ItemsItemSlugRoute: typeof ItemsItemSlugRoute
   NpcsNpcSlugRoute: typeof NpcsNpcSlugRoute
@@ -599,13 +586,6 @@ declare module '@tanstack/react-router' {
       path: '/sockets'
       fullPath: '/sockets'
       preLoaderRoute: typeof SocketsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/world-map': {
-      id: '/world-map'
-      path: '/world-map'
-      fullPath: '/world-map'
-      preLoaderRoute: typeof WorldMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calculators/': {
@@ -979,7 +959,6 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SocketsRoute: SocketsRoute,
-  WorldMapRoute: WorldMapRoute,
   EventsEventSlugRoute: EventsEventSlugRoute,
   ItemsItemSlugRoute: ItemsItemSlugRoute,
   NpcsNpcSlugRoute: NpcsNpcSlugRoute,

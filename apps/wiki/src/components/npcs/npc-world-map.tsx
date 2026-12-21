@@ -23,7 +23,7 @@ export function NpcWorldMap({ npc }: { npc: CatalogNpcDto }) {
       className="min-w-0 rounded-md border"
     >
       <summary className="focus-ring-inset cursor-pointer p-3 text-sm font-medium">
-        {t("catalog.worldMap")}
+        {t("catalog.spawnMaps")}
       </summary>
       {open && (
         <WorldMap
