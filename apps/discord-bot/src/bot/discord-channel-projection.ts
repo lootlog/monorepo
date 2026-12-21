@@ -1,7 +1,6 @@
 import type {
   DiscordGuildChannel,
   DiscordGuildSyncState,
-  DiscordGuildSyncStatus,
 } from "@lootlog/schema/discord";
 import {
   ChannelType,
@@ -11,38 +10,33 @@ import {
 } from "discord.js";
 import { REQUIRED_NOTIFICATION_PERMISSIONS } from "./required-notification-permissions.js";
 
-type ChannelPermissionsState = ReturnType<typeof channelPermissionsState>;
+const requiredMask = REQUIRED_NOTIFICATION_PERMISSIONS.reduce(
+  (mask, permission) => mask | permission.flag,
+  0n,
+);
+
+const requiredPermissions = REQUIRED_NOTIFICATION_PERMISSIONS.map(
+  ({ name }) => name,
+);
 
 export type SyncableGuildChannel = Extract<
   GuildBasedChannel,
   { type: ChannelType.GuildText | ChannelType.GuildAnnouncement }
 >;
 
-export type GuildSyncContext = {
-  botMember: GuildMember;
-  syncedAt: string;
-  channels: SyncableGuildChannel[];
-  channelPermissions: ChannelPermissionsState[];
-};
-
-const isSupportedChannelType = (channelType: ChannelType) =>
-  channelType === ChannelType.GuildText ||
-  channelType === ChannelType.GuildAnnouncement;
-
 export const isSyncableGuildChannel = (
   channel: GuildBasedChannel,
-): channel is SyncableGuildChannel => isSupportedChannelType(channel.type);
+): channel is SyncableGuildChannel =>
+  channel.type === ChannelType.GuildText ||
+  channel.type === ChannelType.GuildAnnouncement;
 
 const permissionState = (
   permissions: Readonly<PermissionsBitField> | null | undefined,
 ) => {
-  const requiredPermissions: string[] = [];
   const grantedPermissions: string[] = [];
   const missingPermissions: string[] = [];
 
   for (const permission of REQUIRED_NOTIFICATION_PERMISSIONS) {
-    requiredPermissions.push(permission.name);
-
     if (permissions?.has(permission.flag)) {
       grantedPermissions.push(permission.name);
     } else {
@@ -58,83 +52,69 @@ const permissionState = (
   };
 };
 
-export const channelPermissionsState = (
-  channel: GuildBasedChannel,
-  botUserId: string,
-) => {
-  const permissions = channel.permissionsFor(botUserId);
-
-  return {
-    canView: permissions?.has(PermissionsBitField.Flags.ViewChannel) ?? false,
-    canSend: permissions?.has(PermissionsBitField.Flags.SendMessages) ?? false,
-    ...permissionState(permissions),
-  };
-};
-
 export const unavailableSyncState = (
   guildId: string,
-  options?: {
-    status?: DiscordGuildSyncStatus;
-    lastAttemptAt?: string | null;
-    lastError?: string | null;
-  },
-): DiscordGuildSyncState => {
-  const updatedAt = options?.lastAttemptAt ?? new Date().toISOString();
-
-  return {
-    guildId,
-    status: options?.status ?? "STALE",
-    ...permissionState(undefined),
-    channelCount: 0,
-    selectableChannelCount: 0,
-    lastAttemptAt: options?.lastAttemptAt ?? updatedAt,
-    lastSuccessAt: null,
-    lastError: options?.lastError ?? "Discord sync status is unavailable",
-    updatedAt,
-  };
-};
-
-const syncState = (options: {
-  guildId: string;
-  botPermissions: Readonly<PermissionsBitField>;
-  channelPermissions: ChannelPermissionsState[];
-  syncedAt: string;
-  status: DiscordGuildSyncStatus;
-  lastError?: string | null;
-}): DiscordGuildSyncState => ({
-  guildId: options.guildId,
-  status: options.status,
-  ...permissionState(options.botPermissions),
-  channelCount: options.channelPermissions.length,
-  selectableChannelCount: options.channelPermissions.filter(
-    (channel) => channel.hasRequiredPermissions,
-  ).length,
-  lastAttemptAt: options.syncedAt,
-  lastSuccessAt: options.status === "SYNCED" ? options.syncedAt : null,
-  lastError: options.lastError ?? null,
-  updatedAt: options.syncedAt,
+  updatedAt: string,
+): DiscordGuildSyncState => ({
+  guildId,
+  status: "NOT_FOUND",
+  ...permissionState(undefined),
+  channelCount: 0,
+  selectableChannelCount: 0,
+  lastAttemptAt: updatedAt,
+  lastSuccessAt: null,
+  lastError: "Guild not found by Discord bot",
+  updatedAt,
 });
 
-export const syncStateFromContext = (
-  guildId: string,
-  context: GuildSyncContext,
-  options?: { status?: DiscordGuildSyncStatus; lastError?: string | null },
-) =>
-  syncState({
-    guildId,
-    botPermissions: context.botMember.permissions,
-    channelPermissions: context.channelPermissions,
-    syncedAt: context.syncedAt,
-    status: options?.status ?? "SYNCED",
-    lastError: options?.lastError,
-  });
+export const syncState = (
+  member: GuildMember,
+  syncedAt: string,
+  channelCount: number,
+  selectableChannelCount: number,
+  status: "SYNCED" | "STALE" = "SYNCED",
+): DiscordGuildSyncState => ({
+  guildId: member.guild.id,
+  status,
+  ...permissionState(member.permissions),
+  channelCount,
+  selectableChannelCount,
+  lastAttemptAt: syncedAt,
+  lastSuccessAt: status === "SYNCED" ? syncedAt : null,
+  lastError: null,
+  updatedAt: syncedAt,
+});
+
+export const cachedGuildState = (
+  member: GuildMember,
+  syncedAt: string,
+  change?: { id: string; snapshot?: DiscordGuildChannel },
+) => {
+  let total = change?.snapshot ? 1 : 0;
+  let selectable = change?.snapshot?.hasRequiredPermissions ? 1 : 0;
+
+  for (const channel of member.guild.channels.cache.values()) {
+    if (channel.id === change?.id || !isSyncableGuildChannel(channel)) continue;
+    total++;
+
+    if (channel.permissionsFor(member.user.id)?.has(requiredMask)) selectable++;
+  }
+
+  return syncState(
+    member,
+    syncedAt,
+    total,
+    selectable,
+    change ? "SYNCED" : "STALE",
+  );
+};
 
 export const channelSnapshot = (
   channel: SyncableGuildChannel,
   botUserId: string,
   syncedAt: string,
 ): DiscordGuildChannel => {
-  const permissions = channelPermissionsState(channel, botUserId);
+  const permissions = channel.permissionsFor(botUserId);
 
   return {
     guildId: channel.guild.id,
@@ -147,21 +127,37 @@ export const channelSnapshot = (
     parentId: channel.parentId ?? null,
     position: channel.rawPosition,
     active: true,
-    ...permissions,
+    canView: permissions?.has(PermissionsBitField.Flags.ViewChannel) ?? false,
+    canSend: permissions?.has(PermissionsBitField.Flags.SendMessages) ?? false,
+    ...permissionState(permissions),
     lastSyncedAt: syncedAt,
   };
 };
 
-export const channelProjectionKey = (channel: SyncableGuildChannel) =>
-  JSON.stringify({
-    type: channel.type,
-    name: channel.name,
-    parentId: channel.parentId ?? null,
-    position: channel.rawPosition,
-    overwrites: Array.from(channel.permissionOverwrites.cache.values())
-      .map(
-        (overwrite) =>
-          `${overwrite.id}:${overwrite.type}:${overwrite.allow.bitfield}:${overwrite.deny.bitfield}`,
-      )
-      .sort(),
-  });
+export const sameChannelProjection = (
+  before: SyncableGuildChannel,
+  after: SyncableGuildChannel,
+) => {
+  if (
+    before.type !== after.type ||
+    before.name !== after.name ||
+    before.parentId !== after.parentId ||
+    before.rawPosition !== after.rawPosition
+  )
+    return false;
+  const previous = before.permissionOverwrites.cache;
+  const current = after.permissionOverwrites.cache;
+
+  return (
+    previous.size === current.size &&
+    previous.every((overwrite, id) => {
+      const next = current.get(id);
+
+      return (
+        next?.type === overwrite.type &&
+        next.allow.bitfield === overwrite.allow.bitfield &&
+        next.deny.bitfield === overwrite.deny.bitfield
+      );
+    })
+  );
+};

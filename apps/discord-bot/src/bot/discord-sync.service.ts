@@ -1,7 +1,7 @@
 import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
-  type DiscordGuildSyncStatus,
+  type DiscordGuildChannel,
   DISCORD_ADMINISTRATOR_PERMISSION,
 } from "@lootlog/schema/discord";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -25,26 +25,23 @@ import {
 } from "discord.js";
 import { ContextLogger } from "@lootlog/instrumentation";
 import {
-  type GuildSyncContext,
   type SyncableGuildChannel,
-  channelPermissionsState,
-  channelProjectionKey,
+  cachedGuildState,
+  sameChannelProjection,
   channelSnapshot,
   isSyncableGuildChannel,
-  syncStateFromContext,
+  syncState,
   unavailableSyncState,
 } from "./discord-channel-projection.js";
 import { DiscordSdkReadFailure, discordSdkRead } from "./discord-sdk-read.js";
 import type { EventPublisher } from "@lootlog/messaging";
 
-type ChannelSource = "cache" | "rest";
+const readBotMember = (guild: Guild) =>
+  guild.members.me
+    ? Effect.succeed(guild.members.me)
+    : discordSdkRead("fetchBotMember", () => guild.members.fetchMe());
 
-type ResolveGuildResult =
-  | { kind: "found"; guild: Guild }
-  | { kind: "not_found"; lastError: string }
-  | { kind: "failed"; cause: unknown };
-
-export class DiscordSyncFailure extends TaggedErrorClass<
+class DiscordSyncFailure extends TaggedErrorClass<
   DiscordSyncFailure,
   { readonly brand: unique symbol }
 >()("DiscordSyncFailure", {
@@ -95,7 +92,11 @@ const roleSnapshot = (role: Role): GuildCreated["roles"][number] => ({
 
 export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
   const logger = new ContextLogger("DiscordSync");
-  const guildLocks = new Map<string, Semaphore.Semaphore>();
+
+  const guildLocks = new Map<
+    string,
+    { semaphore: Semaphore.Semaphore; users: number }
+  >();
 
   const inFlightRefreshes = makeInFlight<
     CanonicalRabbitEvent<typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED>,
@@ -105,16 +106,23 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
   const withGuildLock =
     (guildId: string) =>
     <A, E>(effect: Effect.Effect<A, E>) =>
-      Effect.suspend(() => {
-        let lock = guildLocks.get(guildId);
+      Effect.acquireUseRelease(
+        Effect.sync(() => {
+          const lock = guildLocks.get(guildId) ?? {
+            semaphore: Semaphore.makeUnsafe(1),
+            users: 0,
+          };
 
-        if (!lock) {
-          lock = Semaphore.makeUnsafe(1);
-          guildLocks.set(guildId, lock);
-        }
+          if (lock.users++ === 0) guildLocks.set(guildId, lock);
 
-        return lock.withPermit(effect);
-      });
+          return lock;
+        }),
+        (lock) => lock.semaphore.withPermit(effect),
+        (lock) =>
+          Effect.sync(() => {
+            if (--lock.users === 0) guildLocks.delete(guildId);
+          }),
+      );
 
   const publish = <Key extends CanonicalRabbitEventRoutingKey>(
     routingKey: Key,
@@ -125,155 +133,72 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
       withAdapterSpan("DiscordSync_publish", "rabbitmq", { routingKey }),
     );
 
-  const resolveGuild = (guildId: string): Effect.Effect<ResolveGuildResult> => {
-    const cachedGuild = client.guilds.cache.get(guildId);
+  const loadGuildChannelsPayload = Effect.fnUntraced(function* (
+    guildId: string,
+  ) {
+    const guild =
+      client.guilds.cache.get(guildId) ??
+      (yield* discordSdkRead("fetchGuild", () =>
+        client.guilds.fetch(guildId),
+      ).pipe(
+        Effect.catch((error) =>
+          isGuildNotFoundError(error.cause)
+            ? Effect.succeed(null)
+            : Effect.fail(failure("resolveGuild", error)),
+        ),
+      ));
 
-    if (cachedGuild) {
-      return Effect.succeed({ kind: "found", guild: cachedGuild });
+    const syncedAt = new Date(yield* Clock.currentTimeMillis).toISOString();
+
+    if (!guild)
+      return {
+        guildId,
+        channels: [],
+        syncState: unavailableSyncState(guildId, syncedAt),
+      };
+
+    const member = yield* readBotMember(guild).pipe(
+      Effect.mapError((cause) => failure("loadGuildChannels", cause)),
+    );
+
+    const fetched = yield* discordSdkRead("fetchGuildChannels", () =>
+      guild.channels.fetch(),
+    ).pipe(Effect.mapError((cause) => failure("loadGuildChannels", cause)));
+
+    const channels: DiscordGuildChannel[] = [];
+    let selectable = 0;
+
+    for (const channel of fetched.values()) {
+      if (!channel || !isSyncableGuildChannel(channel)) continue;
+      const snapshot = channelSnapshot(channel, member.user.id, syncedAt);
+      channels.push(snapshot);
+
+      if (snapshot.hasRequiredPermissions) selectable++;
     }
 
-    return discordSdkRead("fetchGuild", () =>
-      client.guilds.fetch(guildId),
-    ).pipe(
-      Effect.map((guild): ResolveGuildResult => ({ kind: "found", guild })),
-      Effect.catch((error) => {
-        const cause = error.cause;
-
-        return Effect.succeed(
-          isGuildNotFoundError(cause)
-            ? {
-                kind: "not_found" as const,
-                lastError: "Guild not found by Discord bot",
-              }
-            : { kind: "failed" as const, cause },
-        );
-      }),
-    );
-  };
-
-  const createSyncContext = (
-    guild: Guild,
-    options: {
-      source: ChannelSource;
-      excludeChannelId?: string;
-    },
-  ) =>
-    Effect.gen(function* () {
-      const syncedAt = new Date(yield* Clock.currentTimeMillis).toISOString();
-
-      const botMember =
-        guild.members.me ??
-        (yield* discordSdkRead("fetchBotMember", () =>
-          guild.members.fetchMe(),
-        ));
-
-      const fetchedChannels =
-        options.source === "cache"
-          ? guild.channels.cache
-          : yield* discordSdkRead("fetchGuildChannels", () =>
-              guild.channels.fetch(undefined, { force: true }),
-            );
-
-      const channels = Array.from(fetchedChannels.values()).filter(
-        (channel): channel is SyncableGuildChannel =>
-          channel !== null &&
-          isSyncableGuildChannel(channel) &&
-          channel.id !== options.excludeChannelId,
-      );
-
-      return {
-        botMember,
-        syncedAt,
-        channels,
-        channelPermissions: channels.map((channel) =>
-          channelPermissionsState(channel, botMember.user.id),
-        ),
-      } satisfies GuildSyncContext;
-    });
-
-  const liveSyncStatus = (
-    guild: Guild,
-    options: { source: ChannelSource; status?: DiscordGuildSyncStatus },
-  ) =>
-    createSyncContext(guild, { source: options.source }).pipe(
-      Effect.map((context) =>
-        syncStateFromContext(guild.id, context, { status: options.status }),
-      ),
+    channels.sort(
+      (a, b) => a.position - b.position || a.name.localeCompare(b.name),
     );
 
-  const guildChannelsPayload = (guild: Guild) =>
-    createSyncContext(guild, { source: "rest" }).pipe(
-      Effect.map(
-        (
-          context,
-        ): CanonicalRabbitEvent<
-          typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED
-        > => ({
-          guildId: guild.id,
-          channels: context.channels
-            .map((channel) =>
-              channelSnapshot(
-                channel,
-                context.botMember.user.id,
-                context.syncedAt,
-              ),
-            )
-            .sort(
-              (first, second) =>
-                first.position - second.position ||
-                first.name.localeCompare(second.name),
-            ),
-          syncState: syncStateFromContext(guild.id, context),
-        }),
-      ),
-    );
+    return {
+      guildId,
+      channels,
+      syncState: syncState(member, syncedAt, channels.length, selectable),
+    };
+  });
 
-  const loadGuildChannelsPayload = (guildId: string) =>
-    Effect.gen(function* () {
-      const resolved = yield* resolveGuild(guildId);
-
-      if (resolved.kind === "failed") {
-        return yield* failure("resolveGuild", resolved.cause);
-      }
-
-      if (resolved.kind === "not_found") {
-        return {
-          guildId,
-          channels: [],
-          syncState: unavailableSyncState(guildId, {
-            status: "NOT_FOUND",
-            lastError: resolved.lastError,
-          }),
-        } satisfies CanonicalRabbitEvent<
-          typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNCED
-        >;
-      }
-
-      return yield* guildChannelsPayload(resolved.guild).pipe(
-        Effect.mapError((cause) => failure("loadGuildChannels", cause)),
-      );
+  const publishSyncFailed = Effect.fnUntraced(function* (
+    guildId: string,
+    status: "STALE" | "NOT_FOUND",
+    lastError: string,
+  ) {
+    yield* publish(RoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED, {
+      guildId,
+      status,
+      lastAttemptAt: new Date(yield* Clock.currentTimeMillis).toISOString(),
+      lastError,
     });
-
-  const coalescedGuildChannelsPayload = (guildId: string) =>
-    inFlightRefreshes(guildId, loadGuildChannelsPayload(guildId));
-
-  const publishSyncFailed = (guildId: string, cause: DiscordSyncFailure) =>
-    Effect.gen(function* () {
-      const state = unavailableSyncState(guildId, {
-        status: "STALE",
-        lastAttemptAt: new Date(yield* Clock.currentTimeMillis).toISOString(),
-        lastError: `${cause.operation}: ${cause.reason}`,
-      });
-
-      yield* publish(RoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED, {
-        guildId,
-        status: state.status,
-        lastAttemptAt: state.lastAttemptAt ?? state.updatedAt,
-        lastError: state.lastError ?? cause.reason,
-      } satisfies CanonicalRabbitEvent<
-        typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED
-      >);
-    });
+  });
 
   const channelSync = <A>(
     guildId: string,
@@ -284,7 +209,11 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
         Effect.tapError((cause) =>
           cause.operation.startsWith("publish:")
             ? Effect.void
-            : publishSyncFailed(guildId, cause).pipe(Effect.ignore),
+            : publishSyncFailed(
+                guildId,
+                "STALE",
+                `${cause.operation}: ${cause.reason}`,
+              ).pipe(Effect.ignore),
         ),
       ),
     );
@@ -302,7 +231,14 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
       yield* Effect.forEach(
         guilds.values(),
         (guild) =>
-          publish(RoutingKey.GUILDS_UPDATE, guildSnapshot(guild)).pipe(
+          withGuildLock(guild.id)(
+            Effect.suspend(() =>
+              readyClient.guilds.cache.get(guild.id) === guild &&
+              guild.available
+                ? publish(RoutingKey.GUILDS_UPDATE, guildSnapshot(guild))
+                : Effect.void,
+            ),
+          ).pipe(
             Effect.catchCause((cause) =>
               Effect.logError(
                 `Guild ${guild.id} snapshot was not published`,
@@ -316,10 +252,6 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
 
   const handleGuildCreate = (guild: Guild) =>
     Effect.gen(function* () {
-      logger.info(
-        `handleGuildCreate called for guild ${guild.id} (${guild.name}), owner: ${guild.ownerId}`,
-      );
-
       const roles = yield* discordSdkRead("fetchGuildRoles", () =>
         guild.roles.fetch(),
       );
@@ -336,161 +268,90 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
       ),
     );
 
-  const handleGuildUpdate = (oldGuild: Guild, newGuild: Guild) =>
-    Effect.sync(() =>
-      logger.info(
-        `Guild ${oldGuild.name} has been updated to ${newGuild.name}`,
-      ),
-    ).pipe(
-      Effect.andThen(
-        publish(RoutingKey.GUILDS_UPDATE, guildSnapshot(newGuild)),
-      ),
-    );
-
   const handleGuildDelete = (guild: Guild) =>
     Effect.gen(function* () {
-      logger.info(`Bot has been removed from guild ${guild.name}`);
-      guildLocks.delete(guild.id);
       yield* publish(RoutingKey.GUILDS_DELETE, {
         guildId: guild.id,
       } satisfies GuildDeleted);
 
-      const state = unavailableSyncState(guild.id, {
-        status: "NOT_FOUND",
-        lastError: "Bot no longer has access to this guild",
-      });
-
-      yield* publish(RoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED, {
-        guildId: guild.id,
-        status: state.status,
-        lastAttemptAt:
-          state.lastAttemptAt ??
-          new Date(yield* Clock.currentTimeMillis).toISOString(),
-        lastError: state.lastError ?? "Bot no longer has access to this guild",
-      } satisfies CanonicalRabbitEvent<
-        typeof RoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED
-      >);
+      yield* publishSyncFailed(
+        guild.id,
+        "NOT_FOUND",
+        "Bot no longer has access to this guild",
+      );
     });
 
-  const publishStaleGuildSyncState = (guild: Guild) =>
-    liveSyncStatus(guild, {
-      source: "cache",
-      status: "STALE",
-    }).pipe(
+  const publishStaleGuildSyncState = Effect.fnUntraced(function* (
+    guild: Guild,
+  ) {
+    const member = yield* readBotMember(guild).pipe(
       Effect.mapError((cause) => failure("buildGuildSyncStatus", cause)),
-      Effect.flatMap((state) =>
-        publish(RoutingKey.DISCORD_GUILD_SYNC_STATE_UPDATED, {
-          guildId: guild.id,
-          syncState: state,
-        } satisfies CanonicalRabbitEvent<
-          typeof RoutingKey.DISCORD_GUILD_SYNC_STATE_UPDATED
-        >),
-      ),
     );
+
+    const syncedAt = new Date(yield* Clock.currentTimeMillis).toISOString();
+    yield* publish(RoutingKey.DISCORD_GUILD_SYNC_STATE_UPDATED, {
+      guildId: guild.id,
+      syncState: cachedGuildState(member, syncedAt),
+    });
+  });
 
   const rolePayload = (role: Role): GuildRoleChanged => ({
     guildId: role.guild.id,
     ...roleSnapshot(role),
   });
 
-  const handleGuildRoleCreate = (role: Role) =>
-    Effect.gen(function* () {
-      logger.info(`Role ${role.name} has been created.`);
-      yield* publish(RoutingKey.GUILDS_CREATE_ROLE, rolePayload(role));
-      yield* publishStaleGuildSyncState(role.guild);
-    });
-
-  const handleGuildRoleUpdate = (oldRole: Role, newRole: Role) =>
-    Effect.gen(function* () {
-      logger.info(`Role ${oldRole.name} has been updated to ${newRole.name}`);
-      yield* publish(RoutingKey.GUILDS_UPDATE_ROLE, rolePayload(newRole));
-      yield* publishStaleGuildSyncState(newRole.guild);
-    });
-
-  const handleGuildRoleDelete = (role: Role) =>
-    Effect.gen(function* () {
-      logger.info(`Role ${role.name} has been deleted.`);
-      yield* publish(RoutingKey.GUILDS_DELETE_ROLE, {
-        guildId: role.guild.id,
-        id: role.id,
-      } satisfies GuildRoleDeleted);
-      yield* publishStaleGuildSyncState(role.guild);
-    });
-
-  const contextWithChannel = (
-    context: GuildSyncContext,
-    channel: SyncableGuildChannel,
-  ): GuildSyncContext =>
-    context.channels.some((item) => item.id === channel.id)
-      ? context
-      : {
-          ...context,
-          channels: [...context.channels, channel],
-          channelPermissions: [
-            ...context.channelPermissions,
-            channelPermissionsState(channel, context.botMember.user.id),
-          ],
-        };
-
-  const snapshotFromContext = (
-    channel: SyncableGuildChannel,
-    context: GuildSyncContext,
+  const publishRoleChange = (
+    role: Role,
+    event: Effect.Effect<void, DiscordSyncFailure>,
   ) =>
-    channelSnapshot(
-      context.channels.find((item) => item.id === channel.id) ?? channel,
-      context.botMember.user.id,
-      context.syncedAt,
+    channelSync(
+      role.guild.id,
+      event.pipe(Effect.andThen(() => publishStaleGuildSyncState(role.guild))),
     );
 
-  const publishChannelUpsert = (
+  const publishChannelChange = (
     channel: SyncableGuildChannel,
-    operation: "handleChannelCreate" | "handleChannelUpdate",
+    operation:
+      | "handleChannelCreate"
+      | "handleChannelUpdate"
+      | "handleChannelDelete",
+    deleted: boolean,
   ) =>
     channelSync(
       channel.guild.id,
-      createSyncContext(channel.guild, { source: "cache" }).pipe(
-        Effect.mapError((cause) => failure(operation, cause)),
-        Effect.flatMap((initialContext) => {
-          const context = contextWithChannel(initialContext, channel);
+      Effect.gen(function* () {
+        const guildId = channel.guild.id;
 
-          return publish(RoutingKey.DISCORD_GUILD_CHANNEL_UPSERTED, {
-            guildId: channel.guild.id,
-            channel: snapshotFromContext(channel, context),
-            syncState: syncStateFromContext(channel.guild.id, context),
-          } satisfies CanonicalRabbitEvent<
-            typeof RoutingKey.DISCORD_GUILD_CHANNEL_UPSERTED
-          >);
-        }),
-      ),
-    );
+        const member = yield* readBotMember(channel.guild).pipe(
+          Effect.mapError((cause) => failure(operation, cause)),
+        );
 
-  const publishChannelDeletion = (
-    channel: SyncableGuildChannel,
-    operation: "handleChannelDelete" | "handleChannelUpdate",
-  ) =>
-    channelSync(
-      channel.guild.id,
-      createSyncContext(channel.guild, {
-        source: "cache",
-        excludeChannelId: channel.id,
-      }).pipe(
-        Effect.mapError((cause) => failure(operation, cause)),
-        Effect.flatMap((context) =>
-          publish(RoutingKey.DISCORD_GUILD_CHANNEL_DELETED, {
-            guildId: channel.guild.id,
+        const syncedAt = new Date(yield* Clock.currentTimeMillis).toISOString();
+
+        if (deleted) {
+          return yield* publish(RoutingKey.DISCORD_GUILD_CHANNEL_DELETED, {
+            guildId,
             channelId: channel.id,
-            syncState: syncStateFromContext(channel.guild.id, context),
-          } satisfies CanonicalRabbitEvent<
-            typeof RoutingKey.DISCORD_GUILD_CHANNEL_DELETED
-          >),
-        ),
-      ),
+            syncState: cachedGuildState(member, syncedAt, { id: channel.id }),
+          });
+        }
+
+        const snapshot = channelSnapshot(channel, member.user.id, syncedAt);
+        yield* publish(RoutingKey.DISCORD_GUILD_CHANNEL_UPSERTED, {
+          guildId,
+          channel: snapshot,
+          syncState: cachedGuildState(member, syncedAt, {
+            id: channel.id,
+            snapshot,
+          }),
+        });
+      }),
     );
 
   const handleChannelCreate = (channel: GuildBasedChannel) => {
     if (!isSyncableGuildChannel(channel)) return Effect.void;
 
-    return publishChannelUpsert(channel, "handleChannelCreate");
+    return publishChannelChange(channel, "handleChannelCreate", false);
   };
 
   const handleChannelUpdate = (
@@ -501,25 +362,22 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
     const hasSyncableType = isSyncableGuildChannel(newChannel);
 
     if (hasSyncableType) {
-      if (
-        hadSyncableType &&
-        channelProjectionKey(oldChannel) === channelProjectionKey(newChannel)
-      ) {
+      if (hadSyncableType && sameChannelProjection(oldChannel, newChannel)) {
         return Effect.void;
       }
 
-      return publishChannelUpsert(newChannel, "handleChannelUpdate");
+      return publishChannelChange(newChannel, "handleChannelUpdate", false);
     }
 
     if (!hadSyncableType) return Effect.void;
 
-    return publishChannelDeletion(oldChannel, "handleChannelUpdate");
+    return publishChannelChange(oldChannel, "handleChannelUpdate", true);
   };
 
   const handleChannelDelete = (channel: GuildBasedChannel) => {
     if (!isSyncableGuildChannel(channel)) return Effect.void;
 
-    return publishChannelDeletion(channel, "handleChannelDelete");
+    return publishChannelChange(channel, "handleChannelDelete", true);
   };
 
   const withOperationSpan = <A, E>(
@@ -536,32 +394,46 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
     handleGuildCreate: (guild: Guild) =>
       withOperationSpan(
         "DiscordSync_handleGuildCreate",
-        handleGuildCreate(guild),
+        withGuildLock(guild.id)(handleGuildCreate(guild)),
       ),
-    handleGuildUpdate: (oldGuild: Guild, newGuild: Guild) =>
+    handleGuildUpdate: (newGuild: Guild) =>
       withOperationSpan(
         "DiscordSync_handleGuildUpdate",
-        handleGuildUpdate(oldGuild, newGuild),
+        withGuildLock(newGuild.id)(
+          publish(RoutingKey.GUILDS_UPDATE, guildSnapshot(newGuild)),
+        ),
       ),
     handleGuildDelete: (guild: Guild) =>
       withOperationSpan(
         "DiscordSync_handleGuildDelete",
-        handleGuildDelete(guild),
+        withGuildLock(guild.id)(handleGuildDelete(guild)),
       ),
     handleGuildRoleCreate: (role: Role) =>
       withOperationSpan(
         "DiscordSync_handleGuildRoleCreate",
-        handleGuildRoleCreate(role),
+        publishRoleChange(
+          role,
+          publish(RoutingKey.GUILDS_CREATE_ROLE, rolePayload(role)),
+        ),
       ),
-    handleGuildRoleUpdate: (oldRole: Role, newRole: Role) =>
+    handleGuildRoleUpdate: (role: Role) =>
       withOperationSpan(
         "DiscordSync_handleGuildRoleUpdate",
-        handleGuildRoleUpdate(oldRole, newRole),
+        publishRoleChange(
+          role,
+          publish(RoutingKey.GUILDS_UPDATE_ROLE, rolePayload(role)),
+        ),
       ),
     handleGuildRoleDelete: (role: Role) =>
       withOperationSpan(
         "DiscordSync_handleGuildRoleDelete",
-        handleGuildRoleDelete(role),
+        publishRoleChange(
+          role,
+          publish(RoutingKey.GUILDS_DELETE_ROLE, {
+            guildId: role.guild.id,
+            id: role.id,
+          } satisfies GuildRoleDeleted),
+        ),
       ),
     handleChannelCreate: (channel: GuildBasedChannel) =>
       withOperationSpan(
@@ -584,7 +456,7 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
     refreshGuildChannels: (guildId: string) =>
       withOperationSpan(
         "DiscordBotRefreshGuildChannels",
-        coalescedGuildChannelsPayload(guildId),
+        inFlightRefreshes(guildId, loadGuildChannelsPayload(guildId)),
       ),
   };
 };

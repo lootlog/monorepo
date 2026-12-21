@@ -139,6 +139,7 @@ export const makeApiKeysRuntimeFactory = ({
       getUserRecentBattles: unused,
       getUserOpponentRecords: unused,
       listLiveBoards: unused,
+      claimDiscordDelivery: unused,
       claimLiveBoard: unused,
       finishLiveBoard: unused,
     }),

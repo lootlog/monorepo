@@ -54,7 +54,6 @@ export interface ComponentInvocation {
   readonly channelId: string;
   readonly messageId?: string;
   readonly discordId: string;
-  readonly messageOwnerDiscordId?: string | undefined;
   readonly customId: string;
   readonly values: ReadonlyArray<string>;
   readonly appPermissions: bigint;

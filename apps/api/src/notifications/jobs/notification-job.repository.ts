@@ -1,14 +1,16 @@
+import { NOTIFICATION_DELIVERY_ATTEMPTS } from "./dispatch-queue.js";
 import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
-import { selectNotificationJobsWithRelations } from "./notification-job-query.js";
+import { pick } from "es-toolkit";
 import { readNotificationRuleTargets } from "#src/notifications/targets/notification-target.repository";
 import {
   and,
   asc,
   desc,
   eq,
+  getColumns,
   gt,
   gte,
   inArray,
@@ -58,22 +60,25 @@ export type NotificationRuleWithTargets = NotificationStoredRule & {
   }>;
 };
 
-export type NotificationJobWithRelations = NotificationStoredJob & {
-  readonly rule: NotificationStoredRule;
-  readonly target: NotificationStoredTarget;
-};
-
 export type NotificationDeliveryUpdate = {
   readonly jobId: string;
   readonly targetId: number;
   readonly job: Partial<typeof notificationJobTable.$inferInsert>;
   readonly target: Partial<typeof notificationTargetTable.$inferInsert>;
-  readonly targetFirst?: boolean;
+  readonly attempt: number;
 };
 
-const eligibleJobForAttempt = (jobId: string, retrying: boolean) =>
+const eligibleJobForAttempt = (
+  jobId: string,
+  retrying: boolean,
+  expectedAttempt?: number,
+) =>
   and(
     eq(notificationJobTable.id, jobId),
+    expectedAttempt === undefined
+      ? undefined
+      : eq(notificationJobTable.attemptCount, expectedAttempt),
+    isNull(notificationJobTable.discordSendStartedAt),
     inArray(
       notificationJobTable.status,
       retrying ? ["PENDING", "BLOCKED", "PROCESSING"] : ["PENDING", "BLOCKED"],
@@ -86,7 +91,19 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
 
   const findJob = (jobId: string) =>
     database
-      .select()
+      .select(
+        pick(getColumns(notificationJobTable), [
+          "id",
+          "targetId",
+          "ruleId",
+          "ownerId",
+          "ownerType",
+          "sourceEntityId",
+          "sourceEntityType",
+          "status",
+          "attemptCount",
+        ]),
+      )
       .from(notificationJobTable)
       .where(eq(notificationJobTable.id, jobId))
       .limit(1)
@@ -97,38 +114,82 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         }),
       );
 
-  const findJobWithRelations = (jobId: string) =>
-    selectNotificationJobsWithRelations(database)
-      .where(eq(notificationJobTable.id, jobId))
-      .limit(1)
+  const findDispatchJob = (jobId: string, retrying: boolean) =>
+    database
+      .select({
+        ...pick(getColumns(notificationJobTable), [
+          "id",
+          "ruleId",
+          "ownerType",
+          "ownerId",
+          "sourceEntityType",
+          "payloadSnapshot",
+          "attemptCount",
+        ]),
+        rule: pick(getColumns(notificationRuleTable), [
+          "ownerType",
+          "ownerId",
+          "guildId",
+          "triggerType",
+          "world",
+          "scheduleIntervalType",
+          "name",
+          "filters",
+          "contentTemplate",
+        ]),
+        target: pick(getColumns(notificationTargetTable), [
+          "ownerType",
+          "ownerId",
+          "active",
+          "canSend",
+          "metadata",
+          "externalId",
+          "targetType",
+        ]),
+      })
+      .from(notificationJobTable)
+      .innerJoin(
+        notificationRuleTable,
+        eq(notificationJobTable.ruleId, notificationRuleTable.id),
+      )
+      .innerJoin(
+        notificationTargetTable,
+        eq(notificationJobTable.targetId, notificationTargetTable.id),
+      )
+      .where(eligibleJobForAttempt(jobId, retrying))
       .pipe(
         Effect.mapBoth({
-          onFailure: failure("notifications.jobStore.findWithRelations"),
-          onSuccess: (rows): NotificationJobWithRelations | null => {
-            const row = rows[0];
-
-            return row
-              ? {
-                  ...row.job,
-                  rule: row.rule,
-                  target: row.target,
-                }
-              : null;
-          },
+          onFailure: failure("notifications.jobStore.findDispatchJob"),
+          onSuccess: (rows) => rows[0] ?? null,
         }),
       );
 
-  const updateJob = (
-    jobId: string,
-    values: Partial<typeof notificationJobTable.$inferInsert>,
-  ) =>
-    database
-      .update(notificationJobTable)
-      .set({ ...values, updatedAt: new Date() })
-      .where(eq(notificationJobTable.id, jobId))
-      .pipe(Effect.mapError(failure("notifications.jobStore.update")));
+  const claimDiscordDelivery = Effect.fn("notifications.claimDiscordDelivery")(
+    function* (jobId: string, attempt: number) {
+      const now = new Date(yield* Clock.currentTimeMillis);
 
-  const claimJob = (jobId: string, retrying = false) =>
+      const claimed = yield* database
+        .update(notificationJobTable)
+        .set({ discordSendStartedAt: now, updatedAt: now })
+        .where(
+          and(
+            eq(notificationJobTable.id, jobId),
+            eq(notificationJobTable.status, "PROCESSING"),
+            eq(notificationJobTable.attemptCount, attempt),
+            isNull(notificationJobTable.discordSendStartedAt),
+          ),
+        )
+        .returning({ id: notificationJobTable.id });
+
+      return claimed.length > 0;
+    },
+  );
+
+  const claimJob = (
+    jobId: string,
+    retrying: boolean,
+    expectedAttempt: number,
+  ) =>
     database
       .update(notificationJobTable)
       .set({
@@ -137,7 +198,12 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         attemptCount: sql`${notificationJobTable.attemptCount} + 1`,
         updatedAt: new Date(),
       })
-      .where(eligibleJobForAttempt(jobId, retrying))
+      .where(
+        and(
+          eligibleJobForAttempt(jobId, retrying, expectedAttempt),
+          lt(notificationJobTable.attemptCount, NOTIFICATION_DELIVERY_ATTEMPTS),
+        ),
+      )
       .returning({ id: notificationJobTable.id })
       .pipe(
         Effect.mapBoth({
@@ -162,6 +228,7 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
           eq(notificationJobTable.id, jobId),
           inArray(notificationJobTable.status, ["PROCESSING", "PENDING"]),
           eq(notificationJobTable.attemptCount, attemptCount),
+          isNull(notificationJobTable.discordSendStartedAt),
         ),
       )
       .returning({ id: notificationJobTable.id })
@@ -172,7 +239,12 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         }),
       );
 
-  const blockJob = (jobId: string, reason: string, retrying = false) =>
+  const blockJob = (
+    jobId: string,
+    reason: string,
+    retrying: boolean,
+    expectedAttempt: number,
+  ) =>
     database
       .update(notificationJobTable)
       .set({
@@ -181,10 +253,18 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         lastError: reason,
         updatedAt: new Date(),
       })
-      .where(eligibleJobForAttempt(jobId, retrying))
-      .pipe(Effect.mapError(failure("notifications.jobStore.block")));
+      .where(eligibleJobForAttempt(jobId, retrying, expectedAttempt))
+      .pipe(
+        Effect.asVoid,
+        Effect.mapError(failure("notifications.jobStore.block")),
+      );
 
-  const cancelJob = (jobId: string, reason: string, retrying = false) =>
+  const cancelJob = (
+    jobId: string,
+    reason: string,
+    retrying: boolean,
+    expectedAttempt: number,
+  ) =>
     database
       .update(notificationJobTable)
       .set({
@@ -194,7 +274,7 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         processedAt: new Date(),
         updatedAt: new Date(),
       })
-      .where(eligibleJobForAttempt(jobId, retrying))
+      .where(eligibleJobForAttempt(jobId, retrying, expectedAttempt))
       .returning({ id: notificationJobTable.id })
       .pipe(
         Effect.mapBoth({
@@ -202,6 +282,62 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
           onFailure: failure("notifications.jobStore.cancel"),
         }),
       );
+
+  const recoverInterruptedDispatches = (
+    unclaimedBefore: Date,
+    startedBefore: Date,
+    now: Date,
+    limit: number,
+  ) => {
+    const jobs = notificationJobTable;
+
+    const abandoned = database
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(
+        and(
+          eq(jobs.status, "PROCESSING"),
+          or(
+            lt(jobs.discordSendStartedAt, startedBefore),
+            and(
+              isNull(jobs.discordSendStartedAt),
+              lt(jobs.updatedAt, unclaimedBefore),
+            ),
+          ),
+        ),
+      )
+      .orderBy(asc(jobs.updatedAt), asc(jobs.id))
+      .limit(limit)
+      .for("update", { skipLocked: true });
+
+    const retry = and(
+      isNull(jobs.discordSendStartedAt),
+      lt(jobs.attemptCount, NOTIFICATION_DELIVERY_ATTEMPTS),
+    );
+
+    return database
+      .update(jobs)
+      .set({
+        status: sql`case when ${retry} then 'PENDING' else 'FAILED'::"NotificationJobStatus" end`,
+        lastError: sql`case when ${isNull(jobs.discordSendStartedAt)} then 'Discord dispatch interrupted' else 'Discord delivery outcome unknown' end`,
+        processedAt: sql`case when ${retry} then null else ${now.toISOString()}::timestamp end`,
+        updatedAt: now,
+      })
+      .where(inArray(jobs.id, abandoned))
+      .returning({
+        id: jobs.id,
+        status: jobs.status,
+        ownerType: jobs.ownerType,
+        ownerId: jobs.ownerId,
+        ruleId: jobs.ruleId,
+        sourceEntityType: jobs.sourceEntityType,
+      })
+      .pipe(
+        Effect.mapError(
+          failure("notifications.jobStore.recoverInterruptedDispatches"),
+        ),
+      );
+  };
 
   const findOverdue = (before: Date, limit: number) =>
     database
@@ -308,29 +444,33 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
     database
       .transaction((transaction) =>
         Effect.gen(function* () {
-          const target = transaction
+          const updatedAt = new Date(yield* Clock.currentTimeMillis);
+
+          const changed = yield* transaction
+            .update(notificationJobTable)
+            .set({ ...options.job, updatedAt })
+            .where(
+              and(
+                eq(notificationJobTable.id, options.jobId),
+                isNotNull(notificationJobTable.discordSendStartedAt),
+                options.job.status === "SENT"
+                  ? inArray(notificationJobTable.status, [
+                      "PROCESSING",
+                      "FAILED",
+                    ])
+                  : eq(notificationJobTable.status, "PROCESSING"),
+                eq(notificationJobTable.attemptCount, options.attempt),
+              ),
+            )
+            .returning({ id: notificationJobTable.id });
+
+          if (!changed.length) return false;
+          yield* transaction
             .update(notificationTargetTable)
-            .set({
-              ...options.target,
-              updatedAt: new Date(yield* Clock.currentTimeMillis),
-            })
+            .set({ ...options.target, updatedAt })
             .where(eq(notificationTargetTable.id, options.targetId));
 
-          const job = transaction
-            .update(notificationJobTable)
-            .set({
-              ...options.job,
-              updatedAt: new Date(yield* Clock.currentTimeMillis),
-            })
-            .where(eq(notificationJobTable.id, options.jobId));
-
-          if (options.targetFirst ?? true) {
-            yield* target;
-            yield* job;
-          } else {
-            yield* job;
-            yield* target;
-          }
+          return true;
         }),
       )
       .pipe(
@@ -425,47 +565,52 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
     statuses: readonly NotificationJobStatus[],
     offset: number,
   ) =>
-    Effect.gen(function* () {
-      const stale = yield* database
-        .select({ id: notificationJobTable.id })
-        .from(notificationJobTable)
-        .where(
-          and(
-            eq(notificationJobTable.ownerType, ownerType),
-            eq(notificationJobTable.ownerId, ownerId),
-            inArray(notificationJobTable.status, [...statuses]),
-          ),
-        )
-        .orderBy(desc(notificationJobTable.updatedAt))
-        .offset(offset);
-
-      if (stale.length === 0) return;
-      yield* database.delete(notificationJobTable).where(
+    database
+      .delete(notificationJobTable)
+      .where(
         inArray(
           notificationJobTable.id,
-          stale.map(({ id }) => id),
+          database
+            .select({ id: notificationJobTable.id })
+            .from(notificationJobTable)
+            .where(
+              and(
+                eq(notificationJobTable.ownerType, ownerType),
+                eq(notificationJobTable.ownerId, ownerId),
+                inArray(notificationJobTable.status, [...statuses]),
+              ),
+            )
+            .orderBy(
+              desc(notificationJobTable.updatedAt),
+              desc(notificationJobTable.id),
+            )
+            .offset(offset),
         ),
+      )
+      .pipe(
+        Effect.asVoid,
+        Effect.mapError(failure("notifications.jobStore.prune")),
       );
-    }).pipe(Effect.mapError(failure("notifications.jobStore.prune")));
 
   return {
     advanceRule,
     blockJob,
     cancelJob,
     findStalledRecurringRules,
+    claimDiscordDelivery,
     claimJob,
+    recoverInterruptedDispatches,
     closeMissed,
     cycleStatuses,
     failClaim,
     findJob,
-    findJobWithRelations,
+    findDispatchJob,
     findOverdue,
     findRule,
     findRules,
     findTimers,
     prune,
     recordDelivery,
-    updateJob,
   };
 };
 

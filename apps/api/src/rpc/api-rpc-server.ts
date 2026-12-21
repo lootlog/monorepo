@@ -32,6 +32,7 @@ import {
 import { HttpApiClient } from "effect/http-api";
 import type { DocumentListResponse } from "#src/contracts/docs/schemas";
 import { ApiDatabase } from "#src/database/drizzle/database";
+import { makeNotificationJobStore } from "#src/notifications/jobs/notification-job.repository";
 import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import {
   CharacterAurasData,
@@ -195,6 +196,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
 
       const auras = yield* CharacterAurasData;
       const database = yield* ApiDatabase;
+      const { claimDiscordDelivery } = makeNotificationJobStore(database);
       const organizations = yield* OrganizationOperatorData;
       const plans = yield* UserPlansData;
       const features = yield* PlatformFeaturesData;
@@ -689,6 +691,10 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           callBattlelogRpc((client) => client.userRecentBattles(query)),
         getUserOpponentRecords: ({ discordId: _discordId, ...query }) =>
           callBattlelogRpc((client) => client.userOpponentRecords(query)),
+        claimDiscordDelivery: ({ jobId, attempt }) =>
+          claimDiscordDelivery(jobId, attempt).pipe(
+            unavailable("Discord delivery claim failed"),
+          ),
         ...makeLiveBoardHandlers(database),
       });
 

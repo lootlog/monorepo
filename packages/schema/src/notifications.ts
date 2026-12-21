@@ -118,15 +118,10 @@ export const NotificationTargetTypeSchema = Schema.Literals(
 );
 
 export const DiscordNotificationSendCommandSchema = Schema.Struct({
-  notificationJobId: Schema.String,
-  provider: NotificationProviderSchema,
-  ownerType: NotificationOwnerTypeSchema,
-  ownerId: Schema.String,
-  guildId: Schema.optionalKey(Schema.NullOr(Schema.String)),
-  content: Schema.optionalKey(Schema.String),
-  title: Schema.String,
-  message: Schema.String,
-  metadata: Schema.optionalKey(Schema.Record(Schema.String, Schema.Json)),
+  notificationJobId: Schema.NonEmptyString,
+  attempt: Schema.Int.check(Schema.isGreaterThan(0)),
+  guildId: Schema.NullOr(Schema.NonEmptyString),
+  content: Schema.String,
   allowedMentions: Schema.optionalKey(
     Schema.Struct({
       parse: Schema.optionalKey(
@@ -140,7 +135,6 @@ export const DiscordNotificationSendCommandSchema = Schema.Struct({
     }),
   ),
   target: Schema.Struct({
-    targetId: Schema.String,
     externalId: Schema.String,
     targetType: NotificationTargetTypeSchema,
   }),
@@ -163,7 +157,13 @@ export const DiscordNotificationSendCommandSchema = Schema.Struct({
   ),
   createThread: Schema.optionalKey(Schema.Boolean),
   threadName: Schema.optionalKey(Schema.String),
-  editMessageId: Schema.optionalKey(Schema.String),
+});
+
+export const DiscordNotificationEditCommandSchema = Schema.Struct({
+  guildId: Schema.NonEmptyString,
+  channelId: Schema.NonEmptyString,
+  editMessageId: Schema.NonEmptyString,
+  content: Schema.NonEmptyString,
 });
 
 export type DiscordNotificationSendCommand =
@@ -236,6 +236,7 @@ export type LootDrawResolvedNotificationEvent =
 
 export const DiscordNotificationDeliveryResultSchema = Schema.Struct({
   notificationJobId: Schema.NonEmptyString,
+  attempt: Schema.Int.check(Schema.isGreaterThan(0)),
   success: Schema.Boolean,
   retryable: Schema.Boolean,
   providerMessageId: Schema.optional(Schema.NullOr(Schema.String)),

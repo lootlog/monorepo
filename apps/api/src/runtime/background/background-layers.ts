@@ -119,23 +119,7 @@ export const RabbitConsumers = Layer.effectDiscard(
       editDiscordMessage: (payload) =>
         rabbit
           .publish(
-            eventMessage(RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND, {
-              notificationJobId: payload.jobId,
-              provider: "DISCORD",
-              ownerType: payload.ownerType,
-              ownerId: payload.ownerId,
-              guildId: payload.guildId,
-              title: payload.title,
-              message: payload.content,
-              content: payload.content,
-              target: {
-                targetId: String(payload.targetId),
-                externalId: payload.targetExternalId,
-                targetType: payload.targetType,
-              },
-              editMessageId: payload.editMessageId,
-              allowedMentions: { parse: [] },
-            }),
+            eventMessage(RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND, payload),
           )
           .pipe(Effect.asVoid),
     });

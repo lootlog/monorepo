@@ -6,7 +6,11 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import { npcIconUrl } from "@lootlog/domain/npc-icon";
-import { getTimerSortTimeLeft, getTimerTimeLeft } from "@lootlog/domain/timers";
+import {
+  canResetTimerNpc,
+  getTimerSortTimeLeft,
+  getTimerTimeLeft,
+} from "@lootlog/domain/timers";
 import type { RpcGuildTimer } from "@lootlog/rpc/api";
 import { Clock, Effect } from "effect";
 import { BotConfig } from "#src/config/bot-config";
@@ -49,30 +53,51 @@ const TIMER_NPC_TYPES = [
 
 type Timer = typeof RpcGuildTimer.Type;
 
-const readCurrentTimers = (session: MemberSession, world?: string) =>
-  Effect.gen(function* () {
-    const timers = yield* session.api.listGuildTimers(world);
+const remainingTime = (timer: Timer, now: number) =>
+  timer.deletedAt ? 0 : getTimerSortTimeLeft(getTimerTimeLeft(timer, now));
 
-    const now = yield* Clock.currentTimeMillis;
+export const readCurrentTimers = Effect.fnUntraced(function* (
+  session: MemberSession,
+  world?: string,
+  type?: string | null,
+) {
+  const timers = yield* session.api.listGuildTimers(world);
+  const now = yield* Clock.currentTimeMillis;
+  const active = [];
 
-    return timers
-      .filter(
-        (timer) =>
-          !timer.deletedAt && new Date(timer.maxSpawnTime).getTime() > now,
-      )
-      .sort(
-        (left, right) =>
-          getTimerSortTimeLeft(getTimerTimeLeft(left, now)) -
-          getTimerSortTimeLeft(getTimerTimeLeft(right, now)),
-      );
-  });
+  for (const timer of timers) {
+    if (type !== null && type !== undefined && timer.npc.type !== type)
+      continue;
+    const remaining = remainingTime(timer, now);
+
+    if (remaining > 0) active.push({ timer, remaining });
+  }
+
+  return active
+    .sort((a, b) => a.remaining - b.remaining)
+    .map(({ timer }) => timer);
+});
+
+const findTimer = Effect.fnUntraced(function* (
+  session: MemberSession,
+  world: string,
+  target: string,
+) {
+  const timers = yield* session.api.listGuildTimers(world);
+  const now = yield* Clock.currentTimeMillis;
+
+  return timers.find(
+    (timer) =>
+      timerChoiceValue(timer) === target && remainingTime(timer, now) > 0,
+  );
+});
 
 const openEntranceClosesAt = (timer: Timer, now: number) =>
   timer.entranceClosesAt && new Date(timer.entranceClosesAt).getTime() > now
     ? timer.entranceClosesAt
     : null;
 
-const spawnWindow = (timer: Timer, now: number) => {
+export const spawnWindow = (timer: Timer, now: number) => {
   const entranceClosesAt = openEntranceClosesAt(timer, now);
 
   if (entranceClosesAt) {
@@ -102,11 +127,13 @@ const buildTimersPageReply = (
   },
 ): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
-    const now = yield* Clock.currentTimeMillis;
-
-    const timers = (yield* readCurrentTimers(session, options.world)).filter(
-      (timer) => options.type === null || timer.npc.type === options.type,
+    const timers = yield* readCurrentTimers(
+      session,
+      options.world,
+      options.type,
     );
+
+    const now = yield* Clock.currentTimeMillis;
 
     const totalPages = Math.max(1, Math.ceil(timers.length / TIMERS_PER_PAGE));
     const page = Math.min(Math.max(0, options.page), totalPages - 1);
@@ -253,11 +280,11 @@ export const timerCommand: SlashCommand = {
       const session = yield* memberSession(invocation);
       const selected = invocation.options.string("npc") ?? "";
       const [world] = selected.split("|");
-      const now = yield* Clock.currentTimeMillis;
 
-      const timer = (yield* readCurrentTimers(session, world)).find(
-        (candidate) => timerChoiceValue(candidate) === selected,
-      );
+      if (!world || !selected.includes("|"))
+        return { content: COMMAND_TEXT.timer.notFound };
+      const timer = yield* findTimer(session, world, selected);
+      const now = yield* Clock.currentTimeMillis;
 
       if (!timer) return { content: COMMAND_TEXT.timer.notFound };
 
@@ -294,30 +321,31 @@ export const timerCommand: SlashCommand = {
 
       if (timer.wasReset) embed.setFooter({ text: COMMAND_TEXT.timer.reset });
 
-      const actionTarget = `${timer.world}|${timer.timerKey}`;
-      const resetCustomId = `${TIMER_ACTION_PREFIX}:rst:${actionTarget}`;
-      const deleteCustomId = `${TIMER_ACTION_PREFIX}:del:${actionTarget}`;
-
-      const canAttachActions =
-        resetCustomId.length <= 100 && deleteCustomId.length <= 100;
+      const resetCustomId = `${TIMER_ACTION_PREFIX}:rst:${selected}`;
+      const deleteCustomId = `${TIMER_ACTION_PREFIX}:del:${selected}`;
 
       const components: ActionRowBuilder<MessageActionRowComponentBuilder>[] =
         [];
 
-      if (canAttachActions) {
-        components.push(
-          new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-            new ButtonBuilder()
-              .setCustomId(resetCustomId)
-              .setLabel(COMMAND_TEXT.actions.resetTimer)
-              .setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder()
-              .setCustomId(deleteCustomId)
-              .setLabel(COMMAND_TEXT.actions.deleteTimer)
-              .setStyle(ButtonStyle.Danger),
-          ),
+      const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
+
+      if (resetCustomId.length <= 100 && canResetTimerNpc(timer.npc))
+        row.addComponents(
+          new ButtonBuilder()
+            .setCustomId(resetCustomId)
+            .setLabel(COMMAND_TEXT.actions.resetTimer)
+            .setStyle(ButtonStyle.Secondary),
         );
-      }
+
+      if (deleteCustomId.length < 100)
+        row.addComponents(
+          new ButtonBuilder()
+            .setCustomId(deleteCustomId)
+            .setLabel(COMMAND_TEXT.actions.deleteTimer)
+            .setStyle(ButtonStyle.Danger),
+        );
+
+      if (row.components.length) components.push(row);
 
       components.push(...openInLootlog(webAppUrl, session.guildId, "/timers"));
 
@@ -355,39 +383,15 @@ export const timerActionComponentHandler: ComponentHandler = {
         };
       }
 
-      if (action === "del") {
-        const current = (yield* readCurrentTimers(session, world)).find(
-          (candidate) => candidate.timerKey === timerKey,
-        );
+      if (action !== "del" && action !== "delc")
+        return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+      const current = yield* findTimer(session, world, target);
 
-        const npcName = current ? escapeMarkdown(current.npc.name) : timerKey;
-        const confirmId = `${TIMER_ACTION_PREFIX}:delc:${world}|${timerKey}`;
-
-        if (confirmId.length > 100) {
-          return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
-        }
-
-        return {
-          content: `⚠️ Czy na pewno chcesz usunąć timer **${npcName}** (${escapeMarkdown(world)})?`,
-          components: [
-            new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-              new ButtonBuilder()
-                .setCustomId(confirmId)
-                .setLabel("Potwierdź usunięcie")
-                .setStyle(ButtonStyle.Danger),
-            ),
-          ],
-          ephemeral: true,
-        };
-      }
+      if (!current)
+        return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+      const npcName = escapeMarkdown(current.npc.name);
 
       if (action === "delc") {
-        const current = (yield* readCurrentTimers(session, world)).find(
-          (candidate) => candidate.timerKey === timerKey,
-        );
-
-        const npcName = current ? escapeMarkdown(current.npc.name) : timerKey;
-
         yield* session.api.deleteGuildTimer(timerKey, world);
 
         return {
@@ -396,6 +400,23 @@ export const timerActionComponentHandler: ComponentHandler = {
         };
       }
 
-      return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+      const confirmId = `${TIMER_ACTION_PREFIX}:delc:${world}|${timerKey}`;
+
+      if (confirmId.length > 100) {
+        return { content: COMMAND_TEXT.timer.notFound, ephemeral: true };
+      }
+
+      return {
+        content: `⚠️ Czy na pewno chcesz usunąć timer **${npcName}** (${escapeMarkdown(world)})?`,
+        components: [
+          new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+            new ButtonBuilder()
+              .setCustomId(confirmId)
+              .setLabel("Potwierdź usunięcie")
+              .setStyle(ButtonStyle.Danger),
+          ),
+        ],
+        ephemeral: true,
+      };
     }),
 };

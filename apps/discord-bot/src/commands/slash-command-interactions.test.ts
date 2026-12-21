@@ -102,6 +102,7 @@ const apiWeb = HttpRouter.toWebHandler(
       spanPrefix: "test.rpc",
       handlers: ApiRpcGroup.toLayer({
         getUserGuildPermissions: unused,
+        claimDiscordDelivery: unused,
         getGuildByIdOrVanityUrl: unused,
         getUserAccessibleGuilds: unused,
         getUserLimits: unused,
@@ -679,7 +680,43 @@ describe("slash commands", () => {
     },
   );
 
-  it("lists only timers whose spawn window is still open, soonest first", async () => {
+  it("does not replay a timer reset after an ambiguous RPC failure", async () => {
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      resetGuildTimer: () => Effect.fail(new RpcUnavailableError()),
+    };
+
+    const reply = await Effect.runPromise(
+      answerComponent({
+        guildId,
+        channelId: "chan-1",
+        discordId,
+        customId: "ll:ta:rst:Aldous|1:Hero",
+        values: [],
+        appPermissions: 0n,
+      }).pipe(Effect.provide(services)),
+    );
+
+    expect(reply.content).toBe(FAILURE_MESSAGES.unavailable);
+    expect(
+      rpcCalls.filter(({ method }) => method === "api.resetGuildTimer"),
+    ).toHaveLength(1);
+  });
+
+  it("keeps a reset at the Discord ID limit without offering an impossible confirmation", async () => {
+    const key = "1:".padEnd(100 - "ll:ta:rst:Aldous|".length, "x");
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildTimers: () =>
+        Effect.succeed([{ ...timer("Hero", 1, 5), timerKey: key }]),
+    };
+    const reply = await invoke("timer", { strings: { npc: `Aldous|${key}` } });
+    const buttons = JSON.stringify(reply.components);
+    expect(buttons).toContain(`ll:ta:rst:Aldous|${key}`);
+    expect(buttons).not.toContain("ll:ta:del:");
+  });
+
+  it("orders active entrances and remaining spawn windows by time left", async () => {
     rpcOverrides = {
       getMemberIdentity: linkedMember,
       listGuildTimers: () =>
@@ -688,14 +725,16 @@ describe("slash commands", () => {
           timer("Expired", -20, -5),
           { ...timer("Deleted", 5, 10), deletedAt: at(-1) },
           timer("Open", -5, 5),
+          { ...timer("Entrance", -5, -2), entranceClosesAt: at(1) },
         ]),
     };
 
     const lines = description(await invoke("timery")).split("\n");
 
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toContain("Open");
-    expect(lines[1]).toContain("Later");
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toContain("Entrance");
+    expect(lines[1]).toContain("Open");
+    expect(lines[2]).toContain("Later");
   });
 
   it("lists the newest loots from the API's loots page", async () => {
@@ -1378,7 +1417,6 @@ describe("slash commands", () => {
         guildId,
         channelId: "chan-1",
         discordId,
-        messageOwnerDiscordId: "author",
         customId: "ll:ev:map:event-1",
         values: ["u:map"],
         appPermissions: 0n,
@@ -1391,49 +1429,72 @@ describe("slash commands", () => {
     );
   });
 
-  it("keeps a public timer list intact when pagination fails", async () => {
-    const client = new Client({ intents: [] });
+  it.each(["refused", "owner", "unknown"] as const)(
+    "protects public messages and waits for Discord acknowledgment (%s)",
+    async (mode) => {
+      const client = new Client({ intents: [] });
 
-    try {
-      const completed = Promise.withResolvers<void>();
-      registerSlashCommands(client, (effect) => {
-        void Effect.runPromise(effect.pipe(Effect.provide(services))).then(
-          completed.resolve,
-          completed.reject,
-        );
-      });
-      const editReply = mock(async () => undefined);
-      const followUp = mock(async () => undefined);
-
-      for (const listener of client.listeners(Events.InteractionCreate)) {
-        listener({
-          inGuild: () => true,
-          isChatInputCommand: () => false,
-          isAutocomplete: () => false,
-          isButton: () => true,
-          isStringSelectMenu: () => false,
-          guildId,
-          channelId: "chan-1",
-          message: { id: "board" },
-          user: { id: discordId },
-          customId: "ll:tm:1:|",
-          appPermissions: { bitfield: 0n },
-          memberPermissions: { bitfield: 0n },
-          deferUpdate: async () => undefined,
-          editReply,
-          followUp,
+      try {
+        const completed = Promise.withResolvers<void>();
+        registerSlashCommands(client, (effect) => {
+          void Effect.runPromise(effect.pipe(Effect.provide(services))).then(
+            completed.resolve,
+            completed.reject,
+          );
         });
-      }
+        const editReply = mock(async () => undefined);
+        const followUp = mock(async () => undefined);
 
-      await completed.promise;
-      expect(editReply).not.toHaveBeenCalled();
-      expect(followUp).toHaveBeenCalledWith(
-        expect.objectContaining({ flags: MessageFlags.Ephemeral }),
-      );
-    } finally {
-      await client.destroy();
-    }
-  });
+        const deferReply = mock(async () => {
+          if (mode === "refused") throw new Error("Already acknowledged");
+        });
+
+        for (const listener of client.listeners(Events.InteractionCreate)) {
+          listener({
+            inGuild: () => true,
+            isChatInputCommand: () => false,
+            isAutocomplete: () => false,
+            isButton: () => true,
+            isStringSelectMenu: () => false,
+            guildId,
+            channelId: "chan-1",
+            message: {
+              id: "board",
+              interactionMetadata:
+                mode === "owner" ? { user: { id: discordId } } : undefined,
+              flags: { has: () => false },
+            },
+            user: { id: discordId },
+            customId:
+              mode === "refused" ? "ll:ta:rst:Aldous|1:Hero" : "ll:tm:1:|",
+            appPermissions: { bitfield: 0n },
+            memberPermissions: { bitfield: 0n },
+            deferReply,
+            deferUpdate: async () => undefined,
+            editReply,
+            followUp,
+          });
+        }
+
+        await completed.promise;
+
+        if (mode === "refused") {
+          expect(rpcCalls).toEqual([]);
+        } else if (mode === "unknown") {
+          expect(deferReply).toHaveBeenCalledWith({
+            flags: MessageFlags.Ephemeral,
+          });
+        } else {
+          expect(editReply).not.toHaveBeenCalled();
+          expect(followUp).toHaveBeenCalledWith(
+            expect.objectContaining({ flags: MessageFlags.Ephemeral }),
+          );
+        }
+      } finally {
+        await client.destroy();
+      }
+    },
+  );
 
   it("handles interactive ranking period switch and user context stats", async () => {
     rpcOverrides = {
@@ -1482,6 +1543,8 @@ describe("slash commands", () => {
 });
 
 describe("Discord live boards", () => {
+  const guildId = "123456789012345677";
+
   const identity = {
     guildId,
     channelId: "123456789012345678",
@@ -1504,13 +1567,17 @@ describe("Discord live boards", () => {
     digest: null,
   };
 
-  const clientForBoard = () => {
+  const clientForBoard = async () => {
     const client = new Client({ intents: [] });
-    spyOn(client.rest, "get").mockResolvedValue({
-      id: board.channelId,
-      type: ChannelType.DM,
-      recipients: [],
-    });
+    spyOn(client.rest, "get")
+      .mockResolvedValueOnce({ id: guildId })
+      .mockResolvedValue({
+        id: board.channelId,
+        type: ChannelType.GuildText,
+        guild_id: guildId,
+      });
+
+    await client.guilds.fetch(guildId);
 
     return client;
   };
@@ -1526,8 +1593,8 @@ describe("Discord live boards", () => {
     );
 
   let client: Client;
-  beforeEach(() => {
-    client = clientForBoard();
+  beforeEach(async () => {
+    client = await clientForBoard();
     rpcOverrides = {
       getMemberIdentity: linkedMember,
       listGuildTimers: () => Effect.succeed([]),
@@ -1538,6 +1605,27 @@ describe("Discord live boards", () => {
   });
   afterEach(async () => {
     await client.destroy();
+  });
+
+  it("refuses to edit a direct message with Organization data", async () => {
+    spyOn(client.rest, "get").mockResolvedValue({
+      id: board.channelId,
+      type: ChannelType.DM,
+      recipients: [],
+    });
+
+    const patch = spyOn(client.rest, "patch").mockResolvedValue({
+      id: board.messageId,
+      channel_id: board.channelId,
+    });
+
+    await Effect.runPromise(
+      makeLiveBoards(client)
+        .refreshBoard({ ...identity, messageId: null })
+        .pipe(Effect.provide(services)),
+    );
+
+    expect(patch).not.toHaveBeenCalled();
   });
 
   it("only replaces a board after Discord confirms the original message is missing", async () => {
@@ -1668,10 +1756,17 @@ describe("Discord live boards", () => {
 
   it("uses the last successful digest to skip identical edits across bot instances", async () => {
     let digest: string | null = null;
+    let offline = true;
     rpcOverrides = {
       ...rpcOverrides,
       claimLiveBoard: () => Effect.succeed({ ...claimed, digest }),
       finishLiveBoard: (payload) => {
+        if (offline) {
+          offline = false;
+
+          return Effect.fail(new RpcUnavailableError());
+        }
+
         if (payload.action === "save") digest = payload.digest;
 
         return Effect.succeed(true);
@@ -1691,6 +1786,8 @@ describe("Discord live boards", () => {
       );
 
     expect((await refresh()).status).toBe("updated");
+
+    setSystemTime(new Date(at(1)));
     expect((await refresh()).status).toBe("unchanged");
     expect(patch).toHaveBeenCalledTimes(1);
     rpcOverrides = {

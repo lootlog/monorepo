@@ -71,6 +71,7 @@ describe("Activity permissions", () => {
       getUserRecentBattles: unused,
       getUserOpponentRecords: unused,
       listLiveBoards: unused,
+      claimDiscordDelivery: unused,
       claimLiveBoard: unused,
       finishLiveBoard: unused,
     });

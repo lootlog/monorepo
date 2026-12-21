@@ -2,13 +2,12 @@ import { makeRpcClient } from "@lootlog/rpc/client";
 import { DiscordBotRpcGroup } from "@lootlog/rpc/discord-bot";
 import { makeRpcTestHttpClient, testRpcUpstream } from "@lootlog/rpc/testing";
 import { describe, expect, mock, test } from "bun:test";
-import { Client } from "discord.js";
+import { HttpRouter, HttpServer } from "effect/http";
 import { Effect, Layer } from "effect";
 import {
   BotRpcHandlers,
   BotServices,
-  makeBotHttpBoundary,
-  type BotServicesValue,
+  BotHttpRoutes,
 } from "../src/bot-application.js";
 
 const syncState = (guildId: string) => ({
@@ -26,33 +25,13 @@ const syncState = (guildId: string) => ({
   updatedAt: "2026-09-03T00:00:00.000Z",
 });
 
-const services = (): BotServicesValue => ({
-  client: new Client({ intents: [] }),
+const services = (): BotServices["Service"] => ({
   delivery: {
+    editNotification: () => Effect.die("Unexpected edit"),
     sendNotification: () =>
       Effect.die(new Error("Unexpected notification send in HTTP test")),
   },
   sync: {
-    handleClientReady: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildCreate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildUpdate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildDelete: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildRoleCreate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildRoleUpdate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleGuildRoleDelete: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleChannelCreate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleChannelUpdate: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
-    handleChannelDelete: () =>
-      Effect.die(new Error("Unexpected Discord event in HTTP test")),
     refreshGuildChannels: mock((guildId: string) =>
       Effect.succeed({
         guildId,
@@ -61,18 +40,8 @@ const services = (): BotServicesValue => ({
       }),
     ),
   },
-  scheduledEvents: {
-    syncGuildScheduledEvent: mock(() =>
-      Effect.succeed({
-        scheduledEventId: "ev-1",
-        url: "https://discord.com/events/guild-1/ev-1",
-      }),
-    ),
-  },
+  rest: { post: mock(async () => ({ id: "ev-1" })) },
   liveBoards: {
-    publishBoard: () => Effect.succeed("saved"),
-    removeBoard: () => Effect.succeed("missing"),
-    refreshBoard: () => Effect.die(new Error("Unexpected live board refresh")),
     scheduleGuildRefresh: () => {},
   },
   runInteraction: () => {},
@@ -80,7 +49,10 @@ const services = (): BotServicesValue => ({
 
 describe("Discord bot HTTP & RPC contracts", () => {
   test("serves health over HTTP", async () => {
-    const boundary = makeBotHttpBoundary(services());
+    const boundary = HttpRouter.toWebHandler(
+      BotHttpRoutes.pipe(Layer.provide(HttpServer.layerServices)),
+      { disableLogger: true },
+    );
 
     const response = await boundary.handler(
       new Request("http://localhost/healthz"),
@@ -91,9 +63,11 @@ describe("Discord bot HTTP & RPC contracts", () => {
     expect(await response.text()).toBe("OK");
   });
 
-  test("serves guild channel refresh over RPC", async () => {
+  test("refreshes channels and creates a guild-only Discord event over RPC", async () => {
+    const bot = services();
+
     const handlers = BotRpcHandlers.pipe(
-      Layer.provide(Layer.succeed(BotServices, services())),
+      Layer.provide(Layer.succeed(BotServices, bot)),
     );
 
     const result = await Effect.runPromise(
@@ -101,6 +75,15 @@ describe("Discord bot HTTP & RPC contracts", () => {
         const client = yield* makeRpcClient(DiscordBotRpcGroup, {
           ...testRpcUpstream,
           spanPrefix: "test.rpc-client",
+        });
+
+        yield* client.createGuildScheduledEvent({
+          guildId: "guild-1",
+          name: "Event",
+          description: "Aldous",
+          location: "https://lootlog.test/guild-1/events/1",
+          startsAt: "2030-01-01T10:00:00.000Z",
+          endsAt: "2030-01-01T11:00:00.000Z",
         });
 
         return yield* client.refreshGuildChannels({ guildId: "guild-1" });
@@ -112,6 +95,20 @@ describe("Discord bot HTTP & RPC contracts", () => {
       ),
     );
 
+    expect(bot.rest.post).toHaveBeenCalledWith(
+      "/guilds/guild-1/scheduled-events",
+      expect.objectContaining({
+        body: expect.objectContaining({
+          privacy_level: 2,
+          entity_type: 3,
+          entity_metadata: {
+            location: "https://lootlog.test/guild-1/events/1",
+          },
+          scheduled_start_time: "2030-01-01T10:00:00.000Z",
+          scheduled_end_time: "2030-01-01T11:00:00.000Z",
+        }),
+      }),
+    );
     expect(result).toEqual({
       guildId: "guild-1",
       channels: [],

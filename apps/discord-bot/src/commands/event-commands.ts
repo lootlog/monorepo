@@ -82,58 +82,48 @@ const leaderLine = (
     ? `${label}: **${escapeMarkdown(leader.winner.member.name)}** (${format(leader.winner.primaryValue)})`
     : null;
 
-const readRanking = (session: MemberSession, event: LootlogEvent) =>
-  session.api.getEventRanking(event.id);
-
 const rankingReply = (
   session: MemberSession,
   event: LootlogEvent,
   ownDiscordId: string,
 ): Effect.Effect<CommandReply, CommandFailure> =>
   Effect.gen(function* () {
-    const ranking = yield* readRanking(session, event);
+    const ranking = yield* session.api.getEventRanking(event.id);
 
-    const heroNames = [
-      ...new Set([
-        ...event.heroNpcs.map((hero) => hero.npcName),
-        ...ranking.map((entry) => entry.heroNpcName),
-      ]),
-    ];
+    const byHero = Array.groupBy(ranking, (entry) => entry.heroNpcName);
+    const heroNames = new Set(event.heroNpcs.map((hero) => hero.npcName));
+    const rankedHeroes = Object.keys(byHero);
 
-    const heroFields = heroNames.flatMap((heroName) => {
-      const entries = ranking.filter((entry) => entry.heroNpcName === heroName);
+    for (const name of rankedHeroes) heroNames.add(name);
 
-      return entries.length === 0
-        ? []
-        : [
-            {
-              name: heroName.slice(0, MAX_FIELD_NAME_LENGTH),
-              value: rankedLines(entries, {
-                limit: RANKING_PER_HERO,
-                name: (entry) => escapeMarkdown(entry.member.name),
-                detail: (entry) =>
-                  COMMAND_TEXT.events.points(
-                    entry.totalPoints,
-                    entry.totalKills,
-                  ),
-                isOwn: (entry) => entry.member.id === session.memberId,
-                ownDiscordId,
-              }).join("\n"),
-            },
-          ];
-    });
-
-    const fields: typeof heroFields = [];
+    const fields = [];
     let characters = 0;
 
-    for (const field of heroFields) {
+    for (const heroName of heroNames) {
+      if (fields.length === MAX_RANKING_FIELDS) break;
+
+      if (!Object.hasOwn(byHero, heroName)) continue;
+      const entries = byHero[heroName];
+
+      if (!entries) continue;
+
+      const field = {
+        name: heroName.slice(0, MAX_FIELD_NAME_LENGTH),
+        value: rankedLines(entries, {
+          limit: RANKING_PER_HERO,
+          name: (entry) => escapeMarkdown(entry.member.name),
+          detail: (entry) =>
+            COMMAND_TEXT.events.points(entry.totalPoints, entry.totalKills),
+          isOwn: (entry) => entry.member.id === session.memberId,
+          ownDiscordId,
+        })
+          .join("\n")
+          .slice(0, 1024),
+      };
+
       const size = field.name.length + field.value.length;
 
-      if (
-        fields.length === MAX_RANKING_FIELDS ||
-        characters + size > MAX_RANKING_FIELD_CHARACTERS
-      )
-        break;
+      if (characters + size > MAX_RANKING_FIELD_CHARACTERS) break;
 
       fields.push(field);
       characters += size;
@@ -153,9 +143,11 @@ const rankingReply = (
         embed.setDescription(`_${COMMAND_TEXT.events.ownMissing}_`);
     }
 
-    if (heroFields.length > fields.length)
+    if (rankedHeroes.length > fields.length)
       embed.setFooter({
-        text: COMMAND_TEXT.events.moreHeroes(heroFields.length - fields.length),
+        text: COMMAND_TEXT.events.moreHeroes(
+          rankedHeroes.length - fields.length,
+        ),
       });
 
     return { embeds: [embed] };
@@ -232,7 +224,7 @@ const summaryReply = (
     const [wrapped, ranking, cardBytes] = yield* Effect.all(
       [
         session.api.getEventWrapped(event.id),
-        readRanking(session, event),
+        session.api.getEventRanking(event.id),
         session.api
           .getEventWrappedCard(event.id)
           .pipe(Effect.catchTag("CommandFailure", () => Effect.succeed(null))),
@@ -414,8 +406,6 @@ const eventSubcommand =
       )
       .addBooleanOption(visibilityOption);
 
-const readEvents = (session: MemberSession) => session.api.listGuildEvents;
-
 export const eventCommand: SlashCommand = {
   definition: guildCommand("event", COMMAND_TEXT.events.description)
     .addSubcommand(
@@ -434,7 +424,7 @@ export const eventCommand: SlashCommand = {
   autocomplete: (invocation) =>
     Effect.gen(function* () {
       const session = yield* memberSession(invocation);
-      const events = yield* readEvents(session);
+      const events = yield* session.api.listGuildEvents;
       const query = invocation.focused.value.toLowerCase();
 
       return [...events]
@@ -452,7 +442,7 @@ export const eventCommand: SlashCommand = {
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;
       const session = yield* memberSession(invocation);
-      const events = yield* readEvents(session);
+      const events = yield* session.api.listGuildEvents;
       const chosenId = invocation.options.string(EVENT_OPTION);
       const event = selectEvent(events, chosenId);
 
@@ -539,7 +529,7 @@ export const eventMapComponentHandler: ComponentHandler = {
         yield* session.api.selfAssignEventMap(eventId, mapId);
       }
 
-      const events = yield* readEvents(session);
+      const events = yield* session.api.listGuildEvents;
       const event = events.find((candidate) => candidate.id === eventId);
 
       if (!event) {

@@ -316,10 +316,18 @@ describe("notification job rebuild", () => {
       await fixture.boundary.run(events.handlePartyGatheringCreated(gathering));
       const jobs = await fixture.jobs();
 
+      for (const row of jobs) {
+        await fixture.boundary.run(fixture.store.claimJob(row.id, false, 0));
+        await fixture.boundary.run(
+          fixture.store.claimDiscordDelivery(row.id, 1),
+        );
+      }
+
       const deliver = (index: number) =>
         fixture.boundary.run(
           events.handleDeliveryResult({
             notificationJobId: jobs[index]?.id ?? "",
+            attempt: 1,
             success: true,
             retryable: false,
             deliveredAt: fixedNow.toISOString(),

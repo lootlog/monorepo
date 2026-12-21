@@ -360,6 +360,7 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     getUserRecentBattles: unused,
     getUserOpponentRecords: unused,
     listLiveBoards: unused,
+    claimDiscordDelivery: unused,
     claimLiveBoard: unused,
     finishLiveBoard: unused,
   });

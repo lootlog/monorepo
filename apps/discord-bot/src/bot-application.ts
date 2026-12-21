@@ -15,14 +15,16 @@ import {
 import { DiscordBotRpcGroup } from "@lootlog/rpc/discord-bot";
 import { RpcUnavailableError } from "@lootlog/rpc/errors";
 import { serviceRpcServer } from "@lootlog/rpc/server";
-import { Client, IntentsBitField } from "discord.js";
-import { Context, Effect, FiberSet, Layer, Predicate, Redacted } from "effect";
 import {
-  FetchHttpClient,
-  HttpRouter,
-  HttpServer,
-  HttpServerResponse,
-} from "effect/http";
+  Client,
+  IntentsBitField,
+  GuildScheduledEventEntityType,
+  GuildScheduledEventPrivacyLevel,
+  Routes,
+  type RESTPostAPIGuildScheduledEventJSONBody,
+} from "discord.js";
+import { Context, Effect, FiberSet, Layer, Redacted } from "effect";
+import { FetchHttpClient, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { registerDiscordEventHandlers } from "#src/bot/bot-discord-events.handler";
 import {
@@ -30,14 +32,14 @@ import {
   type DiscordDelivery,
 } from "#src/bot/discord-delivery.service";
 import {
-  makeDiscordScheduledEvents,
-  type DiscordScheduledEvents,
-} from "#src/bot/discord-scheduled-events.service";
-import {
   makeDiscordSync,
   type DiscordSync,
 } from "#src/bot/discord-sync.service";
-import { makeLiveBoards, type LiveBoards } from "#src/bot/live-boards.service";
+import {
+  makeLiveBoards,
+  type LiveBoards,
+  type LiveBoardKind,
+} from "#src/bot/live-boards.service";
 import { LootlogClient } from "#src/commands/lootlog-client";
 import { registerSlashCommands } from "#src/commands/slash-command-interactions";
 import type { CommandServices } from "#src/commands/slash-command";
@@ -74,12 +76,11 @@ const liveBoardEventMapsRoute = consumerRoute(
   { failure: "nack", prefetch: 20, singleActiveConsumer: true },
 );
 
-export interface BotServicesValue {
-  readonly client: Client;
+interface BotServicesValue {
   readonly delivery: DiscordDelivery;
-  readonly sync: DiscordSync;
-  readonly scheduledEvents: DiscordScheduledEvents;
-  readonly liveBoards: LiveBoards;
+  readonly sync: Pick<DiscordSync, "refreshGuildChannels">;
+  readonly rest: Pick<Client["rest"], "post">;
+  readonly liveBoards: Pick<LiveBoards, "scheduleGuildRefresh">;
   readonly runInteraction: (
     effect: Effect.Effect<void, never, CommandServices>,
   ) => void;
@@ -98,21 +99,18 @@ export class BotServices extends Context.Service<
       const publisher = makeEventPublisher(rabbit);
 
       const client = yield* Effect.acquireRelease(
-        promiseOperation("discord.client.login", async () => {
-          const active = new Client({
-            intents: [IntentsBitField.Flags.Guilds],
-          });
-
-          await active.login(Redacted.value(config.discordBotToken));
-
-          return active;
-        }),
+        Effect.sync(
+          () =>
+            new Client({
+              intents: [IntentsBitField.Flags.Guilds],
+              rest: { retries: 0 },
+            }),
+        ),
         (active) => Effect.promise(() => active.destroy()),
       );
 
       const delivery = makeDiscordDelivery(publisher, client);
       const sync = makeDiscordSync(publisher, client);
-      const scheduledEvents = makeDiscordScheduledEvents(client);
       const liveBoards = makeLiveBoards(client);
       const runEvent = yield* FiberSet.makeRuntime<never, void, never>();
       registerDiscordEventHandlers(client, sync, runEvent);
@@ -125,11 +123,14 @@ export class BotServices extends Context.Service<
 
       registerSlashCommands(client, runInteraction, liveBoards);
 
+      yield* promiseOperation("discord.client.login", () =>
+        client.login(Redacted.value(config.discordBotToken)),
+      );
+
       return BotServices.of({
-        client,
         delivery,
         sync,
-        scheduledEvents,
+        rest: client.rest,
         liveBoards,
         runInteraction,
       });
@@ -144,24 +145,9 @@ const BotHttpHandlers = HttpApiBuilder.group(
     handlers.handle("DiscordBotHealth", () => Effect.succeed("OK" as const)),
 );
 
-const BotHttpRoutes = HttpApiBuilder.layer(DiscordBotApi).pipe(
+export const BotHttpRoutes = HttpApiBuilder.layer(DiscordBotApi).pipe(
   Layer.provide(BotHttpHandlers),
 );
-
-export const makeBotHttpBoundary = (services: BotServicesValue) => {
-  const boundary = HttpRouter.toWebHandler(
-    BotHttpRoutes.pipe(
-      Layer.provideMerge(Layer.succeed(BotServices, services)),
-      Layer.provide(HttpServer.layerServices),
-    ),
-    { disableLogger: true },
-  );
-
-  return {
-    dispose: boundary.dispose,
-    handler: boundary.handler,
-  };
-};
 
 export const BotRpcHandlers = DiscordBotRpcGroup.toLayer(
   Effect.gen(function* () {
@@ -178,15 +164,28 @@ export const BotRpcHandlers = DiscordBotRpcGroup.toLayer(
           ),
           withAdapterSpan("DiscordBotRefreshGuildChannels", "discord"),
         ),
-      syncGuildScheduledEvent: (input) =>
-        services.scheduledEvents.syncGuildScheduledEvent(input).pipe(
-          Effect.mapError(
-            () =>
-              new RpcUnavailableError({
-                message: "Discord scheduled event synchronization failed",
-              }),
-          ),
-          withAdapterSpan("DiscordBotSyncGuildScheduledEvent", "discord"),
+      createGuildScheduledEvent: (input) =>
+        Effect.tryPromise({
+          try: (signal) =>
+            services.rest.post(Routes.guildScheduledEvents(input.guildId), {
+              signal,
+              body: {
+                name: input.name.slice(0, 100),
+                description: input.description.slice(0, 1000),
+                scheduled_start_time: input.startsAt,
+                scheduled_end_time: input.endsAt,
+                privacy_level: GuildScheduledEventPrivacyLevel.GuildOnly,
+                entity_type: GuildScheduledEventEntityType.External,
+                entity_metadata: { location: input.location.slice(0, 100) },
+              } satisfies RESTPostAPIGuildScheduledEventJSONBody,
+            }),
+          catch: () =>
+            new RpcUnavailableError({
+              message: "Discord scheduled event creation failed",
+            }),
+        }).pipe(
+          Effect.asVoid,
+          withAdapterSpan("DiscordBotCreateGuildScheduledEvent", "discord"),
         ),
     });
   }),
@@ -209,51 +208,56 @@ const BotConsumer = Layer.effectDiscard(
     const rabbit = yield* RabbitMessaging;
     const services = yield* BotServices;
 
-    yield* consumeEvent(rabbit, notificationRoute, (command) =>
-      services.delivery.sendNotification(command),
-    );
+    const api = yield* LootlogClient;
 
-    const refreshGuildIds = (
-      kind: "timers" | "reservations" | "event",
-      guildIds: ReadonlyArray<string>,
+    yield* consumeEvent(rabbit, notificationRoute, (command) => {
+      if ("editMessageId" in command)
+        return services.delivery.editNotification(command);
+
+      return api
+        .claimDiscordDelivery({
+          jobId: command.notificationJobId,
+          attempt: command.attempt,
+        })
+        .pipe(
+          Effect.tapError(() => Effect.sleep("1 second")),
+          Effect.flatMap((claimed) =>
+            claimed ? services.delivery.sendNotification(command) : Effect.void,
+          ),
+        );
+    });
+
+    const refresh = (guildId: string, kind: LiveBoardKind) =>
+      services.liveBoards.scheduleGuildRefresh(
+        guildId,
+        kind,
+        services.runInteraction,
+      );
+
+    const refreshTimers = (
+      event: { guildId: string } | { organizationId: string },
     ) =>
-      Effect.sync(() => {
-        for (const guildId of new Set(guildIds)) {
-          services.liveBoards.scheduleGuildRefresh(
-            guildId,
-            kind,
-            services.runInteraction,
-          );
-        }
-      });
+      Effect.sync(() =>
+        refresh(
+          "guildId" in event ? event.guildId : event.organizationId,
+          "timers",
+        ),
+      );
 
-    const refreshFor = (
-      kind: "timers" | "reservations" | "event",
-      event: { readonly guildId?: unknown; readonly organizationId?: unknown },
-    ) => {
-      const guildId = Predicate.isString(event.guildId)
-        ? event.guildId
-        : Predicate.isString(event.organizationId)
-          ? event.organizationId
-          : null;
-
-      return guildId ? refreshGuildIds(kind, [guildId]) : Effect.void;
-    };
-
-    yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, (event) =>
-      refreshFor("timers", event),
-    );
-    yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, (event) =>
-      refreshFor("timers", event),
-    );
+    yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, refreshTimers);
+    yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, refreshTimers);
     yield* consumeEvent(rabbit, liveBoardReservationsRoute, (event) =>
-      refreshGuildIds("reservations", [
-        event.sourceGuildId,
-        ...event.audienceGuildIds,
-      ]),
+      Effect.sync(() => {
+        for (const guildId of new Set([
+          event.sourceGuildId,
+          ...event.audienceGuildIds,
+        ])) {
+          refresh(guildId, "reservations");
+        }
+      }),
     );
-    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, (event) =>
-      refreshFor("event", event),
+    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, ({ guildId }) =>
+      Effect.sync(() => refresh(guildId, "event")),
     );
   }),
 );

@@ -790,6 +790,14 @@ export class ApiRpcGroup extends RpcGroup.make(
     success: RpcUserOpponentRecords,
     error: MemberReadError,
   }).annotate(RpcCallers, ["discord-bot"]),
+  Rpc.make("claimDiscordDelivery", {
+    payload: {
+      jobId: Schema.NonEmptyString,
+      attempt: Schema.Int.check(Schema.isGreaterThan(0)),
+    },
+    success: Schema.Boolean,
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["discord-bot"]),
   Rpc.make("listLiveBoards", {
     payload: { guildId: Schema.NonEmptyString, kind: RpcLiveBoardKind },
     success: Schema.Array(Schema.String),

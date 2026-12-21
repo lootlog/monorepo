@@ -165,16 +165,13 @@ export const answerCommand = (
   );
 };
 
+const componentById = (id: string, handlers: ReadonlyArray<ComponentHandler>) =>
+  handlers.find(({ prefix }) => id === prefix || id.startsWith(`${prefix}:`));
+
 export const answerComponent = (
   invocation: ComponentInvocation,
-  handlers: ReadonlyArray<ComponentHandler> = DEFAULT_COMPONENT_HANDLERS,
+  handler = componentById(invocation.customId, DEFAULT_COMPONENT_HANDLERS),
 ): Effect.Effect<CommandReply, never, CommandServices> => {
-  const handler = handlers.find(
-    (candidate) =>
-      invocation.customId === candidate.prefix ||
-      invocation.customId.startsWith(`${candidate.prefix}:`),
-  );
-
   if (!handler) {
     return Effect.succeed({ content: UNKNOWN_COMMAND, ephemeral: true });
   }
@@ -285,23 +282,17 @@ const handleCommand = (
   Effect.gen(function* () {
     const isPublic = interaction.options.getBoolean(VISIBILITY_OPTION) === true;
 
-    const [, reply] = yield* Effect.all(
-      [
-        Effect.tryPromise(() =>
-          interaction.deferReply(
-            isPublic ? {} : { flags: MessageFlags.Ephemeral },
-          ),
-        ),
-        answerCommand(
-          interaction.commandName,
-          commandInvocation(
-            interaction,
-            (name) => interaction.options.getUser(name)?.id ?? null,
-          ),
-          commandsByName,
-        ),
-      ],
-      { concurrency: "unbounded" },
+    yield* Effect.tryPromise(() =>
+      interaction.deferReply(isPublic ? {} : { flags: MessageFlags.Ephemeral }),
+    );
+
+    const reply = yield* answerCommand(
+      interaction.commandName,
+      commandInvocation(
+        interaction,
+        (name) => interaction.options.getUser(name)?.id ?? null,
+      ),
+      commandsByName,
     );
 
     yield* Effect.tryPromise(() =>
@@ -323,46 +314,32 @@ const handleComponent = (
   handlers: ReadonlyArray<ComponentHandler>,
 ) =>
   Effect.gen(function* () {
-    const handler = handlers.find(
-      (candidate) =>
-        interaction.customId === candidate.prefix ||
-        interaction.customId.startsWith(`${candidate.prefix}:`),
-    );
-
-    const messageOwnerDiscordId =
-      interaction.message.interactionMetadata?.user.id;
-
-    const isForeignPublicClick =
-      messageOwnerDiscordId !== undefined &&
-      messageOwnerDiscordId !== interaction.user.id &&
-      !interaction.message.flags.has(MessageFlags.Ephemeral);
+    const handler = componentById(interaction.customId, handlers);
 
     const canUpdateOriginal =
-      handler?.deferMode === "update" && !isForeignPublicClick;
+      handler?.deferMode === "update" &&
+      (interaction.message.interactionMetadata?.user.id ===
+        interaction.user.id ||
+        interaction.message.flags.has(MessageFlags.Ephemeral));
 
     const invocation: ComponentInvocation = {
       guildId: interaction.guildId,
       channelId: interaction.channelId,
       messageId: interaction.message.id,
       discordId: interaction.user.id,
-      messageOwnerDiscordId,
       customId: interaction.customId,
       values: interaction.isStringSelectMenu() ? interaction.values : [],
       appPermissions: interaction.appPermissions.bitfield,
       memberPermissions: interaction.memberPermissions.bitfield,
     };
 
-    const [, reply] = yield* Effect.all(
-      [
-        Effect.tryPromise(() =>
-          canUpdateOriginal
-            ? interaction.deferUpdate()
-            : interaction.deferReply({ flags: MessageFlags.Ephemeral }),
-        ),
-        answerComponent(invocation, handlers),
-      ],
-      { concurrency: "unbounded" },
+    yield* Effect.tryPromise(() =>
+      canUpdateOriginal
+        ? interaction.deferUpdate()
+        : interaction.deferReply({ flags: MessageFlags.Ephemeral }),
     );
+
+    const reply = yield* answerComponent(invocation, handler);
 
     if (canUpdateOriginal && (!reply.updateOriginal || reply.ephemeral)) {
       yield* Effect.tryPromise(() =>

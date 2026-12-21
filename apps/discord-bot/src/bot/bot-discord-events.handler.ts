@@ -28,8 +28,8 @@ export const registerDiscordEventHandlers = (
   );
   client.on(
     Events.GuildUpdate,
-    (oldGuild, newGuild) =>
-      void runEvent(run, sync.handleGuildUpdate(oldGuild, newGuild)),
+    (_oldGuild, newGuild) =>
+      void runEvent(run, sync.handleGuildUpdate(newGuild)),
   );
   client.on(
     Events.GuildDelete,
@@ -41,8 +41,8 @@ export const registerDiscordEventHandlers = (
   );
   client.on(
     Events.GuildRoleUpdate,
-    (oldRole, newRole) =>
-      void runEvent(run, sync.handleGuildRoleUpdate(oldRole, newRole)),
+    (_oldRole, newRole) =>
+      void runEvent(run, sync.handleGuildRoleUpdate(newRole)),
   );
   client.on(
     Events.GuildRoleDelete,
