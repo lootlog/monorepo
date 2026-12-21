@@ -11,7 +11,7 @@ import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import type { FC, ReactNode } from "react";
 import { useGameStore } from "@/store/game.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { AsyncContent } from "@/components/async-content";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { toolbarStripClassName } from "@/components/ui/toolbar-strip";

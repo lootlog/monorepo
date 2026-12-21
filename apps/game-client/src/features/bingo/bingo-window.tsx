@@ -10,7 +10,7 @@ import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useWindowsStore } from "@/store/windows.store";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { BingoBoardSummary } from "./components/bingo-board-summary";
 import { BingoBoardTabs } from "./components/bingo-board-tabs";
 import { BingoCompactGrid } from "./components/bingo-compact-grid";

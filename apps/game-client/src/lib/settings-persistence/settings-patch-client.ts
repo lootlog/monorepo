@@ -1,6 +1,6 @@
 import { collectLeafPaths } from "@lootlog/domain/settings-paths";
 import { queryClient } from "@/lib/query-client";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { getCharacterSettingsScopeId } from "@lootlog/domain/settings-documents";
 import type { SettingsDomain } from "@lootlog/schema/settings-documents";

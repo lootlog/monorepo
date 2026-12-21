@@ -1,4 +1,4 @@
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 
 export function requireLocation(location: string): void {
   if (location.trim()) return;

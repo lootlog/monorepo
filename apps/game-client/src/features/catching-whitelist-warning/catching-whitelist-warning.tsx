@@ -1,6 +1,6 @@
 import { UsersRound } from "lucide-react";
 import { useEffect, useRef, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { WarningWindow } from "@/components/warning-window/warning-window";
 import { SettingsGuildPicker } from "@/features/settings/components/shared/settings-guild-picker";
 import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklist";

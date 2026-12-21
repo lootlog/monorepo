@@ -1,6 +1,6 @@
 import { useTimersStore } from "@/store/timers.store";
 import { ColorSwatchToggle } from "@/components/ui/color-swatch-toggle";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { FC } from "react";
 import { getTimerColorOptions } from "../utils/get-timer-color-options";
 

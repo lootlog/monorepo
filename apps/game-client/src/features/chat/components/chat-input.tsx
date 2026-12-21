@@ -1,5 +1,5 @@
 import { SendHorizontal } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { inputVariantClasses } from "@/components/ui/input";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";

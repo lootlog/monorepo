@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { SendHorizontal } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { GuildTargetSelect } from "@/components/guild-target-select";
 import { IconButton } from "@/components/ui/icon-button";

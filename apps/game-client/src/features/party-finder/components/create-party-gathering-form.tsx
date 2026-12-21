@@ -12,8 +12,7 @@ import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { getCreatePartyGatheringErrorMessage } from "@/features/party-finder/get-create-party-gathering-error-message";
 import { usePartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
 import { useId, useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { type TFunction, useTranslation } from "@/i18n/translation";
 import { Schema } from "effect";
 import { useGameStore } from "@/store/game.store";
 
@@ -38,7 +37,7 @@ const FormSchema = Schema.Struct({
   maxLvl: Schema.optional(LevelInput),
 });
 
-const createValidatedFormSchema = (t: TFunction<"partyFinder">) =>
+const createValidatedFormSchema = (t: TFunction) =>
   Schema.toStandardSchemaV1(
     FormSchema.check(
       Schema.makeFilter(({ minLvl, maxLvl }) =>

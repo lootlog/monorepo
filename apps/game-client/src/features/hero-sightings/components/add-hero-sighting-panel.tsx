@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { WindowOverlayPanel } from "@/components/draggable-window/window-overlay-panel";
 import { AddHeroSightingForm } from "@/features/hero-sightings/components/add-hero-sighting-form";
 

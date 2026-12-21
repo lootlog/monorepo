@@ -1,6 +1,6 @@
 import { useMessageScrollerScrollable } from "@shadcn/react/message-scroller";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";

@@ -9,7 +9,7 @@ import { useRef } from "react";
 import { buildCurrentTimerActorCharacterPayload } from "@/lib/api/generated-helpers";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
 import { useTimersStore } from "@/store/timers.store";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
 import { invalidateTimerHistory } from "@lootlog/client/timer-history";

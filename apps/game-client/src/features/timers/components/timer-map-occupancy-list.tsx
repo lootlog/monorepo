@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { PlayerName } from "@/components/player-name";
 import type { MapOccupancy } from "@/lib/presence-map-index";
 import { TimerMapPresenceIndicator } from "./timer-map-presence-indicator";

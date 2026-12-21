@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { MapThreat } from "@/lib/map-threat-source";
 import { TimerMapPlayersBadge } from "./timer-map-players-badge";
 

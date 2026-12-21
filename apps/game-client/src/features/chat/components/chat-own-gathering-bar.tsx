@@ -5,7 +5,7 @@ import { GatheringPartyCounter } from "@/components/common/gathering-party-count
 import { Check, LoaderCircle } from "lucide-react";
 import { ChatOwnGatheringOrganizerBar } from "./chat-own-gathering-organizer-bar";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type {
   PartyReadyRoomProjection,
   PartyGatheringSummary,

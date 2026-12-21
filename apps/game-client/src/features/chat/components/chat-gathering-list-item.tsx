@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { UserPlus, LoaderCircle } from "lucide-react";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import {
   type LogEntryStatus,
   type SerializableValue,
 } from "@/store/logs.store";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 
 export const LOG_VALUE_BYTE_CAP = 256 * 1024;
 

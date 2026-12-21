@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { cn } from "cn";
 import { ChatReplyPreviewText } from "./chat-reply-preview-text";
 import type { ChatReplyDraft } from "@/store/chat.store";

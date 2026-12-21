@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { FC } from "react";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_DATE_FORMAT,
   getLevelSuffix,

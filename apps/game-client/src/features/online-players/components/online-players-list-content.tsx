@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { SharedCharacterTileTooltip } from "@/components/shared-character-tile-tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";

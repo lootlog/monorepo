@@ -1,6 +1,6 @@
 import { Ban, Settings2, TimerReset } from "lucide-react";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { ReadyRoomMinutesLeft } from "@/components/common/ready-room-minutes-left";
 import { useReadyRoomMinutesLeft } from "@/components/common/use-ready-room-minutes-left";
 import { Button } from "@/components/ui/button";

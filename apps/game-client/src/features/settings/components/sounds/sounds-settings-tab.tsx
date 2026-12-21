@@ -25,7 +25,7 @@ import { useSoundPlayback } from "@/hooks/use-sound-playback";
 import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const DEFAULT_NPC_CONFIG = { volume: 0.5, soundUrl: "" };
 

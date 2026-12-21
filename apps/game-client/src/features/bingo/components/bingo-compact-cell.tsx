@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
 import { BingoCompactCellStatus } from "./bingo-compact-cell-status";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type BingoCompactCellProps = {
   readonly tile: BingoBoardDetailResponseDtoTilesItem | null;

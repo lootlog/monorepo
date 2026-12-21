@@ -4,7 +4,7 @@ import { SETTINGS_SAVE_ICON_ENTER_CLASS_NAME } from "@/features/settings/compone
 import { cn } from "cn";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
 import { useEffect, useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const SAVED_VISIBLE_MS = 1500;
 

@@ -19,7 +19,7 @@ import {
 import { ChatNpcMessage } from "@/features/chat/components/chat-npc-message";
 import { canReplyToChatMessage } from "@/features/chat/chat-reply.helpers";
 import type { ChatMentionContext } from "@/features/chat/chat-mentions.helpers";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 import { dispatchChatScrollToMessage } from "@/features/chat/chat-scroll-to-message";
 import { ChatCharacterTooltip } from "@/features/chat/components/chat-character-tooltip";

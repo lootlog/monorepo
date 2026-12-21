@@ -6,7 +6,7 @@ import {
 } from "@lootlog/schema/notification-going";
 import { useSocket } from "@/contexts/socket-context";
 import { useSession } from "@/hooks/auth/use-session";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
   selectNotificationGoing,

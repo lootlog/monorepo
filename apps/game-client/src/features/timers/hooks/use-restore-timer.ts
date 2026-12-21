@@ -5,7 +5,7 @@ import {
   useRestoreTimerFromHistory,
   type TimerHistoryResponseDto,
 } from "@lootlog/client/main";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const useRestoreTimer = (onRestored: () => void) => {
   const { t } = useTranslation("timers");

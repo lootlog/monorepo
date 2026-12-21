@@ -25,7 +25,7 @@ import {
   type ProfessionFilterValue,
 } from "@/features/online-players/online-players-list.helpers";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type OnlinePlayersFiltersProps = {
   searchQuery: string;

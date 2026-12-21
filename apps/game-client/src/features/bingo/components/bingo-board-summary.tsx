@@ -1,5 +1,5 @@
 import type { BingoBoardDetailResponseDto } from "@lootlog/client/main";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type BingoBoardSummaryProps = {
   readonly detail: BingoBoardDetailResponseDto;

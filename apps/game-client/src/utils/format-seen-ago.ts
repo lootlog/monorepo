@@ -1,4 +1,4 @@
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 
 const SECOND_MS = 1_000;
 

@@ -12,7 +12,7 @@ import {
 import type { GuildIdentity as Guild } from "@/lib/api/generated-helpers";
 import { MapPin, Trash2, TriangleAlert } from "lucide-react";
 import { useId, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type DetectorRoutingRuleProps = {
   index: number;

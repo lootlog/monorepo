@@ -19,7 +19,7 @@ import { SettingsTabLayout } from "@/features/settings/components/shared/setting
 import { Switch } from "@/components/ui/switch";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const BattlePanelSettingsTab: FC = () => {
   const { isBattleCollectionEnabled, toggleBattleCollection, pvp, updatePvp } =

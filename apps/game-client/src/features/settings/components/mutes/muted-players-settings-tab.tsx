@@ -4,7 +4,7 @@ import {
   useCurrentUserNotificationMutes,
   updateNotificationMutesFromCurrent,
 } from "@/lib/settings-persistence/use-notification-mutes";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const MutedPlayersSettingsTab = () => {
   const { isReady, mutes } = useCurrentUserNotificationMutes();

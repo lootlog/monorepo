@@ -1,6 +1,6 @@
 import { updateBattle, getGetBattleQueryKey } from "@lootlog/client/battlelog";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useState } from "react";
 import { LOOTLOG_APP_URL } from "@/config/app";
 import { Button } from "@/components/ui/button";

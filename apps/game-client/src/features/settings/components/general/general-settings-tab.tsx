@@ -22,7 +22,7 @@ import {
 import { MAP_AURA_MODES } from "@lootlog/schema/character-aura";
 import { MOBILE_UI_MODES } from "@lootlog/domain/settings-documents";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const LOOT_SPLIT_RARITIES = [
   ItemRarityEnum.UNIQUE,

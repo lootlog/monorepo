@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { formatSeenAgo } from "@/utils/format-seen-ago";
 import { getHeroSightingRefresher } from "@/features/hero-sightings/hero-sighting-rows";
 import { useNow } from "@/hooks/ui/use-now";

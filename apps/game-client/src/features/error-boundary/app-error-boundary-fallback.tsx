@@ -1,6 +1,6 @@
 import { CircleAlert, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { FallbackProps } from "react-error-boundary";
 import { CopyDiagnosticsButton } from "@/components/copy-diagnostics-button";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";

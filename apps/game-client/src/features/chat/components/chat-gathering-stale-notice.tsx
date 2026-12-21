@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { CHAT_GATHERING_ACTION_CLASS } from "../chat.constants";
 

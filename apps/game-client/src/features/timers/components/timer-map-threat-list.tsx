@@ -1,5 +1,5 @@
 import { formatSeenAgo } from "@/utils/format-seen-ago";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { PlayerName } from "@/components/player-name";
 import { useNow } from "@/hooks/ui/use-now";
 import { isMapThreatEnemyFresh, type MapThreat } from "@/lib/map-threat-source";

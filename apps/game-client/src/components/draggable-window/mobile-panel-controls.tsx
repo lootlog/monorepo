@@ -1,5 +1,5 @@
 import { Blend, Maximize2, Minimize2, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useMobileUiStore } from "@/store/mobile-ui.store";

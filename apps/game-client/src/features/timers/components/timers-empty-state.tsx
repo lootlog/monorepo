@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/empty-state";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type TimersEmptyStateProps = {
   areFiltersActive: boolean;

@@ -20,7 +20,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { type FC, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export type ChatMessageContextMenuProps = {
   canDelete: boolean;

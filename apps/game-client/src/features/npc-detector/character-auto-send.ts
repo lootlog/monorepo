@@ -1,4 +1,4 @@
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { selectSettingsValue } from "@/lib/settings-persistence/settings-documents";
 import {
   enqueueSettingsPatch,

@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { cn } from "cn";
 import type { NpcType } from "@/api/npcs.api";
 import { TIMER_NPC_TYPES } from "../constants/timer-npc-types";

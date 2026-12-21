@@ -2,7 +2,7 @@ import { useChatSendError } from "@/features/chat/hooks/use-chat-send-error";
 import { CHAT_INPUT_MAX_LENGTH } from "@/features/chat/chat.constants";
 import { useSendChatMessage } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { MessageType } from "@/api/chat.api";
 import { upsertChatMessage } from "@/features/chat/chat.helpers";
 import { updateChatMessagesCache } from "@/features/chat/chat-query-cache.helpers";

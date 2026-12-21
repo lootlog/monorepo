@@ -1,6 +1,6 @@
 import { ListPlus } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { ChecklistMenu } from "@/components/checklist-menu";
 import { ContextMenuItem } from "@/components/ui/context-menu";

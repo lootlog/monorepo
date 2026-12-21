@@ -2,7 +2,7 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import { Copy, MapPin } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { copyChatText } from "../chat-copy-text";
 import { getChatNpcLocation } from "./chat-message.helpers";
 import { ChatNpcHideTypeMenuItem } from "./chat-npc-hide-type-menu-item";

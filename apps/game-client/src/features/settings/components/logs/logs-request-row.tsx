@@ -14,7 +14,7 @@ import {
 import type { LoggedApiRequest } from "@/store/logs.store";
 import { cn } from "cn";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type LogsRequestRowProps = {
   request: LoggedApiRequest;

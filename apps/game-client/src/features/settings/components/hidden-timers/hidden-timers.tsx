@@ -6,7 +6,7 @@ import { GLOBAL_TIMER_SETTINGS_KEY } from "@/store/timer-settings-sync";
 import { useTimersStore } from "@/store/timers.store";
 import { RotateCcw } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type HiddenTimersProps = {
   guildId?: string;

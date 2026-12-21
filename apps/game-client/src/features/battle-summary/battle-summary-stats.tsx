@@ -10,7 +10,7 @@ import {
   Swords,
   Zap,
 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { BattleSummary } from "./battle-summary-model";
 import { usePvpRecordsStore } from "@/store/pvp-records.store";
 

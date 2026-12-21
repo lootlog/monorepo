@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Eye, Trash2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { formatLevel } from "@lootlog/domain/profession";
 import {
   isHeroSightingClaimable,

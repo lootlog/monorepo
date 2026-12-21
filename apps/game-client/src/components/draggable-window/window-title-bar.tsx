@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { Blend, Lock, Unlock, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import type { WindowOpacity } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
 

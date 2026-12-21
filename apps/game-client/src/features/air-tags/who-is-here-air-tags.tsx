@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { cn } from "cn";
 import { getLootlogHostPortalThemeClassName } from "@/components/ui/theme-boundary";
 import { refreshWhoIsHereScroll } from "@/lib/margonem-runtime/adapters/who-is-here-runtime-adapter";

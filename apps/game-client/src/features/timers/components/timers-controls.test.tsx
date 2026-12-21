@@ -7,7 +7,7 @@ import { TIMER_NPC_TYPES } from "../constants/timer-npc-types";
 import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useTimersStore } from "@/store/timers.store";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { TimersActions } from "./timers-actions";
 import { TimersFilters } from "./timers-filters";

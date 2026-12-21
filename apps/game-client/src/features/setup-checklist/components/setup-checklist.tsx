@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { SetupChecklistStep } from "@/features/setup-checklist/components/setup-checklist-step";
 import type {

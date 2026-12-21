@@ -13,7 +13,7 @@ import { useDetectorTypesForm } from "@/features/settings/components/detector/us
 import { NpcType } from "@/api/npcs.api";
 import type { DetectorNpcType } from "@lootlog/schema/account-preferences";
 import { AppWindow, Highlighter, Radar, Send, Volume2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const COLUMNS = [
   { key: "detect", icon: Radar, primary: true },

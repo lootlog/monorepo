@@ -1,5 +1,5 @@
 import type { PartyReadyRoomOrganizerProjection } from "@lootlog/schema/party-ready-room";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { selectParticipantsOutsideParty } from "@/features/party-finder/ready-room-cache";

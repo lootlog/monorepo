@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { PVP_ICON_TYPES } from "@lootlog/domain/settings-documents";
 import { pvpIcons } from "@/lib/pvp-marker";
 import { Switch } from "@/components/ui/switch";

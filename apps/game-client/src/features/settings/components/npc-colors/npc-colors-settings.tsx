@@ -19,7 +19,7 @@ import {
 import { RotateCcw } from "lucide-react";
 import { useSourceDraft } from "@/features/settings/components/shared/use-source-draft";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { NpcColorEditorPopover } from "./npc-color-editor-popover";
 import { NpcColorPreviewChip } from "./npc-color-preview-chip";
 

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { LootSplitChoiceChip } from "./loot-split-choice-chip";
 import type {
   LootSplit,

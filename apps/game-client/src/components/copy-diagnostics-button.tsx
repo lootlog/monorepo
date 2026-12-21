@@ -1,6 +1,6 @@
 import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { ClipboardCopy } from "lucide-react";
 import { CopyStateIcon } from "@/components/copy-state-icon";
 import { Button } from "@/components/ui/button";

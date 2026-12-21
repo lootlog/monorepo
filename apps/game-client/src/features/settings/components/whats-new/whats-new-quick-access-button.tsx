@@ -2,7 +2,7 @@ import { SparkleBurst } from "@lootlog/ui/components/sparkle-burst";
 import { cn } from "cn";
 import { Sparkles } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { COUNT_BADGE_CLASS_NAME } from "@/components/count-badge";
 import { Button } from "@/components/ui/button";
 import {

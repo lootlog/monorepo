@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
 import { useLogsStore } from "@/store/logs.store";
 import { createLoot } from "./loot.api";
 import type { CreateLootDto } from "@lootlog/client/main";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { createAutoTimer } from "./timers.api";
 import { createNotification } from "./messaging.api";
 

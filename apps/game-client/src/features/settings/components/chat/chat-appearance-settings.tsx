@@ -16,7 +16,7 @@ import {
   type ChatNpcLayout,
 } from "@lootlog/schema/chat-appearance";
 import { getChatAppearancePreset } from "@lootlog/domain/chat-appearance";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { SettingsHelpPopover } from "../shared/settings-help-popover";
 
 const METADATA_KEYS = [

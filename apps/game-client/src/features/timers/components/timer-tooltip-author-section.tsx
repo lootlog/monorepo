@@ -1,7 +1,7 @@
 import type { Timer } from "@/api/timers.api";
 import { format } from "@/utils/local-date";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_DATE_FORMAT,
   getMembersWithGuilds,

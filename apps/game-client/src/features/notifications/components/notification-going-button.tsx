@@ -1,6 +1,6 @@
 import { Footprints } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { markNotificationGoing } from "@lootlog/client/main";
 import { IconButton } from "@/components/ui/icon-button";
 import { useSession } from "@/hooks/auth/use-session";

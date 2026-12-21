@@ -1,7 +1,7 @@
 import { usePartyCommand } from "@/features/command/hooks/use-party-command";
 import { MapPin, Plus, Siren, Swords } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { HotkeyCaps } from "@/components/hotkey-caps";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";

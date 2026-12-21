@@ -1,7 +1,7 @@
 import { UnreadDot } from "@/components/unread-dot";
 import { ListChecks } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   Popover,
   PopoverContent,

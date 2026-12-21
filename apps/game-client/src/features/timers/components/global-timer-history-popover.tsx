@@ -9,7 +9,7 @@ import { useGetRecentTimerHistory } from "@lootlog/client/main";
 import { History } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { TimerHistoryList } from "./timer-history-list";
 
 type GlobalTimerHistoryPopoverProps = {

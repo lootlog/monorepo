@@ -1,7 +1,7 @@
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { once } from "es-toolkit";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { SettingsRow } from "@/features/settings/components/shared/settings-row";
 
 const getCapturedAtFormatter = once(

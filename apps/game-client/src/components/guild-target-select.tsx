@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { cn } from "cn";
 import { GuildSelect } from "@/components/guild-select";
 import { GuildsLoadStatus } from "@/components/guilds-load-status";

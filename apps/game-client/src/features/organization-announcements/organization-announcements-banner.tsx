@@ -1,5 +1,5 @@
 import { Megaphone } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Notice } from "@/components/notice";
 import { useOrganizationAnnouncements } from "./use-organization-announcements";
 

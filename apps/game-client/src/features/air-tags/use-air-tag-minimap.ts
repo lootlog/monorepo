@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useCurrentGameAccountPreferences } from "@/lib/settings-persistence/use-game-account-preferences";
 import { useGameStore } from "@/store/game.store";
 import { airTagMinimapController } from "./air-tag-minimap-controller";

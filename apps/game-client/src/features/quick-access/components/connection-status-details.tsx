@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { LogIn, type LucideIcon } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { useSocket } from "@/contexts/socket-context";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";

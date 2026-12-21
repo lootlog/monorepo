@@ -6,7 +6,7 @@ import { useVisibleNotifications } from "@/features/notifications/hooks/use-visi
 import { useNotificationsStore } from "@/store/notifications.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useNpcTypeColors } from "@/lib/settings-persistence/use-appearance-settings";
 
 export const Notifications = () => {

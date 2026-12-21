@@ -23,7 +23,7 @@ import { useSettingsUiStore } from "@/features/settings/settings-ui.store";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowsStore } from "@/store/windows.store";
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const SEARCH_RESULTS_ID = "settings-search-results";
 

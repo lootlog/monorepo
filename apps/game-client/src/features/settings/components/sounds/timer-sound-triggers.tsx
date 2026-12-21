@@ -6,7 +6,7 @@ import {
   type TimerSoundSettings,
 } from "@/lib/settings-persistence/use-sound-settings";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type TimerSoundTriggersProps = {
   settings: TimerSoundSettings | undefined;

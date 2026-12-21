@@ -1,6 +1,6 @@
 import { UserX, Volume2 } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useGetGlobalChatMutes } from "@lootlog/client/main";
 import { AsyncContent } from "@/components/async-content";
 import { format } from "@/utils/local-date";

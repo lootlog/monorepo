@@ -3,7 +3,7 @@ import {
   ChatGatheringNpcLine,
 } from "./chat-gathering-npc-line";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type Props = {
   npc?: ChatGatheringNpc;

@@ -11,7 +11,7 @@ import { cn } from "cn";
 import { format } from "@/utils/local-date";
 import { Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type TimerHistoryListEntryProps = {
   entry: TimerHistoryResponseDto;

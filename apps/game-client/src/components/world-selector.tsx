@@ -10,7 +10,7 @@ import { useGameStore } from "@/store/game.store";
 import { type FC, useEffect } from "react";
 import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";

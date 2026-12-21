@@ -1,5 +1,5 @@
 import { ChatFilterSwitcher } from "./components/chat-filter-switcher";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { ChatViewHeader } from "./components/chat-view-header";
 import { ChatComposeArea } from "./components/chat-compose-area";

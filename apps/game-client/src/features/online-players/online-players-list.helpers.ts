@@ -1,6 +1,6 @@
 import type { MargonemCharacter } from "@/api/characters.api";
 import type { PlayerPresence } from "@/lib/online-players-presence";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 import type { ProfessionShortname } from "@lootlog/domain/profession";
 

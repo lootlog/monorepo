@@ -1,7 +1,7 @@
 import type { CustomTimerList } from "@lootlog/schema/timer-settings";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { toolbarStripLightSubRowClassName } from "@/components/ui/toolbar-strip";
 import { TimersListChip } from "./timers-list-chip";
 

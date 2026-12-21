@@ -14,7 +14,7 @@ import type {
 } from "@lootlog/schema/user-preferences";
 import { BellOff } from "lucide-react";
 import { type FC, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type NotificationMuteMenuProps = {
   notification: StoredNotification;

@@ -37,7 +37,7 @@ import {
 import { useSettingsStore } from "@/store/settings.store";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { type FC, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { comparePolish } from "@lootlog/domain/locale";
 
 const getLogsExportFileName = (): string => {

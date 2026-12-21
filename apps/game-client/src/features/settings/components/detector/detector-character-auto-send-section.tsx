@@ -2,7 +2,7 @@ import { SettingsRow } from "@/features/settings/components/shared/settings-row"
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { useSettingField } from "@/lib/settings-persistence/use-setting-field";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const DetectorCharacterAutoSendSection = () => {
   const { t } = useTranslation();

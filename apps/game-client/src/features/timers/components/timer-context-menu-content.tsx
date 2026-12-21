@@ -5,7 +5,7 @@ import {
 } from "@/features/timers/utils/timers-utils";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { TimerActionConfirmation } from "./timer-action-confirmation";
 import { TimerColorPicker } from "./timer-color-picker";
 import { TimerHistoryPopover } from "./timer-history-popover";

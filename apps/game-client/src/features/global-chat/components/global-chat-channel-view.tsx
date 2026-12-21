@@ -1,5 +1,5 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { AsyncContent } from "@/components/async-content";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";

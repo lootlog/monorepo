@@ -3,7 +3,7 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { Button } from "@/components/ui/button";
 import { clearLootlogLocalData } from "@/lib/local-data";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const LocalDataSection: FC = () => {
   const { t } = useTranslation();

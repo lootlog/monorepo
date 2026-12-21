@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Ellipsis, Swords } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   CONNECTION_STATUS_TONE,
   CONNECTION_TONE_DOT_CLASS_NAME,

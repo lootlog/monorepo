@@ -5,7 +5,7 @@ import { DetectorRoutingRule } from "@/features/settings/components/detector/det
 import { useDetectorRoutingForm } from "@/features/settings/components/detector/use-detector-routing-form";
 import { useGameStore } from "@/store/game.store";
 import { Plus } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const DetectorRoutingSection = () => {
   const { t } = useTranslation();

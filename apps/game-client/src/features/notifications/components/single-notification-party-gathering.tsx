@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import type { PartyGatheringNotification } from "@/store/notifications.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type SingleNotificationPartyGatheringProps = {
   notification: PartyGatheringNotification;

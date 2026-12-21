@@ -1,6 +1,6 @@
 import { useChatStore } from "@/store/chat.store";
 import { ListFilter, Pencil } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChatSettingsButton } from "./chat-settings-button";
 

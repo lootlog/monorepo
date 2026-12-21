@@ -1,6 +1,6 @@
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { useWindowsStore } from "@/store/windows.store";
 

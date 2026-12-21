@@ -1,6 +1,6 @@
 import { useGetBattle } from "@lootlog/client/battlelog";
 import { useEffect, useState, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   ChevronLeft,
   ChevronRight,

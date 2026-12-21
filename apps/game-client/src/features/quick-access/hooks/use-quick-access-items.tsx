@@ -16,7 +16,7 @@ import {
   Timer,
   Users,
 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const ICON_CLASS_NAME = "ll:size-4";
 

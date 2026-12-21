@@ -5,7 +5,7 @@ import { ACTIVE_GATHERINGS_QUERY_KEY } from "@/features/chat/hooks/use-active-pa
 import { selectOwnedReadyRoom } from "@/features/party-finder/ready-room-cache";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { useReadyRoomsCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 
 export const useExtendPartyGathering = () => {

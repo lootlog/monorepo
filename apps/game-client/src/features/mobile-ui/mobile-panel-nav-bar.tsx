@@ -1,5 +1,5 @@
 import { MessageSquareText, MessagesSquare, Timer } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useWindowsStore } from "@/store/windows.store";

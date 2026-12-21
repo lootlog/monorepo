@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { HeroSightingMemberDto } from "@lootlog/client/main";
 import { TruncatedText } from "@/components/truncated-text";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_EXPANDED_MAX_ROWS,
   TIMER_TOOLTIP_MAX_ROWS,

@@ -6,7 +6,7 @@ import {
   PLAYER_RELATION_TEXT_CLASS_NAMES,
   type PlayerRelation,
 } from "@/lib/player-relation";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type OnlinePlayerTooltipProps = {
   canInviteToParty: boolean;

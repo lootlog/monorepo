@@ -1,5 +1,5 @@
 import { Check, Lock } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type BingoCompactCellStatusProps = {
   readonly isCompleted: boolean;

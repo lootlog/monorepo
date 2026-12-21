@@ -1,5 +1,5 @@
 import { Pin, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { GlobalChatMessageResponse } from "@lootlog/client/main";
 import { Notice } from "@/components/notice";
 import { IconButton } from "@/components/ui/icon-button";

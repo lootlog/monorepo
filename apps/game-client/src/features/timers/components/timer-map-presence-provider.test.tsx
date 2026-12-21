@@ -1,7 +1,7 @@
 /* oxlint-disable react-doctor/no-array-index-as-key -- fixtures repeat the same timer, so only the position tells the rendered entries apart */
 import { Profiler } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
-import i18n from "i18next";
+import { translate } from "@/i18n/translation";
 import { expect, it, vi } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -31,9 +31,9 @@ import { TimerMapPresenceIndicator } from "./timer-map-presence-indicator";
 import { TimerMapThreatIndicator } from "./timer-map-threat-indicator";
 
 const occupiedLabel = (count = 1) =>
-  i18n.t("timers:tooltip.mapOccupied", { count });
+  translate("timers:tooltip.mapOccupied", { count });
 
-const afkLabel = (count = 1) => i18n.t("timers:tooltip.mapAfk", { count });
+const afkLabel = (count = 1) => translate("timers:tooltip.mapAfk", { count });
 
 function Presence({ timer }: { timer: TimerWithTimeLeft }) {
   const occupancy = useTimerMapPresence(timer);
@@ -262,7 +262,7 @@ it("counts an enemy seen through both organizations of a grouped timer once and 
   await threat("guild-2", "beta", ["9"]);
   expect(
     await screen.findByRole("img", {
-      name: i18n.t("timers:tooltip.mapThreat", { count: 2 }),
+      name: translate("timers:tooltip.mapThreat", { count: 2 }),
     }),
   ).toBeVisible();
   view.unmount();
@@ -452,10 +452,10 @@ it("stops placing a roaming hero's timer once nobody has confirmed it lately, ke
     within(screen.getByRole("region", { name: `Timer ${index}` }));
 
   const unconfirmedMark = (name: string) =>
-    i18n.t("timers:tooltip.heroSightingMapUnconfirmed", {
-      state: i18n.t(`heroSightings:state.${name}`),
+    translate("timers:tooltip.heroSightingMapUnconfirmed", {
+      state: translate(`heroSightings:state.${name}`),
       map: "Karka-han",
-      status: i18n.t("heroSightings:status.unconfirmed"),
+      status: translate("heroSightings:status.unconfirmed"),
     });
 
   harness.open();
@@ -514,14 +514,14 @@ it("marks a roaming hero unconfirmed even when its stale timer fires a milliseco
 
     const mark = (status?: "unconfirmed") =>
       screen.queryByRole("img", {
-        name: i18n.t(
+        name: translate(
           status
             ? "timers:tooltip.heroSightingMapUnconfirmed"
             : "timers:tooltip.heroSightingMap",
           {
-            state: i18n.t("heroSightings:state.ROAMING"),
+            state: translate("heroSightings:state.ROAMING"),
             map: "Karka-han",
-            status: i18n.t("heroSightings:status.unconfirmed"),
+            status: translate("heroSightings:status.unconfirmed"),
           },
         ),
       });

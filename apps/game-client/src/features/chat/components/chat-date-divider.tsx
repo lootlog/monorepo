@@ -1,6 +1,6 @@
 import { format, isToday, isYesterday } from "@/utils/local-date";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Marker } from "@/components/ui/marker";
 
 type ChatDateDividerProps = {

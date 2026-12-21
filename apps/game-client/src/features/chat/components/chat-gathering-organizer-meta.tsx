@@ -1,5 +1,5 @@
 import { MapPin } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { ChatGatheringOrganizerMember } from "./chat-gathering-organizer-member";
 
 type Props = {

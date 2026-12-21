@@ -1,7 +1,7 @@
 import type { TimerHistoryResponseDto } from "@lootlog/client/main";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { TimerHistoryListEntry } from "./timer-history-list-entry";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { EmptyState } from "@/components/empty-state";

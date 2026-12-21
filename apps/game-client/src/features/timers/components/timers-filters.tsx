@@ -13,7 +13,7 @@ import { cn } from "cn";
 import { useTimerFilters } from "@/features/timers/hooks/use-timer-filters";
 import { useTimersStore } from "@/store/timers.store";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { getTimerColorOptions } from "@/features/timers/utils/get-timer-color-options";
 
 const MAX_LVL = 500;

@@ -1,6 +1,6 @@
 import { Archive, Plus } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { IconButton } from "@/components/ui/icon-button";

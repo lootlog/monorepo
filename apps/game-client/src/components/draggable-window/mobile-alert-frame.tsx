@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";

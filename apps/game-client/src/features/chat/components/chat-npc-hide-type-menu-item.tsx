@@ -7,7 +7,7 @@ import { resolveNpcType } from "@lootlog/domain/npc-routing";
 import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { EyeOff } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type ChatNpcHideTypeMenuItemProps = {
   npc: NonNullable<ChatMessageType["npc"]>;

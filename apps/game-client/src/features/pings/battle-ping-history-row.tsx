@@ -1,7 +1,7 @@
 import { ListRow } from "@/components/list-row";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { battlePingStore } from "./battle-ping-store";
 import { PingBadge } from "./ping-badge";
 import {

@@ -2,7 +2,7 @@ import { SettingsColorRow } from "@/features/settings/components/shared/settings
 import { IconButton } from "@/components/ui/icon-button";
 import { RotateCcw, Trash2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { alphaToHex, type ColorEditData } from "./color-utils";
 import { TimerColorEditorPopover } from "./timer-color-editor-popover";
 import { TimerColorPreviewChip } from "./timer-color-preview-chip";

@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 

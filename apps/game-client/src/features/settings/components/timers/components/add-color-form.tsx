@@ -1,7 +1,7 @@
 import { SettingsSectionHeader } from "@/features/settings/components/shared/settings-section-header";
 import { Button } from "@/components/ui/button";
 import { type FC, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { alphaToHex, type ColorEditData } from "./color-utils";
 import { TimerColorEditorFields } from "./timer-color-editor-fields";
 

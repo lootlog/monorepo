@@ -11,7 +11,7 @@ import {
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 import { once } from "es-toolkit";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { CopyBuildValueButton } from "@/features/settings/components/information/copy-build-value-button";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 

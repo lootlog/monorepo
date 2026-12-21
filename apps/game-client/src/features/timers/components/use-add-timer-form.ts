@@ -15,7 +15,7 @@ import {
   type SearchTimersNpcResponseDto,
   useSearchNpcsWithTimerData,
 } from "@lootlog/client/main";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 
 export const EMPTY_NPC_TYPE_VALUE = "none";

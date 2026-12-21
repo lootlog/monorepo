@@ -5,7 +5,7 @@ import {
 import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
 import type { WindowId } from "@/store/windows.store";

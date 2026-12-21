@@ -7,7 +7,7 @@ import { countOnlinePlayers } from "@/features/online-players/online-players-lis
 import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import { useWindowsStore } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const OnlinePlayers = () => {
   const { t } = useTranslation("onlinePlayers");

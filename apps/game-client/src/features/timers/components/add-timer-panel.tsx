@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { WindowOverlayPanel } from "@/components/draggable-window/window-overlay-panel";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { AddTimerForm } from "./add-timer-form";

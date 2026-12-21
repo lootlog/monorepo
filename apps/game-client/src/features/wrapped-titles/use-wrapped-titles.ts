@@ -6,7 +6,7 @@ import type { WrappedTitle } from "@lootlog/domain/wrapped";
 import { GameVersion } from "@lootlog/schema/game-version";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { rendererRuntimeAdapter } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";

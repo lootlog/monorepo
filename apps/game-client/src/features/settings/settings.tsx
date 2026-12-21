@@ -3,7 +3,7 @@ import { SettingsSaveStatus } from "@/features/settings/components/shared/settin
 import { SettingsTabs } from "@/features/settings/components/settings-tabs";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import { useWindowsStore } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const Settings = () => {
   const open = useWindowOpen("settings");

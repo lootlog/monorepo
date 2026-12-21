@@ -16,7 +16,7 @@ import {
   type MapPingType,
 } from "@lootlog/schema/map-ping";
 import { useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { RuntimeCharacterRef } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import {
   getMapPingCharacter,

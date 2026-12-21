@@ -17,7 +17,7 @@ import {
   SquareArrowOutUpRight,
 } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const GuildListPopover = () => {
   const { t } = useTranslation("quickAccess");

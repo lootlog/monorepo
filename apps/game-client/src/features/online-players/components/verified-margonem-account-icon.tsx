@@ -6,7 +6,7 @@ import {
 import { cn } from "cn";
 import { Check } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type VerifiedMargonemAccountIconProps = {
   className?: string;

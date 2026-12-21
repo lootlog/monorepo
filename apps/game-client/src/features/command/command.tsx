@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useWindowsStore } from "@/store/windows.store";
 import { clearCommandDraft } from "./command-draft";
 import { CommandComposer } from "./components/command-composer";

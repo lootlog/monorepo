@@ -1,6 +1,6 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from "react";
 import { Schema } from "effect";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { AddHeroSightingDtoState } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import {

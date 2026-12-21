@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { cn } from "cn";
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
 import { openContextMenuOnKeyDown } from "@/components/ui/context-menu";

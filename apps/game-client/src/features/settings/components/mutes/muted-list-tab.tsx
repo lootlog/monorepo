@@ -8,7 +8,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { SettingsControlId } from "@/features/settings/settings-manifest";
 import { Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { comparePolish } from "@lootlog/domain/locale";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
 

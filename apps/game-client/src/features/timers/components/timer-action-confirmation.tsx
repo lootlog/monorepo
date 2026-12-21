@@ -1,6 +1,6 @@
 import { RotateCcw, Trash2 } from "lucide-react";
 import { useRef, useState, type ReactElement } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { ConfirmPopover } from "@/components/confirm-popover";
 import { ContextMenuItem } from "@/components/ui/context-menu";
 

@@ -2,7 +2,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import { List, ListFilter, MapPinned } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type OnlinePlayersActionsProps = {
   viewMode: OnlinePlayersViewMode;

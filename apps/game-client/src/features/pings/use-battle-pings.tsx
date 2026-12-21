@@ -15,7 +15,7 @@ import {
 } from "@lootlog/schema/battle-ping";
 import type { MapPingAck } from "@lootlog/schema/map-ping";
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { isQuickFightButton } from "./battle-controls";
 import { battlePingStore } from "./battle-ping-store";
 import {

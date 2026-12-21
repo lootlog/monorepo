@@ -10,7 +10,7 @@ import {
 import { getDefaultColorName } from "@/features/timers/utils/get-default-color-name";
 import { ChevronRight, RotateCcw } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { getTimerColorHex } from "./color-utils";
 
 interface HiddenColorsListProps {

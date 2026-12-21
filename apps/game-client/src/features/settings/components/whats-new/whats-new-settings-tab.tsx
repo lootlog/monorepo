@@ -1,6 +1,6 @@
 import { formatWeekRange, isCurrentWeek } from "@lootlog/changelog/changelog";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { LANGUAGE, useTranslation } from "@/i18n/translation";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { WhatsNewEntry } from "./whats-new-entry";
 const LISTED_WEEK_COUNT = 4;
 
 export const WhatsNewSettingsTab = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { weeks, unreadIds, markAllSeen } = useWhatsNew();
 
   const [unreadOnOpen] = useState(unreadIds);
@@ -31,7 +31,7 @@ export const WhatsNewSettingsTab = () => {
           title={
             isCurrentWeek(week.weekStart)
               ? t("settings.whatsNew.thisWeek")
-              : formatWeekRange(week.weekStart, i18n.language)
+              : formatWeekRange(week.weekStart, LANGUAGE)
           }
         >
           {[...week.entries, ...week.fixes].map((item) => (

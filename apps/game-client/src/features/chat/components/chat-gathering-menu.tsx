@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Popover,

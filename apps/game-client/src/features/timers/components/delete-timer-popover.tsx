@@ -12,7 +12,7 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 import { TimerActionConfirmation } from "@/features/timers/components/timer-action-confirmation";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Loader2, Trash2 } from "lucide-react";
 
 type DeleteTimerPopoverProps = {

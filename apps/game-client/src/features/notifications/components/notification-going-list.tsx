@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { PlayerName } from "@/components/player-name";
 import {

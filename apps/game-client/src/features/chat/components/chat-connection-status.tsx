@@ -1,5 +1,5 @@
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type Props = {
   status: { partialError: boolean; hasData: boolean; refreshing: boolean };

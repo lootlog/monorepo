@@ -23,7 +23,7 @@ import {
 } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
 import { Plus } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { OnlinePlayerContextMenu } from "./online-player-context-menu";
 import { useOnlinePlayerTooltipHandle } from "./online-players-popups-context";
 

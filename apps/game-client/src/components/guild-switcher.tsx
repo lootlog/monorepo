@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { FC } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GuildButton } from "@/components/guild-button";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useCurrentCharacterId } from "@/hooks/use-selected-lootlog-guild";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { useShallow } from "zustand/react/shallow";

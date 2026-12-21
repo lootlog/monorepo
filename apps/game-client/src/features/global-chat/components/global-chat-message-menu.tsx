@@ -1,6 +1,6 @@
 import { Copy, Pin, Trash2, Volume2, VolumeX } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { GlobalChatMessageResponse } from "@lootlog/client/main";
 import { GLOBAL_CHAT_MUTE_DURATIONS_MINUTES } from "@lootlog/schema/chat";
 import { ConfirmPopover } from "@/components/confirm-popover";

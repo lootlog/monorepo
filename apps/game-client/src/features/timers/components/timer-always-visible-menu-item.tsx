@@ -1,7 +1,7 @@
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import { Eye, EyeOff } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type TimerAlwaysVisibleMenuItemProps = {
   active: boolean;

@@ -1,7 +1,7 @@
 import { useReadyRoomWithdrawal } from "@/features/party-finder/hooks/use-ready-room-withdrawal";
 import { ChatAvailableGatherings } from "./chat-available-gatherings";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { applyToReadyRoom } from "@lootlog/client/main";
 import {

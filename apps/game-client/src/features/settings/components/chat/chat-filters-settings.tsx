@@ -8,7 +8,7 @@ import {
   useHiddenNpcTypes,
 } from "@/features/chat/hooks/use-hidden-npc-types";
 import { useSettingField } from "@/lib/settings-persistence/use-setting-field";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 export const ChatFiltersSettings = () => {
   const { t } = useTranslation();

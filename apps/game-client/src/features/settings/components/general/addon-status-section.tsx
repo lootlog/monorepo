@@ -18,7 +18,7 @@ import { useLoginState } from "@/hooks/auth/use-login-state";
 import { useWindowsStore } from "@/store/windows.store";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const STATUS_VALUE_CLASS_NAME =
   "ll:min-w-0 ll:flex-1 ll:select-text ll:truncate ll:text-right ll:text-xs ll:text-muted-foreground";

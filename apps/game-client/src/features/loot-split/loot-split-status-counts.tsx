@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { LootSplitStatusCount } from "./loot-split-status-count";
 
 type LootSplitStatusCountsProps = {

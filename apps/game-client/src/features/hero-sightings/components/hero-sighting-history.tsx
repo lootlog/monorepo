@@ -1,5 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { getGetHeroSightingHistoryQueryOptions } from "@lootlog/client/main";
 import { AsyncContent } from "@/components/async-content";
 import { ScrollArea } from "@/components/ui/scroll-area";

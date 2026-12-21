@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { pingInteractionController } from "./ping-interaction-controller";
 import { PingPill } from "./ping-pill";
 import { PING_TONES, getPingPresentation } from "./ping-presentation";

@@ -7,7 +7,7 @@ import {
 import type { useChatInputController } from "./use-chat-input-controller";
 import { cn } from "cn";
 import { Loader2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type ChatComposeFieldProps = {
   controller: ReturnType<typeof useChatInputController>;

@@ -6,7 +6,7 @@ import {
   Timer,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { useAccountOwnedReadyRoom } from "@/features/party-finder/hooks/use-ready-rooms";
 import { useDrag } from "@/hooks/ui/use-drag";

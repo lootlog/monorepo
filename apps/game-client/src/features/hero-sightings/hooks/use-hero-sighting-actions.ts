@@ -1,6 +1,6 @@
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import {
   claimHeroSighting,
   unclaimHeroSighting,

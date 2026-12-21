@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { useGatheringPartyState } from "@/components/common/use-gathering-party-state";
 import {

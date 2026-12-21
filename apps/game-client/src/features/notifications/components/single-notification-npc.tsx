@@ -7,7 +7,7 @@ import {
   type NotificationWithServers,
   type StoredNotification,
 } from "@/store/notifications.store";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { NotificationGoingList } from "@/features/notifications/components/notification-going-list";
 import { getNotificationGoingScope } from "@/store/notification-going.store";
 

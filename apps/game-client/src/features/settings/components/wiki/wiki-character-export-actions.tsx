@@ -8,7 +8,7 @@ import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
 import { BookmarkPlus, ExternalLink, Link2, Swords } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { CopyStateIcon } from "@/components/copy-state-icon";
 import { Button } from "@/components/ui/button";
 import {

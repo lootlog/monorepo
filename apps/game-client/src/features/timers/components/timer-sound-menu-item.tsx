@@ -5,7 +5,7 @@ import {
 } from "@/lib/settings-persistence/use-sound-settings";
 import { Volume2, VolumeX } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type TimerSoundMenuItemProps = {
   npcName: string;

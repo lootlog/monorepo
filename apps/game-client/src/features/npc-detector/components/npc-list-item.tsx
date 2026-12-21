@@ -32,7 +32,7 @@ import type { useWindowsStore } from "@/store/windows.store";
 import { selectOwnedReadyRoom } from "@/features/party-finder/ready-room-cache";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import type { SettingsTabValue } from "@/constants/settings-tabs";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { PartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
 import { NpcNotificationCooldown } from "@/features/npc-detector/components/npc-notification-cooldown";
 import { NPC_NOTIFICATION_COOLDOWN_MS } from "@/features/npc-detector/hooks/use-npc-list-lifecycle";

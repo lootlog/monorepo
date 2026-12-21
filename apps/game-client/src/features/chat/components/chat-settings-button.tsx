@@ -1,6 +1,6 @@
 import { useWindowsStore } from "@/store/windows.store";
 import { Settings } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 
 export const ChatSettingsButton = () => {

@@ -15,7 +15,7 @@ import {
 import { groupByToMap } from "@/lib/group-by-to-map";
 import { useShallow } from "zustand/react/shallow";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const categories = [
   ...groupByToMap(HOTKEY_ACTIONS, (config) => config.category),

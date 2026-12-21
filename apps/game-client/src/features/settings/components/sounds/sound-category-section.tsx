@@ -3,7 +3,7 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { SettingsVolumeControl } from "@/features/settings/components/shared/settings-volume-row";
 import type { SettingsControlId } from "@/features/settings/settings-manifest";
 import type { FC, ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 type SoundCategorySectionProps = {
   controlId: SettingsControlId;

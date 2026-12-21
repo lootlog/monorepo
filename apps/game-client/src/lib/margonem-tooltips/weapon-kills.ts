@@ -1,5 +1,5 @@
 import { getCharacterWeaponKills } from "@lootlog/client/battlelog";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import {
   getHeroItem,
   getItemId,

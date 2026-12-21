@@ -15,7 +15,7 @@ import { useTimersStore } from "@/store/timers.store";
 import { useShallow } from "zustand/react/shallow";
 import { Plus } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { AddColorForm } from "./components/add-color-form";
 import {
   alphaToHex,

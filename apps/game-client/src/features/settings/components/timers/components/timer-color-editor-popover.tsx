@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/popover";
 import { EyeOff, RotateCcw, Trash2 } from "lucide-react";
 import type { FC, ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { ColorEditData } from "./color-utils";
 import { TimerColorEditorFields } from "./timer-color-editor-fields";
 

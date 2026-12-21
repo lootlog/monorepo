@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
 import { UsersRound, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";

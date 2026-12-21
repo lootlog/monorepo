@@ -20,7 +20,7 @@ import { useHeartbeatLatency } from "@/features/quick-access/hooks/use-heartbeat
 import { useSubmissionFeedback } from "@/features/quick-access/hooks/use-submission-feedback";
 import type { RealtimeConnectionStatus } from "@/lib/realtime-connection-status";
 import { LoaderCircle, LogIn, Wifi, WifiOff } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 
 const STATUS_ICON = {
   online: {

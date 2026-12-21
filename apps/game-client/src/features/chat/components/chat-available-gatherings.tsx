@@ -10,7 +10,7 @@ import { GatheringPartyCounter } from "@/components/common/gathering-party-count
 import { ChatGatheringHideButton } from "./chat-gathering-hide-button";
 import { UserPlus, LoaderCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { getSummaryOrganizer } from "@/features/chat/party-gathering-organizer";
 
