@@ -36,40 +36,24 @@ type ManageableOrganizationResponse =
 const ManageableOrganizationResponse = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
-  icon: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  icon: Schema.optionalKey(Schema.NullOr(Schema.String)),
 }).annotate({ identifier: "ManageableOrganizationResponse" });
 
 export type UpdateOrganizationConfigRequest =
   typeof UpdateOrganizationConfigRequest.Type;
 
 export const UpdateOrganizationConfigRequest = Schema.Struct({
-  vanityUrl: Schema.optionalKey(Schema.Union([NonEmptyString, Schema.Null])),
+  vanityUrl: Schema.optionalKey(Schema.NullOr(NonEmptyString)),
   publicStatsCardEnabled: Schema.optionalKey(Schema.Boolean),
   reservationMaxDurationMinutes: Schema.optionalKey(
-    Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(30).annotate({
-          expected: "a value greater than or equal to 30",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(720).annotate({
-          expected: "a value less than or equal to 720",
-        }),
-      ),
+    Schema.Number.check(Schema.isInt())
+      .check(Schema.isGreaterThanOrEqualTo(30))
+      .check(Schema.isLessThanOrEqualTo(720)),
   ),
   reservationMinDurationMinutes: Schema.optionalKey(
-    Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(5).annotate({
-          expected: "a value greater than or equal to 5",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(240).annotate({
-          expected: "a value less than or equal to 240",
-        }),
-      ),
+    Schema.Number.check(Schema.isInt())
+      .check(Schema.isGreaterThanOrEqualTo(5))
+      .check(Schema.isLessThanOrEqualTo(240)),
   ),
   reservationTimeGranularityMinutes: Schema.optionalKey(
     SafeInteger.check(
@@ -83,30 +67,14 @@ export const UpdateOrganizationConfigRequest = Schema.Struct({
     ),
   ),
   reservationMaxAdvanceDays: Schema.optionalKey(
-    Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(1).annotate({
-          expected: "a value greater than or equal to 1",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(30).annotate({
-          expected: "a value less than or equal to 30",
-        }),
-      ),
+    Schema.Number.check(Schema.isInt())
+      .check(Schema.isGreaterThanOrEqualTo(1))
+      .check(Schema.isLessThanOrEqualTo(30)),
   ),
   reservationActiveLimitPerSpot: Schema.optionalKey(
-    Schema.Number.check(Schema.isInt().annotate({ expected: "an integer" }))
-      .check(
-        Schema.isGreaterThanOrEqualTo(1).annotate({
-          expected: "a value greater than or equal to 1",
-        }),
-      )
-      .check(
-        Schema.isLessThanOrEqualTo(10).annotate({
-          expected: "a value less than or equal to 10",
-        }),
-      ),
+    Schema.Number.check(Schema.isInt())
+      .check(Schema.isGreaterThanOrEqualTo(1))
+      .check(Schema.isLessThanOrEqualTo(10)),
   ),
   lootDrawExcludedNpcTypes: Schema.optionalKey(
     Schema.Array(NpcTypeSchema).check(
@@ -124,9 +92,9 @@ export const DiscordGuildSyncStateResponse = Schema.Struct({
   ...discordPermissionFields,
   channelCount: SafeInteger,
   selectableChannelCount: SafeInteger,
-  lastAttemptAt: Schema.Union([DateTimeString, Schema.Null]),
-  lastSuccessAt: Schema.Union([DateTimeString, Schema.Null]),
-  lastError: Schema.Union([Schema.String, Schema.Null]),
+  lastAttemptAt: Schema.NullOr(DateTimeString),
+  lastSuccessAt: Schema.NullOr(DateTimeString),
+  lastError: Schema.NullOr(Schema.String),
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
 }).annotate({ identifier: "DiscordGuildSyncStateResponseDto" });

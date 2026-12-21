@@ -1,9 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { useForm, useWatch } from "react-hook-form";
 import { Schema } from "effect";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useCreateManualTimer } from "@/hooks/api/use-create-manual-timer";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
+import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { useSuggestionList } from "@/hooks/ui/use-suggestion-list";
 import {
   buildManualTimerRequest,
@@ -36,16 +35,14 @@ const FormSchema = Schema.Struct({
   endDate: Schema.optional(Schema.String),
 });
 
-const createFormResolver = (t: TimerFormTranslation) =>
-  standardSchemaResolver(
-    Schema.toStandardSchemaV1(
-      FormSchema.check(
-        Schema.makeFilter((data) =>
-          validateManualTimerForm(data).map(({ field, code, params }) => ({
-            path: [field],
-            issue: t(`addForm.validation.${code}`, params),
-          })),
-        ),
+const createValidatedFormSchema = (t: TimerFormTranslation) =>
+  Schema.toStandardSchemaV1(
+    FormSchema.check(
+      Schema.makeFilter((data) =>
+        validateManualTimerForm(data).map(({ field, code, params }) => ({
+          path: [field],
+          issue: t(`addForm.validation.${code}`, params),
+        })),
       ),
     ),
   );
@@ -82,6 +79,16 @@ const shouldShowNoNpcResults = ({
 
 const getSelectedNpcType = (npcType: FormValues["type"]) =>
   npcType || EMPTY_NPC_TYPE_VALUE;
+
+const INITIAL_VALUES: FormValues = {
+  name: "",
+  minDuration: "",
+  maxDuration: "",
+  lvl: "",
+  type: "",
+  startDate: "",
+  endDate: "",
+};
 
 const getNpcSearchParams = (world: string, search: string) => ({
   limit: 10,
@@ -122,33 +129,21 @@ export function useAddTimerForm({
   const suggestions = useSuggestionList(npcResults ?? []);
   const showSuggestions = suggestions.isOpen;
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    control,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: createFormResolver(t),
-    defaultValues: {
-      name: "",
-      minDuration: "",
-      maxDuration: "",
-      lvl: "",
-      type: "",
-      startDate: "",
-      endDate: "",
-    },
+  const { values, errors, field, setValues, handleSubmit } = useSchemaForm({
+    schema: createValidatedFormSchema(t),
+    initialValues: INITIAL_VALUES,
   });
 
   const handleNpcSelect = (npc: SearchTimersNpcResponseDto) => {
     const { minDuration, maxDuration } = manualTimerDurationsFromRespawn(npc);
 
-    setValue("name", npc.name);
-    setValue("minDuration", minDuration);
-    setValue("maxDuration", maxDuration);
-    setValue("lvl", String(npc.lvl));
-    setValue("type", resolveManualTimerNpcType(npc.type));
+    setValues({
+      name: npc.name,
+      minDuration,
+      maxDuration,
+      lvl: String(npc.lvl),
+      type: resolveManualTimerNpcType(npc.type),
+    });
     selectedNpcRef.current = npc;
     setSearchQuery("");
     suggestions.close();
@@ -157,13 +152,11 @@ export function useAddTimerForm({
   const handleCustomDatesToggle = (enabled: boolean) => {
     setCustomDatesEnabled(enabled);
 
-    if (enabled) {
-      setValue("minDuration", "");
-      setValue("maxDuration", "");
-    } else {
-      setValue("startDate", "");
-      setValue("endDate", "");
-    }
+    setValues(
+      enabled
+        ? { minDuration: "", maxDuration: "" }
+        : { startDate: "", endDate: "" },
+    );
   };
 
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) =>
@@ -201,13 +194,8 @@ export function useAddTimerForm({
     });
   };
 
-  const [startDate, endDate, watchedNpcType] = useWatch({
-    control,
-    name: ["startDate", "endDate", "type"],
-  });
-
-  const selectedNpcType = getSelectedNpcType(watchedNpcType);
-  const nameField = register("name");
+  const { startDate, endDate } = values;
+  const selectedNpcType = getSelectedNpcType(values.type);
 
   const hasSearchResults = Boolean(npcResults?.length);
 
@@ -233,9 +221,9 @@ export function useAddTimerForm({
     npcSearchFailed,
     npcSearchLoading,
     retryNpcSearch,
-    register,
+    field,
     handleSubmit,
-    setValue,
+    setValues,
     errors,
     handleNpcSelect,
     handleCustomDatesToggle,
@@ -244,7 +232,6 @@ export function useAddTimerForm({
     startDate,
     endDate,
     selectedNpcType,
-    nameField,
     hasSearchResults,
     showNoResults,
   };

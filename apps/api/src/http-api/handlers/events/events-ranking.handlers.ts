@@ -4,12 +4,12 @@ import {
   PendingParticipationConfirmationsResponse,
 } from "#src/events/catalog/event-response.schema";
 import { EventHeroStatsResponse } from "#src/events/kills/event-kill-response.schema";
-import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
 import { Effect } from "effect";
 import type { EventDataOperations } from "#src/events/events.data-layer";
 import { eventRequirements } from "./events-authorization.js";
 import {
-  stringParameter,
+  encodeEvent,
+  encodeEventList,
   type EventEndpointBuilders,
   type EventEndpointHandlers,
 } from "./events-endpoint.js";
@@ -33,14 +33,7 @@ export const eventRankingHandlers = (
               eventId,
               caller.member,
             )
-            .pipe(
-              Effect.map((value) =>
-                encodeUnknownResponse(
-                  PendingParticipationConfirmationsResponse,
-                  value,
-                ),
-              ),
-            ),
+            .pipe(encodeEvent(PendingParticipationConfirmationsResponse)),
       ),
     acknowledgeExpiredParticipationConfirmations: ({ params, payload }) =>
       event(
@@ -57,13 +50,11 @@ export const eventRankingHandlers = (
       ),
     confirmParticipationForKill: ({ params }) =>
       event("confirmParticipationForKill", write, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.killId, "killId"), (killId) =>
-          operations.ranking.confirmParticipationForKill(
-            caller.guild,
-            eventId,
-            killId,
-            caller.member,
-          ),
+        operations.ranking.confirmParticipationForKill(
+          caller.guild,
+          eventId,
+          params.killId,
+          caller.member,
         ),
       ),
     listEventRanking: ({ params }) =>
@@ -75,25 +66,19 @@ export const eventRankingHandlers = (
             [...caller.roles],
             caller.accessPolicy,
           )
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventRankingResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventRankingResponse)),
       ),
     updateRankingPoints: ({ params, payload }) =>
       event("updateRankingPoints", administer, params, (caller, eventId) =>
-        Effect.flatMap(
-          stringParameter(params.rankingId, "rankingId"),
-          (rankingId) =>
-            operations.ranking.updateRankingPoints(
-              caller.guild,
-              eventId,
-              rankingId,
-              payload,
-              caller.userId,
-            ),
-        ).pipe(Effect.asVoid),
+        operations.ranking
+          .updateRankingPoints(
+            caller.guild,
+            eventId,
+            params.rankingId,
+            payload,
+            caller.userId,
+          )
+          .pipe(Effect.asVoid),
       ),
     listEventHeroTimers: ({ params, query }) =>
       event("listEventHeroTimers", timers, params, (caller, eventId) =>
@@ -105,11 +90,7 @@ export const eventRankingHandlers = (
             [...caller.roles],
             caller.accessPolicy,
           )
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventTimersResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventTimersResponse)),
       ),
     getEventHeroStats: ({ params }) =>
       event("getEventHeroStats", read, params, (caller, eventId) =>
@@ -120,12 +101,6 @@ export const eventRankingHandlers = (
             [...caller.roles],
             caller.accessPolicy,
           )
-          .pipe(
-            Effect.map((values) =>
-              values.map((value) =>
-                encodeUnknownResponse(EventHeroStatsResponse, value),
-              ),
-            ),
-          ),
+          .pipe(encodeEventList(EventHeroStatsResponse)),
       ),
   }) satisfies EventEndpointHandlers;

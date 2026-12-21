@@ -45,18 +45,10 @@ const PartyGathering = Schema.Struct({
   notificationId: NonEmptyString,
   discordId: NonEmptyString,
   ...partyGatheringDetailsFields,
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
 });
 
-const ChatMessageText = Schema.String.check(
-  Schema.isMaxLength(128).annotate({
-    expected: "a value with a length of at most 128",
-  }),
-);
+const ChatMessageText = Schema.String.check(Schema.isMaxLength(128));
 
 const ChatReply = Schema.Struct({
   messageId: NonEmptyString,

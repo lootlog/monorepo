@@ -81,11 +81,7 @@ export const HeroSightingsResponse = Schema.Array(HeroSightingResponse);
 export type CreateHeroSightingRequest = typeof CreateHeroSightingRequest.Type;
 
 const BoundedText = (maxLength: number) =>
-  NonEmptyString.check(
-    Schema.isMaxLength(maxLength).annotate({
-      expected: `a value with a length of at most ${maxLength}`,
-    }),
-  );
+  NonEmptyString.check(Schema.isMaxLength(maxLength));
 
 export const CreateHeroSightingRequest = Schema.Struct({
   world: WorldParam,
@@ -122,11 +118,7 @@ export const AddHeroSightingRequest = Schema.Struct({
   world: WorldParam,
   hero: Schema.Struct({
     name: TypedText(100),
-    lvl: LevelFilter.check(
-      Schema.isGreaterThanOrEqualTo(1).annotate({
-        expected: "a value greater than or equal to 1",
-      }),
-    ).annotate({
+    lvl: LevelFilter.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
       description:
         "Used for a hero the Organization has not sighted in this world yet; a known hero keeps its recorded level.",
     }),

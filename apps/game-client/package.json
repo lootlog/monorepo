@@ -34,7 +34,6 @@
     "zip:extension:production:firefox": "bun extension/build.ts zip production firefox"
   },
   "dependencies": {
-    "@hookform/resolvers": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
     "@lootlog/battle-ui": "workspace:*",
     "@lootlog/changelog": "workspace:*",
@@ -57,7 +56,6 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-error-boundary": "^6.1.7",
-    "react-hook-form": "catalog:",
     "react-i18next": "^18.0.3",
     "zustand": "^5.1.0"
   },

@@ -1,3 +1,6 @@
+import { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import { Capability } from "@lootlog/schema/permissions";
+import type { GuildRole } from "#src/members/member-access-query";
 import {
   type OperationError,
   adapterOperation,
@@ -15,7 +18,6 @@ import {
   ne,
   notInArray,
   or,
-  type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
 import { Effect } from "effect";
@@ -26,12 +28,7 @@ import {
   type memberKillBucketTable,
 } from "#src/database/drizzle/kill-statistics.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
-import {
-  guildKillSource,
-  memberKillSource,
-  type GuildKillSource,
-  type MemberKillSource,
-} from "./kill-source.js";
+import { guildKillSource, memberKillSource, npcFields } from "./kill-source.js";
 import { statsLocalTime, type KillTimelineUnit } from "./kill-stats-period.js";
 import { containsPattern } from "#src/shared/sql-like";
 
@@ -40,163 +37,115 @@ type NpcType = (typeof memberKillBucketTable.npcType.enumValues)[number];
 const groupSum = (value: SQLWrapper) =>
   sql<number>`sum(${value})`.mapWith(Number);
 
-export type KillStatsFilter = {
-  readonly guildId?: string;
-  readonly userId?: string;
-  readonly memberId?: number;
-  readonly npcId?: number;
+export type KillNpcFilter = {
   readonly world?: string;
-  readonly npcType?:
-    | NpcType
-    | {
-        readonly in?: ReadonlyArray<NpcType>;
-        readonly not?: NpcType;
-        readonly notIn?: ReadonlyArray<NpcType>;
-      };
-  readonly npcLvl?: { readonly gte?: number; readonly lte?: number };
-  readonly periodStart?: { readonly gte?: Date };
-  readonly npcName?: {
-    readonly contains?: string;
-    readonly mode?: "insensitive";
-  };
-  readonly AND?: ReadonlyArray<KillStatsFilter>;
-  readonly OR?: ReadonlyArray<KillStatsFilter>;
+  readonly npcTypes?: readonly NpcType[];
+  readonly npcType?: NpcType;
+  readonly npcLevelMin?: number;
+  readonly npcLevelMax?: number;
+  readonly search?: string;
 };
 
-type FilterColumns = {
-  readonly guildId?: SQLWrapper;
-  readonly userId?: SQLWrapper;
-  readonly memberId?: SQLWrapper;
-  readonly npcId?: SQLWrapper;
+type KillStatsFilter = {
+  readonly npc?: KillNpcFilter;
+  readonly guildId?: string;
+  readonly memberId?: number;
+  readonly npcId?: number;
+  readonly periodStart?: Date;
+  readonly roles?: readonly GuildRole[];
+};
+
+type NpcColumns = {
   readonly world: SQLWrapper;
   readonly npcType: SQLWrapper;
   readonly npcLvl: SQLWrapper;
   readonly npcName: SQLWrapper;
 };
 
-const scalarConditions = (
-  columns: FilterColumns,
-  filter: KillStatsFilter,
-): Array<SQL | undefined> => [
-  filter.guildId !== undefined && columns.guildId
-    ? eq(columns.guildId, filter.guildId)
+export const npcConditions = (
+  columns: NpcColumns,
+  { world, npcType, npcTypes, npcLevelMin, npcLevelMax, search }: KillNpcFilter,
+) => [
+  world ? eq(columns.world, world) : undefined,
+  npcType ? eq(columns.npcType, npcType) : undefined,
+  npcTypes ? inArray(columns.npcType, [...npcTypes]) : undefined,
+  npcLevelMin !== undefined && npcLevelMin > 0
+    ? gte(columns.npcLvl, npcLevelMin)
     : undefined,
-  filter.userId !== undefined && columns.userId
-    ? eq(columns.userId, filter.userId)
+  npcLevelMax !== undefined && npcLevelMax > 0
+    ? lte(columns.npcLvl, npcLevelMax)
     : undefined,
-  filter.memberId !== undefined && columns.memberId
-    ? eq(columns.memberId, filter.memberId)
-    : undefined,
-  filter.npcId !== undefined && columns.npcId
-    ? eq(columns.npcId, filter.npcId)
-    : undefined,
-  filter.world !== undefined ? eq(columns.world, filter.world) : undefined,
+  search ? ilike(columns.npcName, containsPattern(search)) : undefined,
 ];
 
-const npcConditions = (
-  columns: FilterColumns,
-  filter: KillStatsFilter,
-): Array<SQL | undefined> => [
-  typeof filter.npcType === "string"
-    ? eq(columns.npcType, filter.npcType)
-    : undefined,
-  typeof filter.npcType === "object" && filter.npcType.in
-    ? inArray(columns.npcType, [...filter.npcType.in])
-    : undefined,
-  typeof filter.npcType === "object" && filter.npcType.not
-    ? ne(columns.npcType, filter.npcType.not)
-    : undefined,
-  typeof filter.npcType === "object" && filter.npcType.notIn
-    ? notInArray(columns.npcType, [...filter.npcType.notIn])
-    : undefined,
-];
+const roleCondition = (columns: NpcColumns, roles?: readonly GuildRole[]) => {
+  if (!roles) return undefined;
 
-const rangeConditions = (
-  columns: FilterColumns,
-  filter: KillStatsFilter,
-): Array<SQL | undefined> => [
-  filter.npcLvl?.gte !== undefined
-    ? gte(columns.npcLvl, filter.npcLvl.gte)
-    : undefined,
-  filter.npcLvl?.lte !== undefined
-    ? lte(columns.npcLvl, filter.npcLvl.lte)
-    : undefined,
-  filter.npcName?.contains
-    ? ilike(columns.npcName, containsPattern(filter.npcName.contains))
-    : undefined,
-];
+  if (!roles.length) return inArray(columns.npcType, []);
 
-export const buildKillStatsCondition = (
-  columns: FilterColumns,
-  filter: KillStatsFilter,
-): SQL | undefined =>
-  and(
-    ...scalarConditions(columns, filter),
-    ...npcConditions(columns, filter),
-    ...rangeConditions(columns, filter),
-    filter.AND
-      ? and(
-          ...filter.AND.map((entry) => buildKillStatsCondition(columns, entry)),
-        )
-      : undefined,
-    filter.OR
-      ? or(...filter.OR.map((entry) => buildKillStatsCondition(columns, entry)))
-      : undefined,
+  return or(
+    ...roles.map(({ permissions, lvlRangeFrom, lvlRangeTo }) =>
+      and(
+        gte(columns.npcLvl, Number(lvlRangeFrom ?? 0)),
+        lte(columns.npcLvl, Number(lvlRangeTo ?? 500)),
+        permissions.includes(Capability.LOOTLOG_LOOTS_TITANS_READ)
+          ? undefined
+          : ne(columns.npcType, NpcTypeEnum.TITAN),
+        permissions.includes(Capability.LOOTLOG_LOOTS_HEROES_READ)
+          ? undefined
+          : notInArray(columns.npcType, [
+              NpcTypeEnum.HERO,
+              NpcTypeEnum.EVENT_HERO,
+            ]),
+      ),
+    ),
   );
-
-const memberColumns = (source: MemberKillSource): FilterColumns => ({
-  guildId: source.guildId,
-  userId: source.discordUserId,
-  memberId: source.memberId,
-  npcId: source.npcId,
-  world: source.world,
-  npcType: source.npcType,
-  npcLvl: source.npcLvl,
-  npcName: source.npcName,
-});
-
-const guildColumns = (source: GuildKillSource): FilterColumns => ({
-  guildId: source.guildId,
-  npcId: source.npcId,
-  world: source.world,
-  npcType: source.npcType,
-  npcLvl: source.npcLvl,
-  npcName: source.npcName,
-});
-
-const guildBucketColumns: FilterColumns = {
-  guildId: guildKillBucketTable.guildId,
-  npcId: guildKillBucketTable.npcId,
-  world: guildKillBucketTable.world,
-  npcType: guildKillBucketTable.npcType,
-  npcLvl: guildKillBucketTable.npcLvl,
-  npcName: guildKillBucketTable.npcName,
 };
 
-const guildDayColumns: FilterColumns = {
-  guildId: guildKillDayTable.guildId,
-  npcId: guildKillDayTable.npcId,
-  world: guildKillDayTable.world,
-  npcType: guildKillDayTable.npcType,
-  npcLvl: guildKillDayTable.npcLvl,
-  npcName: guildKillDayTable.npcName,
+export const buildKillStatsCondition = (
+  columns: NpcColumns & {
+    readonly guildId: SQLWrapper;
+    readonly memberId?: SQLWrapper;
+    readonly npcId?: SQLWrapper;
+  },
+  filter: KillStatsFilter,
+) =>
+  and(
+    filter.guildId !== undefined
+      ? eq(columns.guildId, filter.guildId)
+      : undefined,
+    filter.memberId !== undefined && columns.memberId
+      ? eq(columns.memberId, filter.memberId)
+      : undefined,
+    filter.npcId !== undefined && columns.npcId
+      ? eq(columns.npcId, filter.npcId)
+      : undefined,
+    ...npcConditions(columns, filter.npc ?? {}),
+    roleCondition(columns, filter.roles),
+  );
+
+const memberFields = {
+  id: memberTable.id,
+  name: memberTable.name,
+  avatar: memberTable.avatar,
+  userId: memberTable.userId,
 };
 
 const guildBucketCondition = (filter: KillStatsFilter) =>
   and(
-    buildKillStatsCondition(guildBucketColumns, filter),
-    filter.periodStart?.gte
-      ? gte(guildKillBucketTable.periodStart, filter.periodStart.gte)
+    buildKillStatsCondition(guildKillBucketTable, filter),
+    filter.periodStart
+      ? gte(guildKillBucketTable.periodStart, filter.periodStart)
       : undefined,
   );
 
 const warsawTime = statsLocalTime(guildKillBucketTable.periodStart);
 
 const memberSource = (filter: KillStatsFilter) =>
-  memberKillSource(filter.periodStart?.gte);
+  memberKillSource(filter.periodStart);
 
 const guildSource = (filter: KillStatsFilter) =>
-  guildKillSource(filter.periodStart?.gte);
+  guildKillSource(filter.periodStart);
 
 type Member = typeof memberTable.$inferSelect;
 
@@ -215,12 +164,7 @@ export const makeKillStatsPersistence = (
       : protect(
           "kills.stats.members",
           database
-            .select({
-              id: memberTable.id,
-              name: memberTable.name,
-              avatar: memberTable.avatar,
-              userId: memberTable.userId,
-            })
+            .select(memberFields)
             .from(memberTable)
             .where(inArray(memberTable.id, [...memberIds])),
         );
@@ -229,7 +173,7 @@ export const makeKillStatsPersistence = (
     protect(
       "kills.stats.member",
       database
-        .select()
+        .select(memberFields)
         .from(memberTable)
         .where(
           and(eq(memberTable.id, memberId), eq(memberTable.guildId, guildId)),
@@ -250,7 +194,7 @@ export const makeKillStatsPersistence = (
       readNpcKillPage(
         database,
         source,
-        buildKillStatsCondition(memberColumns(source), filter),
+        buildKillStatsCondition(source, filter),
         { limit: limit + 1, after, includeOverview: true },
       ),
     );
@@ -261,19 +205,14 @@ export const makeKillStatsPersistence = (
 
     const ranked = database
       .selectDistinctOn([source.npcId], {
-        npcId: source.npcId,
-        npcName: source.npcName,
-        npcType: source.npcType,
-        npcLvl: source.npcLvl,
-        npcProf: source.npcProf,
-        npcIcon: source.npcIcon,
+        ...npcFields(source),
         uniqueKills:
           sql<number>`sum(${source.kills}) over (partition by ${source.npcId})`
             .mapWith(Number)
             .as("uniqueKills"),
       })
       .from(source)
-      .where(buildKillStatsCondition(guildColumns(source), filter))
+      .where(buildKillStatsCondition(source, filter))
       .orderBy(source.npcId, desc(source.npcLvl), desc(source.lastKilledAt))
       .as("ranked");
 
@@ -304,7 +243,7 @@ export const makeKillStatsPersistence = (
       })
       .from(source)
       .innerJoin(memberTable, eq(memberTable.id, source.memberId))
-      .where(buildKillStatsCondition(memberColumns(source), filter))
+      .where(buildKillStatsCondition(source, filter))
       .groupBy(source.npcType, source.memberId, memberTable.id)
       .as("ranked");
 
@@ -326,19 +265,14 @@ export const makeKillStatsPersistence = (
       "kills.stats.npc-killers",
       database
         .select({
-          member: {
-            id: memberTable.id,
-            name: memberTable.name,
-            avatar: memberTable.avatar,
-            userId: memberTable.userId,
-          },
+          member: memberFields,
           participationCount,
           totalMemberParticipations:
             sql<number>`sum(sum(${source.kills})) over ()`.mapWith(Number),
         })
         .from(source)
         .innerJoin(memberTable, eq(memberTable.id, source.memberId))
-        .where(buildKillStatsCondition(memberColumns(source), filter))
+        .where(buildKillStatsCondition(source, filter))
         .groupBy(source.memberId, memberTable.id)
         .orderBy(desc(participationCount), source.memberId)
         .limit(limit),
@@ -351,17 +285,10 @@ export const makeKillStatsPersistence = (
     return protect(
       "kills.stats.npc-metadata",
       database
-        .select({
-          npcId: source.npcId,
-          npcName: source.npcName,
-          npcType: source.npcType,
-          npcLvl: source.npcLvl,
-          npcProf: source.npcProf,
-          npcIcon: source.npcIcon,
-        })
+        .select(npcFields(source))
         .from(source)
         .innerJoin(memberTable, eq(memberTable.id, source.memberId))
-        .where(buildKillStatsCondition(memberColumns(source), filter))
+        .where(buildKillStatsCondition(source, filter))
         .orderBy(desc(source.npcLvl), desc(source.lastKilledAt))
         .limit(1)
         .pipe(Effect.map((rows) => rows[0] ?? null)),
@@ -380,17 +307,8 @@ export const makeKillStatsPersistence = (
           memberKills: groupSum(source.kills),
         })
         .from(source)
-        .where(buildKillStatsCondition(memberColumns(source), filter))
-        .groupBy(source.memberId, source.npcType)
-        .pipe(
-          Effect.map((rows) =>
-            rows.map((row) => ({
-              memberId: row.memberId,
-              npcType: row.npcType,
-              _sum: { memberKills: row.memberKills },
-            })),
-          ),
-        ),
+        .where(buildKillStatsCondition(source, filter))
+        .groupBy(source.memberId, source.npcType),
     );
   };
 
@@ -405,16 +323,8 @@ export const makeKillStatsPersistence = (
           uniqueKills: groupSum(source.kills),
         })
         .from(source)
-        .where(buildKillStatsCondition(guildColumns(source), filter))
-        .groupBy(source.npcType)
-        .pipe(
-          Effect.map((rows) =>
-            rows.map((row) => ({
-              npcType: row.npcType,
-              _sum: { uniqueKills: row.uniqueKills },
-            })),
-          ),
-        ),
+        .where(buildKillStatsCondition(source, filter))
+        .groupBy(source.npcType),
     );
   };
 
@@ -422,7 +332,7 @@ export const makeKillStatsPersistence = (
     filter: KillStatsFilter,
     unit: KillTimelineUnit,
   ) => {
-    if (!filter.periodStart?.gte && unit === "day") {
+    if (!filter.periodStart && unit === "day") {
       const day = sql<string>`to_char(${guildKillDayTable.day}, 'YYYY-MM-DD')`;
 
       return protect(
@@ -433,7 +343,7 @@ export const makeKillStatsPersistence = (
             kills: groupSum(guildKillDayTable.kills),
           })
           .from(guildKillDayTable)
-          .where(buildKillStatsCondition(guildDayColumns, filter))
+          .where(buildKillStatsCondition(guildKillDayTable, filter))
           .groupBy(day)
           .orderBy(day),
       );
@@ -459,7 +369,7 @@ export const makeKillStatsPersistence = (
   };
 
   const guildKillHourlyWeekday = (filter: KillStatsFilter) => {
-    if (!filter.periodStart?.gte) {
+    if (!filter.periodStart) {
       const weekday = sql<number>`extract(isodow from ${guildKillDayTable.day})::int`;
       const hour = sql<number>`(hours.slot - 1)::int`;
 
@@ -478,7 +388,7 @@ export const makeKillStatsPersistence = (
           )
           .where(
             and(
-              buildKillStatsCondition(guildDayColumns, filter),
+              buildKillStatsCondition(guildKillDayTable, filter),
               sql`hours.kills > 0`,
             ),
           )

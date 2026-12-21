@@ -33,10 +33,10 @@ import { Error as NotificationError } from "#src/notifications/error";
 import {
   NotificationJobKind,
   NotificationOwnerType,
-  type NotificationOwnerType as NotificationOwnerTypeValue,
 } from "@lootlog/schema/notifications";
 import {
   createNotificationRuleValues,
+  MAX_NPCS_PER_RULE,
   updateNotificationRuleValues,
 } from "#src/notifications/rules/notification-rule-policy";
 import {
@@ -47,8 +47,6 @@ import {
 } from "@lootlog/protocol/http/errors";
 
 const TEST_LIMIT = 10;
-
-const MAX_NPCS_PER_RULE = 5;
 
 export interface NotificationRuleDependencies {
   readonly ensureGuildPermissions: (
@@ -88,7 +86,7 @@ export const makeNotificationRuleOperations = (
 ) => {
   const limits = notificationRuleLimits(database);
 
-  const loadRules = (ownerType: NotificationOwnerTypeValue, ownerId: string) =>
+  const loadRules = (ownerType: NotificationOwnerType, ownerId: string) =>
     Effect.gen(function* () {
       const organizations = yield* apiKeyAccessibleGuilds(database);
       const organizationIds = organizations?.map((guild) => guild.id);
@@ -204,7 +202,7 @@ export const makeNotificationRuleOperations = (
   });
 
   const findRule = (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     ruleId: number,
   ) =>
@@ -241,7 +239,7 @@ export const makeNotificationRuleOperations = (
       );
 
   const loadRule = (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     ruleId: number,
   ) =>
@@ -260,7 +258,7 @@ export const makeNotificationRuleOperations = (
     );
 
   const validateTargetIds = (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     targetIds: readonly number[],
   ) =>
@@ -306,8 +304,20 @@ export const makeNotificationRuleOperations = (
       ? cause
       : new OperationError({ operation: "notifications.rules.values", cause });
 
+  const reloadAfterWrite = Effect.fnUntraced(function* (
+    ownerType: NotificationOwnerType,
+    ownerId: string,
+    ruleId: number,
+  ) {
+    if (ownerType === NotificationOwnerType.GUILD) {
+      yield* dependencies.rebuildJobs(ruleId);
+    }
+
+    return yield* loadRule(ownerType, ownerId, ruleId);
+  });
+
   const create = Effect.fn("notifications.rules.create")(function* (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     data: CreateNotificationRuleRequest,
   ) {
@@ -363,15 +373,11 @@ export const makeNotificationRuleOperations = (
       }),
     );
 
-    if (ownerType === NotificationOwnerType.GUILD) {
-      yield* dependencies.rebuildJobs(rule.id);
-    }
-
-    return yield* loadRule(ownerType, ownerId, rule.id);
+    return yield* reloadAfterWrite(ownerType, ownerId, rule.id);
   });
 
   const update = Effect.fn("notifications.rules.update")(function* (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     ruleId: number,
     data: UpdateNotificationRuleRequest,
@@ -438,15 +444,11 @@ export const makeNotificationRuleOperations = (
       }),
     );
 
-    if (ownerType === NotificationOwnerType.GUILD) {
-      yield* dependencies.rebuildJobs(ruleId);
-    }
-
-    return yield* loadRule(ownerType, ownerId, ruleId);
+    return yield* reloadAfterWrite(ownerType, ownerId, ruleId);
   });
 
   const remove = Effect.fn("notifications.rules.delete")(function* (
-    ownerType: NotificationOwnerTypeValue,
+    ownerType: NotificationOwnerType,
     ownerId: string,
     ruleId: number,
   ) {
@@ -464,14 +466,7 @@ export const makeNotificationRuleOperations = (
     ruleId: number,
   ) {
     yield* dependencies.ensureGuildPermissions(guildId);
-    const rules = yield* loadRules(NotificationOwnerType.GUILD, guildId);
-    const rule = rules.find((candidate) => candidate.id === ruleId);
-
-    if (!rule) {
-      return yield* new ResourceNotFoundError({
-        code: NotificationError.NOTIFICATION_RULE_NOT_FOUND,
-      });
-    }
+    const rule = yield* loadRule(NotificationOwnerType.GUILD, guildId, ruleId);
 
     if (!rule.enabled) {
       return yield* new ResourceConflictError({
@@ -489,17 +484,15 @@ export const makeNotificationRuleOperations = (
       });
     }
 
-    const usage = yield* testUsage(activeTargets.map(({ id }) => id));
+    const targetIds = activeTargets.map(({ id }) => id);
+    const usage = yield* testUsage(targetIds);
 
     const sendableTargets = activeTargets.filter(
       ({ id }) => (usage.get(id)?.length ?? 0) < TEST_LIMIT,
     );
 
     if (sendableTargets.length === 0) {
-      const worst = usageResponse(
-        activeTargets.map(({ id }) => id),
-        usage,
-      );
+      const worst = usageResponse(targetIds, usage);
 
       return yield* new ResourceConflictError({
         code: NotificationError.TEST_TRIGGER_LIMIT_REACHED_FOR_RULE,
@@ -544,9 +537,7 @@ export const makeNotificationRuleOperations = (
       { concurrency: "unbounded" },
     );
 
-    const created = jobs.filter(
-      (job): job is { readonly id: string } => job !== null,
-    );
+    const created = jobs.filter((job) => job !== null);
 
     yield* Effect.forEach(created, ({ id }) => dependencies.enqueueJob(id, 0), {
       concurrency: "unbounded",

@@ -105,176 +105,113 @@ const queryItem = alias(lootItemTable, "query_li");
 
 const queryItemSnapshot = alias(itemSnapshotTable, "query_is");
 
-const existsPlayer = (lootId: PgColumn, condition: SQL) =>
-  exists(
-    query
-      .select({ id: queryPlayer.id })
-      .from(queryPlayer)
-      .innerJoin(
-        queryPlayerSnapshot,
-        eq(queryPlayerSnapshot.id, queryPlayer.playerSnapshotId),
-      )
-      .where(and(eq(queryPlayer.lootId, lootId), condition)),
-  );
+const snapshotRelation = (
+  relation: typeof queryPlayer | typeof queryNpc | typeof queryItem,
+  snapshotId: PgColumn,
+  snapshot:
+    | typeof queryPlayerSnapshot
+    | typeof queryNpcSnapshot
+    | typeof queryItemSnapshot,
+) => {
+  const matches = (lootId: PgColumn, condition: SQL | undefined) =>
+    condition
+      ? exists(
+          query
+            .select({ id: relation.id })
+            .from(relation)
+            .innerJoin(snapshot, eq(snapshot.id, snapshotId))
+            .where(and(eq(relation.lootId, lootId), condition)),
+        )
+      : undefined;
 
-const existsNpc = (lootId: PgColumn, condition: SQL) =>
-  exists(
-    query
-      .select({ id: queryNpc.id })
-      .from(queryNpc)
-      .innerJoin(
-        queryNpcSnapshot,
-        eq(queryNpcSnapshot.id, queryNpc.npcSnapshotId),
-      )
-      .where(and(eq(queryNpc.lootId, lootId), condition)),
-  );
+  const search = (
+    lootId: PgColumn,
+    ids: readonly number[] | null,
+    pattern: string,
+  ) => {
+    if (ids === null) return matches(lootId, ilike(snapshot.name, pattern));
 
-const existsItem = (lootId: PgColumn, condition: SQL) =>
-  exists(
-    query
-      .select({ id: queryItem.id })
-      .from(queryItem)
-      .innerJoin(
-        queryItemSnapshot,
-        eq(queryItemSnapshot.id, queryItem.itemSnapshotId),
-      )
-      .where(and(eq(queryItem.lootId, lootId), condition)),
-  );
+    if (!ids.length) return undefined;
+
+    return exists(
+      query
+        .select({ id: relation.id })
+        .from(relation)
+        .where(and(eq(relation.lootId, lootId), inArray(snapshotId, [...ids]))),
+    );
+  };
+
+  const matchingLootIds = (lootId: PgColumn, ids?: readonly number[]) => {
+    if (!ids) return undefined;
+
+    const lootIds = query
+      .select({ lootId: relation.lootId })
+      .from(relation)
+      .where(inArray(snapshotId, [...ids]));
+
+    return sql`${lootId} = any(array(${lootIds}))`;
+  };
+
+  return { matches, search, matchingLootIds };
+};
+
+const players = snapshotRelation(
+  queryPlayer,
+  queryPlayer.playerSnapshotId,
+  queryPlayerSnapshot,
+);
+
+const npcs = snapshotRelation(
+  queryNpc,
+  queryNpc.npcSnapshotId,
+  queryNpcSnapshot,
+);
+
+const items = snapshotRelation(
+  queryItem,
+  queryItem.itemSnapshotId,
+  queryItemSnapshot,
+);
 
 const levelRange = (
   column: SQLWrapper,
   minimum: number | undefined,
   maximum: number | undefined,
 ) =>
-  minimum === undefined && maximum === undefined
-    ? undefined
-    : and(
-        minimum === undefined ? undefined : gte(column, minimum),
-        maximum === undefined ? undefined : lte(column, maximum),
-      );
-
-const rangeConditions = (
-  source: LootQuerySource,
-  filters: ResolvedLootQueryFilters,
-): Array<SQL | undefined> => {
-  const npc = levelRange(
-    queryNpcSnapshot.lvl,
-    filters.npcLevelMin,
-    filters.npcLevelMax,
+  and(
+    minimum === undefined ? undefined : gte(column, minimum),
+    maximum === undefined ? undefined : lte(column, maximum),
   );
-
-  const item = levelRange(
-    queryItemSnapshot.lvl,
-    filters.itemLevelMin,
-    filters.itemLevelMax,
-  );
-
-  const player = levelRange(
-    queryPlayer.lvl,
-    filters.playerLevelMin,
-    filters.playerLevelMax,
-  );
-
-  return [
-    npc ? existsNpc(source.lootId, npc) : undefined,
-    item ? existsItem(source.lootId, item) : undefined,
-    player ? existsPlayer(source.lootId, player) : undefined,
-  ];
-};
-
-const existsItemSnapshotIds = (
-  lootId: PgColumn,
-  snapshotIds: ReadonlyArray<number>,
-) =>
-  exists(
-    query
-      .select({ id: queryItem.id })
-      .from(queryItem)
-      .where(
-        and(
-          eq(queryItem.lootId, lootId),
-          inArray(queryItem.itemSnapshotId, [...snapshotIds]),
-        ),
-      ),
-  );
-
-const existsNpcSnapshotIds = (
-  lootId: PgColumn,
-  snapshotIds: ReadonlyArray<number>,
-) =>
-  exists(
-    query
-      .select({ id: queryNpc.id })
-      .from(queryNpc)
-      .where(
-        and(
-          eq(queryNpc.lootId, lootId),
-          inArray(queryNpc.npcSnapshotId, [...snapshotIds]),
-        ),
-      ),
-  );
-
-const existsPlayerSnapshotIds = (
-  lootId: PgColumn,
-  snapshotIds: ReadonlyArray<number>,
-) =>
-  exists(
-    query
-      .select({ id: queryPlayer.id })
-      .from(queryPlayer)
-      .where(
-        and(
-          eq(queryPlayer.lootId, lootId),
-          inArray(queryPlayer.playerSnapshotId, [...snapshotIds]),
-        ),
-      ),
-  );
-
-const lootIdIn = (lootId: PgColumn, lootIds: SQLWrapper) =>
-  sql`${lootId} = any(array(${lootIds}))`;
-
-const npcNameCondition = (
-  lootId: PgColumn,
-  snapshotIds: ReadonlyArray<number> | undefined,
-) => {
-  if (snapshotIds === undefined) return undefined;
-
-  if (snapshotIds.length === 0) return sql`false`;
-
-  return lootIdIn(
-    lootId,
-    query
-      .select({ lootId: queryNpc.lootId })
-      .from(queryNpc)
-      .where(inArray(queryNpc.npcSnapshotId, [...snapshotIds])),
-  );
-};
-
-const itemSnapshotCondition = (
-  lootId: PgColumn,
-  snapshotIds: ReadonlyArray<number> | undefined,
-) =>
-  snapshotIds === undefined
-    ? undefined
-    : lootIdIn(
-        lootId,
-        query
-          .select({ lootId: queryItem.lootId })
-          .from(queryItem)
-          .where(inArray(queryItem.itemSnapshotId, [...snapshotIds])),
-      );
 
 const relationConditions = (
   source: LootQuerySource,
   filters: ResolvedLootQueryFilters,
 ): Array<SQL | undefined> => [
+  npcs.matches(
+    source.lootId,
+    levelRange(queryNpcSnapshot.lvl, filters.npcLevelMin, filters.npcLevelMax),
+  ),
+  items.matches(
+    source.lootId,
+    levelRange(
+      queryItemSnapshot.lvl,
+      filters.itemLevelMin,
+      filters.itemLevelMax,
+    ),
+  ),
+  players.matches(
+    source.lootId,
+    levelRange(queryPlayer.lvl, filters.playerLevelMin, filters.playerLevelMax),
+  ),
   filters.players?.length
-    ? existsPlayer(
+    ? players.matches(
         source.lootId,
         inArray(queryPlayerSnapshot.name, [...filters.players]),
       )
     : undefined,
-  npcNameCondition(source.lootId, filters.npcNameSnapshotIds),
+  filters.npcNameSnapshotIds?.length === 0
+    ? sql`false`
+    : npcs.matchingLootIds(source.lootId, filters.npcNameSnapshotIds),
   filters.npcTypes?.length
     ? lootNpcTypeCondition(
         organizationLootRecordTable.npcTypeMask,
@@ -288,9 +225,9 @@ const relationConditions = (
       )
     : undefined,
   filters.hid
-    ? existsItem(source.lootId, eq(queryItem.hid, filters.hid))
+    ? items.matches(source.lootId, eq(queryItem.hid, filters.hid))
     : undefined,
-  itemSnapshotCondition(source.lootId, filters.itemSnapshotIds),
+  items.matchingLootIds(source.lootId, filters.itemSnapshotIds),
 ];
 
 const professionCondition = (
@@ -314,17 +251,7 @@ const professionCondition = (
     ),
   );
 
-  return condition ? existsItem(lootId, condition) : undefined;
-};
-
-const searchRelationArm = (
-  snapshotIds: ReadonlyArray<number> | null,
-  membership: (ids: ReadonlyArray<number>) => SQL,
-  pattern: SQL,
-) => {
-  if (snapshotIds === null) return pattern;
-
-  return snapshotIds.length === 0 ? undefined : membership(snapshotIds);
+  return items.matches(lootId, condition);
 };
 
 const searchCondition = (
@@ -336,21 +263,9 @@ const searchCondition = (
 
   return (
     or(
-      searchRelationArm(
-        search.itemSnapshotIds,
-        (ids) => existsItemSnapshotIds(lootId, ids),
-        existsItem(lootId, ilike(queryItemSnapshot.name, pattern)),
-      ),
-      searchRelationArm(
-        search.npcSnapshotIds,
-        (ids) => existsNpcSnapshotIds(lootId, ids),
-        existsNpc(lootId, ilike(queryNpcSnapshot.name, pattern)),
-      ),
-      searchRelationArm(
-        search.playerSnapshotIds,
-        (ids) => existsPlayerSnapshotIds(lootId, ids),
-        existsPlayer(lootId, ilike(queryPlayerSnapshot.name, pattern)),
-      ),
+      items.search(lootId, search.itemSnapshotIds, pattern),
+      npcs.search(lootId, search.npcSnapshotIds, pattern),
+      players.search(lootId, search.playerSnapshotIds, pattern),
     ) ?? sql`false`
   );
 };
@@ -382,7 +297,6 @@ export const buildLootQueryConditions = (
   filters.createdAtMax
     ? lte(source.createdAt, new Date(filters.createdAtMax))
     : undefined,
-  ...rangeConditions(source, filters),
   ...relationConditions(source, filters),
   professionCondition(source.lootId, filters.professions),
   searchCondition(source.lootId, filters.search),

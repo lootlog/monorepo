@@ -8,11 +8,10 @@ import { FormFieldError } from "@/components/form-field-error";
 import { WindowFooter } from "@/components/draggable-window/window-footer";
 import { GuildTargetSelect } from "@/components/guild-target-select";
 import { useGuildTargets } from "@/hooks/use-guild-targets";
+import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { getCreatePartyGatheringErrorMessage } from "@/features/party-finder/get-create-party-gathering-error-message";
 import { usePartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useId, useState } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Schema } from "effect";
@@ -39,23 +38,27 @@ const FormSchema = Schema.Struct({
   maxLvl: Schema.optional(LevelInput),
 });
 
-const createFormResolver = (t: TFunction<"partyFinder">) =>
-  standardSchemaResolver(
-    Schema.toStandardSchemaV1(
-      FormSchema.check(
-        Schema.makeFilter(({ minLvl, maxLvl }) =>
-          !minLvl || !maxLvl || minLvl <= maxLvl
-            ? undefined
-            : {
-                path: ["minLvl"],
-                issue: t("form.validation.minGreaterThanMax"),
-              },
-        ),
+const createValidatedFormSchema = (t: TFunction<"partyFinder">) =>
+  Schema.toStandardSchemaV1(
+    FormSchema.check(
+      Schema.makeFilter(({ minLvl, maxLvl }) =>
+        !minLvl || !maxLvl || minLvl <= maxLvl
+          ? undefined
+          : {
+              path: ["minLvl"],
+              issue: t("form.validation.minGreaterThanMax"),
+            },
       ),
     ),
   );
 
 type FormData = typeof FormSchema.Type;
+
+const INITIAL_VALUES: typeof FormSchema.Encoded = {
+  description: "",
+  minLvl: "",
+  maxLvl: "",
+};
 
 export const CreatePartyGatheringForm = () => {
   const formId = useId();
@@ -69,18 +72,9 @@ export const CreatePartyGatheringForm = () => {
   const { isCreatingPartyGathering, startPartyGathering } =
     usePartyGatheringOrchestration();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm<typeof FormSchema.Encoded, undefined, FormData>({
-    resolver: createFormResolver(t),
-    defaultValues: {
-      description: "",
-      minLvl: "",
-      maxLvl: "",
-    },
+  const { errors, field, handleSubmit, reset } = useSchemaForm({
+    schema: createValidatedFormSchema(t),
+    initialValues: INITIAL_VALUES,
   });
 
   const onSubmit = async (data: FormData) => {
@@ -138,11 +132,11 @@ export const CreatePartyGatheringForm = () => {
             </Label>
             <Input
               id={`${formId}-description`}
-              {...register("description")}
+              {...field("description")}
               placeholder={t("form.descriptionPlaceholder")}
               maxLength={MAX_DESCRIPTION_LENGTH}
             />
-            <FormFieldError message={errors.description?.message} />
+            <FormFieldError message={errors.description} />
           </div>
 
           <div className="ll:grid ll:w-full ll:grid-cols-2 ll:gap-2">
@@ -155,13 +149,13 @@ export const CreatePartyGatheringForm = () => {
               </Label>
               <Input
                 id={`${formId}-minLvl`}
-                {...register("minLvl")}
+                {...field("minLvl")}
                 type="number"
                 min={MIN_PARTY_LEVEL}
                 max={MAX_PARTY_LEVEL}
                 placeholder={String(MIN_PARTY_LEVEL)}
               />
-              <FormFieldError message={errors.minLvl?.message} />
+              <FormFieldError message={errors.minLvl} />
             </div>
             <div className="ll:min-w-0">
               <Label
@@ -172,13 +166,13 @@ export const CreatePartyGatheringForm = () => {
               </Label>
               <Input
                 id={`${formId}-maxLvl`}
-                {...register("maxLvl")}
+                {...field("maxLvl")}
                 type="number"
                 min={MIN_PARTY_LEVEL}
                 max={MAX_PARTY_LEVEL}
                 placeholder={String(MAX_PARTY_LEVEL)}
               />
-              <FormFieldError message={errors.maxLvl?.message} />
+              <FormFieldError message={errors.maxLvl} />
             </div>
           </div>
         </div>

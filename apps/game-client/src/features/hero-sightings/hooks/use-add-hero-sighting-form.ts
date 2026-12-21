@@ -1,7 +1,5 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from "react";
-import { useForm, useWatch } from "react-hook-form";
 import { Schema } from "effect";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { useTranslation } from "react-i18next";
 import { AddHeroSightingDtoState } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
@@ -17,6 +15,7 @@ import { useAddHeroSighting } from "@/features/hero-sightings/hooks/use-add-hero
 import { useAddHeroSightingTargets } from "@/features/hero-sightings/hooks/use-add-hero-sighting-targets";
 import { useLoadedHeroSightings } from "@/hooks/api/use-hero-sightings";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { useSuggestionList } from "@/hooks/ui/use-suggestion-list";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 
@@ -97,12 +96,12 @@ const validateForm = (
   return issues;
 };
 
-const createFormResolver = (t: FormTranslation) =>
-  standardSchemaResolver(
-    Schema.toStandardSchemaV1(
-      FormSchema.check(Schema.makeFilter((data) => validateForm(data, t))),
-    ),
+const createValidatedFormSchema = (t: FormTranslation) =>
+  Schema.toStandardSchemaV1(
+    FormSchema.check(Schema.makeFilter((data) => validateForm(data, t))),
   );
+
+const INITIAL_VALUES: FormValues = { name: "", lvl: "", mapName: "" };
 
 export type AddHeroSightingFormProps = {
   world: string;
@@ -122,41 +121,40 @@ export function useAddHeroSightingForm({
     | null
   >(null);
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    control,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: createFormResolver(t),
-    defaultValues: {
-      name: "",
-      lvl: "",
-      mapName: "",
-    },
+  const { values, errors, field, setValues, handleSubmit } = useSchemaForm({
+    schema: createValidatedFormSchema(t),
+    initialValues: INITIAL_VALUES,
   });
-
-  const typedName = useWatch({ control, name: "name" });
 
   const knownHeroes = collectKnownHeroes(
     useLoadedHeroSightings([world]),
     useLoadedTimers(world) ?? [],
   );
 
-  const suggestedHeroes = suggestKnownHeroes(knownHeroes, typedName);
+  const suggestedHeroes = suggestKnownHeroes(knownHeroes, values.name);
   const suggestions = useSuggestionList(suggestedHeroes);
 
-  const fillHero = (hero: Omit<KnownHero, "key">) => {
-    const options = { shouldValidate: true };
-    setValue("name", hero.name, options);
-    setValue("lvl", String(hero.lvl), options);
+  const fillFields = (
+    hero: Omit<KnownHero, "key">,
+    detection?: { mapName: string; state: AddHeroSightingDtoState },
+  ) => {
+    setValues(
+      {
+        name: hero.name,
+        lvl: String(hero.lvl),
+        ...(detection && { mapName: detection.mapName }),
+      },
+      { validate: true },
+    );
     knownHeroRef.current = {
       key: getHeroSightingKey(hero.name),
       prof: hero.prof,
+      ...(detection && { state: detection.state }),
     };
     suggestions.close();
   };
+
+  const fillHero = (hero: Omit<KnownHero, "key">) => fillFields(hero);
 
   const handleNamePaste = (event: ClipboardEvent<HTMLInputElement>) => {
     const detection = parseHeroDetectorMessage(
@@ -165,17 +163,16 @@ export function useAddHeroSightingForm({
 
     if (!detection) return;
     event.preventDefault();
-    fillHero({
-      name: detection.heroName,
-      lvl: detection.heroLvl,
-      prof: detection.heroProf
-        ? getShortnameByProf(detection.heroProf)
-        : undefined,
-    });
-
-    if (knownHeroRef.current) knownHeroRef.current.state = detection.state;
-
-    setValue("mapName", detection.mapName, { shouldValidate: true });
+    fillFields(
+      {
+        name: detection.heroName,
+        lvl: detection.heroLvl,
+        prof: detection.heroProf
+          ? getShortnameByProf(detection.heroProf)
+          : undefined,
+      },
+      detection,
+    );
   };
 
   const handleNameKeyDown = (event: KeyboardEvent<HTMLInputElement>) =>
@@ -234,7 +231,7 @@ export function useAddHeroSightingForm({
     isPending,
     targets,
     targetsStatus,
-    register,
+    field,
     errors,
     suggestedHeroes,
     suggestions,

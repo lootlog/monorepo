@@ -17,11 +17,7 @@ import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
-const BoardName = NonEmptyString.check(
-  Schema.isMaxLength(100).annotate({
-    expected: "a value with a length of at most 100",
-  }),
-);
+const BoardName = NonEmptyString.check(Schema.isMaxLength(100));
 
 const BoardDescription = Schema.NullOr(
   Schema.String.check(Schema.isMaxLength(500)),
@@ -34,11 +30,7 @@ const BoardWorld = Schema.NullOr(
   ),
 );
 
-const TileTitle = NonEmptyString.check(
-  Schema.isMaxLength(80).annotate({
-    expected: "a value with a length of at most 80",
-  }),
-);
+const TileTitle = NonEmptyString.check(Schema.isMaxLength(80));
 
 const TileDescription = Schema.NullOr(
   Schema.String.check(Schema.isMaxLength(240)),

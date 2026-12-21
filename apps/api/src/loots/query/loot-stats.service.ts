@@ -22,20 +22,19 @@ import {
   buildLootNpcVisibilityCondition,
   toLootVisibilityRoles,
 } from "#src/loots/loot-visibility";
-import type {
-  LootStatsResponse,
-  LootStatsOverview,
-  RarityStats,
-  TimelinePoint,
-  TopNpc,
-  TopContributor,
-} from "#src/loots/query/loot-stats";
 import {
   buildLootStatsQueries,
   runLootStatsQuery,
 } from "#src/loots/query/loot-stats-query";
 import { buildMemberLootSummaryQueries } from "#src/loots/query/member-loot-summary-query";
 import { currentStatsPeriodStart } from "#src/kills/kill-stats-period";
+
+type StatsQueries = ReturnType<typeof buildLootStatsQueries>;
+
+type StatsRows<K extends keyof StatsQueries, E> = Effect.Effect<
+  Effect.Success<StatsQueries[K]>,
+  E
+>;
 
 type Role = typeof roleTable.$inferSelect;
 
@@ -115,7 +114,7 @@ export class LootStatsService {
           topNpcs,
           topContributors,
           topItems,
-        } satisfies LootStatsResponse;
+        } satisfies LootStatsBody;
       }.bind(this),
     );
 
@@ -248,11 +247,9 @@ export class LootStatsService {
     }
   }
 
-  private getTopContributors(
-    query: ReturnType<typeof buildLootStatsQueries>["topContributors"],
-  ) {
+  private getTopContributors(query: StatsQueries["topContributors"]) {
     return runLootStatsQuery("loot-stats.top-contributors", query).pipe(
-      Effect.map((result): TopContributor[] =>
+      Effect.map((result) =>
         result.map((row) => ({
           memberId: row.member_id,
           name: row.name,
@@ -271,17 +268,9 @@ export class LootStatsService {
   }
 }
 
-type OverviewRow = {
-  total_loots: number;
-  total_items: number;
-  legendary_items: number;
-  heroic_items: number;
-  avg_item_level: string | null;
-};
-
 export const toLootStatsOverview = (
-  row: OverviewRow | undefined,
-): LootStatsOverview => ({
+  row: Effect.Success<StatsQueries["overview"]>[number] | undefined,
+) => ({
   totalLoots: Number(row?.total_loots ?? 0),
   totalItems: Number(row?.total_items ?? 0),
   legendaryItems: Number(row?.legendary_items ?? 0),
@@ -291,27 +280,19 @@ export const toLootStatsOverview = (
     : 0,
 });
 
-const readLootStatsOverview = <E>(
-  query: Effect.Effect<ReadonlyArray<OverviewRow>, E>,
-) =>
+const readLootStatsOverview = (query: StatsQueries["overview"]) =>
   runLootStatsQuery("loot-stats.overview", query).pipe(
     Effect.map((result) => toLootStatsOverview(result[0])),
   );
 
-type TimelineRow = {
-  date: Date;
-  rarity: ItemRarity | null;
-  count: number;
-};
-
 export const readLootStatsRarityTimeline = <E>(
-  query: Effect.Effect<ReadonlyArray<TimelineRow>, E>,
+  query: StatsRows<"timeline", E>,
 ) =>
   runLootStatsQuery("loot-stats.timeline", query).pipe(
     Effect.map((result) => {
       const timelineMap = new Map<
         string,
-        { total: number; byRarity: Partial<Record<ItemRarity, number>> }
+        { total: number; byRarity: Record<string, number> }
       >();
 
       const rarityCounts = new Map<ItemRarity, number>();
@@ -336,45 +317,28 @@ export const readLootStatsRarityTimeline = <E>(
 
       const rarityTotal = sum([...rarityCounts.values()]);
 
-      const byRarity: Partial<Record<ItemRarity, RarityStats>> =
-        Object.fromEntries(
-          Array.from(rarityCounts, ([rarity, count]) => [
-            rarity,
-            {
-              count,
-              percentage: Math.round((count / rarityTotal) * 100 * 10) / 10,
-            },
-          ]),
-        );
-
-      const timeline = Array.from(timelineMap.entries()).map(
-        ([date, data]): TimelinePoint => ({
-          date,
-          total: data.total,
-          byRarity: data.byRarity,
-        }),
+      const byRarity = Object.fromEntries(
+        Array.from(rarityCounts, ([rarity, count]) => [
+          rarity,
+          {
+            count,
+            percentage: Math.round((count / rarityTotal) * 100 * 10) / 10,
+          },
+        ]),
       );
+
+      const timeline = Array.from(timelineMap, ([date, data]) => ({
+        date,
+        ...data,
+      }));
 
       return { byRarity, timeline };
     }),
   );
 
-type TopNpcRow = {
-  npc_id: number;
-  name: string;
-  type: NpcType | null;
-  lvl: number | null;
-  icon: string | null;
-  count: number;
-  legendary: number;
-  heroic: number;
-};
-
-export const readLootStatsTopNpcs = <E>(
-  query: Effect.Effect<ReadonlyArray<TopNpcRow>, E>,
-) =>
+export const readLootStatsTopNpcs = <E>(query: StatsRows<"topNpcs", E>) =>
   runLootStatsQuery("loot-stats.top-npcs", query).pipe(
-    Effect.map((result): TopNpc[] =>
+    Effect.map((result) =>
       result.map((row) => ({
         npcId: row.npc_id,
         name: row.name,
@@ -390,33 +354,12 @@ export const readLootStatsTopNpcs = <E>(
     ),
   );
 
-type TopItemRow = {
-  item_id: number;
-  hid: string | null;
-  name: string;
-  icon: string;
-  rarity: ItemRarity | null;
-  lvl: number | null;
-  count: number;
-};
-
-const readLootStatsTopItems = <E>(
-  query: Effect.Effect<ReadonlyArray<TopItemRow>, E>,
-) =>
+const readLootStatsTopItems = (query: StatsQueries["topItems"]) =>
   runLootStatsQuery("loot-stats.top-items", query).pipe(
     Effect.map((result) =>
-      result.map((row) => ({
-        itemId: row.item_id,
-        hid: row.hid,
-        name: row.name,
-        icon: row.icon,
-        rarity: row.rarity,
-        lvl: row.lvl,
-        count: Number(row.count),
-      })),
+      result.map(({ item_id, ...row }) => ({ itemId: item_id, ...row })),
     ),
     Effect.flatMap(
       Schema.decodeUnknownEffect(LootStatsResponseSchema.fields.topItems),
     ),
-    Effect.map((items) => Array.from(items)),
   );

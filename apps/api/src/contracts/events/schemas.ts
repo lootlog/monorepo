@@ -22,24 +22,18 @@ import {
 } from "@lootlog/schema/http-scalars";
 import { MemberIdParam, MemberSummary } from "#src/contracts/shared";
 
-const SpawnWindowTimestamp = DateTimeString.check(
-  Schema.isMinLength(1).annotate({
-    expected: "a value with a length of at least 1",
-  }),
-);
+const SpawnWindowTimestamp = DateTimeString.check(Schema.isMinLength(1));
 
 const ScoringClockTime = Schema.String.check(
-  Schema.isPattern(new RegExp("^([01]\\d|2[0-3]):([0-5]\\d)$", "u")).annotate({
-    expected: "a string matching the RegExp ^([01]\\d|2[0-3]):([0-5]\\d)$",
-  }),
+  Schema.isPattern(new RegExp("^([01]\\d|2[0-3]):([0-5]\\d)$", "u")),
 );
 
 const EventHeroSummary = Schema.Struct({
   id: Schema.String,
-  npcId: Schema.Union([FiniteNumber, Schema.Null]),
+  npcId: Schema.NullOr(FiniteNumber),
   npcName: Schema.String,
-  npcIcon: Schema.Union([Schema.String, Schema.Null]),
-  npcLvl: Schema.Union([FiniteNumber, Schema.Null]),
+  npcIcon: Schema.NullOr(Schema.String),
+  npcLvl: Schema.NullOr(FiniteNumber),
 });
 
 const NumericScoringCondition = Schema.Struct({
@@ -70,20 +64,10 @@ const RespawnWindowCoverageCondition = Schema.Struct({
 });
 
 const ScoringPercentage = FiniteNumber.check(
-  Schema.isGreaterThanOrEqualTo(0).annotate({
-    expected: "a value greater than or equal to 0",
-  }),
-).check(
-  Schema.isLessThanOrEqualTo(100).annotate({
-    expected: "a value less than or equal to 100",
-  }),
-);
+  Schema.isGreaterThanOrEqualTo(0),
+).check(Schema.isLessThanOrEqualTo(100));
 
-const GroupSize = SafeInteger.check(
-  Schema.isGreaterThanOrEqualTo(1).annotate({
-    expected: "a value greater than or equal to 1",
-  }),
-);
+const GroupSize = SafeInteger.check(Schema.isGreaterThanOrEqualTo(1));
 
 const RespawnJoinCondition = Schema.Struct({
   type: Schema.Literal("RESPAWN_JOIN"),
@@ -105,11 +89,7 @@ const GroupSizeCondition = Schema.Struct({
 const ScoringAction = Schema.Struct({
   type: Schema.Literals(EVENT_SCORING_ACTION_TYPES),
   points: Schema.optionalKey(
-    FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(0).annotate({
-        expected: "a value greater than or equal to 0",
-      }),
-    ),
+    FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)),
   ),
 });
 
@@ -134,30 +114,14 @@ const ScoringRule = Schema.Struct({
 });
 
 const EventScoringRules = Schema.Struct({
-  version: FiniteNumber.check(
-    Schema.isGreaterThanOrEqualTo(1).annotate({
-      expected: "a value greater than or equal to 1",
-    }),
-  ).check(
-    Schema.isLessThanOrEqualTo(1).annotate({
-      expected: "a value less than or equal to 1",
-    }),
+  version: FiniteNumber.check(Schema.isGreaterThanOrEqualTo(1)).check(
+    Schema.isLessThanOrEqualTo(1),
   ),
   timezone: Schema.String,
-  hardCapPoints: FiniteNumber.check(
-    Schema.isGreaterThanOrEqualTo(0).annotate({
-      expected: "a value greater than or equal to 0",
-    }),
-  ),
+  hardCapPoints: FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)),
   minTrackingPercentForBonuses: Schema.optionalKey(
-    FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(0).annotate({
-        expected: "a value greater than or equal to 0",
-      }),
-    ).check(
-      Schema.isLessThanOrEqualTo(100).annotate({
-        expected: "a value less than or equal to 100",
-      }),
+    FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)).check(
+      Schema.isLessThanOrEqualTo(100),
     ),
   ),
   rules: Schema.Array(ScoringRule),
@@ -189,7 +153,7 @@ const EventHeroDefinition = Schema.Struct({
 
 const EventRoleAppearance = Schema.Struct({
   position: FiniteNumber,
-  color: Schema.Union([FiniteNumber, Schema.Null]),
+  color: Schema.NullOr(FiniteNumber),
 });
 
 const EventAssignedMember = Schema.Struct({
@@ -201,7 +165,7 @@ const EventMapAssignment = Schema.Struct({
   id: Schema.String,
   mapId: FiniteNumber,
   mapName: Schema.String,
-  locationId: Schema.Union([Schema.String, Schema.Null]),
+  locationId: Schema.NullOr(Schema.String),
   assignedMembers: Schema.Array(EventAssignedMember),
 });
 
@@ -226,7 +190,7 @@ const EventLeaderboard = Schema.Struct({
 const EventHeroCoverage = Schema.Struct({
   heroNpcId: Schema.String,
   npcName: Schema.String,
-  npcIcon: Schema.Union([Schema.String, Schema.Null]),
+  npcIcon: Schema.NullOr(Schema.String),
   mapCount: FiniteNumber,
   totalKills: FiniteNumber,
   coveragePercentage: FiniteNumber,
@@ -241,13 +205,7 @@ const ParticipationConfirmation = Schema.Struct({
 
 const PointAdjustment = Schema.Struct({
   pointsDelta: FiniteNumber,
-  comment: Schema.optionalKey(
-    Schema.String.check(
-      Schema.isMaxLength(500).annotate({
-        expected: "a value with a length of at most 500",
-      }),
-    ),
-  ),
+  comment: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(500))),
 });
 
 const EventCoverageGap = Schema.Struct({
@@ -256,8 +214,8 @@ const EventCoverageGap = Schema.Struct({
   heroNpcId: Schema.String,
   gapType: Schema.Literals(["UNASSIGNED", "UNCOVERED"]),
   startedAt: DateTimeString,
-  endedAt: Schema.Union([DateTimeString, Schema.Null]),
-  durationSeconds: Schema.Union([FiniteNumber, Schema.Null]),
+  endedAt: Schema.NullOr(DateTimeString),
+  durationSeconds: Schema.NullOr(FiniteNumber),
 });
 
 const EventSummary = Schema.Struct({
@@ -266,8 +224,8 @@ const EventSummary = Schema.Struct({
   name: Schema.String,
   world: Schema.String,
   active: Schema.Boolean,
-  startsAt: Schema.Union([DateTimeString, Schema.Null]),
-  endsAt: Schema.Union([DateTimeString, Schema.Null]),
+  startsAt: Schema.NullOr(DateTimeString),
+  endsAt: Schema.NullOr(DateTimeString),
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
   heroNpcs: Schema.Array(EventHeroSummary),
@@ -285,11 +243,7 @@ const eventConfigurationInputFields = {
   participationConfirmationMinutes: Schema.optionalKey(NonNegativeSafeInteger),
   mapAssignmentCap: Schema.optionalKey(NonNegativeSafeInteger),
   rulebookMarkdown: Schema.optionalKey(
-    Schema.String.check(
-      Schema.isMaxLength(10000).annotate({
-        expected: "a value with a length of at most 10000",
-      }),
-    ),
+    Schema.String.check(Schema.isMaxLength(10000)),
   ),
   scoringRules: Schema.optionalKey(EventScoringRules),
   scoringMode: Schema.optionalKey(Schema.Literals(EVENT_SCORING_MODES)),
@@ -322,25 +276,17 @@ const eventResponseFields = {
   name: Schema.String,
   world: Schema.String,
   active: Schema.Boolean,
-  startsAt: Schema.Union([DateTimeString, Schema.Null]),
-  endsAt: Schema.Union([DateTimeString, Schema.Null]),
+  startsAt: Schema.NullOr(DateTimeString),
+  endsAt: Schema.NullOr(DateTimeString),
   createdAt: DateTimeString,
   updatedAt: DateTimeString,
-  basePointsPerKill: Schema.optionalKey(
-    Schema.Union([FiniteNumber, Schema.Null]),
-  ),
-  assignmentTimeoutMinutes: Schema.optionalKey(
-    Schema.Union([FiniteNumber, Schema.Null]),
-  ),
+  basePointsPerKill: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
+  assignmentTimeoutMinutes: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
   participationConfirmationMinutes: Schema.optionalKey(
-    Schema.Union([FiniteNumber, Schema.Null]),
+    Schema.NullOr(FiniteNumber),
   ),
-  mapAssignmentCap: Schema.optionalKey(
-    Schema.Union([FiniteNumber, Schema.Null]),
-  ),
-  rulebookMarkdown: Schema.optionalKey(
-    Schema.Union([Schema.String, Schema.Null]),
-  ),
+  mapAssignmentCap: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
+  rulebookMarkdown: Schema.optionalKey(Schema.NullOr(Schema.String)),
   scoringMode: Schema.Literals(EVENT_SCORING_MODES),
 };
 
@@ -383,8 +329,8 @@ export const EventWrappedResponse = Schema.Struct({
     id: Schema.String,
     name: Schema.String,
     world: Schema.String,
-    startsAt: Schema.Union([DateTimeString, Schema.Null]),
-    endsAt: Schema.Union([DateTimeString, Schema.Null]),
+    startsAt: Schema.NullOr(DateTimeString),
+    endsAt: Schema.NullOr(DateTimeString),
     heroCount: FiniteNumber,
     mapCount: FiniteNumber,
     spawnCount: FiniteNumber,
@@ -397,7 +343,7 @@ export const EventWrappedResponse = Schema.Struct({
     totalAfkSeconds: FiniteNumber,
     coveragePercentage: FiniteNumber,
     avgMapsPerSpawnWindow: FiniteNumber,
-    busiestHour: Schema.Union([FiniteNumber, Schema.Null]),
+    busiestHour: Schema.NullOr(FiniteNumber),
     busiestHourKills: FiniteNumber,
     totalLoots: FiniteNumber,
     rarityTotals: EventRarityTotals,
@@ -418,15 +364,15 @@ export const EventWrappedResponse = Schema.Struct({
     totalUnassignedSeconds: FiniteNumber,
     coveragePercentage: FiniteNumber,
     avgMapsPerSpawnWindow: FiniteNumber,
-    bestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
-    roughestHeroCoverage: Schema.Union([EventHeroCoverage, Schema.Null]),
+    bestHeroCoverage: Schema.NullOr(EventHeroCoverage),
+    roughestHeroCoverage: Schema.NullOr(EventHeroCoverage),
   }),
   heroes: Schema.Array(
     Schema.Struct({
       heroNpcId: Schema.String,
-      npcId: Schema.Union([FiniteNumber, Schema.Null]),
+      npcId: Schema.NullOr(FiniteNumber),
       npcName: Schema.String,
-      npcIcon: Schema.Union([Schema.String, Schema.Null]),
+      npcIcon: Schema.NullOr(Schema.String),
       mapCount: FiniteNumber,
       totalKills: FiniteNumber,
       totalPoints: FiniteNumber,
@@ -442,7 +388,7 @@ export const EventWrappedResponse = Schema.Struct({
       Schema.Struct({
         heroNpcId: Schema.String,
         npcName: Schema.String,
-        npcIcon: Schema.Union([Schema.String, Schema.Null]),
+        npcIcon: Schema.NullOr(Schema.String),
         totalLoots: FiniteNumber,
         rarityTotals: EventRarityTotals,
       }),
@@ -506,23 +452,13 @@ export const EventMapResponse = EventMapAssignment.annotate({
 export type CreateEventLocationRequest = typeof CreateEventLocationRequest.Type;
 
 export const CreateEventLocationRequest = Schema.Struct({
-  name: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  name: NonEmptyString.check(Schema.isMaxLength(50)),
 }).annotate({ identifier: "CreateLocationDto" });
 
 export type UpdateEventLocationRequest = typeof UpdateEventLocationRequest.Type;
 
 export const UpdateEventLocationRequest = Schema.Struct({
-  name: Schema.optionalKey(
-    NonEmptyString.check(
-      Schema.isMaxLength(50).annotate({
-        expected: "a value with a length of at most 50",
-      }),
-    ),
-  ),
+  name: Schema.optionalKey(NonEmptyString.check(Schema.isMaxLength(50))),
 }).annotate({ identifier: "UpdateLocationDto" });
 
 export type ReorderEventLocationsRequest =
@@ -536,7 +472,7 @@ export type AssignEventMapLocationRequest =
   typeof AssignEventMapLocationRequest.Type;
 
 export const AssignEventMapLocationRequest = Schema.Struct({
-  locationId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  locationId: Schema.optionalKey(Schema.NullOr(Schema.String)),
 }).annotate({ identifier: "AssignMapLocationDto" });
 
 export type PendingParticipationConfirmationsResponse =
@@ -552,11 +488,7 @@ export type AcknowledgeExpiredParticipationConfirmationsRequest =
 
 export const AcknowledgeExpiredParticipationConfirmationsRequest =
   Schema.Struct({
-    killIds: Schema.Array(Schema.String).check(
-      Schema.isMinLength(1).annotate({
-        expected: "a value with a length of at least 1",
-      }),
-    ),
+    killIds: Schema.Array(Schema.String).check(Schema.isMinLength(1)),
   }).annotate({
     identifier: "AcknowledgeExpiredParticipationConfirmationsDto",
   });
@@ -605,8 +537,8 @@ const EventRankingEntryResponse = Schema.Struct({
       deltaPoints: FiniteNumber,
       editType: Schema.Literals(["KILL_POINT", "RANKING"]),
       editedByUserId: Schema.String,
-      editedByName: Schema.Union([Schema.String, Schema.Null]),
-      comment: Schema.Union([Schema.String, Schema.Null]),
+      editedByName: Schema.NullOr(Schema.String),
+      comment: Schema.NullOr(Schema.String),
       editedAt: DateTimeString,
     }),
   ),
@@ -627,7 +559,7 @@ const EventTimerResponse = Schema.Struct({
   maxSpawnTime: DateTimeString,
   npc: Schema.Struct({
     name: Schema.String,
-    icon: Schema.Union([Schema.String, Schema.Null]),
+    icon: Schema.NullOr(Schema.String),
   }),
 }).annotate({ identifier: "EventTimerResponseDto" });
 
@@ -635,10 +567,10 @@ type EventHeroStatsResponse = typeof EventHeroStatsResponse.Type;
 
 const EventHeroStatsResponse = Schema.Struct({
   heroId: Schema.String,
-  npcId: Schema.Union([FiniteNumber, Schema.Null]),
+  npcId: Schema.NullOr(FiniteNumber),
   npcName: Schema.String,
-  npcLvl: Schema.Union([FiniteNumber, Schema.Null]),
-  npcProf: Schema.Union([Schema.String, Schema.Null]),
+  npcLvl: Schema.NullOr(FiniteNumber),
+  npcProf: Schema.NullOr(Schema.String),
   killCount: FiniteNumber,
 }).annotate({ identifier: "EventHeroStatsResponseDto" });
 
@@ -651,11 +583,11 @@ export const EventKillDetailResponse = Schema.Struct({
     killedAt: DateTimeString,
     minSpawnTimeAtKill: DateTimeString,
     maxSpawnTimeAtKill: DateTimeString,
-    timerCreatedById: Schema.Union([FiniteNumber, Schema.Null]),
+    timerCreatedById: Schema.NullOr(FiniteNumber),
     isManualClose: Schema.Boolean,
-    respawnDurationSeconds: Schema.Union([FiniteNumber, Schema.Null]),
-    windowDurationSeconds: Schema.Union([FiniteNumber, Schema.Null]),
-    resolvedAfterMaxSpawnTimeMs: Schema.Union([FiniteNumber, Schema.Null]),
+    respawnDurationSeconds: Schema.NullOr(FiniteNumber),
+    windowDurationSeconds: Schema.NullOr(FiniteNumber),
+    resolvedAfterMaxSpawnTimeMs: Schema.NullOr(FiniteNumber),
     heroNpc: Schema.Struct({
       ...EventHeroSummary.fields,
       event: Schema.Struct({
@@ -671,11 +603,9 @@ export const EventKillDetailResponse = Schema.Struct({
         memberId: FiniteNumber,
         points: FiniteNumber,
         basePoints: FiniteNumber,
-        manualAdjustmentPoints: Schema.optionalKey(
-          Schema.Union([FiniteNumber, Schema.Null]),
-        ),
-        trackingDurationSeconds: Schema.Union([FiniteNumber, Schema.Null]),
-        trackingDurationPercentage: Schema.Union([FiniteNumber, Schema.Null]),
+        manualAdjustmentPoints: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
+        trackingDurationSeconds: Schema.NullOr(FiniteNumber),
+        trackingDurationPercentage: Schema.NullOr(FiniteNumber),
         timeOnMapSeconds: FiniteNumber,
         afkPercentage: FiniteNumber,
         wasPresent: Schema.Boolean,
@@ -684,8 +614,8 @@ export const EventKillDetailResponse = Schema.Struct({
           ...MemberSummary.fields,
           roles: Schema.Array(
             Schema.Struct({
-              position: Schema.Union([FiniteNumber, Schema.Null]),
-              color: Schema.Union([FiniteNumber, Schema.Null]),
+              position: Schema.NullOr(FiniteNumber),
+              color: Schema.NullOr(FiniteNumber),
             }),
           ),
         }),
@@ -695,7 +625,7 @@ export const EventKillDetailResponse = Schema.Struct({
               mapId: Schema.String,
               mapName: Schema.String,
               assignedAt: DateTimeString,
-              unassignedAt: Schema.Union([DateTimeString, Schema.Null]),
+              unassignedAt: Schema.NullOr(DateTimeString),
               assignmentDurationSeconds: FiniteNumber,
               presenceTimeSeconds: FiniteNumber,
               afkTimeSeconds: FiniteNumber,
@@ -727,7 +657,7 @@ const KillTimelineMapResponse = Schema.Struct({
     Schema.Struct({
       member: MemberSummary,
       assignedAt: DateTimeString,
-      unassignedAt: Schema.Union([DateTimeString, Schema.Null]),
+      unassignedAt: Schema.NullOr(DateTimeString),
     }),
   ),
   gaps: Schema.Array(
@@ -735,8 +665,8 @@ const KillTimelineMapResponse = Schema.Struct({
       id: Schema.String,
       gapType: Schema.Literals(["UNASSIGNED", "UNCOVERED"]),
       startedAt: DateTimeString,
-      endedAt: Schema.Union([DateTimeString, Schema.Null]),
-      durationSeconds: Schema.Union([FiniteNumber, Schema.Null]),
+      endedAt: Schema.NullOr(DateTimeString),
+      durationSeconds: Schema.NullOr(FiniteNumber),
     }),
   ),
 }).annotate({ identifier: "KillTimelineMapResponseDto" });
@@ -759,10 +689,9 @@ const CoverageGapResponse = EventCoverageGap.annotate({
 
 export type ActiveCoverageGapResponse = typeof ActiveCoverageGapResponse.Type;
 
-export const ActiveCoverageGapResponse = Schema.Union([
+export const ActiveCoverageGapResponse = Schema.NullOr(
   EventCoverageGap,
-  Schema.Null,
-]).annotate({ identifier: "NullableCoverageGapResponseDto" });
+).annotate({ identifier: "NullableCoverageGapResponseDto" });
 
 export type HeroPresenceStatsResponse = typeof HeroPresenceStatsResponse.Type;
 
@@ -785,9 +714,9 @@ export type HeroRespawnConfigResponse = typeof HeroRespawnConfigResponse.Type;
 export const HeroRespawnConfigResponse = Schema.Struct({
   hasTimer: Schema.Boolean,
   windowStatus: Schema.Literals(["OPEN", "WAITING", "OVERDUE", "NONE"]),
-  minSpawnTime: Schema.Union([DateTimeString, Schema.Null]),
-  maxSpawnTime: Schema.Union([DateTimeString, Schema.Null]),
-  overdueMs: Schema.Union([FiniteNumber, Schema.Null]),
+  minSpawnTime: Schema.NullOr(DateTimeString),
+  maxSpawnTime: Schema.NullOr(DateTimeString),
+  overdueMs: Schema.NullOr(FiniteNumber),
 }).annotate({ identifier: "HeroRespawnConfigResponseDto" });
 
 export type CloseRespawnWindowRequest = typeof CloseRespawnWindowRequest.Type;

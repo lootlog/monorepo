@@ -33,8 +33,6 @@ import {
   resolveManualTimerNpcType,
 } from "@lootlog/domain/manual-timers";
 
-const getFieldErrorMessage = (error?: { message?: string }) => error?.message;
-
 const getSpawnWindowLabel = (
   startDate: string,
   endDate: string,
@@ -62,9 +60,9 @@ export function AddTimerForm(props: AddTimerFormProps) {
     npcSearchFailed,
     npcSearchLoading,
     retryNpcSearch,
-    register,
+    field,
     handleSubmit,
-    setValue,
+    setValues,
     errors,
     handleNpcSelect,
     handleCustomDatesToggle,
@@ -73,10 +71,11 @@ export function AddTimerForm(props: AddTimerFormProps) {
     startDate,
     endDate,
     selectedNpcType,
-    nameField,
     hasSearchResults,
     showNoResults,
   } = useAddTimerForm(props);
+
+  const nameField = field("name");
 
   return (
     <form
@@ -162,7 +161,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 nameField.onChange(event);
               }}
             />
-            <FormFieldError message={getFieldErrorMessage(errors.name)} />
+            <FormFieldError message={errors.name} />
           </div>
 
           <div className="ll:grid ll:w-full ll:grid-cols-2 ll:gap-2">
@@ -179,9 +178,9 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 autoComplete="off"
                 inputMode="numeric"
                 placeholder={t("addForm.lvlPlaceholder")}
-                {...register("lvl")}
+                {...field("lvl")}
               />
-              <FormFieldError message={getFieldErrorMessage(errors.lvl)} />
+              <FormFieldError message={errors.lvl} />
             </div>
             <div className="ll:min-w-0">
               <Label htmlFor="npcType" className={formFieldLabelClassName}>
@@ -190,7 +189,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
               <Select
                 value={selectedNpcType}
                 onValueChange={(value) => {
-                  setValue("type", resolveManualTimerNpcType(value));
+                  setValues({ type: resolveManualTimerNpcType(value) });
                 }}
                 disabled={isPending}
               >
@@ -226,11 +225,9 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 placeholder={t("addForm.minDurationPlaceholder")}
                 autoComplete="off"
                 disabled={customDatesEnabled}
-                {...register("minDuration")}
+                {...field("minDuration")}
               />
-              <FormFieldError
-                message={getFieldErrorMessage(errors.minDuration)}
-              />
+              <FormFieldError message={errors.minDuration} />
             </div>
             <div className="ll:min-w-0">
               <Label htmlFor="maxDuration" className={formFieldLabelClassName}>
@@ -241,11 +238,9 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 placeholder={t("addForm.maxDurationPlaceholder")}
                 autoComplete="off"
                 disabled={customDatesEnabled}
-                {...register("maxDuration")}
+                {...field("maxDuration")}
               />
-              <FormFieldError
-                message={getFieldErrorMessage(errors.maxDuration)}
-              />
+              <FormFieldError message={errors.maxDuration} />
             </div>
           </div>
 
@@ -272,12 +267,10 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 <Input
                   id="startDate"
                   type="datetime-local"
-                  {...register("startDate")}
+                  {...field("startDate")}
                   className="ll:text-xs"
                 />
-                <FormFieldError
-                  message={getFieldErrorMessage(errors.startDate)}
-                />
+                <FormFieldError message={errors.startDate} />
               </div>
               <div className="ll:w-full">
                 <Label htmlFor="endDate" className={formFieldLabelClassName}>
@@ -286,12 +279,10 @@ export function AddTimerForm(props: AddTimerFormProps) {
                 <Input
                   id="endDate"
                   type="datetime-local"
-                  {...register("endDate")}
+                  {...field("endDate")}
                   className="ll:text-xs"
                 />
-                <FormFieldError
-                  message={getFieldErrorMessage(errors.endDate)}
-                />
+                <FormFieldError message={errors.endDate} />
               </div>
               {startDate && endDate && (
                 <p className="ll:text-[11px] ll:text-muted-foreground">

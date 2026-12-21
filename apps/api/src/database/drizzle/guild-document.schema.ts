@@ -1,12 +1,15 @@
 import {
-  foreignKey,
+  namedForeignKey,
+  timestampMs,
+  auditTimestamps,
+} from "./table-columns.js";
+import {
   index,
   integer,
   jsonb,
   pgEnum,
   pgTable,
   text,
-  timestamp,
 } from "drizzle-orm/pg-core";
 import { guildTable } from "./organization.schema.js";
 
@@ -25,25 +28,21 @@ export const guildDocumentTable = pgTable(
     version: integer("version").default(1).notNull(),
     createdByDiscordId: text("createdByDiscordId").notNull(),
     updatedByDiscordId: text("updatedByDiscordId").notNull(),
-    deletedAt: timestamp("deletedAt", { mode: "date", precision: 3 }),
+    deletedAt: timestampMs("deletedAt"),
     deletedByDiscordId: text("deletedByDiscordId"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     index("GuildDocument_guildId_deletedAt_idx").on(
-      table["guildId"],
-      table["deletedAt"].desc(),
+      table.guildId,
+      table.deletedAt.desc(),
     ),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "GuildDocument_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "GuildDocument_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -58,32 +57,28 @@ export const guildDocumentHistoryTable = pgTable(
     content: jsonb("content").notNull(),
     action: guildDocumentHistoryActionEnum("action").default("SAVE").notNull(),
     actorDiscordId: text("actorDiscordId").notNull(),
-    editedAt: timestamp("editedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    editedAt: timestampMs("editedAt").defaultNow().notNull(),
   },
   (table) => [
     index("GuildDocumentHistory_documentId_version_idx").on(
-      table["documentId"],
-      table["version"],
+      table.documentId,
+      table.version,
     ),
     index("GuildDocumentHistory_guildId_editedAt_idx").on(
-      table["guildId"],
-      table["editedAt"].desc(),
+      table.guildId,
+      table.editedAt.desc(),
     ),
-    foreignKey({
-      columns: [table["documentId"]],
-      foreignColumns: [guildDocumentTable["id"]],
-      name: "GuildDocumentHistory_documentId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "GuildDocumentHistory_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "GuildDocumentHistory_documentId_fkey",
+      table.documentId,
+      guildDocumentTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "GuildDocumentHistory_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );

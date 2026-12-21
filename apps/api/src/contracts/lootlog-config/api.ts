@@ -1,11 +1,9 @@
-import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-  OpenApi,
-} from "effect/http-api";
-import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
+  apiGroup,
+  BearerSecurityMiddleware,
+  httpErrors,
+} from "#src/contracts/api-shared";
+import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import {
   LootlogConfigResponse,
   LootlogConfigOrganizationPath,
@@ -14,38 +12,27 @@ import {
   UpdateNpcLootlogConfigRequest,
 } from "./schemas.js";
 
-export class LootlogConfigGroup extends HttpApiGroup.make("lootlog-config").add(
-  HttpApiEndpoint.get("getLootlogConfig", "/guilds/:guildId/lootlog-config", {
-    params: LootlogConfigOrganizationPath,
-    success: LootlogConfigResponse,
-    error: [
-      HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-      HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-      HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-    ],
-  })
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "getLootlogConfig")
-    .annotate(OpenApi.Summary, "Get lootlog configuration"),
-  HttpApiEndpoint.put(
-    "updateLootlogConfigNpc",
-    "/guilds/:guildId/lootlog-config/:npcId",
-    {
-      params: NpcLootlogConfigPath,
-      payload: UpdateNpcLootlogConfigRequest,
-      success: NpcLootlogConfigResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-    },
+export class LootlogConfigGroup extends apiGroup("lootlog-config")
+  .add(
+    HttpApiEndpoint.get("getLootlogConfig", "/guilds/:guildId/lootlog-config", {
+      params: LootlogConfigOrganizationPath,
+      success: LootlogConfigResponse,
+      error: httpErrors(401, 403, 404),
+    }).annotate(OpenApi.Summary, "Get lootlog configuration"),
+    HttpApiEndpoint.put(
+      "updateLootlogConfigNpc",
+      "/guilds/:guildId/lootlog-config/:npcId",
+      {
+        params: NpcLootlogConfigPath,
+        payload: UpdateNpcLootlogConfigRequest,
+        success: NpcLootlogConfigResponse,
+        error: httpErrors(401, 403, 404),
+      },
+    )
+      .annotate(OpenApi.Summary, "Update NPC configuration")
+      .annotate(
+        OpenApi.Description,
+        "Sets the allowed rarities for one NPC type.",
+      ),
   )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "updateLootlogConfigNpc")
-    .annotate(OpenApi.Summary, "Update NPC configuration")
-    .annotate(
-      OpenApi.Description,
-      "Sets the allowed rarities for one NPC type.",
-    ),
-) {}
+  .middleware(BearerSecurityMiddleware) {}

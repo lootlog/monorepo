@@ -10,33 +10,21 @@ import {
 const ReservationAuthor = Schema.Struct({
   userId: Schema.NullOr(Schema.String),
   displayName: Schema.String,
-  avatarUrl: Schema.Union([Schema.String, Schema.Null]),
+  avatarUrl: Schema.NullOr(Schema.String),
 });
 
 const ReservationSourceOrganization = Schema.Struct({
   name: Schema.String,
-  iconUrl: Schema.Union([Schema.String, Schema.Null]),
+  iconUrl: Schema.NullOr(Schema.String),
   isCurrent: Schema.Boolean,
   calendarPath: Schema.String.check(
-    Schema.isPattern(new RegExp("^\\/.*", "u")).annotate({
-      expected: "a string matching the RegExp ^\\/.*",
-    }),
+    Schema.isPattern(new RegExp("^\\/.*", "u")),
   ),
 });
 
-const ReservationLimit = Schema.Number.check(
-  Schema.isInt().annotate({ expected: "an integer" }),
-)
-  .check(
-    Schema.isLessThanOrEqualTo(9007199254740991).annotate({
-      expected: "a value less than or equal to 9007199254740991",
-    }),
-  )
-  .check(
-    Schema.isGreaterThan(0).annotate({
-      expected: "a value greater than 0",
-    }),
-  );
+const ReservationLimit = Schema.Number.check(Schema.isInt())
+  .check(Schema.isLessThanOrEqualTo(9007199254740991))
+  .check(Schema.isGreaterThan(0));
 
 const ReservationEditingLimits = Schema.Struct({
   reservationMaxDurationMinutes: ReservationLimit,
@@ -45,16 +33,11 @@ const ReservationEditingLimits = Schema.Struct({
   reservationMaxAdvanceDays: ReservationLimit,
 });
 
-const ReservationReminderMinutes = Schema.Union([
+const ReservationReminderMinutes = Schema.NullOr(
   Schema.Literals([0, 5, 15, 30]),
-  Schema.Null,
-]);
-
-const ReservationComment = Schema.String.check(
-  Schema.isMaxLength(128).annotate({
-    expected: "a value with a length of at most 128",
-  }),
 );
+
+const ReservationComment = Schema.String.check(Schema.isMaxLength(128));
 
 const reservationFields = {
   id: SafeInteger,
@@ -62,14 +45,14 @@ const reservationFields = {
   spotName: Schema.String,
   startsAt: DateTimeString,
   endsAt: DateTimeString,
-  comment: Schema.Union([Schema.String, Schema.Null]),
+  comment: Schema.NullOr(Schema.String),
   createdAt: DateTimeString,
   author: ReservationAuthor,
   sourceOrganization: ReservationSourceOrganization,
   isMine: Schema.Boolean,
   canEdit: Schema.Boolean,
   canCancel: Schema.Boolean,
-  editingConstraints: Schema.Union([ReservationEditingLimits, Schema.Null]),
+  editingConstraints: Schema.NullOr(ReservationEditingLimits),
   reminderMinutesBefore: ReservationReminderMinutes,
 };
 
@@ -82,17 +65,11 @@ export const ReservationSpotsResponse = Schema.Array(
     maps: Schema.Array(Schema.String),
     isPinned: Schema.Boolean,
     isAvailableNow: Schema.Boolean,
-    availableUntil: Schema.Union([DateTimeString, Schema.Null]),
+    availableUntil: Schema.NullOr(DateTimeString),
     activeReservationCount: NonNegativeSafeInteger,
     hasPartnerReservations: Schema.Boolean,
-    currentReservation: Schema.Union([
-      Schema.Struct(reservationFields),
-      Schema.Null,
-    ]),
-    nextReservation: Schema.Union([
-      Schema.Struct(reservationFields),
-      Schema.Null,
-    ]),
+    currentReservation: Schema.NullOr(Schema.Struct(reservationFields)),
+    nextReservation: Schema.NullOr(Schema.Struct(reservationFields)),
   }),
 ).annotate({ identifier: "ReservationSpotsResponseDto" });
 
@@ -132,7 +109,7 @@ export type MyReservationsResponse = typeof MyReservationsResponse.Type;
 export const UpdateReservationRequest = Schema.Struct({
   startsAt: Schema.optionalKey(DateTimeWithOffsetString),
   endsAt: Schema.optionalKey(DateTimeWithOffsetString),
-  comment: Schema.optionalKey(Schema.Union([ReservationComment, Schema.Null])),
+  comment: Schema.optionalKey(Schema.NullOr(ReservationComment)),
   reminderMinutesBefore: Schema.optionalKey(ReservationReminderMinutes),
 })
   .check(

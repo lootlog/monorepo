@@ -8,35 +8,26 @@ export const MemberProfile = Schema.Struct({
   guildId: Schema.String,
   type: Schema.Literals(["OWNER", "ADMIN", "USER", "BOT"]),
   name: Schema.String,
-  avatar: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-  banner: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  avatar: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  banner: Schema.optionalKey(Schema.NullOr(Schema.String)),
   active: Schema.Boolean,
   roles: Schema.Array(MemberRole),
-  globalUserId: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-  lastDiscordSyncAt: Schema.optionalKey(
-    Schema.Union([DateTimeString, Schema.Null]),
-  ),
-  lastDiscordAttemptAt: Schema.optionalKey(
-    Schema.Union([DateTimeString, Schema.Null]),
-  ),
-  lastDiscordStatus: Schema.optionalKey(
-    Schema.Union([Schema.String, Schema.Null]),
-  ),
+  globalUserId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  lastDiscordSyncAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
+  lastDiscordAttemptAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
+  lastDiscordStatus: Schema.optionalKey(Schema.NullOr(Schema.String)),
   isStale: Schema.optionalKey(Schema.Boolean),
   staleWarning: Schema.optionalKey(Schema.String),
   refreshQueued: Schema.optionalKey(Schema.Boolean),
-  nextRefreshAt: Schema.optionalKey(
-    Schema.Union([DateTimeString, Schema.Null]),
-  ),
+  nextRefreshAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
   updatedAt: DateTimeString,
 });
 
 export type NullableMemberResponse = typeof NullableMemberResponse.Type;
 
-export const NullableMemberResponse = Schema.Union([
-  MemberProfile,
-  Schema.Null,
-]).annotate({ identifier: "NullableMemberResponseDto" });
+export const NullableMemberResponse = Schema.NullOr(MemberProfile).annotate({
+  identifier: "NullableMemberResponseDto",
+});
 
 export type MemberResponse = typeof MemberResponse.Type;
 
@@ -58,9 +49,9 @@ export const MemberLootlogConfigSummaryResponse = Schema.Struct({
       accountId: Schema.String,
       characterId: Schema.String,
       enabledForGuild: Schema.Boolean,
-      characterName: Schema.Union([Schema.String, Schema.Null]),
-      world: Schema.Union([Schema.String, Schema.Null]),
-      icon: Schema.Union([Schema.String, Schema.Null]),
+      characterName: Schema.NullOr(Schema.String),
+      world: Schema.NullOr(Schema.String),
+      icon: Schema.NullOr(Schema.String),
       metadataStatus: Schema.Literals([
         "resolved",
         "missing_snapshot",
@@ -79,10 +70,10 @@ const MemberReferenceResponse = Schema.Struct({
   name: Schema.String,
   displayName: Schema.NullOr(Schema.String),
   username: Schema.NullOr(Schema.String),
-  avatar: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  avatar: Schema.optionalKey(Schema.NullOr(Schema.String)),
   globalAvatar: Schema.NullOr(Schema.String),
   bannerUrl: Schema.NullOr(Schema.String),
-  color: Schema.Union([FiniteNumber, Schema.Null]),
+  color: Schema.NullOr(FiniteNumber),
   roles: Schema.Array(
     Schema.Struct({
       id: Schema.String,
@@ -100,8 +91,8 @@ const MemberSummaryResponse = Schema.Struct({
   id: FiniteNumber,
   userId: Schema.String,
   name: Schema.String,
-  avatar: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-  color: Schema.optionalKey(Schema.Union([FiniteNumber, Schema.Null])),
+  avatar: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  color: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
 }).annotate({ identifier: "MemberSummaryResponseDto" });
 
 export type MemberRefreshJobResponse = typeof MemberRefreshJobResponse.Type;
@@ -115,16 +106,15 @@ export const MemberRefreshJobResponse = Schema.Struct({
   failedMembers: FiniteNumber,
   createdAt: DateTimeString,
   nextAvailableAt: DateTimeString,
-  completedAt: Schema.optionalKey(Schema.Union([DateTimeString, Schema.Null])),
+  completedAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
 }).annotate({ identifier: "MemberRefreshJobResponseDto" });
 
 export type NullableMemberRefreshJobResponse =
   typeof NullableMemberRefreshJobResponse.Type;
 
-export const NullableMemberRefreshJobResponse = Schema.Union([
+export const NullableMemberRefreshJobResponse = Schema.NullOr(
   MemberRefreshJobResponse,
-  Schema.Null,
-]).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
+).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
 
 export type CurrentMemberOrganizationPath =
   typeof CurrentMemberOrganizationPath.Type;

@@ -1,14 +1,9 @@
+import { apiGroup, httpErrors } from "#src/contracts/api-shared";
 import { PngCard } from "#src/contracts/shared";
-import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
-import {
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-  OpenApi,
-} from "effect/http-api";
+import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import { PublicStatsCardOrganizationPath } from "./schemas.js";
 
-export class PublicGuildStatsCardGroup extends HttpApiGroup.make(
+export class PublicGuildStatsCardGroup extends apiGroup(
   "public-guild-stats-card",
 ).add(
   HttpApiEndpoint.get(
@@ -17,10 +12,9 @@ export class PublicGuildStatsCardGroup extends HttpApiGroup.make(
     {
       params: PublicStatsCardOrganizationPath,
       success: PngCard,
-      error: HttpErrorResponse.pipe(HttpApiSchema.status(404)),
+      error: httpErrors(404),
     },
   )
-    .annotate(OpenApi.Identifier, "getPublicGuildStatsCard")
     .annotate(OpenApi.Summary, "Get public guild loot stats card")
     .annotate(
       OpenApi.Description,

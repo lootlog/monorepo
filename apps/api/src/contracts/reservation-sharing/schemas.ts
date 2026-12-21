@@ -3,7 +3,7 @@ import { NonEmptyString, DateTimeString } from "@lootlog/schema/http-scalars";
 
 const PartnerOrganization = Schema.Struct({
   name: Schema.String,
-  iconUrl: Schema.Union([Schema.String, Schema.Null]),
+  iconUrl: Schema.NullOr(Schema.String),
 });
 
 const ReservationShare = Schema.Struct({

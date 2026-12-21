@@ -11,13 +11,7 @@ import {
 export type SendNotificationRequest = typeof SendNotificationRequest.Type;
 
 export const SendNotificationRequest = Schema.Struct({
-  message: Schema.optionalKey(
-    Schema.String.check(
-      Schema.isMaxLength(500).annotate({
-        expected: "a value with a length of at most 500",
-      }),
-    ),
-  ),
+  message: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(500))),
   npc: Schema.optionalKey(
     Schema.Struct({
       id: FiniteNumber,
@@ -39,32 +33,14 @@ export const SendNotificationRequest = Schema.Struct({
       ),
     }),
   ),
-  guildIds: Schema.Array(
-    Schema.String.check(
-      Schema.isMaxLength(50).annotate({
-        expected: "a value with a length of at most 50",
-      }),
-    ),
-  )
-    .check(
-      Schema.isMinLength(1).annotate({
-        expected: "a value with a length of at least 1",
-      }),
-    )
-    .check(
-      Schema.isMaxLength(10).annotate({
-        expected: "a value with a length of at most 10",
-      }),
-    )
+  guildIds: Schema.Array(Schema.String.check(Schema.isMaxLength(50)))
+    .check(Schema.isMinLength(1))
+    .check(Schema.isMaxLength(10))
     .annotate({
       description:
         "Lootlogs (Discord guilds) that receive the notification. A party gathering (`isGatheringParty`) belongs to exactly one.",
     }),
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
   isGatheringParty: Schema.optionalKey(Schema.Boolean),
   character: Schema.optionalKey(GameCharacter),
   heroTracker: Schema.optionalKey(
@@ -126,16 +102,8 @@ export const SentNotificationResponse = Schema.Struct({
 export type VolunteerForPartyRequest = typeof VolunteerForPartyRequest.Type;
 
 export const VolunteerForPartyRequest = Schema.Struct({
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
-  targetDiscordId: NonEmptyString.check(
-    Schema.isMaxLength(20).annotate({
-      expected: "a value with a length of at most 20",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
+  targetDiscordId: NonEmptyString.check(Schema.isMaxLength(20)),
   character: GameCharacter,
 }).annotate({ identifier: "CreateVolunteerDto" });
 
@@ -148,11 +116,7 @@ export const NotificationPath = Schema.Struct({
 export type NotificationGoingRequest = typeof NotificationGoingRequest.Type;
 
 export const NotificationGoingRequest = Schema.Struct({
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
   character: GameCharacter,
   going: Schema.Boolean.annotate({
     description: "Whether the caller is going to the NPC or takes it back.",

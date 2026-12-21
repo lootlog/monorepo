@@ -1,3 +1,4 @@
+import { timestampMs, createdAt } from "./table-columns.js";
 import {
   index,
   integer,
@@ -5,7 +6,6 @@ import {
   pgTable,
   serial,
   text,
-  timestamp,
 } from "drizzle-orm/pg-core";
 import { lootTable } from "./loot.schema.js";
 
@@ -18,8 +18,8 @@ export const lootPublicationOutboxTable = pgTable(
       .references(() => lootTable.id, { onDelete: "cascade" }),
     organizationIds: text("organizationIds").array().notNull(),
     payload: jsonb("payload").$type<unknown>().notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
     index("LootPublicationOutbox_lootId_idx").on(table.lootId),

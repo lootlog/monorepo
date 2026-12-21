@@ -221,7 +221,7 @@ describe("Users and Guilds HttpApi handlers", () => {
           ]),
         );
 
-        return yield* client.guilds.getManageableUserGuilds();
+        return yield* client.getManageableUserGuilds();
       }),
     ).pipe(
       Effect.provide([
@@ -267,19 +267,19 @@ describe("Users and Guilds HttpApi handlers", () => {
         );
 
         return yield* Effect.all([
-          client.guilds.getGuildById({
+          client.getGuildById({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.getGuildPermissions({
+          client.getGuildPermissions({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.getGuildAnnouncement({
+          client.getGuildAnnouncement({
             params: { guildId: "guild-forbidden" },
             responseMode: "response-only",
           }),
-          client.guilds.updateGuildAnnouncement({
+          client.updateGuildAnnouncement({
             params: { guildId: "guild-forbidden" },
             payload: { text: "Ogłoszenie", enabled: true },
             responseMode: "response-only",
@@ -492,15 +492,15 @@ describe("Users and Guilds HttpApi handlers", () => {
           );
 
           return yield* Effect.all([
-            client.guilds.updateGuildAnnouncement({
+            client.updateGuildAnnouncement({
               params: { guildId: "guild-alias" },
               payload: { text: announcement.text, enabled: true },
             }),
-            client.guilds.updateGuildAnnouncement({
+            client.updateGuildAnnouncement({
               params: { guildId: "guild-alias" },
               payload: { text: "", enabled: false },
             }),
-            client.guilds.getGuildAnnouncement({
+            client.getGuildAnnouncement({
               params: { guildId: "guild-alias" },
             }),
           ]);

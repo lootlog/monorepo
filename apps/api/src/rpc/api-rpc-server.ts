@@ -2,6 +2,7 @@ import {
   ApiOperatorRpcGroup,
   ApiRpcGroup,
   ApiServedRpcGroup,
+  type RpcWatchedItem,
 } from "@lootlog/rpc/api";
 import { BattlelogRpcGroup } from "@lootlog/rpc/battlelog";
 import { makeRpcClient } from "@lootlog/rpc/client";
@@ -29,6 +30,7 @@ import {
   HttpServer,
 } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+import type { DocumentListResponse } from "#src/contracts/docs/schemas";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import {
@@ -82,24 +84,41 @@ const statusFailure = (status: number) => {
   return new RpcUnavailableError({ message: `API answered ${status}` });
 };
 
-const isReadStatusFailure = Schema.is(
-  Schema.Union([
-    RpcUnauthorizedError,
-    RpcForbiddenError,
-    RpcNotFoundError,
-    RpcUnavailableError,
-  ]),
-);
+const readErrors = [
+  RpcUnauthorizedError,
+  RpcForbiddenError,
+  RpcNotFoundError,
+  RpcUnavailableError,
+] as const;
+
+const isReadStatusFailure = Schema.is(Schema.Union(readErrors));
 
 const isMutationStatusFailure = Schema.is(
-  Schema.Union([
-    RpcBadRequestError,
-    RpcUnauthorizedError,
-    RpcForbiddenError,
-    RpcNotFoundError,
-    RpcUnavailableError,
-  ]),
+  Schema.Union([RpcBadRequestError, ...readErrors]),
 );
+
+const documentSummary = ({
+  id,
+  title,
+  updatedAt,
+  updatedBy,
+}: DocumentListResponse["items"][number]) => ({
+  id,
+  title,
+  updatedAt,
+  updatedByName: updatedBy.name,
+});
+
+const watchedItem = ({
+  id,
+  itemId,
+  itemName,
+  world,
+  enabled,
+}: typeof RpcWatchedItem.Type) => ({ id, itemId, itemName, world, enabled });
+
+const unavailable = (message: string) =>
+  Effect.mapError(() => new RpcUnavailableError({ message }));
 
 const makeMemberCaller =
   <TargetError>(
@@ -117,74 +136,54 @@ const makeMemberCaller =
       ),
     );
 
+const logUnavailable =
+  (message: string) =>
+  <E>(error: E) =>
+    Effect.logError(message, error).pipe(
+      Effect.andThen(Effect.fail(new RpcUnavailableError())),
+    );
+
+const auraUnavailable = logUnavailable("Character aura grant operation failed");
+
 const auraGrantsUnavailable = <A>(
   operation: Effect.Effect<A, CharacterAurasOperationError>,
 ) =>
   Effect.catchTag(operation, "CharacterAurasOperationError", (error) =>
-    Effect.logError("Character aura grant operation failed", error.cause).pipe(
-      Effect.andThen(Effect.fail(new RpcUnavailableError())),
-    ),
+    auraUnavailable(error.cause),
   );
 
-const unavailableWhenFailing =
-  (message: string) =>
-  <A, E>(operation: Effect.Effect<A, E>) =>
-    Effect.catch(operation, (error) =>
-      Effect.logError(message, error).pipe(
-        Effect.andThen(Effect.fail(new RpcUnavailableError())),
-      ),
-    );
-
-const plansUnavailable = unavailableWhenFailing(
-  "Plan entitlement operation failed",
+const plansUnavailable = Effect.catch(
+  logUnavailable("Plan entitlement operation failed"),
 );
 
-const featuresUnavailable = unavailableWhenFailing(
-  "Platform feature operation failed",
+const featuresUnavailable = Effect.catch(
+  logUnavailable("Platform feature operation failed"),
 );
 
-const operatorUnavailable = (error: OrganizationOperatorFailure) =>
-  Effect.logError("Organization operator call failed", error).pipe(
-    Effect.andThen(Effect.fail(new RpcUnavailableError())),
-  );
+const operatorUnavailable = logUnavailable("Organization operator call failed");
 
-const operatorRead = <A>(
-  effect: Effect.Effect<A, OrganizationOperatorFailure>,
-) => Effect.catch(effect, operatorUnavailable);
+const operatorRead = Effect.catch(operatorUnavailable);
+
+const operatorTargetErrors = {
+  OrganizationNotFound: () => Effect.fail(new RpcNotFoundError()),
+  OrganizationSyncCooldown: operatorUnavailable,
+  OrganizationOperatorError: operatorUnavailable,
+};
 
 const operatorTarget = <A>(
   effect: Effect.Effect<A, OrganizationOperatorFailure>,
-) =>
-  Effect.catch(
-    effect,
-    (error): Effect.Effect<never, RpcNotFoundError | RpcUnavailableError> =>
-      error._tag === "OrganizationNotFound"
-        ? Effect.fail(new RpcNotFoundError())
-        : operatorUnavailable(error),
-  );
+) => Effect.catchTags(effect, operatorTargetErrors);
 
 const operatorRefresh = <A>(
   effect: Effect.Effect<A, OrganizationOperatorFailure>,
 ) =>
-  Effect.catch(
-    effect,
-    (
-      error,
-    ): Effect.Effect<
-      never,
-      RpcBadRequestError | RpcNotFoundError | RpcUnavailableError
-    > => {
-      if (error._tag === "OrganizationSyncCooldown")
-        return Effect.fail(
-          new RpcBadRequestError({ message: "Discord sync refresh cooldown" }),
-        );
-
-      if (error._tag === "OrganizationNotFound")
-        return Effect.fail(new RpcNotFoundError());
-
-      return operatorUnavailable(error);
-    },
-  );
+  Effect.catchTags(effect, {
+    ...operatorTargetErrors,
+    OrganizationSyncCooldown: () =>
+      Effect.fail(
+        new RpcBadRequestError({ message: "Discord sync refresh cooldown" }),
+      ),
+  });
 
 const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
   Layer.unwrap(
@@ -250,18 +249,20 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         isMutationStatusFailure,
       );
 
+      const acknowledge = <A, E>(
+        actor: MemberActor,
+        call: Effect.Effect<A, E, RpcActor>,
+      ) =>
+        asMemberMutation(
+          actor,
+          call.pipe(Effect.as({ success: true as const })),
+        );
+
       const callBattlelogRpc = <A, E>(
         run: (client: NonNullable<typeof battlelogRpc>) => Effect.Effect<A, E>,
       ): Effect.Effect<A, RpcUnavailableError> =>
         battlelogRpc
-          ? run(battlelogRpc).pipe(
-              Effect.mapError(
-                () =>
-                  new RpcUnavailableError({
-                    message: "Battlelog RPC unavailable",
-                  }),
-              ),
-            )
+          ? run(battlelogRpc).pipe(unavailable("Battlelog RPC unavailable"))
           : Effect.fail(
               new RpcUnavailableError({
                 message: "Battlelog RPC not configured",
@@ -302,26 +303,23 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           getMemberIdentity(lookup).pipe(withInternalGuilds),
         getUserLimits: ({ userId }) => plansUnavailable(plans.limits(userId)),
         getUserAccessibleGuilds: (actor) =>
-          asMember(actor, api.users.getCurrentUserGuilds()).pipe(
+          asMember(actor, api.getCurrentUserGuilds()).pipe(
             Effect.catchTags({
               RpcForbiddenError: () => Effect.fail(new RpcUnavailableError()),
               RpcNotFoundError: () => Effect.fail(new RpcUnavailableError()),
             }),
           ),
         listGuildEvents: ({ guildId, ...actor }) =>
-          asMember(
-            actor,
-            api.events.listEvents({ params: { guildId }, query: {} }),
-          ),
+          asMember(actor, api.listEvents({ params: { guildId }, query: {} })),
         getEventRanking: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.events.listEventRanking({ params: { guildId, eventId } }),
+            api.listEventRanking({ params: { guildId, eventId } }),
           ),
         getEventTimers: ({ guildId, eventId, world, ...actor }) =>
           asMember(
             actor,
-            api.events.listEventHeroTimers({
+            api.listEventHeroTimers({
               params: { guildId, eventId },
               query: { world },
             }),
@@ -329,12 +327,12 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getEventWrapped: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.events.showEventWrapped({ params: { guildId, eventId } }),
+            api.showEventWrapped({ params: { guildId, eventId } }),
           ),
         listGuildTimers: ({ guildId, world, ...actor }) =>
           asMember(
             actor,
-            api.timers.getTimers({
+            api.getTimers({
               params: { guildId },
               query: defined({ world }),
             }),
@@ -342,7 +340,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildKillStats: ({ guildId, period, npcTypes, ...actor }) =>
           asMember(
             actor,
-            api.kills.getGuildKillStats({
+            api.getGuildKillStats({
               params: { guildId },
               query: defined({ period, npcTypes }),
             }),
@@ -350,7 +348,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildTopKilledNpcs: ({ guildId, limit, search, period, ...actor }) =>
           asMember(
             actor,
-            api.kills.getGuildTopNpcs({
+            api.getGuildTopNpcs({
               params: { guildId },
               query: defined({ limit, search, period }),
             }),
@@ -358,7 +356,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getNpcKillers: ({ guildId, npcId, limit, period, ...actor }) =>
           asMember(
             actor,
-            api.kills.getNpcKillers({
+            api.getNpcKillers({
               params: { guildId, npcId: String(npcId) },
               query: defined({ limit, period }),
             }),
@@ -374,7 +372,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         }) =>
           asMember(
             actor,
-            api.loots.fetchLootsByGuildId({
+            api.fetchLootsByGuildId({
               params: { guildId },
               query: defined({ limit, players, npcs, rarities, itemNames }),
             }),
@@ -382,7 +380,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildMembersSummary: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.members.getGuildMembersSummary({
+            api.getGuildMembersSummary({
               params: { guildId },
             }),
           ),
@@ -419,92 +417,59 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
                 },
                 period,
               )
-              .pipe(
-                Effect.mapError(
-                  () =>
-                    new RpcUnavailableError({
-                      message: "Member loot summary unavailable",
-                    }),
-                ),
-              );
+              .pipe(unavailable("Member loot summary unavailable"));
           }),
         listUserReservations: ({ status, ...actor }) =>
           asMember(
             actor,
-            api.reservations.listMyReservations({ query: defined({ status }) }),
+            api.listMyReservations({ query: defined({ status }) }),
           ),
         listGuildReservationSpots: ({ guildId, ...actor }) =>
-          asMember(
-            actor,
-            api.reservations.listReservationSpots({ params: { guildId } }),
-          ),
+          asMember(actor, api.listReservationSpots({ params: { guildId } })),
         listGuildBingoBoards: ({ guildId, ...actor }) =>
-          asMember(actor, api.bingo.listBingoBoards({ params: { guildId } })),
+          asMember(actor, api.listBingoBoards({ params: { guildId } })),
         getGuildBingoBoard: ({ guildId, boardId, ...actor }) =>
-          asMember(
-            actor,
-            api.bingo.getBingoBoard({ params: { guildId, boardId } }),
-          ),
+          asMember(actor, api.getBingoBoard({ params: { guildId, boardId } })),
         getGuildStatsCard: ({ guildId }) =>
-          Effect.tryPromise({
-            try: async () => {
-              const response = await inProcessFetch(
-                `http://api.internal/public/guilds/${encodeURIComponent(guildId)}/stats-card.png`,
-              );
-
-              return {
-                status: response.status,
-                body: new Uint8Array(await response.arrayBuffer()),
-              };
-            },
-            catch: () =>
-              new RpcUnavailableError({
-                message: "In-process API call failed",
-              }),
-          }).pipe(
-            Effect.flatMap(
-              ({
-                status,
-                body,
-              }): Effect.Effect<
-                Uint8Array,
-                RpcNotFoundError | RpcUnavailableError
-              > => {
-                if (status === 200) return Effect.succeed(body);
-
-                if (status === 404) return Effect.fail(new RpcNotFoundError());
-
-                return Effect.fail(
-                  new RpcUnavailableError({
-                    message: `API answered ${status}`,
-                  }),
+          Effect.gen(function* () {
+            const { status, body } = yield* Effect.tryPromise({
+              try: async () => {
+                const response = await inProcessFetch(
+                  `http://api.internal/public/guilds/${encodeURIComponent(guildId)}/stats-card.png`,
                 );
+
+                return {
+                  status: response.status,
+                  body: new Uint8Array(await response.arrayBuffer()),
+                };
               },
-            ),
-          ),
+              catch: () =>
+                new RpcUnavailableError({
+                  message: "In-process API call failed",
+                }),
+            });
+
+            if (status === 200) return body;
+
+            if (status === 404) return yield* new RpcNotFoundError();
+
+            return yield* new RpcUnavailableError({
+              message: `API answered ${status}`,
+            });
+          }),
         listGuildDocs: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.docs.getGuildDocuments({ params: { guildId } }).pipe(
-              Effect.map(({ items }) =>
-                items.map((doc) => ({
-                  id: doc.id,
-                  title: doc.title,
-                  updatedAt: doc.updatedAt,
-                  updatedByName: doc.updatedBy.name,
-                })),
-              ),
-            ),
+            api
+              .getGuildDocuments({ params: { guildId } })
+              .pipe(Effect.map(({ items }) => items.map(documentSummary))),
           ),
         getGuildDoc: ({ guildId, docId, ...actor }) =>
           asMember(
             actor,
-            api.docs.getGuildDocument({ params: { guildId, docId } }).pipe(
+            api.getGuildDocument({ params: { guildId, docId } }).pipe(
               Effect.map((doc) => ({
-                id: doc.id,
-                title: doc.title,
-                updatedAt: doc.updatedAt,
-                updatedByName: doc.updatedBy.name,
+                ...documentSummary(doc),
                 contentText: extractLexicalPlainText(doc.content),
               })),
             ),
@@ -512,17 +477,9 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listUserWatchedItems: (actor) =>
           asMember(
             actor,
-            api.notifications.getWatchedItems().pipe(
-              Effect.map((items) =>
-                items.map((item) => ({
-                  id: item.id,
-                  itemId: item.itemId,
-                  itemName: item.itemName,
-                  world: item.world,
-                  enabled: item.enabled,
-                })),
-              ),
-            ),
+            api
+              .getWatchedItems()
+              .pipe(Effect.map((items) => items.map(watchedItem))),
           ),
         createUserWatchedItem: ({
           itemId,
@@ -534,35 +491,25 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           asMemberMutation(
             actor,
             (guildId
-              ? api.notifications.quickAddWatchedItem({
+              ? api.quickAddWatchedItem({
                   payload: { itemId, itemName, world, guildId },
                 })
-              : api.notifications.createWatchedItem({
+              : api.createWatchedItem({
                   payload: { itemId, itemName, world, guildIds: [] },
                 })
-            ).pipe(
-              Effect.map((item) => ({
-                id: item.id,
-                itemId: item.itemId,
-                itemName: item.itemName,
-                world: item.world,
-                enabled: item.enabled,
-              })),
-            ),
+            ).pipe(Effect.map(watchedItem)),
           ),
         deleteUserWatchedItem: ({ watchedItemId, ...actor }) =>
-          asMemberMutation(
+          acknowledge(
             actor,
-            api.notifications
-              .deleteWatchedItem({
-                params: { watchedItemId },
-              })
-              .pipe(Effect.as({ success: true })),
+            api.deleteWatchedItem({
+              params: { watchedItemId },
+            }),
           ),
         listGuildRoles: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.roles.getGuildRoles({ params: { guildId } }).pipe(
+            api.getGuildRoles({ params: { guildId } }).pipe(
               Effect.map((roles) =>
                 roles.map((role) => ({
                   id: role.id,
@@ -578,7 +525,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         listGuildNotificationTargets: ({ guildId, ...actor }) =>
           asMember(
             actor,
-            api.notifications
+            api
               .getGuildTargets({
                 params: { guildId },
               })
@@ -597,27 +544,14 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getGuildBingoBoardImage: ({ guildId, boardId, ...actor }) =>
           asMember(
             actor,
-            api.bingo.getBingoBoard({ params: { guildId, boardId } }),
+            api.getBingoBoard({ params: { guildId, boardId } }),
           ).pipe(
             Effect.flatMap((detail) =>
               renderBingoBoardPng({
-                name: detail.board.name,
-                world: detail.board.world,
-                mode: detail.board.mode,
-                size: detail.board.size,
-                viewerCompletedTiles: detail.board.viewerCompletedTiles,
-                viewerCompletedLines: detail.board.viewerCompletedLines,
-                viewerTotalPoints: detail.board.viewerTotalPoints,
+                ...detail.board,
                 viewerMemberId: detail.viewerMemberId,
                 tiles: detail.tiles,
-              }).pipe(
-                Effect.mapError(
-                  () =>
-                    new RpcUnavailableError({
-                      message: "Failed to render Bingo board image",
-                    }),
-                ),
-              ),
+              }).pipe(unavailable("Failed to render Bingo board image")),
             ),
           ),
         updateBingoTileProgress: ({
@@ -630,7 +564,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         }) =>
           asMemberMutation(
             actor,
-            api.bingo.updateBingoTileProgress({
+            api.updateBingoTileProgress({
               params: { guildId, boardId, tileId },
               payload: { memberId, completed },
             }),
@@ -646,7 +580,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         }) =>
           asMemberMutation(
             actor,
-            api.reservations.createReservation({
+            api.createReservation({
               params: { guildId, spotId },
               payload: {
                 startsAt,
@@ -659,42 +593,35 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
             }),
           ),
         deleteUserReservation: ({ reservationId, ...actor }) =>
-          asMemberMutation(
+          acknowledge(
             actor,
-            api.reservations
-              .deleteMyReservation({
-                params: { reservationId },
-              })
-              .pipe(Effect.as({ success: true })),
+            api.deleteMyReservation({
+              params: { reservationId },
+            }),
           ),
         resetGuildTimer: ({ guildId, timerKey, world, ...actor }) =>
           asMemberMutation(
             actor,
-            api.timers.resetTimer({
+            api.resetTimer({
               params: { guildId, timerIdentifier: timerKey },
               payload: { world },
             }),
           ),
         deleteGuildTimer: ({ guildId, timerKey, world, ...actor }) =>
-          asMemberMutation(
+          acknowledge(
             actor,
-            api.timers
-              .deleteTimer({
-                params: { guildId, timerIdentifier: timerKey },
-                query: { world },
-              })
-              .pipe(Effect.as({ success: true })),
+            api.deleteTimer({
+              params: { guildId, timerIdentifier: timerKey },
+              query: { world },
+            }),
           ),
         getEventWrappedCard: ({ guildId, eventId, ...actor }) =>
           Effect.all(
             [
+              asMember(actor, api.showEvent({ params: { guildId, eventId } })),
               asMember(
                 actor,
-                api.events.showEvent({ params: { guildId, eventId } }),
-              ),
-              asMember(
-                actor,
-                api.events.showEventWrapped({ params: { guildId, eventId } }),
+                api.showEventWrapped({ params: { guildId, eventId } }),
               ),
             ],
             { concurrency: "unbounded" },
@@ -703,11 +630,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               renderEventWrappedCardPng({
                 eventName: event.name,
                 world: event.world,
-                totalKills: wrapped.overview.totalKills,
-                participantCount: wrapped.overview.participantCount,
-                totalPoints: wrapped.overview.totalPoints,
-                coveragePercentage: wrapped.overview.coveragePercentage,
-                totalLoots: wrapped.overview.totalLoots,
+                ...wrapped.overview,
                 topHunter: wrapped.leaders.topHunter.winner
                   ? `${wrapped.leaders.topHunter.winner.member.name} (${wrapped.leaders.topHunter.winner.primaryValue})`
                   : null,
@@ -717,20 +640,13 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
                 longestDuty: wrapped.leaders.longestDuty.winner
                   ? `${wrapped.leaders.longestDuty.winner.member.name} (${(wrapped.leaders.longestDuty.winner.primaryValue / 3600).toFixed(1)} h)`
                   : null,
-              }).pipe(
-                Effect.mapError(
-                  () =>
-                    new RpcUnavailableError({
-                      message: "Failed to render event wrapped card",
-                    }),
-                ),
-              ),
+              }).pipe(unavailable("Failed to render event wrapped card")),
             ),
           ),
         listEventMaps: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.events.listEventMaps({ params: { guildId, eventId } }).pipe(
+            api.listEventMaps({ params: { guildId, eventId } }).pipe(
               Effect.map((response) =>
                 response.heroNpcs.map((hero) => ({
                   heroId: hero.id,
@@ -754,59 +670,25 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
             ),
           ),
         selfAssignEventMap: ({ guildId, eventId, mapId, ...actor }) =>
-          asMemberMutation(
+          acknowledge(
             actor,
-            api.events
-              .selfAssignEventMember({
-                params: { guildId, eventId, mapId },
-              })
-              .pipe(Effect.as({ success: true })),
+            api.selfAssignEventMember({
+              params: { guildId, eventId, mapId },
+            }),
           ),
         selfUnassignEventMap: ({ guildId, eventId, mapId, ...actor }) =>
-          asMemberMutation(
+          acknowledge(
             actor,
-            api.events
-              .selfUnassignEventMember({
-                params: { guildId, eventId, mapId },
-              })
-              .pipe(Effect.as({ success: true })),
-          ),
-        getUserAbyssSummary: ({ userId, characterId, world }) =>
-          callBattlelogRpc((client) =>
-            client.userAbyssSummary({ userId, characterId, world }),
-          ),
-        getUserRecentBattles: ({
-          userId,
-          characterId,
-          world,
-          matchmaking,
-          size,
-        }) =>
-          callBattlelogRpc((client) =>
-            client.userRecentBattles({
-              userId,
-              characterId,
-              world,
-              matchmaking,
-              size,
+            api.selfUnassignEventMember({
+              params: { guildId, eventId, mapId },
             }),
           ),
-        getUserOpponentRecords: ({
-          userId,
-          search,
-          characterId,
-          world,
-          size,
-        }) =>
-          callBattlelogRpc((client) =>
-            client.userOpponentRecords({
-              userId,
-              search,
-              characterId,
-              world,
-              size,
-            }),
-          ),
+        getUserAbyssSummary: ({ discordId: _discordId, ...query }) =>
+          callBattlelogRpc((client) => client.userAbyssSummary(query)),
+        getUserRecentBattles: ({ discordId: _discordId, ...query }) =>
+          callBattlelogRpc((client) => client.userRecentBattles(query)),
+        getUserOpponentRecords: ({ discordId: _discordId, ...query }) =>
+          callBattlelogRpc((client) => client.userOpponentRecords(query)),
         ...makeLiveBoardHandlers(database),
       });
 
@@ -854,27 +736,17 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
     }),
   );
 
+const apiRpcOptions = <E, R>(routes: Layer.Layer<never, E, R>) =>
+  Effect.map(ApiRuntimeConfig, (config) => ({
+    group: ApiServedRpcGroup,
+    handlers: makeApiRpcHandlers(routes),
+    callerTokens: config.rpc.callerTokens,
+    port: config.rpc.port,
+    spanPrefix: "api.rpc",
+  }));
+
 export const makeApiRpcRoutes = <E, R>(routes: Layer.Layer<never, E, R>) =>
-  Layer.unwrap(
-    Effect.map(ApiRuntimeConfig, (config) =>
-      serviceRpcRoutes({
-        group: ApiServedRpcGroup,
-        handlers: makeApiRpcHandlers(routes),
-        callerTokens: config.rpc.callerTokens,
-        spanPrefix: "api.rpc",
-      }),
-    ),
-  );
+  Layer.unwrap(Effect.map(apiRpcOptions(routes), serviceRpcRoutes));
 
 export const makeApiRpcServer = <E, R>(routes: Layer.Layer<never, E, R>) =>
-  Layer.unwrap(
-    Effect.map(ApiRuntimeConfig, (config) =>
-      serviceRpcServer({
-        group: ApiServedRpcGroup,
-        handlers: makeApiRpcHandlers(routes),
-        callerTokens: config.rpc.callerTokens,
-        port: config.rpc.port,
-        spanPrefix: "api.rpc",
-      }),
-    ),
-  );
+  Layer.unwrap(Effect.map(apiRpcOptions(routes), serviceRpcServer));

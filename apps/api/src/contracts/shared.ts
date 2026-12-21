@@ -19,8 +19,8 @@ export const StatusOk = Schema.Struct({
 export const organizationSummaryFields = {
   id: Schema.String,
   name: Schema.String,
-  icon: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
-  vanityUrl: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  icon: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  vanityUrl: Schema.optionalKey(Schema.NullOr(Schema.String)),
   ownerId: Schema.String,
   publicStatsCardEnabled: Schema.Boolean,
 };
@@ -29,7 +29,7 @@ export type OrganizationSummary = typeof OrganizationSummary.Type;
 
 export const OrganizationSummary = Schema.Struct({
   ...organizationSummaryFields,
-  banner: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+  banner: Schema.optionalKey(Schema.NullOr(Schema.String)),
   reservationMaxDurationMinutes: FiniteNumber,
   reservationMinDurationMinutes: FiniteNumber,
   reservationTimeGranularityMinutes: FiniteNumber,
@@ -56,7 +56,5 @@ export type MemberSummary = typeof MemberSummary.Type;
 const MAX_MEMBER_ID = 2_147_483_647;
 
 export const MemberIdParam = PositiveSafeInteger.check(
-  Schema.isLessThanOrEqualTo(MAX_MEMBER_ID).annotate({
-    expected: `a value less than or equal to ${MAX_MEMBER_ID}`,
-  }),
+  Schema.isLessThanOrEqualTo(MAX_MEMBER_ID),
 );

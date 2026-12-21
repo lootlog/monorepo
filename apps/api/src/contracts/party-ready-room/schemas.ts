@@ -57,11 +57,7 @@ export const PartyReadyRoomResponse = Schema.Struct(readyRoomFields).annotate({
 
 export type PartyReadyRoomResponse = typeof PartyReadyRoomResponse.Type;
 
-const PartyGatheringGuildId = Schema.String.check(
-  Schema.isMaxLength(50).annotate({
-    expected: "a value with a length of at most 50",
-  }),
-);
+const PartyGatheringGuildId = Schema.String.check(Schema.isMaxLength(50));
 
 export const CreatePartyGatheringRequest = Schema.Struct({
   guildId: Schema.optionalKey(
@@ -71,26 +67,14 @@ export const CreatePartyGatheringRequest = Schema.Struct({
   ),
   guildIds: Schema.optionalKey(
     Schema.Array(PartyGatheringGuildId)
-      .check(
-        Schema.isMinLength(1).annotate({
-          expected: "a value with a length of at least 1",
-        }),
-      )
-      .check(
-        Schema.isMaxLength(1).annotate({
-          expected: "a value with a length of at most 1",
-        }),
-      )
+      .check(Schema.isMinLength(1))
+      .check(Schema.isMaxLength(1))
       .annotate({
         description:
           "Deprecated: send `guildId`. Accepted only with exactly one Lootlog.",
       }),
   ),
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
   character: GameCharacter,
   ...partyGatheringDetailsFields,
 })
@@ -110,11 +94,7 @@ export type CreatePartyGatheringRequest =
   typeof CreatePartyGatheringRequest.Type;
 
 export const ApplyToPartyReadyRoomRequest = Schema.Struct({
-  world: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  world: NonEmptyString.check(Schema.isMaxLength(50)),
   character: GameCharacter,
 }).annotate({ identifier: "PartyReadyRoomApplicationDto" });
 
@@ -122,11 +102,7 @@ export type ApplyToPartyReadyRoomRequest =
   typeof ApplyToPartyReadyRoomRequest.Type;
 
 export const PartyParticipantIdentity = Schema.Struct({
-  participantId: NonEmptyString.check(
-    Schema.isMaxLength(100).annotate({
-      expected: "a value with a length of at most 100",
-    }),
-  ),
+  participantId: NonEmptyString.check(Schema.isMaxLength(100)),
 }).annotate({ identifier: "PartyReadyRoomParticipantIdentityDto" });
 
 export type PartyParticipantIdentity = typeof PartyParticipantIdentity.Type;
@@ -144,34 +120,16 @@ export type PartyReadyRoomUpdateResponse =
 
 export const PartyParticipantActionRequest = Schema.Struct({
   expectedRevision: PositiveSafeInteger,
-  participantId: NonEmptyString.check(
-    Schema.isMaxLength(100).annotate({
-      expected: "a value with a length of at most 100",
-    }),
-  ),
+  participantId: NonEmptyString.check(Schema.isMaxLength(100)),
 }).annotate({ identifier: "PartyReadyRoomParticipantActionDto" });
 
 export type PartyParticipantActionRequest =
   typeof PartyParticipantActionRequest.Type;
 
 export const ResolvePartyInvitationsRequest = Schema.Struct({
-  participantIds: Schema.Array(
-    NonEmptyString.check(
-      Schema.isMaxLength(100).annotate({
-        expected: "a value with a length of at most 100",
-      }),
-    ),
-  )
-    .check(
-      Schema.isMinLength(1).annotate({
-        expected: "a value with a length of at least 1",
-      }),
-    )
-    .check(
-      Schema.isMaxLength(100).annotate({
-        expected: "a value with a length of at most 100",
-      }),
-    ),
+  participantIds: Schema.Array(NonEmptyString.check(Schema.isMaxLength(100)))
+    .check(Schema.isMinLength(1))
+    .check(Schema.isMaxLength(100)),
 }).annotate({ identifier: "PartyReadyRoomResolveInvitationTargetsDto" });
 
 export type ResolvePartyInvitationsRequest =
@@ -192,32 +150,12 @@ export const ObservePartyRequest = Schema.Struct({
     Schema.Array(PartyGatheringPartyMemberSchema).check(Schema.isMaxLength(20)),
   ),
   memberCharacterIds: Schema.Array(
-    NonEmptyString.check(
-      Schema.isMaxLength(255).annotate({
-        expected: "a value with a length of at most 255",
-      }),
-    ),
-  ).check(
-    Schema.isMaxLength(20).annotate({
-      expected: "a value with a length of at most 20",
-    }),
-  ),
-  organizerAccountId: NonEmptyString.check(
-    Schema.isMaxLength(255).annotate({
-      expected: "a value with a length of at most 255",
-    }),
-  ),
-  organizerCharacterId: NonEmptyString.check(
-    Schema.isMaxLength(255).annotate({
-      expected: "a value with a length of at most 255",
-    }),
-  ),
+    NonEmptyString.check(Schema.isMaxLength(255)),
+  ).check(Schema.isMaxLength(20)),
+  organizerAccountId: NonEmptyString.check(Schema.isMaxLength(255)),
+  organizerCharacterId: NonEmptyString.check(Schema.isMaxLength(255)),
   organizerMapName: Schema.optionalKey(
-    NonEmptyString.check(
-      Schema.isMaxLength(255).annotate({
-        expected: "a value with a length of at most 255",
-      }),
-    ).annotate({
+    NonEmptyString.check(Schema.isMaxLength(255)).annotate({
       description:
         "The map the organizer stands on, so applicants know where to go.",
     }),

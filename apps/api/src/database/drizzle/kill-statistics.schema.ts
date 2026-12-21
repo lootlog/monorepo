@@ -1,33 +1,41 @@
 import {
+  namedForeignKey,
+  timestampMs,
+  timestampWithZone,
+} from "./table-columns.js";
+import {
   date,
   doublePrecision,
-  foreignKey,
   index,
   integer,
   pgTable,
   primaryKey,
   text,
-  timestamp,
 } from "drizzle-orm/pg-core";
 import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
 
-const killTime = (name: string) =>
-  timestamp(name, { mode: "date", precision: 3, withTimezone: true });
+const npcColumns = () => ({
+  npcId: integer("npcId").notNull(),
+  npcName: text("npcName").notNull(),
+  npcType: npcTypeEnum("npcType").notNull(),
+  npcLvl: integer("npcLvl").notNull(),
+  npcProf: text("npcProf"),
+  npcIcon: text("npcIcon"),
+});
+
+const killTotals = () => ({
+  ...npcColumns(),
+  kills: integer("kills").notNull(),
+  lastKilledAt: timestampWithZone("lastKilledAt").notNull(),
+});
 
 export const userKillBucketTable = pgTable(
   "UserKillBucket",
   {
-    periodStart: killTime("periodStart").notNull(),
+    periodStart: timestampWithZone("periodStart").notNull(),
     discordUserId: text("discordUserId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
@@ -49,18 +57,11 @@ export const userKillBucketTable = pgTable(
 export const userCharacterKillBucketTable = pgTable(
   "UserCharacterKillBucket",
   {
-    periodStart: killTime("periodStart").notNull(),
+    periodStart: timestampWithZone("periodStart").notNull(),
     discordUserId: text("discordUserId").notNull(),
     world: text("world").notNull(),
     characterId: text("characterId").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
@@ -92,8 +93,8 @@ export const userKillCharacterTable = pgTable(
     profession: text("profession"),
     icon: text("icon"),
     kills: integer("kills").notNull(),
-    firstKilledAt: killTime("firstKilledAt").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    firstKilledAt: timestampWithZone("firstKilledAt").notNull(),
+    lastKilledAt: timestampWithZone("lastKilledAt").notNull(),
   },
   (table) => [
     primaryKey({
@@ -106,19 +107,12 @@ export const userKillCharacterTable = pgTable(
 export const memberKillBucketTable = pgTable(
   "MemberKillBucket",
   {
-    periodStart: killTime("periodStart").notNull(),
+    periodStart: timestampWithZone("periodStart").notNull(),
     guildId: text("guildId").notNull(),
     memberId: integer("memberId").notNull(),
     discordUserId: text("discordUserId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
@@ -135,20 +129,18 @@ export const memberKillBucketTable = pgTable(
       table.guildId,
       table.periodStart.desc(),
     ),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "MemberKillBucket_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "MemberKillBucket_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "MemberKillBucket_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "MemberKillBucket_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -160,25 +152,18 @@ export const memberKillPurgeTable = pgTable("MemberKillPurge", {
       onUpdate: "cascade",
     }),
   guildId: text("guildId").notNull(),
-  before: killTime("before").notNull(),
-  claimedUntil: killTime("claimedUntil"),
-  createdAt: killTime("createdAt").defaultNow().notNull(),
+  before: timestampWithZone("before").notNull(),
+  claimedUntil: timestampWithZone("claimedUntil"),
+  createdAt: timestampWithZone("createdAt").defaultNow().notNull(),
 });
 
 export const guildKillBucketTable = pgTable(
   "GuildKillBucket",
   {
-    periodStart: killTime("periodStart").notNull(),
+    periodStart: timestampWithZone("periodStart").notNull(),
     guildId: text("guildId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
@@ -189,13 +174,12 @@ export const guildKillBucketTable = pgTable(
       table.guildId,
       table.periodStart.desc(),
     ),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "GuildKillBucket_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "GuildKillBucket_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -225,7 +209,7 @@ export const bossKillTable = pgTable(
   {
     world: text("world").notNull(),
     npcId: integer("npcId").notNull(),
-    killedAt: killTime("killedAt").notNull(),
+    killedAt: timestampWithZone("killedAt").notNull(),
     npcName: text("npcName").notNull(),
     npcType: npcTypeEnum("npcType").notNull(),
     guildIds: text("guildIds").array().notNull(),
@@ -250,14 +234,7 @@ export const userKillTotalTable = pgTable(
   {
     discordUserId: text("discordUserId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
@@ -274,34 +251,25 @@ export const memberKillTotalTable = pgTable(
     memberId: integer("memberId").notNull(),
     discordUserId: text("discordUserId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
       columns: [table.guildId, table.memberId, table.world, table.npcId],
       name: "MemberKillTotal_pkey",
     }),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "MemberKillTotal_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "MemberKillTotal_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "MemberKillTotal_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "MemberKillTotal_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -310,27 +278,19 @@ export const guildKillTotalTable = pgTable(
   {
     guildId: text("guildId").notNull(),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    kills: integer("kills").notNull(),
-    lastKilledAt: killTime("lastKilledAt").notNull(),
+    ...killTotals(),
   },
   (table) => [
     primaryKey({
       columns: [table.guildId, table.world, table.npcId],
       name: "GuildKillTotal_pkey",
     }),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "GuildKillTotal_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "GuildKillTotal_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -342,16 +302,8 @@ export const guildKillActivityTable = pgTable(
       .notNull()
       .references(() => guildTable.id, { onDelete: "restrict" }),
     world: text("world").notNull(),
-    npcId: integer("npcId").notNull(),
-    npcName: text("npcName").notNull(),
-    npcType: npcTypeEnum("npcType").notNull(),
-    npcLvl: integer("npcLvl").notNull(),
-    npcProf: text("npcProf"),
-    npcIcon: text("npcIcon"),
-    occurredAt: timestamp("occurredAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
+    ...npcColumns(),
+    occurredAt: timestampMs("occurredAt").notNull(),
   },
   (table) => [
     index("GuildKillActivity_guildId_occurredAt_idx").on(

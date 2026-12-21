@@ -6,15 +6,11 @@ import {
   JsonValue,
 } from "@lootlog/schema/http-scalars";
 
-const DocumentTitle = NonEmptyString.check(
-  Schema.isMaxLength(120).annotate({
-    expected: "a value with a length of at most 120",
-  }),
-);
+const DocumentTitle = NonEmptyString.check(Schema.isMaxLength(120));
 
 const DocumentAuthor = Schema.Struct({
   memberId: Schema.String,
-  name: Schema.Union([Schema.String, Schema.Null]),
+  name: Schema.NullOr(Schema.String),
 });
 
 const DocumentSummary = Schema.Struct({

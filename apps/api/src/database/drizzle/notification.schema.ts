@@ -1,7 +1,13 @@
+import {
+  namedForeignKey,
+  timestampMs,
+  timestampWithZone,
+  createdAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import type { JsonValue } from "#src/database/json";
 import {
   boolean,
-  foreignKey,
   index,
   integer,
   jsonb,
@@ -10,7 +16,6 @@ import {
   primaryKey,
   serial,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { guildTable } from "./organization.schema.js";
@@ -86,28 +91,25 @@ export const notificationTargetTable = pgTable(
     metadata: jsonb("metadata").$type<JsonValue>(),
     active: boolean("active").default(true).notNull(),
     canSend: boolean("canSend").default(true).notNull(),
-    lastSyncedAt: timestamp("lastSyncedAt", { mode: "date", precision: 3 }),
-    lastDeliveryAt: timestamp("lastDeliveryAt", { mode: "date", precision: 3 }),
+    lastSyncedAt: timestampMs("lastSyncedAt"),
+    lastDeliveryAt: timestampMs("lastDeliveryAt"),
     lastDeliveryError: text("lastDeliveryError"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex(
       "NotificationTarget_ownerType_ownerId_provider_targetType_ex_key",
     ).on(
-      table["ownerType"],
-      table["ownerId"],
-      table["provider"],
-      table["targetType"],
-      table["externalId"],
+      table.ownerType,
+      table.ownerId,
+      table.provider,
+      table.targetType,
+      table.externalId,
     ),
     index("NotificationTarget_ownerType_ownerId_active_idx").on(
-      table["ownerType"],
-      table["ownerId"],
-      table["active"],
+      table.ownerType,
+      table.ownerId,
+      table.active,
     ),
   ],
 );
@@ -127,41 +129,37 @@ export const notificationRuleTable = pgTable(
     scheduleStrategy: notificationScheduleStrategyEnum("scheduleStrategy"),
     scheduleAnchor: notificationScheduleAnchorEnum("scheduleAnchor"),
     scheduleOffsetMinutes: integer("scheduleOffsetMinutes"),
-    scheduledAt: timestamp("scheduledAt", { mode: "date", precision: 3 }),
+    scheduledAt: timestampMs("scheduledAt"),
     scheduleIntervalType: notificationScheduleIntervalTypeEnum(
       "scheduleIntervalType",
     ),
     scheduleIntervalValue: integer("scheduleIntervalValue"),
     scheduleWeekday: integer("scheduleWeekday"),
     scheduleTimeOfDay: text("scheduleTimeOfDay"),
-    scheduledUntil: timestamp("scheduledUntil", { mode: "date", precision: 3 }),
+    scheduledUntil: timestampMs("scheduledUntil"),
     scheduleTimezone: text("scheduleTimezone"),
     enabled: boolean("enabled").default(true).notNull(),
     dedupeWindowSeconds: integer("dedupeWindowSeconds").default(0).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     index("NotificationRule_ownerType_ownerId_enabled_idx").on(
-      table["ownerType"],
-      table["ownerId"],
-      table["enabled"],
+      table.ownerType,
+      table.ownerId,
+      table.enabled,
     ),
     index("NotificationRule_guildId_world_triggerType_enabled_idx").on(
-      table["guildId"],
-      table["world"],
-      table["triggerType"],
-      table["enabled"],
+      table.guildId,
+      table.world,
+      table.triggerType,
+      table.enabled,
     ),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "NotificationRule_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "NotificationRule_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -170,30 +168,26 @@ export const notificationRuleTargetTable = pgTable(
   {
     ruleId: integer("ruleId").notNull(),
     targetId: integer("targetId").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     primaryKey({
-      columns: [table["ruleId"], table["targetId"]],
+      columns: [table.ruleId, table.targetId],
       name: "NotificationRuleTarget_pkey",
     }),
-    index("NotificationRuleTarget_targetId_idx").on(table["targetId"]),
-    foreignKey({
-      columns: [table["ruleId"]],
-      foreignColumns: [notificationRuleTable["id"]],
-      name: "NotificationRuleTarget_ruleId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["targetId"]],
-      foreignColumns: [notificationTargetTable["id"]],
-      name: "NotificationRuleTarget_targetId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    index("NotificationRuleTarget_targetId_idx").on(table.targetId),
+    namedForeignKey(
+      "NotificationRuleTarget_ruleId_fkey",
+      table.ruleId,
+      notificationRuleTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "NotificationRuleTarget_targetId_fkey",
+      table.targetId,
+      notificationTargetTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -206,10 +200,7 @@ export const notificationJobTable = pgTable(
     ownerType: notificationOwnerTypeEnum("ownerType").notNull(),
     ownerId: text("ownerId").notNull(),
     jobKind: notificationJobKindEnum("jobKind").notNull(),
-    scheduledFor: timestamp("scheduledFor", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
+    scheduledFor: timestampMs("scheduledFor").notNull(),
     status: notificationJobStatusEnum("status").default("PENDING").notNull(),
     idempotencyKey: text("idempotencyKey").notNull(),
     sourceEntityType: text("sourceEntityType"),
@@ -220,48 +211,38 @@ export const notificationJobTable = pgTable(
     lastError: text("lastError"),
     blockedReason: text("blockedReason"),
     providerMessageId: text("providerMessageId"),
-    processedAt: timestamp("processedAt", { mode: "date", precision: 3 }),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    processedAt: timestampMs("processedAt"),
+    ...auditTimestamps(),
   },
   (table) => [
-    uniqueIndex("NotificationJob_idempotencyKey_key").on(
-      table["idempotencyKey"],
-    ),
-    index("NotificationJob_ruleId_status_idx").on(
-      table["ruleId"],
-      table["status"],
-    ),
+    uniqueIndex("NotificationJob_idempotencyKey_key").on(table.idempotencyKey),
+    index("NotificationJob_ruleId_status_idx").on(table.ruleId, table.status),
     index("NotificationJob_targetId_status_idx").on(
-      table["targetId"],
-      table["status"],
+      table.targetId,
+      table.status,
     ),
     index("NotificationJob_ownerType_ownerId_status_scheduledFor_idx").on(
-      table["ownerType"],
-      table["ownerId"],
-      table["status"],
-      table["scheduledFor"],
+      table.ownerType,
+      table.ownerId,
+      table.status,
+      table.scheduledFor,
     ),
     index("NotificationJob_status_scheduledFor_idx").on(
-      table["status"],
-      table["scheduledFor"],
+      table.status,
+      table.scheduledFor,
     ),
-    foreignKey({
-      columns: [table["ruleId"]],
-      foreignColumns: [notificationRuleTable["id"]],
-      name: "NotificationJob_ruleId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["targetId"]],
-      foreignColumns: [notificationTargetTable["id"]],
-      name: "NotificationJob_targetId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "NotificationJob_ruleId_fkey",
+      table.ruleId,
+      notificationRuleTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "NotificationJob_targetId_fkey",
+      table.targetId,
+      notificationTargetTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -275,36 +256,29 @@ export const watchedItemTable = pgTable(
     world: text("world").notNull(),
     enabled: boolean("enabled").default(true).notNull(),
     notificationRuleId: integer("notificationRuleId"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("WatchedItem_notificationRuleId_key").on(
-      table["notificationRuleId"],
+      table.notificationRuleId,
     ),
     uniqueIndex("WatchedItem_userId_itemId_world_key").on(
-      table["userId"],
-      table["itemId"],
-      table["world"],
+      table.userId,
+      table.itemId,
+      table.world,
     ),
-    index("WatchedItem_userId_enabled_idx").on(
-      table["userId"],
-      table["enabled"],
-    ),
+    index("WatchedItem_userId_enabled_idx").on(table.userId, table.enabled),
     index("WatchedItem_itemId_world_enabled_idx").on(
-      table["itemId"],
-      table["world"],
-      table["enabled"],
+      table.itemId,
+      table.world,
+      table.enabled,
     ),
-    foreignKey({
-      columns: [table["notificationRuleId"]],
-      foreignColumns: [notificationRuleTable["id"]],
-      name: "WatchedItem_notificationRuleId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "WatchedItem_notificationRuleId_fkey",
+      table.notificationRuleId,
+      notificationRuleTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -320,40 +294,23 @@ export const discordLiveBoardTable = pgTable(
     ownerDiscordId: text("ownerDiscordId"),
     digest: text("digest"),
     leaseToken: text("leaseToken"),
-    leaseUntil: timestamp("leaseUntil", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }),
-    refreshAt: timestamp("refreshAt", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }),
-    buttonAt: timestamp("buttonAt", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    leaseUntil: timestampWithZone("leaseUntil"),
+    refreshAt: timestampWithZone("refreshAt"),
+    buttonAt: timestampWithZone("buttonAt"),
+    createdAt: createdAt(),
+    updatedAt: timestampMs("updatedAt").defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("DiscordLiveBoard_channelId_kind_key").on(
-      table["channelId"],
-      table["kind"],
+      table.channelId,
+      table.kind,
     ),
-    index("DiscordLiveBoard_guildId_idx").on(table["guildId"]),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "DiscordLiveBoard_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    index("DiscordLiveBoard_guildId_idx").on(table.guildId),
+    namedForeignKey(
+      "DiscordLiveBoard_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
   ],
 );

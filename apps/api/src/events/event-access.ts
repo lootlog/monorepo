@@ -18,6 +18,12 @@ import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
 
 type Role = typeof roleTable.$inferSelect;
 
+interface EventViewer {
+  readonly guild: { id: string };
+  readonly roles: readonly Role[];
+  readonly accessPolicy: AccessPolicy;
+}
+
 export const makeEventAccess = (
   database: Pick<typeof ApiDatabase.Service, "select">,
 ) => {
@@ -25,48 +31,61 @@ export const makeEventAccess = (
 
   const visible = (
     hero: { npcLvl: number | null },
-    roles: Role[],
+    roles: readonly Role[],
     accessPolicy: AccessPolicy,
   ) => canViewEventHero(hero, roles, getEffectiveCapabilities(accessPolicy));
 
+  const requireVisible = (viewer: EventViewer, message: string) =>
+    Effect.flatMap(([hero]: readonly { npcLvl: number | null }[]) =>
+      hero && visible(hero, viewer.roles, viewer.accessPolicy)
+        ? Effect.void
+        : Effect.fail(new ResourceNotFoundError(message)),
+    );
+
+  const scoped =
+    <Failure>(
+      lookup: (
+        viewer: EventViewer,
+        eventId: string,
+        id: string,
+      ) => Effect.Effect<void, Failure>,
+    ) =>
+    <Args extends unknown[], A, E>(
+      run: (
+        guild: EventViewer["guild"],
+        eventId: string,
+        id: string,
+        ...args: Args
+      ) => Effect.Effect<A, E>,
+      span?: string,
+    ) =>
+    (viewer: EventViewer, eventId: string, id: string, ...args: Args) => {
+      const operation = lookup(viewer, eventId, id).pipe(
+        Effect.flatMap(() => run(viewer.guild, eventId, id, ...args)),
+      );
+
+      return span ? Effect.withSpan(operation, span) : operation;
+    };
+
   return {
     isHeroVisible: visible,
-    getHero: (
-      guildId: string,
-      eventId: string,
-      heroId: string,
-      roles: Role[],
-      accessPolicy: AccessPolicy,
-    ) =>
+    forHero: scoped((viewer, eventId: string, heroId: string) =>
       query(
         "events.access.hero",
         database
-          .select({ hero: eventHeroNpcTable })
+          .select({ npcLvl: eventHeroNpcTable.npcLvl })
           .from(eventHeroNpcTable)
           .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-          .where(eventHeroScope(guildId, eventId, heroId))
+          .where(eventHeroScope(viewer.guild.id, eventId, heroId))
           .limit(1),
-      ).pipe(
-        Effect.flatMap((rows) => {
-          const hero = rows[0]?.hero;
+      ).pipe(requireVisible(viewer, "Hero not found")),
+    ),
 
-          return hero && visible(hero, roles, accessPolicy)
-            ? Effect.succeed(hero)
-            : Effect.fail(new ResourceNotFoundError("Hero not found"));
-        }),
-      ),
-
-    getMap: (
-      guildId: string,
-      eventId: string,
-      mapId: string,
-      roles: Role[],
-      accessPolicy: AccessPolicy,
-    ) =>
+    forMap: scoped((viewer, eventId: string, mapId: string) =>
       query(
         "events.access.map",
         database
-          .select({ map: eventMapTable, heroNpc: eventHeroNpcTable })
+          .select({ npcLvl: eventHeroNpcTable.npcLvl })
           .from(eventMapTable)
           .innerJoin(
             eventHeroNpcTable,
@@ -77,19 +96,12 @@ export const makeEventAccess = (
             and(
               eq(eventMapTable.id, mapId),
               eq(eventHeroNpcTable.eventId, eventId),
-              eq(eventTable.guildId, guildId),
+              eq(eventTable.guildId, viewer.guild.id),
             ),
           )
           .limit(1),
-      ).pipe(
-        Effect.flatMap((rows) => {
-          const row = rows[0];
-
-          return row && visible(row.heroNpc, roles, accessPolicy)
-            ? Effect.succeed({ ...row.map, heroNpc: row.heroNpc })
-            : Effect.fail(new ResourceNotFoundError("Map not found"));
-        }),
-      ),
+      ).pipe(requireVisible(viewer, "Map not found")),
+    ),
   };
 };
 

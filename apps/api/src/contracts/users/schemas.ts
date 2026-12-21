@@ -27,8 +27,8 @@ const MutedNpc = Schema.Struct({
     "HERO_TRACKER",
   ]),
   lvl: PositiveSafeInteger,
-  prof: Schema.Union([Schema.String, Schema.Null]),
-  icon: Schema.Union([Schema.String, Schema.Null]),
+  prof: Schema.NullOr(Schema.String),
+  icon: Schema.NullOr(Schema.String),
 });
 
 export type UserPreferencesResponse = typeof UserPreferencesResponse.Type;
@@ -41,22 +41,10 @@ export const UserPreferencesResponse = Schema.Struct({
   chatAppearance: Schema.Struct({
     npcLayout: ChatNpcLayoutSchema,
     fontScalePercent: FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(70).annotate({
-        expected: "a value greater than or equal to 70",
-      }),
-    ).check(
-      Schema.isLessThanOrEqualTo(150).annotate({
-        expected: "a value less than or equal to 150",
-      }),
-    ),
-    messageGapPx: FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(0).annotate({
-        expected: "a value greater than or equal to 0",
-      }),
-    ).check(
-      Schema.isLessThanOrEqualTo(16).annotate({
-        expected: "a value less than or equal to 16",
-      }),
+      Schema.isGreaterThanOrEqualTo(70),
+    ).check(Schema.isLessThanOrEqualTo(150)),
+    messageGapPx: FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)).check(
+      Schema.isLessThanOrEqualTo(16),
     ),
     showTimestamp: Schema.Boolean,
     showGuildLabel: Schema.Boolean,
@@ -75,11 +63,7 @@ export type UpdateUserPreferencesRequest =
 
 export const UpdateUserPreferencesRequest = Schema.Struct({
   guildsOrder: Schema.optionalKey(
-    Schema.Array(Schema.String).check(
-      Schema.isMinLength(1).annotate({
-        expected: "a value with a length of at least 1",
-      }),
-    ),
+    Schema.Array(Schema.String).check(Schema.isMinLength(1)),
   ),
   hiddenGuildIds: Schema.optionalKey(Schema.Array(NonEmptyString)),
   theme: Schema.optionalKey(ThemePreferenceSchema),

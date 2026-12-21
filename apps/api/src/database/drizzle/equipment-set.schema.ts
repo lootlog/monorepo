@@ -1,4 +1,5 @@
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { auditTimestamps } from "./table-columns.js";
+import { index, pgTable, text } from "drizzle-orm/pg-core";
 
 export const userEquipmentSetTable = pgTable(
   "UserEquipmentSet",
@@ -8,10 +9,7 @@ export const userEquipmentSetTable = pgTable(
     name: text("name").notNull(),
     description: text("description").notNull().default(""),
     code: text("code").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     index("UserEquipmentSet_userId_createdAt_idx").on(

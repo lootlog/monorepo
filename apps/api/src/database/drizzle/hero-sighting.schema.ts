@@ -1,8 +1,13 @@
+import {
+  namedForeignKey,
+  timestampMs,
+  createdAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
-  foreignKey,
   index,
   integer,
   pgEnum,
@@ -10,7 +15,6 @@ import {
   primaryKey,
   serial,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { professionEnum, playerSnapshotTable } from "./loot.schema.js";
@@ -40,25 +44,16 @@ export const heroSightingTable = pgTable(
     state: heroSightingStateEnum("state").notNull(),
     mapName: text("mapName").notNull(),
     manual: boolean("manual").notNull().default(false),
-    firstSeenAt: timestamp("firstSeenAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    lastSeenAt: timestamp("lastSeenAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    spawnedAt: timestamp("spawnedAt", { mode: "date", precision: 3 }),
+    firstSeenAt: timestampMs("firstSeenAt").notNull(),
+    lastSeenAt: timestampMs("lastSeenAt").notNull(),
+    spawnedAt: timestampMs("spawnedAt"),
     detectedById: integer("detectedById").notNull(),
     detectorCharacterSnapshotId: integer("detectorCharacterSnapshotId"),
     detectorCharacterLvl: integer("detectorCharacterLvl"),
     lastSeenById: integer("lastSeenById").notNull(),
-    closedAt: timestamp("closedAt", { mode: "date", precision: 3 }),
+    closedAt: timestampMs("closedAt"),
     closeReason: heroSightingCloseReasonEnum("closeReason"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("HeroSighting_open_guildId_world_heroKey_key")
@@ -84,34 +79,30 @@ export const heroSightingTable = pgTable(
       "HeroSighting_closed_check",
       sql`(${table.closedAt} IS NULL) = (${table.closeReason} IS NULL)`,
     ),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "HeroSighting_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.detectedById],
-      foreignColumns: [memberTable.id],
-      name: "HeroSighting_detectedById_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.lastSeenById],
-      foreignColumns: [memberTable.id],
-      name: "HeroSighting_lastSeenById_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.detectorCharacterSnapshotId],
-      foreignColumns: [playerSnapshotTable.id],
-      name: "HeroSighting_detectorCharacterSnapshotId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "HeroSighting_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "HeroSighting_detectedById_fkey",
+      table.detectedById,
+      memberTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "HeroSighting_lastSeenById_fkey",
+      table.lastSeenById,
+      memberTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "HeroSighting_detectorCharacterSnapshotId_fkey",
+      table.detectorCharacterSnapshotId,
+      playerSnapshotTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -122,9 +113,7 @@ export const heroSightingClaimTable = pgTable(
     memberId: integer("memberId").notNull(),
     characterSnapshotId: integer("characterSnapshotId"),
     characterLvl: integer("characterLvl"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     primaryKey({
@@ -135,26 +124,23 @@ export const heroSightingClaimTable = pgTable(
     index("HeroSightingClaim_characterSnapshotId_idx").on(
       table.characterSnapshotId,
     ),
-    foreignKey({
-      columns: [table.sightingId],
-      foreignColumns: [heroSightingTable.id],
-      name: "HeroSightingClaim_sightingId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "HeroSightingClaim_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.characterSnapshotId],
-      foreignColumns: [playerSnapshotTable.id],
-      name: "HeroSightingClaim_characterSnapshotId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "HeroSightingClaim_sightingId_fkey",
+      table.sightingId,
+      heroSightingTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "HeroSightingClaim_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
+    namedForeignKey(
+      "HeroSightingClaim_characterSnapshotId_fkey",
+      table.characterSnapshotId,
+      playerSnapshotTable.id,
+      "set null",
+    ),
   ],
 );

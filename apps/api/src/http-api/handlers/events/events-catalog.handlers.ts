@@ -3,13 +3,12 @@ import {
   EventOverviewResponse,
   EventsListResponse,
 } from "#src/events/catalog/event-response.schema";
-import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
-import { Effect } from "effect";
 import type { EventDataOperations } from "#src/events/events.data-layer";
 import { eventRequirements } from "./events-authorization.js";
-import type {
-  EventEndpointBuilders,
-  EventEndpointHandlers,
+import {
+  encodeEvent,
+  type EventEndpointBuilders,
+  type EventEndpointHandlers,
 } from "./events-endpoint.js";
 
 const { read, manage, administer } = eventRequirements;
@@ -29,21 +28,13 @@ export const eventCatalogHandlers = (
             query.activeOnly,
             [...caller.roles],
           )
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventsListResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventsListResponse)),
       ),
     createEvent: ({ params, payload }) =>
       authorized("createEvent", manage, params.guildId, (caller) =>
         operations.catalog
           .createEvent(payload, caller.guild)
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventMutationResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventMutationResponse)),
       ),
     showEvent: ({ params }) =>
       event("showEvent", read, params, (caller, eventId) =>
@@ -54,11 +45,7 @@ export const eventCatalogHandlers = (
             [...caller.roles],
             caller.accessPolicy,
           )
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventOverviewResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventOverviewResponse)),
       ),
     deleteEvent: ({ params }) =>
       event("deleteEvent", administer, params, (caller, eventId) =>
@@ -79,11 +66,7 @@ export const eventCatalogHandlers = (
             [...caller.roles],
             caller.accessPolicy,
           )
-          .pipe(
-            Effect.map((value) =>
-              encodeUnknownResponse(EventMutationResponse, value),
-            ),
-          ),
+          .pipe(encodeEvent(EventMutationResponse)),
       ),
     showEventWrapped: ({ params }) =>
       event("showEventWrapped", read, params, (caller, eventId) =>

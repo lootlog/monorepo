@@ -10,8 +10,7 @@ import { Effect, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { HttpApiEndpoint } from "effect/http-api";
 import { applicationErrorResponse } from "../../application-error-response.js";
-import { LootlogApi } from "../../lootlog-api.js";
-import { operationIdentifiers } from "../../operation-identifiers.js";
+import type { LootlogApi } from "../../lootlog-api.js";
 import {
   EventsAccessDenied,
   EventsNotFound,
@@ -50,7 +49,19 @@ type EventsHttpFailure =
   | EventsNotFound
   | ReauthenticationRequired;
 
-const operationIds = operationIdentifiers(LootlogApi.groups.events.endpoints);
+export const encodeEvent = <S extends Schema.ConstraintEncoder<unknown>>(
+  codec: S,
+) => Effect.map(Schema.encodeUnknownSync(codec));
+
+export const encodeEventList = <S extends Schema.ConstraintEncoder<unknown>>(
+  codec: S,
+) => {
+  const encode = Schema.encodeUnknownSync(codec);
+
+  return Effect.map((values: readonly unknown[]) =>
+    values.map((value) => encode(value)),
+  );
+};
 
 const operationFailure = (cause: unknown): EventsHttpFailure => {
   if (cause instanceof EventTimersError) return operationFailure(cause.cause);
@@ -75,18 +86,8 @@ const operation = <A>(
 ) =>
   effect.pipe(
     Effect.mapError(operationFailure),
-    withAdapterSpan(operationIds[endpoint] ?? endpoint, "events"),
+    withAdapterSpan(endpoint, "events"),
   );
-
-export const stringParameter = (value: unknown, key: string) =>
-  typeof value === "string" && value.length > 0
-    ? Effect.succeed(value)
-    : Effect.fail(
-        new EventsBadRequest({
-          status: 400,
-          code: `INVALID_${key.toUpperCase()}`,
-        }),
-      );
 
 const toHttpResponse = <A, R>(effect: Effect.Effect<A, EventsHttpFailure, R>) =>
   Effect.catchTags(effect, {
@@ -127,18 +128,26 @@ export const eventEndpointBuilders = (
     requirement: Omit<EventAuthorizationRequirement, "guildId">,
     params: {
       readonly guildId: string | undefined;
-      readonly eventId: unknown;
+      readonly eventId: string;
     },
     run: (
       caller: AuthorizedEventCaller,
       eventId: string,
     ) => Effect.Effect<A, unknown>,
   ) =>
-    authorized(endpoint, requirement, params.guildId, (caller) =>
-      Effect.flatMap(stringParameter(params.eventId, "eventId"), (eventId) =>
-        run(caller, eventId),
-      ),
-    );
+    authorized(endpoint, requirement, params.guildId, (caller) => {
+      for (const [key, value] of Object.entries(params)) {
+        if (key !== "guildId" && !value)
+          return Effect.fail(
+            new EventsBadRequest({
+              status: 400,
+              code: `INVALID_${key.toUpperCase()}`,
+            }),
+          );
+      }
+
+      return run(caller, params.eventId);
+    });
 
   return { authorized, event };
 };

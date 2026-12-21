@@ -1,3 +1,10 @@
+import {
+  namedForeignKey,
+  timestampMs,
+  timestampWithZone,
+  createdAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import { DEFAULT_LOOT_DRAW_EXCLUDED_NPC_TYPES } from "@lootlog/domain/loot-draw";
 import { DEFAULT_RESERVATION_SETTINGS } from "@lootlog/domain/reservations";
 import type { OrganizationAuditDetails } from "@lootlog/schema/admin-organizations";
@@ -5,7 +12,6 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
-  foreignKey,
   index,
   integer,
   jsonb,
@@ -14,7 +20,6 @@ import {
   primaryKey,
   serial,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -128,26 +133,23 @@ export const guildTable = pgTable(
       .array()
       .default([...DEFAULT_LOOT_DRAW_EXCLUDED_NPC_TYPES])
       .notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
     active: boolean("active").default(true).notNull(),
-    suspendedAt: timestamp("suspendedAt", { mode: "date", precision: 3 }),
+    suspendedAt: timestampMs("suspendedAt"),
     suspendedReason: text("suspendedReason"),
     suspendedBy: text("suspendedBy"),
   },
   (table) => [
     check(
       "Guild_suspension_reason_check",
-      sql`(${table["suspendedAt"]} IS NULL) = (${table["suspendedReason"]} IS NULL)`,
+      sql`(${table.suspendedAt} IS NULL) = (${table.suspendedReason} IS NULL)`,
     ),
     check(
       "Guild_vanityUrl_not_id_like_check",
-      sql`${table["vanityUrl"]} <> '' AND ${table["vanityUrl"]} !~ '^[0-9]+$'`,
+      sql`${table.vanityUrl} <> '' AND ${table.vanityUrl} !~ '^[0-9]+$'`,
     ),
-    uniqueIndex("Guild_vanityUrl_key").on(table["vanityUrl"]),
-    index("Guild_ownerId_idx").on(table["ownerId"]),
+    uniqueIndex("Guild_vanityUrl_key").on(table.vanityUrl),
+    index("Guild_ownerId_idx").on(table.ownerId),
   ],
 );
 
@@ -165,21 +167,17 @@ export const roleTable = pgTable(
       .notNull(),
     lvlRangeFrom: integer("lvlRangeFrom").default(0),
     lvlRangeTo: integer("lvlRangeTo").default(500),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
-    uniqueIndex("Role_id_guildId_key").on(table["id"], table["guildId"]),
-    index("Role_guildId_idx").on(table["guildId"]),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "Role_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    uniqueIndex("Role_id_guildId_key").on(table.id, table.guildId),
+    index("Role_guildId_idx").on(table.guildId),
+    namedForeignKey(
+      "Role_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -196,41 +194,28 @@ export const memberTable = pgTable(
     avatar: text("avatar"),
     globalAvatar: text("globalAvatar"),
     banner: text("banner"),
-    joinedAt: timestamp("joinedAt", { mode: "date", precision: 3 }),
+    joinedAt: timestampMs("joinedAt"),
     active: boolean("active").default(true).notNull(),
     globalUserId: text("globalUserId"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
-    lastDiscordSyncAt: timestamp("lastDiscordSyncAt", {
-      mode: "date",
-      precision: 3,
-    }),
-    lastDiscordAttemptAt: timestamp("lastDiscordAttemptAt", {
-      mode: "date",
-      precision: 3,
-    }),
+    ...auditTimestamps(),
+    lastDiscordSyncAt: timestampMs("lastDiscordSyncAt"),
+    lastDiscordAttemptAt: timestampMs("lastDiscordAttemptAt"),
     lastDiscordStatus: text("lastDiscordStatus"),
   },
   (table) => [
-    uniqueIndex("Member_userId_guildId_key").on(
-      table["userId"],
-      table["guildId"],
-    ),
-    index("Member_guildId_id_idx").on(table["guildId"], table["id"]),
+    uniqueIndex("Member_userId_guildId_key").on(table.userId, table.guildId),
+    index("Member_guildId_id_idx").on(table.guildId, table.id),
     index("Member_globalUserId_guildId_active_idx").on(
-      table["globalUserId"],
-      table["guildId"],
-      table["active"],
+      table.globalUserId,
+      table.guildId,
+      table.active,
     ),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "Member_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "Member_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -240,10 +225,8 @@ export const memberSyncDeliveryTable = pgTable("MemberSyncDelivery", {
     .references(() => memberTable.id, { onDelete: "cascade" }),
   permissionsChanged: boolean("permissionsChanged").notNull(),
   version: integer("version").default(1).notNull(),
-  claimedUntil: timestamp("claimedUntil", { mode: "date", precision: 3 }),
-  createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-    .defaultNow()
-    .notNull(),
+  claimedUntil: timestampMs("claimedUntil"),
+  createdAt: createdAt(),
 });
 
 export const discordGuildChannelSnapshotTable = pgTable(
@@ -274,27 +257,20 @@ export const discordGuildChannelSnapshotTable = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
-    lastSyncedAt: timestamp("lastSyncedAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    lastSyncedAt: timestampMs("lastSyncedAt").notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("DiscordGuildChannelSnapshot_guildId_channelId_key").on(
-      table["guildId"],
-      table["channelId"],
+      table.guildId,
+      table.channelId,
     ),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "DiscordGuildChannelSnapshot_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "DiscordGuildChannelSnapshot_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -322,22 +298,18 @@ export const discordGuildSyncStateTable = pgTable(
     selectableChannelCount: integer("selectableChannelCount")
       .default(0)
       .notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { mode: "date", precision: 3 }),
-    lastSuccessAt: timestamp("lastSuccessAt", { mode: "date", precision: 3 }),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    lastSuccessAt: timestampMs("lastSuccessAt"),
     lastError: text("lastError"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "DiscordGuildSyncState_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "DiscordGuildSyncState_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -351,13 +323,10 @@ export const memberRefreshJobTable = pgTable(
     totalMembers: integer("totalMembers").default(0).notNull(),
     processedMembers: integer("processedMembers").default(0).notNull(),
     failedMembers: integer("failedMembers").default(0).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
-    completedAt: timestamp("completedAt", { mode: "date", precision: 3 }),
+    ...auditTimestamps(),
+    completedAt: timestampMs("completedAt"),
   },
-  (table) => [index("MemberRefreshJob_guildId_idx").on(table["guildId"])],
+  (table) => [index("MemberRefreshJob_guildId_idx").on(table.guildId)],
 );
 
 export const memberToRoleTable = pgTable(
@@ -366,20 +335,8 @@ export const memberToRoleTable = pgTable(
   (table) => [
     primaryKey({ columns: [table.A, table.B], name: "_MemberToRole_AB_pkey" }),
     index("_MemberToRole_B_index").on(table.B),
-    foreignKey({
-      columns: [table.A],
-      foreignColumns: [memberTable.id],
-      name: "_MemberToRole_A_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.B],
-      foreignColumns: [roleTable.id],
-      name: "_MemberToRole_B_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey("_MemberToRole_A_fkey", table.A, memberTable.id, "cascade"),
+    namedForeignKey("_MemberToRole_B_fkey", table.B, roleTable.id, "cascade"),
   ],
 );
 
@@ -403,25 +360,20 @@ export const organizationOperatorAuditTable = pgTable(
     operatorName: text("operatorName").notNull(),
     action: organizationOperatorActionEnum("action").notNull(),
     details: jsonb("details").$type<OrganizationAuditDetails>(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     index("OrganizationOperatorAudit_guildId_createdAt_idx").on(
-      table["guildId"],
-      table["createdAt"].desc(),
+      table.guildId,
+      table.createdAt.desc(),
     ),
-    index("OrganizationOperatorAudit_createdAt_idx").on(
-      table["createdAt"].desc(),
+    index("OrganizationOperatorAudit_createdAt_idx").on(table.createdAt.desc()),
+    namedForeignKey(
+      "OrganizationOperatorAudit_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
     ),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "OrganizationOperatorAudit_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
   ],
 );
 
@@ -437,11 +389,7 @@ export const guildWrappedTable = pgTable(
     year: integer("year").notNull(),
     visibilityKey: text("visibilityKey").notNull(),
     payload: jsonb("payload").notNull(),
-    computedAt: timestamp("computedAt", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }).notNull(),
+    computedAt: timestampWithZone("computedAt").notNull(),
   },
   (table) => [
     primaryKey({
