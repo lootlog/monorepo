@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { activeEventCondition } from "#src/events/event-scope-query";
-import { and, desc, eq, gt, inArray, lte, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lte, or, isNull } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -42,7 +42,12 @@ export const makePinnedEventsPersistence = (
           npcLvl: eventHeroNpcTable.npcLvl,
         })
         .from(eventHeroNpcTable)
-        .where(inArray(eventHeroNpcTable.eventId, eventIds)),
+        .where(
+          and(
+            isNull(eventHeroNpcTable.retiredAt),
+            inArray(eventHeroNpcTable.eventId, eventIds),
+          ),
+        ),
     ).pipe(
       Effect.map((rows) => {
         const byEventId = new Map<

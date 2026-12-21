@@ -1,3 +1,4 @@
+import { auditEventRows, recordEventAction } from "#src/events/event-audit";
 import { makeEventCatalogLookups } from "#src/events/catalog/event-catalog-lookups";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
@@ -20,7 +21,7 @@ import type {
 
 export const makeEventLocationMutations = (
   database: typeof ApiDatabase.Service,
-  redis: Pick<RedisService, "invalidateScopes" | "deleteByPattern">,
+  redis: Pick<RedisService, "invalidateScopes">,
 ) => {
   const {
     query,
@@ -87,16 +88,20 @@ export const makeEventLocationMutations = (
 
       const rows = yield* query(
         "events.catalog.createLocation",
-        database
-          .insert(eventMapLocationTable)
-          .values({
-            id: Bun.randomUUIDv7(),
-            heroNpcId: heroId,
-            name: data.name,
-            order: (maxRows[0]?.order ?? -1) + 1,
-            updatedAt: new Date(yield* Clock.currentTimeMillis),
-          })
-          .returning(),
+        auditEventRows(
+          database,
+          database
+            .insert(eventMapLocationTable)
+            .values({
+              id: Bun.randomUUIDv7(),
+              heroNpcId: heroId,
+              name: data.name,
+              order: (maxRows[0]?.order ?? -1) + 1,
+              updatedAt: new Date(yield* Clock.currentTimeMillis),
+            })
+            .returning(),
+          heroId,
+        ),
       );
 
       yield* invalidate(guild.id, eventId);
@@ -145,14 +150,18 @@ export const makeEventLocationMutations = (
 
       const rows = yield* query(
         "events.catalog.updateLocation",
-        database
-          .update(eventMapLocationTable)
-          .set({
-            name: data.name ?? location.name,
-            updatedAt: new Date(yield* Clock.currentTimeMillis),
-          })
-          .where(eq(eventMapLocationTable.id, locationId))
-          .returning(),
+        auditEventRows(
+          database,
+          database
+            .update(eventMapLocationTable)
+            .set({
+              name: data.name ?? location.name,
+              updatedAt: new Date(yield* Clock.currentTimeMillis),
+            })
+            .where(eq(eventMapLocationTable.id, locationId))
+            .returning(),
+          heroId,
+        ),
       );
 
       yield* invalidate(guild.id, eventId);
@@ -172,9 +181,14 @@ export const makeEventLocationMutations = (
         return yield* new ResourceNotFoundError("Location not found");
       yield* query(
         "events.catalog.deleteLocation",
-        database
-          .delete(eventMapLocationTable)
-          .where(eq(eventMapLocationTable.id, locationId)),
+        auditEventRows(
+          database,
+          database
+            .delete(eventMapLocationTable)
+            .where(eq(eventMapLocationTable.id, locationId))
+            .returning({ id: eventMapLocationTable.id }),
+          heroId,
+        ),
       );
       yield* invalidate(guild.id, eventId);
 
@@ -221,7 +235,7 @@ export const makeEventLocationMutations = (
                 .set({ order, updatedAt: new Date() })
                 .where(eq(eventMapLocationTable.id, id)),
             { discard: true },
-          ),
+          ).pipe(Effect.tap(() => recordEventAction(transaction, { heroId }))),
         ),
       );
       yield* invalidate(guild.id, eventId);
@@ -249,14 +263,18 @@ export const makeEventLocationMutations = (
 
       const rows = yield* query(
         "events.catalog.assignMapToLocation",
-        database
-          .update(eventMapTable)
-          .set({
-            locationId,
-            updatedAt: new Date(yield* Clock.currentTimeMillis),
-          })
-          .where(eq(eventMapTable.id, mapId))
-          .returning(),
+        auditEventRows(
+          database,
+          database
+            .update(eventMapTable)
+            .set({
+              locationId,
+              updatedAt: new Date(yield* Clock.currentTimeMillis),
+            })
+            .where(eq(eventMapTable.id, mapId))
+            .returning(),
+          heroId,
+        ),
       );
 
       const hydrated = yield* hydrateMaps(rows);

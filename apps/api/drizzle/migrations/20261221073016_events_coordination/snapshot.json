@@ -1,0 +1,2229 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "42a2e6d8-e640-4e64-a9ea-bb132471460c",
+  "prevIds": ["40ee8f6a-aaf3-4373-9456-37933f7c82a8"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "Permission"],
+      "writes": ["s|enum|public.Permission"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "EventSettlementOutbox"],
+      "writes": [
+        "s|tbl|public.EventSettlementOutbox",
+        "n|tbl|public.EventSettlementOutbox",
+        "e|tbl|public.EventSettlementOutbox",
+        "n|rel|public.EventSettlementOutbox",
+        "n|type|public.EventSettlementOutbox",
+        "n|rel|public.EventSettlementOutbox_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "EventAction"],
+      "writes": [
+        "s|tbl|public.EventAction",
+        "n|tbl|public.EventAction",
+        "e|tbl|public.EventAction",
+        "n|rel|public.EventAction",
+        "n|type|public.EventAction",
+        "n|rel|public.EventAction_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "EventScoringRevision"],
+      "writes": [
+        "s|tbl|public.EventScoringRevision",
+        "n|tbl|public.EventScoringRevision",
+        "e|tbl|public.EventScoringRevision",
+        "n|rel|public.EventScoringRevision",
+        "n|type|public.EventScoringRevision",
+        "n|rel|public.EventScoringRevision_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "EventWindow"],
+      "writes": [
+        "s|tbl|public.EventWindow",
+        "n|tbl|public.EventWindow",
+        "e|tbl|public.EventWindow",
+        "n|rel|public.EventWindow",
+        "n|type|public.EventWindow",
+        "n|rel|public.EventWindow_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "WorldMap"],
+      "writes": [
+        "s|tbl|public.WorldMap",
+        "n|tbl|public.WorldMap",
+        "e|tbl|public.WorldMap",
+        "n|rel|public.WorldMap",
+        "n|type|public.WorldMap",
+        "n|rel|public.WorldMap_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroKill",
+        "scoringRevisionId"
+      ],
+      "writes": [
+        "s|col|public.EventHeroKill.scoringRevisionId",
+        "n|col|public.EventHeroKill.scoringRevisionId",
+        "e|col|public.EventHeroKill.scoringRevisionId"
+      ],
+      "reads": ["n|tbl|public.EventHeroKill", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroKill",
+        "verificationDueAt"
+      ],
+      "writes": [
+        "s|col|public.EventHeroKill.verificationDueAt",
+        "n|col|public.EventHeroKill.verificationDueAt",
+        "e|col|public.EventHeroKill.verificationDueAt"
+      ],
+      "reads": ["n|tbl|public.EventHeroKill", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroKill",
+        "scoringEvidence"
+      ],
+      "writes": [
+        "s|col|public.EventHeroKill.scoringEvidence",
+        "n|col|public.EventHeroKill.scoringEvidence",
+        "e|col|public.EventHeroKill.scoringEvidence"
+      ],
+      "reads": ["n|tbl|public.EventHeroKill", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroKill", "outcome"],
+      "writes": [
+        "s|col|public.EventHeroKill.outcome",
+        "n|col|public.EventHeroKill.outcome",
+        "e|col|public.EventHeroKill.outcome"
+      ],
+      "reads": ["n|tbl|public.EventHeroKill", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "retiredAt"],
+      "writes": [
+        "s|col|public.EventHeroNpc.retiredAt",
+        "n|col|public.EventHeroNpc.retiredAt",
+        "e|col|public.EventHeroNpc.retiredAt"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "npcType"],
+      "writes": [
+        "s|col|public.EventHeroNpc.npcType",
+        "n|col|public.EventHeroNpc.npcType",
+        "e|col|public.EventHeroNpc.npcType"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "guardMode"],
+      "writes": [
+        "s|col|public.EventHeroNpc.guardMode",
+        "n|col|public.EventHeroNpc.guardMode",
+        "e|col|public.EventHeroNpc.guardMode"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "pointsMultiplier"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.pointsMultiplier",
+        "n|col|public.EventHeroNpc.pointsMultiplier",
+        "e|col|public.EventHeroNpc.pointsMultiplier"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "firstSpawnEligibility"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.firstSpawnEligibility",
+        "n|col|public.EventHeroNpc.firstSpawnEligibility",
+        "e|col|public.EventHeroNpc.firstSpawnEligibility"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "firstSpawnPoints"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.firstSpawnPoints",
+        "n|col|public.EventHeroNpc.firstSpawnPoints",
+        "e|col|public.EventHeroNpc.firstSpawnPoints"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "scoringRules"],
+      "writes": [
+        "s|col|public.EventHeroNpc.scoringRules",
+        "n|col|public.EventHeroNpc.scoringRules",
+        "e|col|public.EventHeroNpc.scoringRules"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "expiryPolicy"],
+      "writes": [
+        "s|col|public.EventHeroNpc.expiryPolicy",
+        "n|col|public.EventHeroNpc.expiryPolicy",
+        "e|col|public.EventHeroNpc.expiryPolicy"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "settlementPolicy"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.settlementPolicy",
+        "n|col|public.EventHeroNpc.settlementPolicy",
+        "e|col|public.EventHeroNpc.settlementPolicy"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventHeroNpc", "rollover"],
+      "writes": [
+        "s|col|public.EventHeroNpc.rollover",
+        "n|col|public.EventHeroNpc.rollover",
+        "e|col|public.EventHeroNpc.rollover"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "patrolFreshMinutes"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.patrolFreshMinutes",
+        "n|col|public.EventHeroNpc.patrolFreshMinutes",
+        "e|col|public.EventHeroNpc.patrolFreshMinutes"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "lateToleranceMinutes"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.lateToleranceMinutes",
+        "n|col|public.EventHeroNpc.lateToleranceMinutes",
+        "e|col|public.EventHeroNpc.lateToleranceMinutes"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "minCharacterLevel"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.minCharacterLevel",
+        "n|col|public.EventHeroNpc.minCharacterLevel",
+        "e|col|public.EventHeroNpc.minCharacterLevel"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventHeroNpc",
+        "maxCharacterLevel"
+      ],
+      "writes": [
+        "s|col|public.EventHeroNpc.maxCharacterLevel",
+        "n|col|public.EventHeroNpc.maxCharacterLevel",
+        "e|col|public.EventHeroNpc.maxCharacterLevel"
+      ],
+      "reads": ["n|tbl|public.EventHeroNpc", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventMapAssignmentHistory",
+        "acceptedRelief"
+      ],
+      "writes": [
+        "s|col|public.EventMapAssignmentHistory.acceptedRelief",
+        "n|col|public.EventMapAssignmentHistory.acceptedRelief",
+        "e|col|public.EventMapAssignmentHistory.acceptedRelief"
+      ],
+      "reads": ["n|tbl|public.EventMapAssignmentHistory", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventMap", "retiredAt"],
+      "writes": [
+        "s|col|public.EventMap.retiredAt",
+        "n|col|public.EventMap.retiredAt",
+        "e|col|public.EventMap.retiredAt"
+      ],
+      "reads": ["n|tbl|public.EventMap", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventMap", "spotOverrides"],
+      "writes": [
+        "s|col|public.EventMap.spotOverrides",
+        "n|col|public.EventMap.spotOverrides",
+        "e|col|public.EventMap.spotOverrides"
+      ],
+      "reads": ["n|tbl|public.EventMap", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "_EventMapToMember",
+        "reconfirmBy"
+      ],
+      "writes": [
+        "s|col|public._EventMapToMember.reconfirmBy",
+        "n|col|public._EventMapToMember.reconfirmBy",
+        "e|col|public._EventMapToMember.reconfirmBy"
+      ],
+      "reads": ["n|tbl|public._EventMapToMember", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "_EventMapToMember", "reliefId"],
+      "writes": [
+        "s|col|public._EventMapToMember.reliefId",
+        "n|col|public._EventMapToMember.reliefId",
+        "e|col|public._EventMapToMember.reliefId"
+      ],
+      "reads": ["n|tbl|public._EventMapToMember", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "_EventMapToMember", "reliefTo"],
+      "writes": [
+        "s|col|public._EventMapToMember.reliefTo",
+        "n|col|public._EventMapToMember.reliefTo",
+        "e|col|public._EventMapToMember.reliefTo"
+      ],
+      "reads": ["n|tbl|public._EventMapToMember", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "_EventMapToMember",
+        "reliefExpiresAt"
+      ],
+      "writes": [
+        "s|col|public._EventMapToMember.reliefExpiresAt",
+        "n|col|public._EventMapToMember.reliefExpiresAt",
+        "e|col|public._EventMapToMember.reliefExpiresAt"
+      ],
+      "reads": ["n|tbl|public._EventMapToMember", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventPresenceLog", "sessionId"],
+      "writes": [
+        "s|col|public.EventPresenceLog.sessionId",
+        "n|col|public.EventPresenceLog.sessionId",
+        "e|col|public.EventPresenceLog.sessionId"
+      ],
+      "reads": ["n|tbl|public.EventPresenceLog", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventPresenceLog",
+        "characterId"
+      ],
+      "writes": [
+        "s|col|public.EventPresenceLog.characterId",
+        "n|col|public.EventPresenceLog.characterId",
+        "e|col|public.EventPresenceLog.characterId"
+      ],
+      "reads": ["n|tbl|public.EventPresenceLog", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventPresenceLog",
+        "characterLevel"
+      ],
+      "writes": [
+        "s|col|public.EventPresenceLog.characterLevel",
+        "n|col|public.EventPresenceLog.characterLevel",
+        "e|col|public.EventPresenceLog.characterLevel"
+      ],
+      "reads": ["n|tbl|public.EventPresenceLog", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "EventPresenceLog",
+        "disconnected"
+      ],
+      "writes": [
+        "s|col|public.EventPresenceLog.disconnected",
+        "n|col|public.EventPresenceLog.disconnected",
+        "e|col|public.EventPresenceLog.disconnected"
+      ],
+      "reads": ["n|tbl|public.EventPresenceLog", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "EventPresenceLog", "eligible"],
+      "writes": [
+        "s|col|public.EventPresenceLog.eligible",
+        "n|col|public.EventPresenceLog.eligible",
+        "e|col|public.EventPresenceLog.eligible"
+      ],
+      "reads": ["n|tbl|public.EventPresenceLog", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "Event", "status"],
+      "writes": [
+        "s|col|public.Event.status",
+        "n|col|public.Event.status",
+        "e|col|public.Event.status"
+      ],
+      "reads": ["n|tbl|public.Event", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "Event", "rankingPeriod"],
+      "writes": [
+        "s|col|public.Event.rankingPeriod",
+        "n|col|public.Event.rankingPeriod",
+        "e|col|public.Event.rankingPeriod"
+      ],
+      "reads": ["n|tbl|public.Event", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "Event", "signupOpensAt"],
+      "writes": [
+        "s|col|public.Event.signupOpensAt",
+        "n|col|public.Event.signupOpensAt",
+        "e|col|public.Event.signupOpensAt"
+      ],
+      "reads": ["n|tbl|public.Event", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventSettlementOutbox",
+        "EventSettlementOutbox_lastAttemptAt_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.EventSettlementOutbox_lastAttemptAt_id_idx",
+        "n|idx|public.EventSettlementOutbox_lastAttemptAt_id_idx",
+        "e|idx|public.EventSettlementOutbox_lastAttemptAt_id_idx",
+        "n|rel|public.EventSettlementOutbox_lastAttemptAt_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.EventSettlementOutbox",
+        "n|sch|public",
+        "n|col|public.EventSettlementOutbox.lastAttemptAt",
+        "n|col|public.EventSettlementOutbox.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventAction",
+        "EventAction_eventId_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.EventAction_eventId_id_idx",
+        "n|idx|public.EventAction_eventId_id_idx",
+        "e|idx|public.EventAction_eventId_id_idx",
+        "n|rel|public.EventAction_eventId_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.EventAction",
+        "n|sch|public",
+        "n|col|public.EventAction.eventId",
+        "n|col|public.EventAction.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventHeroKill",
+        "EventHeroKill_verificationDueAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.EventHeroKill_verificationDueAt_idx",
+        "n|idx|public.EventHeroKill_verificationDueAt_idx",
+        "e|idx|public.EventHeroKill_verificationDueAt_idx",
+        "n|rel|public.EventHeroKill_verificationDueAt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.EventHeroKill",
+        "n|sch|public",
+        "n|col|public.EventHeroKill.verificationDueAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventPresenceLog",
+        "EventPresenceLog_session_start"
+      ],
+      "writes": [
+        "s|idx|public.EventPresenceLog_session_start",
+        "n|idx|public.EventPresenceLog_session_start",
+        "e|idx|public.EventPresenceLog_session_start",
+        "n|rel|public.EventPresenceLog_session_start"
+      ],
+      "reads": [
+        "n|tbl|public.EventPresenceLog",
+        "n|sch|public",
+        "n|col|public.EventPresenceLog.mapId",
+        "n|col|public.EventPresenceLog.memberId",
+        "n|col|public.EventPresenceLog.sessionId",
+        "n|col|public.EventPresenceLog.startedAt"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventScoringRevision",
+        "EventScoringRevision_eventId"
+      ],
+      "writes": [
+        "s|idx|public.EventScoringRevision_eventId",
+        "n|idx|public.EventScoringRevision_eventId",
+        "e|idx|public.EventScoringRevision_eventId",
+        "n|rel|public.EventScoringRevision_eventId"
+      ],
+      "reads": [
+        "n|tbl|public.EventScoringRevision",
+        "n|sch|public",
+        "n|col|public.EventScoringRevision.eventId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventWindow",
+        "EventWindow_active"
+      ],
+      "writes": [
+        "s|idx|public.EventWindow_active",
+        "n|idx|public.EventWindow_active",
+        "e|idx|public.EventWindow_active",
+        "n|rel|public.EventWindow_active"
+      ],
+      "reads": [
+        "n|tbl|public.EventWindow",
+        "n|sch|public",
+        "n|col|public.EventWindow.heroNpcId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "EventWindow",
+        "EventWindow_history"
+      ],
+      "writes": [
+        "s|idx|public.EventWindow_history",
+        "n|idx|public.EventWindow_history",
+        "e|idx|public.EventWindow_history",
+        "n|rel|public.EventWindow_history"
+      ],
+      "reads": [
+        "n|tbl|public.EventWindow",
+        "n|sch|public",
+        "n|col|public.EventWindow.heroNpcId",
+        "n|col|public.EventWindow.openedAt"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventSettlementOutbox"],
+      "writes": [
+        "s|fk|public.EventSettlementOutbox.EventSettlementOutbox_guildId_fkey",
+        "n|fk|public.EventSettlementOutbox.EventSettlementOutbox_guildId_fkey",
+        "e|fk|public.EventSettlementOutbox.EventSettlementOutbox_guildId_fkey",
+        "n|con|public.EventSettlementOutbox.EventSettlementOutbox_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventSettlementOutbox",
+        "n|sch|public",
+        "n|tbl|public.Guild",
+        "n|sch|public",
+        "n|col|public.EventSettlementOutbox.guildId",
+        "n|col|public.Guild.id",
+        "e|uniqueness|public.Guild.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventAction"],
+      "writes": [
+        "s|fk|public.EventAction.EventAction_guildId_Guild_id_fkey",
+        "n|fk|public.EventAction.EventAction_guildId_Guild_id_fkey",
+        "e|fk|public.EventAction.EventAction_guildId_Guild_id_fkey",
+        "n|con|public.EventAction.EventAction_guildId_Guild_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventAction",
+        "n|sch|public",
+        "n|tbl|public.Guild",
+        "n|sch|public",
+        "n|col|public.EventAction.guildId",
+        "n|col|public.Guild.id",
+        "e|uniqueness|public.Guild.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventHeroKill"],
+      "writes": [
+        "s|fk|public.EventHeroKill.EventHeroKill_scoringRevisionId_EventScoringRevision_id_fkey",
+        "n|fk|public.EventHeroKill.EventHeroKill_scoringRevisionId_EventScoringRevision_id_fkey",
+        "e|fk|public.EventHeroKill.EventHeroKill_scoringRevisionId_EventScoringRevision_id_fkey",
+        "n|con|public.EventHeroKill.EventHeroKill_scoringRevisionId_EventScoringRevision_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventHeroKill",
+        "n|sch|public",
+        "n|tbl|public.EventScoringRevision",
+        "n|sch|public",
+        "n|col|public.EventHeroKill.scoringRevisionId",
+        "n|col|public.EventScoringRevision.id",
+        "e|uniqueness|public.EventScoringRevision.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventScoringRevision"],
+      "writes": [
+        "s|fk|public.EventScoringRevision.EventScoringRevision_eventId_Event_id_fkey",
+        "n|fk|public.EventScoringRevision.EventScoringRevision_eventId_Event_id_fkey",
+        "e|fk|public.EventScoringRevision.EventScoringRevision_eventId_Event_id_fkey",
+        "n|con|public.EventScoringRevision.EventScoringRevision_eventId_Event_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventScoringRevision",
+        "n|sch|public",
+        "n|tbl|public.Event",
+        "n|sch|public",
+        "n|col|public.EventScoringRevision.eventId",
+        "n|col|public.Event.id",
+        "e|uniqueness|public.Event.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventWindow"],
+      "writes": [
+        "s|fk|public.EventWindow.EventWindow_scoringRevisionId_EventScoringRevision_id_fkey",
+        "n|fk|public.EventWindow.EventWindow_scoringRevisionId_EventScoringRevision_id_fkey",
+        "e|fk|public.EventWindow.EventWindow_scoringRevisionId_EventScoringRevision_id_fkey",
+        "n|con|public.EventWindow.EventWindow_scoringRevisionId_EventScoringRevision_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventWindow",
+        "n|sch|public",
+        "n|tbl|public.EventScoringRevision",
+        "n|sch|public",
+        "n|col|public.EventWindow.scoringRevisionId",
+        "n|col|public.EventScoringRevision.id",
+        "e|uniqueness|public.EventScoringRevision.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "EventWindow"],
+      "writes": [
+        "s|fk|public.EventWindow.EventWindow_heroNpcId_EventHeroNpc_id_fkey",
+        "n|fk|public.EventWindow.EventWindow_heroNpcId_EventHeroNpc_id_fkey",
+        "e|fk|public.EventWindow.EventWindow_heroNpcId_EventHeroNpc_id_fkey",
+        "n|con|public.EventWindow.EventWindow_heroNpcId_EventHeroNpc_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.EventWindow",
+        "n|sch|public",
+        "n|tbl|public.EventHeroNpc",
+        "n|sch|public",
+        "n|col|public.EventWindow.heroNpcId",
+        "n|col|public.EventHeroNpc.id",
+        "e|uniqueness|public.EventHeroNpc.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "EventSettlementOutbox",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "EventAction",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "EventScoringRevision",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "EventWindow",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "WorldMap",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "id",
+        "type": "serial",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "guildId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "lastAttemptAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "id",
+        "type": "serial",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "guildId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "eventId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "actorId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "heroId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "scoringRevisionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "verificationDueAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "scoringEvidence",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'KILL'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "retiredAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "npcType",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'EVENT_HERO'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "guardMode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ASSIGNED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "pointsMultiplier",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "firstSpawnEligibility",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'ASSIGNED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "firstSpawnPoints",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "scoringRules",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "expiryPolicy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'HOLD'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "settlementPolicy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'BOTH'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "rollover",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'CLEAR'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "patrolFreshMinutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "5",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "lateToleranceMinutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "60",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "minCharacterLevel",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroNpc",
+        "name": "maxCharacterLevel",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventMapAssignmentHistory",
+        "name": "acceptedRelief",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventMap",
+        "name": "retiredAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventMap",
+        "name": "spotOverrides",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "_EventMapToMember",
+        "name": "reconfirmBy",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "_EventMapToMember",
+        "name": "reliefId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "_EventMapToMember",
+        "name": "reliefTo",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "_EventMapToMember",
+        "name": "reliefExpiresAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "sessionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "characterId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "characterLevel",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "disconnected",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "eligible",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "eventId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "config",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Event",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PUBLISHED'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Event",
+        "name": "rankingPeriod",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'LIFETIME'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Event",
+        "name": "signupOpensAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "scoringRevisionId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "heroNpcId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "openedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "minSpawnTime",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "maxSpawnTime",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "isFirst",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "expiryAppliedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "closedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "actorMemberId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "resolvedBy",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorldMap",
+        "name": "mapId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorldMap",
+        "name": "data",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "EventSettlementOutbox_lastAttemptAt_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lastAttemptAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": true,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "EventAction_eventId_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "eventId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "EventHeroKill_verificationDueAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "verificationDueAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"verificationDueAt\" is not null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventPresenceLog",
+        "name": "EventPresenceLog_session_start",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "mapId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "memberId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sessionId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "startedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"sessionId\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "EventScoringRevision_eventId",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "eventId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "EventWindow_active",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "heroNpcId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"closedAt\" IS NULL AND \"outcome\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "EventWindow_history",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "heroNpcId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "openedAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "EventSettlementOutbox_guildId_fkey",
+        "nameExplicit": true,
+        "columns": ["guildId"],
+        "schemaTo": "public",
+        "tableTo": "Guild",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "EventAction_guildId_Guild_id_fkey",
+        "nameExplicit": false,
+        "columns": ["guildId"],
+        "schemaTo": "public",
+        "tableTo": "Guild",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventHeroKill",
+        "name": "EventHeroKill_scoringRevisionId_EventScoringRevision_id_fkey",
+        "nameExplicit": false,
+        "columns": ["scoringRevisionId"],
+        "schemaTo": "public",
+        "tableTo": "EventScoringRevision",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "EventScoringRevision_eventId_Event_id_fkey",
+        "nameExplicit": false,
+        "columns": ["eventId"],
+        "schemaTo": "public",
+        "tableTo": "Event",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "EventWindow_scoringRevisionId_EventScoringRevision_id_fkey",
+        "nameExplicit": false,
+        "columns": ["scoringRevisionId"],
+        "schemaTo": "public",
+        "tableTo": "EventScoringRevision",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "EventWindow_heroNpcId_EventHeroNpc_id_fkey",
+        "nameExplicit": false,
+        "columns": ["heroNpcId"],
+        "schemaTo": "public",
+        "tableTo": "EventHeroNpc",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventSettlementOutbox",
+        "name": "EventSettlementOutbox_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventAction",
+        "name": "EventAction_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventScoringRevision",
+        "name": "EventScoringRevision_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "EventWindow",
+        "name": "EventWindow_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorldMap",
+        "name": "WorldMap_pkey",
+        "columns": ["mapId"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"Permission\"]",
+      "set": {
+        "values": [
+          "OWNER",
+          "ADMIN",
+          "LOOTLOG_MANAGE",
+          "LOOTLOG_ACCESS",
+          "LOOTLOG_LOOTS_READ",
+          "LOOTLOG_LOOTS_WRITE",
+          "LOOTLOG_LOOTS_TITANS_READ",
+          "LOOTLOG_LOOTS_HEROES_READ",
+          "LOOTLOG_TIMERS_READ",
+          "LOOTLOG_TIMERS_WRITE",
+          "LOOTLOG_TIMERS_RESET",
+          "LOOTLOG_TIMERS_DELETE",
+          "LOOTLOG_TIMERS_TITANS_READ",
+          "LOOTLOG_TIMERS_HEROES_READ",
+          "LOOTLOG_RESERVATIONS_READ",
+          "LOOTLOG_RESERVATIONS_WRITE",
+          "LOOTLOG_CHAT_READ",
+          "LOOTLOG_CHAT_WRITE",
+          "LOOTLOG_CHAT_TITANS_READ",
+          "LOOTLOG_CHAT_HEROES_READ",
+          "LOOTLOG_NOTIFICATIONS_READ",
+          "LOOTLOG_NOTIFICATIONS_SEND",
+          "LOOTLOG_NOTIFICATIONS_TITANS_READ",
+          "LOOTLOG_NOTIFICATIONS_HEROES_READ",
+          "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS",
+          "LOOTLOG_EVENTS_MANAGE_WINDOWS",
+          "LOOTLOG_EVENTS_SETTLE_WINDOWS",
+          "LOOTLOG_EVENTS_MANAGE_POINTS",
+          "LOOTLOG_EVENTS_MANAGE_SCORING",
+          "LOOTLOG_EVENTS_DELETE",
+          "LOOTLOG_EVENTS_MANAGE",
+          "LOOTLOG_EVENTS_READ",
+          "LOOTLOG_EVENTS_WRITE",
+          "LOOTLOG_ONLINE_PLAYERS_READ",
+          "LOOTLOG_DOCS_READ",
+          "LOOTLOG_DOCS_WRITE",
+          "LOOTLOG_LOOTS_ARCHIVE",
+          "LOOTLOG_PRESENCE_LOCATION_READ",
+          "LOOTLOG_HERO_SIGHTINGS_READ",
+          "LOOTLOG_HERO_SIGHTINGS_WRITE",
+          "LOOTLOG_LOOTS_DRAW"
+        ]
+      }
+    }
+  ]
+}

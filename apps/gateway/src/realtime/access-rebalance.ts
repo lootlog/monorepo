@@ -1,3 +1,4 @@
+import { releasePatrolLeases } from "./event-patrol.js";
 import { diffAccessPolicies } from "@lootlog/protocol/realtime/access-policy";
 import { Effect, Exit, Schedule } from "effect";
 import type { GuildStore, GuildStoreFailure } from "#src/guilds/guild-store";
@@ -147,6 +148,7 @@ export class AccessRebalancer {
         socket.data.guilds = allowedGuilds;
 
         if (changes.length === 0) continue;
+        sideEffects.push(releasePatrolLeases(socket.data));
         const updatedIds = new Set(allowedGuilds.map(({ guild }) => guild.id));
 
         const removedIds = previousPolicy.organizations

@@ -4,6 +4,7 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import { createGuildFixture } from "../../../test/organization-fixtures.js";
 import {
   eventHeroKillTable,
+  eventScoringRevisionTable,
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
@@ -28,6 +29,9 @@ it("records one kill per hero respawn window even when Redis no longer remembers
           updatedAt: at,
         });
         yield* database
+          .insert(eventScoringRevisionTable)
+          .values({ id: "revision", eventId: "event-1", config: {} });
+        yield* database
           .insert(eventHeroNpcTable)
           .values({ id: "hero", eventId: "event-1", npcName: "Hero" });
       }),
@@ -45,16 +49,20 @@ it("records one kill per hero respawn window even when Redis no longer remembers
             maxSpawnTimeAtKill: at,
             isManualClose,
             windowKey,
+            scoringRevisionId: "revision",
             mapIds: [],
             assignmentOverlapStart: at,
+            outcome: "KILL",
+            rollover: "CLEAR",
+            reconfirmBy: at,
           },
-          () => Effect.succeed([]),
+          () => Effect.succeed({ points: [], evidence: null }),
         ),
       );
 
     expect(await record("1000")).not.toBeNull();
     expect(await record("1000")).toBeNull();
-    expect(await record("1000", true)).not.toBeNull();
+    expect(await record("1000", true)).toBeNull();
     expect(await record("2000")).not.toBeNull();
 
     expect(
@@ -63,7 +71,7 @@ it("records one kill per hero respawn window even when Redis no longer remembers
         .toSorted(),
     ).toEqual([
       ["1000", false],
-      ["1000", true],
+
       ["2000", false],
     ]);
   } finally {

@@ -22,6 +22,18 @@ type RuntimeAdapterWindow = Window & {
   map?: GameMap;
 };
 
+function readDropDestroyLevel(config: Engine["worldConfig"]) {
+  try {
+    const level = config.getDropDestroyLvl?.();
+
+    return level !== undefined && Number.isSafeInteger(level) && level >= 0
+      ? level
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const getRuntimeWindow = (): RuntimeAdapterWindow => window;
 
 function requireRuntimeEngine(): Engine {
@@ -133,6 +145,7 @@ abstract class BaseRuntimeAdapter implements MargonemRuntimeAdapter {
     hero: GameHero;
     map: GameMap;
     world: string;
+    dropDestroyLevel?: number;
   };
   protected abstract getRawNpcs(): readonly GameNpc[];
   protected abstract getRawNpc(id: number): GameNpc | undefined;
@@ -141,7 +154,7 @@ abstract class BaseRuntimeAdapter implements MargonemRuntimeAdapter {
   protected abstract getRawParty(): readonly RuntimePartyMember[];
 
   getGameSnapshot(): RuntimeGameSnapshot {
-    const { hero, map, world } = this.getRawGame();
+    const { hero, map, world, dropDestroyLevel } = this.getRawGame();
 
     const clan = hero.clan
       ? Object.freeze({
@@ -154,6 +167,7 @@ abstract class BaseRuntimeAdapter implements MargonemRuntimeAdapter {
     return Object.freeze({
       hero: Object.freeze({
         accountId: String(hero.account),
+        ...(Number.isSafeInteger(dropDestroyLevel) && { dropDestroyLevel }),
         characterId: String(hero.id),
         clan,
         currentHp: hero.warrior_stats?.hp ?? 0,
@@ -240,6 +254,7 @@ export class NiRuntimeAdapter extends BaseRuntimeAdapter {
       hero: engine.hero.d,
       map: engine.map.d,
       world: engine.worldConfig.getWorldName(),
+      dropDestroyLevel: readDropDestroyLevel(engine.worldConfig),
     };
   }
 
@@ -299,7 +314,14 @@ export class SiRuntimeAdapter extends BaseRuntimeAdapter {
         "Margonem legacy character and map are not initialized",
       );
 
-    return { hero, map, world: requireLegacyGame().worldConfig.getWorldName() };
+    const { worldConfig } = requireLegacyGame();
+
+    return {
+      hero,
+      map,
+      world: worldConfig.getWorldName(),
+      dropDestroyLevel: readDropDestroyLevel(worldConfig),
+    };
   }
 
   protected getRawNpcs(): readonly GameNpc[] {

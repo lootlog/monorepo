@@ -3,7 +3,7 @@ import { getTimerHistoryValues } from "./timer-restore-snapshot.js";
 import { pruneTimerHistory } from "./timer-history-retention.js";
 import { findActiveGuildMember } from "#src/members/member-access-query";
 import { upsertActorCharacter } from "./timer-actor-snapshot.js";
-import { and, eq, gte } from "drizzle-orm";
+import { and, eq, gte, inArray, desc, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { DEFAULT_RESPAWN_RANDOMNESS } from "@lootlog/domain/timers";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
@@ -72,45 +72,45 @@ const migrateSyntheticTimer = (
           eq(eventTable.guildId, options.guildId),
           eq(eventTable.world, options.world),
           eq(eventHeroNpcTable.npcName, options.npcName),
+          isNull(eventHeroNpcTable.retiredAt),
+          isNull(eventHeroNpcTable.npcId),
           activeEventCondition(now),
-        ),
-      )
-      .limit(1);
-
-    const hero = heroes[0]?.hero;
-
-    if (hero?.npcId !== null) return null;
-    const syntheticNpcId = getEventHeroSyntheticNpcId(hero.id);
-
-    if (syntheticNpcId === options.npcId) return null;
-    const syntheticTimerKey = buildTimerKey(syntheticNpcId, options.npcName);
-
-    const syntheticRows = yield* database
-      .select()
-      .from(timerTable)
-      .where(
-        and(
-          eq(timerTable.guildId, options.guildId),
-          eq(timerTable.world, options.world),
-          eq(timerTable.timerKey, syntheticTimerKey),
-        ),
-      )
-      .limit(1);
-
-    const timer = syntheticRows[0];
-
-    if (!timer) return null;
-    yield* database
-      .delete(timerTable)
-      .where(
-        and(
-          eq(timerTable.guildId, options.guildId),
-          eq(timerTable.world, options.world),
-          eq(timerTable.timerKey, syntheticTimerKey),
         ),
       );
 
-    return { timer, syntheticNpcId, syntheticTimerKey };
+    const keys = heroes
+      .map(({ hero }) => getEventHeroSyntheticNpcId(hero.id))
+      .filter((id) => id !== options.npcId)
+      .map((id) => buildTimerKey(id, options.npcName));
+
+    if (!keys.length) return [];
+
+    const condition = and(
+      eq(timerTable.guildId, options.guildId),
+      eq(timerTable.world, options.world),
+      inArray(timerTable.timerKey, keys),
+      isNull(timerTable.deletedAt),
+    );
+
+    const previous = yield* database
+      .select()
+      .from(timerTable)
+      .where(condition)
+      .orderBy(desc(timerTable.updatedAt), timerTable.timerKey)
+      .for("update");
+
+    if (!previous.length) return [];
+    yield* database.delete(timerTable).where(
+      and(
+        condition,
+        inArray(
+          timerTable.timerKey,
+          previous.map((row) => row.timerKey),
+        ),
+      ),
+    );
+
+    return previous;
   });
 
 type TimerRow = typeof timerTable.$inferSelect;
@@ -137,6 +137,7 @@ const insertEventHeroCheck = (
     npcIcon: normalizeNpcIcon(payload.npc.icon),
     npcLvl: payload.npc.lvl,
     timerData: {
+      killedAt: timer.updatedAt,
       minSpawnTime: timer.minSpawnTime,
       maxSpawnTime: timer.maxSpawnTime,
       memberId: timer.createdById,
@@ -274,24 +275,16 @@ export const persistAutoTimer = (
           payload.actorCharacter,
         );
 
-        let migratedSyntheticNpcId: number | null = null;
-        let migratedSyntheticTimerKey: string | null = null;
+        const migrated = previousTimer
+          ? []
+          : yield* migrateSyntheticTimer(transaction, {
+              guildId,
+              world: payload.world,
+              npcId: timerNpcId,
+              npcName: payload.npc.name,
+            });
 
-        if (!previousTimer) {
-          const migrated = yield* migrateSyntheticTimer(transaction, {
-            guildId,
-            world: payload.world,
-            npcId: timerNpcId,
-            npcName: payload.npc.name,
-          });
-
-          if (migrated) {
-            previousTimer = migrated.timer;
-            migratedSyntheticNpcId = migrated.syntheticNpcId;
-            migratedSyntheticTimerKey = migrated.syntheticTimerKey;
-          }
-        }
-
+        previousTimer ??= migrated[0] ?? null;
         const now = new Date(yield* Clock.currentTimeMillis);
         const npc = makeNpc(payload, timerNpcTemplateId(previousTimer?.npc));
 
@@ -371,8 +364,10 @@ export const persistAutoTimer = (
           _tag: "Created" as const,
           projection: { ...timer, member, actorCharacter },
           previousTimer,
-          migratedSyntheticNpcId,
-          migratedSyntheticTimerKey,
+          migrated: migrated.map(({ npcId, timerKey }) => ({
+            npcId,
+            timerKey,
+          })),
           closedHeroSightingId,
         };
       }),

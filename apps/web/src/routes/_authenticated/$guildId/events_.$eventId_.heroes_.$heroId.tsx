@@ -17,7 +17,7 @@ export const Route = createFileRoute(
     prefetchEventDetailQueries(
       context.queryClient,
       { guildId: params.guildId, eventId: params.eventId },
-      { heroStats: false },
+      { heroStats: false, heroId: params.heroId },
     );
 
     return null;

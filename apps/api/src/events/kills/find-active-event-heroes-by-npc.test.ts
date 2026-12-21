@@ -43,7 +43,7 @@ it("credits a kill to a hero typed with the NPC's spelling before a Margonem ren
           id: "other-npc",
           eventId: "halloween",
           npcId: 415999,
-          npcName: "DOPPELGANGER",
+          npcName: "Doppelganger",
         },
       ]),
     );

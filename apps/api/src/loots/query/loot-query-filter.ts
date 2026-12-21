@@ -1,3 +1,7 @@
+import {
+  eventHeroNpcTable as target,
+  eventTable,
+} from "#src/database/drizzle/event.schema";
 import { getShortnameByProf } from "@lootlog/domain/profession";
 import type { ItemRarityEnum as ItemRarity } from "@lootlog/schema/item-rarity";
 import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
@@ -7,6 +11,7 @@ import {
   exists,
   gte,
   ilike,
+  isNull,
   inArray,
   like,
   lt,
@@ -35,7 +40,14 @@ import {
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { containsPattern } from "#src/shared/sql-like";
 
+export type EventLootScope = {
+  readonly guildId: string;
+  readonly eventId: string;
+  readonly heroIds: readonly string[];
+};
+
 export type LootQueryFilters = {
+  readonly eventScope?: EventLootScope;
   readonly npcTypes?: ReadonlyArray<NpcType>;
   readonly npcs?: ReadonlyArray<string>;
   readonly players?: ReadonlyArray<string>;
@@ -92,6 +104,37 @@ export const lootSearchMatchesNothing = (search: ResolvedLootSearch) =>
   search.playerSnapshotIds?.length === 0;
 
 const query = new QueryBuilder();
+
+export const eventLootTargets = (scope: EventLootScope, lootId: PgColumn) =>
+  query
+    .selectDistinct({ lootId: lootNpcTable.lootId, heroId: target.id })
+    .from(target)
+    .innerJoin(eventTable, eq(eventTable.id, target.eventId))
+    .innerJoin(
+      npcSnapshotTable,
+      and(
+        eq(npcSnapshotTable.name, target.npcName),
+        eq(sql`${npcSnapshotTable.type}::text`, target.npcType),
+        or(isNull(target.npcLvl), eq(npcSnapshotTable.lvl, target.npcLvl)),
+      ),
+    )
+    .innerJoin(
+      lootNpcTable,
+      eq(lootNpcTable.npcSnapshotId, npcSnapshotTable.id),
+    )
+    .where(
+      and(
+        eq(lootNpcTable.lootId, lootId),
+        eq(eventTable.guildId, scope.guildId),
+        eq(target.eventId, scope.eventId),
+        inArray(target.id, [...scope.heroIds]),
+        or(
+          isNull(target.npcId),
+          isNull(lootNpcTable.runtimeNpcId),
+          eq(lootNpcTable.runtimeNpcId, target.npcId),
+        ),
+      ),
+    );
 
 const queryPlayer = alias(lootPlayerTable, "query_lp");
 
@@ -212,6 +255,9 @@ const relationConditions = (
   filters.npcNameSnapshotIds?.length === 0
     ? sql`false`
     : npcs.matchingLootIds(source.lootId, filters.npcNameSnapshotIds),
+  filters.eventScope
+    ? exists(eventLootTargets(filters.eventScope, source.lootId))
+    : undefined,
   filters.npcTypes?.length
     ? lootNpcTypeCondition(
         organizationLootRecordTable.npcTypeMask,

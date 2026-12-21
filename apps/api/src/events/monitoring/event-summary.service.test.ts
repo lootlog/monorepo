@@ -16,7 +16,7 @@ const makeStore = (
 });
 
 describe("EventSummary", () => {
-  it("persists window-clipped presence and AFK totals with per-log rounding", async () => {
+  it("counts overlapping guards once per map and rounds only after merging intervals", async () => {
     const windowOpenedAt = new Date(10_000);
     const windowClosedAt = new Date(20_000);
     const member = createMemberFixture();
@@ -29,7 +29,22 @@ describe("EventSummary", () => {
     const summary = makeEventSummary(
       makeStore({
         findMaps: () =>
-          Effect.succeed([{ id: "map-1", mapId: 1, mapName: "Map" }]),
+          Effect.succeed([
+            {
+              id: "map-1",
+              mapId: 1,
+              mapName: "Map",
+              createdAt: new Date(0),
+              retiredAt: null,
+            },
+            {
+              id: "map-2",
+              mapId: 2,
+              mapName: "Empty",
+              createdAt: new Date(0),
+              retiredAt: null,
+            },
+          ]),
         findPresenceLogs: () =>
           Effect.succeed([
             {
@@ -37,6 +52,8 @@ describe("EventSummary", () => {
               mapId: "map-1",
               memberId: member.id,
               member,
+              characterId: null,
+              eligible: true,
               isAfk: false,
               startedAt: new Date(0),
               endedAt: new Date(12_600),
@@ -46,6 +63,8 @@ describe("EventSummary", () => {
               mapId: "map-1",
               memberId: member.id,
               member,
+              characterId: null,
+              eligible: true,
               isAfk: false,
               startedAt: new Date(12_600),
               endedAt: new Date(14_200),
@@ -55,6 +74,8 @@ describe("EventSummary", () => {
               mapId: "map-1",
               memberId: member.id,
               member,
+              characterId: null,
+              eligible: true,
               isAfk: true,
               startedAt: new Date(14_200),
               endedAt: null,
@@ -64,8 +85,10 @@ describe("EventSummary", () => {
               mapId: "map-1",
               memberId: secondMember.id,
               member: secondMember,
+              characterId: null,
+              eligible: true,
               isAfk: false,
-              startedAt: new Date(18_000),
+              startedAt: new Date(10_000),
               endedAt: new Date(25_000),
             },
           ]),
@@ -87,12 +110,21 @@ describe("EventSummary", () => {
 
     expect(saveSummary.mock.calls[0]?.[0].data).toMatchObject({
       totalWindowSeconds: 10,
-      totalCoverageSeconds: 7,
+      totalCoverageSeconds: 10,
+      coveragePercentage: 50,
       memberStats: [
-        { memberId: 1, timeSeconds: 11, afkSeconds: 6, afkPercentage: 54.55 },
-        { memberId: 2, timeSeconds: 2, afkSeconds: 0, afkPercentage: 0 },
+        { memberId: 1, timeSeconds: 10, afkSeconds: 6, afkPercentage: 58 },
+        { memberId: 2, timeSeconds: 10, afkSeconds: 0, afkPercentage: 0 },
       ],
-      mapStats: [{ mapId: "map-1", coverageSeconds: 7, gapSeconds: 0 }],
+      mapStats: [
+        {
+          mapId: "map-1",
+          coverageSeconds: 10,
+          gapSeconds: 0,
+          activeMsByHour: [10000],
+        },
+        { mapId: "map-2", coverageSeconds: 0, gapSeconds: 0 },
+      ],
     });
   });
 

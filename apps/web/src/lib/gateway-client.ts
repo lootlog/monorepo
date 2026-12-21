@@ -9,6 +9,8 @@ import {
 } from "@lootlog/client/realtime/event-listeners";
 import {
   BINGO_FEATURE,
+  EVENT_PATROL_FEATURE,
+  type PatrolRequest,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
   LOOT_DRAW_CAPABILITY_FEATURE,
   KILL_STATS_FEATURE,
@@ -33,8 +35,11 @@ const toPlayerPresence = (
 
   return {
     ...presence.character,
+    userId: presence.userId,
     margonemAccountVerified: presence.confidence === "verified",
     mapId: location?.mapId,
+    x: location?.x,
+    y: location?.y,
     mapName: location?.map,
     isAfk: presence.isAfk,
     updatedAt: presence.lastSeen,
@@ -43,6 +48,7 @@ const toPlayerPresence = (
 };
 
 export interface PlayerPresence {
+  userId?: string;
   world: string;
   name: string;
   characterId: string;
@@ -52,6 +58,8 @@ export interface PlayerPresence {
   prof: string;
   margonemAccountVerified?: boolean;
   mapId?: number;
+  x?: number;
+  y?: number;
   mapName?: string;
   isAfk: boolean;
   updatedAt: number;
@@ -197,11 +205,19 @@ export class GatewayClient {
           HERO_SIGHTING_CAPABILITIES_FEATURE,
           LOOT_DRAW_CAPABILITY_FEATURE,
           BINGO_FEATURE,
+          EVENT_PATROL_FEATURE,
         ],
       })
       .catch(() => undefined);
   }
 
+  patrolSnapshot(input: Omit<typeof PatrolRequest.Type, "action" | "points">) {
+    return this.realtime.request("event.patrol", {
+      ...input,
+      action: "snapshot",
+      points: [],
+    });
+  }
   async fetchPresence(guildId: string): Promise<OrganizationPresenceResponse> {
     try {
       const { presences } = await this.realtime.request("presence.fetch", {

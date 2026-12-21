@@ -6,6 +6,7 @@ import { useWhatsNew } from "@/features/settings/components/whats-new/use-whats-
 import { useGlobalChatStore } from "@/store/global-chat.store";
 import {
   Trophy,
+  CalendarRange,
   Globe,
   Grid3x3,
   MessageSquareText,
@@ -63,6 +64,11 @@ export const useQuickAccessItems = () => {
               }),
             }
           : undefined,
+    },
+    {
+      windowId: "events",
+      label: t("buttons.events"),
+      icon: <CalendarRange aria-hidden="true" className={ICON_CLASS_NAME} />,
     },
     {
       windowId: "bingo",

@@ -4,6 +4,7 @@ import { yieldToEventLoop } from "#src/platform/background-tasks";
 import type { PresenceOfflineOutbox } from "#src/realtime/presence-offline";
 import {
   type PresenceChange,
+  type Precise,
   type PresenceRedis,
   decodeMetadataOption,
   decodePresenceOption,
@@ -88,6 +89,10 @@ export class PresenceExpiry {
       organizationId: string,
       change: PresenceChange,
     ) => void,
+    private readonly onExpired?: (
+      organizationId: string,
+      presence: Precise,
+    ) => Effect.Effect<void, unknown>,
   ) {}
 
   run(): Effect.Effect<void> {
@@ -251,6 +256,18 @@ export class PresenceExpiry {
           return removed;
         }),
     );
+
+    if (
+      removed &&
+      metadata?.presence &&
+      metadata.coverageMap &&
+      this.onExpired
+    ) {
+      yield* this.onExpired(organizationId, {
+        ...metadata.presence,
+        location: metadata.coverageMap,
+      });
+    }
 
     return removed ? 1 : 0;
   });

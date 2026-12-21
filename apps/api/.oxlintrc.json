@@ -503,7 +503,7 @@
       }
     },
     {
-      "files": ["src/events/wrapped/event-wrapped.aggregates.ts"],
+      "files": ["src/events/analytics/event-analytics.aggregates.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",

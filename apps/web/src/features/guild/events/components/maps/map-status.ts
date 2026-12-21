@@ -1,4 +1,4 @@
-import type { EventMap } from "@/lib/api/event-types";
+import type { EventHeroNpc, EventMap } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
 
 export type MapStatus =
@@ -30,32 +30,27 @@ export const WINDOW_CLOSED_STYLE = {
   bg: "bg-muted/50",
 };
 
-export const getPlayersOnMap = (
-  mapName: string,
-  presenceData?: Map<string, PlayerPresence[]>,
-): (PlayerPresence & { discordId: string })[] => {
-  if (!presenceData) return [];
+export const onEventMap = (
+  map: Pick<EventMap, "mapId" | "mapName">,
+  player: PlayerPresence,
+) =>
+  player.mapId !== undefined
+    ? player.mapId === map.mapId
+    : player.mapName === map.mapName;
 
-  const players: (PlayerPresence & { discordId: string })[] = [];
-
-  presenceData.forEach((playerList, discordId) => {
-    playerList.forEach((player) => {
-      if (player.mapName === mapName) {
-        players.push({ ...player, discordId });
-      }
-    });
-  });
-
-  return players;
-};
+export type GuardPolicy = Pick<
+  EventHeroNpc,
+  "guardMode" | "minCharacterLevel" | "maxCharacterLevel"
+>;
 
 export const getMapStatus = (
   map: EventMap,
   presenceData?: Map<string, PlayerPresence[]>,
+  policy?: GuardPolicy,
 ): MapStatus => {
-  if (!map.assignedMembers || map.assignedMembers.length === 0) {
-    return "UNASSIGNED";
-  }
+  const automatic = policy?.guardMode === "AUTOMATIC";
+
+  if (!automatic && !map.assignedMembers?.length) return "UNASSIGNED";
 
   if (!presenceData) {
     return "ASSIGNED_UNKNOWN";
@@ -65,19 +60,39 @@ export const getMapStatus = (
     return "ASSIGNED_ABSENT";
   }
 
-  const playersOnMap = getPlayersOnMap(map.mapName, presenceData);
+  const candidates = automatic
+    ? presenceData.values()
+    : map.assignedMembers.map(
+        (member) => presenceData.get(member.userId) ?? [],
+      );
 
-  const hasActivePlayer = playersOnMap.some((p) => !p.isAfk);
+  let afk = false;
 
-  if (hasActivePlayer) {
-    return "ASSIGNED_PRESENT";
+  for (const players of candidates) {
+    for (const player of players) {
+      if (!onEventMap(map, player)) continue;
+
+      if (
+        automatic &&
+        (player.lvl < (policy?.minCharacterLevel ?? 0) ||
+          player.lvl > (policy?.maxCharacterLevel ?? Infinity))
+      )
+        continue;
+
+      if (!player.isAfk) return "ASSIGNED_PRESENT";
+      afk = true;
+    }
   }
 
-  const hasAfkPlayer = playersOnMap.some((p) => p.isAfk);
-
-  if (hasAfkPlayer) {
-    return "ASSIGNED_AFK";
-  }
+  if (afk) return "ASSIGNED_AFK";
 
   return "ASSIGNED_ABSENT";
 };
+
+export function isCoverageGap(status: MapStatus) {
+  return (
+    status === "UNASSIGNED" ||
+    status === "ASSIGNED_ABSENT" ||
+    status === "ASSIGNED_AFK"
+  );
+}

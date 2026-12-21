@@ -9,7 +9,16 @@ import type { WrappedOnline, WrappedYearOfUser } from "@lootlog/schema/wrapped";
 import { PgClient } from "@effect/sql-pg";
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { and, count, inArray, lt, lte, sql as drizzleSql } from "drizzle-orm";
+import {
+  eq,
+  gte,
+  and,
+  count,
+  inArray,
+  lt,
+  lte,
+  sql as drizzleSql,
+} from "drizzle-orm";
 import {
   ActivityDatabase,
   type ActivityDatabaseFailure,
@@ -38,6 +47,11 @@ const isGatewaySegment = (event: UserOnlineCheckpointV1) =>
     Date.parse(event.startedAt);
 
 export interface OnlineRepositoryValue {
+  readonly confirmEventPresence: (request: {
+    world: string;
+    at: number;
+    userIds: readonly string[];
+  }) => Effect.Effect<string[], ActivityDatabaseFailure>;
   readonly ingest: (
     event: UserOnlineEventV1,
   ) => Effect.Effect<void, OnlineIngestRejected | ActivityDatabaseFailure>;
@@ -387,7 +401,41 @@ export class OnlineRepository extends Context.Service<
         }
       }).pipe(Effect.withSpan("OnlineRepository.prune"));
 
-      return OnlineRepository.of({ ingest, find, wrapped, prune });
+      const confirmEventPresence: OnlineRepositoryValue["confirmEventPresence"] =
+        Effect.fn("OnlineRepository.confirmEventPresence")(function* ({
+          world,
+          at,
+          userIds,
+        }) {
+          if (
+            !userIds.length ||
+            at < Date.parse(onlineHistoryCutoff(yield* Clock.currentTimeMillis))
+          )
+            return [];
+          const instant = new Date(at);
+
+          const rows = yield* db
+            .selectDistinct({ userId: userOnlineIntervals.userId })
+            .from(userOnlineIntervals)
+            .where(
+              and(
+                inArray(userOnlineIntervals.userId, userIds),
+                eq(userOnlineIntervals.world, world),
+                lte(userOnlineIntervals.startedAt, instant),
+                gte(userOnlineIntervals.endedAt, instant),
+              ),
+            );
+
+          return rows.map(({ userId }) => userId);
+        });
+
+      return OnlineRepository.of({
+        ingest,
+        find,
+        wrapped,
+        prune,
+        confirmEventPresence,
+      });
     }),
   ).pipe(Layer.provide(ActivityDatabase.layer));
 }

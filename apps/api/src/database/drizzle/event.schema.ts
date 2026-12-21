@@ -5,6 +5,7 @@ import {
   updatedAt,
   auditTimestamps,
 } from "./table-columns.js";
+import { sql } from "drizzle-orm";
 import type { JsonValue } from "#src/database/json";
 import {
   boolean,
@@ -46,6 +47,15 @@ export const eventTable = pgTable(
     startsAt: timestampMs("startsAt"),
     endsAt: timestampMs("endsAt"),
     ...auditTimestamps(),
+    status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED"] })
+      .notNull()
+      .default("PUBLISHED"),
+    rankingPeriod: text("rankingPeriod", {
+      enum: ["LIFETIME", "WEEKLY", "MONTHLY"],
+    })
+      .notNull()
+      .default("LIFETIME"),
+    signupOpensAt: timestampMs("signupOpensAt"),
     basePointsPerKill: integer("basePointsPerKill").default(1).notNull(),
     assignmentTimeoutMinutes: integer("assignmentTimeoutMinutes")
       .default(5)
@@ -135,11 +145,13 @@ export const eventMapLocationTable = pgTable(
 export const eventMapTable = pgTable(
   "EventMap",
   {
+    retiredAt: timestampMs("retiredAt"),
     id: text("id").notNull().primaryKey(),
     heroNpcId: text("heroNpcId").notNull(),
     locationId: text("locationId"),
     mapId: integer("mapId").notNull(),
     mapName: text("mapName").notNull(),
+    spotOverrides: jsonb("spotOverrides").$type<number[][]>(),
     ...auditTimestamps(),
   },
   (table) => [
@@ -211,6 +223,7 @@ export const eventMapCoverageGapTable = pgTable(
 export const eventMapAssignmentHistoryTable = pgTable(
   "EventMapAssignmentHistory",
   {
+    acceptedRelief: boolean("acceptedRelief").default(false),
     id: text("id").notNull().primaryKey(),
     mapId: text("mapId").notNull(),
     heroNpcId: text("heroNpcId").notNull(),
@@ -252,12 +265,46 @@ export const eventMapAssignmentHistoryTable = pgTable(
 export const eventHeroNpcTable = pgTable(
   "EventHeroNpc",
   {
+    retiredAt: timestampMs("retiredAt"),
     id: text("id").notNull().primaryKey(),
     eventId: text("eventId").notNull(),
     npcId: integer("npcId"),
     npcName: text("npcName").notNull(),
     npcIcon: text("npcIcon"),
     npcLvl: integer("npcLvl"),
+    npcType: text("npcType", {
+      enum: ["EVENT_HERO", "HERO", "TITAN", "ELITE2"],
+    })
+      .notNull()
+      .default("EVENT_HERO"),
+    guardMode: text("guardMode", {
+      enum: ["ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC"],
+    })
+      .notNull()
+      .default("ASSIGNED"),
+    pointsMultiplier: doublePrecision("pointsMultiplier").notNull().default(1),
+    firstSpawnEligibility: text("firstSpawnEligibility", {
+      enum: ["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"],
+    })
+      .notNull()
+      .default("ASSIGNED"),
+    firstSpawnPoints: doublePrecision("firstSpawnPoints"),
+    scoringRules: jsonb("scoringRules").$type<JsonValue>(),
+    expiryPolicy: text("expiryPolicy", { enum: ["HOLD", "RESTART", "REVIEW"] })
+      .notNull()
+      .default("HOLD"),
+    settlementPolicy: text("settlementPolicy", {
+      enum: ["BOTH", "KILL", "EFFORT"],
+    })
+      .notNull()
+      .default("BOTH"),
+    rollover: text("rollover", { enum: ["CLEAR", "KEEP", "CONFIRM"] })
+      .notNull()
+      .default("CLEAR"),
+    patrolFreshMinutes: integer("patrolFreshMinutes").notNull().default(5),
+    lateToleranceMinutes: integer("lateToleranceMinutes").default(60),
+    minCharacterLevel: integer("minCharacterLevel"),
+    maxCharacterLevel: integer("maxCharacterLevel"),
     createdAt: createdAt(),
   },
   (table) => [
@@ -280,11 +327,19 @@ export const eventPresenceLogTable = pgTable(
     id: text("id").notNull().primaryKey(),
     mapId: text("mapId").notNull(),
     memberId: integer("memberId").notNull(),
+    sessionId: text("sessionId"),
+    characterId: integer("characterId"),
+    characterLevel: integer("characterLevel"),
+    disconnected: boolean("disconnected").notNull().default(false),
+    eligible: boolean("eligible").notNull().default(false),
     isAfk: boolean("isAfk").notNull(),
     startedAt: timestampMs("startedAt").defaultNow().notNull(),
     endedAt: timestampMs("endedAt"),
   },
   (table) => [
+    uniqueIndex("EventPresenceLog_session_start")
+      .on(table.mapId, table.memberId, table.sessionId, table.startedAt)
+      .where(sql`${table.sessionId} IS NOT NULL`),
     index("EventPresenceLog_mapId_memberId_idx").on(
       table.mapId,
       table.memberId,
@@ -314,11 +369,32 @@ export const eventPresenceLogTable = pgTable(
   ],
 );
 
+export const eventScoringRevisionTable = pgTable(
+  "EventScoringRevision",
+  {
+    id: text("id").primaryKey(),
+    eventId: text("eventId")
+      .notNull()
+      .references(() => eventTable.id, { onDelete: "cascade" }),
+    config: jsonb("config").$type<JsonValue>().notNull(),
+    createdAt: timestampMs("createdAt").notNull().defaultNow(),
+  },
+  (table) => [index("EventScoringRevision_eventId").on(table.eventId)],
+);
+
 export const eventHeroKillTable = pgTable(
   "EventHeroKill",
   {
+    scoringRevisionId: text("scoringRevisionId").references(
+      () => eventScoringRevisionTable.id,
+    ),
     id: text("id").notNull().primaryKey(),
     heroNpcId: text("heroNpcId").notNull(),
+    verificationDueAt: timestampMs("verificationDueAt"),
+    scoringEvidence: jsonb("scoringEvidence").$type<JsonValue>(),
+    outcome: text("outcome", { enum: ["KILL", "EFFORT"] })
+      .notNull()
+      .default("KILL"),
     killedAt: timestampMs("killedAt").defaultNow().notNull(),
     minSpawnTimeAtKill: timestampMs("minSpawnTimeAtKill").notNull(),
     maxSpawnTimeAtKill: timestampMs("maxSpawnTimeAtKill").notNull(),
@@ -327,6 +403,9 @@ export const eventHeroKillTable = pgTable(
     windowKey: text("windowKey"),
   },
   (table) => [
+    index("EventHeroKill_verificationDueAt_idx")
+      .on(table.verificationDueAt)
+      .where(sql`${table.verificationDueAt} is not null`),
     uniqueIndex("EventHeroKill_heroNpcId_windowKey_isManualClose_key").on(
       table.heroNpcId,
       table.windowKey,
@@ -519,7 +598,14 @@ export const eventRespawnWindowSummaryTable = pgTable(
 
 export const eventMapToMemberTable = pgTable(
   "_EventMapToMember",
-  { A: text("A").notNull(), B: integer("B").notNull() },
+  {
+    A: text("A").notNull(),
+    B: integer("B").notNull(),
+    reconfirmBy: timestampMs("reconfirmBy"),
+    reliefId: text("reliefId"),
+    reliefTo: integer("reliefTo"),
+    reliefExpiresAt: timestampMs("reliefExpiresAt"),
+  },
   (table) => [
     primaryKey({
       columns: [table.A, table.B],
@@ -539,4 +625,51 @@ export const eventMapToMemberTable = pgTable(
       "cascade",
     ),
   ],
+);
+
+export const eventWindowTable = pgTable(
+  "EventWindow",
+  {
+    scoringRevisionId: text("scoringRevisionId").references(
+      () => eventScoringRevisionTable.id,
+    ),
+    id: text("id").primaryKey(),
+    heroNpcId: text("heroNpcId")
+      .notNull()
+      .references(() => eventHeroNpcTable.id, { onDelete: "cascade" }),
+    openedAt: timestampMs("openedAt").notNull(),
+    minSpawnTime: timestampMs("minSpawnTime").notNull(),
+    maxSpawnTime: timestampMs("maxSpawnTime").notNull(),
+    isFirst: boolean("isFirst").notNull().default(false),
+    expiryAppliedAt: timestampMs("expiryAppliedAt"),
+    closedAt: timestampMs("closedAt"),
+    outcome: text("outcome", {
+      enum: ["KILL", "CANCELLED", "EFFORT", "REVIEW"],
+    }),
+    actorMemberId: integer("actorMemberId").notNull(),
+    resolvedBy: integer("resolvedBy"),
+    reason: text("reason"),
+  },
+  (table) => [
+    uniqueIndex("EventWindow_active")
+      .on(table.heroNpcId)
+      .where(sql`${table.closedAt} IS NULL AND ${table.outcome} IS NULL`),
+    index("EventWindow_history").on(table.heroNpcId, table.openedAt),
+  ],
+);
+
+export const eventActionTable = pgTable(
+  "EventAction",
+  {
+    id: serial("id").primaryKey(),
+    guildId: text("guildId")
+      .notNull()
+      .references(() => guildTable.id, { onDelete: "cascade" }),
+    eventId: text("eventId").notNull(),
+    actorId: integer("actorId").notNull(),
+    action: text("action").notNull(),
+    heroId: text("heroId"),
+    at: timestampMs("at").defaultNow().notNull(),
+  },
+  (t) => [index("EventAction_eventId_id_idx").on(t.eventId, t.id)],
 );

@@ -94,7 +94,8 @@ without inventing values.
 ### HTTP contracts
 
 - **`ClaimHeroSightingRequest`** (`apps/api/src/contracts/hero-sightings/schemas.ts`), **`MAX_MEMBER_ID`** (`apps/api/src/contracts/shared.ts`) and **`MAX_TIMER_NPC_ID`** (`apps/api/src/contracts/timers/schemas.ts`): ids backed by PostgreSQL `integer` columns are bounded in the request schema, so an oversized id fails validation with a 400 instead of failing the query with a 500.
-- **`EventWrappedHeroCoverageDto`** (`apps/api/src/events/wrapped/event-wrapped.model.ts`): event wrapped DTOs are type aliases, not interfaces, because the response schema allows extra JSON keys and only a type alias is assignable to that index signature.
+- **Event evidence** keeps one versioned basis per settlement with relative millisecond intervals and concurrency peaks. Reuse shared rule revisions. Compact only covered raw observations after recording evidence and summaries. Preserve open sessions, pending reviews and unmatched historical visits. The analytical report reads the retained facts and distinguishes missing history from zero activity.
+- **World maps** store confirmed catalog geometry, gateways and spawn data once per map. Two distinct Users must report matching content within seven days. Four expiring vote slots per map separate packets with and without gateways or spawns. A partial report cannot clear those lists. The public atlas omits images and spawn payloads. Organization overrides, routes, assignments and live positions stay outside this projection.
 - **`EventsHandlers`** (`apps/api/src/http-api/handlers/events/events.handlers.ts`): the spread order of the handler groups is the route registration order, so it is kept when groups are added or moved.
 
 ### HTTP error contract

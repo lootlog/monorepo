@@ -1,3 +1,4 @@
+import { EventAssignmentFields } from "./event-assignment-fields";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
@@ -10,16 +11,12 @@ export interface EventSettingsFormData {
   name: string;
   startsAt: string;
   endsAt: string;
+  signupOpensAt: string;
+  rankingPeriod: "WEEKLY" | "MONTHLY" | "LIFETIME";
   assignmentTimeoutMinutes: number;
   participationConfirmationMinutes: number;
   mapAssignmentCap: number;
 }
-
-const assignmentFields = [
-  ["assignmentTimeoutMinutes", "assignmentTimeout"],
-  ["participationConfirmationMinutes", "participationConfirmation"],
-  ["mapAssignmentCap", "mapAssignmentCap"],
-] as const;
 
 export function EventSettingsFields({
   register,
@@ -50,7 +47,7 @@ export function EventSettingsFields({
             )}
           </div>
           <div className="grid gap-3 @[36rem]/settings:grid-cols-2">
-            {(["startsAt", "endsAt"] as const).map((field) => (
+            {(["startsAt", "endsAt", "signupOpensAt"] as const).map((field) => (
               <div key={field} className="min-w-0 space-y-2">
                 <Label htmlFor={`${prefix}-${field}`}>
                   {t(`events.settings.${field}`)}
@@ -76,35 +73,13 @@ export function EventSettingsFields({
         id="event-settings-assignments"
         title={t("events.settings.sections.assignments")}
       >
-        <div className="grid gap-4 @[46rem]/settings:grid-cols-3">
-          {assignmentFields.map(([field, label]) => (
-            <div
-              key={field}
-              className="grid content-start gap-2 @[46rem]/settings:row-span-3 @[46rem]/settings:grid-rows-subgrid"
-            >
-              <Label htmlFor={`${prefix}-${field}`}>
-                {t(`events.settings.${label}`)}
-              </Label>
-              {register ? (
-                <Input
-                  type="number"
-                  min={0}
-                  id={`${prefix}-${field}`}
-                  aria-describedby={`${prefix}-${field}-description`}
-                  {...register(field, { valueAsNumber: true })}
-                />
-              ) : (
-                <Skeleton className="h-9 w-full" />
-              )}
-              <p
-                id={`${prefix}-${field}-description`}
-                className="text-xs text-muted-foreground"
-              >
-                {t(`events.settings.${label}Description`)}
-              </p>
-            </div>
-          ))}
-        </div>
+        <EventAssignmentFields
+          input={
+            register
+              ? (field) => register(field, { valueAsNumber: true })
+              : undefined
+          }
+        />{" "}
       </BandSection>
     </div>
   );

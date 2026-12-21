@@ -1,0 +1,204 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { expect, it, onTestFinished } from "vitest";
+import { createRealtimeTest } from "@/test/realtime-test";
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
+import { useNpcsStore } from "@/store/npcs.store";
+import { useObservedWorldMap } from "@/processors/world-map-processor";
+import { TimerPatrol } from "./timer-patrol";
+import { createTimerFixture } from "@/test/timer-fixtures";
+import { queryKeys } from "@/lib/query-keys";
+import { EventPatrol } from "./event-patrol";
+
+it("reports only visible regular hero spots after NPC initialization and shows the shared progress", async () => {
+  const test = createRealtimeTest();
+  const cycle = "2026-12-01T14:00:00Z";
+  const stamp = Date.parse(cycle) - 10000;
+
+  const points: [number, number][] = [
+    [1, 2],
+    [5, 4],
+    [12, 3],
+    [13, 2],
+    [1, 18],
+  ];
+
+  const encoded = points.map(([x, y]) => y * 1024 + x);
+  setTestRuntimeGame({
+    hero: { level: 50 },
+    map: { id: 3325, name: "Grota", visibility: 30 },
+  });
+  useNpcsStore.getState().clearNpcs(true);
+  useObservedWorldMap.setState({
+    map: {
+      mapId: 3325,
+      name: "Grota",
+      width: 64,
+      height: 64,
+      file: "grota.jpg",
+      gateways: [],
+      spawns: [{ kind: "HERO", lvl: 50, name: "Młody Smok", pos: points }],
+    },
+  });
+  onTestFinished(() => {
+    useObservedWorldMap.setState({ map: null });
+    useNpcsStore.getState().clearNpcs();
+  });
+
+  const target = {
+    guildId: "guild-1",
+    eventId: "ev",
+    heroId: "dragon",
+    world: "luvia",
+  };
+
+  const patrol = (spotOverrides: number[][] | null) => (
+    <EventPatrol
+      guildId={target.guildId}
+      name="Młody Smok"
+      level={50}
+      type="HERO"
+      cycle={cycle}
+      target={target}
+      spotOverrides={spotOverrides}
+    />
+  );
+
+  const { rerender } = render(patrol(null), { wrapper: test.wrapper });
+  test.open();
+  await test.join(["guild-1"], undefined, [], true);
+
+  const patrols = () =>
+    test.wire.frames.flatMap((frame) =>
+      "type" in frame && frame.type === "event.patrol" ? [frame] : [],
+    );
+
+  await waitFor(() => expect(patrols()).toHaveLength(1));
+  const snapshot = patrols()[0];
+
+  if (!snapshot?.requestId) throw new Error("Missing patrol snapshot");
+  const actor = { userId: "user", name: "Guard", at: stamp };
+  act(() =>
+    test.wire.receive({
+      v: 1,
+      requestId: snapshot.requestId,
+      status: "success",
+      data: { at: stamp, records: [] },
+    }),
+  );
+  await screen.findByText("Widoczne punkty 0 / 5");
+  expect(patrols().map((frame) => frame.data.action)).toEqual(["snapshot"]);
+  act(() => useNpcsStore.getState().replaceNpcs([]));
+  await waitFor(() => expect(patrols()).toHaveLength(2));
+  const observation = patrols()[1];
+
+  if (!observation?.requestId) throw new Error("Missing observation");
+  expect(observation.data).toMatchObject({
+    action: "observe",
+    world: "luvia",
+    mapId: 3325,
+    points: encoded.slice(0, 3),
+    required: encoded,
+  });
+
+  const polling = test.queryClient.refetchQueries({
+    queryKey: ["/guilds/guild-1/events/patrol"],
+  });
+
+  await waitFor(() => expect(patrols()).toHaveLength(3));
+  const pending = patrols()[2];
+
+  if (!pending?.requestId) throw new Error("Missing in-flight snapshot");
+  act(() =>
+    test.wire.receive({
+      v: 1,
+      requestId: observation.requestId,
+      status: "success",
+      data: {
+        at: stamp + 1,
+        records: [
+          { ...actor, kind: "visit" },
+          ...encoded
+            .slice(0, 4)
+            .map((point) => ({ ...actor, point, kind: "point" as const })),
+        ],
+      },
+    }),
+  );
+  expect(await screen.findByText("Widoczne punkty 4 / 5")).toBeVisible();
+  await act(async () => {
+    test.wire.receive({
+      v: 1,
+      requestId: pending.requestId,
+      status: "success",
+      data: { at: stamp, records: [] },
+    });
+    await polling;
+  });
+  rerender(patrol(null));
+  expect(screen.getByText("Widoczne punkty 4 / 5")).toBeVisible();
+  rerender(patrol([]));
+  expect(screen.queryByText(/Widoczne punkty/)).toBeNull();
+  rerender(
+    patrol([
+      [1, 2],
+      [64, 3],
+    ]),
+  );
+  expect(screen.queryByText(/Widoczne punkty/)).toBeNull();
+  rerender(
+    patrol([
+      [1, 2],
+      [4, 3],
+      [20, 5],
+    ]),
+  );
+  expect(screen.getByText("Widoczne punkty 1 / 3")).toBeVisible();
+  await waitFor(() => expect(patrols()).toHaveLength(4));
+  expect(patrols()[3]?.data).toMatchObject({
+    action: "observe",
+    points: [3076],
+    required: [2049, 3076, 5140],
+    target: { eventId: "ev", heroId: "dragon" },
+  });
+  rerender(patrol(null));
+  expect(screen.getByText("Widoczne punkty 4 / 5")).toBeVisible();
+});
+
+it("follows a shared timer's next cycle and closes when only another Organization retains it", async () => {
+  const test = createRealtimeTest();
+  const timer = createTimerFixture();
+  const key = queryKeys.timers(timer.world);
+  setTestRuntimeGame({
+    hero: { level: 120 },
+    map: { id: 123, name: "Grota", visibility: 30 },
+  });
+  const other = { ...timer, guildId: "other" };
+  test.queryClient.setQueryData(key, [other, timer]);
+  render(<TimerPatrol timer={timer} />, { wrapper: test.wrapper });
+  test.open();
+  await test.join([timer.guildId], undefined, [], true);
+
+  const cycles = () =>
+    test.wire.frames.flatMap((frame) =>
+      "type" in frame &&
+      frame.type === "event.patrol" &&
+      frame.data.action === "snapshot"
+        ? [frame.data.cycle]
+        : [],
+    );
+
+  const first = Date.parse(timer.maxSpawnTime);
+  await waitFor(() => expect(cycles()).toEqual([first]));
+  const next = first + 3600000;
+  act(() => {
+    test.queryClient.setQueryData(key, [
+      other,
+      { ...timer, maxSpawnTime: new Date(next).toISOString() },
+    ]);
+  });
+  await waitFor(() => expect(cycles()).toEqual([first, next]));
+  act(() => {
+    test.queryClient.setQueryData(key, [other]);
+  });
+  expect(await screen.findByText("Brak otwartego okna")).toBeVisible();
+});

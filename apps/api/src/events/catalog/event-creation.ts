@@ -1,20 +1,18 @@
+import { recordEventAction } from "#src/events/event-audit";
+import { insertTargets, invalidTargets } from "./event-target-values.js";
 import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
 import { eventReadCacheScope } from "#src/events/catalog/event-read-cache.service";
+import { DEFAULT_ADVANCED_EVENT_SCORING_RULES } from "@lootlog/domain/scoring";
 import {
-  DEFAULT_ADVANCED_EVENT_SCORING_RULES,
   normalizeEventScoringMode,
   normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
+} from "@lootlog/domain/scoring-normalization";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  eventHeroNpcTable,
-  eventMapTable,
-  eventTable,
-} from "#src/database/drizzle/event.schema";
+import { eventTable } from "#src/database/drizzle/event.schema";
 import type { RedisService } from "#src/redis/redis.service";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import type { CreateEventRequest } from "#src/contracts/events/schemas";
@@ -37,6 +35,7 @@ export const makeEventCreation =
     const normalized = Effect.try({
       try: () => {
         const {
+          signupOpensAt,
           startsAt,
           endsAt,
           heroNpcs,
@@ -58,7 +57,10 @@ export const makeEventCreation =
         const trimmedRulebook = rulebookMarkdown?.trim();
 
         return {
-          eventData,
+          eventData: {
+            ...eventData,
+            signupOpensAt: signupOpensAt ? new Date(signupOpensAt) : null,
+          },
           startDate,
           endDate,
           heroNpcs: heroNpcs ?? [],
@@ -87,6 +89,9 @@ export const makeEventCreation =
 
     return Effect.gen(function* () {
       const input = yield* normalized;
+      const invalid = invalidTargets(input.heroNpcs);
+
+      if (invalid) return yield* invalid;
       const eventId = Bun.randomUUIDv7();
 
       const created = yield* database
@@ -117,53 +122,22 @@ export const makeEventCreation =
               });
             }
 
-            const heroes = [];
+            const heroes = yield* insertTargets(
+              transaction,
+              eventId,
+              input.heroNpcs,
+              event.updatedAt,
+            );
 
-            for (const hero of input.heroNpcs) {
-              const heroId = Bun.randomUUIDv7();
-
-              const heroRows = yield* transaction
-                .insert(eventHeroNpcTable)
-                .values({
-                  id: heroId,
-                  eventId,
-                  npcId: hero.npcId ?? null,
-                  npcName: hero.npcName,
-                })
-                .returning();
-
-              const createdHero = heroRows[0];
-
-              if (!createdHero) continue;
-
-              const maps =
-                hero.maps.length === 0
-                  ? []
-                  : yield* transaction
-                      .insert(eventMapTable)
-                      .values(
-                        hero.maps.map((map) => ({
-                          id: Bun.randomUUIDv7(),
-                          heroNpcId: heroId,
-                          mapId: map.mapId,
-                          mapName: map.mapName,
-                          updatedAt: new Date(),
-                        })),
-                      )
-                      .returning();
-
-              heroes.push({
-                ...createdHero,
-                maps: maps.map((map) => ({ ...map, assignedMembers: [] })),
-              });
-            }
+            yield* recordEventAction(transaction, { eventId });
 
             return { ...event, heroNpcs: heroes };
           }),
         )
         .pipe(
           Effect.mapError((cause) =>
-            cause instanceof OperationError
+            cause instanceof OperationError ||
+            cause instanceof InvalidRequestError
               ? cause
               : new OperationError({
                   operation: "events.create.transaction",
@@ -181,7 +155,7 @@ export const makeEventCreation =
           ),
         );
 
-      if (onEventCreated) {
+      if (onEventCreated && created.status === "PUBLISHED") {
         yield* onEventCreated({
           id: created.id,
           guildId: guild.id,

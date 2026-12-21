@@ -26,8 +26,8 @@ const renderActions = ({
       t={i18n.t}
       event={createEventOverview()}
       eventId="event-1"
-      setRulesDialogOpen={vi.fn()}
-      setSummaryDialogOpen={vi.fn()}
+      canScore={false}
+      changeStatus={vi.fn()}
       isPinPending={() => false}
       eventIsPinned={false}
       pinActionLabel="events.pinEvent"
@@ -48,14 +48,25 @@ describe("EventHeaderActions", () => {
   afterEach(cleanup);
 
   it("hides event management from a member who cannot manage the event", () => {
-    renderActions({ canManage: false, canDeleteEvent: true });
+    renderActions({ canManage: false, canDeleteEvent: false });
 
     expect(
       screen.queryByRole("button", { name: "events.header.manage" }),
     ).toBeNull();
   });
 
-  it("lets a manager edit and end the event, and only an admin delete it", async () => {
+  it("lets a deletion-only role request deletion without editing or resuming", async () => {
+    const handlers = renderActions({ canManage: false, canDeleteEvent: true });
+    fireEvent.click(
+      screen.getByRole("button", { name: "events.header.manage" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "events.delete" }),
+    );
+    expect(handlers.setDeleteDialogOpen).toHaveBeenCalledWith(true);
+  });
+
+  it("lets a manager edit and end without granting deletion", async () => {
     const handlers = renderActions({ canManage: true, canDeleteEvent: false });
 
     const openMenu = () =>

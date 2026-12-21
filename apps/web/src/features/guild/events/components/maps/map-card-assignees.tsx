@@ -1,3 +1,4 @@
+import { onEventMap } from "./map-status";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
@@ -11,7 +12,7 @@ import {
 } from "../../hooks/use-window-status";
 
 type MapCardAssigneesProps = {
-  map: Pick<EventMap, "mapName" | "assignedMembers">;
+  map: Pick<EventMap, "mapId" | "mapName" | "assignedMembers">;
   presenceData: Map<string, PlayerPresence[]> | undefined;
   windowStatus: WindowStatus;
 };
@@ -39,8 +40,8 @@ export const MapCardAssignees = ({
         {displayedAssignedMembers.map((member) => {
           const memberPlayers = presenceData?.get(member.userId) ?? [];
 
-          const playerOnThisMap = memberPlayers.find(
-            (player) => player.mapName === map.mapName,
+          const playerOnThisMap = memberPlayers.find((player) =>
+            onEventMap(map, player),
           );
 
           const isOnMap = Boolean(playerOnThisMap);

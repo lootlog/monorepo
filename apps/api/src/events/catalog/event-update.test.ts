@@ -1,3 +1,6 @@
+import { EventAuditAction } from "#src/events/event-audit";
+import { makeEventLocationMutations } from "#src/events/catalog/event-location-mutations";
+import { OperationError } from "@lootlog/instrumentation/operation";
 import { Capability } from "@lootlog/schema/permissions";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { describe, expect, it } from "bun:test";
@@ -5,7 +8,11 @@ import { Effect, Schema } from "effect";
 import { asc, eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
+  eventActionTable,
+  eventMapLocationTable,
   eventHeroKillTable,
+  eventWindowTable,
+  eventScoringRevisionTable,
   eventKillPointTable,
   eventMapAssignmentHistoryTable,
   eventMapCoverageGapTable,
@@ -93,7 +100,6 @@ describe("event update Effect module", () => {
         database,
         {
           invalidateScopes: () => Effect.void,
-          deleteByPattern: () => Effect.succeed(0),
         },
         catalog,
       );
@@ -144,7 +150,6 @@ type DatabaseBoundary = Awaited<ReturnType<typeof createDatabaseBoundary>>;
 describe("event hero list history", () => {
   const redis = {
     invalidateScopes: () => Effect.void,
-    deleteByPattern: () => Effect.succeed(0),
   };
 
   const managePolicy = createAccessPolicy({
@@ -264,6 +269,86 @@ describe("event hero list history", () => {
       await boundary.dispose();
     }
   };
+
+  it("rolls back an event mutation when the audit insert fails and records a successful retry once", () =>
+    withSeededEvent(async (boundary) => {
+      const db = boundary.database;
+      const mutations = makeEventLocationMutations(db, redis);
+
+      const save = (guildId: string) =>
+        boundary.run(
+          mutations
+            .createLocation({ id: "guild-1" }, "event-1", "hero-a", {
+              name: "Sektor",
+            })
+            .pipe(
+              Effect.provideService(EventAuditAction, {
+                guildId,
+                eventId: "event-1",
+                actorId: 1,
+                action: "createEventLocation",
+              }),
+            ),
+        );
+
+      await expect(save("missing-guild")).rejects.toBeInstanceOf(
+        OperationError,
+      );
+      expect(
+        await boundary.run(db.select().from(eventMapLocationTable)),
+      ).toHaveLength(0);
+      await save("guild-1");
+      expect(
+        await boundary.run(db.select().from(eventMapLocationTable)),
+      ).toHaveLength(1);
+      expect(await boundary.run(db.select().from(eventActionTable))).toEqual([
+        expect.objectContaining({
+          guildId: "guild-1",
+          eventId: "event-1",
+          actorId: 1,
+          heroId: "hero-a",
+          action: "createEventLocation",
+        }),
+      ]);
+    }));
+
+  it("keeps a removed map's membership boundary until its window is resolved", () =>
+    withSeededEvent(async (boundary) => {
+      const db = boundary.database;
+      const mutations = makeEventCatalogMutations(db, redis);
+      const now = new Date("2026-09-02T10:00:00.000Z");
+      await boundary.run(
+        db.insert(eventWindowTable).values({
+          id: "active",
+          heroNpcId: "hero-a",
+          actorMemberId: 1,
+          openedAt: now,
+          minSpawnTime: now,
+          maxSpawnTime: new Date(now.getTime() + 60000),
+        }),
+      );
+      await boundary.run(
+        mutations.deleteMap({ id: "guild-1" }, "event-1", "map-a", "hero-a"),
+      );
+
+      const restore = () =>
+        boundary.run(
+          mutations.addMap(
+            { id: "guild-1" },
+            "event-1",
+            "hero-a",
+            storedHeroList[0].maps[0],
+          ),
+        );
+
+      await expect(restore()).rejects.toBeInstanceOf(InvalidRequestError);
+      await boundary.run(
+        db
+          .update(eventWindowTable)
+          .set({ closedAt: now, outcome: "CANCELLED" }),
+      );
+      expect((await restore()).id).toBe("map-a");
+    }));
 
   const readHistory = (boundary: DatabaseBoundary) => {
     const { database } = boundary;
@@ -455,8 +540,9 @@ describe("event hero list history", () => {
       }),
   );
 
-  it("deletes a hero with its history and ranking while keeping other heroes", () =>
+  it("retires a target without deleting its past kills, credits, assignments or rankings", () =>
     withSeededEvent(async (boundary) => {
+      const history = await readHistory(boundary);
       await boundary.run(
         makeEventCatalogMutations(boundary.database, redis).deleteHero(
           { id: "guild-1" },
@@ -464,26 +550,47 @@ describe("event hero list history", () => {
           "hero-a",
         ),
       );
+      expect(await readHistory(boundary)).toEqual(history);
 
-      expect(await readHistory(boundary)).toEqual({
-        kills: ["kill-b"],
-        points: ["point-b"],
-        assignments: ["assignment-b"],
-        rankings: [{ heroNpcName: "Mietek", totalPoints: 10 }],
+      const read = makeEventsCatalogRead(boundary.database, {
+        getOrSetJson: (options) => options.factory,
       });
-      expect((await readCatalog(boundary)).maps).toEqual([
-        { id: "map-b", heroNpcId: "hero-b", mapId: 200, mapName: "Jaskinia" },
-      ]);
+
+      const current = await boundary.run(
+        read.getEventMaps({ id: "guild-1" }, "event-1", [], managePolicy),
+      );
+
+      expect(current.heroNpcs.map((hero) => hero.id)).toEqual(["hero-b"]);
+
+      const restore = (allowed: boolean) =>
+        boundary.run(
+          makeEventCatalogMutations(boundary.database, redis).addHero(
+            { id: "guild-1" },
+            "event-1",
+            { npcName: "Kotołak", maps: [{ mapId: 100, mapName: "Las" }] },
+            () => allowed,
+          ),
+        );
+
+      await expect(restore(false)).rejects.toBeInstanceOf(
+        ResourceConflictError,
+      );
+      const restored = await restore(true);
+      expect(restored).toMatchObject({ id: "hero-a", npcId: 10 });
+      expect(restored?.maps).toHaveLength(1);
+      expect(await readHistory(boundary)).toEqual(history);
     }));
 
   it("adds kill points to rankings only while the kill still exists", () =>
     withSeededEvent(async (boundary) => {
       await boundary.run(
-        makeEventCatalogMutations(boundary.database, redis).deleteHero(
-          { id: "guild-1" },
-          "event-1",
-          "hero-a",
-        ),
+        boundary.database
+          .delete(eventHeroKillTable)
+          .where(eq(eventHeroKillTable.id, "kill-a")),
+      );
+
+      const previous = (await readHistory(boundary)).rankings.filter(
+        (row) => row.heroNpcName !== "Mietek",
       );
 
       const store = makeEventPointsStore(boundary.database);
@@ -504,7 +611,166 @@ describe("event hero list history", () => {
       expect(await addKill("kill-a")).toBe(false);
       expect(await addKill("kill-b")).toBe(true);
       expect((await readHistory(boundary)).rankings).toEqual([
+        ...previous,
         { heroNpcName: "Mietek", totalPoints: 20 },
+      ]);
+    }));
+
+  it("applies points only to the selected open window and preserves evidence, reviews and settled scores", () =>
+    withSeededEvent(async (boundary) => {
+      const db = boundary.database;
+      const history = await readHistory(boundary);
+      const now = new Date("2026-09-02T10:00:00.000Z");
+
+      const base = {
+        heroNpcId: "hero-a",
+        actorMemberId: 1,
+        openedAt: now,
+        minSpawnTime: now,
+        maxSpawnTime: new Date(now.getTime() + 60000),
+      };
+
+      await boundary.run(
+        db.insert(eventWindowTable).values([
+          { ...base, id: "active" },
+          { ...base, id: "pending", outcome: "REVIEW" },
+          { ...base, id: "done", closedAt: now, outcome: "KILL" },
+        ]),
+      );
+      const mutations = makeEventCatalogMutations(db, redis);
+
+      const update = (id: string, multiplier: number) =>
+        boundary.run(
+          mutations.updateHero({ id: "guild-1" }, "event-1", "hero-a", {
+            npcName: storedHeroList[0].npcName,
+            applyScoringToWindowId: id,
+            guardMode: "AUTOMATIC",
+            firstSpawnEligibility: "ON_MAP",
+            minCharacterLevel: 90,
+            rollover: "KEEP",
+            firstSpawnPoints: 5,
+            pointsMultiplier: multiplier,
+          }),
+        );
+
+      await update("active", 3);
+      await update("active", 4);
+
+      for (const id of ["done", "pending", "replaced"])
+        await expect(update(id, 6)).rejects.toBeInstanceOf(
+          ResourceConflictError,
+        );
+
+      const rows = await boundary.run(
+        db
+          .select({
+            id: eventWindowTable.id,
+            config: eventScoringRevisionTable.config,
+          })
+          .from(eventWindowTable)
+          .leftJoin(
+            eventScoringRevisionTable,
+            eq(
+              eventScoringRevisionTable.id,
+              eventWindowTable.scoringRevisionId,
+            ),
+          )
+          .orderBy(eventWindowTable.id),
+      );
+
+      expect(rows).toMatchObject([
+        {
+          id: "active",
+          config: {
+            multiplier: 4,
+            fixed: 5,
+            guardMode: "ASSIGNED",
+            firstSpawnEligibility: "ASSIGNED",
+            minCharacterLevel: null,
+            rollover: "CLEAR",
+          },
+        },
+        { id: "done", config: null },
+        {
+          id: "pending",
+          config: { multiplier: 1, fixed: null, guardMode: "ASSIGNED" },
+        },
+      ]);
+      expect(
+        await boundary.run(
+          db
+            .select()
+            .from(eventHeroNpcTable)
+            .where(eq(eventHeroNpcTable.id, "hero-a")),
+        ),
+      ).toMatchObject([{ guardMode: "AUTOMATIC", pointsMultiplier: 4 }]);
+      expect(await readHistory(boundary)).toEqual(history);
+    }));
+
+  it("applies event-wide scoring to unchanged visible windows only and rejects stale previews atomically", () =>
+    withSeededEvent(async (boundary) => {
+      const db = boundary.database;
+      const now = new Date("2026-09-02T10:00:00Z");
+      await boundary.run(
+        db.insert(eventWindowTable).values(
+          ["a", "b"].map((key) => ({
+            id: key,
+            heroNpcId: "hero-" + key,
+            actorMemberId: 1,
+            openedAt: now,
+            minSpawnTime: now,
+            maxSpawnTime: new Date(now.getTime() + 60000),
+          })),
+        ),
+      );
+
+      const update = makeEventUpdate(
+        db,
+        redis,
+        makeEventsCatalogRead(db, {
+          getOrSetJson: (options) => options.factory,
+        }),
+      );
+
+      const save = (ids: string[]) =>
+        boundary.run(
+          update(
+            { id: "guild-1" },
+            "event-1",
+            { scoringMode: "ADVANCED", applyScoringToWindowIds: ids },
+            [],
+            managePolicy,
+          ),
+        );
+
+      await expect(save(["a", "stale"])).rejects.toBeInstanceOf(
+        InvalidRequestError,
+      );
+      expect(
+        await boundary.run(db.select().from(eventScoringRevisionTable)),
+      ).toEqual([]);
+      await save(["b"]);
+
+      const rows = await boundary.run(
+        db
+          .select({
+            id: eventWindowTable.id,
+            config: eventScoringRevisionTable.config,
+          })
+          .from(eventWindowTable)
+          .innerJoin(
+            eventScoringRevisionTable,
+            eq(
+              eventScoringRevisionTable.id,
+              eventWindowTable.scoringRevisionId,
+            ),
+          )
+          .orderBy(eventWindowTable.id),
+      );
+
+      expect(rows).toMatchObject([
+        { id: "a", config: { scoringMode: "SIMPLE" } },
+        { id: "b", config: { scoringMode: "ADVANCED" } },
       ]);
     }));
 

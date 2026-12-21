@@ -100,16 +100,14 @@ export const writeGuildTimer = (
 
       yield* ports.invalidateList(guildId);
 
-      if (
-        Predicate.isTagged(result, "Created") &&
-        result.migratedSyntheticNpcId !== null &&
-        result.migratedSyntheticTimerKey !== null
-      ) {
+      for (const { npcId, timerKey } of Predicate.isTagged(result, "Created")
+        ? result.migrated
+        : []) {
         const deletion = {
           guildId,
           world: payload.world,
-          npcId: result.migratedSyntheticNpcId,
-          timerKey: result.migratedSyntheticTimerKey,
+          npcId,
+          timerKey,
           routing: {
             tier: getNpcRoutingTier(makeNpc(payload)),
             npcLevel: payload.npc.lvl,

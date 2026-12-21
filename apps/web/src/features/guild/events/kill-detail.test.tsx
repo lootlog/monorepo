@@ -1,3 +1,4 @@
+import { Capability } from "@lootlog/schema/permissions";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -44,10 +45,9 @@ async function renderDetail() {
     data: null,
     error: null,
   });
-  client.setQueryData(
-    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
-    [],
-  );
+  client.setQueryData(getGetGuildPermissionsQueryKey({ guildId: "guild-1" }), [
+    Capability.LOOTLOG_LOOTS_READ,
+  ]);
   onTestFinished(
     configureApiClients({
       main: {
@@ -73,7 +73,15 @@ async function renderDetail() {
                   mapName: "Pradawne Wzgórze",
                   numericMapId: 123,
                   assignments: [],
-                  gaps: [],
+                  gaps: [
+                    {
+                      id: "gap-1",
+                      gapType: "UNASSIGNED",
+                      startedAt: "2026-08-12T08:00:00.000Z",
+                      endedAt: "2026-08-12T09:00:00.000Z",
+                      durationSeconds: 3600,
+                    },
+                  ],
                 },
               ]),
             );
@@ -227,6 +235,24 @@ describe("KillDetail states", () => {
     expect(await screen.findByText("events.killDetail.noLoots")).toBeTruthy();
   });
 
+  it("caps coverage at maximum even when a later kill was accepted", async () => {
+    detail.kill.killedAt = "2026-08-12T11:00:00.000Z";
+    detail.kill.respawnDurationSeconds = 7200;
+    detail.kill.resolvedAfterMaxSpawnTimeMs = 3600000;
+    await renderDetail();
+    await screen.findByText("Pradawne Wzgórze");
+    expect(screen.getByText("50%")).toBeTruthy();
+  });
+  it("shows a fixed first-spawn award even when the ordinary rules are advanced", async () => {
+    detail.eventConfig = {
+      ...detail.eventConfig,
+      firstSpawnPoints: 0,
+      pointsMultiplier: 2,
+    };
+    await renderDetail();
+    expect(screen.getByText("events.guard.firstSpawnPoints")).toBeTruthy();
+    expect(screen.queryByText("events.guard.pointsMultiplier")).toBeNull();
+  });
   it("passes manual close and long NPC names to the summary", async () => {
     const longNpcName = "Nadzwyczajnie Długa Nazwa Potulnego Berserkera";
     detail = createDetailData({ isManualClose: true, npcName: longNpcName });

@@ -39,12 +39,21 @@ export function countRuntimeFacts(
       event.match_summary !== undefined ||
       event.matchmaking_state !== undefined,
   );
-  add("map", event.town !== undefined);
+  add(
+    "map",
+    event.town !== undefined ||
+      event.gw2 !== undefined ||
+      event.handheld_minimap !== undefined,
+  );
   add("npc-upsert", event.npcs !== undefined);
   add("loot", event.item !== undefined && event.loot !== undefined);
   add("npc-delete", event.npcs_del !== undefined);
   add("other", event.other !== undefined);
-  add("afk", isGamePacket(event.h) && event.h.stasis !== undefined);
+  add(
+    "afk",
+    isGamePacket(event.h) &&
+      (event.h.stasis !== undefined || event.h.lvl !== undefined),
+  );
   add(
     "friends",
     event.friends !== undefined || event.friends_max !== undefined,

@@ -36,6 +36,8 @@ export type PlayerPresence = {
       x?: number;
       y?: number;
       map: string;
+      mapId?: number;
+      dropDestroyLevel?: number;
     };
   };
 };
@@ -141,7 +143,13 @@ export const toPlayerPresence = (
       accountId: character.accountId,
       prof: character.prof,
       clan: character.clan,
-      location: location && { x: location.x, y: location.y, map: location.map },
+      location: location && {
+        x: location.x,
+        y: location.y,
+        map: location.map,
+        mapId: location.mapId,
+        dropDestroyLevel: location.dropDestroyLevel,
+      },
     },
   };
 };

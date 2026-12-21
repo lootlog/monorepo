@@ -1,3 +1,9 @@
+import { recordEventAction } from "#src/events/event-audit";
+import {
+  applyEventScoring,
+  snapshotOpenWindows,
+} from "../kills/event-scoring-revision.js";
+import { insertTargets, invalidTargets } from "./event-target-values.js";
 import {
   OperationError,
   withAdapterSpan,
@@ -6,15 +12,20 @@ import {
   getEffectiveCapabilities,
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
-import { filterHeroesByLevel } from "@lootlog/domain/event-hero-visibility";
-import { invalidateEventCache } from "#src/events/catalog/event-cache-invalidation";
+import {
+  canViewEventHero,
+  filterHeroesByLevel,
+} from "@lootlog/domain/event-hero-visibility";
+import { invalidateEventCache } from "#src/events/catalog/event-read-cache.service";
 import {
   DEFAULT_ADVANCED_EVENT_SCORING_RULES,
-  normalizeEventScoringMode,
-  normalizeEventScoringRules,
   type EventScoringMode,
 } from "@lootlog/domain/scoring";
-import { and, eq, inArray } from "drizzle-orm";
+import {
+  normalizeEventScoringMode,
+  normalizeEventScoringRules,
+} from "@lootlog/domain/scoring-normalization";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -26,7 +37,6 @@ import {
 } from "#src/database/drizzle/event.schema";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import type { RedisService } from "#src/redis/redis.service";
-import { getEventWrappedCachePattern } from "#src/shared/cache";
 import {
   InvalidRequestError,
   ResourceNotFoundError,
@@ -38,6 +48,12 @@ import {
   isEventActiveAt,
 } from "#src/events/monitoring/event-activity";
 
+const hasScoringChanges = (update: UpdateEventRequest) =>
+  update.scoringMode !== undefined || update.scoringRules !== undefined;
+
+const invalidActivation = (update: UpdateEventRequest) =>
+  Boolean(update.applyScoringToWindowIds && !hasScoringChanges(update));
+
 type ExistingHero = Pick<
   typeof eventHeroNpcTable.$inferSelect,
   "id" | "npcId" | "npcName"
@@ -48,6 +64,9 @@ type ExistingMap = Pick<
   "id" | "heroNpcId" | "mapId" | "mapName"
 >;
 
+const invalidSchedule = (start: Date | null, end: Date | null) =>
+  start && end && end <= start;
+
 type HeroDefinition = NonNullable<UpdateEventRequest["heroNpcs"]>[number];
 
 type HeroListChanges = {
@@ -57,6 +76,12 @@ type HeroListChanges = {
   newMaps: Array<{ heroNpcId: string; mapId: number; mapName: string }>;
 };
 
+const specifiesLayout = (hero: HeroDefinition) =>
+  hero.locations !== undefined ||
+  hero.maps.some(
+    (map) => map.locationName !== undefined || map.spotOverrides !== undefined,
+  );
+
 const planHeroListUpdate = (
   existingHeroes: ReadonlyArray<ExistingHero>,
   existingMaps: ReadonlyArray<ExistingMap>,
@@ -65,19 +90,6 @@ const planHeroListUpdate = (
   const requestedByName = new Map(
     requested.map((hero) => [hero.npcName, hero]),
   );
-
-  if (requestedByName.size !== requested.length) {
-    return new InvalidRequestError("heroNpcs must not repeat a hero name");
-  }
-
-  if (
-    requested.some(
-      (hero) =>
-        new Set(hero.maps.map((map) => map.mapId)).size !== hero.maps.length,
-    )
-  ) {
-    return new InvalidRequestError("A hero must not repeat a map");
-  }
 
   const changes: HeroListChanges = {
     heroNpcIds: [],
@@ -92,6 +104,12 @@ const planHeroListUpdate = (
     if (!requestedHero) {
       return new InvalidRequestError(
         "heroNpcs must list every existing hero; delete a hero through its own endpoint",
+      );
+    }
+
+    if (specifiesLayout(requestedHero)) {
+      return new InvalidRequestError(
+        "Use the location and checkpoint endpoints for existing published targets",
       );
     }
 
@@ -124,8 +142,8 @@ const planHeroListUpdate = (
       requestedMaps.delete(map.mapId);
     }
 
-    for (const map of requestedMaps.values()) {
-      changes.newMaps.push({ heroNpcId: hero.id, ...map });
+    for (const { mapId, mapName } of requestedMaps.values()) {
+      changes.newMaps.push({ heroNpcId: hero.id, mapId, mapName });
     }
 
     requestedByName.delete(hero.npcName);
@@ -166,7 +184,7 @@ const updatedScoring = (
 export const makeEventUpdate =
   (
     database: typeof ApiDatabase.Service,
-    redis: Pick<RedisService, "deleteByPattern" | "invalidateScopes">,
+    redis: Pick<RedisService, "invalidateScopes">,
     catalogRead: Pick<EventsCatalogRead, "hydrateMutation">,
   ) =>
   (
@@ -198,6 +216,9 @@ export const makeEventUpdate =
       }
 
       const {
+        applyScoringToWindowIds,
+        expectedUpdatedAt,
+        signupOpensAt,
         heroNpcs,
         startsAt,
         endsAt,
@@ -210,10 +231,18 @@ export const makeEventUpdate =
         ...updateData
       } = data;
 
+      const invalid = invalidTargets(heroNpcs);
+
+      if (invalid) return yield* invalid;
+
+      if (event.status !== "DRAFT" && updateData.status === "DRAFT")
+        return yield* new InvalidRequestError(
+          "Published events cannot become drafts",
+        );
       const nextStart = updatedDate(startsAt, event.startsAt);
       const nextEnd = updatedDate(endsAt, event.endsAt);
 
-      if (nextEnd && nextStart && nextEnd <= nextStart) {
+      if (invalidSchedule(nextStart, nextEnd)) {
         return yield* new InvalidRequestError(
           "End date must be after start date",
         );
@@ -226,22 +255,93 @@ export const makeEventUpdate =
         scoringRules,
       );
 
+      if (invalidActivation(data))
+        return yield* new InvalidRequestError("Scoring changes are required.");
       const referenceTime = new Date(yield* Clock.currentTimeMillis);
 
       const clearPins =
         !isEventActiveAt(event, referenceTime) ||
         !isEventActiveAt(
           {
+            ...event,
+            status: data.status ?? event.status,
             startsAt: nextStart,
             endsAt: nextEnd,
-            createdAt: event.createdAt,
           },
           referenceTime,
         );
 
+      const patch = {
+        ...updateData,
+        ...(signupOpensAt !== undefined && {
+          signupOpensAt: signupOpensAt ? new Date(signupOpensAt) : null,
+        }),
+        ...(startsAt !== undefined && { startsAt: nextStart }),
+        ...(endsAt !== undefined && { endsAt: nextEnd }),
+        ...(assignmentTimeoutMinutes !== undefined && {
+          assignmentTimeoutMinutes,
+        }),
+        ...(participationConfirmationMinutes !== undefined && {
+          participationConfirmationMinutes,
+        }),
+        ...(basePointsPerKill !== undefined && { basePointsPerKill }),
+        ...(scoringMode !== undefined && { scoringMode: scoring.mode }),
+        ...(scoring.rules !== undefined && {
+          scoringRules: scoring.rules,
+        }),
+        ...(rulebookMarkdown !== undefined && {
+          rulebookMarkdown: rulebookMarkdown.trim() || null,
+        }),
+        updatedAt: new Date(
+          Math.max(referenceTime.getTime(), event.updatedAt.getTime() + 1),
+        ),
+      };
+
       yield* database
         .transaction((transaction) =>
           Effect.gen(function* () {
+            const [locked] = yield* transaction
+              .select({ updatedAt: eventTable.updatedAt })
+              .from(eventTable)
+              .where(
+                and(
+                  eq(eventTable.guildId, guild.id),
+                  eq(eventTable.id, eventId),
+                ),
+              )
+              .for("update");
+
+            if (
+              !locked ||
+              locked.updatedAt.getTime() !== event.updatedAt.getTime() ||
+              (expectedUpdatedAt &&
+                new Date(expectedUpdatedAt).getTime() !==
+                  locked.updatedAt.getTime())
+            )
+              return yield* new InvalidRequestError(
+                "Event changed. Refresh before editing.",
+              );
+
+            if (hasScoringChanges(data) || basePointsPerKill !== undefined)
+              yield* snapshotOpenWindows(transaction, eventId);
+
+            if (applyScoringToWindowIds) {
+              const capabilities = getEffectiveCapabilities(accessPolicy);
+
+              if (
+                !(yield* applyEventScoring(
+                  transaction,
+                  eventId,
+                  applyScoringToWindowIds,
+                  { ...event, ...patch },
+                  (npcLvl) => canViewEventHero({ npcLvl }, roles, capabilities),
+                ))
+              )
+                return yield* new InvalidRequestError(
+                  "Window changed. Refresh before editing.",
+                );
+            }
+
             if (clearPins) {
               yield* transaction
                 .delete(userPinnedEventTable)
@@ -252,7 +352,12 @@ export const makeEventUpdate =
               const existingHeroes = yield* transaction
                 .select()
                 .from(eventHeroNpcTable)
-                .where(eq(eventHeroNpcTable.eventId, eventId))
+                .where(
+                  and(
+                    isNull(eventHeroNpcTable.retiredAt),
+                    eq(eventHeroNpcTable.eventId, eventId),
+                  ),
+                )
                 .for("share");
 
               if (
@@ -265,128 +370,95 @@ export const makeEventUpdate =
                 return yield* new ResourceNotFoundError("Hero not found");
               }
 
-              const existingMaps =
-                existingHeroes.length === 0
-                  ? []
-                  : yield* transaction
-                      .select()
-                      .from(eventMapTable)
-                      .where(
-                        inArray(
-                          eventMapTable.heroNpcId,
-                          existingHeroes.map((hero) => hero.id),
-                        ),
-                      );
-
-              const changes = planHeroListUpdate(
-                existingHeroes,
-                existingMaps,
-                heroNpcs,
-              );
-
-              if (changes instanceof InvalidRequestError) {
-                return yield* changes;
-              }
-
-              const now = new Date(yield* Clock.currentTimeMillis);
-
-              for (const { id, npcId } of changes.heroNpcIds) {
+              if (event.status === "DRAFT") {
                 yield* transaction
-                  .update(eventHeroNpcTable)
-                  .set({ npcId })
-                  .where(eq(eventHeroNpcTable.id, id));
-              }
+                  .delete(eventHeroNpcTable)
+                  .where(eq(eventHeroNpcTable.eventId, eventId));
 
-              for (const { id, mapName } of changes.mapNames) {
-                yield* transaction
-                  .update(eventMapTable)
-                  .set({ mapName, updatedAt: now })
-                  .where(eq(eventMapTable.id, id));
-              }
-
-              const newHeroes = changes.newHeroes.map((hero) => ({
-                ...hero,
-                id: Bun.randomUUIDv7(),
-              }));
-
-              if (newHeroes.length > 0) {
-                yield* transaction.insert(eventHeroNpcTable).values(
-                  newHeroes.map((hero) => ({
-                    id: hero.id,
-                    eventId,
-                    npcId: hero.npcId ?? null,
-                    npcName: hero.npcName,
-                  })),
+                yield* insertTargets(
+                  transaction,
+                  eventId,
+                  heroNpcs,
+                  referenceTime,
                 );
-              }
+              } else {
+                const existingMaps =
+                  existingHeroes.length === 0
+                    ? []
+                    : yield* transaction
+                        .select()
+                        .from(eventMapTable)
+                        .where(
+                          and(
+                            isNull(eventMapTable.retiredAt),
+                            inArray(
+                              eventMapTable.heroNpcId,
+                              existingHeroes.map((hero) => hero.id),
+                            ),
+                          ),
+                        );
 
-              const addedMaps = changes.newMaps.map((map) => ({
-                ...map,
-                id: Bun.randomUUIDv7(),
-              }));
-
-              const newMaps = [
-                ...addedMaps,
-                ...newHeroes.flatMap((hero) =>
-                  hero.maps.map((map) => ({
-                    ...map,
-                    id: Bun.randomUUIDv7(),
-                    heroNpcId: hero.id,
-                  })),
-                ),
-              ];
-
-              if (newMaps.length > 0) {
-                yield* transaction.insert(eventMapTable).values(
-                  newMaps.map((map) => ({
-                    id: map.id,
-                    heroNpcId: map.heroNpcId,
-                    mapId: map.mapId,
-                    mapName: map.mapName,
-                    updatedAt: now,
-                  })),
+                const changes = planHeroListUpdate(
+                  existingHeroes,
+                  existingMaps,
+                  heroNpcs,
                 );
-              }
 
-              if (addedMaps.length > 0) {
-                yield* transaction.insert(eventMapCoverageGapTable).values(
-                  addedMaps.map((map) => ({
-                    id: Bun.randomUUIDv7(),
-                    mapId: map.id,
-                    heroNpcId: map.heroNpcId,
-                    gapType: "UNASSIGNED" as const,
-                    startedAt: now,
-                  })),
+                if (changes instanceof InvalidRequestError) {
+                  return yield* changes;
+                }
+
+                const now = new Date(yield* Clock.currentTimeMillis);
+
+                for (const { id, npcId } of changes.heroNpcIds) {
+                  yield* transaction
+                    .update(eventHeroNpcTable)
+                    .set({ npcId })
+                    .where(eq(eventHeroNpcTable.id, id));
+                }
+
+                for (const { id, mapName } of changes.mapNames) {
+                  yield* transaction
+                    .update(eventMapTable)
+                    .set({ mapName, updatedAt: now })
+                    .where(eq(eventMapTable.id, id));
+                }
+
+                yield* insertTargets(
+                  transaction,
+                  eventId,
+                  changes.newHeroes,
+                  now,
                 );
+
+                const addedMaps = changes.newMaps.map((map) => ({
+                  ...map,
+                  id: Bun.randomUUIDv7(),
+                  updatedAt: now,
+                }));
+
+                if (addedMaps.length)
+                  yield* transaction.insert(eventMapTable).values(addedMaps);
+
+                if (addedMaps.length > 0) {
+                  yield* transaction.insert(eventMapCoverageGapTable).values(
+                    addedMaps.map((map) => ({
+                      id: Bun.randomUUIDv7(),
+                      mapId: map.id,
+                      heroNpcId: map.heroNpcId,
+                      gapType: "UNASSIGNED" as const,
+                      startedAt: now,
+                    })),
+                  );
+                }
               }
             }
 
             yield* transaction
               .update(eventTable)
-              .set({
-                ...updateData,
-                ...(startsAt !== undefined && { startsAt: nextStart }),
-                ...(endsAt !== undefined && { endsAt: nextEnd }),
-                ...(assignmentTimeoutMinutes !== undefined && {
-                  assignmentTimeoutMinutes,
-                }),
-                ...(participationConfirmationMinutes !== undefined && {
-                  participationConfirmationMinutes,
-                }),
-                ...(basePointsPerKill !== undefined && { basePointsPerKill }),
-                ...(scoringMode !== undefined && { scoringMode: scoring.mode }),
-                ...(scoring.rules !== undefined && {
-                  scoringRules: scoring.rules,
-                }),
-                ...(rulebookMarkdown !== undefined && {
-                  rulebookMarkdown:
-                    rulebookMarkdown.trim().length > 0
-                      ? rulebookMarkdown.trim()
-                      : null,
-                }),
-                updatedAt: new Date(yield* Clock.currentTimeMillis),
-              })
+              .set(patch)
               .where(eq(eventTable.id, eventId));
+            yield* recordEventAction(transaction);
           }),
         )
         .pipe(
@@ -408,7 +480,6 @@ export const makeEventUpdate =
         guild.id,
         eventId,
         "Failed to invalidate event cache",
-        getEventWrappedCachePattern(guild.id, eventId),
       );
 
       return attachComputedEventActive(

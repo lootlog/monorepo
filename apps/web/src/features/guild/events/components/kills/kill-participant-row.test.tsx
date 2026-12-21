@@ -90,6 +90,26 @@ describe("KillParticipantRow", () => {
     expect(screen.getByText("Pradawne Wzgórze")).toBeTruthy();
   });
 
+  it("keeps a redacted participant's score without deriving bonuses or showing absent maps", () => {
+    render(
+      <KillParticipantRow
+        participant={createParticipant({
+          manualAdjustmentPoints: null,
+          trackingDurationSeconds: null,
+          trackingDurationPercentage: null,
+          mapData: [],
+        })}
+        rank={1}
+        isExpanded
+        onToggle={() => {}}
+      />,
+    );
+    expect(screen.queryByText("events.kills.scoringBreakdown")).toBeNull();
+    expect(screen.getByText("1.75")).toBeTruthy();
+    expect(
+      screen.queryByLabelText("events.kills.collapseParticipant"),
+    ).toBeNull();
+  });
   it("allows point editing only when the viewer has permission", () => {
     const { rerender } = render(
       <KillParticipantRow

@@ -2,7 +2,7 @@ import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";
 import { Effect, type Schema } from "effect";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 
-const EVENT_READ_CACHE_PREFIX = "event-read:v3";
+const EVENT_READ_CACHE_PREFIX = "event-read:v4";
 
 const EVENT_READ_CACHE_TTL_SECONDS = 10;
 
@@ -27,22 +27,39 @@ export const eventReadCacheEntry = <Params extends object>(
   scopes: [eventReadCacheScope(guildId), eventReadCacheScope(guildId, eventId)],
 });
 
+export const invalidateEventCache = (
+  redis: Pick<RedisService, "invalidateScopes">,
+  guildId: string,
+  eventId: string,
+  message: string,
+) => {
+  return Effect.forEach(
+    [
+      eventReadCacheScope(guildId, "guild"),
+      eventReadCacheScope(guildId, eventId),
+    ],
+    (scope) =>
+      redis
+        .invalidateScopes(scope)
+        .pipe(Effect.catch((error) => Effect.logWarning(message, { error }))),
+    { concurrency: "unbounded", discard: true },
+  );
+};
+
+export const makeEventReadInvalidator =
+  (redis: Pick<RedisService, "invalidateScopes">) =>
+  (guildId: string, eventId: string) =>
+    invalidateEventCache(
+      redis,
+      guildId,
+      eventId,
+      "Failed to invalidate event read cache",
+    );
+
 export const makeEventReadCache = (
   redis: Pick<RedisService, "invalidateScopes" | "getOrSetJson">,
 ) => {
   const withContext = Effect.annotateLogs({ context: "EventReadCache" });
-
-  const invalidateScopes = (scope: string) =>
-    redis
-      .invalidateScopes(scope)
-      .pipe(
-        Effect.catch((error) =>
-          Effect.logWarning(
-            "Failed to invalidate event read cache",
-            error,
-          ).pipe(withContext),
-        ),
-      );
 
   return {
     getGuildEntry<Params extends object>(
@@ -81,15 +98,7 @@ export const makeEventReadCache = (
       });
     },
 
-    invalidateEvent(guildId: string, eventId: string): Effect.Effect<void> {
-      return Effect.all(
-        [
-          invalidateScopes(eventReadCacheScope(guildId, "guild")),
-          invalidateScopes(eventReadCacheScope(guildId, eventId)),
-        ],
-        { concurrency: "unbounded", discard: true },
-      );
-    },
+    invalidateEvent: makeEventReadInvalidator(redis),
   };
 };
 

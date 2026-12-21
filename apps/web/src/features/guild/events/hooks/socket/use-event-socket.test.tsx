@@ -251,6 +251,8 @@ describe("useEventSocket", () => {
       [`${eventPath}/kill-history`, { memberId: "member-1" }],
       [`${eventPath}/heroes/hero-1/kills/kill-1`],
       [`${eventPath}/ranking`],
+      [`${eventPath}/statistics/activity`, { heroId: "hero-1" }],
+      [`${eventPath}/windows/history`, { outcome: "REVIEW" }],
     ];
 
     const unrelatedKeys = [

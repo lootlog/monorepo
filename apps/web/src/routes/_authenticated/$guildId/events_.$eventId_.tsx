@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventRouteLayout } from "@/features/guild/events/event-route-layout";
 import { EventRoutePending } from "@/features/guild/events/event-route-pending";
-import {
-  getListEventRankingQueryOptions,
-  getShowEventQueryOptions,
-} from "@lootlog/client/main";
+import { getShowEventQueryOptions } from "@lootlog/client/main";
 import {
   rethrowNotFoundOrError,
   withRouteLoaderCancellation,
@@ -35,24 +32,15 @@ export const Route = createFileRoute(
   loader: ({ abortController, context, params }) =>
     withRouteLoaderCancellation(abortController, async () => {
       try {
-        const [event, rankings] = await Promise.all([
-          context.queryClient.ensureQueryData(
-            getShowEventQueryOptions({
-              guildId: params.guildId,
-              eventId: params.eventId,
-            }),
-          ),
-          context.queryClient.ensureQueryData(
-            getListEventRankingQueryOptions({
-              guildId: params.guildId,
-              eventId: params.eventId,
-            }),
-          ),
-        ]);
+        const event = await context.queryClient.ensureQueryData(
+          getShowEventQueryOptions({
+            guildId: params.guildId,
+            eventId: params.eventId,
+          }),
+        );
 
         return {
           event,
-          rankings,
         };
       } catch (error) {
         rethrowNotFoundOrError(error);

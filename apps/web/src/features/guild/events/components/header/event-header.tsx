@@ -1,8 +1,6 @@
 import { DetailBar } from "@/components/common/detail-bar";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
-import { EventRulesDialog } from "../dialogs/event-rules-dialog";
-import { EventSummaryDialog } from "../dialogs/event-summary-dialog";
 import { EventStatusDialogs } from "../../event-status-dialogs";
 import { useEventHeader } from "../../use-event-header";
 import { EventHeaderActions } from "./event-header-actions";
@@ -62,21 +60,6 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
   return (
     <>
       <EventStatusDialogs {...header} event={event} />
-      <EventRulesDialog
-        open={header.rulesDialogOpen}
-        onOpenChange={header.setRulesDialogOpen}
-        eventName={event.name}
-        rulebookMarkdown={event.rulebookMarkdown}
-        scoringMode={header.scoringMode}
-        scoringRules={header.scoringRules}
-      />
-      <EventSummaryDialog
-        open={header.summaryDialogOpen}
-        onOpenChange={header.setSummaryDialogOpen}
-        guildId={header.queryGuildId}
-        eventId={header.queryEventId}
-        eventName={event.name}
-      />
       <h1 className="sr-only">{event.name}</h1>
       <DetailBar meta={meta} actions={actions} />
       {tab && (

@@ -1,3 +1,4 @@
+import events from "./translations/events.json";
 import pvpMarkers from "./translations/pvpMarkers.json";
 import battleSummary from "./translations/battle-summary.json";
 import bingo from "./translations/bingo.json";
@@ -44,6 +45,7 @@ export const TRANSLATIONS = {
   pvpMarkers,
   battleSummary,
   bingo,
+  events,
   lootSplit,
   npcDetector,
   notifications,

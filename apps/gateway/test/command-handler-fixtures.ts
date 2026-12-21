@@ -26,6 +26,7 @@ const admitAll: Pick<CommandAdmission, "tryAcquire"> = {
 };
 
 export const unexpectedFeatures = {
+  patrol: { joined: true, run: () => Effect.die("Unexpected event patrol") },
   mapPings: { send: () => Effect.die("Unexpected map ping") },
   battlePings: { send: () => Effect.die("Unexpected battle ping") },
   lootSplits: {

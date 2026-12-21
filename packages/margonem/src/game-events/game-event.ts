@@ -76,11 +76,19 @@ export type GameEvent = {
   tracking?: unknown;
   world_time?: unknown;
   barters?: unknown;
-  gw2?: unknown;
+  gw2?: Array<{ id: number; x: number; y: number }>;
   t?: unknown;
   w?: unknown;
   notices?: unknown;
-  handheld_minimap?: unknown;
+  handheld_minimap?: {
+    hero_localizations?: Array<{
+      name: string;
+      lvl: number;
+      kind: "Normal" | "Event" | "Special";
+      wtype: number;
+      pos: [number, number][];
+    }>;
+  };
   questsData?: unknown;
   rip?: unknown;
   msg?: unknown;

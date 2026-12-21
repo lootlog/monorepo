@@ -1,5 +1,5 @@
 import type { RedisService } from "#src/redis/redis.service";
-import type { EventEmitter } from "#src/events/event-emitter";
+import type { Effect } from "effect";
 import type { EventPoints } from "#src/events/kills/event-points.service";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
 import type { EventPresenceTracking } from "#src/events/monitoring/event-presence-tracking";
@@ -14,7 +14,7 @@ export const makeEventKills = (
   repository: EventKillStore,
   activeEventHeroRepository: ActiveEventHeroStore,
   redis: RedisService,
-  eventEmitter: EventEmitter,
+  signalSettlement: Effect.Effect<void>,
   eventReadCache: EventReadCache,
   pointsService: EventPoints,
   trackingService: EventPresenceTracking,
@@ -22,7 +22,7 @@ export const makeEventKills = (
 ) => {
   const recordHeroKill = makeEventHeroKillRecording(
     repository,
-    eventEmitter,
+    signalSettlement,
     eventReadCache,
     pointsService,
     makeEventKillPoints(pointsService),

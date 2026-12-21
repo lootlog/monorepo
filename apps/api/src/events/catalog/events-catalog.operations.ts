@@ -6,7 +6,8 @@ import type {
   guildTable,
   roleTable,
 } from "#src/database/drizzle/organization.schema";
-import type { EventWrapped } from "#src/events/wrapped/event-wrapped.service";
+import type { makeActivityReport } from "#src/events/analytics/event-activity.service";
+import type { EventAnalytics } from "#src/events/analytics/event-analytics.service";
 import type { EventsCatalogRead } from "#src/events/catalog/events-catalog-read";
 import type { EventCreation } from "#src/events/catalog/event-creation";
 import type { EventDeletion } from "#src/events/catalog/event-deletion";
@@ -17,8 +18,9 @@ type Guild = typeof guildTable.$inferSelect;
 
 type Role = typeof roleTable.$inferSelect;
 
-export const makeEventsCatalog = (wrapped: EventWrapped) => ({
-  getWrapped: (
+export const makeEventsCatalog = (analytics: EventAnalytics) => ({
+  listLoots: analytics.listLoots,
+  getAnalytics: (
     guildData: Guild,
     eventId: string,
     roles: Role[] = [],
@@ -26,11 +28,12 @@ export const makeEventsCatalog = (wrapped: EventWrapped) => ({
   ) => {
     const permissions = getEffectiveCapabilities(accessPolicy);
 
-    return wrapped.getWrapped(guildData, eventId, permissions, roles);
+    return analytics.getAnalytics(guildData, eventId, permissions, roles);
   },
 });
 
 export type EventsCatalog = ReturnType<typeof makeEventsCatalog> &
+  ReturnType<typeof makeActivityReport> &
   EventsCatalogRead & {
     readonly createEvent: EventCreation;
     readonly deleteEvent: EventDeletion;

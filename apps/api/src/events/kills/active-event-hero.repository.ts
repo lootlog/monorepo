@@ -1,5 +1,5 @@
 import { activeEventCondition } from "#src/events/event-scope-query";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
@@ -16,6 +16,7 @@ export const makeActiveEventHeroStore = (database: ApiDatabaseValue) => ({
         and(
           eq(eventTable.guildId, guildId),
           eq(eventTable.world, world),
+          isNull(eventHeroNpcTable.retiredAt),
           activeEventCondition(referenceTime),
         ),
       );

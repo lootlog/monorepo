@@ -58,7 +58,10 @@ describe("kill history pagination", () => {
       });
 
       const member = await f.run(
-        f.history.list(context(), { memberId: 1, limit: 1 }),
+        f.history.list(
+          { ...context(), viewerId: 1 },
+          { memberId: 1, limit: 1 },
+        ),
       );
 
       expect(member).toMatchObject({

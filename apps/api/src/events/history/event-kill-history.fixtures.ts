@@ -87,7 +87,6 @@ export const fixture = async () => {
           }
         }
       }),
-    deleteByPattern: () => Effect.succeed(0),
     getOrSetJson<T, E>(options: RedisGetOrSetJsonOptions<T, E>) {
       return Effect.gen(function* () {
         const cached = entries.get(options.key);

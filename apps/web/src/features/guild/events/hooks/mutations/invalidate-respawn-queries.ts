@@ -1,3 +1,4 @@
+import { invalidateActivityQueries } from "./invalidate-event-queries";
 import { getQueryKeyPath } from "@/lib/query-key-path";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import {
@@ -47,6 +48,7 @@ export function invalidateRespawnQueries(
     return;
   }
 
+  void invalidateActivityQueries(queryClient, guildId, eventId);
   refreshEventQueries(queryClient, {
     queryKey: getGetHeroRespawnConfigQueryKey({
       guildId,

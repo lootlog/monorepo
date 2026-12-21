@@ -28,7 +28,6 @@ import { makeLootRowReads } from "#src/loots/query/loot-query-rows";
 import {
   itemSnapshotTable,
   lootItemTable,
-  lootNpcTable,
   lootTable,
   npcSnapshotTable,
   organizationLootRecordTable,
@@ -36,6 +35,7 @@ import {
 } from "#src/database/drizzle/loot.schema";
 import {
   buildLootQueryConditions,
+  eventLootTargets,
   lootQuerySource,
   organizationLootRecordQuerySource,
   LOOT_SEARCH_SNAPSHOT_LIMIT,
@@ -201,7 +201,7 @@ export const makeLootQueryPersistence = (
       Number,
     );
 
-  const summarizeByNpcName = (options: {
+  const summarizeEventLoots = (options: {
     readonly guildId: string;
     readonly permissions: ReadonlyArray<string>;
     readonly roles: ReadonlyArray<LootQueryVisibilityRole>;
@@ -209,8 +209,17 @@ export const makeLootQueryPersistence = (
   }) =>
     resolveQueryFilters(options.filters).pipe(
       Effect.flatMap((filters) => {
-        if (filters.search && lootSearchMatchesNothing(filters.search))
-          return Effect.succeed({ lootCount: 0, npcs: [] });
+        if (!filters.eventScope || !filters.eventScope.heroIds.length)
+          return Effect.succeed({
+            lootCount: 0,
+            npcs: [],
+            rarityTotals: { unique: 0, heroic: 0, legendary: 0 },
+          });
+
+        const total = (rarity: Parameters<typeof countRarity>[0]) =>
+          sql<number>`sum(${countRarity(rarity)}) over ()`
+            .mapWith(Number)
+            .as("total_" + rarity.toLowerCase());
 
         const lootRarities = database
           .select({
@@ -218,6 +227,9 @@ export const makeLootQueryPersistence = (
             unique: countRarity("UNIQUE").as("unique_items"),
             heroic: countRarity("HEROIC").as("heroic_items"),
             legendary: countRarity("LEGENDARY").as("legendary_items"),
+            allUnique: total("UNIQUE"),
+            allHeroic: total("HEROIC"),
+            allLegendary: total("LEGENDARY"),
             lootCount: sql<number>`count(*) over ()`.as("loot_count"),
           })
           .from(lootTable)
@@ -243,32 +255,44 @@ export const makeLootQueryPersistence = (
           .groupBy(lootTable.id)
           .as("loot_rarities");
 
+        const matches = eventLootTargets(
+          filters.eventScope,
+          lootRarities.lootId,
+        ).as("event_loot_targets");
+
         return protect(
           "loots.query.npc-summary",
           database
             .select({
-              name: npcSnapshotTable.name,
-              encounters: count(lootNpcTable.id),
+              heroId: matches.heroId,
+              encounters: count(),
               unique: sum(lootRarities.unique).mapWith(Number),
               heroic: sum(lootRarities.heroic).mapWith(Number),
               legendary: sum(lootRarities.legendary).mapWith(Number),
               lootCount: max(lootRarities.lootCount).mapWith(Number),
+              allUnique: max(lootRarities.allUnique).mapWith(Number),
+              allHeroic: max(lootRarities.allHeroic).mapWith(Number),
+              allLegendary: max(lootRarities.allLegendary).mapWith(Number),
             })
             .from(lootRarities)
-            .leftJoin(
-              lootNpcTable,
-              eq(lootNpcTable.lootId, lootRarities.lootId),
-            )
-            .leftJoin(
-              npcSnapshotTable,
-              eq(npcSnapshotTable.id, lootNpcTable.npcSnapshotId),
-            )
-            .groupBy(npcSnapshotTable.name)
+            .innerJoinLateral(matches, sql`true`)
+            .groupBy(matches.heroId)
             .pipe(
               Effect.map((rows) => ({
                 lootCount: rows[0]?.lootCount ?? 0,
-                npcs: rows.flatMap(({ name, lootCount: _lootCount, ...row }) =>
-                  name === null ? [] : [{ name, ...row }],
+                rarityTotals: {
+                  unique: rows[0]?.allUnique ?? 0,
+                  heroic: rows[0]?.allHeroic ?? 0,
+                  legendary: rows[0]?.allLegendary ?? 0,
+                },
+                npcs: rows.map(
+                  ({ heroId, encounters, unique, heroic, legendary }) => ({
+                    heroId,
+                    encounters,
+                    unique,
+                    heroic,
+                    legendary,
+                  }),
                 ),
               })),
             ),
@@ -493,7 +517,7 @@ export const makeLootQueryPersistence = (
     findMany,
     findOne,
     resolveItemByHid,
-    summarizeByNpcName,
+    summarizeEventLoots,
   } as const;
 };
 

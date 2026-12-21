@@ -1,4 +1,9 @@
-import { canManageGuild } from "@/lib/guild-permissions";
+import { PeriodFilter } from "./components/shared/period-filter";
+import { useRankingScope } from "./hooks/use-ranking-scope";
+import { Button } from "@lootlog/ui/components/button";
+import { EventSelect } from "./components/shared/event-select";
+import { downloadEventCsv } from "./utils/event-csv";
+import { canAdjustPoints } from "./utils/event-access";
 import { getRankingSelection } from "./components/ranking/event-ranking-selection";
 import { EventLoadError } from "./components/event-load-error";
 import { EventRankingSkeleton } from "./event-ranking-skeleton";
@@ -16,6 +21,8 @@ import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import { useListEventRanking, useShowEvent } from "@lootlog/client/main";
 
+const metrics = ["totalPoints", "totalKills", "totalTimeSeconds"] as const;
+
 export const EventRankingPage = () => {
   const { t } = useTranslation();
   const { guildId, eventId } = useParams({ strict: false });
@@ -28,7 +35,7 @@ export const EventRankingPage = () => {
 
   const { data: currentMember } = useCurrentMember(guildId);
 
-  const canEditPoints = canManageGuild(accessPolicy);
+  const canEditPoints = canAdjustPoints(accessPolicy);
 
   const {
     data: event,
@@ -47,6 +54,10 @@ export const EventRankingPage = () => {
     },
   );
 
+  const scope = useRankingScope(event);
+  const { bounds } = scope;
+  const [metric, setMetric] = useState<(typeof metrics)[number]>("totalPoints");
+
   const {
     data: rankings = [],
     isLoading: isRankingLoading,
@@ -58,9 +69,10 @@ export const EventRankingPage = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    bounds,
     {
       query: {
-        enabled: hasEventRouteParams,
+        enabled: hasEventRouteParams && Boolean(event),
       },
     },
   );
@@ -89,6 +101,32 @@ export const EventRankingPage = () => {
     selectedHeroName,
   );
 
+  const rows = [...filteredRankings].sort(
+    (a, b) => b[metric] - a[metric] || b.totalPoints - a.totalPoints,
+  );
+
+  const exportRows = () =>
+    downloadEventCsv("ranking", [
+      [
+        t("events.ranking.player"),
+        t("events.kills.monster"),
+        ...metrics.map((key) => t(`events.period.${key}`)),
+        t("events.period.label"),
+        t("events.statistics.rangeFrom"),
+        t("events.statistics.rangeTo"),
+      ],
+      ...rows.map((row) => [
+        row.member.name,
+        row.heroNpcName,
+        row.totalPoints,
+        row.totalKills,
+        row.totalTimeSeconds,
+        t("events.period." + scope.period),
+        bounds?.from,
+        bounds?.to,
+      ]),
+    ]);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EventParticipationConfirmationDialog
@@ -97,6 +135,23 @@ export const EventRankingPage = () => {
       />
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <EventHeader tab="ranking" />
+        <div className="flex flex-wrap items-end gap-3 p-3">
+          <PeriodFilter event={event} scope={scope} />
+          <EventSelect
+            label={t("events.period.metric")}
+            value={metric}
+            values={metrics}
+            describe={(value) => t(`events.period.${value}`)}
+            onChange={setMetric}
+          />
+          <Button
+            variant="chip"
+            disabled={!rows.length || Boolean(rankingError)}
+            onClick={exportRows}
+          >
+            {t("events.statistics.csv")}
+          </Button>
+        </div>
         <HeroTabs
           placement="page"
           heroes={heroes}
@@ -116,9 +171,10 @@ export const EventRankingPage = () => {
         {(!rankingError || rankings.length > 0) && (
           <EventRankingTable
             rankings={filteredRankings}
+            metric={metric}
             guildId={queryGuildId}
             eventId={queryEventId}
-            canEdit={canEditPoints}
+            canEdit={canEditPoints && !bounds}
             currentMemberId={currentMember?.id}
           />
         )}

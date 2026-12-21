@@ -35,6 +35,36 @@ describe("getMapAssignmentAvailability", () => {
     });
   });
 
+  it("opens scheduled signups ahead of the first timer without reopening overdue windows", () => {
+    const options = {
+      assignmentTimeoutMinutes: 5,
+      signupOpensAt: "2026-07-27T18:00:00Z",
+    };
+
+    expect(
+      getMapAssignmentAvailability({
+        ...options,
+        now: new Date("2026-07-27T17:59:59Z"),
+      }),
+    ).toMatchObject({
+      allowed: false,
+      enabledAt: Date.parse(options.signupOpensAt),
+    });
+    expect(
+      getMapAssignmentAvailability({
+        ...options,
+        now: new Date(options.signupOpensAt),
+      }).allowed,
+    ).toBe(true);
+    expect(
+      getMapAssignmentAvailability({
+        ...options,
+        now: new Date("2026-07-28T13:31:00Z"),
+        timer,
+      }).allowed,
+    ).toBe(false);
+  });
+
   it("blocks assignment without a timer", () => {
     expect(
       getMapAssignmentAvailability({

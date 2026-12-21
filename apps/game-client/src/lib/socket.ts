@@ -12,6 +12,7 @@ import type {
 } from "@lootlog/schema/npc-presence";
 import {
   BINGO_FEATURE,
+  EVENT_PATROL_FEATURE,
   LOOT_SETTINGS_FEATURE,
   CHARACTER_AURAS_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
@@ -140,6 +141,7 @@ export class AppSocket {
   } | null = null;
   private globalChatChannel: GlobalChatChannel | undefined;
   id: string | undefined;
+  eventPatrol = false;
 
   constructor() {
     this.realtime.setReconnectHandler(async () => {});
@@ -412,6 +414,7 @@ export class AppSocket {
         HERO_SIGHTING_CAPABILITIES_FEATURE,
         LOOT_DRAW_CAPABILITY_FEATURE,
         BINGO_FEATURE,
+        EVENT_PATROL_FEATURE,
         LOOT_SETTINGS_FEATURE,
       ],
     });
@@ -428,6 +431,7 @@ export class AppSocket {
 
     void this.publishPresence();
 
+    this.eventPatrol = response.eventPatrol === true;
     this.dispatchJoin(response, data);
 
     const channel = this.globalChatChannel;
@@ -457,6 +461,10 @@ export class AppSocket {
         );
       }),
     ]).finally(() => clearTimeout(timeout));
+  }
+
+  sharesPresenceWith(organizationId: string) {
+    return this.presenceOrganizationIds?.includes(organizationId) === true;
   }
 
   setPresenceOrganizations(
@@ -503,6 +511,7 @@ export class AppSocket {
         },
         location: {
           mapId: game.map.id,
+          dropDestroyLevel: game.hero.dropDestroyLevel,
           map: game.map.name,
           x: game.hero.x,
           y: game.hero.y,

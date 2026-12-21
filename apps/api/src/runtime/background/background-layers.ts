@@ -185,13 +185,14 @@ export const RabbitConsumers = Layer.effectDiscard(
 
     yield* consume(
       apiRabbitRoutes.presenceCoverage,
-      ({ guildId, mapName, discordId, hasPlayer, isAfk }) =>
+      ({ guildId, mapName, discordId, hasPlayer, isAfk, scope }) =>
         tracking.handlePlayerPresenceChange(
           guildId,
           mapName,
           discordId,
           hasPlayer,
           isAfk ?? false,
+          scope,
         ),
       orderedHandlerRetry,
     );
@@ -297,7 +298,14 @@ export const BullWorkers = Layer.effectDiscard(
       Effect.forkScoped,
     );
 
-    const { kills } = yield* EventsServices;
+    const { kills, tracking } = yield* EventsServices;
+    yield* tracking.expireAssignments().pipe(
+      Effect.catch((error) =>
+        Effect.logError("Event assignment expiry failed", error),
+      ),
+      Effect.repeat(Schedule.spaced("15 seconds")),
+      Effect.forkScoped,
+    );
     const { dispatch, recovery } = yield* NotificationsServices;
 
     yield* recovery().pipe(

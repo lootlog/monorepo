@@ -1,0 +1,205 @@
+import { useState } from "react";
+import { periodResults } from "../../utils/period-results";
+import { KillActivityGrid } from "./kill-activity-grid";
+import { ActivityReport } from "./activity-report";
+import { PeriodComparison } from "./period-comparison";
+import { useTranslation } from "react-i18next";
+import {
+  useListEventRanking,
+  type EventOverviewResponseDto,
+} from "@lootlog/client/main";
+import { BandSection } from "@lootlog/ui/components/band-section";
+import { Button } from "@lootlog/ui/components/button";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
+import { Link } from "@tanstack/react-router";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
+import { formatDuration } from "@/utils/date/format-duration";
+import { HeroTabs } from "../shared/hero-tabs";
+import { PeriodFilter } from "../shared/period-filter";
+import { useRankingScope } from "../../hooks/use-ranking-scope";
+import { downloadEventCsv } from "../../utils/event-csv";
+import { formatPoints } from "../../utils/format-points";
+import { EventRankingSkeleton } from "../../event-ranking-skeleton";
+
+type Props = {
+  routeParams: { guildId: string; eventId: string };
+  event: EventOverviewResponseDto;
+  heroId?: string;
+  setHeroId: (id?: string) => void;
+};
+
+export function PeriodActivity({
+  routeParams,
+  event,
+  heroId,
+  setHeroId,
+}: Props) {
+  const { t } = useTranslation();
+  const [compare, setCompare] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [heatmap, setHeatmap] = useState(false);
+  const scope = useRankingScope(event);
+  const ranking = useListEventRanking(routeParams, scope.bounds);
+  const selected = event.heroNpcs.find((hero) => hero.id === heroId);
+
+  const current = periodResults(ranking.data ?? [], selected?.npcName);
+  const { rows } = current;
+
+  const exportRows = () =>
+    downloadEventCsv("activity", [
+      [
+        t("events.ranking.player"),
+        t("events.period.totalPoints"),
+        t("events.statistics.seconds"),
+        t("events.statistics.shifts"),
+        t("events.kills.monster"),
+        t("events.period.label"),
+        t("events.statistics.rangeFrom"),
+        t("events.statistics.rangeTo"),
+      ],
+      ...rows.map((row) => [
+        row.name,
+        row.points,
+        row.seconds,
+        row.shifts,
+        selected?.npcName ?? t("events.statistics.allHeroes"),
+        t("events.period." + scope.period),
+        scope.bounds?.from,
+        scope.bounds?.to,
+      ]),
+    ]);
+
+  return (
+    <>
+      <BandSection
+        id="statistics-period"
+        title={t("events.statistics.period")}
+        tiled
+        trailing={
+          <Button
+            variant="chip"
+            size="sm"
+            disabled={!rows.length || Boolean(ranking.error)}
+            onClick={exportRows}
+          >
+            {t("events.statistics.csv")}
+          </Button>
+        }
+      >
+        <div className="flex flex-wrap gap-3 items-end p-3">
+          <PeriodFilter event={event} scope={scope} />
+          {scope.previous && (
+            <Button
+              variant="chip"
+              aria-pressed={compare}
+              onClick={() => setCompare(!compare)}
+            >
+              {t("events.statistics.compare")}
+            </Button>
+          )}
+          <Button
+            variant="chip"
+            aria-expanded={heatmap}
+            onClick={() => setHeatmap(!heatmap)}
+          >
+            {t("events.statistics.heatmap")}
+          </Button>
+        </div>
+        <HeroTabs
+          placement="page"
+          heroes={event.heroNpcs}
+          includeAll
+          value={heroId}
+          onValueChange={setHeroId}
+        />
+        {ranking.isLoading ? (
+          <EventRankingSkeleton />
+        ) : ranking.error ? (
+          <QueryErrorNotice
+            message={t("events.ranking.error")}
+            onRetry={() => void ranking.refetch()}
+          />
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-4 border-b p-3 text-sm font-medium">
+              <span>
+                {t("events.participants.title")} · {rows.length}
+              </span>
+              <span>
+                {t("events.statistics.points", {
+                  points: formatPoints(current.points),
+                })}
+              </span>
+              <span>
+                {t("events.kills.kpiTotalTime")} ·{" "}
+                {formatDuration(current.seconds, "human")}
+              </span>
+            </div>
+            {compare && scope.previous && (
+              <PeriodComparison
+                bounds={scope.previous}
+                target={selected?.npcName}
+                current={current}
+                params={routeParams}
+              />
+            )}
+            {heatmap && (
+              <KillActivityGrid
+                key={JSON.stringify([heroId, scope.bounds])}
+                params={routeParams}
+                heroId={heroId}
+                bounds={scope.bounds}
+              />
+            )}
+            {(expanded ? rows : rows.slice(0, 5)).map((row) => (
+              <div
+                key={row.id}
+                className="grid items-center gap-2 border-b px-3 py-3 text-sm sm:grid-cols-2 xl:grid-cols-4"
+              >
+                <ChevronLink
+                  render={
+                    <Link
+                      to="/$guildId/events/$eventId/members/$memberId"
+                      params={{ ...routeParams, memberId: String(row.id) }}
+                    />
+                  }
+                >
+                  {row.name}
+                </ChevronLink>
+                <span>
+                  {t("events.statistics.points", {
+                    points: formatPoints(row.points),
+                  })}
+                </span>
+                <span>
+                  {t("events.statistics.shifts")} · {row.shifts}
+                </span>
+                <span>{formatDuration(row.seconds, "human")}</span>
+              </div>
+            ))}
+            {rows.length > 5 && (
+              <Button
+                variant="outline"
+                className="m-3"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {t(
+                  expanded
+                    ? "events.statistics.fewer"
+                    : "events.statistics.allPlayers",
+                  { count: rows.length },
+                )}
+              </Button>
+            )}
+          </>
+        )}
+      </BandSection>
+      <ActivityReport
+        params={routeParams}
+        target={selected?.npcName}
+        query={{ heroId, ...scope.bounds }}
+      />
+    </>
+  );
+}

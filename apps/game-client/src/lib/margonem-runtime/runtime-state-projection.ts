@@ -122,6 +122,7 @@ function patchHero(
     clan: "clan" in patch ? (patch.clan ?? undefined) : hero.clan,
     icon: patch.img ?? hero.icon,
     level: patch.lvl ?? hero.level,
+    dropDestroyLevel: hero.dropDestroyLevel,
     name: patch.nick ?? hero.name,
     profession: patch.prof ?? hero.profession,
     currentHp: stats?.hp ?? patch.hp ?? hero.currentHp,
@@ -464,7 +465,8 @@ export class RuntimeStateProjection {
     }
 
     if (mapChanged) {
-      useNpcsStore.getState().replaceNpcs(upserts, true);
+      if (!event.npcs) useNpcsStore.getState().clearNpcs(true);
+      else useNpcsStore.getState().replaceNpcs(upserts, true);
 
       return;
     }

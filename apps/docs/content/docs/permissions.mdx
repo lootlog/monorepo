@@ -146,11 +146,21 @@ Reguły powiadomień na Discordzie ustawiają administratorzy, zobacz
 
 ### Eventy
 
-| Uprawnienie             | Nazwa w panelu          | Zakres                                       |
-| ----------------------- | ----------------------- | -------------------------------------------- |
-| `LOOTLOG_EVENTS_READ`   | Przeglądanie eventów    | Eventy, mapy i rankingi                      |
-| `LOOTLOG_EVENTS_WRITE`  | Uczestnictwo w eventach | Przypisywanie siebie do map                  |
-| `LOOTLOG_EVENTS_MANAGE` | Zarządzanie eventami    | Tworzenie eventów i zarządzanie uczestnikami |
+| Uprawnienie                         | Nazwa w panelu          | Zakres                                       |
+| ----------------------------------- | ----------------------- | -------------------------------------------- |
+| `LOOTLOG_EVENTS_READ`               | Przeglądanie eventów    | Mapy, wyniki i historia widocznych potworów  |
+| `LOOTLOG_EVENTS_WRITE`              | Uczestnictwo            | Zapisywanie się, rezygnacja i zmiana obstawy |
+| `LOOTLOG_EVENTS_MANAGE`             | Zarządzanie eventami    | Tworzenie, edycja i publikacja               |
+| `LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS` | Zarządzanie obstawą     | Zapisywanie i wypisywanie innych             |
+| `LOOTLOG_EVENTS_MANAGE_WINDOWS`     | Obsługa okien respu     | Otwarcie i reset bez punktów                 |
+| `LOOTLOG_EVENTS_SETTLE_WINDOWS`     | Rozliczanie okien respu | Ręczne rozliczenie z punktami                |
+| `LOOTLOG_EVENTS_MANAGE_POINTS`      | Korekty wyników         | Poprawianie udziału i punktów                |
+| `LOOTLOG_EVENTS_MANAGE_SCORING`     | Reguły punktacji        | Zmiana zasad i przeliczanie                  |
+| `LOOTLOG_EVENTS_DELETE`             | Trwałe usuwanie eventów | Usunięcie eventu razem z historią            |
+
+Osobie dyżurującej wystarczy obsługa okien, żeby zresetować błędny resp.
+Rozliczanie z punktami przyznaj oddzielnie. Przy zapisie do wspólnych timerów
+obowiązują też uprawnienia do timerów. Zobacz [Eventy](/events).
 
 Szablony map eventów zmienia administrator w ustawieniach Lootloga.
 

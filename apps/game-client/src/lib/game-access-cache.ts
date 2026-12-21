@@ -331,6 +331,36 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       policies.set(queryClient, policy);
       reconcileTimers(queryClient, policy, changes, initial, pendingQueries);
       reconcilePermissions(queryClient, policy, changes, initial);
+
+      for (const change of changes) {
+        if (
+          !change.areas.includes("events") &&
+          !change.areas.includes("presence") &&
+          !change.areas.includes("timers") &&
+          !change.areas.includes("organization")
+        )
+          continue;
+        const prefix = `/guilds/${change.organizationId}/events`;
+
+        const predicate = (query: Query) => {
+          const path = query.queryKey[0];
+
+          if (
+            !change.areas.includes("events") &&
+            !change.areas.includes("organization")
+          )
+            return path === prefix + "/patrol";
+
+          return (
+            isQueryPath(path) &&
+            (path === prefix || path.startsWith(prefix + "/"))
+          );
+        };
+
+        if (change.restricted) void queryClient.resetQueries({ predicate });
+        else void queryClient.invalidateQueries({ predicate });
+      }
+
       reconcileOrganizations(
         queryClient,
         policy,

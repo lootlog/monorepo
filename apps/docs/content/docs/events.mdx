@@ -1,79 +1,177 @@
 ---
 title: Eventy
-description: Eventy na herosów eventowych w Lootlog. Tworzenie eventu, przypisania do map, reguły punktacji obstawki, ranking i historia bić.
+description: Jak przygotować obstawę, sprawdzać miejsca respu, przekazać mapę i rozliczyć punkty w Lootlogu.
 ---
 
-Event pomaga obstawić herosów eventowych na wielu mapach naraz. Zarządzający
-dodaje herosów i mapy, członkowie przypisują się do map, a Lootlog sam liczy
-punkty za obstawkę i układa ranking.
+W jednym evencie możesz obstawić herosów eventowych, zwykłych herosów,
+tytanów i elity II. Dla każdego potwora wybierasz mapy i sposób liczenia
+czasu. Ten sam potwór może mieć osobne obstawy w kilku eventach.
 
-## Uprawnienia
+Na liście aktywnych eventów sprawdzisz liczbę otwartych okien, map z luką
+w obstawie i zapisanych graczy. Twoje miejsce w rankingu obejmuje cały
+event i potwory, które widzisz. Zapis na kilka map liczy się tu jako jedna osoba.
 
-| Uprawnienie             | Co pozwala                                   |
-| ----------------------- | -------------------------------------------- |
-| `LOOTLOG_EVENTS_READ`   | Oglądanie eventów, map i rankingów           |
-| `LOOTLOG_EVENTS_WRITE`  | Przypisywanie siebie do map                  |
-| `LOOTLOG_EVENTS_MANAGE` | Tworzenie eventów i zarządzanie uczestnikami |
+## Przygotuj event
 
-Zakres poziomów roli dotyczy też eventów. Zarządzający nie widzi ani nie
-zmienia herosów spoza swojego zakresu. Usunięcie całego eventu albo zmiana
-listy herosów wymaga widoczności wszystkich herosów eventu.
+1. W **Eventach** utwórz szkic. Wybierz świat, daty i termin otwarcia zapisów.
+   Możesz prowadzić event bez daty zakończenia.
+2. Dodaj potwory i ich mapy. Jeżeli przed przerwą techniczną znasz tylko
+   nazwę, wpisz ją w całości tak jak w grze. Zostaw ID puste. Po rozpoznaniu
+   potwora przypisanie ID zachowa historię i wynik pierwszego bicia.
+3. Dla każdego potwora wybierz sposób obstawy i zasady pierwszego respu.
+   Sprawdź reguły oraz mnożnik punktów.
+4. Sprawdź podsumowanie i opublikuj event. Szkic jest widoczny dla osób
+   zarządzających. Okna możesz otwierać też dla kilku potworów naraz.
 
-## Utwórz event
+Zakres poziomów roli ogranicza widoczne potwory i ich wyniki. Zobacz
+[uprawnienia do eventów](/permissions#eventy). Jeśli chcesz zachować
+wyniki, zakończ event. Trwałe usunięcie usuwa również historię.
 
-1. W Lootlogu otwórz **Eventy** i wybierz **Utwórz event**.
-2. Wpisz **Nazwę eventu**, **Świat** oraz daty rozpoczęcia i zakończenia.
-3. Dodaj herosów: **Nazwa herosa** i opcjonalnie **ID NPC**.
-4. Wybierz **Utwórz**.
-5. W oknie **Zarządzaj mapami** dodaj mapy herosów ręcznie albo z
-   [szablonu map](/lootlog-settings#szablony-map).
+### Użyj ustawień ponownie
 
-Nazwa herosa nie musi być identyczna z grą. Zabicie trafia do herosa także
-wtedy, gdy nazwy różnią się wielkością liter lub znakami diakrytycznymi, np.
-„Doppelgänger” i „Doppelganger”. Od pierwszego zabicia Lootlog rozpoznaje
-herosa po ID NPC, więc punkty działają dalej, nawet gdy gra zmieni nazwę.
+W podsumowaniu wybierz **Zapisz jako szablon**. Organizatorzy znajdą
+szkic z oznaczeniem `[Szablon]` pod filtrem **Szablon**. Przy tworzeniu
+eventu wybierz szablon lub wcześniejszy event i kliknij **Kopiuj ustawienia
+bez historii**. Ustaw nowe daty. Kopia zachowuje widoczne potwory, mapy,
+kolejność grup i własne punkty respu. Zaczynasz bez zapisów graczy i wyników. Do skopiowania punktacji
+i regulaminu potrzebujesz uprawnienia do edycji punktacji.
+Usunięcie oznaczenia `[Szablon]` z nazwy zmienia szablon w zwykły szkic.
 
-## Strona eventu
+## Wybierz sposób obstawy
 
-Strona eventu ma zakładki **Przegląd**, **Ranking** i **Historia bić**. Nad
-nimi jest status, świat, czas na przypisanie do mapy, daty oraz przyciski
-**Zasady eventu**, **Podsumowanie eventu** i przypinania. Zarządzający ma
-też menu z edycją, zakończeniem, wznowieniem i usunięciem eventu.
+| Sposób           | Co daje czas do punktacji                           |
+| ---------------- | --------------------------------------------------- |
+| Zapis            | Czas przypisania do mapy                            |
+| Zapis i obecność | Część zapisu spędzona aktywnie na właściwej mapie   |
+| Automatyczny     | Aktywna obecność na mapie w oknie respu, bez zapisu |
 
-**Przegląd** pokazuje herosów z timerem, liczbą map i bić oraz kolumnę **Ty**
-z Twoim miejscem i punktami. Niżej są ostatnie bicia i łupy, a obok czołówka
-rankingu. Kliknij herosa, żeby zobaczyć jego mapy, uczestników i
-przypisania.
+W trybach wymagających obecności włącz jej udostępnianie właściwej
+organizacji. AFK przerywa naliczanie. Krótkie rozłączenie można zaliczyć po
+powrocie na tę samą mapę i świat. Kilka postaci na raz daje jeden odcinek
+czasu na potwora. O punktach za ten czas decydują reguły.
 
-Na Discordzie to samo pokażą `/event status`, `/event ranking` i `/event
-podsumowanie` ([Discord](/discord#komendy-bota)).
+## Zapis i przekazanie mapy
 
-## Przypisz się do mapy
+Otwórz potwora i wybierz wolną mapę. Możesz zapisać się przed początkiem
+respu, jeśli organizator otworzył zapisy. Czas przed początkiem okna nie
+wchodzi do zwykłej punktacji.
 
-1. Otwórz herosa na stronie eventu.
-2. Gdy odliczanie się skończy, przycisk przypisania się odblokuje. Nie musisz
-   odświeżać strony.
-3. Przypisz się do wolnej mapy.
+Gdy potrzebujesz zmiany, poproś o zastępstwo lub wskaż osobę. Do przyjęcia
+prośby mapa zostaje u Ciebie. Możesz anulować prośbę. Po rozliczeniu zapisy
+znikają, przechodzą na kolejne okno albo wymagają ponownego potwierdzenia,
+zależnie od ustawień potwora.
 
-Na karcie mapy licznik pokazuje, od kiedy brakuje przypisania lub aktywnego
-gracza. Gdy na przypisanej mapie nikogo nie ma lub wszyscy są AFK, znak
-**≈** oznacza czas liczony od chwili, gdy panel wykrył brak aktywnego gracza.
-Po potwierdzeniu przez serwer licznik pokazuje czas od początku przerwy,
-a znak **≈** znika. Powrót aktywnego gracza ukrywa licznik.
+## Poszukiwania w grze
 
-Po końcu okna odrodzenia nowe przypisania są zablokowane. Zarządzający może
-porządkować przypisania innych. Przed zmianą cudzego przypisania uzgodnij to
-z tą osobą.
+Otwórz **Eventy** z menu dodatku lub przejdź z timera. Wybierz organizację,
+świat i potwora. Przypnij interesujące Cię cele. W ustawieniach widoku
+możesz włączyć oznaczenia miejsc respu.
 
-W oknie **Zarządzaj mapami** zarządzający dodaje mapy i lokacje oraz zmienia
-ich kolejność przeciąganiem.
+- Wizyta mówi, że ktoś był na mapie. Zapis mówi, kto podjął się obstawy.
+- Herosa eventowego widać na całej mapie. Przy zwykłym herosie podejdź do
+  poszczególnych miejsc respu. Samo wejście na mapę może nie wystarczyć.
+- Brak współrzędnych nie oznacza sprawdzenia mapy. Sprawdzenie opisuje
+  stan w danej chwili. Potwór może pojawić się później.
+- Gdy postać jest poza wymaganym zakresem poziomów, wizyta może być widoczna,
+  choć sprawdzenie i automatyczna obstawa nie zostaną zaliczone.
+
+### Połączenia między mapami
+
+W **Przeglądzie** rozwiń **Obstawa na wszystkich mapach**. Wybierz lokację
+na schemacie lub z listy. Gdy przypisano do niej kilka potworów, kliknij nazwę
+tego, którego chcesz obstawić. Kolor ostrzegawczy wskazuje luki w obstawie.
+
+Schemat pokazuje orientacyjny układ według położenia przejść. Przerywane
+linie oznaczają wyjścia w głębi mapy. Przyciski nad schematem pozwalają
+zobaczyć całość lub wrócić do wybranej lokacji. W Wiki znajdziesz też
+przejścia do map spoza eventu. Brakujące połączenia mogą się pojawić
+po kolejnych wizytach graczy. Gra podaje wyjścia przy wejściu do lokacji,
+więc nie trzeba przechodzić przez każdą bramę. W grze od razu korzystasz z punktów podanych
+przez silnik. Do publicznego katalogu zmiana trafia po zgodnych zgłoszeniach
+z dwóch różnych kont w ciągu siedmiu dni.
+
+### Trasa i poprawianie punktów
+
+W widoku potwora rozwiń **Mapę świata**. Ułóż ręcznie kolejność map
+i punktów. Web i dodatek zapamiętują Twoją trasę osobno na urządzeniu.
+Możesz przywrócić kolejność domyślną.
+
+Jeżeli zarządzasz eventem, w **Punktach organizacji** wpisz do 64 par
+współrzędnych, każdą w osobnym wierszu, np. `12, 31`. Zmiana dotyczy
+tylko tej mapy i tego potwora. **Wyłącz punkty** pozostawia wizyty i ręczne
+sprawdzenia. **Przywróć katalog** usuwa własną listę. Publiczna
+[mapa w Wiki](https://wiki.lootlog.pl/world-map) nie zawiera tych zmian ani
+pozycji graczy.
+
+## Pierwszy resp po przerwie
+
+Dla pierwszego okna możesz ustawić stałą liczbę punktów za zapis przed
+biciem, wymagać obecności na mapie albo użyć zwykłych reguł. Jeżeli okno
+zaczyna się o 11.00, gra wraca o 11.23 i potwór pada o 11.24, przy stałej
+nagrodzie za zapis osoba zapisana o 11.23 dostaje tyle samo co osoba
+zapisana poprzedniego dnia. Zapis po biciu nie daje tej nagrody.
+Kolejne respy rozliczają się według zwykłych reguł.
+
+## Gdy minął maksymalny czas respu
+
+Dla okna 13.00–16.00 nawet przy późniejszym wykryciu bicia czas liczy się
+najwyżej do 16.00. Po przekroczeniu ustawionej tolerancji sprawdź poprzednie
+okno osobno. Sam upływ czasu nie potwierdza bicia.
+
+- Zresetuj pomyłkowo otwarte okno bez punktów.
+- Jeżeli przeciwnicy zabili potwora i brakuje potwierdzenia, możesz rozliczyć
+  samą obstawę. Podaj powód. Taki wpis nie zwiększa liczby bić.
+- Rozliczenie z punktami wymaga oddzielnego uprawnienia. Zmiana wspólnego
+  [timera](/timers#timery-i-okna-eventów) wpływa też na osoby poza eventem.
+
+W ustawieniach potwora wybierasz, czy po maksymalnym czasie zachować
+obstawę, wyczyścić zapisy i umożliwić dalsze zapisy bez punktów czy
+kierować każde spóźnione bicie do weryfikacji. Możesz ograniczyć ręczne
+rozliczenia do samej obstawy lub potwierdzonych bić.
 
 ## Punkty i ranking
 
-Lootlog liczy punkty z czasu, który członek spędził przypisany do map
-herosa w oknie respawnu. Punkty widać z dokładnością do dwóch miejsc po
-przecinku, np. `1.5`.
+W rankingu wybierz potwora i okres. Sprawdź też liczbę bić i czas obstawy.
+W **Statystykach** wybierz potwora i okres. **Rozkład bić** pokazuje
+potwierdzone bicia według czasu w Polsce. Wczytuj starsze rozliczenia,
+dopóki widzisz komunikat o niepełnej próbie. Odstępy między biciami
+dotyczą kolejnych potwierdzonych bić tego samego potwora. Dyżur bez
+bicia przerywa serię. Podsumowanie poniżej obejmuje cały event.
 
+Jeśli masz dostęp do łupów, na stronie eventu i potwora zobaczysz łupy
+z jego świata i okresu. Przycisk **Wczytaj starsze łupy** zachowuje zakres.
+W historii konkretnego bicia widać dopasowania z 15 sekund przed i po biciu.
+Samo dopasowanie czasu nie potwierdza udziału w walce. Kilka potworów
+tego samego celu w jednej walce liczy się w raporcie jako jeden łup.
+Jeżeli walka obejmuje różne cele, łup pojawi się przy każdym z nich,
+a w podsumowaniu eventu tylko raz.
+
+W sekcji **Obstawa w wybranym okresie** zmień zestawienie, żeby sprawdzić:
+
+- **Udział graczy** pokazuje m.in. zaliczony czas, nocne dyżury,
+  potwierdzone walki, znalezienia i przyjęte zastępstwa. Noc obejmuje
+  godziny od 22 do 6 w Polsce. Seria oznacza kolejne dni z rozliczeniem.
+- **Wyniki okien** rozdzielają bicia, dyżury bez bicia, anulowane okna
+  i okna do weryfikacji. Dla ostatnich dwóch obowiązuje data otwarcia.
+- **Przerwy na mapach** rozróżniają brak zapisów i brak obecności
+  zapisanych graczy. Kliknij mapę, by przejść do najdłuższej przerwy.
+- **Pokrycie godzinowe** pokazuje, przez jaką część czasu na mapach
+  były aktywne postacie. Wybierz godzinę, żeby sprawdzić czas obserwacji.
+
+Starsze rozliczenia mogą zawierać tylko sumy. Sprawdź liczbę okien
+z danymi przy każdym wyniku. Każde zestawienie pobierzesz w CSV.
+Organizator z dostępem do wszystkich potworów może na dole strony
+rozwinąć **Dziennik organizatorów** i sprawdzić do 100 ostatnich zmian.
+
+W swoim profilu eventowym rozwiń rozliczenia dzienne. Widok obejmuje
+wczytaną historię. Mogą go też otworzyć osoby zarządzające punktacją
+lub korektami punktów. Ranking, historię, statystyki i konkretne
+rozliczenie pobierzesz w plikach CSV. Puste pola oznaczają brak danych
+lub dostępu. Na Discordzie użyj [komend eventowych](/discord#komendy-bota).
+
+- Zmiany zasad dotyczą kolejnego okna. Przy edycji konkretnego potwora
+  możesz zastosować nową punktację do bieżącego okna po sprawdzeniu
+  skutków. Warunki obecności i dotychczasowe zapisy pozostają bez zmian.
 - **Przelicz punkty** przelicza wcześniejsze bicia według bieżących reguł.
   Zmiana reguł sama tego nie robi. Ręczne korekty zostają.
 - Ręczną korektę punktów robi osoba uprawniona. Historia zmian zapisuje
@@ -84,9 +182,6 @@ przecinku, np. `1.5`.
   Korekta zmienia ranking. Najpierw sprawdź historię bicia i reguły eventu.
 </Callout>
 
-Okno ręcznego otwierania respawnu proponuje aktualny czas i koniec za trzy
-godziny.
-
 ## Reguły obstawki
 
 Reguły punktacji ustawiasz w edycji eventu.
@@ -95,10 +190,10 @@ Reguły punktacji ustawiasz w edycji eventu.
   spełniona reguła, a **bonusy** się sumują. Wyższą podstawę umieść niżej niż
   niższą. Kolejność zmienisz strzałkami.
 - Okno obstawki zaczyna się w minimalnym czasie respawnu i kończy w chwili
-  bicia. Ta sama osoba na kilku mapach to jeden uczestnik, a jej czas nie
+  bicia, najpóźniej w maksymalnym czasie respu. Ta sama osoba na kilku mapach to jeden uczestnik, a jej czas nie
   liczy się podwójnie.
 - Nakładające się części kolejnych okien liczą się raz. Przedział godzin może
-  przechodzić przez północ: dla 22:00–06:00 respawn od 01:00 do 03:00 ma
+  przechodzić przez północ. Dla 22:00–06:00 respawn od 01:00 do 03:00 ma
   pokrycie 100%. Godziny są w strefie czasowej z reguł.
 
 Najczęstsze warunki:
@@ -107,7 +202,7 @@ Najczęstsze warunki:
   oknie. Dopuszczalne spóźnienie wpisujesz w minutach i sekundach, 0 to brak
   tolerancji. Długość obstawki sprawdź osobnym warunkiem, np. „% respawnu
   obstawionego co najmniej 90%”.
-- **Wielkość grupy** liczy osoby razem z ocenianym graczem: wszystkich w
+- **Wielkość grupy** liczy osoby razem z ocenianym graczem. Może uwzględniać wszystkich w
   oknie, obecnych przy biciu, z wymaganym udziałem w całym oknie albo
   liczebność zmieniającą się w czasie. Ostatni sposób sprawdza, jaki procent
   obstawki gracz spędził solo lub w grupie danej wielkości.
@@ -122,9 +217,11 @@ liczbowe blokuje zapis reguł.
 
 ## Historia bić
 
-Zakładka **Historia bić** pokazuje najnowsze bicia jako pierwsze. Zawęzisz
+W zakładce **Historia bić** wybierz **Rozliczone**, **Do weryfikacji** lub
+**Anulowane**. Przejdź do potwora, by rozstrzygnąć niepewne okno.
+Historia pokazuje najnowsze wpisy jako pierwsze. Zawęzisz
 ją do herosa albo do jednego członka. Szczegóły wpisu pokazują punkty, czas
-obstawki i oś czasu: okno, pierwsze dołączenie, zaliczony czas, liczebność i
+obstawki i oś czasu obejmującą okno, pierwsze dołączenie, zaliczony czas, liczebność i
 ocenę każdego warunku.
 
 Liczba uczestników obejmuje osoby z naliczonymi punktami, także nieobecne

@@ -112,7 +112,7 @@ describe("NI runtime adapter", () => {
             ],
           ]),
       },
-      worldConfig: { getWorldName: () => "world" },
+      worldConfig: { getWorldName: () => "world", getDropDestroyLvl: () => 30 },
     };
 
     vi.stubGlobal("Engine", engine);
@@ -124,6 +124,7 @@ describe("NI runtime adapter", () => {
     expect(snapshot.game).toEqual({
       gameVersion: "en",
       hero: {
+        dropDestroyLevel: 30,
         accountId: "101",
         characterId: "202",
         clan: {

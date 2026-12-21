@@ -1,8 +1,9 @@
+import { isObjectRecord } from "@lootlog/schema/records";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { getNpcRoutingTier } from "@lootlog/domain/npc-routing";
 import { respawnFromSpawnWindow } from "@lootlog/domain/timers";
-import { Clock, Effect, Predicate, Schema } from "effect";
+import { Clock, Effect, Schema } from "effect";
 import { ExecutionError, type RedisLockManager } from "#src/redis/redlock";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
@@ -23,13 +24,19 @@ import { buildTimerKey, buildTimerLockKey } from "#src/timers/timer-key";
 import type { EventTimerStore } from "#src/events/respawn/event-timer.repository";
 
 interface EventTimerLookupInput {
+  readonly afterCommit?: (
+    effect: Effect.Effect<void, EventTimersError>,
+  ) => void;
   readonly guildId: string;
   readonly world: string;
   readonly npcId: number;
+  readonly expected?: { minSpawnTime: Date; maxSpawnTime: Date };
   readonly npcName: string;
 }
 
 interface EventRespawnTimerInput extends EventTimerLookupInput {
+  readonly npcLvl?: number | null;
+  readonly npcType?: string;
   readonly npcIcon: string | null;
   readonly minSpawnTime: Date;
   readonly maxSpawnTime: Date;
@@ -147,21 +154,19 @@ export const makeEventTimersPort = ({
     );
   };
 
-  const findAfterLockFailure = (
-    guildId: string,
-    world: string,
-    timerKey: string,
-  ) =>
-    Effect.gen(function* () {
-      for (let attempt = 0; attempt < 10; attempt += 1) {
-        const timer = yield* store.findTimer(guildId, world, timerKey);
+  const deliver = (
+    afterCommit: EventTimerLookupInput["afterCommit"],
+    effect: Effect.Effect<void, EventTimersError>,
+  ) => (afterCommit ? Effect.sync(() => afterCommit(effect)) : effect);
 
-        if (timer) return timer;
-
-        if (attempt < 9) yield* Effect.sleep("20 millis");
-      }
-
-      return null;
+  const timerError = (operation: string) => (cause: unknown) =>
+    new EventTimersError({
+      operation,
+      cause:
+        cause instanceof EventTimersError &&
+        cause.cause instanceof ExecutionError
+          ? new ResourceConflictError({ code: ErrorKey.TIMER_RACE_CONDITION })
+          : cause,
     });
 
   const withLock = <A>(
@@ -330,12 +335,13 @@ export const makeEventTimersPort = ({
           prof: "",
           location: "",
           wt: "",
-          lvl: 0,
-          type: "hero",
-          icon: input.npcIcon ?? "",
+          ...(existing && isObjectRecord(existing.npc) && existing.npc),
+          lvl: input.npcLvl ?? timerNpcField(existing?.npc, "lvl") ?? 0,
+          type: timerNpcField(existing?.npc, "type") ?? input.npcType ?? "HERO",
+          icon: input.npcIcon ?? timerNpcField(existing?.npc, "icon") ?? "",
           margonemType: input.isUsingSyntheticId
             ? String(TIMER_TYPES.CUSTOM_MANUAL)
-            : "0",
+            : (timerNpcField(existing?.npc, "margonemType") ?? "0"),
         };
 
         const respawn = respawnFromSpawnWindow(
@@ -374,48 +380,24 @@ export const makeEventTimersPort = ({
           },
         );
 
-        yield* invalidateCache(input.guildId);
-        yield* publishUpdate(timer);
+        yield* deliver(
+          input.afterCommit,
+          Effect.suspend(() => invalidateCache(input.guildId)),
+        );
+        yield* deliver(
+          input.afterCommit,
+          Effect.suspend(() => publishUpdate(timer)),
+        );
 
         return timer;
       }),
     );
 
-    return work.pipe(
-      Effect.catch((error) => {
-        if (
-          error instanceof EventTimersError &&
-          error.cause instanceof ExecutionError
-        ) {
-          return findAfterLockFailure(
-            input.guildId,
-            input.world,
-            timerKey,
-          ).pipe(
-            Effect.filterOrFail(
-              Predicate.isNotNullish,
-              () =>
-                new ResourceConflictError({
-                  code: ErrorKey.TIMER_RACE_CONDITION,
-                }),
-            ),
-            Effect.mapError(
-              (cause) => new EventTimersError({ operation, cause }),
-            ),
-          );
-        }
-
-        return Effect.fail(
-          error instanceof EventTimersError
-            ? error
-            : new EventTimersError({ operation, cause: error }),
-        );
-      }),
-    );
+    return work.pipe(Effect.mapError(timerError(operation)));
   }
 
   function closeRespawnTimer(
-    { guildId, world }: EventTimerLookupInput,
+    { guildId, world, expected, afterCommit }: EventTimerLookupInput,
     timerKey: string,
   ) {
     const operation = "eventTimers.closeRespawn";
@@ -428,26 +410,33 @@ export const makeEventTimersPort = ({
           const timer = yield* store.findTimer(guildId, world, timerKey);
 
           if (!timer) return null;
-          yield* store.deleteTimer(guildId, world, timerKey);
-          yield* invalidateCache(guildId);
-          yield* publishDelete(timer);
+
+          if (
+            expected &&
+            (expected.minSpawnTime.getTime() !== timer.minSpawnTime.getTime() ||
+              expected.maxSpawnTime.getTime() !== timer.maxSpawnTime.getTime())
+          )
+            return null;
+
+          const removed = yield* store.deleteTimer(
+            guildId,
+            world,
+            timerKey,
+            timer.updatedAt,
+          );
+
+          if (!removed) return null;
+          yield* deliver(
+            afterCommit,
+            Effect.suspend(() => invalidateCache(guildId)),
+          );
+          yield* deliver(
+            afterCommit,
+            Effect.suspend(() => publishDelete(timer)),
+          );
 
           return timer;
         }),
-    ).pipe(
-      Effect.mapError(
-        (cause) =>
-          new EventTimersError({
-            operation,
-            cause:
-              cause instanceof EventTimersError &&
-              cause.cause instanceof ExecutionError
-                ? new ResourceConflictError({
-                    code: ErrorKey.TIMER_RACE_CONDITION,
-                  })
-                : cause,
-          }),
-      ),
-    );
+    ).pipe(Effect.mapError(timerError(operation)));
   }
 };

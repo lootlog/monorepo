@@ -109,7 +109,7 @@ export function resolveEventScoringWindow(params: {
   return { start, end };
 }
 
-export function resolveKillPresenceState(params: {
+function resolveKillPresenceState(params: {
   intervals: ReadonlyArray<Pick<PresenceInterval, "start" | "end">>;
   windowStart: Date;
   windowEnd: Date;
@@ -136,7 +136,7 @@ export function resolveKillPresenceState(params: {
   return { memberPresentAtKill, memberLeaveTime };
 }
 
-function mergeIntervals(intervals: MsInterval[]): MsInterval[] {
+export function mergeIntervals(intervals: MsInterval[]): MsInterval[] {
   const sorted = [...intervals].sort((left, right) => left.start - right.start);
   const merged: MsInterval[] = [];
 

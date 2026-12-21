@@ -1,3 +1,4 @@
+import { canInspectEventPoint } from "../../utils/scoring-presentation";
 import type { KillHistoryMemberEntry } from "@lootlog/client/main";
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,8 @@ export const MemberKillBreakdown = ({ kill }: MemberKillBreakdownProps) => {
 
   const { point, hasManualPointsAdjustment, scoringItems } =
     getMemberKillScoringViewModel(kill, t);
+
+  if (!canInspectEventPoint(point)) return null;
 
   return (
     <>

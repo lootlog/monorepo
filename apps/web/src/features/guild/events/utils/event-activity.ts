@@ -1,15 +1,35 @@
+import labels from "@/i18n/translations/events.json";
+
+export const templatePrefix = labels.wizard.templatePrefix + " ";
+
+export const isEventTemplate = (event: { status?: string; name?: string }) =>
+  event.status === "DRAFT" && !!event.name?.startsWith(templatePrefix);
+
 type EventActivityInput = {
+  name?: string;
   startsAt?: string | null;
   endsAt?: string | null;
   createdAt: string;
+  status?: string;
 };
 
-export type EventStatus = "upcoming" | "active" | "ended";
+export type EventStatus =
+  | "upcoming"
+  | "active"
+  | "ended"
+  | "template"
+  | "draft"
+  | "archived";
 
 export const getEventStatusAtTimestamp = (
   event: EventActivityInput,
   currentTimestamp = Date.now(),
 ): EventStatus => {
+  if (isEventTemplate(event)) return "template";
+
+  if (event.status === "DRAFT") return "draft";
+
+  if (event.status === "ARCHIVED") return "archived";
   const eventStartTimestamp = Date.parse(event.startsAt ?? event.createdAt);
   const eventEndTimestamp = event.endsAt ? Date.parse(event.endsAt) : null;
 
@@ -25,6 +45,9 @@ export const getEventStatusAtTimestamp = (
 };
 
 export const EVENT_STATUS_PRESENTATION = {
+  template: { labelKey: "events.template", badgeVariant: "outline" },
+  draft: { labelKey: "events.draft", badgeVariant: "outline" },
+  archived: { labelKey: "events.archived", badgeVariant: "secondary" },
   upcoming: { labelKey: "events.upcoming", badgeVariant: "outline" },
   active: { labelKey: "events.active", badgeVariant: "live" },
   ended: { labelKey: "events.ended", badgeVariant: "secondary" },

@@ -46,6 +46,7 @@ function areGameSnapshotsEqual(
     current.hero.currentHp === incoming.hero.currentHp &&
     current.hero.icon === incoming.hero.icon &&
     current.hero.level === incoming.hero.level &&
+    current.hero.dropDestroyLevel === incoming.hero.dropDestroyLevel &&
     current.hero.maxHp === incoming.hero.maxHp &&
     current.hero.name === incoming.hero.name &&
     current.hero.profession === incoming.hero.profession &&

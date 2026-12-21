@@ -1,4 +1,11 @@
 {
+  "mapDescription": "Wyszukaj lokację, sprawdź miejsca respu i przejdź do sąsiedniej mapy.",
+  "mapQuery": "Nazwa mapy",
+  "mapLoadError": "Nie udało się pobrać listy map.",
+  "mapRetry": "Ponów",
+  "mapSpawns": "Miejsca respu",
+  "mapExits": "Przejścia",
+  "noMaps": "Brak pasujących map",
   "title": "Wiki Margonem",
   "description": "Statystyki, łupy i historia zmian przedmiotów i potworów z Margonem. Do tego symulator walki, Build finder i kalkulatory.",
   "descriptionWithSize": "Statystyki, łupy i historia zmian {{items}} przedmiotów i {{npcs}} potworów. Do tego symulator walki, Build finder i kalkulatory.",

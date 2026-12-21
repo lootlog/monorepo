@@ -5,7 +5,8 @@ import {
 import { EventLoadError } from "./components/event-load-error";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
 import { useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { EventSelect } from "./components/shared/event-select";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
@@ -24,6 +25,8 @@ const toSettingsDefaults = (
   event: EventOverviewResponseDto,
 ): EventSettingsFormData => ({
   name: event.name,
+  signupOpensAt: toDateTimeLocalValue(event.signupOpensAt),
+  rankingPeriod: event.rankingPeriod ?? "LIFETIME",
   startsAt: toDateTimeLocalValue(event.startsAt ?? event.createdAt),
   endsAt: toDateTimeLocalValue(event.endsAt),
   assignmentTimeoutMinutes: event.assignmentTimeoutMinutes ?? 5,
@@ -98,6 +101,9 @@ export const EventEditSettingsPage = () => {
         pathParams: routeParams,
         data: {
           name: normalizedName,
+          signupOpensAt:
+            fromDateTimeLocalValueToIso(data.signupOpensAt) ?? null,
+          rankingPeriod: data.rankingPeriod,
           startsAt,
           endsAt: normalizedEndsAt,
           assignmentTimeoutMinutes: normalizedAssignmentTimeoutMinutes,
@@ -108,6 +114,8 @@ export const EventEditSettingsPage = () => {
       });
       form.reset({
         name: normalizedName,
+        signupOpensAt: data.signupOpensAt,
+        rankingPeriod: data.rankingPeriod,
         startsAt: data.startsAt,
         endsAt: data.endsAt,
         assignmentTimeoutMinutes: normalizedAssignmentTimeoutMinutes,
@@ -143,6 +151,21 @@ export const EventEditSettingsPage = () => {
 
       <form className="pb-24" onSubmit={form.handleSubmit(onSubmit)}>
         <EventSettingsFields register={form.register} />
+        <div className="max-w-md p-4">
+          <Controller
+            control={form.control}
+            name="rankingPeriod"
+            render={({ field }) => (
+              <EventSelect
+                label={t("events.period.label")}
+                values={["LIFETIME", "WEEKLY", "MONTHLY"]}
+                value={field.value}
+                onChange={field.onChange}
+                describe={(value) => t(`events.period.${value}`)}
+              />
+            )}
+          />
+        </div>
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={form.formState.isSubmitting}

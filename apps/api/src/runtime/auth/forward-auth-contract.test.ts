@@ -4,6 +4,8 @@ import { LootlogApi } from "#src/http-api/lootlog-api";
 
 const PUBLIC_ENDPOINTS = [
   "health.healthCheck",
+  "maps.getWorldAtlas",
+  "maps.getWorldMap",
   "maps.getMaps",
   "public-guild-stats-card.getPublicGuildStatsCard",
   "public-wrapped.getSharedWrapped",

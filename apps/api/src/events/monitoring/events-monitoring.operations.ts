@@ -30,8 +30,9 @@ export const makeEventsMonitoring = (
       respawn.getHeroRespawnConfig(guild.id, eventId, heroId),
     "EventsMonitoring.getHeroRespawnConfig",
   ),
+  resetRespawnWindow: forHero(respawnCommands.reset),
   closeRespawnWindow: forHero(respawnCommands.close),
-  openRespawnWindow: forHero(respawnCommands.open),
+  openRespawnWindow: respawnCommands.open,
 });
 
 export type EventsMonitoring = ReturnType<typeof makeEventsMonitoring>;

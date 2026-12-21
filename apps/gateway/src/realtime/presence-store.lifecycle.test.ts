@@ -3,6 +3,7 @@ import { Effect, Exit } from "effect";
 import { TestClock } from "effect/testing";
 import { PresenceStore } from "./presence-store.js";
 import {
+  character,
   MemoryRedis,
   RecordingHub,
   READ,
@@ -58,6 +59,83 @@ describe("PresenceStore", () => {
         ],
       },
     });
+  });
+
+  test("moves coverage between same-name maps without counting a heartbeat or stale session", async () => {
+    let now = 1000;
+    const coverage = new RecordingCoverage();
+    const { store } = makeStore({ coverage, now: () => now });
+    const publisher = socket(session([READ]));
+    const original = { ...character, characterId: "123" };
+    const location = { map: "Ithan", mapId: 1 };
+    await publish(store, publisher, { character: original, location });
+    now++;
+    await publish(store, publisher, { character: original, location });
+    now++;
+    await publish(store, publisher, {
+      character: { ...original, world: "world-2" },
+      location,
+    });
+    now++;
+    await publish(store, publisher, {
+      character: { ...original, world: "world-2" },
+      location: { ...location, mapId: 2 },
+    });
+    now++;
+    await publish(store, publisher, {
+      character: { ...original, world: "world-2" },
+      location: { ...location, mapId: 2 },
+      isAfk: true,
+    });
+    now += 61000;
+    await sweepExpired(store);
+    expect(coverage.events).toMatchObject([
+      {
+        hasPlayer: true,
+        scope: {
+          sessionId: "session-1",
+          characterId: 123,
+          world: "world-1",
+          mapId: 1,
+          observedAt: 1000,
+        },
+      },
+      { hasPlayer: false, scope: { world: "world-1", mapId: 1 } },
+      { hasPlayer: true, scope: { world: "world-2", mapId: 1 } },
+      { hasPlayer: false, scope: { world: "world-2", mapId: 1 } },
+      { hasPlayer: true, scope: { world: "world-2", mapId: 2 } },
+      { hasPlayer: true, isAfk: true, scope: { world: "world-2", mapId: 2 } },
+      {
+        hasPlayer: false,
+        scope: {
+          sessionId: "session-1",
+          world: "world-2",
+          mapId: 2,
+          observedAt: 1004,
+        },
+      },
+    ]);
+  });
+
+  test("rechecks event eligibility when roles change without removing the Organization", async () => {
+    let now = 1000;
+    const coverage = new RecordingCoverage();
+    const { store } = makeStore({ coverage, now: () => now });
+    const publisher = socket(session([READ, LOCATION]));
+    await publish(store, publisher, {
+      character: { ...character, characterId: "123" },
+      location: { map: "Ithan", mapId: 1 },
+    });
+    now++;
+    publisher.data.guilds = session([READ]).guilds;
+    await Effect.runPromise(store.reconcileAccess(publisher));
+    expect(coverage.events).toMatchObject([
+      { hasPlayer: true, scope: { observedAt: 1000 } },
+      {
+        hasPlayer: true,
+        scope: { observedAt: 1001, characterId: 123, mapId: 1 },
+      },
+    ]);
   });
 
   test("clears published presence and coverage when all organization access is revoked", async () => {

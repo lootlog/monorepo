@@ -106,7 +106,11 @@ const apiWeb = HttpRouter.toWebHandler(
         getGuildByIdOrVanityUrl: unused,
         getUserAccessibleGuilds: unused,
         getUserLimits: unused,
-        getEventTimers: unused,
+        getEventTimers: record(
+          "api.getEventTimers",
+          () => Effect.fail(new RpcNotFoundError()),
+          () => rpcOverrides.getEventTimers,
+        ),
         getGuildTopKilledNpcs: unused,
         listUserReservations: unused,
         listGuildReservationSpots: unused,
@@ -150,10 +154,10 @@ const apiWeb = HttpRouter.toWebHandler(
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.getEventRanking,
         ),
-        getEventWrapped: record(
-          "api.getEventWrapped",
+        getEventAnalytics: record(
+          "api.getEventAnalytics",
           () => Effect.fail(new RpcNotFoundError()),
-          () => rpcOverrides.getEventWrapped,
+          () => rpcOverrides.getEventAnalytics,
         ),
         listGuildTimers: record(
           "api.listGuildTimers",
@@ -240,10 +244,10 @@ const apiWeb = HttpRouter.toWebHandler(
           () => Effect.fail(new RpcNotFoundError()),
           () => rpcOverrides.deleteGuildTimer,
         ),
-        getEventWrappedCard: record(
-          "api.getEventWrappedCard",
+        listEventActions: record(
+          "api.listEventActions",
           () => Effect.fail(new RpcNotFoundError()),
-          () => rpcOverrides.getEventWrappedCard,
+          () => rpcOverrides.listEventActions,
         ),
         listEventMaps: record(
           "api.listEventMaps",
@@ -560,6 +564,173 @@ describe("slash commands", () => {
     expect(await npcReply(3)).toContain(COMMAND_TEXT.npc.ownMissing);
   });
 
+  const eventForViewer = {
+    id: "event-1",
+    name: "Event",
+    world: "Aldous",
+    active: true,
+    startsAt: null,
+    endsAt: null,
+    createdAt: fixedNow.toISOString(),
+    heroNpcs: [{ id: "unbound", npcId: null, npcName: "Tytan", npcLvl: null }],
+    rankingPeriod: "WEEKLY" as const,
+  };
+
+  it("keeps a legacy public event command private and resolves a timer by target before NPC binding", async () => {
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildEvents: () => Effect.succeed([eventForViewer]),
+      getEventTimers: () =>
+        Effect.succeed([
+          {
+            heroId: "unbound",
+            npcId: 937,
+            minSpawnTime: at(-15),
+            maxSpawnTime: at(15),
+          },
+        ]),
+    };
+    const client = new Client({ intents: [] });
+
+    try {
+      const completed = Promise.withResolvers<void>();
+      registerSlashCommands(client, (effect) => {
+        void Effect.runPromise(effect.pipe(Effect.provide(services))).then(
+          completed.resolve,
+          completed.reject,
+        );
+      });
+      const deferReply = mock(async () => undefined);
+      const editReply = mock(async () => undefined);
+
+      for (const listener of client.listeners(Events.InteractionCreate)) {
+        listener({
+          inGuild: () => true,
+          isChatInputCommand: () => true,
+          commandName: "event",
+          guildId,
+          channelId: "chan-1",
+          user: { id: discordId },
+          appPermissions: { bitfield: 0n },
+          memberPermissions: { bitfield: 0n },
+          options: {
+            getBoolean: () => true,
+            getString: () => null,
+            getSubcommand: () => "status",
+          },
+          deferReply,
+          editReply,
+        });
+      }
+
+      await completed.promise;
+      expect(deferReply).toHaveBeenCalledWith({
+        flags: MessageFlags.Ephemeral,
+      });
+      expect(JSON.stringify(editReply.mock.calls)).toContain("🟢 **Tytan**");
+    } finally {
+      await client.destroy();
+    }
+  });
+
+  it("groups current alerts without counting automated maps, expired relief or a repeated review", async () => {
+    const map = {
+      id: "west",
+      mapName: "West",
+      mapId: 8,
+      assignedMembers: [],
+      reliefUntil: [at(-10)],
+    };
+
+    const hero = {
+      heroId: "unbound",
+      npcName: "Tytan",
+      npcLvl: null,
+      maps: [map, { ...map, id: "east", mapId: 9, reliefUntil: [at(10)] }],
+    };
+
+    const timer = {
+      heroId: "unbound",
+      npcId: 123,
+      minSpawnTime: at(-15),
+      maxSpawnTime: at(15),
+      reviews: [{ id: "old" }],
+    };
+
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildEvents: () => Effect.succeed([eventForViewer]),
+      getEventTimers: () =>
+        Effect.succeed([timer, { ...timer, heroId: "automatic" }]),
+      listEventMaps: () =>
+        Effect.succeed([
+          hero,
+          { ...hero, heroId: "automatic", guardMode: "AUTOMATIC" as const },
+        ]),
+    };
+    const result = await invoke("event", { subcommand: "alerty" });
+    expect(result.embeds?.[0]?.toJSON().description).toBe(
+      COMMAND_TEXT.events.groupCounts(2, 1, 2, 1),
+    );
+  });
+  it("groups only recent administrative decisions", async () => {
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildEvents: () => Effect.succeed([eventForViewer]),
+      listEventActions: () =>
+        Effect.succeed([
+          { id: 3, action: "openRespawnWindow", at: at(-5) },
+          { id: 2, action: "closeRespawnWindow", at: at(-7) },
+          { id: 1, action: "updateRankingPoints", at: "2020-01-01T10:00:00Z" },
+        ]),
+    };
+    const result = await invoke("event", { subcommand: "zmiany" });
+    expect(result.embeds?.[0]?.toJSON().description).toBe(
+      COMMAND_TEXT.events.actions.windows + " · 2",
+    );
+  });
+  it("uses the configured Polish ranking week from a private board click and permits the whole event on demand", async () => {
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      listGuildEvents: () => Effect.succeed([eventForViewer]),
+      getEventRanking: () => Effect.succeed([]),
+    };
+
+    const boardReply = await Effect.runPromise(
+      answerComponent({
+        guildId,
+        channelId: "chan-1",
+        discordId,
+        customId: "ll:ev:view:ranking",
+        values: [],
+        appPermissions: 0n,
+      }).pipe(Effect.provide(services)),
+    );
+
+    expect(boardReply.embeds?.[0]?.toJSON().title).toContain(
+      COMMAND_TEXT.events.periods.WEEKLY,
+    );
+    await invoke("event", {
+      subcommand: "ranking",
+      strings: { okres: "LIFETIME" },
+    });
+
+    const queries = rpcCalls
+      .filter((call) => call.method === "api.getEventRanking")
+      .map((call) => call.payload);
+
+    expect(queries).toEqual([
+      expect.objectContaining({
+        guildId,
+        discordId,
+        eventId: "event-1",
+        from: "2026-11-29T23:00:00.000Z",
+        to: "2026-12-06T23:00:00.000Z",
+      }),
+      expect.objectContaining({ guildId, discordId, eventId: "event-1" }),
+    ]);
+    expect(queries[1]).not.toHaveProperty("from");
+  });
   it("sums the invoker's event points over heroes and ranks them by total", async () => {
     const entry = (heroNpcName: string, id: number, totalPoints: number) => ({
       heroNpcName,
@@ -590,7 +761,7 @@ describe("slash commands", () => {
           entry("B", 1, 6),
           entry("B", 3, 8),
         ]),
-      getEventWrapped: () =>
+      getEventAnalytics: () =>
         Effect.succeed({
           overview: {
             totalKills: 4,
@@ -1628,6 +1799,22 @@ describe("Discord live boards", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
+  it("omits event summaries when the board audience cannot be verified", async () => {
+    const patch = spyOn(client.rest, "patch").mockResolvedValue({
+      id: board.messageId,
+      channel_id: board.channelId,
+    });
+
+    const boards = makeLiveBoards(client);
+    await Effect.runPromise(
+      boards
+        .publishBoard({ ...publishOptions, kind: "event-alerts" })
+        .pipe(Effect.provide(services)),
+    );
+    expect(JSON.stringify(patch.mock.calls)).toContain(
+      COMMAND_TEXT.events.privateBoard,
+    );
+  });
   it("only replaces a board after Discord confirms the original message is missing", async () => {
     const boards = makeLiveBoards(client);
 

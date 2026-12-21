@@ -73,8 +73,11 @@ import { Route as AuthenticatedReservationSharingInvitationsTokenRouteImport } f
 import { Route as AuthenticatedGuildIdBingoBoardIdEditRouteImport } from './routes/_authenticated/$guildId/bingo_.$boardId_.edit'
 import { Route as AuthenticatedGuildIdEventsEventIdIndexRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_/index'
 import { Route as AuthenticatedGuildIdEventsEventIdEditRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.edit'
+import { Route as AuthenticatedGuildIdEventsEventIdGuardRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.guard'
 import { Route as AuthenticatedGuildIdEventsEventIdKillsRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.kills'
 import { Route as AuthenticatedGuildIdEventsEventIdRankingRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.ranking'
+import { Route as AuthenticatedGuildIdEventsEventIdRulesRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.rules'
+import { Route as AuthenticatedGuildIdEventsEventIdStatisticsRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.statistics'
 import { Route as AuthenticatedGuildIdSettingsMembersMemberIdRouteImport } from './routes/_authenticated/$guildId/settings/members_.$memberId'
 import { Route as AuthenticatedGuildIdSettingsNpcsNpcIdRouteImport } from './routes/_authenticated/$guildId/settings/npcs_.$npcId'
 import { Route as AuthenticatedGuildIdSettingsRolesRoleIdRouteImport } from './routes/_authenticated/$guildId/settings/roles_.$roleId'
@@ -475,6 +478,12 @@ const AuthenticatedGuildIdEventsEventIdEditRoute =
     path: '/edit',
     getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
   } as any)
+const AuthenticatedGuildIdEventsEventIdGuardRoute =
+  AuthenticatedGuildIdEventsEventIdGuardRouteImport.update({
+    id: '/guard',
+    path: '/guard',
+    getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
+  } as any)
 const AuthenticatedGuildIdEventsEventIdKillsRoute =
   AuthenticatedGuildIdEventsEventIdKillsRouteImport.update({
     id: '/kills',
@@ -485,6 +494,18 @@ const AuthenticatedGuildIdEventsEventIdRankingRoute =
   AuthenticatedGuildIdEventsEventIdRankingRouteImport.update({
     id: '/ranking',
     path: '/ranking',
+    getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
+  } as any)
+const AuthenticatedGuildIdEventsEventIdRulesRoute =
+  AuthenticatedGuildIdEventsEventIdRulesRouteImport.update({
+    id: '/rules',
+    path: '/rules',
+    getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
+  } as any)
+const AuthenticatedGuildIdEventsEventIdStatisticsRoute =
+  AuthenticatedGuildIdEventsEventIdStatisticsRouteImport.update({
+    id: '/statistics',
+    path: '/statistics',
     getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
   } as any)
 const AuthenticatedGuildIdSettingsMembersMemberIdRoute =
@@ -710,8 +731,11 @@ export interface FileRoutesByFullPath {
   '/@me/settings/': typeof AuthenticatedAtmeSettingsIndexRoute
   '/$guildId/bingo/$boardId/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
   '/$guildId/events/$eventId/edit': typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
+  '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/$guildId/events/$eventId/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
+  '/$guildId/events/$eventId/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/$guildId/settings/members/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
   '/$guildId/settings/npcs/$npcId': typeof AuthenticatedGuildIdSettingsNpcsNpcIdRoute
   '/$guildId/settings/roles/$roleId': typeof AuthenticatedGuildIdSettingsRolesRoleIdRoute
@@ -793,8 +817,11 @@ export interface FileRoutesByTo {
   '/@me/battle-panel': typeof AuthenticatedAtmeBattlePanelIndexRoute
   '/@me/settings': typeof AuthenticatedAtmeSettingsIndexRoute
   '/$guildId/bingo/$boardId/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
+  '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/$guildId/events/$eventId/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
+  '/$guildId/events/$eventId/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/$guildId/settings/members/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
   '/$guildId/settings/npcs/$npcId': typeof AuthenticatedGuildIdSettingsNpcsNpcIdRoute
   '/$guildId/settings/roles/$roleId': typeof AuthenticatedGuildIdSettingsRolesRoleIdRoute
@@ -887,8 +914,11 @@ export interface FileRoutesById {
   '/_authenticated/@me/settings/': typeof AuthenticatedAtmeSettingsIndexRoute
   '/_authenticated/$guildId/bingo_/$boardId_/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
   '/_authenticated/$guildId/events_/$eventId_/edit': typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
+  '/_authenticated/$guildId/events_/$eventId_/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/_authenticated/$guildId/events_/$eventId_/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/_authenticated/$guildId/events_/$eventId_/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/_authenticated/$guildId/events_/$eventId_/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
+  '/_authenticated/$guildId/events_/$eventId_/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/_authenticated/$guildId/settings/members_/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
   '/_authenticated/$guildId/settings/npcs_/$npcId': typeof AuthenticatedGuildIdSettingsNpcsNpcIdRoute
   '/_authenticated/$guildId/settings/roles_/$roleId': typeof AuthenticatedGuildIdSettingsRolesRoleIdRoute
@@ -983,8 +1013,11 @@ export interface FileRouteTypes {
     | '/@me/settings/'
     | '/$guildId/bingo/$boardId/edit'
     | '/$guildId/events/$eventId/edit'
+    | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
+    | '/$guildId/events/$eventId/rules'
+    | '/$guildId/events/$eventId/statistics'
     | '/$guildId/settings/members/$memberId'
     | '/$guildId/settings/npcs/$npcId'
     | '/$guildId/settings/roles/$roleId'
@@ -1066,8 +1099,11 @@ export interface FileRouteTypes {
     | '/@me/battle-panel'
     | '/@me/settings'
     | '/$guildId/bingo/$boardId/edit'
+    | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
+    | '/$guildId/events/$eventId/rules'
+    | '/$guildId/events/$eventId/statistics'
     | '/$guildId/settings/members/$memberId'
     | '/$guildId/settings/npcs/$npcId'
     | '/$guildId/settings/roles/$roleId'
@@ -1159,8 +1195,11 @@ export interface FileRouteTypes {
     | '/_authenticated/@me/settings/'
     | '/_authenticated/$guildId/bingo_/$boardId_/edit'
     | '/_authenticated/$guildId/events_/$eventId_/edit'
+    | '/_authenticated/$guildId/events_/$eventId_/guard'
     | '/_authenticated/$guildId/events_/$eventId_/kills'
     | '/_authenticated/$guildId/events_/$eventId_/ranking'
+    | '/_authenticated/$guildId/events_/$eventId_/rules'
+    | '/_authenticated/$guildId/events_/$eventId_/statistics'
     | '/_authenticated/$guildId/settings/members_/$memberId'
     | '/_authenticated/$guildId/settings/npcs_/$npcId'
     | '/_authenticated/$guildId/settings/roles_/$roleId'
@@ -1649,6 +1688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdEditRouteImport
       parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
     }
+    '/_authenticated/$guildId/events_/$eventId_/guard': {
+      id: '/_authenticated/$guildId/events_/$eventId_/guard'
+      path: '/guard'
+      fullPath: '/$guildId/events/$eventId/guard'
+      preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdGuardRouteImport
+      parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
+    }
     '/_authenticated/$guildId/events_/$eventId_/kills': {
       id: '/_authenticated/$guildId/events_/$eventId_/kills'
       path: '/kills'
@@ -1661,6 +1707,20 @@ declare module '@tanstack/react-router' {
       path: '/ranking'
       fullPath: '/$guildId/events/$eventId/ranking'
       preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdRankingRouteImport
+      parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
+    }
+    '/_authenticated/$guildId/events_/$eventId_/rules': {
+      id: '/_authenticated/$guildId/events_/$eventId_/rules'
+      path: '/rules'
+      fullPath: '/$guildId/events/$eventId/rules'
+      preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdRulesRouteImport
+      parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
+    }
+    '/_authenticated/$guildId/events_/$eventId_/statistics': {
+      id: '/_authenticated/$guildId/events_/$eventId_/statistics'
+      path: '/statistics'
+      fullPath: '/$guildId/events/$eventId/statistics'
+      preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdStatisticsRouteImport
       parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
     }
     '/_authenticated/$guildId/settings/members_/$memberId': {
@@ -2010,8 +2070,11 @@ const AuthenticatedGuildIdEventsEventIdEditRouteWithChildren =
 
 interface AuthenticatedGuildIdEventsEventIdRouteChildren {
   AuthenticatedGuildIdEventsEventIdEditRoute: typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
+  AuthenticatedGuildIdEventsEventIdGuardRoute: typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   AuthenticatedGuildIdEventsEventIdKillsRoute: typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   AuthenticatedGuildIdEventsEventIdRankingRoute: typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  AuthenticatedGuildIdEventsEventIdRulesRoute: typeof AuthenticatedGuildIdEventsEventIdRulesRoute
+  AuthenticatedGuildIdEventsEventIdStatisticsRoute: typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   AuthenticatedGuildIdEventsEventIdIndexRoute: typeof AuthenticatedGuildIdEventsEventIdIndexRoute
   AuthenticatedGuildIdEventsEventIdHeroesHeroIdRoute: typeof AuthenticatedGuildIdEventsEventIdHeroesHeroIdRoute
   AuthenticatedGuildIdEventsEventIdMembersMemberIdRoute: typeof AuthenticatedGuildIdEventsEventIdMembersMemberIdRoute
@@ -2023,10 +2086,16 @@ const AuthenticatedGuildIdEventsEventIdRouteChildren: AuthenticatedGuildIdEvents
   {
     AuthenticatedGuildIdEventsEventIdEditRoute:
       AuthenticatedGuildIdEventsEventIdEditRouteWithChildren,
+    AuthenticatedGuildIdEventsEventIdGuardRoute:
+      AuthenticatedGuildIdEventsEventIdGuardRoute,
     AuthenticatedGuildIdEventsEventIdKillsRoute:
       AuthenticatedGuildIdEventsEventIdKillsRoute,
     AuthenticatedGuildIdEventsEventIdRankingRoute:
       AuthenticatedGuildIdEventsEventIdRankingRoute,
+    AuthenticatedGuildIdEventsEventIdRulesRoute:
+      AuthenticatedGuildIdEventsEventIdRulesRoute,
+    AuthenticatedGuildIdEventsEventIdStatisticsRoute:
+      AuthenticatedGuildIdEventsEventIdStatisticsRoute,
     AuthenticatedGuildIdEventsEventIdIndexRoute:
       AuthenticatedGuildIdEventsEventIdIndexRoute,
     AuthenticatedGuildIdEventsEventIdHeroesHeroIdRoute:

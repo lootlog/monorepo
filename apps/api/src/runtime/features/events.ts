@@ -1,3 +1,9 @@
+import { RpcUnavailableError } from "@lootlog/rpc/errors";
+import { ActivityRpcGroup } from "@lootlog/rpc/activity";
+import { makeRpcClient } from "@lootlog/rpc/client";
+import { makeEventVerification } from "#src/events/kills/event-evidence-verification";
+import { makeOutboxWorker } from "@lootlog/database/outbox";
+import { makeEventSettlementDispatcher } from "#src/events/kills/event-settlement-outbox";
 import { makeEventKillHistory } from "#src/events/history/event-kill-history";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeEventTimerStore } from "#src/events/respawn/event-timer.repository";
@@ -7,7 +13,7 @@ import {
 } from "#src/events/respawn/event-timers.port";
 import { makeRedisLockManager } from "#src/redis/redlock";
 import { RabbitMessaging, makeEventPublisher } from "@lootlog/messaging";
-import { Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer, Option, Schedule } from "effect";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 import { makeDiscordBotRpcClient } from "#src/discord-bot-client/discord-bot-client";
@@ -49,8 +55,10 @@ import { makeEventRespawnStore } from "#src/events/respawn/event-respawn.reposit
 import { makeEventRespawn } from "#src/events/respawn/event-respawn.service";
 import { makeEventSummaryStore } from "#src/events/monitoring/event-summary.repository";
 import { makeEventSummary } from "#src/events/monitoring/event-summary.service";
-import { makeEventWrappedStore } from "#src/events/wrapped/event-wrapped.repository";
-import { makeEventWrapped } from "#src/events/wrapped/event-wrapped.service";
+import { makeEventActivityStore } from "#src/events/analytics/event-activity.repository";
+import { makeActivityReport } from "#src/events/analytics/event-activity.service";
+import { makeEventAnalyticsStore } from "#src/events/analytics/event-analytics.repository";
+import { makeEventAnalytics } from "#src/events/analytics/event-analytics.service";
 import { makePinnedEventsPersistence } from "#src/events/pins/pinned-events.repository";
 import { eventDataLayer } from "#src/events/events.data-layer";
 import { RecordsServices } from "#src/runtime/features/records";
@@ -117,11 +125,43 @@ export const eventsServicesLive = Layer.effect(
       readCache,
     );
 
+    const activity = Option.isSome(config.rpc.activity)
+      ? yield* makeRpcClient(ActivityRpcGroup, {
+          ...config.rpc.activity.value,
+          spanPrefix: "api.activity-rpc",
+        })
+      : undefined;
+
+    const verify = makeEventVerification(
+      database,
+      points,
+      readCache,
+      (request) =>
+        activity
+          ? activity.confirmEventPresence(request)
+          : Effect.fail(
+              new RpcUnavailableError({ message: "Activity unavailable" }),
+            ),
+    );
+
+    yield* verify().pipe(
+      Effect.catch(() => Effect.logWarning("Event verification scan deferred")),
+      Effect.repeat(Schedule.spaced("15 seconds")),
+      Effect.forkScoped,
+    );
+
+    const settlements = yield* makeOutboxWorker(
+      "Event settlement",
+      makeEventSettlementDispatcher(database, amqp)(),
+    );
+
+    yield* settlements.run.pipe(Effect.forkScoped);
+
     const kill = makeEventKills(
       makeEventKillStore(database),
       makeActiveEventHeroStore(database),
       redis,
-      emitter,
+      settlements.signal,
       readCache,
       points,
       tracking,
@@ -134,11 +174,8 @@ export const eventsServicesLive = Layer.effect(
       timers,
     );
 
-    const wrapped = makeEventWrapped(
-      makeEventWrappedStore(database),
-      redis,
-      loots,
-    );
+    const analyticsStore = makeEventAnalyticsStore(database);
+    const analytics = makeEventAnalytics(analyticsStore, readCache, loots);
 
     const presenceStats = makeEventPresenceStats(database, readCache);
     const rankingRead = makeEventRankingRead(database, readCache);
@@ -160,7 +197,12 @@ export const eventsServicesLive = Layer.effect(
         makeEventMapAssignments(database, redis, timers, amqp),
       ),
       catalog: {
-        ...makeEventsCatalog(wrapped),
+        ...makeEventsCatalog(analytics),
+        ...makeActivityReport(
+          analyticsStore,
+          makeEventActivityStore(database),
+          readCache,
+        ),
         ...catalogRead,
         createEvent: makeEventCreation(database, redis, (event) => {
           if (!event.endsAt) return Effect.void;
@@ -190,8 +232,7 @@ export const eventsServicesLive = Layer.effect(
         }),
         deleteEvent: makeEventDeletion(database, redis),
         recalculatePoints: makeEventPointRecalculation(database, redis, {
-          recalculate: (eventId, basePointsPerKill) =>
-            points.recalculateEventPoints(eventId, basePointsPerKill),
+          recalculate: points.recalculateEventPoints,
         }),
         updateEvent: makeEventUpdate(database, redis, catalogRead),
       },
@@ -201,7 +242,7 @@ export const eventsServicesLive = Layer.effect(
         eventAccess,
         makeEventGapReads(database, redis),
         makeEventRespawnCommands(database, redis, timers, amqp, {
-          record: ({ guildId, hero, event, timer }) =>
+          record: ({ guildId, hero, event, timer, settlement }) =>
             kill
               .recordHeroKill(
                 guildId,
@@ -216,6 +257,7 @@ export const eventsServicesLive = Layer.effect(
                   windowOpenedAt: timer.windowOpenedAt,
                 },
                 true,
+                settlement,
               )
               .pipe(Effect.asVoid),
         }),

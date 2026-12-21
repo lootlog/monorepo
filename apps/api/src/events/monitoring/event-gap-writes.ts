@@ -6,7 +6,11 @@ import { eventMapCoverageGapTable } from "#src/database/drizzle/event.schema";
 
 type GapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
 
-export const makeEventGapWrites = (database: typeof ApiDatabase.Service) => {
+type Database = typeof ApiDatabase.Service;
+
+type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export const makeEventGapWrites = (database: Database | Tx) => {
   const query = adapterOperation("events.gaps.drizzle");
 
   const findOpenGap = (mapId: string, gapType: GapType) =>

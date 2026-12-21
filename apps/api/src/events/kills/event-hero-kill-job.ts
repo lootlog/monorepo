@@ -70,6 +70,7 @@ function serializeKillTimerData(
   timerData: KillTimerData,
 ): SerializedKillTimerData {
   return {
+    ...(timerData.killedAt && { killedAt: timerData.killedAt.toISOString() }),
     minSpawnTime: timerData.minSpawnTime.toISOString(),
     maxSpawnTime: timerData.maxSpawnTime.toISOString(),
     memberId: timerData.memberId,
@@ -83,6 +84,9 @@ export function deserializeKillTimerData(
   timerData: SerializedKillTimerData,
 ): KillTimerData {
   return {
+    ...(timerData.killedAt && {
+      killedAt: parseDate(timerData.killedAt, "killedAt"),
+    }),
     minSpawnTime: parseDate(timerData.minSpawnTime, "minSpawnTime"),
     maxSpawnTime: parseDate(timerData.maxSpawnTime, "maxSpawnTime"),
     memberId: timerData.memberId,

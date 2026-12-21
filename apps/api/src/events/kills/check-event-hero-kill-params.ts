@@ -11,6 +11,7 @@ interface CheckEventHeroKillParams {
 }
 
 export interface SerializedKillTimerData {
+  killedAt?: string;
   minSpawnTime: string;
   maxSpawnTime: string;
   memberId: number;

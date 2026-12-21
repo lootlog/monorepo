@@ -1,5 +1,7 @@
+import type { Effect } from "effect";
 import type {
   BasicPresence,
+  PresenceWithLocation,
   PresenceConfidence,
   PresencePlatform,
   PresenceCharacter,
@@ -43,6 +45,7 @@ export interface SessionData extends AuthenticatedIdentity {
   airTagBatchesSentAt?: number[];
   airTagReported?: boolean;
   npcPresence?: NpcPresenceState;
+  patrolLeases?: Map<string, { until: number; release: Effect.Effect<void> }>;
   activityOrganizationIds?: string[];
   character?: typeof PresenceCharacter.Type;
   characterAuras?: boolean;
@@ -51,12 +54,7 @@ export interface SessionData extends AuthenticatedIdentity {
   features?: readonly string[];
   confidence: typeof PresenceConfidence.Type;
   presence?: BasicPresence & {
-    readonly location?: {
-      readonly mapId?: number;
-      readonly map: string;
-      readonly x?: number;
-      readonly y?: number;
-    };
+    readonly location?: PresenceWithLocation["location"];
   };
 }
 

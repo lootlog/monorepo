@@ -1,3 +1,10 @@
+import {
+  coverageScope,
+  publishedCharacter,
+  keepsPatrolPosition,
+} from "./presence-character.js";
+import { makeInFlight } from "@lootlog/instrumentation/in-flight";
+import { releasePatrolLeases } from "./event-patrol.js";
 import type { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
@@ -91,6 +98,11 @@ return 1
 `;
 
 export class PresenceStore {
+  private readonly coverageReads = makeInFlight<
+    Array<Basic | Precise>,
+    unknown
+  >();
+
   private readonly snapshots: PresenceSnapshots;
 
   private readonly deltas: PresenceDeltas;
@@ -112,8 +124,13 @@ export class PresenceStore {
     this.snapshots = new PresenceSnapshots(redis, now);
     this.deltas = new PresenceDeltas(redis, hub);
     this.offline = new PresenceOfflineOutbox(redis, now, publishOffline);
-    this.expiry = new PresenceExpiry(redis, now, this.offline, (id, change) =>
-      this.deltas.queue(id, change),
+    this.expiry = new PresenceExpiry(
+      redis,
+      now,
+      this.offline,
+      (id, change) => this.deltas.queue(id, change),
+      (id, presence) =>
+        this.leaveCoverage(id, presence, presence.lastSeen, true),
     );
   }
 
@@ -158,7 +175,7 @@ export class PresenceStore {
         confidence: socket.data.confidence,
         isAfk: data.isAfk ?? false,
         lastSeen: this.now(),
-        character: socket.data.character ?? data.character,
+        character: publishedCharacter(socket.data, data),
       };
 
       const presence = data.location
@@ -166,6 +183,12 @@ export class PresenceStore {
         : basic;
 
       this.hub.setPresence(socket, presence);
+
+      if (
+        socket.data.patrolLeases?.size &&
+        !keepsPatrolPosition(previousPresence, presence)
+      )
+        yield* releasePatrolLeases(socket.data);
 
       if (
         previousPresence?.character &&
@@ -268,23 +291,12 @@ export class PresenceStore {
 
       yield* this.offline.schedule(presence);
 
-      if ("location" in presence && presence.location?.map && this.coverage) {
-        const { coverage } = this;
-        const mapName = presence.location.map;
-
-        yield* Effect.forEach(
-          presence.organizationIds,
-          (organizationId) =>
-            coverage.publish({
-              guildId: organizationId,
-              mapName,
-              discordId: session.discordId,
-              hasPlayer: false,
-              isAfk: presence.isAfk,
-            }),
-          { concurrency: "unbounded", discard: true },
-        );
-      }
+      yield* Effect.forEach(
+        presence.organizationIds,
+        (organizationId) =>
+          this.leaveCoverage(organizationId, presence, this.now(), true),
+        { concurrency: "unbounded", discard: true },
+      );
     });
   }
 
@@ -312,6 +324,24 @@ export class PresenceStore {
         socket,
         retainedOrganizationIds,
         previous,
+      );
+
+      if (
+        !coverageScope(previous, previous.lastSeen) ||
+        this.now() - previous.lastSeen >= PRESENCE_EXPIRY_MS
+      )
+        return;
+      const current = { ...previous, lastSeen: this.now() };
+      yield* Effect.forEach(
+        retainedOrganizationIds,
+        (organizationId) =>
+          this.publishCoverageChange(
+            socket.data.discordId,
+            organizationId,
+            undefined,
+            current,
+          ),
+        { concurrency: 4, discard: true },
       );
     });
   }
@@ -384,21 +414,71 @@ export class PresenceStore {
   coverageForMap(
     organizationId: string,
     mapName: string,
-  ): Effect.Effect<
-    Array<{ readonly discordId: string; readonly isAfk: boolean }>,
-    unknown
-  > {
-    return readOrganization(this.redis, organizationId, this.now).pipe(
+    world?: string,
+    mapId?: number,
+  ) {
+    return this.coverageReads(
+      organizationId,
+      readOrganization(this.redis, organizationId, this.now).pipe(
+        Effect.timeout("10 seconds"),
+      ),
+    ).pipe(
       Effect.map((presences) =>
-        presences.flatMap((presence) =>
-          "location" in presence &&
-          presence.location?.map === mapName &&
-          presence.discordId
-            ? [{ discordId: presence.discordId, isAfk: presence.isAfk }]
-            : [],
-        ),
+        presences.flatMap((presence) => {
+          if (
+            !("location" in presence) ||
+            !presence.location ||
+            !presence.discordId
+          )
+            return [];
+          const scope = coverageScope(presence, presence.lastSeen);
+
+          if (world !== undefined && scope?.world !== world) return [];
+
+          if (
+            mapId !== undefined
+              ? scope?.mapId !== mapId
+              : presence.location.map !== mapName
+          )
+            return [];
+
+          return [
+            {
+              discordId: presence.discordId,
+              isAfk: presence.isAfk,
+              ...(scope && { scope }),
+            },
+          ];
+        }),
       ),
     );
+  }
+
+  private leaveCoverage(
+    organizationId: string,
+    presence: Basic | Precise,
+    observedAt: number,
+    disconnected = false,
+  ) {
+    if (
+      !this.coverage ||
+      !("location" in presence) ||
+      !presence.location ||
+      !presence.discordId
+    )
+      return Effect.void;
+    const scope = coverageScope(presence, observedAt);
+
+    return this.coverage.publish({
+      guildId: organizationId,
+      mapName: presence.location.map,
+      discordId: presence.discordId,
+      hasPlayer: false,
+      isAfk: presence.isAfk,
+      ...(scope && {
+        scope: disconnected ? { ...scope, disconnected: true } : scope,
+      }),
+    });
   }
 
   private removeFromUnselectedOrganizations(
@@ -416,6 +496,7 @@ export class PresenceStore {
       if (removed.length === 0) return;
 
       const cleanup = [
+        releasePatrolLeases(socket.data),
         this.remove(
           removed,
           socket.data.userId,
@@ -424,25 +505,11 @@ export class PresenceStore {
         ),
       ];
 
-      if (
-        previousPresence &&
-        "location" in previousPresence &&
-        previousPresence.location?.map &&
-        this.coverage
-      ) {
-        const mapName = previousPresence.location.map;
-
+      if (previousPresence)
         for (const organizationId of removed)
           cleanup.push(
-            this.coverage.publish({
-              guildId: organizationId,
-              mapName,
-              discordId: socket.data.discordId,
-              hasPlayer: false,
-              isAfk: previousPresence.isAfk,
-            }),
+            this.leaveCoverage(organizationId, previousPresence, this.now()),
           );
-      }
 
       yield* Effect.all(cleanup, {
         concurrency: "unbounded",
@@ -477,6 +544,13 @@ export class PresenceStore {
                 userId: presence.userId,
                 discordId,
                 presence: withoutLocation(presence),
+                ...("location" in presence &&
+                  presence.location?.mapId !== undefined && {
+                    coverageMap: {
+                      map: presence.location.map,
+                      mapId: presence.location.mapId,
+                    },
+                  }),
               }),
               presence.lastSeen + PRESENCE_EXPIRY_MS,
               presenceKey(organizationId, presence.sessionId),
@@ -542,21 +616,33 @@ export class PresenceStore {
     const newMap = "location" in current ? current.location?.map : undefined;
     const updates: Array<Effect.Effect<void, unknown>> = [];
 
-    if (oldMap && oldMap !== newMap && this.coverage) {
-      updates.push(
-        this.coverage.publish({
-          guildId: organizationId,
-          mapName: oldMap,
-          discordId,
-          hasPlayer: false,
-          isAfk: current.isAfk,
-        }),
+    const previousScope =
+      previous && coverageScope(previous, previous.lastSeen);
+
+    const scope = coverageScope(current, current.lastSeen);
+
+    const moved = hasMoved();
+
+    function hasMoved() {
+      return (
+        oldMap !== newMap ||
+        previousScope?.world !== scope?.world ||
+        previousScope?.mapId !== scope?.mapId ||
+        previousScope?.characterId !== scope?.characterId
       );
     }
 
+    if (previous && moved)
+      updates.push(
+        this.leaveCoverage(organizationId, previous, current.lastSeen),
+      );
+
     if (
       newMap &&
-      (oldMap !== newMap || previous?.isAfk !== current.isAfk) &&
+      (moved ||
+        previous?.isAfk !== current.isAfk ||
+        previousScope?.characterLevel !== scope?.characterLevel ||
+        previousScope?.dropDestroyLevel !== scope?.dropDestroyLevel) &&
       this.coverage
     ) {
       updates.push(
@@ -566,6 +652,7 @@ export class PresenceStore {
           discordId,
           hasPlayer: true,
           isAfk: current.isAfk,
+          ...(scope && { scope }),
         }),
       );
     }

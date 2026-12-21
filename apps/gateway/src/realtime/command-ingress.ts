@@ -1,3 +1,4 @@
+import { releasePatrolLeases } from "./event-patrol.js";
 import { Effect, Context, Layer } from "effect";
 import {
   Background,
@@ -270,6 +271,7 @@ export class Ingress extends Context.Service<Ingress, CommandIngress>()(
                     ),
                   ),
                 airTags.release(socket),
+                releasePatrolLeases(socket.data),
               ],
               { concurrency: 4, discard: true },
             );

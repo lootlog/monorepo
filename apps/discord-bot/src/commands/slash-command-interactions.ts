@@ -14,7 +14,11 @@ import type { LiveBoards } from "#src/bot/live-boards.service";
 import { FAILURE_MESSAGES, UNKNOWN_COMMAND } from "./command-messages.js";
 import { bingoCommand, bingoTileComponentHandler } from "./bingo-commands.js";
 import { documentCommand } from "./doc-commands.js";
-import { eventCommand, eventMapComponentHandler } from "./event-commands.js";
+import {
+  eventCommand,
+  eventMapComponentHandler,
+  eventBoardComponentHandler,
+} from "./event-commands.js";
 import {
   duelCommand,
   noobOfTheDayCommand,
@@ -115,6 +119,7 @@ const buildComponentHandlers = (
   watchItemComponentHandler,
   reservationCancelComponentHandler,
   eventMapComponentHandler,
+  eventBoardComponentHandler,
   abyssCharacterComponentHandler,
   createLiveBoardRefreshHandler(boards),
 ];
@@ -280,7 +285,9 @@ const handleCommand = (
   commandsByName: ReadonlyMap<string, SlashCommand>,
 ) =>
   Effect.gen(function* () {
-    const isPublic = interaction.options.getBoolean(VISIBILITY_OPTION) === true;
+    const isPublic =
+      !commandsByName.get(interaction.commandName)?.privateOnly &&
+      interaction.options.getBoolean(VISIBILITY_OPTION) === true;
 
     yield* Effect.tryPromise(() =>
       interaction.deferReply(isPublic ? {} : { flags: MessageFlags.Ephemeral }),
@@ -317,10 +324,12 @@ const handleComponent = (
     const handler = componentById(interaction.customId, handlers);
 
     const canUpdateOriginal =
-      handler?.deferMode === "update" &&
-      (interaction.message.interactionMetadata?.user.id ===
-        interaction.user.id ||
-        interaction.message.flags.has(MessageFlags.Ephemeral));
+      (handler?.deferMode === "private-update" &&
+        interaction.message.flags.has(MessageFlags.Ephemeral)) ||
+      (handler?.deferMode === "update" &&
+        (interaction.message.interactionMetadata?.user.id ===
+          interaction.user.id ||
+          interaction.message.flags.has(MessageFlags.Ephemeral)));
 
     const invocation: ComponentInvocation = {
       guildId: interaction.guildId,

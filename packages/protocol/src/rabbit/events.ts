@@ -144,11 +144,26 @@ export const GuildMemberChanged = Schema.Struct({
 });
 
 const PresenceCheckRequested = Schema.Struct({
+  world: Schema.optionalKey(Schema.NonEmptyString),
+  mapId: Schema.optionalKey(NonNegativeInt),
   guildId: Schema.NonEmptyString,
   mapName: Schema.NonEmptyString,
 });
 
+export const PresenceCoverageScope = Schema.Struct({
+  dropDestroyLevel: Schema.optional(NonNegativeInt),
+  disconnected: Schema.optionalKey(Schema.Boolean),
+  userId: Schema.NonEmptyString,
+  sessionId: Schema.NonEmptyString,
+  characterId: PositiveSafeInteger,
+  characterLevel: NonNegativeInt,
+  world: Schema.NonEmptyString,
+  mapId: NonNegativeInt,
+  observedAt: NonNegativeInt,
+});
+
 const PresenceCoverageChecked = Schema.Struct({
+  scope: Schema.optionalKey(PresenceCoverageScope),
   guildId: Schema.NonEmptyString,
   mapName: Schema.NonEmptyString,
   discordId: Schema.NonEmptyString,
@@ -235,6 +250,7 @@ const EventMapStatusUpdated = Schema.Struct({
 });
 
 const EventHeroKilled = Schema.Struct({
+  heroId: Schema.optionalKey(Schema.NonEmptyString),
   ...EventScope.fields,
   heroNpcLvl: Schema.optional(Schema.NullOr(NonNegativeInt)),
   killId: Schema.NonEmptyString,

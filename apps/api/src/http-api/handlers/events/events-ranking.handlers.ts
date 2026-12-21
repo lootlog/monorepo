@@ -14,7 +14,7 @@ import {
   type EventEndpointHandlers,
 } from "./events-endpoint.js";
 
-const { read, write, administer, timers } = eventRequirements;
+const { read, write, points } = eventRequirements;
 
 export const eventRankingHandlers = (
   { event }: EventEndpointBuilders,
@@ -28,11 +28,7 @@ export const eventRankingHandlers = (
         params,
         (caller, eventId) =>
           operations.ranking
-            .getPendingParticipationConfirmations(
-              caller.guild,
-              eventId,
-              caller.member,
-            )
+            .getPendingParticipationConfirmations(caller.guild, eventId, caller)
             .pipe(encodeEvent(PendingParticipationConfirmationsResponse)),
       ),
     acknowledgeExpiredParticipationConfirmations: ({ params, payload }) =>
@@ -44,7 +40,7 @@ export const eventRankingHandlers = (
           operations.ranking.acknowledgeExpiredParticipationConfirmations(
             caller.guild,
             eventId,
-            caller.member,
+            caller,
             payload,
           ),
       ),
@@ -54,10 +50,10 @@ export const eventRankingHandlers = (
           caller.guild,
           eventId,
           params.killId,
-          caller.member,
+          caller,
         ),
       ),
-    listEventRanking: ({ params }) =>
+    listEventRanking: ({ params, query }) =>
       event("listEventRanking", read, params, (caller, eventId) =>
         operations.ranking
           .getRanking(
@@ -65,28 +61,29 @@ export const eventRankingHandlers = (
             eventId,
             [...caller.roles],
             caller.accessPolicy,
+            query,
           )
           .pipe(encodeEvent(EventRankingResponse)),
       ),
     updateRankingPoints: ({ params, payload }) =>
-      event("updateRankingPoints", administer, params, (caller, eventId) =>
+      event("updateRankingPoints", points, params, (caller, eventId) =>
         operations.ranking
           .updateRankingPoints(
             caller.guild,
             eventId,
             params.rankingId,
             payload,
-            caller.userId,
+            caller,
           )
           .pipe(Effect.asVoid),
       ),
-    listEventHeroTimers: ({ params, query }) =>
-      event("listEventHeroTimers", timers, params, (caller, eventId) =>
+    listEventHeroTimers: ({ params }) =>
+      event("listEventHeroTimers", read, params, (caller, eventId) =>
         operations.ranking
           .getEventHeroTimers(
             caller.guild,
             eventId,
-            query.world,
+
             [...caller.roles],
             caller.accessPolicy,
           )

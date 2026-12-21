@@ -2,13 +2,27 @@ import type { EventTimer } from "@/lib/api/event-types";
 
 interface FindEventHeroTimerOptions {
   heroNpcId?: number | null;
+  heroId?: string;
+  includeReviewOnly?: boolean;
   heroName?: string | null;
 }
 
 export const findEventHeroTimer = (
-  timers: EventTimer[] | undefined,
-  { heroNpcId, heroName }: FindEventHeroTimerOptions,
+  items: EventTimer[] | undefined,
+  { heroNpcId, heroName, heroId, includeReviewOnly }: FindEventHeroTimerOptions,
 ) => {
+  const eligible = includeReviewOnly
+    ? items
+    : items?.filter((timer) => !timer.reviewOnly);
+
+  if (heroId) {
+    const direct = eligible?.find((timer) => timer.heroId === heroId);
+
+    if (direct) return direct;
+  }
+
+  const timers = heroId ? eligible?.filter((timer) => !timer.heroId) : eligible;
+
   if (!timers || timers.length === 0) {
     return undefined;
   }

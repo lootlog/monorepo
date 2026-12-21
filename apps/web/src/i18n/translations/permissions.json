@@ -33,6 +33,12 @@
   "LOOTLOG_NOTIFICATIONS_HEROES_READ": "Powiadomienia o herosach",
   "LOOTLOG_EVENTS_READ": "Przeglądanie eventów",
   "LOOTLOG_EVENTS_WRITE": "Uczestnictwo w eventach",
+  "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS": "Zarządzanie obstawą",
+  "LOOTLOG_EVENTS_MANAGE_WINDOWS": "Obsługa okien respu",
+  "LOOTLOG_EVENTS_SETTLE_WINDOWS": "Rozliczanie okien respu",
+  "LOOTLOG_EVENTS_MANAGE_POINTS": "Korekty wyników",
+  "LOOTLOG_EVENTS_MANAGE_SCORING": "Reguły punktacji",
+  "LOOTLOG_EVENTS_DELETE": "Trwałe usuwanie eventów",
   "LOOTLOG_EVENTS_MANAGE": "Zarządzanie eventami",
 
   "descriptions": {
@@ -54,6 +60,12 @@
     "LOOTLOG_NOTIFICATIONS_HEROES_READ": "Dostęp do powiadomień o herosach, herosach eventowych i tropicielach herosów",
     "LOOTLOG_EVENTS_READ": "Pozwala na przeglądanie eventów i ich statystyk",
     "LOOTLOG_EVENTS_WRITE": "Pozwala na przypisywanie się do map i uczestnictwo w eventach",
+    "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS": "Pozwala zapisywać i wypisywać innych uczestników oraz przekazywać obstawę",
+    "LOOTLOG_EVENTS_MANAGE_WINDOWS": "Pozwala otwierać, przedłużać i resetować okna bez przyznawania punktów",
+    "LOOTLOG_EVENTS_SETTLE_WINDOWS": "Pozwala ręcznie rozliczać obstawę z punktami, także bez potwierdzonego ubicia",
+    "LOOTLOG_EVENTS_MANAGE_POINTS": "Pozwala poprawiać obecność i wyniki uczestników",
+    "LOOTLOG_EVENTS_MANAGE_SCORING": "Pozwala zmieniać zasady punktacji i przeliczać wyniki",
+    "LOOTLOG_EVENTS_DELETE": "Pozwala trwale usuwać eventy razem z historią",
     "LOOTLOG_EVENTS_MANAGE": "Pozwala na tworzenie, edycję i zarządzanie eventami"
   },
 

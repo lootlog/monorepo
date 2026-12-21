@@ -21,6 +21,7 @@ import { Effect, Schema } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   eventHeroKillTable,
+  eventScoringRevisionTable,
   eventHeroNpcTable,
   eventKillPointTable,
   eventMapAssignmentHistoryTable,
@@ -125,7 +126,15 @@ export const makeEventKillHistoryStore = (
 
   const orderedKills = (query: HistoryPageQuery) =>
     database
-      .select()
+      .select({
+        id: eventHeroKillTable.id,
+        heroNpcId: eventHeroKillTable.heroNpcId,
+        killedAt: eventHeroKillTable.killedAt,
+        minSpawnTimeAtKill: eventHeroKillTable.minSpawnTimeAtKill,
+        maxSpawnTimeAtKill: eventHeroKillTable.maxSpawnTimeAtKill,
+        isManualClose: eventHeroKillTable.isManualClose,
+        outcome: eventHeroKillTable.outcome,
+      })
       .from(eventHeroKillTable)
       .where(pageConditions(query))
       .orderBy(desc(eventHeroKillTable.killedAt), desc(eventHeroKillTable.id))
@@ -294,6 +303,7 @@ export const makeEventKillHistoryStore = (
     const rows = yield* database
       .select({
         kill: eventHeroKillTable,
+        revision: eventScoringRevisionTable.config,
         hero: eventHeroNpcTable,
         event: eventTable,
         timerMember: memberTable,
@@ -304,6 +314,16 @@ export const makeEventKillHistoryStore = (
         eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
       )
       .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
+      .leftJoin(
+        eventScoringRevisionTable,
+        and(
+          eq(
+            eventScoringRevisionTable.id,
+            eventHeroKillTable.scoringRevisionId,
+          ),
+          eq(eventScoringRevisionTable.eventId, eventTable.id),
+        ),
+      )
       .leftJoin(
         memberTable,
         and(
@@ -349,6 +369,7 @@ export const makeEventKillHistoryStore = (
 
     return {
       ...row.kill,
+      revision: row.revision,
       heroNpc: { ...row.hero, event: row.event },
       timerCreatedBy: row.timerMember
         ? {

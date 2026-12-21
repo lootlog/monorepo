@@ -134,6 +134,12 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
     permissions: [
       Capability.LOOTLOG_EVENTS_READ,
       Capability.LOOTLOG_EVENTS_WRITE,
+      Capability.LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS,
+      Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS,
+      Capability.LOOTLOG_EVENTS_SETTLE_WINDOWS,
+      Capability.LOOTLOG_EVENTS_MANAGE_POINTS,
+      Capability.LOOTLOG_EVENTS_MANAGE_SCORING,
+      Capability.LOOTLOG_EVENTS_DELETE,
       Capability.LOOTLOG_EVENTS_MANAGE,
     ],
   },

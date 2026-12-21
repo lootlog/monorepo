@@ -17,6 +17,7 @@ import type { KillDetailParticipant } from "../../hooks/queries/use-kill-detail"
 import { aggregateMapData } from "../../utils/aggregate-map-data";
 import { formatPoints } from "../../utils/format-points";
 import {
+  canInspectEventPoint,
   getScoringBreakdown,
   getScoringItems,
 } from "../../utils/scoring-presentation";
@@ -111,6 +112,7 @@ export const KillParticipantRow = ({
     trackingPercentage,
   } = buildParticipantScoringView(participant, t);
 
+  const canInspect = canInspectEventPoint(participant);
   const memberKey = { memberId: participant.member.id };
 
   const memberFallback = {
@@ -234,31 +236,33 @@ export const KillParticipantRow = ({
               </TooltipContent>
             </Tooltip>
           ) : null}
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-expanded={isExpanded}
-            aria-label={t(
-              isExpanded
-                ? "events.kills.collapseParticipant"
-                : "events.kills.expandParticipant",
-              { memberName: participant.member.name },
-            )}
-            onClick={onToggle}
-          >
-            <ChevronDown
-              className={cn(
-                "size-4 transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
-                isExpanded && "rotate-180",
+          {canInspect && (
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-expanded={isExpanded}
+              aria-label={t(
+                isExpanded
+                  ? "events.kills.collapseParticipant"
+                  : "events.kills.expandParticipant",
+                { memberName: participant.member.name },
               )}
-            />
-          </Button>
+              onClick={onToggle}
+            >
+              <ChevronDown
+                className={cn(
+                  "size-4 transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
+                  isExpanded && "rotate-180",
+                )}
+              />
+            </Button>
+          )}
         </div>
       </div>
 
-      {isExpanded ? (
+      {canInspect && isExpanded ? (
         <div className="grid gap-4 border-t border-border/60 bg-muted/40 px-5 py-4 lg:grid-cols-2 lg:px-6">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">

@@ -8,15 +8,11 @@ export const AUTH_TOKEN_EXPIRY_MARGIN_SECONDS = 60;
 
 export const REJECTED_AUTH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
 
-export const EVENT_WRAPPED_CACHE_TTL_SECONDS = 3600;
-
 const PERMISSIONS_CACHE_KEY_PREFIX = "perms";
 
 const AUTH_TOKEN_CACHE_KEY_PREFIX = "auth:idp-token";
 
 const USER_LOOTLOG_CONFIG_CACHE_KEY_PREFIX = "user-lootlog-config";
-
-const EVENT_WRAPPED_CACHE_KEY_PREFIX = "event-wrapped:v3";
 
 const MEMBER_READ_CACHE_KEY_PREFIX = "member-read";
 
@@ -84,21 +80,6 @@ export function getMemberLootlogConfigSummaryCacheKey(
 
 export function getMemberReadCacheScope(guildId: string): string {
   return `${MEMBER_READ_CACHE_KEY_PREFIX}:${guildId}`;
-}
-
-export function getEventWrappedCacheKey(
-  guildId: string,
-  eventId: string,
-  visibilityScope = "default",
-): string {
-  return `${EVENT_WRAPPED_CACHE_KEY_PREFIX}:${guildId}:${eventId}:${visibilityScope}`;
-}
-
-export function getEventWrappedCachePattern(
-  guildId: string,
-  eventId = "*",
-): string {
-  return `${EVENT_WRAPPED_CACHE_KEY_PREFIX}:${guildId}:${eventId}:*`;
 }
 
 export function getTimerListCacheScope(guildId: string): string {

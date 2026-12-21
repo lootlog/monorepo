@@ -1,5 +1,7 @@
 import { PageTabsLayout } from "@/components/layout/page-tabs-layout";
-import { Outlet, useParams } from "@tanstack/react-router";
+import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
+import { canConfigureScoring, canManageEvent } from "./utils/event-access";
+import { Outlet, useParams, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 export const EventEditPage = () => {
@@ -8,6 +10,20 @@ export const EventEditPage = () => {
 
   const basePath = `/${guildId ?? ""}`;
   const eventIdPath = eventId ?? "";
+
+  const { data: access } = useGuildPermissions();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const manage = canManageEvent(access);
+  const score = canConfigureScoring(access);
+
+  if (!access) return null;
+
+  if (pathname.endsWith("/settings") ? !manage : !score)
+    return (
+      <p role="alert" className="p-5">
+        {t("events.accessDenied")}
+      </p>
+    );
 
   const navItems = [
     {
@@ -25,7 +41,7 @@ export const EventEditPage = () => {
       label: t("events.editSections.scoring"),
       href: `/events/${eventIdPath}/edit/scoring`,
     },
-  ];
+  ].filter((item) => (item.id === "settings" ? manage : score));
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">

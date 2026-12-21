@@ -16,6 +16,9 @@ import {
 
 export type CloseRespawnWindowOptions = {
   createNewWindow: boolean;
+  reason: string;
+  effortOnly: boolean;
+  killedAt?: string;
   newMinSpawnTime?: string;
   newMaxSpawnTime?: string;
 };
@@ -24,10 +27,15 @@ type CloseRespawnWindowFormProps = {
   onConfirm: (options: CloseRespawnWindowOptions) => Promise<void>;
   onCancel: () => void;
   isLoading: boolean;
+  settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
+  canOpen?: boolean;
 };
 
 const FormFields = Schema.Struct({
   createNewWindow: Schema.Boolean,
+  reason: Schema.String,
+  effortOnly: Schema.Boolean,
+  killedAt: Schema.String,
   minTime: Schema.String,
   maxTime: Schema.String,
 });
@@ -76,6 +84,8 @@ export const CloseRespawnWindowForm = ({
   onConfirm,
   onCancel,
   isLoading,
+  settlementPolicy = "BOTH",
+  canOpen,
 }: CloseRespawnWindowFormProps) => {
   const { t } = useTranslation();
 
@@ -85,10 +95,15 @@ export const CloseRespawnWindowForm = ({
     resolver: standardSchemaResolver(formSchema),
     defaultValues: {
       createNewWindow: false,
+      reason: "",
+      effortOnly: settlementPolicy !== "KILL",
+      killedAt: "",
       minTime: "",
       maxTime: "",
     },
   });
+
+  const effortOnly = useWatch({ control: form.control, name: "effortOnly" });
 
   const createNewWindow = useWatch({
     control: form.control,
@@ -108,6 +123,11 @@ export const CloseRespawnWindowForm = ({
 
     try {
       await onConfirm({
+        reason: values.reason.trim(),
+        effortOnly: values.effortOnly,
+        killedAt: values.effortOnly
+          ? undefined
+          : new Date(values.killedAt).toISOString(),
         createNewWindow: values.createNewWindow,
         newMinSpawnTime,
         newMaxSpawnTime,
@@ -129,21 +149,70 @@ export const CloseRespawnWindowForm = ({
 
           <FormField
             control={form.control}
-            name="createNewWindow"
+            name="effortOnly"
             render={({ field }) => (
-              <FormItem className="flex items-center gap-2 space-y-0">
+              <FormItem className="flex items-center gap-2">
                 <FormControl
                   render=<Checkbox
+                    disabled={settlementPolicy !== "BOTH"}
                     checked={field.value}
                     onCheckedChange={field.onChange}
                   />
                 />
-                <FormLabel className="cursor-pointer text-sm font-normal">
-                  {t("events.respawn.createNewWindow")}
-                </FormLabel>
+                <FormLabel>{t("events.respawn.effortOnly")}</FormLabel>
               </FormItem>
             )}
           />
+          {!effortOnly && (
+            <FormField
+              control={form.control}
+              name="killedAt"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("events.respawn.killedAt")}</FormLabel>
+                  <FormControl
+                    render=<Input type="datetime-local" required {...field} />
+                  />
+                </FormItem>
+              )}
+            />
+          )}
+          <FormField
+            control={form.control}
+            name="reason"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("events.respawn.reason")}</FormLabel>
+                <FormControl
+                  render=<Input
+                    required
+                    pattern=".*\S.*"
+                    maxLength={300}
+                    {...field}
+                  />
+                />
+              </FormItem>
+            )}
+          />
+          {canOpen && (
+            <FormField
+              control={form.control}
+              name="createNewWindow"
+              render={({ field }) => (
+                <FormItem className="flex items-center gap-2 space-y-0">
+                  <FormControl
+                    render=<Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  />
+                  <FormLabel className="cursor-pointer text-sm font-normal">
+                    {t("events.respawn.createNewWindow")}
+                  </FormLabel>
+                </FormItem>
+              )}
+            />
+          )}
 
           {createNewWindow && (
             <div className="space-y-4 border-t border-border/70 pt-4">

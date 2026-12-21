@@ -1,3 +1,11 @@
+import {
+  eventTargetFields,
+  activeTargetPolicyFields,
+  eventCardFields,
+  eventStateFields,
+  EventMapResponse,
+  EventLocationsResponse,
+} from "#src/contracts/events/schemas";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import { EVENT_SCORING_MODES } from "@lootlog/domain/scoring";
 import { Schema } from "effect";
@@ -8,6 +16,9 @@ import {
 } from "#src/shared/schema/response-codecs";
 
 const EventHeroNpcResponse = Schema.Struct({
+  ...eventTargetFields,
+  ...activeTargetPolicyFields,
+  scoringRules: Schema.optionalKey(jsonValueSchema),
   id: Schema.String,
   npcId: Schema.NullOr(Schema.Finite),
   npcName: Schema.String,
@@ -20,27 +31,10 @@ const EventMemberRoleResponse = Schema.Struct({
   color: Schema.NullOr(Schema.Finite),
 });
 
-const EventAssignedMemberResponse = Schema.Struct({
-  ...MemberSummary.fields,
-  roles: Schema.Array(EventMemberRoleResponse),
-});
-
-const EventMapResponse = Schema.Struct({
-  id: Schema.String,
-  mapId: Schema.Finite,
-  mapName: Schema.String,
-  locationId: Schema.NullOr(Schema.String),
-  assignedMembers: Schema.Array(EventAssignedMemberResponse),
-});
-
-const EventLocationResponse = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  order: Schema.Finite,
-  maps: Schema.Array(EventMapResponse),
-});
-
 export const EventListItemResponse = Schema.Struct({
+  ...eventCardFields,
+  ...eventStateFields,
+  signupOpensAt: Schema.optionalKey(nullableIsoDatetimeCodec),
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,
@@ -73,7 +67,7 @@ const EventMutationHeroResponse = Schema.Struct({
 
 const EventMapsHeroResponse = Schema.Struct({
   ...EventHeroNpcResponse.fields,
-  locations: Schema.Array(EventLocationResponse),
+  locations: EventLocationsResponse,
   maps: Schema.Array(EventMapResponse),
 });
 
@@ -137,6 +131,18 @@ export const PendingParticipationConfirmationsResponse = Schema.Struct({
 });
 
 const EventTimerResponse = Schema.Struct({
+  reviewOnly: Schema.optionalKey(Schema.Boolean),
+  heroId: Schema.optionalKey(Schema.String),
+  windowId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  reviews: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        minSpawnTime: IsoDateTime,
+        maxSpawnTime: IsoDateTime,
+      }),
+    ),
+  ),
   npcId: Schema.Finite,
   world: Schema.String,
   minSpawnTime: IsoDateTime,

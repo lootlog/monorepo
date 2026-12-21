@@ -51,7 +51,9 @@ const toPublicOnlinePlayer = (
     icon: player.icon,
     prof: player.prof,
     clan: player.clan ? { ...player.clan } : undefined,
-    location: player.location ? { ...player.location } : undefined,
+    location: player.location
+      ? { map: player.location.map, x: player.location.x, y: player.location.y }
+      : undefined,
     mapName: presence.mapName,
     isAfk: presence.isAfk,
     margonemAccountVerified: presence.margonemAccountVerified,

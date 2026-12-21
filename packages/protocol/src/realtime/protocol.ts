@@ -158,6 +158,7 @@ export const PresenceCharacter = Schema.Struct({
 });
 
 const PrecisePresenceLocation = Schema.Struct({
+  dropDestroyLevel: Schema.optional(NonNegativeInt),
   mapId: Schema.optional(NonNegativeInt),
   map: Schema.NonEmptyString,
   x: Schema.optional(NonNegativeInt),
@@ -245,6 +246,13 @@ const SessionJoinCommand = command(
   }),
 );
 
+export const EVENT_PATROL_FRESH_MS = 300_000;
+
+export const patrolFreshMs = (minutes?: number) =>
+  minutes === undefined ? EVENT_PATROL_FRESH_MS : minutes * 60_000;
+
+export const EVENT_PATROL_FEATURE = "event-patrol-v1";
+
 export const CHARACTER_AURAS_FEATURE = "character-auras";
 
 export const KILL_STATS_FEATURE = "kill-stats";
@@ -328,6 +336,82 @@ const AirTagMapThreatsFetchResponse = Schema.Struct({
   threats: Schema.Array(AirTagMapThreatEventSchema),
 });
 
+const PatrolLabel = Schema.NonEmptyString.check(Schema.isMaxLength(160));
+
+const PatrolPoints = Schema.Array(
+  NonNegativeInt.check(Schema.isLessThan(1048576)),
+).check(Schema.isMaxLength(64));
+
+const PatrolTile = NonNegativeInt.check(Schema.isLessThan(1024));
+
+const PatrolCoordinate = Schema.Struct({ x: PatrolTile, y: PatrolTile });
+
+const PatrolLocation = Schema.Struct({
+  sessionId: PatrolLabel,
+  ...PatrolCoordinate.fields,
+});
+
+export const PatrolRequest = Schema.Struct({
+  freshMinutes: Schema.optionalKey(
+    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 60 })),
+  ),
+  route: Schema.optionalKey(
+    Schema.Array(NonNegativeInt).check(Schema.isMaxLength(128)),
+  ),
+  viewer: Schema.optionalKey(
+    Schema.Struct({ id: PatrolLabel, watch: Schema.Boolean }),
+  ),
+  position: Schema.optionalKey(PatrolCoordinate),
+  organizationId: PatrolLabel,
+  world: PatrolLabel,
+  mapId: NonNegativeInt,
+  npcName: PatrolLabel,
+  npcLevel: NonNegativeInt,
+  npcType: Schema.Literals(["EVENT_HERO", "HERO", "TITAN", "ELITE2"]),
+  target: Schema.optionalKey(
+    Schema.Struct({ eventId: PatrolLabel, heroId: PatrolLabel }),
+  ),
+  cycle: NonNegativeInt,
+  action: Schema.Literals([
+    "snapshot",
+    "run",
+    "stop",
+    "manual",
+    "observe",
+    "visit",
+  ]),
+  points: PatrolPoints,
+  required: Schema.optionalKey(PatrolPoints),
+});
+
+export const PatrolSnapshot = Schema.Struct({
+  demandUntil: Schema.optionalKey(NonNegativeInt),
+  positions: Schema.optionalKey(Schema.Array(PatrolLocation)),
+  circuitAt: Schema.optionalKey(NonNegativeInt),
+  visits: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ mapId: NonNegativeInt, at: NonNegativeInt })),
+  ),
+  at: NonNegativeInt,
+  records: Schema.Array(
+    Schema.Struct({
+      userId: Schema.NonEmptyString,
+      name: Schema.NonEmptyString,
+      at: NonNegativeInt,
+      kind: Schema.Literals([
+        "runner",
+        "manual",
+        "point",
+        "map",
+        "visit",
+        "complete",
+      ]),
+      point: Schema.optionalKey(NonNegativeInt),
+    }),
+  ),
+});
+
+const EventPatrolCommand = command("event.patrol", PatrolRequest);
+
 const NpcPresenceReportCommand = command(
   "npc-presence.report",
   NpcPresenceReportSchema,
@@ -393,11 +477,13 @@ export const ClientCommand = Schema.Union([
   AirTagMapThreatsFetchCommand,
   NpcPresenceReportCommand,
   NpcPresenceFetchCommand,
+  EventPatrolCommand,
 ]);
 
 export type ClientCommand = typeof ClientCommand.Type;
 
 export const SessionJoined = Schema.Struct({
+  eventPatrol: Schema.optionalKey(Schema.Boolean),
   lootSettingsGuildIds: Schema.optionalKey(Schema.Array(Schema.NonEmptyString)),
   connectionId: Schema.NonEmptyString,
   organizationIds: Schema.Array(Schema.NonEmptyString),
@@ -428,6 +514,7 @@ export const CommandSuccess = {
   "air-tag.map-threats.fetch": AirTagMapThreatsFetchResponse,
   "npc-presence.report": NpcPresenceReportAckSchema,
   "npc-presence.fetch": NpcPresenceSnapshotSchema,
+  "event.patrol": PatrolSnapshot,
 } as const satisfies {
   readonly [Type in ClientCommand["type"]]: Schema.Codec<unknown, unknown>;
 };

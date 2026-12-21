@@ -1,3 +1,4 @@
+import { presenceTotals } from "../kills/event-presence-intervals.js";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { queryEventHero } from "#src/events/event-scope-query";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -72,62 +73,37 @@ export const makeEventPresenceStats = (
 
       const eventStart = hero.event.startsAt ?? hero.event.createdAt;
 
-      const eventEnd =
-        hero.event.endsAt ?? new Date(yield* Clock.currentTimeMillis);
+      const now = yield* Clock.currentTimeMillis;
+
+      const eventEnd = new Date(
+        Math.min(now, hero.event.endsAt?.getTime() ?? now),
+      );
 
       const totalEventSeconds = Math.max(
         0,
-        Math.round((eventEnd.getTime() - eventStart.getTime()) / 1000),
+        Math.round(
+          ((eventEnd.getTime() - eventStart.getTime()) * maps.length) / 1000,
+        ),
       );
 
-      const memberStats = new Map<
-        number,
-        { member: MemberSummary; totalTimeMs: number; afkTimeMs: number }
-      >();
+      const logs = presenceRows.map(({ log }) => log);
+      const byMember = Map.groupBy(logs, (log) => log.memberId);
 
-      const toMemberSummary = ({
-        id,
-        name,
-        avatar,
-        userId,
-      }: typeof memberTable.$inferSelect): MemberSummary => ({
-        id,
-        name,
-        avatar,
-        userId,
-      });
+      const byMap = Map.groupBy(
+        logs.filter((log) => log.eligible && !log.isAfk),
+        (log) => log.mapId,
+      );
 
-      for (const { member } of assignments) {
-        memberStats.set(member.id, {
-          member: toMemberSummary(member),
-          totalTimeMs: 0,
-          afkTimeMs: 0,
-        });
-      }
+      const members = new Map<number, MemberSummary>();
 
-      const now = new Date(yield* Clock.currentTimeMillis);
+      for (const {
+        member: { id, avatar, userId, name },
+      } of [...assignments, ...presenceRows])
+        members.set(id, { id, avatar, userId, name });
       let totalCoverageMs = 0;
 
-      for (const { log, member } of presenceRows) {
-        const duration = Math.max(
-          0,
-          (log.endedAt ?? now).getTime() - log.startedAt.getTime(),
-        );
-
-        if (!log.isAfk) totalCoverageMs += duration;
-
-        const stats = memberStats.get(log.memberId) ?? {
-          member: toMemberSummary(member),
-          totalTimeMs: 0,
-          afkTimeMs: 0,
-        };
-
-        stats.totalTimeMs += duration;
-
-        if (log.isAfk) stats.afkTimeMs += duration;
-        memberStats.set(log.memberId, stats);
-      }
-
+      for (const rows of byMap.values())
+        totalCoverageMs += presenceTotals(rows, eventStart, eventEnd).activeMs;
       const totalCoverageSeconds = Math.round(totalCoverageMs / 1000);
 
       return {
@@ -138,17 +114,21 @@ export const makeEventPresenceStats = (
             ? Math.round((totalCoverageSeconds / totalEventSeconds) * 10_000) /
               100
             : 0,
-        memberStats: [...memberStats.values()]
-          .map((stats) => ({
-            member: stats.member,
-            totalTimeSeconds: Math.round(stats.totalTimeMs / 1000),
-            afkTimeSeconds: Math.round(stats.afkTimeMs / 1000),
-            afkPercentage:
-              stats.totalTimeMs > 0
-                ? Math.round((stats.afkTimeMs / stats.totalTimeMs) * 10_000) /
-                  100
-                : 0,
-          }))
+        memberStats: [...members.values()]
+          .map((member) => {
+            const stats = presenceTotals(
+              byMember.get(member.id) ?? [],
+              eventStart,
+              eventEnd,
+            );
+
+            return {
+              member,
+              totalTimeSeconds: stats.timeSeconds,
+              afkTimeSeconds: stats.afkSeconds,
+              afkPercentage: stats.afkPercentage,
+            };
+          })
           .sort(
             (left, right) => right.totalTimeSeconds - left.totalTimeSeconds,
           ),

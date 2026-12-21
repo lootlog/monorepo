@@ -1,8 +1,10 @@
-import { Effect } from "effect";
+import { evidenceSchema } from "../kills/event-attendance.js";
+import { type JsonObject, isJsonObject } from "#src/database/json";
+import { Effect, Schema } from "effect";
 import {
   normalizeEventScoringMode,
   normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
+} from "@lootlog/domain/scoring-normalization";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { resolveEventWindowStart } from "#src/events/respawn/resolve-event-window-start";
 import {
@@ -21,6 +23,7 @@ export const makeEventKillHistoryProjection = (
   const getKillDetail = Effect.fnUntraced(function* (
     heroId: string,
     killId: string,
+    canReadEvidence: (memberId: number) => boolean,
   ) {
     const kill = yield* repository.findKillDetail(heroId, killId);
 
@@ -48,7 +51,9 @@ export const makeEventKillHistoryProjection = (
     const mapIdToName = new Map(heroMaps.map((map) => [map.id, map.mapName]));
     const mapIds = heroMaps.map((m) => m.id);
 
-    const memberIds = [...new Set(kill.points.map((point) => point.memberId))];
+    const memberIds = [
+      ...new Set(kill.points.map((point) => point.memberId)),
+    ].filter(canReadEvidence);
 
     const trackingWindowStartTime = getTrackingWindowStartTime({
       killedAt: effectiveKilledAt,
@@ -200,24 +205,75 @@ export const makeEventKillHistoryProjection = (
       ),
     );
 
+    const {
+      verificationDueAt,
+      scoringEvidence,
+      revision: config,
+      ...publicKill
+    } = kill;
+
+    const snapshot = isJsonObject(scoringEvidence) ? scoringEvidence : null;
+
+    const evidence = Schema.is(evidenceSchema)(snapshot) ? snapshot : null;
+
+    const intervals = Map.groupBy(
+      evidence?.intervals ?? [],
+      ([memberId]) => memberId,
+    );
+
+    const revision = isJsonObject(config) ? config : snapshot;
+
     const scoringMode = normalizeEventScoringMode(
-      kill.heroNpc.event.scoringMode,
+      revision?.["scoringMode"] ?? kill.heroNpc.event.scoringMode,
     );
 
     const scoringRules =
       scoringMode === "ADVANCED"
-        ? normalizeEventScoringRules(kill.heroNpc.event.scoringRules)
+        ? normalizeEventScoringRules(
+            revision?.["scoringRules"] ?? kill.heroNpc.event.scoringRules,
+          )
         : null;
 
     return {
       kill: {
-        ...kill,
-        points: pointsWithMapData,
+        ...publicKill,
+        pendingVerification: !!verificationDueAt,
+        points: pointsWithMapData.map((point) => {
+          if (!canReadEvidence(point.memberId))
+            return {
+              ...point,
+              mapData: [],
+              basePoints: point.points,
+              timeOnMapSeconds: 0,
+              afkPercentage: 0,
+              wasPresent: false,
+              manualAdjustmentPoints: null,
+              bonusBreakdown: null,
+              trackingDurationPercentage: null,
+              trackingDurationSeconds: null,
+            };
+
+          if (!evidence) return point;
+          const peak = evidence.peaks?.[point.memberId];
+
+          return {
+            ...point,
+            guardIntervals: (intervals.get(point.memberId) ?? []).map(
+              ([, from, to]) => ({ from, to }),
+            ),
+            evidence: evidence.confirmations?.[point.memberId] ?? {},
+            ...(peak && {
+              concurrentMaps: peak[0],
+              concurrentCharacters: peak[1],
+            }),
+          };
+        }),
         respawnDurationSeconds,
         windowDurationSeconds,
         resolvedAfterMaxSpawnTimeMs,
       },
       eventConfig: {
+        ...payoutTerms(revision, evidence?.isFirst),
         scoringMode,
         scoringRules,
       },
@@ -268,6 +324,7 @@ export const makeEventKillHistoryProjection = (
   const getKillTimelineData = Effect.fnUntraced(function* (
     heroId: string,
     killId: string,
+    canReadEvidence: (memberId: number) => boolean,
   ) {
     const kill = yield* repository.findKill(heroId, killId);
 
@@ -292,7 +349,7 @@ export const makeEventKillHistoryProjection = (
     });
 
     const assignmentsByMapId = Map.groupBy(
-      timelineAssignments,
+      timelineAssignments.filter((row) => canReadEvidence(row.memberId)),
       (assignment) => assignment.mapId,
     );
 
@@ -394,5 +451,20 @@ export function normalizeKillPointTracking<
     ...point,
     trackingDurationSeconds: clampedTrackingDurationSeconds,
     trackingDurationPercentage,
+  };
+}
+
+const scoringTerms = Schema.Struct({
+  fixed: Schema.NullOr(Schema.Finite),
+  multiplier: Schema.Finite,
+});
+
+function payoutTerms(revision: JsonObject | null, first?: boolean) {
+  if (!Schema.is(scoringTerms)(revision))
+    return { firstSpawnPoints: null, pointsMultiplier: null };
+
+  return {
+    firstSpawnPoints: first ? revision.fixed : null,
+    pointsMultiplier: revision.multiplier,
   };
 }

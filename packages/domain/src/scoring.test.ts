@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import {
   evaluateEventScoring,
-  normalizeEventScoringRules,
+  EVENT_SCORING_EVIDENCE_FACTORS,
+  type EventScoringEvidence,
   type EventScoringRules,
 } from "./scoring.js";
+import { normalizeEventScoringRules } from "./scoring-normalization.js";
 
 const rules: EventScoringRules = {
   version: 1,
@@ -77,6 +79,48 @@ describe("domain scoring", () => {
       ],
     });
   });
+
+  it.each(EVENT_SCORING_EVIDENCE_FACTORS)(
+    "never treats unknown %s as a confirmed negative",
+    (factor) => {
+      const score = (evidence: EventScoringEvidence) =>
+        evaluateEventScoring({
+          mode: "ADVANCED",
+          rules: {
+            ...rules,
+            rules: [
+              {
+                id: "positive",
+                conditions: [{ type: "BOOLEAN", factor, value: true }],
+                action: { type: "SET_BASE", points: 2 },
+              },
+              {
+                id: "negative",
+                conditions: [{ type: "BOOLEAN", factor, value: false }],
+                action: { type: "ADD_BONUS", points: 1 },
+              },
+            ],
+          },
+          context: {
+            eligible: true,
+            trackingDurationPercentage: 100,
+            assignedMembersCount: 1,
+            killTime: new Date(1000),
+            respawnStartTime: new Date(0),
+            memberPresentAtKill: true,
+            timeOnMapSeconds: 1,
+            afkPercentage: 0,
+            wasPresent: true,
+            evidence,
+          },
+        }).totalPoints;
+
+      expect(score({})).toBe(0);
+      expect(score({ [factor]: null })).toBe(0);
+      expect(score({ [factor]: true })).toBe(2);
+      expect(score({ [factor]: false })).toBe(1);
+    },
+  );
 
   it("normalizes invalid input to independent default rules", () => {
     const first = normalizeEventScoringRules(null);

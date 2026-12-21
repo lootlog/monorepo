@@ -47,10 +47,7 @@ import {
 } from "#src/guilds/organization-operator.data-layer";
 import { RecordsData } from "#src/http-api/access/records.access";
 import { LootlogApi } from "#src/http-api/lootlog-api";
-import {
-  renderBingoBoardPng,
-  renderEventWrappedCardPng,
-} from "#src/rpc/discord-card-images";
+import { renderBingoBoardPng } from "#src/rpc/discord-card-images";
 import {
   getGuildByIdOrVanityUrl,
   getMemberIdentity,
@@ -312,24 +309,43 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
             }),
           ),
         listGuildEvents: ({ guildId, ...actor }) =>
-          asMember(actor, api.listEvents({ params: { guildId }, query: {} })),
-        getEventRanking: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.listEventRanking({ params: { guildId, eventId } }),
+            api.listEvents({
+              params: { guildId },
+              query: { activeOnly: false },
+            }),
           ),
-        getEventTimers: ({ guildId, eventId, world, ...actor }) =>
+        getEventRanking: ({ guildId, eventId, from, to, ...actor }) =>
+          asMember(
+            actor,
+            api.listEventRanking({
+              params: { guildId, eventId },
+              query: defined({ from, to }),
+            }),
+          ),
+        getEventTimers: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
             api.listEventHeroTimers({
               params: { guildId, eventId },
-              query: { world },
             }),
           ),
-        getEventWrapped: ({ guildId, eventId, ...actor }) =>
+        listEventActions: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.showEventWrapped({ params: { guildId, eventId } }),
+            api
+              .listEventAudit({ params: { guildId, eventId } })
+              .pipe(
+                Effect.map((rows) =>
+                  rows.map(({ id, action, at }) => ({ id, action, at })),
+                ),
+              ),
+          ),
+        getEventAnalytics: ({ guildId, eventId, ...actor }) =>
+          asMember(
+            actor,
+            api.showEventAnalytics({ params: { guildId, eventId } }),
           ),
         listGuildTimers: ({ guildId, world, ...actor }) =>
           asMember(
@@ -617,41 +633,15 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
               query: { world },
             }),
           ),
-        getEventWrappedCard: ({ guildId, eventId, ...actor }) =>
-          Effect.all(
-            [
-              asMember(actor, api.showEvent({ params: { guildId, eventId } })),
-              asMember(
-                actor,
-                api.showEventWrapped({ params: { guildId, eventId } }),
-              ),
-            ],
-            { concurrency: "unbounded" },
-          ).pipe(
-            Effect.flatMap(([event, wrapped]) =>
-              renderEventWrappedCardPng({
-                eventName: event.name,
-                world: event.world,
-                ...wrapped.overview,
-                topHunter: wrapped.leaders.topHunter.winner
-                  ? `${wrapped.leaders.topHunter.winner.member.name} (${wrapped.leaders.topHunter.winner.primaryValue})`
-                  : null,
-                topScorer: wrapped.leaders.topScorer.winner
-                  ? `${wrapped.leaders.topScorer.winner.member.name} (${wrapped.leaders.topScorer.winner.primaryValue.toFixed(1)} pkt)`
-                  : null,
-                longestDuty: wrapped.leaders.longestDuty.winner
-                  ? `${wrapped.leaders.longestDuty.winner.member.name} (${(wrapped.leaders.longestDuty.winner.primaryValue / 3600).toFixed(1)} h)`
-                  : null,
-              }).pipe(unavailable("Failed to render event wrapped card")),
-            ),
-          ),
         listEventMaps: ({ guildId, eventId, ...actor }) =>
           asMember(
             actor,
-            api.listEventMaps({ params: { guildId, eventId } }).pipe(
+            api.listEventMaps({ params: { guildId, eventId }, query: {} }).pipe(
               Effect.map((response) =>
                 response.heroNpcs.map((hero) => ({
                   heroId: hero.id,
+                  guardMode:
+                    hero.activeGuardMode ?? hero.guardMode ?? "ASSIGNED",
                   npcName: hero.npcName,
                   npcLvl: hero.npcLvl ?? null,
                   maps: [
@@ -661,6 +651,9 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
                     id: map.id,
                     mapId: map.mapId,
                     mapName: map.mapName,
+                    reliefUntil:
+                      map.reliefRequests?.map((request) => request.expiresAt) ??
+                      [],
                     assignedMembers: map.assignedMembers.map((member) => ({
                       id: member.id,
                       name: member.name,

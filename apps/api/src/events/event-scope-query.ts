@@ -12,6 +12,7 @@ export const eventHeroScope = (
   heroId: string,
 ) =>
   and(
+    isNull(eventHeroNpcTable.retiredAt),
     eq(eventHeroNpcTable.id, heroId),
     eq(eventHeroNpcTable.eventId, eventId),
     eq(eventTable.guildId, guildId),
@@ -23,6 +24,8 @@ export const eventMapScope = (
   mapId: string,
 ) =>
   and(
+    isNull(eventHeroNpcTable.retiredAt),
+    isNull(eventMapTable.retiredAt),
     eq(eventMapTable.id, mapId),
     eq(eventTable.id, eventId),
     eq(eventTable.guildId, guildId),
@@ -40,6 +43,7 @@ export const queryEventHero = (
     .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
     .where(
       and(
+        isNull(eventHeroNpcTable.retiredAt),
         eq(eventHeroNpcTable.id, heroId),
         eq(eventTable.id, eventId),
         eq(eventTable.guildId, guildId),
@@ -49,6 +53,7 @@ export const queryEventHero = (
 
 export const activeEventCondition = (referenceTime: Date) =>
   and(
+    eq(eventTable.status, "PUBLISHED"),
     or(isNull(eventTable.startsAt), lte(eventTable.startsAt, referenceTime)),
     or(isNull(eventTable.endsAt), gt(eventTable.endsAt, referenceTime)),
   );

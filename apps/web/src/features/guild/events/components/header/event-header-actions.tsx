@@ -1,3 +1,4 @@
+import { isEventTemplate } from "../../utils/event-activity";
 import {
   DETAIL_BAR_BUTTON,
   DETAIL_BAR_ICON_BUTTON,
@@ -12,12 +13,10 @@ import {
 } from "@lootlog/ui/components/dropdown-menu";
 import { cn } from "cn";
 import {
-  BookText,
   Clock,
   MoreHorizontal,
   Pencil,
   RotateCcw,
-  Sparkles,
   Star,
   Trash2,
 } from "lucide-react";
@@ -28,14 +27,14 @@ type EventHeaderActionsProps = Pick<
   ReturnType<typeof useEventHeader>,
   | "t"
   | "eventId"
-  | "setRulesDialogOpen"
-  | "setSummaryDialogOpen"
   | "isPinPending"
   | "eventIsPinned"
   | "pinActionLabel"
   | "isEventActive"
   | "togglePin"
   | "canManage"
+  | "canScore"
+  | "changeStatus"
   | "canDeleteEvent"
   | "navigateToEventEdit"
   | "openEventStatusDialog"
@@ -46,18 +45,27 @@ type EventHeaderActionsProps = Pick<
   isDeletePending: boolean;
 };
 
+const publishAction = (status: string | undefined) => {
+  if (status === "ARCHIVED") return "events.restore";
+
+  if (status === "DRAFT") return "events.publish";
+
+  return "events.archive";
+};
+
 export const EventHeaderActions = ({
   t,
   event,
   eventId,
-  setRulesDialogOpen,
-  setSummaryDialogOpen,
+
   isPinPending,
   eventIsPinned,
   pinActionLabel,
   isEventActive,
   togglePin,
   canManage,
+  canScore,
+  changeStatus,
   canDeleteEvent,
   navigateToEventEdit,
   openEventStatusDialog,
@@ -66,32 +74,6 @@ export const EventHeaderActions = ({
   isDeletePending,
 }: EventHeaderActionsProps) => (
   <>
-    <Button
-      {...DETAIL_BAR_BUTTON}
-      aria-label={t("events.rulesDialog.trigger")}
-      onClick={() => setRulesDialogOpen(true)}
-    >
-      <BookText className="size-4" />
-      <span className="@max-[36rem]/detail-bar:hidden">
-        {t("events.rulesDialog.trigger")}
-      </span>
-      <span className="hidden @max-[36rem]/detail-bar:inline">
-        {t("events.header.rulesShort")}
-      </span>
-    </Button>
-    <Button
-      {...DETAIL_BAR_BUTTON}
-      aria-label={t("events.summaryDialog.trigger")}
-      onClick={() => setSummaryDialogOpen(true)}
-    >
-      <Sparkles className="size-4" />
-      <span className="@max-[36rem]/detail-bar:hidden">
-        {t("events.summaryDialog.trigger")}
-      </span>
-      <span className="hidden @max-[36rem]/detail-bar:inline">
-        {t("events.header.summaryShort")}
-      </span>
-    </Button>
     <Button
       {...DETAIL_BAR_BUTTON}
       loading={isPinPending(event.id)}
@@ -104,7 +86,7 @@ export const EventHeaderActions = ({
       <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
       {t(eventIsPinned ? "events.unpinEvent" : "events.pinEvent")}
     </Button>
-    {canManage && (
+    {(canManage || canScore || canDeleteEvent) && (
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -120,21 +102,39 @@ export const EventHeaderActions = ({
           }
         />
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem onClick={navigateToEventEdit}>
-            <Pencil className="size-4" />
-            {t("events.editButton")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={isUpdatePending}
-            onClick={openEventStatusDialog}
-          >
-            {isEventActive ? (
-              <Clock className="size-4" />
-            ) : (
-              <RotateCcw className="size-4" />
-            )}
-            {isEventActive ? t("events.end") : t("events.resume")}
-          </DropdownMenuItem>
+          {(canManage || canScore) && (
+            <DropdownMenuItem onClick={navigateToEventEdit}>
+              <Pencil className="size-4" />
+              {t("events.editButton")}
+            </DropdownMenuItem>
+          )}
+          {canManage && (!event.status || event.status === "PUBLISHED") && (
+            <DropdownMenuItem
+              disabled={isUpdatePending}
+              onClick={openEventStatusDialog}
+            >
+              {isEventActive ? (
+                <Clock className="size-4" />
+              ) : (
+                <RotateCcw className="size-4" />
+              )}
+              {isEventActive ? t("events.end") : t("events.resume")}
+            </DropdownMenuItem>
+          )}
+          {canManage && !isEventTemplate(event) && (
+            <DropdownMenuItem
+              disabled={isUpdatePending}
+              onClick={() =>
+                changeStatus(
+                  event.status === "ARCHIVED" || event.status === "DRAFT"
+                    ? "PUBLISHED"
+                    : "ARCHIVED",
+                )
+              }
+            >
+              {t(publishAction(event.status))}
+            </DropdownMenuItem>
+          )}
           {canDeleteEvent && (
             <>
               <DropdownMenuSeparator />

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { listEventsParams } from "@/features/guild/events/use-event-list";
 import { Events } from "@/features/guild/events/events";
 import { EventsPageSkeleton } from "@/features/guild/events/events-page-skeleton";
 import { getListEventsQueryOptions } from "@lootlog/client/main";
@@ -19,9 +20,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/events")({
           {
             guildId: params.guildId,
           },
-          {
-            activeOnly: false,
-          },
+          listEventsParams,
         ),
       );
 

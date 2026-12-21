@@ -7,17 +7,17 @@ import {
   type KillDetailResponseDtoKillPointsItem,
 } from "@lootlog/client/main";
 
-import {
-  type EventScoringRules,
-  normalizeEventScoringRules,
-} from "@lootlog/domain/scoring";
+import type { EventScoringRules } from "@lootlog/domain/scoring";
+import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
 
 export type KillDetailParticipant = KillDetailResponseDtoKillPointsItem;
 
 export type KillDetail = KillDetailResponseDtoKill;
 
-export type EventConfig = {
-  scoringMode: KillDetailResponseDto["eventConfig"]["scoringMode"];
+export type EventConfig = Omit<
+  KillDetailResponseDto["eventConfig"],
+  "scoringRules"
+> & {
   scoringRules: EventScoringRules | null;
 };
 
@@ -62,6 +62,8 @@ export const useKillDetail = ({
       } satisfies KillDetailResponse;
     },
     enabled: !!guildId && !!eventId && !!heroId && !!killId,
+    refetchInterval: (query) =>
+      query.state.data?.kill.pendingVerification ? 30000 : false,
     placeholderData: undefined,
   });
 };

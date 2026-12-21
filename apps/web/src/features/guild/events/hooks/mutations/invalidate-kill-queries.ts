@@ -1,9 +1,11 @@
+import { invalidateActivityQueries } from "./invalidate-event-queries";
 import { getQueryKeyPath } from "@/lib/query-key-path";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import {
   getGetEventHeroStatsQueryKey,
   getListPendingParticipationConfirmationsQueryKey,
   getShowEventQueryKey,
+  getShowEventAnalyticsQueryKey,
 } from "@lootlog/client/main";
 import { invalidateRankingQueries } from "./invalidate-ranking-queries";
 
@@ -50,5 +52,9 @@ export function invalidateKillQueries(
       eventId,
     }),
   });
+  queryClient.invalidateQueries({
+    queryKey: getShowEventAnalyticsQueryKey({ guildId, eventId }),
+  });
+  void invalidateActivityQueries(queryClient, guildId, eventId);
   invalidateRankingQueries(queryClient, guildId, eventId);
 }

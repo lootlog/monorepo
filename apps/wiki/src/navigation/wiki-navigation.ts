@@ -9,6 +9,7 @@ import {
   Gem,
   Hammer,
   House,
+  Map as MapIcon,
   Package,
   Scale,
   Skull,
@@ -69,6 +70,13 @@ export const WIKI_NAVIGATION = [
     group: "browse",
     descriptionKey: "home.npcsDescription",
     icon: Skull,
+  },
+  {
+    link: linkOptions({ to: "/world-map" }),
+    labelKey: "navigation.worldMap",
+    group: "browse",
+    descriptionKey: "home.mapDescription",
+    icon: MapIcon,
   },
   {
     link: linkOptions({ to: "/events" }),

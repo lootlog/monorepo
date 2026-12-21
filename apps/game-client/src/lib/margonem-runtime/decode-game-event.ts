@@ -350,9 +350,52 @@ const decodeHero: Decoder<HeroEvent> = (value) => {
   return hero(patch) ? patch : undefined;
 };
 
+const tile = (value: unknown): value is number =>
+  number(value) && Number.isSafeInteger(value) && value >= 0 && value < 1024;
+
+const localization = fields({
+  name: (value: unknown): value is string =>
+    string(value) && value.trim().length > 0 && value.length <= 160,
+  lvl: tile,
+  wtype: tile,
+  kind: (value: unknown): value is "Normal" | "Event" | "Special" =>
+    value === "Normal" || value === "Event" || value === "Special",
+  pos: (value: unknown): value is [number, number][] =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= 64 &&
+    value.every(
+      (pair) =>
+        Array.isArray(pair) &&
+        pair.length === 2 &&
+        tile(pair[0]) &&
+        tile(pair[1]),
+    ),
+});
+
+const handheld = fields(
+  {},
+  {
+    hero_localizations: (
+      value: unknown,
+    ): value is NonNullable<
+      NonNullable<GameEvent["handheld_minimap"]>["hero_localizations"]
+    > =>
+      Array.isArray(value) && value.length <= 32 && value.every(localization),
+  },
+);
+
 const town = rowDecoder(
   {},
-  { id: number, name: string, pvp: number, visibility: number },
+  {
+    id: number,
+    name: string,
+    pvp: number,
+    visibility: number,
+    file: string,
+    x: number,
+    y: number,
+  },
 );
 
 const decodeTown: Decoder<GameEvent["town"]> = (value) => {
@@ -572,6 +615,41 @@ const packetFields: PacketFields = {
   match_summary: match,
   matchmaking_state: number,
   town: { decode: decodeTown },
+  gw2: {
+    decode: (value) => {
+      if (!Array.isArray(value) || value.length > 640 || value.length % 5 !== 0)
+        return;
+      const exits: Array<{ id: number; x: number; y: number }> = [];
+
+      for (let i = 0; i < value.length; i += 5) {
+        const id: unknown = value[i];
+
+        if (
+          !number(id) ||
+          !Number.isSafeInteger(id) ||
+          id <= 0 ||
+          id > 2147483647
+        )
+          return;
+        const x: unknown = value[i + 1];
+        const y: unknown = value[i + 2];
+
+        if (
+          !number(x) ||
+          !number(y) ||
+          !Number.isInteger(x) ||
+          !Number.isInteger(y) ||
+          x < 0 ||
+          y < 0
+        )
+          return;
+        exits.push({ id, x, y });
+      }
+
+      return exits;
+    },
+  },
+  handheld_minimap: handheld,
   d: dialog,
   chat: { decode: decodeChat },
   party: { decode: decodeParty },

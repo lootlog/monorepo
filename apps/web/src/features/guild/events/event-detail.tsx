@@ -1,3 +1,6 @@
+import { EventAtlas } from "./components/maps/event-atlas";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
+import { Link } from "@tanstack/react-router";
 import { EventLoadError } from "./components/event-load-error";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
@@ -35,6 +38,7 @@ export const EventDetail = () => {
     t,
     error,
     canManage,
+    canScore,
     refetchEvent,
     mapsError,
     rankingError,
@@ -77,19 +81,23 @@ export const EventDetail = () => {
     ? getMyHeroScores(heroes, rankings, currentMember.data?.id)
     : undefined;
 
+  const rows = heroes.map((hero, index) => ({
+    hero,
+    score: scores?.[index],
+    timer: findEventHeroTimer(heroTimers, {
+      heroId: hero.id,
+      heroNpcId: hero.npcId,
+      heroName: hero.npcName,
+    }),
+    stats: heroStats?.find((statistic) => statistic.heroId === hero.id),
+  }));
+
+  const selectedWindowId = () =>
+    rows.find((row) => row.hero.id === selectedHero?.id)?.timer?.windowId;
+
   const heroesTable = (
     <EventHeroesTable
-      rows={heroes.map((hero, index) => ({
-        hero,
-        score: scores?.[index],
-        timer: findEventHeroTimer(heroTimers, {
-          heroNpcId: hero.npcId,
-          heroName: hero.npcName,
-        }),
-        stats: heroStats?.find(
-          (statistic) => hero.npcId !== null && statistic.npcId === hero.npcId,
-        ),
-      }))}
+      rows={rows}
       guildId={queryGuildId}
       eventId={queryEventId}
       canManage={canManage}
@@ -114,13 +122,7 @@ export const EventDetail = () => {
   );
 
   const recentLoots = (
-    <EventHeroLoots
-      guildId={queryGuildId}
-      heroNpcNames={heroes.map((h) => h.npcName)}
-      heroNpcs={heroes}
-      world={event.world}
-      limit={8}
-    />
+    <EventHeroLoots guildId={queryGuildId} eventId={queryEventId} limit={8} />
   );
 
   return (
@@ -137,9 +139,11 @@ export const EventDetail = () => {
           guildId={queryGuildId}
           eventId={queryEventId}
           hero={selectedHero}
+          windowId={selectedWindowId()}
+          canScore={canScore}
         />
       )}
-      {selectedHero && (
+      {mapDialogOpen && selectedHero && (
         <MapManageDialog
           key={selectedHero.id}
           open={mapDialogOpen}
@@ -152,6 +156,34 @@ export const EventDetail = () => {
 
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <EventHeader tab="overview" />
+        {heroes.some(
+          (h) => h.maps.length || h.locations.some((l) => l.maps.length),
+        ) && (
+          <EventAtlas
+            guildId={queryGuildId}
+            eventId={queryEventId}
+            heroes={heroes}
+            world={event.world}
+          />
+        )}
+        {currentMember.data && (
+          <div className="flex justify-end px-3 py-2">
+            <ChevronLink
+              render={
+                <Link
+                  to="/$guildId/events/$eventId/members/$memberId"
+                  params={{
+                    guildId: queryGuildId,
+                    eventId: queryEventId,
+                    memberId: String(currentMember.data.id),
+                  }}
+                />
+              }
+            >
+              {t("events.myProfile")}
+            </ChevronLink>
+          </div>
+        )}
         <div className="min-w-0">
           {mapsError && (
             <QueryErrorNotice

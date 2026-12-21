@@ -2881,7 +2881,349 @@ export interface GameMapResponseDto {
   name: string;
 }
 
+export type WorldMapObservationGatewaysItem = {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  id: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+};
+
+export type WorldMapObservationSpawnsItemKind = typeof WorldMapObservationSpawnsItemKind[keyof typeof WorldMapObservationSpawnsItemKind];
+
+
+export const WorldMapObservationSpawnsItemKind = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  COLOSSUS: 'COLOSSUS',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type WorldMapObservationSpawnsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  lvl: number;
+  kind: WorldMapObservationSpawnsItemKind;
+  /**
+     * @maxItems 64
+     * @items.minItems 2
+     * @items.maxItems 2
+     * @items.items.minimum 0
+     * @items.items.maximum 1023
+     */
+  pos: number[][];
+};
+
+export interface WorldMapObservation {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  file: string;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  height: number;
+  /** @maxItems 128 */
+  gateways: WorldMapObservationGatewaysItem[];
+  /** @maxItems 32 */
+  spawns: WorldMapObservationSpawnsItem[];
+}
+
+export type WorldMapSnapshotGatewaysItem = {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  id: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+};
+
+export type WorldMapSnapshotSpawnsItemKind = typeof WorldMapSnapshotSpawnsItemKind[keyof typeof WorldMapSnapshotSpawnsItemKind];
+
+
+export const WorldMapSnapshotSpawnsItemKind = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  COLOSSUS: 'COLOSSUS',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type WorldMapSnapshotSpawnsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  lvl: number;
+  kind: WorldMapSnapshotSpawnsItemKind;
+  /**
+     * @maxItems 64
+     * @items.minItems 2
+     * @items.maxItems 2
+     * @items.items.minimum 0
+     * @items.items.maximum 1023
+     */
+  pos: number[][];
+};
+
+export interface WorldMapSnapshot {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  file: string;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  height: number;
+  /** @maxItems 128 */
+  gateways: WorldMapSnapshotGatewaysItem[];
+  /** @maxItems 32 */
+  spawns: WorldMapSnapshotSpawnsItem[];
+  revision: string;
+}
+
+export type WorldAtlasAreaGatewaysItem = {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  id: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+};
+
+export interface WorldAtlasArea {
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  width: number;
+  /**
+     * @minimum 1
+     * @maximum 1024
+     */
+  height: number;
+  /** @maxItems 128 */
+  gateways: WorldAtlasAreaGatewaysItem[];
+}
+
+export type PinnedEventResponseDtoEventStatus = typeof PinnedEventResponseDtoEventStatus[keyof typeof PinnedEventResponseDtoEventStatus];
+
+
+export const PinnedEventResponseDtoEventStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type PinnedEventResponseDtoEventRankingPeriod = typeof PinnedEventResponseDtoEventRankingPeriod[keyof typeof PinnedEventResponseDtoEventRankingPeriod];
+
+
+export const PinnedEventResponseDtoEventRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveRollover = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveRollover[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveRollover];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility = typeof PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility = typeof PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemGuardMode = typeof PinnedEventResponseDtoEventHeroNpcsItemGuardMode[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemGuardMode];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemNpcType = typeof PinnedEventResponseDtoEventHeroNpcsItemNpcType[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemNpcType];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy = typeof PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy = typeof PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PinnedEventResponseDtoEventHeroNpcsItemRollover = typeof PinnedEventResponseDtoEventHeroNpcsItemRollover[keyof typeof PinnedEventResponseDtoEventHeroNpcsItemRollover];
+
+
+export const PinnedEventResponseDtoEventHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PinnedEventResponseDtoEventHeroNpcsItem = {
+  activeGuardMode?: PinnedEventResponseDtoEventHeroNpcsItemActiveGuardMode;
+  activeRollover?: PinnedEventResponseDtoEventHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PinnedEventResponseDtoEventHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PinnedEventResponseDtoEventHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: PinnedEventResponseDtoEventHeroNpcsItemGuardMode;
+  npcType?: PinnedEventResponseDtoEventHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PinnedEventResponseDtoEventHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: PinnedEventResponseDtoEventHeroNpcsItemSettlementPolicy;
+  rollover?: PinnedEventResponseDtoEventHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -2890,6 +3232,9 @@ export type PinnedEventResponseDtoEventHeroNpcsItem = {
 };
 
 export type PinnedEventResponseDtoEvent = {
+  status?: PinnedEventResponseDtoEventStatus;
+  rankingPeriod?: PinnedEventResponseDtoEventRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -2912,6 +3257,13 @@ export interface PinnedEventResponseDto {
 
 export interface OpenRespawnWindowDto {
   /**
+     * @maxItems 99
+     * @items.minLength 1
+     */
+  additionalHeroIds?: string[];
+  isFirst?: boolean;
+  updateSharedTimer?: boolean;
+  /**
      * @minLength 1
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
      */
@@ -2924,6 +3276,14 @@ export interface OpenRespawnWindowDto {
 }
 
 export interface CloseRespawnWindowDto {
+  effortOnly?: boolean;
+  /** @minLength 1 */
+  reason?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  killedAt?: string;
+  /** @minLength 1 */
+  windowId?: string;
+  updateSharedTimer?: boolean;
   createNewWindow?: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   newMinSpawnTime?: string;
@@ -3064,6 +3424,96 @@ export interface UpdateKillPointDto {
   comment?: string;
 }
 
+export type KillDetailResponseDtoKillOutcome = typeof KillDetailResponseDtoKillOutcome[keyof typeof KillDetailResponseDtoKillOutcome];
+
+
+export const KillDetailResponseDtoKillOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveGuardMode = typeof KillDetailResponseDtoKillHeroNpcActiveGuardMode[keyof typeof KillDetailResponseDtoKillHeroNpcActiveGuardMode];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveRollover = typeof KillDetailResponseDtoKillHeroNpcActiveRollover[keyof typeof KillDetailResponseDtoKillHeroNpcActiveRollover];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility = typeof KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility[keyof typeof KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility];
+
+
+export const KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility = typeof KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility[keyof typeof KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility];
+
+
+export const KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcGuardMode = typeof KillDetailResponseDtoKillHeroNpcGuardMode[keyof typeof KillDetailResponseDtoKillHeroNpcGuardMode];
+
+
+export const KillDetailResponseDtoKillHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcNpcType = typeof KillDetailResponseDtoKillHeroNpcNpcType[keyof typeof KillDetailResponseDtoKillHeroNpcNpcType];
+
+
+export const KillDetailResponseDtoKillHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcExpiryPolicy = typeof KillDetailResponseDtoKillHeroNpcExpiryPolicy[keyof typeof KillDetailResponseDtoKillHeroNpcExpiryPolicy];
+
+
+export const KillDetailResponseDtoKillHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcSettlementPolicy = typeof KillDetailResponseDtoKillHeroNpcSettlementPolicy[keyof typeof KillDetailResponseDtoKillHeroNpcSettlementPolicy];
+
+
+export const KillDetailResponseDtoKillHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type KillDetailResponseDtoKillHeroNpcRollover = typeof KillDetailResponseDtoKillHeroNpcRollover[keyof typeof KillDetailResponseDtoKillHeroNpcRollover];
+
+
+export const KillDetailResponseDtoKillHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type KillDetailResponseDtoKillHeroNpcEvent = {
   id: string;
   name: string;
@@ -3071,12 +3521,56 @@ export type KillDetailResponseDtoKillHeroNpcEvent = {
 };
 
 export type KillDetailResponseDtoKillHeroNpc = {
+  activeGuardMode?: KillDetailResponseDtoKillHeroNpcActiveGuardMode;
+  activeRollover?: KillDetailResponseDtoKillHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: KillDetailResponseDtoKillHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: KillDetailResponseDtoKillHeroNpcFirstSpawnEligibility;
+  guardMode?: KillDetailResponseDtoKillHeroNpcGuardMode;
+  npcType?: KillDetailResponseDtoKillHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: KillDetailResponseDtoKillHeroNpcExpiryPolicy;
+  settlementPolicy?: KillDetailResponseDtoKillHeroNpcSettlementPolicy;
+  rollover?: KillDetailResponseDtoKillHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
   npcIcon: string | null;
   npcLvl: number | null;
   event: KillDetailResponseDtoKillHeroNpcEvent;
+};
+
+export type KillDetailResponseDtoKillPointsItemEvidence = {
+  confirmedFinder?: boolean | null;
+  winningFight?: boolean | null;
+  guardedWithoutFight?: boolean | null;
+  presentAtDetection?: boolean | null;
+};
+
+export type KillDetailResponseDtoKillPointsItemGuardIntervalsItem = {
+  from: number;
+  to: number;
 };
 
 export type KillDetailResponseDtoKillPointsItemMemberRolesItem = {
@@ -3114,12 +3608,26 @@ export type KillDetailResponseDtoKillPointsItem = {
   timeOnMapSeconds: number;
   afkPercentage: number;
   wasPresent: boolean;
+  evidence?: KillDetailResponseDtoKillPointsItemEvidence;
+  guardIntervals?: KillDetailResponseDtoKillPointsItemGuardIntervalsItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  concurrentMaps?: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  concurrentCharacters?: number;
   bonusBreakdown?: JsonValue | null;
   member: KillDetailResponseDtoKillPointsItemMember;
   mapData?: KillDetailResponseDtoKillPointsItemMapDataItem[];
 };
 
 export type KillDetailResponseDtoKill = {
+  pendingVerification?: boolean;
+  outcome?: KillDetailResponseDtoKillOutcome;
   id: string;
   heroNpcId: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -3147,6 +3655,8 @@ export const KillDetailResponseDtoEventConfigScoringMode = {
 } as const;
 
 export type KillDetailResponseDtoEventConfig = {
+  firstSpawnPoints?: number | null;
+  pointsMultiplier?: number | null;
   scoringMode: KillDetailResponseDtoEventConfigScoringMode;
   scoringRules: JsonValue | null;
 };
@@ -3161,6 +3671,14 @@ export type KillHistoryEventResponseKind = typeof KillHistoryEventResponseKind[k
 
 export const KillHistoryEventResponseKind = {
   event: 'event',
+} as const;
+
+export type KillHistoryEntryOutcome = typeof KillHistoryEntryOutcome[keyof typeof KillHistoryEntryOutcome];
+
+
+export const KillHistoryEntryOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
 } as const;
 
 export type KillHistoryEntryHeroNpc = {
@@ -3181,6 +3699,7 @@ export interface KillHistoryEntry {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   maxSpawnTimeAtKill: string;
   isManualClose: boolean;
+  outcome?: KillHistoryEntryOutcome;
   heroNpc: KillHistoryEntryHeroNpc;
   /**
      * Number of recorded participants with a point record, including participants marked absent.
@@ -3189,7 +3708,7 @@ export interface KillHistoryEntry {
      */
   participantCount: number;
   /**
-     * One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
+     * One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
      * @minimum 1
      * @maximum 9007199254740991
      */
@@ -3207,6 +3726,14 @@ export type KillHistoryMemberResponseKind = typeof KillHistoryMemberResponseKind
 
 export const KillHistoryMemberResponseKind = {
   member: 'member',
+} as const;
+
+export type KillHistoryMemberEntryOutcome = typeof KillHistoryMemberEntryOutcome[keyof typeof KillHistoryMemberEntryOutcome];
+
+
+export const KillHistoryMemberEntryOutcome = {
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
 } as const;
 
 export interface KillHistoryMemberPoint {
@@ -3236,6 +3763,7 @@ export interface KillHistoryMemberEntry {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   maxSpawnTimeAtKill: string;
   isManualClose: boolean;
+  outcome?: KillHistoryMemberEntryOutcome;
   heroNpc: KillHistoryMemberEntryHeroNpc;
   /**
      * Number of recorded participants with a point record, including participants marked absent.
@@ -3244,7 +3772,7 @@ export interface KillHistoryMemberEntry {
      */
   participantCount: number;
   /**
-     * One-based position of this kill among all recorded kills of its hero in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
+     * One-based position among all settled windows for this target in the event, ordered by kill time and ID. Manual window closes are counted; the hero and member filters do not change it.
      * @minimum 1
      * @maximum 9007199254740991
      */
@@ -3270,12 +3798,24 @@ export interface EventHeroStatsResponseDto {
   killCount: number;
 }
 
+export type EventTimerResponseDtoReviewsItem = {
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  minSpawnTime: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  maxSpawnTime: string;
+};
+
 export type EventTimerResponseDtoNpc = {
   name: string;
   icon: string | null;
 };
 
 export interface EventTimerResponseDto {
+  reviewOnly?: boolean;
+  heroId?: string;
+  windowId?: string | null;
+  reviews?: EventTimerResponseDtoReviewsItem[];
   npcId: number;
   world: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
@@ -3360,7 +3900,121 @@ export interface AcknowledgeExpiredParticipationConfirmationsDto {
   killIds: string[];
 }
 
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover = typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover[keyof typeof PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PendingParticipationConfirmationsResponseDtoItemsItemHeroNpc = {
+  activeGuardMode?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveGuardMode;
+  activeRollover?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcFirstSpawnEligibility;
+  guardMode?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcGuardMode;
+  npcType?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcExpiryPolicy;
+  settlementPolicy?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcSettlementPolicy;
+  rollover?: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -3377,7 +4031,121 @@ export type PendingParticipationConfirmationsResponseDtoItemsItem = {
   heroNpc: PendingParticipationConfirmationsResponseDtoItemsItemHeroNpc;
 };
 
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover = typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover[keyof typeof PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover];
+
+
+export const PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpc = {
+  activeGuardMode?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveGuardMode;
+  activeRollover?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcFirstSpawnEligibility;
+  guardMode?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcGuardMode;
+  npcType?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcExpiryPolicy;
+  settlementPolicy?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcSettlementPolicy;
+  rollover?: PendingParticipationConfirmationsResponseDtoExpiredItemsItemHeroNpcRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -3423,6 +4191,23 @@ export interface CreateLocationDto {
   name: string;
 }
 
+export interface UpdateEventSpotsRequest {
+  spotOverrides: number[][] | null;
+  expectedSpotOverrides: number[][] | null;
+}
+
+export type EventMapResponseDtoReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
 export type EventMapResponseDtoAssignedMembersItemRolesItem = {
   position: number;
   color: number | null;
@@ -3433,10 +4218,13 @@ export type EventMapResponseDtoAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapResponseDtoAssignedMembersItemRolesItem[];
 };
 
 export interface EventMapResponseDto {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapResponseDtoReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -3453,10 +4241,340 @@ export interface CreateMapDto {
   mapName: string;
 }
 
+export type UpdateHeroDtoFirstSpawnEligibility = typeof UpdateHeroDtoFirstSpawnEligibility[keyof typeof UpdateHeroDtoFirstSpawnEligibility];
+
+
+export const UpdateHeroDtoFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type UpdateHeroDtoGuardMode = typeof UpdateHeroDtoGuardMode[keyof typeof UpdateHeroDtoGuardMode];
+
+
+export const UpdateHeroDtoGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type UpdateHeroDtoNpcType = typeof UpdateHeroDtoNpcType[keyof typeof UpdateHeroDtoNpcType];
+
+
+export const UpdateHeroDtoNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type UpdateHeroDtoExpiryPolicy = typeof UpdateHeroDtoExpiryPolicy[keyof typeof UpdateHeroDtoExpiryPolicy];
+
+
+export const UpdateHeroDtoExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type UpdateHeroDtoSettlementPolicy = typeof UpdateHeroDtoSettlementPolicy[keyof typeof UpdateHeroDtoSettlementPolicy];
+
+
+export const UpdateHeroDtoSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type UpdateHeroDtoRollover = typeof UpdateHeroDtoRollover[keyof typeof UpdateHeroDtoRollover];
+
+
+export const UpdateHeroDtoRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type UpdateHeroDtoScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type UpdateHeroDtoScoringRulesRulesItemActionType = typeof UpdateHeroDtoScoringRulesRulesItemActionType[keyof typeof UpdateHeroDtoScoringRulesRulesItemActionType];
+
+
+export const UpdateHeroDtoScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type UpdateHeroDtoScoringRulesRulesItemAction = {
+  type: UpdateHeroDtoScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type UpdateHeroDtoScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: UpdateHeroDtoScoringRulesRulesItemConditionsItem[];
+  action: UpdateHeroDtoScoringRulesRulesItemAction;
+};
+
+export type UpdateHeroDtoScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: UpdateHeroDtoScoringRulesRulesItem[];
+} | null;
+
 export interface UpdateHeroDto {
+  /** @minLength 1 */
+  applyScoringToWindowId?: string;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: UpdateHeroDtoFirstSpawnEligibility;
+  guardMode?: UpdateHeroDtoGuardMode;
+  npcType?: UpdateHeroDtoNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: UpdateHeroDtoExpiryPolicy;
+  settlementPolicy?: UpdateHeroDtoSettlementPolicy;
+  rollover?: UpdateHeroDtoRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: UpdateHeroDtoScoringRules;
   npcName: string;
   npcId?: number;
 }
+
+export type CreateHeroDtoFirstSpawnEligibility = typeof CreateHeroDtoFirstSpawnEligibility[keyof typeof CreateHeroDtoFirstSpawnEligibility];
+
+
+export const CreateHeroDtoFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type CreateHeroDtoGuardMode = typeof CreateHeroDtoGuardMode[keyof typeof CreateHeroDtoGuardMode];
+
+
+export const CreateHeroDtoGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type CreateHeroDtoNpcType = typeof CreateHeroDtoNpcType[keyof typeof CreateHeroDtoNpcType];
+
+
+export const CreateHeroDtoNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type CreateHeroDtoExpiryPolicy = typeof CreateHeroDtoExpiryPolicy[keyof typeof CreateHeroDtoExpiryPolicy];
+
+
+export const CreateHeroDtoExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type CreateHeroDtoSettlementPolicy = typeof CreateHeroDtoSettlementPolicy[keyof typeof CreateHeroDtoSettlementPolicy];
+
+
+export const CreateHeroDtoSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type CreateHeroDtoRollover = typeof CreateHeroDtoRollover[keyof typeof CreateHeroDtoRollover];
+
+
+export const CreateHeroDtoRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type CreateHeroDtoScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type CreateHeroDtoScoringRulesRulesItemActionType = typeof CreateHeroDtoScoringRulesRulesItemActionType[keyof typeof CreateHeroDtoScoringRulesRulesItemActionType];
+
+
+export const CreateHeroDtoScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type CreateHeroDtoScoringRulesRulesItemAction = {
+  type: CreateHeroDtoScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type CreateHeroDtoScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: CreateHeroDtoScoringRulesRulesItemConditionsItem[];
+  action: CreateHeroDtoScoringRulesRulesItemAction;
+};
+
+export type CreateHeroDtoScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: CreateHeroDtoScoringRulesRulesItem[];
+} | null;
 
 export type CreateHeroDtoMapsItem = {
   /**
@@ -3468,6 +4586,28 @@ export type CreateHeroDtoMapsItem = {
 };
 
 export interface CreateHeroDto {
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: CreateHeroDtoFirstSpawnEligibility;
+  guardMode?: CreateHeroDtoGuardMode;
+  npcType?: CreateHeroDtoNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: CreateHeroDtoExpiryPolicy;
+  settlementPolicy?: CreateHeroDtoSettlementPolicy;
+  rollover?: CreateHeroDtoRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: CreateHeroDtoScoringRules;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -3485,6 +4625,100 @@ export interface AssignMemberDto {
   memberId: number;
 }
 
+export type EventMapsResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemActiveRollover = typeof EventMapsResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemGuardMode = typeof EventMapsResponseDtoHeroNpcsItemGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventMapsResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemNpcType = typeof EventMapsResponseDtoHeroNpcsItemNpcType[keyof typeof EventMapsResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventMapsResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemExpiryPolicy = typeof EventMapsResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventMapsResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventMapsResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemSettlementPolicy = typeof EventMapsResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventMapsResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventMapsResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemRollover = typeof EventMapsResponseDtoHeroNpcsItemRollover[keyof typeof EventMapsResponseDtoHeroNpcsItemRollover];
+
+
+export const EventMapsResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
 export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
   color: number | null;
@@ -3495,10 +4729,13 @@ export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembers
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -3513,6 +4750,18 @@ export type EventMapsResponseDtoHeroNpcsItemLocationsItem = {
   maps: EventMapsResponseDtoHeroNpcsItemLocationsItemMapsItem[];
 };
 
+export type EventMapsResponseDtoHeroNpcsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
 export type EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
   color: number | null;
@@ -3523,10 +4772,13 @@ export type EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMapsResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMapsResponseDtoHeroNpcsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMapsResponseDtoHeroNpcsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -3535,6 +4787,38 @@ export type EventMapsResponseDtoHeroNpcsItemMapsItem = {
 };
 
 export type EventMapsResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventMapsResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventMapsResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventMapsResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventMapsResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventMapsResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventMapsResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventMapsResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventMapsResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventMapsResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -3549,7 +4833,7 @@ export interface EventMapsResponseDto {
   heroNpcs: EventMapsResponseDtoHeroNpcsItem[];
 }
 
-export type EventWrappedApiResponseDtoEvent = {
+export type EventAnalyticsApiResponseDtoEvent = {
   id: string;
   name: string;
   world: string;
@@ -3560,13 +4844,13 @@ export type EventWrappedApiResponseDtoEvent = {
   spawnCount: number;
 };
 
-export type EventWrappedApiResponseDtoOverviewRarityTotals = {
+export type EventAnalyticsApiResponseDtoOverviewRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoOverview = {
+export type EventAnalyticsApiResponseDtoOverview = {
   totalKills: number;
   participantCount: number;
   totalPoints: number;
@@ -3577,91 +4861,91 @@ export type EventWrappedApiResponseDtoOverview = {
   busiestHour: number | null;
   busiestHourKills: number;
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoOverviewRarityTotals;
+  rarityTotals: EventAnalyticsApiResponseDtoOverviewRarityTotals;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopHunterWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopHunterWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopHunter = {
-  winner: EventWrappedApiResponseDtoLeadersTopHunterWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopHunter = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopHunterWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopScorerWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopScorerWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopScorer = {
-  winner: EventWrappedApiResponseDtoLeadersTopScorerWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopScorer = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopScorerWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersLongestDutyWinner = {
+export type EventAnalyticsApiResponseDtoLeadersLongestDutyWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersLongestDuty = {
-  winner: EventWrappedApiResponseDtoLeadersLongestDutyWinner;
+export type EventAnalyticsApiResponseDtoLeadersLongestDuty = {
+  winner: EventAnalyticsApiResponseDtoLeadersLongestDutyWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopAfkWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopAfkWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopAfk = {
-  winner: EventWrappedApiResponseDtoLeadersTopAfkWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopAfk = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopAfkWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersMostFlexibleWinner = {
+export type EventAnalyticsApiResponseDtoLeadersMostFlexibleWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersMostFlexible = {
-  winner: EventWrappedApiResponseDtoLeadersMostFlexibleWinner;
+export type EventAnalyticsApiResponseDtoLeadersMostFlexible = {
+  winner: EventAnalyticsApiResponseDtoLeadersMostFlexibleWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeadersTopEfficiencyWinner = {
+export type EventAnalyticsApiResponseDtoLeadersTopEfficiencyWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoLeadersTopEfficiency = {
-  winner: EventWrappedApiResponseDtoLeadersTopEfficiencyWinner;
+export type EventAnalyticsApiResponseDtoLeadersTopEfficiency = {
+  winner: EventAnalyticsApiResponseDtoLeadersTopEfficiencyWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoLeaders = {
-  topHunter: EventWrappedApiResponseDtoLeadersTopHunter;
-  topScorer: EventWrappedApiResponseDtoLeadersTopScorer;
-  longestDuty: EventWrappedApiResponseDtoLeadersLongestDuty;
-  topAfk: EventWrappedApiResponseDtoLeadersTopAfk;
-  mostFlexible: EventWrappedApiResponseDtoLeadersMostFlexible;
-  topEfficiency: EventWrappedApiResponseDtoLeadersTopEfficiency;
+export type EventAnalyticsApiResponseDtoLeaders = {
+  topHunter: EventAnalyticsApiResponseDtoLeadersTopHunter;
+  topScorer: EventAnalyticsApiResponseDtoLeadersTopScorer;
+  longestDuty: EventAnalyticsApiResponseDtoLeadersLongestDuty;
+  topAfk: EventAnalyticsApiResponseDtoLeadersTopAfk;
+  mostFlexible: EventAnalyticsApiResponseDtoLeadersMostFlexible;
+  topEfficiency: EventAnalyticsApiResponseDtoLeadersTopEfficiency;
 };
 
-export type EventWrappedApiResponseDtoCoverageBestHeroCoverage = {
+export type EventAnalyticsApiResponseDtoCoverageBestHeroCoverage = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
@@ -3670,7 +4954,7 @@ export type EventWrappedApiResponseDtoCoverageBestHeroCoverage = {
   coveragePercentage: number;
 } | null;
 
-export type EventWrappedApiResponseDtoCoverageRoughestHeroCoverage = {
+export type EventAnalyticsApiResponseDtoCoverageRoughestHeroCoverage = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
@@ -3679,7 +4963,7 @@ export type EventWrappedApiResponseDtoCoverageRoughestHeroCoverage = {
   coveragePercentage: number;
 } | null;
 
-export type EventWrappedApiResponseDtoCoverage = {
+export type EventAnalyticsApiResponseDtoCoverage = {
   totalWindowCount: number;
   totalWindowSeconds: number;
   totalCoverageSeconds: number;
@@ -3687,29 +4971,29 @@ export type EventWrappedApiResponseDtoCoverage = {
   totalUnassignedSeconds: number;
   coveragePercentage: number;
   avgMapsPerSpawnWindow: number;
-  bestHeroCoverage: EventWrappedApiResponseDtoCoverageBestHeroCoverage;
-  roughestHeroCoverage: EventWrappedApiResponseDtoCoverageRoughestHeroCoverage;
+  bestHeroCoverage: EventAnalyticsApiResponseDtoCoverageBestHeroCoverage;
+  roughestHeroCoverage: EventAnalyticsApiResponseDtoCoverageRoughestHeroCoverage;
 };
 
-export type EventWrappedApiResponseDtoHeroesItemRarityTotals = {
+export type EventAnalyticsApiResponseDtoHeroesItemRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoHeroesItemTopHunterWinner = {
+export type EventAnalyticsApiResponseDtoHeroesItemTopHunterWinner = {
   member: MemberSummary;
   primaryValue: number;
   secondaryValue?: number | null;
 } | null;
 
-export type EventWrappedApiResponseDtoHeroesItemTopHunter = {
-  winner: EventWrappedApiResponseDtoHeroesItemTopHunterWinner;
+export type EventAnalyticsApiResponseDtoHeroesItemTopHunter = {
+  winner: EventAnalyticsApiResponseDtoHeroesItemTopHunterWinner;
   candidateCount: number;
   tiedWinnerCount: number;
 };
 
-export type EventWrappedApiResponseDtoHeroesItem = {
+export type EventAnalyticsApiResponseDtoHeroesItem = {
   heroNpcId: string;
   npcId: number | null;
   npcName: string;
@@ -3718,46 +5002,498 @@ export type EventWrappedApiResponseDtoHeroesItem = {
   totalKills: number;
   totalPoints: number;
   coveragePercentage: number;
-  rarityTotals: EventWrappedApiResponseDtoHeroesItemRarityTotals;
-  topHunter: EventWrappedApiResponseDtoHeroesItemTopHunter;
+  rarityTotals: EventAnalyticsApiResponseDtoHeroesItemRarityTotals;
+  topHunter: EventAnalyticsApiResponseDtoHeroesItemTopHunter;
 };
 
-export type EventWrappedApiResponseDtoLootRarityTotals = {
+export type EventAnalyticsApiResponseDtoLootRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoLootHeroBreakdownItemRarityTotals = {
+export type EventAnalyticsApiResponseDtoLootHeroBreakdownItemRarityTotals = {
   unique: number;
   heroic: number;
   legendary: number;
 };
 
-export type EventWrappedApiResponseDtoLootHeroBreakdownItem = {
+export type EventAnalyticsApiResponseDtoLootHeroBreakdownItem = {
   heroNpcId: string;
   npcName: string;
   npcIcon: string | null;
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoLootHeroBreakdownItemRarityTotals;
+  rarityTotals: EventAnalyticsApiResponseDtoLootHeroBreakdownItemRarityTotals;
 };
 
-export type EventWrappedApiResponseDtoLoot = {
+export type EventAnalyticsApiResponseDtoLoot = {
   totalLoots: number;
-  rarityTotals: EventWrappedApiResponseDtoLootRarityTotals;
-  heroBreakdown: EventWrappedApiResponseDtoLootHeroBreakdownItem[];
+  rarityTotals: EventAnalyticsApiResponseDtoLootRarityTotals;
+  heroBreakdown: EventAnalyticsApiResponseDtoLootHeroBreakdownItem[];
 };
 
-export interface EventWrappedApiResponseDto {
+export interface EventAnalyticsApiResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   generatedAt: string;
-  event: EventWrappedApiResponseDtoEvent;
-  overview: EventWrappedApiResponseDtoOverview;
-  leaders: EventWrappedApiResponseDtoLeaders;
-  coverage: EventWrappedApiResponseDtoCoverage;
-  heroes: EventWrappedApiResponseDtoHeroesItem[];
-  loot: EventWrappedApiResponseDtoLoot;
+  event: EventAnalyticsApiResponseDtoEvent;
+  overview: EventAnalyticsApiResponseDtoOverview;
+  leaders: EventAnalyticsApiResponseDtoLeaders;
+  coverage: EventAnalyticsApiResponseDtoCoverage;
+  heroes: EventAnalyticsApiResponseDtoHeroesItem[];
+  loot: EventAnalyticsApiResponseDtoLoot;
 }
+
+export type LootResponseDtoSource = typeof LootResponseDtoSource[keyof typeof LootResponseDtoSource];
+
+
+export const LootResponseDtoSource = {
+  LOOTBOX: 'LOOTBOX',
+  DIALOG: 'DIALOG',
+  FIGHT: 'FIGHT',
+} as const;
+
+export type LootItemResponseDtoRarity = typeof LootItemResponseDtoRarity[keyof typeof LootItemResponseDtoRarity] | null;
+
+
+export const LootItemResponseDtoRarity = {
+  UNIQUE: 'UNIQUE',
+  HEROIC: 'HEROIC',
+  LEGENDARY: 'LEGENDARY',
+  UPGRADED: 'UPGRADED',
+} as const;
+
+export type LootItemResponseDtoProfItem = typeof LootItemResponseDtoProfItem[keyof typeof LootItemResponseDtoProfItem];
+
+
+export const LootItemResponseDtoProfItem = {
+  WARRIOR: 'WARRIOR',
+  PALADIN: 'PALADIN',
+  HUNTER: 'HUNTER',
+  MAGE: 'MAGE',
+  BLADE_DANCER: 'BLADE_DANCER',
+  TRACKER: 'TRACKER',
+} as const;
+
+export interface LootItemResponseDto {
+  id: number;
+  hid: string;
+  name: string;
+  icon: string;
+  stat: string;
+  type: string | null;
+  rarity: LootItemResponseDtoRarity;
+  lvl: number;
+  prof: LootItemResponseDtoProfItem[];
+}
+
+export type LootPlayerResponseDtoProf = typeof LootPlayerResponseDtoProf[keyof typeof LootPlayerResponseDtoProf] | null;
+
+
+export const LootPlayerResponseDtoProf = {
+  WARRIOR: 'WARRIOR',
+  PALADIN: 'PALADIN',
+  HUNTER: 'HUNTER',
+  MAGE: 'MAGE',
+  BLADE_DANCER: 'BLADE_DANCER',
+  TRACKER: 'TRACKER',
+} as const;
+
+export interface LootPlayerResponseDto {
+  id: string | number;
+  name: string;
+  lvl: number | null;
+  prof: LootPlayerResponseDtoProf;
+  icon: string | null;
+  characterId: number | null;
+  accountId: number | null;
+  hpp: number | null;
+}
+
+export type LootNpcResponseDtoProf = typeof LootNpcResponseDtoProf[keyof typeof LootNpcResponseDtoProf] | null;
+
+
+export const LootNpcResponseDtoProf = {
+  WARRIOR: 'WARRIOR',
+  PALADIN: 'PALADIN',
+  HUNTER: 'HUNTER',
+  MAGE: 'MAGE',
+  BLADE_DANCER: 'BLADE_DANCER',
+  TRACKER: 'TRACKER',
+} as const;
+
+export type LootNpcResponseDtoType = typeof LootNpcResponseDtoType[keyof typeof LootNpcResponseDtoType] | null;
+
+
+export const LootNpcResponseDtoType = {
+  COMMON: 'COMMON',
+  ELITE: 'ELITE',
+  ELITE2: 'ELITE2',
+  ELITE3: 'ELITE3',
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  COLOSSUS: 'COLOSSUS',
+  TITAN: 'TITAN',
+  HERO_TRACKER: 'HERO_TRACKER',
+  NPC: 'NPC',
+} as const;
+
+export interface LootNpcResponseDto {
+  id: number;
+  name: string;
+  wt: number | null;
+  lvl: number | null;
+  prof: LootNpcResponseDtoProf;
+  icon: string | null;
+  type: LootNpcResponseDtoType;
+  margonemType: number | null;
+}
+
+export type LootStandingDrawDtoWinnerProf = typeof LootStandingDrawDtoWinnerProf[keyof typeof LootStandingDrawDtoWinnerProf] | null;
+
+
+export const LootStandingDrawDtoWinnerProf = {
+  WARRIOR: 'WARRIOR',
+  PALADIN: 'PALADIN',
+  HUNTER: 'HUNTER',
+  MAGE: 'MAGE',
+  BLADE_DANCER: 'BLADE_DANCER',
+  TRACKER: 'TRACKER',
+} as const;
+
+export type LootStandingDrawDtoWinner = {
+  name: string;
+  prof: LootStandingDrawDtoWinnerProf;
+  lvl: number | null;
+};
+
+export interface LootStandingDrawDto {
+  drawId: number;
+  itemHid: string;
+  winner: LootStandingDrawDtoWinner;
+}
+
+export type LootResponseDtoMapPlayersSnapshot = ({
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  accountId: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  characterId: number;
+  /** @minLength 1 */
+  name: string;
+  prof: 'WARRIOR' | 'PALADIN' | 'HUNTER' | 'MAGE' | 'BLADE_DANCER' | 'TRACKER' | null;
+  icon: string | null;
+  lvl?: number | null;
+})[] | null;
+
+export type LootResponseDtoLootShare = {[key: string]: string[]};
+
+export type LootResponseDtoSubmissionsItem = {
+  guildId: string;
+  memberId: number;
+  lootId: number;
+  member: MemberSummary;
+};
+
+export interface LootResponseDto {
+  id: number;
+  uniqueId: string;
+  world: string;
+  source: LootResponseDtoSource;
+  location: string;
+  items: LootItemResponseDto[];
+  players: LootPlayerResponseDto[];
+  mapPlayersSnapshot: LootResponseDtoMapPlayersSnapshot;
+  npcs: LootNpcResponseDto[];
+  lootShare: LootResponseDtoLootShare;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  createdAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  updatedAt: string;
+  submissions?: LootResponseDtoSubmissionsItem[];
+  commentsCount: number;
+  likes: MemberSummary[];
+  standingDraws: LootStandingDrawDto[];
+}
+
+export interface LootPageResponseDto {
+  items: LootResponseDto[];
+  nextCursor: string | null;
+}
+
+export type EventWindowHistoryItemsItemOutcome = typeof EventWindowHistoryItemsItemOutcome[keyof typeof EventWindowHistoryItemsItemOutcome];
+
+
+export const EventWindowHistoryItemsItemOutcome = {
+  CANCELLED: 'CANCELLED',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventWindowHistoryItemsItem = {
+  id: string;
+  heroId: string;
+  name: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  openedAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  minSpawnTime: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  maxSpawnTime: string;
+  closedAt: string | null;
+  outcome: EventWindowHistoryItemsItemOutcome;
+  reason?: string;
+};
+
+export interface EventWindowHistory {
+  items: EventWindowHistoryItemsItem[];
+  nextCursor: string | null;
+}
+
+export type EventActivityReportMembersItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  windows: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  creditedSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  creditedSamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeSamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  nightShifts: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  intervalSamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  fights: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  fightSamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  finds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  findSamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  reliefs: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  longestStreak: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  mostMaps: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  mostCharacters: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  peakSamples: number;
+};
+
+export type EventActivityReportMapsItem = {
+  mapId: string;
+  name: string;
+  heroId: string;
+  target: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  windows: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  availableSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unassignedSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  uncoveredSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  gaps: number;
+  worstKillId: string | null;
+};
+
+export type EventActivityReportHoursItem = {
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  weekday: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  hour: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  availableSeconds: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  activeSeconds: number;
+};
+
+export type EventActivityReportTargetsItem = {
+  heroId: string;
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  kills: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  effort: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  cancelled: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unresolved: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  peakMaps: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  peakSamples: number;
+};
+
+export interface EventActivityReport {
+  members: EventActivityReportMembersItem[];
+  maps: EventActivityReportMapsItem[];
+  hours: EventActivityReportHoursItem[];
+  targets: EventActivityReportTargetsItem[];
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  settlements: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  summaries: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  hourlySamples: number;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  unknownReliefs: number;
+}
+
+export interface EventAuditEntry {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  id: number;
+  action: string;
+  at: string;
+  actor: string | null;
+  heroName: string | null;
+}
+
+export type EventMutationResponseDtoStatus = typeof EventMutationResponseDtoStatus[keyof typeof EventMutationResponseDtoStatus];
+
+
+export const EventMutationResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventMutationResponseDtoRankingPeriod = typeof EventMutationResponseDtoRankingPeriod[keyof typeof EventMutationResponseDtoRankingPeriod];
+
+
+export const EventMutationResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
 
 export type EventMutationResponseDtoScoringMode = typeof EventMutationResponseDtoScoringMode[keyof typeof EventMutationResponseDtoScoringMode];
 
@@ -3766,6 +5502,100 @@ export const EventMutationResponseDtoScoringMode = {
   SIMPLE: 'SIMPLE',
   ADVANCED: 'ADVANCED',
 } as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMutationResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveRollover = typeof EventMutationResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemGuardMode = typeof EventMutationResponseDtoHeroNpcsItemGuardMode[keyof typeof EventMutationResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventMutationResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemNpcType = typeof EventMutationResponseDtoHeroNpcsItemNpcType[keyof typeof EventMutationResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventMutationResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemExpiryPolicy = typeof EventMutationResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventMutationResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventMutationResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemSettlementPolicy = typeof EventMutationResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventMutationResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventMutationResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemRollover = typeof EventMutationResponseDtoHeroNpcsItemRollover[keyof typeof EventMutationResponseDtoHeroNpcsItemRollover];
+
+
+export const EventMutationResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventMutationResponseDtoHeroNpcsItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
 
 export type EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem = {
   position: number;
@@ -3777,10 +5607,13 @@ export type EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItem = {
   name: string;
   avatar: string | null;
   userId: string;
+  reconfirmBy?: string | null;
   roles: EventMutationResponseDtoHeroNpcsItemMapsItemAssignedMembersItemRolesItem[];
 };
 
 export type EventMutationResponseDtoHeroNpcsItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: EventMutationResponseDtoHeroNpcsItemMapsItemReliefRequestsItem[];
   id: string;
   mapId: number;
   mapName: string;
@@ -3789,6 +5622,38 @@ export type EventMutationResponseDtoHeroNpcsItemMapsItem = {
 };
 
 export type EventMutationResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventMutationResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventMutationResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventMutationResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventMutationResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventMutationResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventMutationResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventMutationResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventMutationResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventMutationResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -3798,6 +5663,9 @@ export type EventMutationResponseDtoHeroNpcsItem = {
 };
 
 export interface EventMutationResponseDto {
+  status?: EventMutationResponseDtoStatus;
+  rankingPeriod?: EventMutationResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -3819,7 +5687,176 @@ export interface EventMutationResponseDto {
   heroNpcs: EventMutationResponseDtoHeroNpcsItem[];
 }
 
+export type UpdateEventDtoHeroNpcsItemLocationsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  order: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemFirstSpawnEligibility = typeof UpdateEventDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof UpdateEventDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const UpdateEventDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemGuardMode = typeof UpdateEventDtoHeroNpcsItemGuardMode[keyof typeof UpdateEventDtoHeroNpcsItemGuardMode];
+
+
+export const UpdateEventDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemNpcType = typeof UpdateEventDtoHeroNpcsItemNpcType[keyof typeof UpdateEventDtoHeroNpcsItemNpcType];
+
+
+export const UpdateEventDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemExpiryPolicy = typeof UpdateEventDtoHeroNpcsItemExpiryPolicy[keyof typeof UpdateEventDtoHeroNpcsItemExpiryPolicy];
+
+
+export const UpdateEventDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemSettlementPolicy = typeof UpdateEventDtoHeroNpcsItemSettlementPolicy[keyof typeof UpdateEventDtoHeroNpcsItemSettlementPolicy];
+
+
+export const UpdateEventDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemRollover = typeof UpdateEventDtoHeroNpcsItemRollover[keyof typeof UpdateEventDtoHeroNpcsItemRollover];
+
+
+export const UpdateEventDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = typeof UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType[keyof typeof UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType];
+
+
+export const UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemAction = {
+  type: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem[];
+  action: UpdateEventDtoHeroNpcsItemScoringRulesRulesItemAction;
+};
+
+export type UpdateEventDtoHeroNpcsItemScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: UpdateEventDtoHeroNpcsItemScoringRulesRulesItem[];
+} | null;
+
 export type UpdateEventDtoHeroNpcsItemMapsItem = {
+  /** @minLength 1 */
+  locationName?: string;
+  spotOverrides?: number[][] | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -3829,6 +5866,29 @@ export type UpdateEventDtoHeroNpcsItemMapsItem = {
 };
 
 export type UpdateEventDtoHeroNpcsItem = {
+  locations?: UpdateEventDtoHeroNpcsItemLocationsItem[];
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: UpdateEventDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: UpdateEventDtoHeroNpcsItemGuardMode;
+  npcType?: UpdateEventDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: UpdateEventDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: UpdateEventDtoHeroNpcsItemSettlementPolicy;
+  rollover?: UpdateEventDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: UpdateEventDtoHeroNpcsItemScoringRules;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -3838,14 +5898,32 @@ export type UpdateEventDtoHeroNpcsItem = {
   maps: UpdateEventDtoHeroNpcsItemMapsItem[];
 };
 
+export type UpdateEventDtoStatus = typeof UpdateEventDtoStatus[keyof typeof UpdateEventDtoStatus];
+
+
+export const UpdateEventDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type UpdateEventDtoRankingPeriod = typeof UpdateEventDtoRankingPeriod[keyof typeof UpdateEventDtoRankingPeriod];
+
+
+export const UpdateEventDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type UpdateEventDtoScoringRulesRulesItemConditionsItem = {
   type: 'NUMERIC';
-  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
   operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -3945,11 +6023,18 @@ export const UpdateEventDtoScoringMode = {
 } as const;
 
 export interface UpdateEventDto {
+  /** @items.minLength 1 */
+  applyScoringToWindowIds?: string[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expectedUpdatedAt?: string;
   name?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   startsAt?: string;
   endsAt?: string | null;
   heroNpcs?: UpdateEventDtoHeroNpcsItem[];
+  status?: UpdateEventDtoStatus;
+  rankingPeriod?: UpdateEventDtoRankingPeriod;
+  signupOpensAt?: string | null;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -3976,6 +6061,24 @@ export interface UpdateEventDto {
   scoringMode?: UpdateEventDtoScoringMode;
 }
 
+export type EventOverviewResponseDtoStatus = typeof EventOverviewResponseDtoStatus[keyof typeof EventOverviewResponseDtoStatus];
+
+
+export const EventOverviewResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventOverviewResponseDtoRankingPeriod = typeof EventOverviewResponseDtoRankingPeriod[keyof typeof EventOverviewResponseDtoRankingPeriod];
+
+
+export const EventOverviewResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type EventOverviewResponseDtoScoringMode = typeof EventOverviewResponseDtoScoringMode[keyof typeof EventOverviewResponseDtoScoringMode];
 
 
@@ -3984,7 +6087,121 @@ export const EventOverviewResponseDtoScoringMode = {
   ADVANCED: 'ADVANCED',
 } as const;
 
+export type EventOverviewResponseDtoHeroNpcsItemActiveGuardMode = typeof EventOverviewResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemActiveRollover = typeof EventOverviewResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemGuardMode = typeof EventOverviewResponseDtoHeroNpcsItemGuardMode[keyof typeof EventOverviewResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemNpcType = typeof EventOverviewResponseDtoHeroNpcsItemNpcType[keyof typeof EventOverviewResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemExpiryPolicy = typeof EventOverviewResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventOverviewResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemSettlementPolicy = typeof EventOverviewResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventOverviewResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventOverviewResponseDtoHeroNpcsItemRollover = typeof EventOverviewResponseDtoHeroNpcsItemRollover[keyof typeof EventOverviewResponseDtoHeroNpcsItemRollover];
+
+
+export const EventOverviewResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type EventOverviewResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventOverviewResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventOverviewResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventOverviewResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventOverviewResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventOverviewResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventOverviewResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventOverviewResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventOverviewResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventOverviewResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -3993,6 +6210,9 @@ export type EventOverviewResponseDtoHeroNpcsItem = {
 };
 
 export interface EventOverviewResponseDto {
+  status?: EventOverviewResponseDtoStatus;
+  rankingPeriod?: EventOverviewResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -4014,14 +6234,32 @@ export interface EventOverviewResponseDto {
   heroNpcs: EventOverviewResponseDtoHeroNpcsItem[];
 }
 
+export type CreateEventDtoStatus = typeof CreateEventDtoStatus[keyof typeof CreateEventDtoStatus];
+
+
+export const CreateEventDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type CreateEventDtoRankingPeriod = typeof CreateEventDtoRankingPeriod[keyof typeof CreateEventDtoRankingPeriod];
+
+
+export const CreateEventDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
 export type CreateEventDtoScoringRulesRulesItemConditionsItem = {
   type: 'NUMERIC';
-  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
   operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -4120,7 +6358,176 @@ export const CreateEventDtoScoringMode = {
   ADVANCED: 'ADVANCED',
 } as const;
 
+export type CreateEventDtoHeroNpcsItemLocationsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 2147483647
+     */
+  order: number;
+};
+
+export type CreateEventDtoHeroNpcsItemFirstSpawnEligibility = typeof CreateEventDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof CreateEventDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const CreateEventDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemGuardMode = typeof CreateEventDtoHeroNpcsItemGuardMode[keyof typeof CreateEventDtoHeroNpcsItemGuardMode];
+
+
+export const CreateEventDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemNpcType = typeof CreateEventDtoHeroNpcsItemNpcType[keyof typeof CreateEventDtoHeroNpcsItemNpcType];
+
+
+export const CreateEventDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemExpiryPolicy = typeof CreateEventDtoHeroNpcsItemExpiryPolicy[keyof typeof CreateEventDtoHeroNpcsItemExpiryPolicy];
+
+
+export const CreateEventDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemSettlementPolicy = typeof CreateEventDtoHeroNpcsItemSettlementPolicy[keyof typeof CreateEventDtoHeroNpcsItemSettlementPolicy];
+
+
+export const CreateEventDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemRollover = typeof CreateEventDtoHeroNpcsItemRollover[keyof typeof CreateEventDtoHeroNpcsItemRollover];
+
+
+export const CreateEventDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
+  type: 'NUMERIC';
+  factor: 'trackingDurationPercentage' | 'trackingDurationSeconds' | 'assignedMembersCount' | 'minutesSinceLeaveToKill' | 'timeOnMapSeconds' | 'afkPercentage' | 'respawnDurationSeconds' | 'respawnProgressPercentage' | 'respawnJoinDelaySeconds' | 'concurrentCharacters' | 'concurrentMaps';
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'BOOLEAN';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  value: boolean;
+} | {
+  type: 'KILL_TIME_IN_WINDOW';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+} | {
+  type: 'RESPAWN_WINDOW_COVERAGE';
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  from: string;
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
+  to: string;
+  operator: '>' | '>=' | '<' | '<=' | '==' | '!=';
+  value: number;
+} | {
+  type: 'RESPAWN_JOIN';
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  toleranceSeconds: number;
+} | {
+  type: 'GROUP_SIZE';
+  counting: 'WINDOW' | 'AT_KILL' | 'MIN_SHARE' | 'TIMELINE';
+  size: {
+  comparison: 'EXACT' | 'AT_MOST' | 'AT_LEAST' | 'BETWEEN';
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  to: number;
+};
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minSharePercentage: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTimePercentage: number;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = typeof CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType[keyof typeof CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType];
+
+
+export const CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType = {
+  SET_BASE: 'SET_BASE',
+  ADD_BONUS: 'ADD_BONUS',
+  ZERO_BASE: 'ZERO_BASE',
+} as const;
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemAction = {
+  type: CreateEventDtoHeroNpcsItemScoringRulesRulesItemActionType;
+  /** @minimum 0 */
+  points?: number;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRulesRulesItem = {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  conditions: CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem[];
+  action: CreateEventDtoHeroNpcsItemScoringRulesRulesItemAction;
+};
+
+export type CreateEventDtoHeroNpcsItemScoringRules = {
+  /**
+     * @minimum 1
+     * @maximum 1
+     */
+  version: number;
+  timezone: string;
+  /** @minimum 0 */
+  hardCapPoints: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  minTrackingPercentForBonuses?: number;
+  rules: CreateEventDtoHeroNpcsItemScoringRulesRulesItem[];
+} | null;
+
 export type CreateEventDtoHeroNpcsItemMapsItem = {
+  /** @minLength 1 */
+  locationName?: string;
+  spotOverrides?: number[][] | null;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -4130,6 +6537,29 @@ export type CreateEventDtoHeroNpcsItemMapsItem = {
 };
 
 export type CreateEventDtoHeroNpcsItem = {
+  locations?: CreateEventDtoHeroNpcsItemLocationsItem[];
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: CreateEventDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: CreateEventDtoHeroNpcsItemGuardMode;
+  npcType?: CreateEventDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: CreateEventDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: CreateEventDtoHeroNpcsItemSettlementPolicy;
+  rollover?: CreateEventDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  npcLvl?: number | null;
+  scoringRules?: CreateEventDtoHeroNpcsItemScoringRules;
   /**
      * @minimum -9007199254740991
      * @maximum 9007199254740991
@@ -4150,6 +6580,9 @@ export interface CreateEventDto {
   startsAt?: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   endsAt?: string;
+  status?: CreateEventDtoStatus;
+  rankingPeriod?: CreateEventDtoRankingPeriod;
+  signupOpensAt?: string | null;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -4177,7 +6610,139 @@ export interface CreateEventDto {
   heroNpcs?: CreateEventDtoHeroNpcsItem[];
 }
 
+export type EventListItemResponseDtoStatus = typeof EventListItemResponseDtoStatus[keyof typeof EventListItemResponseDtoStatus];
+
+
+export const EventListItemResponseDtoStatus = {
+  PUBLISHED: 'PUBLISHED',
+  DRAFT: 'DRAFT',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+
+export type EventListItemResponseDtoRankingPeriod = typeof EventListItemResponseDtoRankingPeriod[keyof typeof EventListItemResponseDtoRankingPeriod];
+
+
+export const EventListItemResponseDtoRankingPeriod = {
+  LIFETIME: 'LIFETIME',
+  WEEKLY: 'WEEKLY',
+  MONTHLY: 'MONTHLY',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveGuardMode = typeof EventListItemResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveGuardMode];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveRollover = typeof EventListItemResponseDtoHeroNpcsItemActiveRollover[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveRollover];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = typeof EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility[keyof typeof EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility];
+
+
+export const EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility = typeof EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility[keyof typeof EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility];
+
+
+export const EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility = {
+  ASSIGNED: 'ASSIGNED',
+  ON_MAP: 'ON_MAP',
+  ONLINE_ON_WORLD: 'ONLINE_ON_WORLD',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemGuardMode = typeof EventListItemResponseDtoHeroNpcsItemGuardMode[keyof typeof EventListItemResponseDtoHeroNpcsItemGuardMode];
+
+
+export const EventListItemResponseDtoHeroNpcsItemGuardMode = {
+  ASSIGNED: 'ASSIGNED',
+  ACTIVE_ASSIGNED: 'ACTIVE_ASSIGNED',
+  AUTOMATIC: 'AUTOMATIC',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemNpcType = typeof EventListItemResponseDtoHeroNpcsItemNpcType[keyof typeof EventListItemResponseDtoHeroNpcsItemNpcType];
+
+
+export const EventListItemResponseDtoHeroNpcsItemNpcType = {
+  HERO: 'HERO',
+  EVENT_HERO: 'EVENT_HERO',
+  TITAN: 'TITAN',
+  ELITE2: 'ELITE2',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemExpiryPolicy = typeof EventListItemResponseDtoHeroNpcsItemExpiryPolicy[keyof typeof EventListItemResponseDtoHeroNpcsItemExpiryPolicy];
+
+
+export const EventListItemResponseDtoHeroNpcsItemExpiryPolicy = {
+  HOLD: 'HOLD',
+  RESTART: 'RESTART',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemSettlementPolicy = typeof EventListItemResponseDtoHeroNpcsItemSettlementPolicy[keyof typeof EventListItemResponseDtoHeroNpcsItemSettlementPolicy];
+
+
+export const EventListItemResponseDtoHeroNpcsItemSettlementPolicy = {
+  BOTH: 'BOTH',
+  KILL: 'KILL',
+  EFFORT: 'EFFORT',
+} as const;
+
+export type EventListItemResponseDtoHeroNpcsItemRollover = typeof EventListItemResponseDtoHeroNpcsItemRollover[keyof typeof EventListItemResponseDtoHeroNpcsItemRollover];
+
+
+export const EventListItemResponseDtoHeroNpcsItemRollover = {
+  CLEAR: 'CLEAR',
+  KEEP: 'KEEP',
+  CONFIRM: 'CONFIRM',
+} as const;
+
 export type EventListItemResponseDtoHeroNpcsItem = {
+  activeGuardMode?: EventListItemResponseDtoHeroNpcsItemActiveGuardMode;
+  activeRollover?: EventListItemResponseDtoHeroNpcsItemActiveRollover;
+  activeMinCharacterLevel?: number | null;
+  activeMaxCharacterLevel?: number | null;
+  activeFirstSpawnEligibility?: EventListItemResponseDtoHeroNpcsItemActiveFirstSpawnEligibility;
+  activeFirstSpawnPoints?: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  activePointsMultiplier?: number;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  patrolFreshMinutes?: number;
+  firstSpawnEligibility?: EventListItemResponseDtoHeroNpcsItemFirstSpawnEligibility;
+  guardMode?: EventListItemResponseDtoHeroNpcsItemGuardMode;
+  npcType?: EventListItemResponseDtoHeroNpcsItemNpcType;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  pointsMultiplier?: number;
+  firstSpawnPoints?: number | null;
+  expiryPolicy?: EventListItemResponseDtoHeroNpcsItemExpiryPolicy;
+  settlementPolicy?: EventListItemResponseDtoHeroNpcsItemSettlementPolicy;
+  rollover?: EventListItemResponseDtoHeroNpcsItemRollover;
+  minCharacterLevel?: number | null;
+  maxCharacterLevel?: number | null;
+  lateToleranceMinutes?: number | null;
+  scoringRules?: JsonValue | null;
   id: string;
   npcId: number | null;
   npcName: string;
@@ -4186,6 +6751,9 @@ export type EventListItemResponseDtoHeroNpcsItem = {
 };
 
 export interface EventListItemResponseDto {
+  status?: EventListItemResponseDtoStatus;
+  rankingPeriod?: EventListItemResponseDtoRankingPeriod;
+  signupOpensAt?: string | null;
   id: string;
   guildId: string;
   name: string;
@@ -4198,6 +6766,22 @@ export interface EventListItemResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   updatedAt: string;
   heroNpcs: EventListItemResponseDtoHeroNpcsItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  activeWindows?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  gapCount?: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberCount?: number;
+  myPlace?: number | null;
 }
 
 export type PartyReadyRoomProjectionDtoNpc = {
@@ -8247,126 +10831,6 @@ export type NullableLootResponseDtoSubmissionsItem = {
   member: MemberSummary;
 };
 
-export type LootItemResponseDtoRarity = typeof LootItemResponseDtoRarity[keyof typeof LootItemResponseDtoRarity] | null;
-
-
-export const LootItemResponseDtoRarity = {
-  UNIQUE: 'UNIQUE',
-  HEROIC: 'HEROIC',
-  LEGENDARY: 'LEGENDARY',
-  UPGRADED: 'UPGRADED',
-} as const;
-
-export type LootItemResponseDtoProfItem = typeof LootItemResponseDtoProfItem[keyof typeof LootItemResponseDtoProfItem];
-
-
-export const LootItemResponseDtoProfItem = {
-  WARRIOR: 'WARRIOR',
-  PALADIN: 'PALADIN',
-  HUNTER: 'HUNTER',
-  MAGE: 'MAGE',
-  BLADE_DANCER: 'BLADE_DANCER',
-  TRACKER: 'TRACKER',
-} as const;
-
-export interface LootItemResponseDto {
-  id: number;
-  hid: string;
-  name: string;
-  icon: string;
-  stat: string;
-  type: string | null;
-  rarity: LootItemResponseDtoRarity;
-  lvl: number;
-  prof: LootItemResponseDtoProfItem[];
-}
-
-export type LootPlayerResponseDtoProf = typeof LootPlayerResponseDtoProf[keyof typeof LootPlayerResponseDtoProf] | null;
-
-
-export const LootPlayerResponseDtoProf = {
-  WARRIOR: 'WARRIOR',
-  PALADIN: 'PALADIN',
-  HUNTER: 'HUNTER',
-  MAGE: 'MAGE',
-  BLADE_DANCER: 'BLADE_DANCER',
-  TRACKER: 'TRACKER',
-} as const;
-
-export interface LootPlayerResponseDto {
-  id: string | number;
-  name: string;
-  lvl: number | null;
-  prof: LootPlayerResponseDtoProf;
-  icon: string | null;
-  characterId: number | null;
-  accountId: number | null;
-  hpp: number | null;
-}
-
-export type LootNpcResponseDtoProf = typeof LootNpcResponseDtoProf[keyof typeof LootNpcResponseDtoProf] | null;
-
-
-export const LootNpcResponseDtoProf = {
-  WARRIOR: 'WARRIOR',
-  PALADIN: 'PALADIN',
-  HUNTER: 'HUNTER',
-  MAGE: 'MAGE',
-  BLADE_DANCER: 'BLADE_DANCER',
-  TRACKER: 'TRACKER',
-} as const;
-
-export type LootNpcResponseDtoType = typeof LootNpcResponseDtoType[keyof typeof LootNpcResponseDtoType] | null;
-
-
-export const LootNpcResponseDtoType = {
-  COMMON: 'COMMON',
-  ELITE: 'ELITE',
-  ELITE2: 'ELITE2',
-  ELITE3: 'ELITE3',
-  HERO: 'HERO',
-  EVENT_HERO: 'EVENT_HERO',
-  COLOSSUS: 'COLOSSUS',
-  TITAN: 'TITAN',
-  HERO_TRACKER: 'HERO_TRACKER',
-  NPC: 'NPC',
-} as const;
-
-export interface LootNpcResponseDto {
-  id: number;
-  name: string;
-  wt: number | null;
-  lvl: number | null;
-  prof: LootNpcResponseDtoProf;
-  icon: string | null;
-  type: LootNpcResponseDtoType;
-  margonemType: number | null;
-}
-
-export type LootStandingDrawDtoWinnerProf = typeof LootStandingDrawDtoWinnerProf[keyof typeof LootStandingDrawDtoWinnerProf] | null;
-
-
-export const LootStandingDrawDtoWinnerProf = {
-  WARRIOR: 'WARRIOR',
-  PALADIN: 'PALADIN',
-  HUNTER: 'HUNTER',
-  MAGE: 'MAGE',
-  BLADE_DANCER: 'BLADE_DANCER',
-  TRACKER: 'TRACKER',
-} as const;
-
-export type LootStandingDrawDtoWinner = {
-  name: string;
-  prof: LootStandingDrawDtoWinnerProf;
-  lvl: number | null;
-};
-
-export interface LootStandingDrawDto {
-  drawId: number;
-  itemHid: string;
-  winner: LootStandingDrawDtoWinner;
-}
-
 export type NullableLootResponseDto = {
   id: number;
   uniqueId: string;
@@ -9786,68 +12250,6 @@ export interface LootStatsResponseDto {
   computedAt: string;
 }
 
-export type LootResponseDtoSource = typeof LootResponseDtoSource[keyof typeof LootResponseDtoSource];
-
-
-export const LootResponseDtoSource = {
-  LOOTBOX: 'LOOTBOX',
-  DIALOG: 'DIALOG',
-  FIGHT: 'FIGHT',
-} as const;
-
-export type LootResponseDtoMapPlayersSnapshot = ({
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     */
-  accountId: number;
-  /**
-     * @minimum 1
-     * @maximum 9007199254740991
-     */
-  characterId: number;
-  /** @minLength 1 */
-  name: string;
-  prof: 'WARRIOR' | 'PALADIN' | 'HUNTER' | 'MAGE' | 'BLADE_DANCER' | 'TRACKER' | null;
-  icon: string | null;
-  lvl?: number | null;
-})[] | null;
-
-export type LootResponseDtoLootShare = {[key: string]: string[]};
-
-export type LootResponseDtoSubmissionsItem = {
-  guildId: string;
-  memberId: number;
-  lootId: number;
-  member: MemberSummary;
-};
-
-export interface LootResponseDto {
-  id: number;
-  uniqueId: string;
-  world: string;
-  source: LootResponseDtoSource;
-  location: string;
-  items: LootItemResponseDto[];
-  players: LootPlayerResponseDto[];
-  mapPlayersSnapshot: LootResponseDtoMapPlayersSnapshot;
-  npcs: LootNpcResponseDto[];
-  lootShare: LootResponseDtoLootShare;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  updatedAt: string;
-  submissions?: LootResponseDtoSubmissionsItem[];
-  commentsCount: number;
-  likes: MemberSummary[];
-  standingDraws: LootStandingDrawDto[];
-}
-
-export interface LootPageResponseDto {
-  items: LootResponseDto[];
-  nextCursor: string | null;
-}
-
 export type SettingsDocumentsResponseDtoDomainsEffective = { [key: string]: unknown };
 
 export type SettingsDocumentsResponseDtoDomainsLayersItemScopeType = typeof SettingsDocumentsResponseDtoDomainsLayersItemScopeType[keyof typeof SettingsDocumentsResponseDtoDomainsLayersItemScopeType];
@@ -10378,6 +12780,12 @@ export const TimerResponseDtoMemberRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -10598,6 +13006,12 @@ export const TimerHistoryResponseDtoMemberRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -10887,6 +13301,12 @@ export const RoleResponseDtoPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -10939,6 +13359,12 @@ export const UpdateRolePermissionsDtoPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -11169,6 +13595,12 @@ export const MemberResponseDtoRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -11281,6 +13713,12 @@ export const NullableMemberResponseDtoRolesItemPermissionsItem = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -11328,7 +13766,7 @@ export type GameClientBootstrapResponseDtoLootlogConfig = {[key: string]: {
   catchingGuildIds: string[];
 }} | null;
 
-export type GameClientBootstrapResponseDtoGuildPermissions = {[key: string]: ('OWNER' | 'ADMIN' | 'LOOTLOG_MANAGE' | 'LOOTLOG_ACCESS' | 'LOOTLOG_LOOTS_READ' | 'LOOTLOG_LOOTS_WRITE' | 'LOOTLOG_LOOTS_ARCHIVE' | 'LOOTLOG_LOOTS_DRAW' | 'LOOTLOG_LOOTS_TITANS_READ' | 'LOOTLOG_LOOTS_HEROES_READ' | 'LOOTLOG_TIMERS_READ' | 'LOOTLOG_TIMERS_WRITE' | 'LOOTLOG_TIMERS_RESET' | 'LOOTLOG_TIMERS_DELETE' | 'LOOTLOG_TIMERS_TITANS_READ' | 'LOOTLOG_TIMERS_HEROES_READ' | 'LOOTLOG_HERO_SIGHTINGS_READ' | 'LOOTLOG_HERO_SIGHTINGS_WRITE' | 'LOOTLOG_RESERVATIONS_READ' | 'LOOTLOG_RESERVATIONS_WRITE' | 'LOOTLOG_ONLINE_PLAYERS_READ' | 'LOOTLOG_PRESENCE_LOCATION_READ' | 'LOOTLOG_CHAT_READ' | 'LOOTLOG_CHAT_WRITE' | 'LOOTLOG_CHAT_TITANS_READ' | 'LOOTLOG_CHAT_HEROES_READ' | 'LOOTLOG_NOTIFICATIONS_READ' | 'LOOTLOG_NOTIFICATIONS_SEND' | 'LOOTLOG_NOTIFICATIONS_TITANS_READ' | 'LOOTLOG_NOTIFICATIONS_HEROES_READ' | 'LOOTLOG_EVENTS_MANAGE' | 'LOOTLOG_EVENTS_READ' | 'LOOTLOG_EVENTS_WRITE' | 'LOOTLOG_DOCS_READ' | 'LOOTLOG_DOCS_WRITE')[]} | null;
+export type GameClientBootstrapResponseDtoGuildPermissions = {[key: string]: ('OWNER' | 'ADMIN' | 'LOOTLOG_MANAGE' | 'LOOTLOG_ACCESS' | 'LOOTLOG_LOOTS_READ' | 'LOOTLOG_LOOTS_WRITE' | 'LOOTLOG_LOOTS_ARCHIVE' | 'LOOTLOG_LOOTS_DRAW' | 'LOOTLOG_LOOTS_TITANS_READ' | 'LOOTLOG_LOOTS_HEROES_READ' | 'LOOTLOG_TIMERS_READ' | 'LOOTLOG_TIMERS_WRITE' | 'LOOTLOG_TIMERS_RESET' | 'LOOTLOG_TIMERS_DELETE' | 'LOOTLOG_TIMERS_TITANS_READ' | 'LOOTLOG_TIMERS_HEROES_READ' | 'LOOTLOG_HERO_SIGHTINGS_READ' | 'LOOTLOG_HERO_SIGHTINGS_WRITE' | 'LOOTLOG_RESERVATIONS_READ' | 'LOOTLOG_RESERVATIONS_WRITE' | 'LOOTLOG_ONLINE_PLAYERS_READ' | 'LOOTLOG_PRESENCE_LOCATION_READ' | 'LOOTLOG_CHAT_READ' | 'LOOTLOG_CHAT_WRITE' | 'LOOTLOG_CHAT_TITANS_READ' | 'LOOTLOG_CHAT_HEROES_READ' | 'LOOTLOG_NOTIFICATIONS_READ' | 'LOOTLOG_NOTIFICATIONS_SEND' | 'LOOTLOG_NOTIFICATIONS_TITANS_READ' | 'LOOTLOG_NOTIFICATIONS_HEROES_READ' | 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS' | 'LOOTLOG_EVENTS_MANAGE_WINDOWS' | 'LOOTLOG_EVENTS_SETTLE_WINDOWS' | 'LOOTLOG_EVENTS_MANAGE_POINTS' | 'LOOTLOG_EVENTS_MANAGE_SCORING' | 'LOOTLOG_EVENTS_DELETE' | 'LOOTLOG_EVENTS_MANAGE' | 'LOOTLOG_EVENTS_READ' | 'LOOTLOG_EVENTS_WRITE' | 'LOOTLOG_DOCS_READ' | 'LOOTLOG_DOCS_WRITE')[]} | null;
 
 export type GameClientBootstrapResponseDtoOrganizationAnnouncements = {[key: string]: OrganizationAnnouncementResponseDto | null} | null;
 
@@ -11757,6 +14195,12 @@ export const GetGuildPermissions200Item = {
   LOOTLOG_NOTIFICATIONS_SEND: 'LOOTLOG_NOTIFICATIONS_SEND',
   LOOTLOG_NOTIFICATIONS_TITANS_READ: 'LOOTLOG_NOTIFICATIONS_TITANS_READ',
   LOOTLOG_NOTIFICATIONS_HEROES_READ: 'LOOTLOG_NOTIFICATIONS_HEROES_READ',
+  LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS: 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS',
+  LOOTLOG_EVENTS_MANAGE_WINDOWS: 'LOOTLOG_EVENTS_MANAGE_WINDOWS',
+  LOOTLOG_EVENTS_SETTLE_WINDOWS: 'LOOTLOG_EVENTS_SETTLE_WINDOWS',
+  LOOTLOG_EVENTS_MANAGE_POINTS: 'LOOTLOG_EVENTS_MANAGE_POINTS',
+  LOOTLOG_EVENTS_MANAGE_SCORING: 'LOOTLOG_EVENTS_MANAGE_SCORING',
+  LOOTLOG_EVENTS_DELETE: 'LOOTLOG_EVENTS_DELETE',
   LOOTLOG_EVENTS_MANAGE: 'LOOTLOG_EVENTS_MANAGE',
   LOOTLOG_EVENTS_READ: 'LOOTLOG_EVENTS_READ',
   LOOTLOG_EVENTS_WRITE: 'LOOTLOG_EVENTS_WRITE',
@@ -12443,6 +14887,7 @@ export type ListEventsPathParameters = {
  guildId: string,
  }
 export type ListEventsParams = {
+  includeStats?: boolean;
   /**
    * @minLength 1
    * @maxLength 64
@@ -12467,7 +14912,83 @@ export type UpdateEventPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type ShowEventWrappedPathParameters = {
+export type ListEventAuditPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
+export type GetEventActivityReportPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
+export type GetEventActivityReportParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+  /** @minLength 1 */
+  heroId?: string;
+};
+
+export type ListEventWindowHistoryPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
+export type ListEventWindowHistoryParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+  /** @minLength 1 */
+  heroId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  outcome?: ListEventWindowHistoryOutcome;
+};
+
+export type ListEventWindowHistoryOutcome = typeof ListEventWindowHistoryOutcome[keyof typeof ListEventWindowHistoryOutcome];
+
+
+export const ListEventWindowHistoryOutcome = {
+  CANCELLED: 'CANCELLED',
+  REVIEW: 'REVIEW',
+} as const;
+
+export type ListEventLootsPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
+export type ListEventLootsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  killId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  heroId?: string;
+};
+
+export type ShowEventAnalyticsPathParameters = {
  guildId: string,
     eventId: string,
  }
@@ -12475,10 +14996,79 @@ export type ListEventMapsPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type ListEventMapsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  heroId?: string;
+};
+
 export type RecalculateEventPointsPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type RecalculateEventPointsParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+  /** @minLength 1 */
+  heroId?: string;
+  preview?: RecalculateEventPointsPreview;
+  /** @minLength 1 */
+  previewId?: string;
+};
+
+export type RecalculateEventPointsPreview = typeof RecalculateEventPointsPreview[keyof typeof RecalculateEventPointsPreview];
+
+
+export const RecalculateEventPointsPreview = {
+  true: 'true',
+} as const;
+
+export type RecalculateEventPoints200ChangesItem = {
+  memberId: number;
+  before: number;
+  after: number;
+};
+
+export type RecalculateEventPoints200 = {
+  success: true;
+  previewId?: string;
+  changes?: RecalculateEventPoints200ChangesItem[];
+};
+
+export type CorrectEventAttendancePathParameters = {
+ guildId: string,
+    eventId: string,
+    killId: string,
+ }
+export type CorrectEventAttendanceBodyEvidence = {
+  confirmedFinder?: boolean | null;
+  winningFight?: boolean | null;
+  guardedWithoutFight?: boolean | null;
+  presentAtDetection?: boolean | null;
+};
+
+export type CorrectEventAttendanceBody = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  evidence?: CorrectEventAttendanceBodyEvidence;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  reason: string;
+};
+
 export type AssignEventMemberPathParameters = {
  guildId: string,
     eventId: string,
@@ -12495,6 +15085,56 @@ export type UnassignEventMemberParams = {
    * @maximum 2147483647
    */
   memberId?: number;
+};
+
+export type ClearEventHeroAssignmentsPathParameters = {
+ guildId: string,
+    eventId: string,
+    heroId: string,
+ }
+export type ResetRespawnWindowPathParameters = {
+ guildId: string,
+    eventId: string,
+    heroId: string,
+ }
+export type ResetRespawnWindowBody = {
+  /** @minLength 1 */
+  reason: string;
+  /** @minLength 1 */
+  windowId?: string;
+};
+
+export type RequestEventReliefPathParameters = {
+ guildId: string,
+    eventId: string,
+    mapId: string,
+ }
+export type RequestEventReliefBody = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  toMemberId?: number;
+};
+
+export type AcceptEventReliefPathParameters = {
+ guildId: string,
+    eventId: string,
+    mapId: string,
+ }
+export type AcceptEventReliefBody = {
+  /** @minLength 1 */
+  requestId: string;
+};
+
+export type CancelEventReliefPathParameters = {
+ guildId: string,
+    eventId: string,
+    mapId: string,
+ }
+export type CancelEventReliefBody = {
+  /** @minLength 1 */
+  requestId: string;
 };
 
 export type SelfAssignEventMemberPathParameters = {
@@ -12532,11 +15172,59 @@ export type DeleteEventMapPathParameters = {
     heroId: string,
     mapId: string,
  }
+export type UpdateEventSpotsPathParameters = {
+ guildId: string,
+    eventId: string,
+    mapId: string,
+ }
 export type GetEventLocationsPathParameters = {
  guildId: string,
     eventId: string,
     heroId: string,
  }
+export type GetEventLocations200ItemMapsItemReliefRequestsItem = {
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  memberId: number;
+  toMemberId: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  expiresAt: string;
+};
+
+export type GetEventLocations200ItemMapsItemAssignedMembersItemRolesItem = {
+  position: number;
+  color: number | null;
+};
+
+export type GetEventLocations200ItemMapsItemAssignedMembersItem = {
+  id: number;
+  name: string;
+  avatar: string | null;
+  userId: string;
+  reconfirmBy?: string | null;
+  roles: GetEventLocations200ItemMapsItemAssignedMembersItemRolesItem[];
+};
+
+export type GetEventLocations200ItemMapsItem = {
+  spotOverrides?: number[][] | null;
+  reliefRequests?: GetEventLocations200ItemMapsItemReliefRequestsItem[];
+  id: string;
+  mapId: number;
+  mapName: string;
+  locationId: string | null;
+  assignedMembers: GetEventLocations200ItemMapsItemAssignedMembersItem[];
+};
+
+export type GetEventLocations200Item = {
+  id: string;
+  name: string;
+  order: number;
+  maps: GetEventLocations200ItemMapsItem[];
+};
+
 export type CreateEventLocationPathParameters = {
  guildId: string,
     eventId: string,
@@ -12582,6 +15270,13 @@ export type ListEventRankingPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type ListEventRankingParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to?: string;
+};
+
 export type UpdateRankingPointsPathParameters = {
  guildId: string,
     eventId: string,
@@ -12591,14 +15286,6 @@ export type ListEventHeroTimersPathParameters = {
  guildId: string,
     eventId: string,
  }
-export type ListEventHeroTimersParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world: string;
-};
-
 export type GetEventHeroStatsPathParameters = {
  guildId: string,
     eventId: string,
@@ -12697,6 +15384,19 @@ export type UnpinEventPathParameters = {
  guildId: string,
     eventId: string,
  }
+export type GetWorldMapParams = {
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  npcName?: string;
+  /**
+   * @maxLength 3000
+   * @pattern ^\d{1,9}(?:,\d{1,9})*$
+   */
+  ids?: string;
+};
+
 export type GetMapTemplatesPathParameters = {
  guildId: string,
  }
@@ -30262,125 +32962,109 @@ export const useUpdateEvent = <TError = ErrorType<HttpErrorResponse | RequestVal
       return useMutation(getUpdateEventMutationOptions(options), queryClient);
     }
 
-export const getShowEventWrappedUrl = ({ guildId, eventId }: ShowEventWrappedPathParameters,) => {
+export const getListEventAuditUrl = ({ guildId, eventId }: ListEventAuditPathParameters,) => {
 
 
 
 
-  return `/guilds/${guildId}/events/${eventId}/wrapped`
+  return `/guilds/${guildId}/events/${eventId}/audit`
 }
 
 /**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
+ * @summary List the latest 100 administrative actions for an event visible in full
  */
-export const showEventWrapped = async ({ guildId, eventId }: ShowEventWrappedPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventWrappedApiResponseDto> => {
+export const listEventAudit = async ({ guildId, eventId }: ListEventAuditPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventAuditEntry[]> => {
 
-  return mainFetch<EventWrappedApiResponseDto>(getShowEventWrappedUrl({ guildId, eventId }),
+  return mainFetch<EventAuditEntry[]>(getListEventAuditUrl({ guildId, eventId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is EventWrappedApiResponseDto => matches_EventWrappedApiResponseDto(v)
+  (v): v is EventAuditEntry[] => responds_ListEventAudit(v)
 );}
 
 
 
 
 
-export const getShowEventWrappedQueryKey = ({ guildId, eventId }: ShowEventWrappedPathParameters,) => {
+export const getListEventAuditQueryKey = ({ guildId, eventId }: ListEventAuditPathParameters,) => {
     return [
-    `/guilds/${guildId}/events/${eventId}/wrapped`
+    `/guilds/${guildId}/events/${eventId}/audit`
     ] as const;
     }
 
 
-export const getShowEventWrappedQueryOptions = <TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ShowEventWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getListEventAuditQueryOptions = <TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getShowEventWrappedQueryKey({ guildId, eventId });
+  const queryKey =  queryOptions?.queryKey ?? getListEventAuditQueryKey({ guildId, eventId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof showEventWrapped>>> = ({ signal }) => showEventWrapped({ guildId, eventId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventAudit>>> = ({ signal }) => listEventAudit({ guildId, eventId }, { signal, ...requestOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ShowEventWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof showEventWrapped>>>
-export type ShowEventWrappedQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+export type ListEventAuditQueryResult = NonNullable<Awaited<ReturnType<typeof listEventAudit>>>
+export type ListEventAuditQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
 
 
-/**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
- */
-export function useShowEventWrapped<TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ShowEventWrappedPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>> & Pick<
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventAuditPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof showEventWrapped>>,
+          Awaited<ReturnType<typeof listEventAudit>>,
           TError,
-          Awaited<ReturnType<typeof showEventWrapped>>
+          Awaited<ReturnType<typeof listEventAudit>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
- */
-export function useShowEventWrapped<TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ShowEventWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>> & Pick<
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof showEventWrapped>>,
+          Awaited<ReturnType<typeof listEventAudit>>,
           TError,
-          Awaited<ReturnType<typeof showEventWrapped>>
+          Awaited<ReturnType<typeof listEventAudit>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
- */
-export function useShowEventWrapped<TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ShowEventWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
- */
-export function useShowEventWrapped<TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- { guildId, eventId }: ShowEventWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, eventId }: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getShowEventWrappedQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventAuditQueryOptions({ guildId, eventId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-/**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
- */
-export const prefetchShowEventWrappedQuery = async <TData = Awaited<ReturnType<typeof showEventWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId, eventId }: ShowEventWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export const prefetchListEventAuditQuery = async <TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, eventId }: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getShowEventWrappedQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventAuditQueryOptions({ guildId, eventId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -30388,55 +33072,689 @@ export const prefetchShowEventWrappedQuery = async <TData = Awaited<ReturnType<t
 }
 
 /**
- * @summary Invalidates the {@link useShowEventWrapped} query
+ * @summary Invalidates the {@link useListEventAudit} query
  */
-export const invalidateShowEventWrapped = async (
- queryClient: QueryClient, { guildId, eventId }: ShowEventWrappedPathParameters, options?: InvalidateOptions
+export const invalidateListEventAudit = async (
+ queryClient: QueryClient, { guildId, eventId }: ListEventAuditPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getShowEventWrappedQueryKey({ guildId, eventId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListEventAuditQueryKey({ guildId, eventId }) }, options);
+
+  return queryClient;
+}
+
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export const useSetListEventAuditQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventAuditPathParameters,updater: Awaited<ReturnType<typeof listEventAudit>> | undefined | ((old: Awaited<ReturnType<typeof listEventAudit>> | undefined) => Awaited<ReturnType<typeof listEventAudit>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventAudit>>>({ exact: $exactMatch, queryKey: getListEventAuditQueryKey({ guildId, eventId }) }, updater);
+  };
+}
+
+/** @summary List the latest 100 administrative actions for an event visible in full */
+export const useGetListEventAuditQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventAuditPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventAudit>>>(getListEventAuditQueryKey({ guildId, eventId }));
+}
+
+
+
+export const getGetEventActivityReportUrl = ({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/statistics/activity?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/statistics/activity`
+}
+
+/**
+ * @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets
+ */
+export const getEventActivityReport = async ({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventActivityReport> => {
+
+  return mainFetch<EventActivityReport>(getGetEventActivityReportUrl({ guildId, eventId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is EventActivityReport => matches_EventActivityReport(v)
+);}
+
+
+
+
+
+export const getGetEventActivityReportQueryKey = ({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/statistics/activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetEventActivityReportQueryOptions = <TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventActivityReportQueryKey({ guildId, eventId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventActivityReport>>> = ({ signal }) => getEventActivityReport({ guildId, eventId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEventActivityReportQueryResult = NonNullable<Awaited<ReturnType<typeof getEventActivityReport>>>
+export type GetEventActivityReportQueryError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+
+
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: GetEventActivityReportPathParameters,
+    params: undefined |  GetEventActivityReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventActivityReport>>,
+          TError,
+          Awaited<ReturnType<typeof getEventActivityReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventActivityReport>>,
+          TError,
+          Awaited<ReturnType<typeof getEventActivityReport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ { guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEventActivityReportQueryOptions({ guildId, eventId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export const prefetchGetEventActivityReportQuery = async <TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ queryClient: QueryClient, { guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetEventActivityReportQueryOptions({ guildId, eventId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
 
   return queryClient;
 }
 
 /**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
+ * @summary Invalidates the {@link useGetEventActivityReport} query
  */
-export const useSetShowEventWrappedQueryData = () => {
+export const invalidateGetEventActivityReport = async (
+ queryClient: QueryClient, { guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetEventActivityReportQueryKey({ guildId, eventId },params) }, options);
+
+  return queryClient;
+}
+
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export const useSetGetEventActivityReportQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ShowEventWrappedPathParameters,updater: Awaited<ReturnType<typeof showEventWrapped>> | undefined | ((old: Awaited<ReturnType<typeof showEventWrapped>> | undefined) => Awaited<ReturnType<typeof showEventWrapped>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof showEventWrapped>>>({ exact: $exactMatch, queryKey: getShowEventWrappedQueryKey({ guildId, eventId }) }, updater);
+  return ({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params: GetEventActivityReportParams | undefined,updater: Awaited<ReturnType<typeof getEventActivityReport>> | undefined | ((old: Awaited<ReturnType<typeof getEventActivityReport>> | undefined) => Awaited<ReturnType<typeof getEventActivityReport>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getEventActivityReport>>>({ exact: $exactMatch, queryKey: getGetEventActivityReportQueryKey({ guildId, eventId },params) }, updater);
+  };
+}
+
+/** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
+export const useGetGetEventActivityReportQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: GetEventActivityReportPathParameters,
+    params?: GetEventActivityReportParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getEventActivityReport>>>(getGetEventActivityReportQueryKey({ guildId, eventId },params));
+}
+
+
+
+export const getListEventWindowHistoryUrl = ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/windows/history?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/windows/history`
+}
+
+/**
+ * @summary List cancelled windows and windows awaiting review
+ */
+export const listEventWindowHistory = async ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventWindowHistory> => {
+
+  return mainFetch<EventWindowHistory>(getListEventWindowHistoryUrl({ guildId, eventId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is EventWindowHistory => matches_EventWindowHistory(v)
+);}
+
+
+
+
+
+export const getListEventWindowHistoryQueryKey = ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/windows/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListEventWindowHistoryQueryOptions = <TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventWindowHistoryQueryKey({ guildId, eventId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventWindowHistory>>> = ({ signal }) => listEventWindowHistory({ guildId, eventId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEventWindowHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listEventWindowHistory>>>
+export type ListEventWindowHistoryQueryError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+
+
+/** @summary List cancelled windows and windows awaiting review */
+export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventWindowHistoryPathParameters,
+    params: undefined |  ListEventWindowHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventWindowHistory>>,
+          TError,
+          Awaited<ReturnType<typeof listEventWindowHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List cancelled windows and windows awaiting review */
+export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventWindowHistory>>,
+          TError,
+          Awaited<ReturnType<typeof listEventWindowHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List cancelled windows and windows awaiting review */
+export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List cancelled windows and windows awaiting review */
+export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ { guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEventWindowHistoryQueryOptions({ guildId, eventId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary List cancelled windows and windows awaiting review */
+export const prefetchListEventWindowHistoryQuery = async <TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ queryClient: QueryClient, { guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getListEventWindowHistoryQueryOptions({ guildId, eventId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useListEventWindowHistory} query
+ */
+export const invalidateListEventWindowHistory = async (
+ queryClient: QueryClient, { guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getListEventWindowHistoryQueryKey({ guildId, eventId },params) }, options);
+
+  return queryClient;
+}
+
+/** @summary List cancelled windows and windows awaiting review */
+export const useSetListEventWindowHistoryQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params: ListEventWindowHistoryParams | undefined,updater: Awaited<ReturnType<typeof listEventWindowHistory>> | undefined | ((old: Awaited<ReturnType<typeof listEventWindowHistory>> | undefined) => Awaited<ReturnType<typeof listEventWindowHistory>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventWindowHistory>>>({ exact: $exactMatch, queryKey: getListEventWindowHistoryQueryKey({ guildId, eventId },params) }, updater);
+  };
+}
+
+/** @summary List cancelled windows and windows awaiting review */
+export const useGetListEventWindowHistoryQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
+    params?: ListEventWindowHistoryParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventWindowHistory>>>(getListEventWindowHistoryQueryKey({ guildId, eventId },params));
+}
+
+
+
+export const getListEventLootsUrl = ({ guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/loots?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/loots`
+}
+
+/**
+ * @summary List visible loot in the event world and date range
+ */
+export const listEventLoots = async ({ guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: Parameters<typeof mainFetch>[1]): Promise<LootPageResponseDto> => {
+
+  return mainFetch<LootPageResponseDto>(getListEventLootsUrl({ guildId, eventId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is LootPageResponseDto => matches_LootPageResponseDto(v)
+);}
+
+
+
+
+
+export const getListEventLootsQueryKey = ({ guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/loots`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListEventLootsQueryOptions = <TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>({ guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventLootsQueryKey({ guildId, eventId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventLoots>>> = ({ signal }) => listEventLoots({ guildId, eventId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEventLootsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventLoots>>>
+export type ListEventLootsQueryError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+
+
+/** @summary List visible loot in the event world and date range */
+export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventLootsPathParameters,
+    params: undefined |  ListEventLootsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventLoots>>,
+          TError,
+          Awaited<ReturnType<typeof listEventLoots>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List visible loot in the event world and date range */
+export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventLoots>>,
+          TError,
+          Awaited<ReturnType<typeof listEventLoots>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List visible loot in the event world and date range */
+export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ pathParams: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List visible loot in the event world and date range */
+export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ { guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEventLootsQueryOptions({ guildId, eventId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary List visible loot in the event world and date range */
+export const prefetchListEventLootsQuery = async <TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
+ queryClient: QueryClient, { guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getListEventLootsQueryOptions({ guildId, eventId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useListEventLoots} query
+ */
+export const invalidateListEventLoots = async (
+ queryClient: QueryClient, { guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getListEventLootsQueryKey({ guildId, eventId },params) }, options);
+
+  return queryClient;
+}
+
+/** @summary List visible loot in the event world and date range */
+export const useSetListEventLootsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventLootsPathParameters,
+    params: ListEventLootsParams | undefined,updater: Awaited<ReturnType<typeof listEventLoots>> | undefined | ((old: Awaited<ReturnType<typeof listEventLoots>> | undefined) => Awaited<ReturnType<typeof listEventLoots>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventLoots>>>({ exact: $exactMatch, queryKey: getListEventLootsQueryKey({ guildId, eventId },params) }, updater);
+  };
+}
+
+/** @summary List visible loot in the event world and date range */
+export const useGetListEventLootsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventLootsPathParameters,
+    params?: ListEventLootsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventLoots>>>(getListEventLootsQueryKey({ guildId, eventId },params));
+}
+
+
+
+export const getShowEventAnalyticsUrl = ({ guildId, eventId }: ShowEventAnalyticsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/statistics`
+}
+
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export const showEventAnalytics = async ({ guildId, eventId }: ShowEventAnalyticsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventAnalyticsApiResponseDto> => {
+
+  return mainFetch<EventAnalyticsApiResponseDto>(getShowEventAnalyticsUrl({ guildId, eventId }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is EventAnalyticsApiResponseDto => matches_EventAnalyticsApiResponseDto(v)
+);}
+
+
+
+
+
+export const getShowEventAnalyticsQueryKey = ({ guildId, eventId }: ShowEventAnalyticsPathParameters,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/statistics`
+    ] as const;
+    }
+
+
+export const getShowEventAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getShowEventAnalyticsQueryKey({ guildId, eventId });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof showEventAnalytics>>> = ({ signal }) => showEventAnalytics({ guildId, eventId }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShowEventAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof showEventAnalytics>>>
+export type ShowEventAnalyticsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ShowEventAnalyticsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof showEventAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof showEventAnalytics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof showEventAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof showEventAnalytics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, eventId }: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getShowEventAnalyticsQueryOptions({ guildId, eventId },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export const prefetchShowEventAnalyticsQuery = async <TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, eventId }: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getShowEventAnalyticsQueryOptions({ guildId, eventId },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useShowEventAnalytics} query
+ */
+export const invalidateShowEventAnalytics = async (
+ queryClient: QueryClient, { guildId, eventId }: ShowEventAnalyticsPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getShowEventAnalyticsQueryKey({ guildId, eventId }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
+ */
+export const useSetShowEventAnalyticsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ShowEventAnalyticsPathParameters,updater: Awaited<ReturnType<typeof showEventAnalytics>> | undefined | ((old: Awaited<ReturnType<typeof showEventAnalytics>> | undefined) => Awaited<ReturnType<typeof showEventAnalytics>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof showEventAnalytics>>>({ exact: $exactMatch, queryKey: getShowEventAnalyticsQueryKey({ guildId, eventId }) }, updater);
   };
 }
 
 /**
- * Get cached event wrapped summary with loot, coverage and member highlights
- * @summary Get event wrapped summary
+ * Get cached event analytics summary with loot, coverage and member highlights
+ * @summary Get event analytics summary
  */
-export const useGetShowEventWrappedQueryData = () => {
+export const useGetShowEventAnalyticsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ShowEventWrappedPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof showEventWrapped>>>(getShowEventWrappedQueryKey({ guildId, eventId }));
+  return ({ guildId, eventId }: ShowEventAnalyticsPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof showEventAnalytics>>>(getShowEventAnalyticsQueryKey({ guildId, eventId }));
 }
 
 
 
-export const getListEventMapsUrl = ({ guildId, eventId }: ListEventMapsPathParameters,) => {
+export const getListEventMapsUrl = ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/maps`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/maps?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/maps`
 }
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
-export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapsResponseDto> => {
+export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapsResponseDto> => {
 
-  return mainFetch<EventMapsResponseDto>(getListEventMapsUrl({ guildId, eventId }),
+  return mainFetch<EventMapsResponseDto>(getListEventMapsUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'GET'
@@ -30450,23 +33768,25 @@ export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParam
 
 
 
-export const getListEventMapsQueryKey = ({ guildId, eventId }: ListEventMapsPathParameters,) => {
+export const getListEventMapsQueryKey = ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams,) => {
     return [
-    `/guilds/${guildId}/events/${eventId}/maps`
+    `/guilds/${guildId}/events/${eventId}/maps`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListEventMapsQueryOptions = <TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventMapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getListEventMapsQueryOptions = <TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListEventMapsQueryKey({ guildId, eventId });
+  const queryKey =  queryOptions?.queryKey ?? getListEventMapsQueryKey({ guildId, eventId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventMaps>>> = ({ signal }) => listEventMaps({ guildId, eventId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventMaps>>> = ({ signal }) => listEventMaps({ guildId, eventId },params, { signal, ...requestOptions });
 
 
 
@@ -30480,11 +33800,12 @@ export type ListEventMapsQueryError = ErrorType<RequestValidationError | Reauthe
 
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventMapsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>> & Pick<
+ pathParams: ListEventMapsPathParameters,
+    params: undefined |  ListEventMapsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventMaps>>,
           TError,
@@ -30494,11 +33815,12 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventMapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>> & Pick<
+ pathParams: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventMaps>>,
           TError,
@@ -30508,23 +33830,25 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventMapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ pathParams: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- { guildId, eventId }: ListEventMapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ { guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListEventMapsQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventMapsQueryOptions({ guildId, eventId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -30532,15 +33856,16 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
 }
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export const prefetchListEventMapsQuery = async <TData = Awaited<ReturnType<typeof listEventMaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId, eventId }: ListEventMapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getListEventMapsQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventMapsQueryOptions({ guildId, eventId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -30551,59 +33876,71 @@ export const prefetchListEventMapsQuery = async <TData = Awaited<ReturnType<type
  * @summary Invalidates the {@link useListEventMaps} query
  */
 export const invalidateListEventMaps = async (
- queryClient: QueryClient, { guildId, eventId }: ListEventMapsPathParameters, options?: InvalidateOptions
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getListEventMapsQueryKey({ guildId, eventId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListEventMapsQueryKey({ guildId, eventId },params) }, options);
 
   return queryClient;
 }
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export const useSetListEventMapsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventMapsPathParameters,updater: Awaited<ReturnType<typeof listEventMaps>> | undefined | ((old: Awaited<ReturnType<typeof listEventMaps>> | undefined) => Awaited<ReturnType<typeof listEventMaps>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventMaps>>>({ exact: $exactMatch, queryKey: getListEventMapsQueryKey({ guildId, eventId }) }, updater);
+  return ({ guildId, eventId }: ListEventMapsPathParameters,
+    params: ListEventMapsParams | undefined,updater: Awaited<ReturnType<typeof listEventMaps>> | undefined | ((old: Awaited<ReturnType<typeof listEventMaps>> | undefined) => Awaited<ReturnType<typeof listEventMaps>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventMaps>>>({ exact: $exactMatch, queryKey: getListEventMapsQueryKey({ guildId, eventId },params) }, updater);
   };
 }
 
 /**
- * Map assignments grouped by hero.
+ * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
  */
 export const useGetListEventMapsQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventMapsPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof listEventMaps>>>(getListEventMapsQueryKey({ guildId, eventId }));
+  return ({ guildId, eventId }: ListEventMapsPathParameters,
+    params?: ListEventMapsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventMaps>>>(getListEventMapsQueryKey({ guildId, eventId },params));
 }
 
 
 
-export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,) => {
+export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,
+    params?: RecalculateEventPointsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/recalculate-points`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/recalculate-points?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/recalculate-points`
 }
 
 /**
- * Recalculates every kill's points with the current rules.
+ * Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.
  * @summary Recalculate event points
  */
-export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEventPointsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<SuccessResponseDto> => {
+export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEventPointsPathParameters,
+    params?: RecalculateEventPointsParams, options?: Parameters<typeof mainFetch>[1]): Promise<RecalculateEventPoints200> => {
 
-  return mainFetch<SuccessResponseDto>(getRecalculateEventPointsUrl({ guildId, eventId }),
+  return mainFetch<RecalculateEventPoints200>(getRecalculateEventPointsUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'POST'
 
 
   },
-  (v): v is SuccessResponseDto => matches_SuccessResponseDto(v)
+  (v): v is RecalculateEventPoints200 => responds_RecalculateEventPoints(v)
 );}
 
 
@@ -30612,7 +33949,7 @@ export const recalculateEventPoints = async ({ guildId, eventId }: RecalculateEv
 
 export const getRecalculateEventPointsMutationKey = () => ['recalculateEventPoints'] as const;
 
-export const getRecalculateEventPointsMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRecalculateEventPointsMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recalculateEventPoints>>, TError,RecalculateEventPointsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof recalculateEventPoints>>, TError,RecalculateEventPointsMutationVariables, TContext> => {
 
@@ -30627,9 +33964,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof recalculateEventPoints>>, RecalculateEventPointsMutationVariables> = (props) => {
-          const {pathParams} = props ?? {};
+          const {pathParams,params} = props ?? {};
 
-          return  recalculateEventPoints(pathParams,requestOptions)
+          return  recalculateEventPoints(pathParams,params,requestOptions)
         }
 
 
@@ -30641,14 +33978,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RecalculateEventPointsMutationResult = NonNullable<Awaited<ReturnType<typeof recalculateEventPoints>>>
 
-    export type RecalculateEventPointsMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type RecalculateEventPointsMutationVariables = {pathParams: RecalculateEventPointsPathParameters}
+    export type RecalculateEventPointsMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type RecalculateEventPointsMutationVariables = {pathParams: RecalculateEventPointsPathParameters;params?: RecalculateEventPointsParams}
 
     /**
- * Recalculates every kill's points with the current rules.
+ * Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.
  * @summary Recalculate event points
  */
-export const useRecalculateEventPoints = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRecalculateEventPoints = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recalculateEventPoints>>, TError,RecalculateEventPointsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof recalculateEventPoints>>,
@@ -30657,6 +33994,80 @@ export const useRecalculateEventPoints = <TError = ErrorType<RequestValidationEr
         TContext
       > => {
       return useMutation(getRecalculateEventPointsMutationOptions(options), queryClient);
+    }
+
+export const getCorrectEventAttendanceUrl = ({ guildId, eventId, killId }: CorrectEventAttendancePathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/kills/${killId}/attendance`
+}
+
+/**
+ * @summary Correct a Member's credited interval and recalculate this settlement
+ */
+export const correctEventAttendance = async ({ guildId, eventId, killId }: CorrectEventAttendancePathParameters,
+    correctEventAttendanceBody: CorrectEventAttendanceBody, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getCorrectEventAttendanceUrl({ guildId, eventId, killId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(correctEventAttendanceBody)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getCorrectEventAttendanceMutationKey = () => ['correctEventAttendance'] as const;
+
+export const getCorrectEventAttendanceMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correctEventAttendance>>, TError,CorrectEventAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof correctEventAttendance>>, TError,CorrectEventAttendanceMutationVariables, TContext> => {
+
+const mutationKey = getCorrectEventAttendanceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof correctEventAttendance>>, CorrectEventAttendanceMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  correctEventAttendance(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CorrectEventAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof correctEventAttendance>>>
+    export type CorrectEventAttendanceMutationBody = BodyType<CorrectEventAttendanceBody>
+    export type CorrectEventAttendanceMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type CorrectEventAttendanceMutationVariables = {pathParams: CorrectEventAttendancePathParameters;data: BodyType<CorrectEventAttendanceBody>}
+
+    /** @summary Correct a Member's credited interval and recalculate this settlement */
+export const useCorrectEventAttendance = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correctEventAttendance>>, TError,CorrectEventAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof correctEventAttendance>>,
+        TError,
+        CorrectEventAttendanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCorrectEventAttendanceMutationOptions(options), queryClient);
     }
 
 export const getAssignEventMemberUrl = ({ guildId, eventId, mapId }: AssignEventMemberPathParameters,) => {
@@ -30817,6 +34228,375 @@ export const useUnassignEventMember = <TError = ErrorType<RequestValidationError
         TContext
       > => {
       return useMutation(getUnassignEventMemberMutationOptions(options), queryClient);
+    }
+
+export const getClearEventHeroAssignmentsUrl = ({ guildId, eventId, heroId }: ClearEventHeroAssignmentsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/clear-assignments`
+}
+
+/**
+ * @summary Clear all assignments for a target
+ */
+export const clearEventHeroAssignments = async ({ guildId, eventId, heroId }: ClearEventHeroAssignmentsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getClearEventHeroAssignmentsUrl({ guildId, eventId, heroId }),
+  {
+    ...options,
+    method: 'POST'
+
+
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getClearEventHeroAssignmentsMutationKey = () => ['clearEventHeroAssignments'] as const;
+
+export const getClearEventHeroAssignmentsMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearEventHeroAssignments>>, TError,ClearEventHeroAssignmentsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearEventHeroAssignments>>, TError,ClearEventHeroAssignmentsMutationVariables, TContext> => {
+
+const mutationKey = getClearEventHeroAssignmentsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearEventHeroAssignments>>, ClearEventHeroAssignmentsMutationVariables> = (props) => {
+          const {pathParams} = props ?? {};
+
+          return  clearEventHeroAssignments(pathParams,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearEventHeroAssignmentsMutationResult = NonNullable<Awaited<ReturnType<typeof clearEventHeroAssignments>>>
+
+    export type ClearEventHeroAssignmentsMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type ClearEventHeroAssignmentsMutationVariables = {pathParams: ClearEventHeroAssignmentsPathParameters}
+
+    /** @summary Clear all assignments for a target */
+export const useClearEventHeroAssignments = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearEventHeroAssignments>>, TError,ClearEventHeroAssignmentsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clearEventHeroAssignments>>,
+        TError,
+        ClearEventHeroAssignmentsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClearEventHeroAssignmentsMutationOptions(options), queryClient);
+    }
+
+export const getResetRespawnWindowUrl = ({ guildId, eventId, heroId }: ResetRespawnWindowPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/reset-respawn-window`
+}
+
+/**
+ * @summary Cancel an event window without credit
+ */
+export const resetRespawnWindow = async ({ guildId, eventId, heroId }: ResetRespawnWindowPathParameters,
+    resetRespawnWindowBody: ResetRespawnWindowBody, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getResetRespawnWindowUrl({ guildId, eventId, heroId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(resetRespawnWindowBody)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getResetRespawnWindowMutationKey = () => ['resetRespawnWindow'] as const;
+
+export const getResetRespawnWindowMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetRespawnWindow>>, TError,ResetRespawnWindowMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetRespawnWindow>>, TError,ResetRespawnWindowMutationVariables, TContext> => {
+
+const mutationKey = getResetRespawnWindowMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetRespawnWindow>>, ResetRespawnWindowMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  resetRespawnWindow(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetRespawnWindowMutationResult = NonNullable<Awaited<ReturnType<typeof resetRespawnWindow>>>
+    export type ResetRespawnWindowMutationBody = BodyType<ResetRespawnWindowBody>
+    export type ResetRespawnWindowMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type ResetRespawnWindowMutationVariables = {pathParams: ResetRespawnWindowPathParameters;data: BodyType<ResetRespawnWindowBody>}
+
+    /** @summary Cancel an event window without credit */
+export const useResetRespawnWindow = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetRespawnWindow>>, TError,ResetRespawnWindowMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetRespawnWindow>>,
+        TError,
+        ResetRespawnWindowMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetRespawnWindowMutationOptions(options), queryClient);
+    }
+
+export const getRequestEventReliefUrl = ({ guildId, eventId, mapId }: RequestEventReliefPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/maps/${mapId}/relief`
+}
+
+/**
+ * @summary Request a replacement
+ */
+export const requestEventRelief = async ({ guildId, eventId, mapId }: RequestEventReliefPathParameters,
+    requestEventReliefBody: RequestEventReliefBody, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getRequestEventReliefUrl({ guildId, eventId, mapId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(requestEventReliefBody)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getRequestEventReliefMutationKey = () => ['requestEventRelief'] as const;
+
+export const getRequestEventReliefMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestEventRelief>>, TError,RequestEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestEventRelief>>, TError,RequestEventReliefMutationVariables, TContext> => {
+
+const mutationKey = getRequestEventReliefMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestEventRelief>>, RequestEventReliefMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  requestEventRelief(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestEventReliefMutationResult = NonNullable<Awaited<ReturnType<typeof requestEventRelief>>>
+    export type RequestEventReliefMutationBody = BodyType<RequestEventReliefBody>
+    export type RequestEventReliefMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type RequestEventReliefMutationVariables = {pathParams: RequestEventReliefPathParameters;data: BodyType<RequestEventReliefBody>}
+
+    /** @summary Request a replacement */
+export const useRequestEventRelief = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestEventRelief>>, TError,RequestEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestEventRelief>>,
+        TError,
+        RequestEventReliefMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestEventReliefMutationOptions(options), queryClient);
+    }
+
+export const getAcceptEventReliefUrl = ({ guildId, eventId, mapId }: AcceptEventReliefPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/maps/${mapId}/relief/accept`
+}
+
+/**
+ * @summary Take over an assignment
+ */
+export const acceptEventRelief = async ({ guildId, eventId, mapId }: AcceptEventReliefPathParameters,
+    acceptEventReliefBody: AcceptEventReliefBody, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getAcceptEventReliefUrl({ guildId, eventId, mapId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(acceptEventReliefBody)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getAcceptEventReliefMutationKey = () => ['acceptEventRelief'] as const;
+
+export const getAcceptEventReliefMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptEventRelief>>, TError,AcceptEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptEventRelief>>, TError,AcceptEventReliefMutationVariables, TContext> => {
+
+const mutationKey = getAcceptEventReliefMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptEventRelief>>, AcceptEventReliefMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  acceptEventRelief(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptEventReliefMutationResult = NonNullable<Awaited<ReturnType<typeof acceptEventRelief>>>
+    export type AcceptEventReliefMutationBody = BodyType<AcceptEventReliefBody>
+    export type AcceptEventReliefMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type AcceptEventReliefMutationVariables = {pathParams: AcceptEventReliefPathParameters;data: BodyType<AcceptEventReliefBody>}
+
+    /** @summary Take over an assignment */
+export const useAcceptEventRelief = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptEventRelief>>, TError,AcceptEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptEventRelief>>,
+        TError,
+        AcceptEventReliefMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptEventReliefMutationOptions(options), queryClient);
+    }
+
+export const getCancelEventReliefUrl = ({ guildId, eventId, mapId }: CancelEventReliefPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/maps/${mapId}/relief/cancel`
+}
+
+/**
+ * @summary Withdraw or decline a replacement request
+ */
+export const cancelEventRelief = async ({ guildId, eventId, mapId }: CancelEventReliefPathParameters,
+    cancelEventReliefBody: CancelEventReliefBody, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getCancelEventReliefUrl({ guildId, eventId, mapId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cancelEventReliefBody)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getCancelEventReliefMutationKey = () => ['cancelEventRelief'] as const;
+
+export const getCancelEventReliefMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelEventRelief>>, TError,CancelEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelEventRelief>>, TError,CancelEventReliefMutationVariables, TContext> => {
+
+const mutationKey = getCancelEventReliefMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelEventRelief>>, CancelEventReliefMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  cancelEventRelief(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelEventReliefMutationResult = NonNullable<Awaited<ReturnType<typeof cancelEventRelief>>>
+    export type CancelEventReliefMutationBody = BodyType<CancelEventReliefBody>
+    export type CancelEventReliefMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type CancelEventReliefMutationVariables = {pathParams: CancelEventReliefPathParameters;data: BodyType<CancelEventReliefBody>}
+
+    /** @summary Withdraw or decline a replacement request */
+export const useCancelEventRelief = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelEventRelief>>, TError,CancelEventReliefMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelEventRelief>>,
+        TError,
+        CancelEventReliefMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelEventReliefMutationOptions(options), queryClient);
     }
 
 export const getSelfAssignEventMemberUrl = ({ guildId, eventId, mapId }: SelfAssignEventMemberPathParameters,) => {
@@ -31129,7 +34909,7 @@ export const getUpdateEventHeroUrl = ({ guildId, eventId, heroId }: UpdateEventH
 }
 
 /**
- * Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.
+ * Renaming moves rankings and rejects name collisions with 409. By default scoring changes start next window. Set applyScoringToWindowId to apply the new rules, multiplier and fixed first credit to the identified open window, retaining its original eligibility, guard mode and rollover. An outdated window returns 409.
  * @summary Update hero
  */
 export const updateEventHero = async ({ guildId, eventId, heroId }: UpdateEventHeroPathParameters,
@@ -31184,7 +34964,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateEventHeroMutationVariables = {pathParams: UpdateEventHeroPathParameters;data: BodyType<UpdateHeroDto>}
 
     /**
- * Renaming moves the hero's ranking entries to the new name and is rejected with 409 when another hero or ranking entries in the event already use that name.
+ * Renaming moves rankings and rejects name collisions with 409. By default scoring changes start next window. Set applyScoringToWindowId to apply the new rules, multiplier and fixed first credit to the identified open window, retaining its original eligibility, guard mode and rollover. An outdated window returns 409.
  * @summary Update hero
  */
 export const useUpdateEventHero = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
@@ -31345,6 +35125,80 @@ export const useDeleteEventMap = <TError = ErrorType<RequestValidationError | Re
       return useMutation(getDeleteEventMapMutationOptions(options), queryClient);
     }
 
+export const getUpdateEventSpotsUrl = ({ guildId, eventId, mapId }: UpdateEventSpotsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/maps/${mapId}/spots`
+}
+
+/**
+ * @summary Replace or clear a target map's private checkpoints
+ */
+export const updateEventSpots = async ({ guildId, eventId, mapId }: UpdateEventSpotsPathParameters,
+    updateEventSpotsRequest: UpdateEventSpotsRequest, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getUpdateEventSpotsUrl({ guildId, eventId, mapId }),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateEventSpotsRequest)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getUpdateEventSpotsMutationKey = () => ['updateEventSpots'] as const;
+
+export const getUpdateEventSpotsMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEventSpots>>, TError,UpdateEventSpotsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateEventSpots>>, TError,UpdateEventSpotsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateEventSpotsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateEventSpots>>, UpdateEventSpotsMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  updateEventSpots(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateEventSpotsMutationResult = NonNullable<Awaited<ReturnType<typeof updateEventSpots>>>
+    export type UpdateEventSpotsMutationBody = BodyType<UpdateEventSpotsRequest>
+    export type UpdateEventSpotsMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type UpdateEventSpotsMutationVariables = {pathParams: UpdateEventSpotsPathParameters;data: BodyType<UpdateEventSpotsRequest>}
+
+    /** @summary Replace or clear a target map's private checkpoints */
+export const useUpdateEventSpots = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEventSpots>>, TError,UpdateEventSpotsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateEventSpots>>,
+        TError,
+        UpdateEventSpotsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateEventSpotsMutationOptions(options), queryClient);
+    }
+
 export const getGetEventLocationsUrl = ({ guildId, eventId, heroId }: GetEventLocationsPathParameters,) => {
 
 
@@ -31357,16 +35211,16 @@ export const getGetEventLocationsUrl = ({ guildId, eventId, heroId }: GetEventLo
  * Each location includes its maps.
  * @summary Get hero locations
  */
-export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GetEventLocations200Item[]> => {
 
-  return mainFetch<void>(getGetEventLocationsUrl({ guildId, eventId, heroId }),
+  return mainFetch<GetEventLocations200Item[]>(getGetEventLocationsUrl({ guildId, eventId, heroId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is void => is_empty(v)
+  (v): v is GetEventLocations200Item[] => responds_GetEventLocations(v)
 );}
 
 
@@ -32197,20 +36051,29 @@ export const useConfirmParticipationForKill = <TError = ErrorType<RequestValidat
       return useMutation(getConfirmParticipationForKillMutationOptions(options), queryClient);
     }
 
-export const getListEventRankingUrl = ({ guildId, eventId }: ListEventRankingPathParameters,) => {
+export const getListEventRankingUrl = ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/guilds/${guildId}/events/${eventId}/ranking`
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/ranking?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/ranking`
 }
 
 /**
  * @summary Get event ranking
  */
-export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventRankingEntryResponseDto[]> => {
+export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventRankingEntryResponseDto[]> => {
 
-  return mainFetch<EventRankingEntryResponseDto[]>(getListEventRankingUrl({ guildId, eventId }),
+  return mainFetch<EventRankingEntryResponseDto[]>(getListEventRankingUrl({ guildId, eventId },params),
   {
     ...options,
     method: 'GET'
@@ -32224,23 +36087,25 @@ export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPat
 
 
 
-export const getListEventRankingQueryKey = ({ guildId, eventId }: ListEventRankingPathParameters,) => {
+export const getListEventRankingQueryKey = ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams,) => {
     return [
-    `/guilds/${guildId}/events/${eventId}/ranking`
+    `/guilds/${guildId}/events/${eventId}/ranking`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListEventRankingQueryOptions = <TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventRankingPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getListEventRankingQueryOptions = <TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListEventRankingQueryKey({ guildId, eventId });
+  const queryKey =  queryOptions?.queryKey ?? getListEventRankingQueryKey({ guildId, eventId },params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventRanking>>> = ({ signal }) => listEventRanking({ guildId, eventId }, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventRanking>>> = ({ signal }) => listEventRanking({ guildId, eventId },params, { signal, ...requestOptions });
 
 
 
@@ -32255,7 +36120,8 @@ export type ListEventRankingQueryError = ErrorType<RequestValidationError | Reau
 
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventRankingPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>> & Pick<
+ pathParams: ListEventRankingPathParameters,
+    params: undefined |  ListEventRankingParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventRanking>>,
           TError,
@@ -32266,7 +36132,8 @@ export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventR
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventRankingPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>> & Pick<
+ pathParams: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventRanking>>,
           TError,
@@ -32277,16 +36144,18 @@ export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventR
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventRankingPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ pathParams: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- { guildId, eventId }: ListEventRankingPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ { guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListEventRankingQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventRankingQueryOptions({ guildId, eventId },params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -32295,11 +36164,12 @@ export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventR
 
 /** @summary Get event ranking */
 export const prefetchListEventRankingQuery = async <TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId, eventId }: ListEventRankingPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, { guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getListEventRankingQueryOptions({ guildId, eventId },options)
+  const queryOptions = getListEventRankingQueryOptions({ guildId, eventId },params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -32310,10 +36180,11 @@ export const prefetchListEventRankingQuery = async <TData = Awaited<ReturnType<t
  * @summary Invalidates the {@link useListEventRanking} query
  */
 export const invalidateListEventRanking = async (
- queryClient: QueryClient, { guildId, eventId }: ListEventRankingPathParameters, options?: InvalidateOptions
+ queryClient: QueryClient, { guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getListEventRankingQueryKey({ guildId, eventId }) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListEventRankingQueryKey({ guildId, eventId },params) }, options);
 
   return queryClient;
 }
@@ -32321,16 +36192,18 @@ export const invalidateListEventRanking = async (
 /** @summary Get event ranking */
 export const useSetListEventRankingQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventRankingPathParameters,updater: Awaited<ReturnType<typeof listEventRanking>> | undefined | ((old: Awaited<ReturnType<typeof listEventRanking>> | undefined) => Awaited<ReturnType<typeof listEventRanking>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventRanking>>>({ exact: $exactMatch, queryKey: getListEventRankingQueryKey({ guildId, eventId }) }, updater);
+  return ({ guildId, eventId }: ListEventRankingPathParameters,
+    params: ListEventRankingParams | undefined,updater: Awaited<ReturnType<typeof listEventRanking>> | undefined | ((old: Awaited<ReturnType<typeof listEventRanking>> | undefined) => Awaited<ReturnType<typeof listEventRanking>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventRanking>>>({ exact: $exactMatch, queryKey: getListEventRankingQueryKey({ guildId, eventId },params) }, updater);
   };
 }
 
 /** @summary Get event ranking */
 export const useGetListEventRankingQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventRankingPathParameters,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof listEventRanking>>>(getListEventRankingQueryKey({ guildId, eventId }));
+  return ({ guildId, eventId }: ListEventRankingPathParameters,
+    params?: ListEventRankingParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventRanking>>>(getListEventRankingQueryKey({ guildId, eventId },params));
 }
 
 
@@ -32413,29 +36286,20 @@ export const useUpdateRankingPoints = <TError = ErrorType<RequestValidationError
       return useMutation(getUpdateRankingPointsMutationOptions(options), queryClient);
     }
 
-export const getListEventHeroTimersUrl = ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getListEventHeroTimersUrl = ({ guildId, eventId }: ListEventHeroTimersPathParameters,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/guilds/${guildId}/events/${eventId}/timers?${stringifiedParams}` : `/guilds/${guildId}/events/${eventId}/timers`
+  return `/guilds/${guildId}/events/${eventId}/timers`
 }
 
 /**
  * @summary Get event hero timers
  */
-export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: Parameters<typeof mainFetch>[1]): Promise<EventTimerResponseDto[]> => {
+export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTimersPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventTimerResponseDto[]> => {
 
-  return mainFetch<EventTimerResponseDto[]>(getListEventHeroTimersUrl({ guildId, eventId },params),
+  return mainFetch<EventTimerResponseDto[]>(getListEventHeroTimersUrl({ guildId, eventId }),
   {
     ...options,
     method: 'GET'
@@ -32449,25 +36313,23 @@ export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTim
 
 
 
-export const getListEventHeroTimersQueryKey = ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params?: ListEventHeroTimersParams,) => {
+export const getListEventHeroTimersQueryKey = ({ guildId, eventId }: ListEventHeroTimersPathParameters,) => {
     return [
-    `/guilds/${guildId}/events/${eventId}/timers`, ...(params ? [params] : [])
+    `/guilds/${guildId}/events/${eventId}/timers`
     ] as const;
     }
 
 
-export const getListEventHeroTimersQueryOptions = <TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getListEventHeroTimersQueryOptions = <TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListEventHeroTimersQueryKey({ guildId, eventId },params);
+  const queryKey =  queryOptions?.queryKey ?? getListEventHeroTimersQueryKey({ guildId, eventId });
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventHeroTimers>>> = ({ signal }) => listEventHeroTimers({ guildId, eventId },params, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventHeroTimers>>> = ({ signal }) => listEventHeroTimers({ guildId, eventId }, { signal, ...requestOptions });
 
 
 
@@ -32482,8 +36344,7 @@ export type ListEventHeroTimersQueryError = ErrorType<RequestValidationError | R
 
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>> & Pick<
+ pathParams: ListEventHeroTimersPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventHeroTimers>>,
           TError,
@@ -32494,8 +36355,7 @@ export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEve
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>> & Pick<
+ pathParams: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEventHeroTimers>>,
           TError,
@@ -32506,18 +36366,16 @@ export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEve
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- pathParams: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ pathParams: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- { guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ { guildId, eventId }: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListEventHeroTimersQueryOptions({ guildId, eventId },params,options)
+  const queryOptions = getListEventHeroTimersQueryOptions({ guildId, eventId },options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -32526,12 +36384,11 @@ export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEve
 
 /** @summary Get event hero timers */
 export const prefetchListEventHeroTimersQuery = async <TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient, { guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, { guildId, eventId }: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getListEventHeroTimersQueryOptions({ guildId, eventId },params,options)
+  const queryOptions = getListEventHeroTimersQueryOptions({ guildId, eventId },options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -32542,11 +36399,10 @@ export const prefetchListEventHeroTimersQuery = async <TData = Awaited<ReturnTyp
  * @summary Invalidates the {@link useListEventHeroTimers} query
  */
 export const invalidateListEventHeroTimers = async (
- queryClient: QueryClient, { guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams, options?: InvalidateOptions
+ queryClient: QueryClient, { guildId, eventId }: ListEventHeroTimersPathParameters, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getListEventHeroTimersQueryKey({ guildId, eventId },params) }, options);
+  await queryClient.invalidateQueries({ queryKey: getListEventHeroTimersQueryKey({ guildId, eventId }) }, options);
 
   return queryClient;
 }
@@ -32554,18 +36410,16 @@ export const invalidateListEventHeroTimers = async (
 /** @summary Get event hero timers */
 export const useSetListEventHeroTimersQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams | undefined,updater: Awaited<ReturnType<typeof listEventHeroTimers>> | undefined | ((old: Awaited<ReturnType<typeof listEventHeroTimers>> | undefined) => Awaited<ReturnType<typeof listEventHeroTimers>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventHeroTimers>>>({ exact: $exactMatch, queryKey: getListEventHeroTimersQueryKey({ guildId, eventId },params) }, updater);
+  return ({ guildId, eventId }: ListEventHeroTimersPathParameters,updater: Awaited<ReturnType<typeof listEventHeroTimers>> | undefined | ((old: Awaited<ReturnType<typeof listEventHeroTimers>> | undefined) => Awaited<ReturnType<typeof listEventHeroTimers>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventHeroTimers>>>({ exact: $exactMatch, queryKey: getListEventHeroTimersQueryKey({ guildId, eventId }) }, updater);
   };
 }
 
 /** @summary Get event hero timers */
 export const useGetListEventHeroTimersQueryData = () => {
   const queryClient = useQueryClient();
-  return ({ guildId, eventId }: ListEventHeroTimersPathParameters,
-    params: ListEventHeroTimersParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof listEventHeroTimers>>>(getListEventHeroTimersQueryKey({ guildId, eventId },params));
+  return ({ guildId, eventId }: ListEventHeroTimersPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventHeroTimers>>>(getListEventHeroTimersQueryKey({ guildId, eventId }));
 }
 
 
@@ -34661,6 +38515,362 @@ export const useUnpinEvent = <TError = ErrorType<RequestValidationError | Reauth
         TContext
       > => {
       return useMutation(getUnpinEventMutationOptions(options), queryClient);
+    }
+
+export const getGetWorldAtlasUrl = () => {
+
+
+
+
+  return `/maps/atlas`
+}
+
+/**
+ * @summary Read public map dimensions and exits without NPC or player data
+ */
+export const getWorldAtlas = async ( options?: Parameters<typeof mainFetch>[1]): Promise<WorldAtlasArea[]> => {
+
+  return mainFetch<WorldAtlasArea[]>(getGetWorldAtlasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is WorldAtlasArea[] => responds_GetWorldAtlas(v)
+);}
+
+
+
+
+
+export const getGetWorldAtlasQueryKey = () => {
+    return [
+    `/maps/atlas`
+    ] as const;
+    }
+
+
+export const getGetWorldAtlasQueryOptions = <TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorldAtlasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorldAtlas>>> = ({ signal }) => getWorldAtlas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorldAtlasQueryResult = NonNullable<Awaited<ReturnType<typeof getWorldAtlas>>>
+export type GetWorldAtlasQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+/** @summary Read public map dimensions and exits without NPC or player data */
+export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorldAtlas>>,
+          TError,
+          Awaited<ReturnType<typeof getWorldAtlas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map dimensions and exits without NPC or player data */
+export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorldAtlas>>,
+          TError,
+          Awaited<ReturnType<typeof getWorldAtlas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map dimensions and exits without NPC or player data */
+export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map dimensions and exits without NPC or player data */
+export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorldAtlasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary Read public map dimensions and exits without NPC or player data */
+export const prefetchGetWorldAtlasQuery = async <TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetWorldAtlasQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetWorldAtlas} query
+ */
+export const invalidateGetWorldAtlas = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetWorldAtlasQueryKey() }, options);
+
+  return queryClient;
+}
+
+/** @summary Read public map dimensions and exits without NPC or player data */
+export const useSetGetWorldAtlasQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof getWorldAtlas>> | undefined | ((old: Awaited<ReturnType<typeof getWorldAtlas>> | undefined) => Awaited<ReturnType<typeof getWorldAtlas>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getWorldAtlas>>>({ exact: $exactMatch, queryKey: getGetWorldAtlasQueryKey() }, updater);
+  };
+}
+
+/** @summary Read public map dimensions and exits without NPC or player data */
+export const useGetGetWorldAtlasQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getWorldAtlas>>>(getGetWorldAtlasQueryKey());
+}
+
+
+
+export const getGetWorldMapUrl = (params?: GetWorldMapParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/maps/world?${stringifiedParams}` : `/maps/world`
+}
+
+/**
+ * @summary Read public map geometry and spawn points
+ */
+export const getWorldMap = async (params?: GetWorldMapParams, options?: Parameters<typeof mainFetch>[1]): Promise<WorldMapSnapshot[]> => {
+
+  return mainFetch<WorldMapSnapshot[]>(getGetWorldMapUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is WorldMapSnapshot[] => responds_GetWorldMap(v)
+);}
+
+
+
+
+
+export const getGetWorldMapQueryKey = (params?: GetWorldMapParams,) => {
+    return [
+    `/maps/world`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetWorldMapQueryOptions = <TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorldMapQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorldMap>>> = ({ signal }) => getWorldMap(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorldMapQueryResult = NonNullable<Awaited<ReturnType<typeof getWorldMap>>>
+export type GetWorldMapQueryError = ErrorType<RequestValidationError | HttpErrorResponse>
+
+
+/** @summary Read public map geometry and spawn points */
+export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params: undefined |  GetWorldMapParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorldMap>>,
+          TError,
+          Awaited<ReturnType<typeof getWorldMap>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map geometry and spawn points */
+export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorldMap>>,
+          TError,
+          Awaited<ReturnType<typeof getWorldMap>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map geometry and spawn points */
+export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read public map geometry and spawn points */
+export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorldMapQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary Read public map geometry and spawn points */
+export const prefetchGetWorldMapQuery = async <TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
+ queryClient: QueryClient, params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetWorldMapQueryOptions(params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetWorldMap} query
+ */
+export const invalidateGetWorldMap = async (
+ queryClient: QueryClient, params?: GetWorldMapParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetWorldMapQueryKey(params) }, options);
+
+  return queryClient;
+}
+
+/** @summary Read public map geometry and spawn points */
+export const useSetGetWorldMapQueryData = () => {
+  const queryClient = useQueryClient();
+  return (params: GetWorldMapParams | undefined,updater: Awaited<ReturnType<typeof getWorldMap>> | undefined | ((old: Awaited<ReturnType<typeof getWorldMap>> | undefined) => Awaited<ReturnType<typeof getWorldMap>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getWorldMap>>>({ exact: $exactMatch, queryKey: getGetWorldMapQueryKey(params) }, updater);
+  };
+}
+
+/** @summary Read public map geometry and spawn points */
+export const useGetGetWorldMapQueryData = () => {
+  const queryClient = useQueryClient();
+  return (params?: GetWorldMapParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getWorldMap>>>(getGetWorldMapQueryKey(params));
+}
+
+
+
+export const getReportWorldMapUrl = () => {
+
+
+
+
+  return `/maps/world`
+}
+
+/**
+ * @summary Report public map geometry for corroboration by independent users
+ */
+export const reportWorldMap = async (worldMapObservation: WorldMapObservation, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getReportWorldMapUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(worldMapObservation)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getReportWorldMapMutationKey = () => ['reportWorldMap'] as const;
+
+export const getReportWorldMapMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportWorldMap>>, TError,ReportWorldMapMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportWorldMap>>, TError,ReportWorldMapMutationVariables, TContext> => {
+
+const mutationKey = getReportWorldMapMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportWorldMap>>, ReportWorldMapMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  reportWorldMap(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportWorldMapMutationResult = NonNullable<Awaited<ReturnType<typeof reportWorldMap>>>
+    export type ReportWorldMapMutationBody = BodyType<WorldMapObservation>
+    export type ReportWorldMapMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type ReportWorldMapMutationVariables = {data: BodyType<WorldMapObservation>}
+
+    /** @summary Report public map geometry for corroboration by independent users */
+export const useReportWorldMap = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportWorldMap>>, TError,ReportWorldMapMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportWorldMap>>,
+        TError,
+        ReportWorldMapMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportWorldMapMutationOptions(options), queryClient);
     }
 
 export const getGetMapsUrl = () => {
@@ -40745,7 +44955,7 @@ const one_of_8: ResponseCheck = /*#__PURE__*/ is_one_of("ELITE2", "HERO", "EVENT
 const one_of_9: ResponseCheck = /*#__PURE__*/ is_one_of("wrapped", "wrappedTitles");
 const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("USER", "GAME_ACCOUNT", "CHARACTER", "GUILD");
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("DEFAULT");
-const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
+const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_13: ResponseCheck = /*#__PURE__*/ is_one_of("en", "pl");
 const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
 const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
@@ -40784,30 +44994,42 @@ const one_of_47: ResponseCheck = /*#__PURE__*/ is_one_of(3);
 const one_of_48: ResponseCheck = /*#__PURE__*/ is_one_of("ACTIVE");
 const one_of_49: ResponseCheck = /*#__PURE__*/ is_one_of("ORGANIZER", "PARTICIPANT");
 const one_of_50: ResponseCheck = /*#__PURE__*/ is_one_of("UPSERT", "REMOVE");
-const one_of_51: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
-const one_of_52: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
-const one_of_53: ResponseCheck = /*#__PURE__*/ is_one_of("event");
-const one_of_54: ResponseCheck = /*#__PURE__*/ is_one_of("member");
-const one_of_55: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
-const one_of_56: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
-const one_of_57: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
-const one_of_58: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
-const one_of_59: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
-const one_of_60: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
-const one_of_61: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
-const one_of_62: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
-const one_of_63: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
-const one_of_64: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
-const one_of_65: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
-const one_of_66: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
-const one_of_67: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
-const one_of_68: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
-const one_of_69: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
-const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
-const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
-const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
-const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
-const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
+const one_of_51: ResponseCheck = /*#__PURE__*/ is_one_of("PUBLISHED", "DRAFT", "ARCHIVED");
+const one_of_52: ResponseCheck = /*#__PURE__*/ is_one_of("LIFETIME", "WEEKLY", "MONTHLY");
+const one_of_53: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC");
+const one_of_54: ResponseCheck = /*#__PURE__*/ is_one_of("CLEAR", "KEEP", "CONFIRM");
+const one_of_55: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD");
+const one_of_56: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "ELITE2");
+const one_of_57: ResponseCheck = /*#__PURE__*/ is_one_of("HOLD", "RESTART", "REVIEW");
+const one_of_58: ResponseCheck = /*#__PURE__*/ is_one_of("BOTH", "KILL", "EFFORT");
+const one_of_59: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
+const one_of_60: ResponseCheck = /*#__PURE__*/ is_one_of("CANCELLED", "REVIEW");
+const one_of_61: ResponseCheck = /*#__PURE__*/ is_one_of(true);
+const one_of_62: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
+const one_of_63: ResponseCheck = /*#__PURE__*/ is_one_of("event");
+const one_of_64: ResponseCheck = /*#__PURE__*/ is_one_of("KILL", "EFFORT");
+const one_of_65: ResponseCheck = /*#__PURE__*/ is_one_of("member");
+const one_of_66: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
+const one_of_67: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
+const one_of_68: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "COLOSSUS", "ELITE2");
+const one_of_69: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
+const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
+const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
+const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
+const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
+const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
+const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
+const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
+const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
+const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
+const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
+const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
+const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
+const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
+const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
+const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
+const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
+const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -40928,50 +45150,60 @@ const matches_PartyReadyRoomProjectionDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const responds_ListReadyRooms: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PartyReadyRoomProjectionDto));
 const matches_PartyReadyRoomClientUpdateDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_47, "type": one_of_50}, {"projection": is_object({"schemaVersion": one_of_47, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_48, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_49, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_44, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_45}), is_object({"status": one_of_46, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_44}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}), "notificationId": is_string, "revision": Number.isInteger}));
 const matches_PartyReadyRoomInvitationTargetsDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"targets": is_array_of(is_object({"participantId": is_string, "characterId": is_string}))}));
-const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))}));
+const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "activeWindows": Number.isInteger, "gapCount": Number.isInteger, "memberCount": Number.isInteger, "myPlace": is_any_of(Number.isInteger, is_null)}));
 const responds_ListEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventListItemResponseDto));
-const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_51, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))}))}, {"basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
-const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_51, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))}, {"basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
-const matches_EventWrappedApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
-const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}))}))}));
-const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}))}));
-const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)})}))}));
+const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_59, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_59, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventAuditEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "action": is_string, "at": is_string, "actor": is_any_of(is_string, is_null), "heroName": is_any_of(is_string, is_null)}));
+const responds_ListEventAudit: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventAuditEntry));
+const matches_EventActivityReport: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"members": is_array_of(is_object({"memberId": Number.isInteger, "name": is_string, "windows": Number.isInteger, "creditedSeconds": Number.isInteger, "creditedSamples": Number.isInteger, "activeSeconds": Number.isInteger, "activeSamples": Number.isInteger, "nightShifts": Number.isInteger, "intervalSamples": Number.isInteger, "fights": Number.isInteger, "fightSamples": Number.isInteger, "finds": Number.isInteger, "findSamples": Number.isInteger, "reliefs": Number.isInteger, "longestStreak": Number.isInteger, "mostMaps": Number.isInteger, "mostCharacters": Number.isInteger, "peakSamples": Number.isInteger})), "maps": is_array_of(is_object({"mapId": is_string, "name": is_string, "heroId": is_string, "target": is_string, "windows": Number.isInteger, "availableSeconds": Number.isInteger, "activeSeconds": Number.isInteger, "unassignedSeconds": Number.isInteger, "uncoveredSeconds": Number.isInteger, "gaps": Number.isInteger, "worstKillId": is_any_of(is_string, is_null)})), "hours": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "availableSeconds": Number.isInteger, "activeSeconds": Number.isInteger})), "targets": is_array_of(is_object({"heroId": is_string, "name": is_string, "kills": Number.isInteger, "effort": Number.isInteger, "cancelled": Number.isInteger, "unresolved": Number.isInteger, "peakMaps": Number.isInteger, "peakSamples": Number.isInteger})), "settlements": Number.isInteger, "summaries": Number.isInteger, "hourlySamples": Number.isInteger, "unknownReliefs": Number.isInteger}));
+const matches_EventWindowHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "heroId": is_string, "name": is_string, "openedAt": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "closedAt": is_any_of(is_string, is_null), "outcome": one_of_60}, {"reason": is_string})), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_EventAnalyticsApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
+const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}));
+const responds_RecalculateEventPoints: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_61}, {"previewId": is_string, "changes": is_array_of(is_object({"memberId": Number.isFinite, "before": Number.isFinite, "after": Number.isFinite}))}));
+const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}));
+const responds_GetEventLocations: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})));
+const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})}))}));
 const matches_AcknowledgeExpiredParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"acknowledgedCount": Number.isInteger}));
 const matches_ConfirmParticipationForKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean, "confirmedNow": is_boolean}));
-const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_52, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
+const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_62, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
 const responds_ListEventRanking: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventRankingEntryResponseDto));
-const matches_EventTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcId": Number.isFinite, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"name": is_string, "icon": is_any_of(is_string, is_null)})}));
+const matches_EventTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcId": Number.isFinite, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"name": is_string, "icon": is_any_of(is_string, is_null)})}, {"reviewOnly": is_boolean, "heroId": is_string, "windowId": is_any_of(is_string, is_null), "reviews": is_array_of(is_object({"id": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string}))}));
 const responds_ListEventHeroTimers: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventTimerResponseDto));
 const matches_EventHeroStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"heroId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcLvl": is_any_of(Number.isFinite, is_null), "npcProf": is_any_of(is_string, is_null), "killCount": Number.isFinite}));
 const responds_GetEventHeroStats: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventHeroStatsResponseDto));
 const matches_KillHistoryResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_KillHistoryEventResponse, matches_KillHistoryMemberResponse));
-const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_53, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}));
-const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_54, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}));
+const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_63, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}, {"outcome": one_of_64}));
+const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_65, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}, {"outcome": one_of_64}));
 const matches_KillHistoryMemberPoint: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"points": Number.isFinite, "basePoints": Number.isFinite, "manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "bonusBreakdown": matches_JsonValue, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null)}));
-const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}), "eventConfig": is_object({"scoringMode": one_of_51, "scoringRules": matches_JsonValue})}));
-const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_55, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
+const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "evidence": is_object({}, {"confirmedFinder": is_any_of(is_boolean, is_null), "winningFight": is_any_of(is_boolean, is_null), "guardedWithoutFight": is_any_of(is_boolean, is_null), "presentAtDetection": is_any_of(is_boolean, is_null)}), "guardIntervals": is_array_of(is_object({"from": Number.isFinite, "to": Number.isFinite})), "concurrentMaps": Number.isInteger, "concurrentCharacters": Number.isInteger, "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}, {"pendingVerification": is_boolean, "outcome": one_of_64}), "eventConfig": is_object({"scoringMode": one_of_59, "scoringRules": matches_JsonValue}, {"firstSpawnPoints": is_any_of(Number.isFinite, is_null), "pointsMultiplier": is_any_of(Number.isFinite, is_null)})}));
+const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
 const responds_GetEventKillTimeline: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_KillTimelineMapResponseDto));
-const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_55, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
+const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
 const responds_GetHeroCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroCoverageGapResponseDto));
-const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_55, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
+const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
 const responds_GetMapCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
-const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_55, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
+const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
 const responds_GetActiveGapsForHero: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
 const matches_HeroPresenceStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalCoverageSeconds": Number.isFinite, "totalEventSeconds": Number.isFinite, "presencePercentage": Number.isFinite, "memberStats": is_array_of(is_object({"member": matches_MemberSummary, "totalTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite, "afkPercentage": Number.isFinite}))}));
-const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_56, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
-const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}))})}));
+const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_67, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
+const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null)})}));
 const responds_ListPinnedEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PinnedEventResponseDto));
+const matches_WorldAtlasArea: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": Number.isInteger, "name": is_string, "width": Number.isInteger, "height": Number.isInteger, "gateways": is_array_of(is_object({"id": Number.isInteger, "x": Number.isInteger, "y": Number.isInteger}))}));
+const responds_GetWorldAtlas: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_WorldAtlasArea));
+const matches_WorldMapSnapshot: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": Number.isInteger, "name": is_string, "file": is_string, "width": Number.isInteger, "height": Number.isInteger, "gateways": is_array_of(is_object({"id": Number.isInteger, "x": Number.isInteger, "y": Number.isInteger})), "spawns": is_array_of(is_object({"name": is_string, "lvl": Number.isInteger, "kind": one_of_68, "pos": is_array_of(is_array_of(Number.isInteger))})), "revision": is_string}));
+const responds_GetWorldMap: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_WorldMapSnapshot));
 const matches_GameMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "name": is_string}));
 const responds_GetMaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_GameMapResponseDto));
 const matches_MapTemplateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "maps": is_array_of(is_object({"id": Number.isInteger, "name": is_string})), "createdAt": is_string}));
 const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MapTemplateResponseDto));
-const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_57}));
+const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_69}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
-const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_58, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
+const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_70, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
 const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
-const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_59}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
+const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_71}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
 const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));
 const matches_UserKillCharactersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"characters": is_array_of(is_object({"characterId": is_string, "world": is_string, "name": is_any_of(is_string, is_null), "level": is_any_of(Number.isFinite, is_null), "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null)}))}));
 const matches_UserNpcKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "nextCursor": is_any_of(is_string, is_null), "total": Number.isFinite}));
@@ -40984,16 +45216,16 @@ const matches_PublicWrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() =
 const matches_GuildDocumentListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string})), "limit": is_object({"canCreate": is_boolean, "max": Number.isFinite, "trashed": Number.isFinite, "used": Number.isFinite})}));
 const matches_GuildDocumentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "content": matches_JsonValue}));
 const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "deletedAt": is_string, "deletedByMemberId": is_string, "deletedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)})}))}));
-const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_60, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
-const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_60, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
+const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_72, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
+const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_72, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_61, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_62, "radius": one_of_63}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
+const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_73, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_74, "radius": one_of_75}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetThemes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserThemeResponseDto));
-const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_61, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_62, "radius": one_of_63}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
+const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_73, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_74, "radius": one_of_75}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
 const matches_UserEquipmentSetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "description": is_string, "code": is_string, "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetEquipmentSets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserEquipmentSetResponseDto));
 const matches_BingoBoardListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(matches_BingoBoardSummaryResponseDto)}));
-const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_64, "size": Number.isInteger, "status": one_of_65, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
-const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_66, "condition": is_any_of(is_object({"kind": one_of_67, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_68), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_69, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_70, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_71, "targetCount": Number.isInteger, "metric": one_of_72, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_73, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_74)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_66, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
+const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_76, "size": Number.isInteger, "status": one_of_77, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
+const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_78, "condition": is_any_of(is_object({"kind": one_of_79, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_80), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_81, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_82, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_83, "targetCount": Number.isInteger, "metric": one_of_84, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_85, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_86)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_78, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
 const matches_BingoLootCollectionEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcConfigId": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}));
 const matches_BingoMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"ok": is_boolean}));

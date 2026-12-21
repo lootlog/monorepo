@@ -49,8 +49,7 @@ describe("event deletion Effect module", () => {
         }
 
         const removeEvent = makeEventDeletion(boundary.database, {
-          invalidateScopes: () => Effect.void,
-          deleteByPattern: () =>
+          invalidateScopes: () =>
             Effect.die(new Error("Unexpected cache invalidation")),
         });
 

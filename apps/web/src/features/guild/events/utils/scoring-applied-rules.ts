@@ -1,3 +1,4 @@
+import { canInspectEventPoint } from "./scoring-presentation";
 import {
   calculateRespawnProgressPercentage,
   evaluateEventScoring as evaluateSharedEventScoring,
@@ -31,6 +32,9 @@ export type EvaluationContext = {
   timeOnMapSeconds: number;
   afkPercentage: number;
   wasPresent: boolean;
+  concurrentMaps?: number | undefined;
+  concurrentCharacters?: number | undefined;
+  evidence?: EventScoringContext["evidence"];
   presence?: EventScoringContext["presence"];
 };
 
@@ -58,30 +62,42 @@ function parseDateIfValid(value: string | null | undefined): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
+export function settlementWindow(kill: KillDetail) {
+  return resolveEventScoringWindow({
+    killedAt: new Date(kill.killedAt),
+    minSpawnTimeAtKill: parseDateIfValid(kill.minSpawnTimeAtKill),
+    maxSpawnTimeAtKill: parseDateIfValid(kill.maxSpawnTimeAtKill),
+  });
+}
+
 function analyzeKillPresence(kill: KillDetail): EventKillPresence {
   const participants = kill.points ?? [];
+  const window = settlementWindow(kill);
+  const origin = (window.start ?? window.end).getTime();
 
   return analyzeEventKillPresence({
-    window: resolveEventScoringWindow({
-      killedAt: new Date(kill.killedAt),
-      minSpawnTimeAtKill: parseDateIfValid(kill.minSpawnTimeAtKill),
-      maxSpawnTimeAtKill: parseDateIfValid(kill.maxSpawnTimeAtKill),
-    }),
+    window,
     participantIds: participants.map((participant) => participant.memberId),
-    intervals: participants.flatMap((participant) =>
-      (participant.mapData ?? []).flatMap((assignment) => {
-        const start = parseDateIfValid(assignment.assignedAt);
+    intervals: participants.flatMap(
+      (participant) =>
+        participant.guardIntervals?.map(({ from, to }) => ({
+          participantId: participant.memberId,
+          start: new Date(origin + from),
+          end: new Date(origin + to),
+        })) ??
+        (participant.mapData ?? []).flatMap((assignment) => {
+          const start = parseDateIfValid(assignment.assignedAt);
 
-        return start
-          ? [
-              {
-                participantId: participant.memberId,
-                start,
-                end: parseDateIfValid(assignment.unassignedAt),
-              },
-            ]
-          : [];
-      }),
+          return start
+            ? [
+                {
+                  participantId: participant.memberId,
+                  start,
+                  end: parseDateIfValid(assignment.unassignedAt),
+                },
+              ]
+            : [];
+        }),
     ),
   });
 }
@@ -100,6 +116,9 @@ function toSharedContext(context: EvaluationContext): EventScoringContext {
     timeOnMapSeconds: context.timeOnMapSeconds,
     afkPercentage: context.afkPercentage,
     wasPresent: context.wasPresent,
+    concurrentMaps: context.concurrentMaps,
+    concurrentCharacters: context.concurrentCharacters,
+    evidence: context.evidence,
     presence: context.presence,
   };
 }
@@ -174,6 +193,9 @@ function explainParticipantScoring(params: {
       timeOnMapSeconds: participant.timeOnMapSeconds,
       afkPercentage: participant.afkPercentage,
       wasPresent: participant.wasPresent,
+      concurrentMaps: participant.concurrentMaps,
+      concurrentCharacters: participant.concurrentCharacters,
+      evidence: participant.evidence,
       presence: presence.presence,
     }),
   });
@@ -183,7 +205,7 @@ export function getKillParticipantScoring(
   kill: KillDetail,
   scoringRules: EventScoringRules | null,
 ): KillParticipantScoring | null {
-  if (!scoringRules) return null;
+  if (!scoringRules || !kill.points.every(canInspectEventPoint)) return null;
 
   const analysis = analyzeKillPresence(kill);
 

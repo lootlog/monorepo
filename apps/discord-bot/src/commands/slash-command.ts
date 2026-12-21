@@ -87,6 +87,7 @@ export interface AutocompleteChoice {
 export type CommandServices = LootlogClient | BotConfig;
 
 export interface SlashCommand {
+  readonly privateOnly?: boolean;
   readonly definition: RESTPostAPIChatInputApplicationCommandsJSONBody;
   readonly run: (
     invocation: CommandInvocation,
@@ -109,7 +110,7 @@ export interface UserContextCommand {
 
 export interface ComponentHandler {
   readonly prefix: string;
-  readonly deferMode?: "update" | "ephemeral";
+  readonly deferMode?: "update" | "ephemeral" | "private-update";
   readonly run: (
     invocation: ComponentInvocation,
   ) => Effect.Effect<CommandReply, CommandFailure, CommandServices>;

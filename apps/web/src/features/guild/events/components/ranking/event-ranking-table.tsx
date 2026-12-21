@@ -29,6 +29,7 @@ import { formatDuration } from "@/utils/date/format-duration";
 
 type EventRankingTableProps = {
   rankings: EventRanking[];
+  metric?: "totalPoints" | "totalKills" | "totalTimeSeconds";
   guildId: string;
   eventId: string;
   canEdit?: boolean;
@@ -69,6 +70,7 @@ const getColumnClassName = (columnId: string) => {
 
 export const EventRankingTable = ({
   rankings,
+  metric = "totalPoints",
   guildId,
   eventId,
   canEdit = false,
@@ -85,8 +87,7 @@ export const EventRankingTable = ({
   const { editPoints, isEditPending } = useRankingPointsEdit(guildId, eventId);
 
   const sortedRankings = [...rankings].sort(
-    (leftRanking, rightRanking) =>
-      rightRanking.totalPoints - leftRanking.totalPoints,
+    (a, b) => b[metric] - a[metric] || b.totalPoints - a.totalPoints,
   );
 
   const allColumns: ColumnDef<typeof coreTableFeatures, EventRanking>[] = [

@@ -10,6 +10,7 @@ import {
 } from "../../../test/organization-fixtures.js";
 import {
   eventTable,
+  eventWindowTable,
   eventHeroNpcTable,
 } from "#src/database/drizzle/event.schema";
 import {
@@ -114,35 +115,100 @@ it("filters hero timers by NPC level before exposing their public projection", a
       summary,
     );
 
-    const visible = await boundary.run(
-      ranking.getEventHeroTimers(
-        { id: "guild-1" },
-        "event-1",
-        "Aldous",
-        [
-          {
-            id: "role-1",
-            guildId: "guild-1",
-            name: "Role",
-            color: null,
-            position: null,
-            permissions: [Capability.LOOTLOG_EVENTS_READ],
-            lvlRangeFrom: 1,
-            lvlRangeTo: 100,
-            createdAt: now,
-            updatedAt: now,
-          },
-        ],
-        createAccessPolicy({ capabilities: [Capability.LOOTLOG_EVENTS_READ] }),
-      ),
-    );
+    const getTimers = () =>
+      boundary.run(
+        ranking.getEventHeroTimers(
+          { id: "guild-1" },
+          "event-1",
 
+          [
+            {
+              id: "role-1",
+              guildId: "guild-1",
+              name: "Role",
+              color: null,
+              position: null,
+              permissions: [
+                Capability.LOOTLOG_EVENTS_READ,
+                Capability.LOOTLOG_TIMERS_READ,
+                Capability.LOOTLOG_TIMERS_HEROES_READ,
+              ],
+              lvlRangeFrom: 1,
+              lvlRangeTo: 100,
+              createdAt: now,
+              updatedAt: now,
+            },
+          ],
+          createAccessPolicy({
+            capabilities: [Capability.LOOTLOG_EVENTS_READ],
+          }),
+        ),
+      );
+
+    const visible = await getTimers();
     expect(visible.map((timer) => timer.npc.name).sort()).toEqual([
       "Low",
       "Unknown",
     ]);
     expect(visible.every((timer) => !("npcLvl" in timer))).toBe(true);
     expect(visible.every((timer) => !("lvl" in timer.npc))).toBe(true);
+
+    const window = {
+      actorMemberId: 1,
+      minSpawnTime: new Date("2026-12-01T10:00:00Z"),
+      maxSpawnTime: new Date("2026-12-01T11:00:00Z"),
+      openedAt: new Date("2026-12-01T09:00:00Z"),
+    };
+
+    await boundary.run(
+      database.insert(eventWindowTable).values([
+        {
+          ...window,
+          id: "cancelled",
+          heroNpcId: "hero-3",
+          outcome: "CANCELLED",
+          closedAt: now,
+        },
+        {
+          ...window,
+          id: "old",
+          heroNpcId: "hero-1",
+          outcome: "REVIEW",
+          openedAt: new Date("2026-12-01T08:00:00Z"),
+          minSpawnTime: new Date("2026-12-01T09:00:00Z"),
+        },
+        { ...window, id: "pending", heroNpcId: "hero-1", outcome: "REVIEW" },
+      ]),
+    );
+    expect(await getTimers()).toMatchObject([
+      {
+        heroId: "hero-1",
+        windowId: null,
+        world: "Aldous",
+        reviewOnly: true,
+        minSpawnTime: window.minSpawnTime,
+        maxSpawnTime: window.maxSpawnTime,
+        reviews: [{ id: "pending" }, { id: "old" }],
+      },
+    ]);
+    await boundary.run(
+      database.insert(eventWindowTable).values({
+        ...window,
+        id: "current",
+        heroNpcId: "hero-1",
+        openedAt: now,
+        minSpawnTime: now,
+        maxSpawnTime: now,
+      }),
+    );
+    expect(await getTimers()).toMatchObject([
+      {
+        windowId: "current",
+        reviewOnly: false,
+        minSpawnTime: now,
+        reviews: [{ id: "pending" }, { id: "old" }],
+      },
+    ]);
   } finally {
     await boundary.dispose();
   }

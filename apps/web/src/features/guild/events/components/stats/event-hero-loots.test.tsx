@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { cleanup, render, screen } from "@testing-library/react";
+import { Capability } from "@lootlog/schema/permissions";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { createLoot } from "@/lib/testing/loot";
 import { createLootTestWrapper } from "@/lib/testing/loot-wrapper";
@@ -15,20 +22,23 @@ afterEach(() => {
 });
 
 describe("EventHeroLoots", () => {
-  it("loads the ten most recent hero loots and links to the full filtered list", async () => {
+  it("keeps older loot pages scoped to the same event, target and kill", async () => {
     const requests: URL[] = [];
     onTestFinished(
       configureApiClients({
         main: {
           baseUrl: "https://api.test",
           fetch: async (input) => {
-            requests.push(
-              new URL(input instanceof Request ? input.url : input.toString()),
+            const url = new URL(
+              input instanceof Request ? input.url : input.toString(),
             );
 
+            if (url.pathname.endsWith("/limits")) return Response.json({});
+            requests.push(url);
+
             return Response.json({
-              items: [createLoot(1), createLoot(2)],
-              nextCursor: null,
+              items: requests.length === 1 ? [createLoot(2)] : [createLoot(1)],
+              nextCursor: requests.length === 1 ? "older" : null,
             });
           },
         },
@@ -36,23 +46,64 @@ describe("EventHeroLoots", () => {
     );
     render(
       <EventHeroLoots
-        guildId="guild-one"
-        heroNpcNames={["Potulny Berserker"]}
-        world="Fobos"
+        guildId="guild-1"
+        eventId="event"
+        heroId="target"
+        killId="kill"
       />,
-      { wrapper: await createLootTestWrapper() },
+      {
+        wrapper: await createLootTestWrapper({
+          capabilities: [Capability.LOOTLOG_LOOTS_READ],
+        }),
+      },
     );
 
     await screen.findAllByTestId("loot-list-item");
-    const action = screen.getByRole("link", { name: "events.loots.showAll" });
-
-    const target = new URL(
-      action.getAttribute("href") ?? "",
-      "https://web.test",
+    fireEvent.click(
+      await screen.findByRole("button", { name: "events.loots.more" }),
     );
+    await waitFor(() =>
+      expect(screen.getAllByTestId("loot-list-item")).toHaveLength(2),
+    );
+    expect(
+      requests.map((url) => [
+        url.pathname,
+        url.searchParams.get("heroId"),
+        url.searchParams.get("killId"),
+        url.searchParams.get("cursor"),
+      ]),
+    ).toEqual([
+      ["/guilds/guild-1/events/event/loots", "target", "kill", null],
+      ["/guilds/guild-1/events/event/loots", "target", "kill", "older"],
+    ]);
+  });
+  it("only reports an empty kill after a response", async () => {
+    let finish!: (response: Response) => void;
 
-    expect(target.pathname).toBe("/guild-one");
-    expect(target.searchParams.get("npcs")).toBe("Potulny Berserker");
-    expect(requests[0]?.searchParams.get("limit")).toBe("10");
+    const pending = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+
+    onTestFinished(
+      configureApiClients({
+        main: { baseUrl: "https://api.test", fetch: () => pending },
+      }),
+    );
+    render(
+      <EventHeroLoots
+        guildId="guild-1"
+        eventId="event"
+        heroId="hero"
+        killId="kill"
+      />,
+      {
+        wrapper: await createLootTestWrapper({
+          capabilities: [Capability.LOOTLOG_LOOTS_READ],
+        }),
+      },
+    );
+    expect(screen.queryByText("events.killDetail.noLoots")).toBeNull();
+    finish(Response.json({ items: [], nextCursor: null }));
+    await screen.findByText("events.killDetail.noLoots");
   });
 });

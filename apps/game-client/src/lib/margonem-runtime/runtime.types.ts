@@ -30,6 +30,7 @@ type RuntimeMap = Readonly<{
 }>;
 
 export type RuntimeHero = Readonly<{
+  dropDestroyLevel?: number;
   accountId: string;
   characterId: string;
   clan?: Readonly<{

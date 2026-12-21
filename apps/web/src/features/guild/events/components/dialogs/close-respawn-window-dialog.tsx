@@ -15,6 +15,8 @@ interface CloseRespawnWindowDialogProps {
   heroName: string;
   onConfirm: (options: CloseRespawnWindowOptions) => Promise<void>;
   isLoading?: boolean;
+  settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
+  canOpen?: boolean;
 }
 
 export const CloseRespawnWindowDialog = ({
@@ -23,6 +25,8 @@ export const CloseRespawnWindowDialog = ({
   heroName,
   onConfirm,
   isLoading = false,
+  settlementPolicy = "BOTH",
+  canOpen,
 }: CloseRespawnWindowDialogProps) => {
   const { t } = useTranslation();
   const [openedTimes, setOpenedTimes] = useState({ open, count: 0 });
@@ -50,7 +54,9 @@ export const CloseRespawnWindowDialog = ({
         />
 
         <CloseRespawnWindowForm
+          settlementPolicy={settlementPolicy}
           key={openedTimes.count}
+          canOpen={canOpen}
           onConfirm={onConfirm}
           onCancel={() => handleOpenChange(false)}
           isLoading={isLoading}

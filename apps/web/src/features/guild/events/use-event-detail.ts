@@ -18,7 +18,7 @@ import type {
   EventMapLocation,
   EventMapsResponse,
 } from "@/lib/api/event-types";
-import { canManageEvent } from "./utils/event-access";
+import { canManageEvent, canConfigureScoring } from "./utils/event-access";
 
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
@@ -55,10 +55,6 @@ const getEventRouteQuery = (
 ) => ({
   guildId: guildId ?? "",
   eventId: eventId ?? "",
-});
-
-const getEventHeroTimerQuery = (world: string | null | undefined) => ({
-  world: world ?? "",
 });
 
 export const useEventDetail = () => {
@@ -101,6 +97,7 @@ export const useEventDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    undefined,
     {
       query: {
         enabled: hasEventRouteParams,
@@ -115,7 +112,7 @@ export const useEventDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
-    getEventHeroTimerQuery(event?.world),
+
     {
       query: {
         enabled: hasEventRouteParams && Boolean(event?.world),
@@ -145,6 +142,7 @@ export const useEventDetail = () => {
       guildId: queryGuildId,
       eventId: queryEventId,
     },
+    undefined,
     {
       query: {
         enabled: hasEventRouteParams,
@@ -222,6 +220,7 @@ export const useEventDetail = () => {
     t,
     error,
     canManage,
+    canScore: canConfigureScoring(accessPolicy),
     refetchEvent,
     mapsError,
     rankingError,

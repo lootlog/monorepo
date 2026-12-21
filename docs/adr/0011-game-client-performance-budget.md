@@ -117,6 +117,12 @@ exceptions, or invariants that the compiler's memoization depends on.
 
 - **`createDiagnosticsReport`** (`apps/game-client/src/lib/diagnostics-report.ts`): the report players paste into public bug reports includes build, installation and connection state plus local counts of rejected and adjusted packet sections. Only known section names can enter those counters. The decoder records no values and formats counts only when the report is requested. `describeEndpoint` and `redactPath` reduce endpoints to host and route template, replacing every segment with a digit by `:id`, and identities, tokens, cookies, query strings and bodies are left out.
 
+### Event maps and patrols
+
+- Share the clock and data cache between pinned windows. Request a single target when possible and share the event map request across multiple targets. Keep the optional overlays and alerts off until selected.
+- Coalesce map packets for 350 ms. Compare geometry and spawn content separately so a packet without spawns can reuse a previous observation. Retain up to 128 acknowledgements in memory and index up to 512 maps in browser storage. Record acknowledgement only after the upload succeeds.
+- Precise patrol positions require an active runner, sharing enabled and demand from authorized viewers. Viewer leases expire after 5.5 seconds and position samples expire after 3.2 seconds. Keep no trail. Normal presence and local patrol progress remain independent of this stream.
+
 ## Consequences
 
 - Every prop of a memoized row and every cached derived object must keep its identity; a change that rebuilds one silently restores hundreds of renders per message.

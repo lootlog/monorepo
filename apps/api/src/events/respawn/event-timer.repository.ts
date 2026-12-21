@@ -76,12 +76,22 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
     );
   };
 
-  const deleteTimer = (guildId: string, world: string, timerKey: string) =>
+  const deleteTimer = (
+    guildId: string,
+    world: string,
+    timerKey: string,
+    updatedAt: Date,
+  ) =>
     operation(
       "eventTimerStore.delete",
       database
         .delete(timerTable)
-        .where(identity(guildId, world, timerKey))
+        .where(
+          and(
+            identity(guildId, world, timerKey),
+            eq(timerTable.updatedAt, updatedAt),
+          ),
+        )
         .returning()
         .pipe(Effect.map((rows) => rows[0] ?? null)),
     );

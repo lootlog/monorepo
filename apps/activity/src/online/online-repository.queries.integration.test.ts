@@ -97,6 +97,23 @@ describe("durable private online history queries and ingestion", () => {
           world: "zero",
         });
 
+        const filter = {
+          userIds: ["worlds"],
+          world: "luvia",
+          at: Date.parse("2026-09-04T22:30:00Z"),
+        };
+
+        expect(yield* repo.confirmEventPresence(filter)).toEqual(["worlds"]);
+        expect(
+          yield* repo.confirmEventPresence({ ...filter, world: "private" }),
+        ).toEqual([]);
+        expect(
+          yield* repo.confirmEventPresence({
+            ...filter,
+            at: Date.parse("2026-09-04T23:00:01Z"),
+          }),
+        ).toEqual([]);
+
         const result = yield* repo.find("worlds", {
           from: "2026-09-04",
           to: "2026-09-06",

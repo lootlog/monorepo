@@ -24,6 +24,21 @@ export const MAX_EXTENSION_HTTP_BYTES = 16 * 1024 * 1024;
 const encoder = new TextEncoder();
 
 const mainRoutes: ReadonlyArray<readonly [string, RegExp]> = [
+  ["GET", /^\/guilds\/[^/]+\/events\/[^/]+\/heroes\/[^/]+\/kills\/[^/]+$/],
+  ["GET POST", /^\/maps\/world$/],
+  ["GET", /^\/guilds\/[^/]+\/events(?:\/[^/]+\/(?:maps|timers))?$/],
+  [
+    "POST DELETE",
+    /^\/guilds\/[^/]+\/events\/[^/]+\/maps\/[^/]+\/(?:self-)?assign$/,
+  ],
+  [
+    "POST",
+    /^\/guilds\/[^/]+\/events\/[^/]+\/maps\/[^/]+\/relief(?:\/(?:accept|cancel))?$/,
+  ],
+  [
+    "POST",
+    /^\/guilds\/[^/]+\/events\/[^/]+\/heroes\/[^/]+\/(?:clear-assignments|(?:open|close|reset)-respawn-window)$/,
+  ],
   ["GET PATCH", /^\/users\/@me\/preferences$/],
   ["GET", /^\/users\/@me\/guilds\/accessible$/],
   ["GET", /^\/users\/@me\/game-client\/bootstrap$/],

@@ -11,20 +11,40 @@ export function findActiveEventHeroesByNpc(
   world: string,
   npcId: number,
   npcName: string,
+  npcLvl?: number,
+  now = new Date(),
 ) {
-  const now = new Date();
   const killedName = comparableNpcName(npcName);
 
   return repository.findActiveHeroes(guildId, world, now).pipe(
     Effect.map((heroes) =>
-      heroes
-        .filter(
-          ({ eventHero }) =>
-            eventHero.npcId === npcId ||
-            eventHero.npcName === npcName ||
-            (eventHero.npcId === null &&
-              comparableNpcName(eventHero.npcName) === killedName),
-        )
+      [...Map.groupBy(heroes, ({ event }) => event.id).values()]
+        .flatMap((group) => {
+          const bound = group.filter(
+            ({ eventHero }) => eventHero.npcId === npcId,
+          );
+
+          if (bound.length > 0) return bound.length === 1 ? bound : [];
+
+          const candidates = group.filter(
+            ({ eventHero: hero }) =>
+              hero.npcId === null &&
+              (npcLvl === undefined ||
+                hero.npcLvl === null ||
+                hero.npcLvl === npcLvl) &&
+              comparableNpcName(hero.npcName) === killedName,
+          );
+
+          const exact = candidates.filter(
+            ({ eventHero }) => eventHero.npcName === npcName,
+          );
+
+          return exact.length === 1
+            ? exact
+            : candidates.length === 1
+              ? candidates
+              : [];
+        })
         .sort((leftHero, rightHero) => {
           const leftStart =
             leftHero.event.startsAt?.getTime() ??
