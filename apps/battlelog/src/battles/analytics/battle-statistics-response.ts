@@ -1,17 +1,8 @@
-import { CursorPaginationSchema } from "./pagination.js";
 import {
   DateTimeString,
   type DeepMutable,
 } from "#src/battles/battle-response-types";
 import { Schema } from "effect";
-
-const BattleAnalyticsResponseSchema = Schema.Struct({
-  totalBattles: Schema.Finite,
-  wins: Schema.Finite,
-  losses: Schema.Finite,
-  winRatio: Schema.Finite,
-  totalPH: Schema.Finite,
-});
 
 const ProfessionWinRateResponseSchema = Schema.Struct({
   prof: Schema.String,
@@ -21,19 +12,6 @@ const ProfessionWinRateResponseSchema = Schema.Struct({
   winRate: Schema.Finite,
 });
 
-const PlayerVsPlayerWarriorResponseSchema = Schema.Struct({
-  name: Schema.String,
-  lvl: Schema.Finite,
-  prof: Schema.String,
-  icon: Schema.String,
-  fireDamage: Schema.Finite,
-  frostDamage: Schema.Finite,
-  lightningDamage: Schema.Finite,
-  poisonDamageTaken: Schema.Finite,
-  woundDamageTaken: Schema.Finite,
-  critWoundDamageTaken: Schema.Finite,
-});
-
 const HeadToHeadRecordResponseSchema = Schema.Struct({
   opponentId: Schema.String,
   opponentName: Schema.String,
@@ -41,8 +19,6 @@ const HeadToHeadRecordResponseSchema = Schema.Struct({
   opponentProf: Schema.String,
   opponentLvl: Schema.Finite,
   lastBattleResult: Schema.Literals(["won", "lost", "flee"]),
-  lastBattleUserWarrior: PlayerVsPlayerWarriorResponseSchema,
-  lastBattleOpponentWarrior: PlayerVsPlayerWarriorResponseSchema,
   wins: Schema.Finite,
   losses: Schema.Finite,
   totalBattles: Schema.Finite,
@@ -50,19 +26,6 @@ const HeadToHeadRecordResponseSchema = Schema.Struct({
   lastBattleDate: DateTimeString,
   totalRatingDelta: Schema.optionalKey(Schema.Finite),
   avgRatingDelta: Schema.optionalKey(Schema.Finite),
-});
-
-const HeadToHeadPaginatedResponseSchema = Schema.Struct({
-  records: Schema.Array(HeadToHeadRecordResponseSchema),
-  pagination: CursorPaginationSchema,
-  meta: Schema.Struct({
-    performance: Schema.Struct({
-      queryTime: Schema.Finite,
-      countTime: Schema.optionalKey(Schema.Finite),
-      totalItems: Schema.optionalKey(Schema.Finite),
-      estimatedTotal: Schema.optionalKey(Schema.Boolean),
-    }),
-  }),
 });
 
 const StreakResponseSchema = Schema.Struct({
@@ -93,32 +56,17 @@ const BattleDurationStatsResponseSchema = Schema.Struct({
   ),
 });
 
-const PhGrowthDataPointResponseSchema = Schema.Struct({
-  date: DateTimeString,
-  ph: Schema.Finite,
-  cumulativePh: Schema.Finite,
-  battleId: Schema.String,
+const calendarDate = Schema.String.annotate({ format: "date" });
+
+const PhGrowthDayResponseSchema = Schema.Struct({
+  date: calendarDate,
+  ph: Schema.Array(Schema.Finite),
 });
 
-const RatingGrowthDataPointResponseSchema = Schema.Struct({
-  date: DateTimeString,
-  ratingDelta: Schema.Finite,
-  rating: Schema.Finite,
-  battleId: Schema.String,
-});
-
-const RatingDeltaByOpponentResponseSchema = Schema.Struct({
-  opponentId: Schema.String,
-  opponentName: Schema.String,
-  opponentIcon: Schema.String,
-  opponentProf: Schema.String,
-  opponentLvl: Schema.Finite,
-  totalRatingDelta: Schema.Finite,
-  wins: Schema.Finite,
-  losses: Schema.Finite,
-  totalBattles: Schema.Finite,
-  avgRatingDelta: Schema.Finite,
-  lastBattleDate: DateTimeString,
+const RatingGrowthDayResponseSchema = Schema.Struct({
+  date: calendarDate,
+  ratings: Schema.Array(Schema.Finite),
+  deltas: Schema.Array(Schema.Finite),
 });
 
 const AbyssSeasonResponseSchema = Schema.Struct({
@@ -134,32 +82,6 @@ const AbyssSeasonResponseSchema = Schema.Struct({
   totalPointsGained: Schema.NullOr(Schema.Finite),
 });
 
-const PlayerVsPlayerBattleResponseSchema = Schema.Struct({
-  battleId: Schema.String,
-  createdAt: DateTimeString,
-  duration: Schema.Finite,
-  winner: Schema.String,
-  loser: Schema.String,
-  hasFlee: Schema.Boolean,
-  matchmaking: Schema.Boolean,
-  ratingDelta: Schema.NullOr(Schema.Finite),
-  userRating: Schema.NullOr(Schema.Finite),
-  opponentRating: Schema.NullOr(Schema.Finite),
-  userWarrior: PlayerVsPlayerWarriorResponseSchema,
-  opponentWarrior: PlayerVsPlayerWarriorResponseSchema,
-});
-
-const PlayerVsPlayerPaginatedResponseSchema = Schema.Struct({
-  battles: Schema.Array(PlayerVsPlayerBattleResponseSchema),
-  pagination: CursorPaginationSchema,
-  meta: Schema.Struct({
-    performance: Schema.Struct({
-      queryTime: Schema.Finite,
-      totalItems: Schema.optionalKey(Schema.Finite),
-    }),
-  }),
-});
-
 const CombatProfileSummaryResponseSchema = Schema.Struct({
   totalBattles: Schema.Finite,
   wins: Schema.Finite,
@@ -170,92 +92,45 @@ const CombatProfileSummaryResponseSchema = Schema.Struct({
   avgTurns: Schema.Finite,
   avgDuration: Schema.Finite,
   damagePerTurn: Schema.Finite,
-  mitigationRate: Schema.Finite,
   controlRate: Schema.Finite,
-});
-
-const CombatProfileBreakdownResponseSchema = Schema.Struct({
-  key: Schema.String,
-  label: Schema.String,
-  value: Schema.Finite,
-  share: Schema.Finite,
-});
-
-const CombatProfileSpellUsageResponseSchema = Schema.Struct({
-  spell: Schema.String,
-  skillId: Schema.NullOr(Schema.Finite),
-  casts: Schema.Finite,
-  share: Schema.Finite,
-});
-
-const CombatProfileMatchupResponseSchema = Schema.Struct({
-  prof: Schema.String,
-  wins: Schema.Finite,
-  losses: Schema.Finite,
-  totalBattles: Schema.Finite,
-  winRate: Schema.Finite,
-});
-
-const CombatProfileTrendPointResponseSchema = Schema.Struct({
-  date: DateTimeString,
-  value: Schema.Finite,
-  cumulativeValue: Schema.Finite,
-  battleId: Schema.String,
-});
-
-const CombatProfileHighlightResponseSchema = Schema.Struct({
-  battleId: Schema.String,
-  createdAt: DateTimeString,
-  type: Schema.String,
-  label: Schema.String,
-  value: Schema.Finite,
 });
 
 const CombatProfileResponseSchema = Schema.Struct({
   summary: CombatProfileSummaryResponseSchema,
-  damageMix: Schema.Array(CombatProfileBreakdownResponseSchema),
-  mitigationMix: Schema.Array(CombatProfileBreakdownResponseSchema),
-  spellUsage: Schema.Array(CombatProfileSpellUsageResponseSchema),
-  matchupByProfession: Schema.Array(CombatProfileMatchupResponseSchema),
-  phTrend: Schema.Array(CombatProfileTrendPointResponseSchema),
-  ratingTrend: Schema.Array(CombatProfileTrendPointResponseSchema),
-  highlights: Schema.Array(CombatProfileHighlightResponseSchema),
 });
 
 export type HeadToHeadRecord = DeepMutable<
   typeof HeadToHeadRecordResponseSchema.Type
 >;
 
-export type HeadToHeadPaginatedResponse = DeepMutable<
-  typeof HeadToHeadPaginatedResponseSchema.Type
->;
+const BattleRecordsSchema = Schema.Struct({
+  streak: StreakResponseSchema,
+  duration: BattleDurationStatsResponseSchema,
+});
 
-export type BattleStreak = DeepMutable<typeof StreakResponseSchema.Type>;
+export type BattleRecords = typeof BattleRecordsSchema.Type;
 
-export type BattleDurationStats = DeepMutable<
-  typeof BattleDurationStatsResponseSchema.Type
->;
+export const emptyBattleRecords = (): BattleRecords => ({
+  streak: {
+    current: { type: "none", count: 0 },
+    longest: { wins: 0, losses: 0 },
+  },
+  duration: {
+    avgWinDuration: 0,
+    avgLossDuration: 0,
+    fastest: null,
+    longest: null,
+  },
+});
 
 export type AbyssSeason = DeepMutable<typeof AbyssSeasonResponseSchema.Type>;
 
-export type PlayerVsPlayerPaginatedResponse = DeepMutable<
-  typeof PlayerVsPlayerPaginatedResponseSchema.Type
->;
-
-export type CombatProfile = DeepMutable<
-  typeof CombatProfileResponseSchema.Type
->;
-
 export const BattleStatisticsResponseSchemas = {
   abyssSeason: AbyssSeasonResponseSchema,
-  analytics: BattleAnalyticsResponseSchema,
   combatProfile: CombatProfileResponseSchema,
-  duration: BattleDurationStatsResponseSchema,
-  headToHead: HeadToHeadPaginatedResponseSchema,
-  phGrowth: PhGrowthDataPointResponseSchema,
-  playerVsPlayer: PlayerVsPlayerPaginatedResponseSchema,
+  records: BattleRecordsSchema,
+  headToHead: Schema.Array(HeadToHeadRecordResponseSchema),
+  phGrowth: PhGrowthDayResponseSchema,
   professionWinRate: ProfessionWinRateResponseSchema,
-  ratingDeltaByOpponent: RatingDeltaByOpponentResponseSchema,
-  ratingGrowth: RatingGrowthDataPointResponseSchema,
-  streak: StreakResponseSchema,
+  ratingGrowth: RatingGrowthDayResponseSchema,
 } as const;

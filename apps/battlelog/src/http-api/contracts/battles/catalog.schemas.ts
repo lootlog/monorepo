@@ -1,17 +1,29 @@
+import { BattlePagination } from "../shared.js";
+import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
+import { Schema, Struct } from "effect";
 import {
-  BattleListMeta,
-  BattleResponseFields,
-  BattlePagination,
-} from "../shared.js";
-import * as Schema from "effect/Schema";
+  battleListColumns,
+  battleListWarriorColumns,
+} from "#src/battles/catalog/battle-list-columns";
 import { FiniteNumber } from "@lootlog/schema/http-scalars";
 
 export type BattlesListResponseDto = typeof BattlesListResponseDto.Type;
 
 export const BattlesListResponseDto = Schema.Struct({
-  battles: Schema.Array(Schema.Struct(BattleResponseFields)),
+  battles: Schema.Array(
+    Schema.Struct({
+      ...Struct.pick(
+        BattleResponseSchemas.battle.fields,
+        Struct.keys(battleListColumns),
+      ),
+      warriors: Schema.Array(
+        BattleResponseSchemas.warrior.mapFields(
+          Struct.pick(Struct.keys(battleListWarriorColumns)),
+        ),
+      ),
+    }),
+  ),
   pagination: BattlePagination,
-  meta: BattleListMeta,
 }).annotate({ identifier: "BattlesListResponseDto" });
 
 export type BattleCharactersResponseDto =

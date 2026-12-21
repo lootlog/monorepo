@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import type { BattlePayload } from "../src/battle-log.js";
-import { calculateBattleStatistics } from "../src/statistics.js";
 import {
   processBattleWithStatisticsParity,
   duel,
@@ -500,59 +499,6 @@ describe("BattleProcessor", () => {
       expect(result.outcome.hasFlee).toBe(true);
       expect(result.outcome.winner).toBe("Brave");
       expect(result.outcome.loser).toBe("Coward");
-    });
-
-    it("should calculate battle statistics", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": {
-                  originalId: 101,
-                  name: "TopDamage",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "TopTank",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
-              },
-              m: [
-                "1=100;2=100;+dmg=1000;-dmg=1000",
-                "2=50;1=90;+dmgd=500;-dmgd=500",
-              ],
-            },
-          },
-        ],
-      };
-
-      const result = processBattleWithStatisticsParity(battleData);
-
-      const statistics = calculateBattleStatistics(result.warriors);
-
-      expect(statistics.topDamageDealer).toEqual({
-        warriorId: "101",
-        name: "TopDamage",
-        value: 1000,
-      });
-
-      expect(statistics.topTank).toEqual({
-        warriorId: "102",
-        name: "TopTank",
-        value: 1000,
-      });
     });
 
     it("should count healing from vampirism and ignore the heal after the battle", () => {

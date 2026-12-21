@@ -1,10 +1,10 @@
+import { UpdateBattleSchema } from "#src/battles/catalog/update-battle";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import { describe, expect, it, spyOn } from "bun:test";
 import { sql } from "drizzle-orm";
 import { Schema } from "effect";
 import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
 import {
-  battleLegacyIds,
   battles,
   battleSubmissions,
   battleTimelines,
@@ -17,7 +17,6 @@ import {
   battleEvent,
   battleContext,
   storedTimelines,
-  createRedisBoundary,
   createTestApplication,
   databaseRuntime,
   sharedDatabase,
@@ -77,7 +76,7 @@ describe("battle creation storage and timelines", () => {
     );
   });
 
-  it("resolves a legacy battle link and reports its missing timeline as unavailable", async () => {
+  it("keeps the summary available when timeline data is missing", async () => {
     const testApplication = createTestApplication();
     app = testApplication.app;
 
@@ -87,17 +86,11 @@ describe("battle creation storage and timelines", () => {
     });
 
     await databaseRuntime.runPromise(sharedDatabase.delete(battleTimelines));
-    await databaseRuntime.runPromise(
-      sharedDatabase.insert(battleLegacyIds).values({
-        legacyId: "cmglj0y2u0224qd0ioniw0lxa",
-        battleId: body.battleId,
-      }),
-    );
 
     const battle = await requestJson(
       app.handler,
       "GET",
-      "/battles/cmglj0y2u0224qd0ioniw0lxa",
+      `/battles/${body.battleId}`,
       BattleResponseSchemas.battle,
       200,
     );
@@ -108,10 +101,43 @@ describe("battle creation storage and timelines", () => {
       await requestJson(
         app.handler,
         "GET",
-        `/battles/cmglj0y2u0224qd0ioniw0lxa/${view}`,
+        `/battles/${body.battleId}/${view}`,
         Schema.Unknown,
         404,
       );
+  });
+
+  it("only lets the owner publish or delete a battle", async () => {
+    app = createTestApplication().app;
+
+    const { body } = await postBattle(app.handler, {
+      ...battleContext,
+      events: [battleEvent],
+    });
+
+    const path = `/battles/${body.battleId}`;
+    await requestJson(
+      app.handler,
+      "PATCH",
+      path,
+      Schema.Unknown,
+      404,
+      { public: true },
+      "user-2",
+    );
+    await requestJson(
+      app.handler,
+      "DELETE",
+      path,
+      Schema.Unknown,
+      404,
+      undefined,
+      "user-2",
+    );
+    expect((await getBattle(app.handler, path)).body.public).toBe(false);
+
+    await requestJson(app.handler, "DELETE", path, Schema.Void, 204);
+    await requestJson(app.handler, "GET", path, Schema.Unknown, 404);
   });
 
   it("projects public battle metadata to the declared response fields", async () => {
@@ -124,11 +150,16 @@ describe("battle creation storage and timelines", () => {
       events: [battleEvent],
     });
 
-    await databaseRuntime.runPromise(
-      sharedDatabase
-        .update(battles)
-        .set({ public: true, updatedAt: new Date(0) }),
+    const updated = await requestJson(
+      app.handler,
+      "PATCH",
+      `/battles/${body.battleId}`,
+      UpdateBattleSchema,
+      200,
+      { public: true },
     );
+
+    expect(updated.body.public).toBe(true);
 
     const response = await app.handler(
       new Request(`http://battlelog.test/battles/public/${body.battleId}`),
@@ -141,12 +172,13 @@ describe("battle creation storage and timelines", () => {
     expect(serialized).not.toContain("statsVersion");
     expect(serialized).not.toContain('"stats":');
 
-    const battle = Schema.decodeUnknownSync(BattleResponseSchemas.publicBattle)(
+    const battle = Schema.decodeUnknownSync(BattleResponseSchemas.battle)(
       JSON.parse(serialized),
     );
 
     expect(battle.id).toBe(body.battleId);
     expect(JSON.parse(serialized)).not.toHaveProperty("userId");
+    expect(JSON.parse(serialized)).not.toHaveProperty("accountId");
     expect(battle.warriors).toHaveLength(2);
 
     const rawResponse = await app.handler(
@@ -156,6 +188,7 @@ describe("battle creation storage and timelines", () => {
     expect(rawResponse.status).toBe(200);
     const rawJson = await rawResponse.text();
     expect(rawJson).not.toContain("submissionId");
+    expect(rawJson).not.toContain("sourceEvents");
     expect(
       Schema.decodeUnknownSync(BattleResponseSchemas.raw)(JSON.parse(rawJson))
         .battleId,
@@ -170,12 +203,14 @@ describe("battle creation storage and timelines", () => {
     expect(timelineResponse.status).toBe(200);
     const timelineJson = await timelineResponse.text();
     expect(timelineJson).not.toContain("statsVersion");
+    expect(timelineJson).not.toContain("cumulative");
+    expect(timelineJson).not.toContain("warriors");
     expect(timelineJson).not.toContain('"stats":');
     expect(
       Schema.decodeUnknownSync(BattleResponseSchemas.timeline)(
         JSON.parse(timelineJson),
-      ).warriors,
-    ).toHaveLength(2);
+      ).timeline,
+    ).toHaveLength(moves.length);
   });
 
   it("returns the battleground the game sent with the battle in its raw data", async () => {
@@ -233,7 +268,7 @@ describe("battle creation storage and timelines", () => {
     expect(processBattle).toHaveBeenCalledTimes(1);
   });
 
-  it("reuses computed timelines while checking current visibility and deletion on every read", async () => {
+  it("checks visibility and deletion on every timeline read", async () => {
     const testApplication = createTestApplication();
     app = testApplication.app;
 
@@ -250,11 +285,6 @@ describe("battle creation storage and timelines", () => {
         .update(battles)
         .set({ public: true, updatedAt: new Date(0) }),
     );
-    const processBattle = spyOn(BattleProcessor.prototype, "processBattle");
-
-    const invalidations =
-      testApplication.analyticsService.invalidateAnalyticsCache.mock.calls
-        .length;
 
     const first = await requestJson(
       app.handler,
@@ -274,11 +304,6 @@ describe("battle creation storage and timelines", () => {
 
     expect(second.body).toEqual(first.body);
     expect(first.body.timeline).toHaveLength(moves.length);
-    expect(processBattle).toHaveBeenCalledTimes(1);
-    expect(
-      testApplication.analyticsService.invalidateAnalyticsCache,
-    ).toHaveBeenCalledTimes(invalidations);
-
     await databaseRuntime.runPromise(
       sharedDatabase
         .update(battles)
@@ -304,75 +329,9 @@ describe("battle creation storage and timelines", () => {
     );
 
     expect(owner.body).toEqual(first.body);
-    expect(processBattle).toHaveBeenCalledTimes(1);
 
     await databaseRuntime.runPromise(sharedDatabase.delete(battles));
     await requestJson(app.handler, "GET", path, Schema.Unknown, 404);
     await requestJson(app.handler, "GET", publicPath, Schema.Unknown, 404);
-    expect(processBattle).toHaveBeenCalledTimes(1);
-  });
-
-  it("serves oversized timelines without admitting them to Redis", async () => {
-    const processBattle = spyOn(BattleProcessor.prototype, "processBattle");
-    const testApplication = createTestApplication();
-    app = testApplication.app;
-
-    const longMoves = Array.from(
-      { length: 700 },
-      () => "220=100;7533=90;+dmg=100;-dmg=100",
-    );
-
-    const created = await postBattle(app.handler, {
-      ...battleContext,
-      events: [{ ...battleEvent, f: { ...battleEvent.f, m: longMoves } }],
-    });
-
-    const path = `/battles/${created.body.battleId}/timeline`;
-
-    const first = await requestJson(
-      app.handler,
-      "GET",
-      path,
-      BattleResponseSchemas.timeline,
-      200,
-    );
-
-    const second = await requestJson(
-      app.handler,
-      "GET",
-      path,
-      BattleResponseSchemas.timeline,
-      200,
-    );
-
-    expect(Buffer.byteLength(JSON.stringify(first.body))).toBeGreaterThan(
-      1024 * 1024,
-    );
-    expect(second.body.timeline).toEqual(first.body.timeline);
-    expect(second.body.timeline).toHaveLength(longMoves.length);
-    expect(processBattle).toHaveBeenCalledTimes(3);
-  });
-
-  it("serves uncached timelines when Redis is unavailable", async () => {
-    const redis = createRedisBoundary();
-    const testApplication = createTestApplication({ redis });
-    app = testApplication.app;
-
-    const created = await postBattle(app.handler, {
-      ...battleContext,
-      events: [battleEvent],
-    });
-
-    redis.readCachedJson.mockRejectedValue(new Error("Redis unavailable"));
-
-    const result = await requestJson(
-      app.handler,
-      "GET",
-      `/battles/${created.body.battleId}/timeline`,
-      BattleResponseSchemas.timeline,
-      200,
-    );
-
-    expect(result.body.timeline).toHaveLength(moves.length);
   });
 });

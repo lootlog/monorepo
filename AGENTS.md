@@ -288,7 +288,12 @@ Before calling a change complete, account for every applicable item:
   `repos:fetch`, run directly and are not turbo tasks.
 - Add a deployable service only when its scaling, failure, data, security, or
   release boundary justifies independent deployment.
-- Build database queries with Drizzle's query builder, including CTEs, joins,
+- Cache only when measurements show that repeated work is expensive and reuse
+  outweighs the cost of storage, invalidation and stale results. Fix inefficient
+  queries, excessive payloads and redundant work first. Define the access scope,
+  freshness bound and invalidation strategy before adding a cache.
+- In every backend service, use Drizzle's query builder for database queries,
+  including correlated subqueries, CTEs, joins,
   filters, grouping, ordering, and pagination. Use tagged `sql` only for
   expressions or syntax the builder does not support; keep values parameterized
   and reference schema columns instead of spelling identifiers in SQL strings.

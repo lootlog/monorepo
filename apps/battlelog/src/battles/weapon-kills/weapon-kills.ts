@@ -21,16 +21,15 @@ export type RecordWeaponKillsInput = typeof RecordWeaponKillsSchema.Type;
 export type WeaponKillsQuery = { world: string; characterId: string };
 
 const createKillFingerprint = (
-  { characterId, events, world }: RecordWeaponKillsInput,
+  { characterId, world }: RecordWeaponKillsInput,
+  moves: string[],
   moveIndex: number,
 ) =>
   new Bun.CryptoHasher("sha256")
     .update(
       JSON.stringify({
         characterId,
-        moves: events
-          .flatMap((event) => event.f.m ?? [])
-          .slice(0, moveIndex + 1),
+        moves: moves.slice(0, moveIndex + 1),
         world,
       }),
     )
@@ -42,61 +41,48 @@ export const makeWeaponKills = (
   drizzle: WeaponKillsDatabase,
   read: BattleReadBudget,
 ) => {
-  const countWeaponKills = (
-    { world, characterId }: WeaponKillsQuery,
-    itemId: string,
-  ) =>
-    drizzle
-      .select({ kills: count() })
-      .from(weaponKills)
-      .where(
-        and(
-          eq(weaponKills.world, world),
-          eq(weaponKills.characterId, characterId),
-          eq(weaponKills.itemId, itemId),
-        ),
-      )
-      .pipe(Effect.map(([row]) => row?.kills ?? 0));
+  const ownedBy = ({ world, characterId }: WeaponKillsQuery) =>
+    and(eq(weaponKills.world, world), eq(weaponKills.characterId, characterId));
 
   return {
-    recordWeaponKills(data: RecordWeaponKillsInput, userId: string) {
-      return Effect.gen(function* () {
-        const kills = findFinishingBlows(data.events)
-          .filter((blow) => blow.killerId === data.characterId)
-          .map((blow) => ({
-            world: data.world,
-            characterId: data.characterId,
-            killFingerprint: createKillFingerprint(data, blow.moveIndex),
-            itemId: data.weaponItemId,
-            userId,
-          }));
+    recordWeaponKills: Effect.fnUntraced(function* (
+      data: RecordWeaponKillsInput,
+      userId: string,
+    ) {
+      const blows = findFinishingBlows(data.events).filter(
+        (blow) => blow.killerId === data.characterId,
+      );
 
-        if (kills.length > 0) {
-          yield* drizzle
-            .insert(weaponKills)
-            .values(kills)
-            .onConflictDoNothing();
-        }
+      if (blows.length > 0) {
+        const moves = data.events.flatMap((event) => event.f.m ?? []);
 
-        const total = yield* countWeaponKills(data, data.weaponItemId);
+        const kills = blows.map((blow) => ({
+          world: data.world,
+          characterId: data.characterId,
+          killFingerprint: createKillFingerprint(data, moves, blow.moveIndex),
+          itemId: data.weaponItemId,
+          userId,
+        }));
 
-        return { itemId: data.weaponItemId, kills: total };
-      });
-    },
+        yield* drizzle.insert(weaponKills).values(kills).onConflictDoNothing();
+      }
 
-    getCharacterWeaponKills({ world, characterId }: WeaponKillsQuery) {
+      const [total] = yield* drizzle
+        .select({ kills: count() })
+        .from(weaponKills)
+        .where(and(ownedBy(data), eq(weaponKills.itemId, data.weaponItemId)));
+
+      return { itemId: data.weaponItemId, kills: total?.kills ?? 0 };
+    }),
+
+    getCharacterWeaponKills(query: WeaponKillsQuery) {
       return drizzle
         .select({
           itemId: weaponKills.itemId,
           kills: count(),
         })
         .from(weaponKills)
-        .where(
-          and(
-            eq(weaponKills.world, world),
-            eq(weaponKills.characterId, characterId),
-          ),
-        )
+        .where(ownedBy(query))
         .groupBy(weaponKills.itemId)
         .pipe(
           read,

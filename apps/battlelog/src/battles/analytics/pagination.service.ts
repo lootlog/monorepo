@@ -1,6 +1,10 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { Clock, Effect } from "effect";
-import { and, count, gt, lt, sql, type SQL } from "drizzle-orm";
+import {
+  battleListColumns,
+  battleListWarriorColumns,
+} from "#src/battles/catalog/battle-list-columns";
+import { Effect } from "effect";
+import { and, count, gt, lt, type SQL } from "drizzle-orm";
 import type { BattleReadBudget } from "#src/database/battle-read-budget";
 import type { DrizzleDatabase } from "#src/database/database";
 import { battles } from "#src/database/schema";
@@ -11,7 +15,7 @@ import type {
   PaginationOptions,
 } from "#src/battles/analytics/pagination";
 
-type WhereBuilder = (table: typeof battles) => SQL | undefined;
+type WhereBuilder = (table: typeof battles) => SQL;
 
 type CursorDirection = "next" | "previous";
 
@@ -20,7 +24,7 @@ interface DecodedCursor {
   id: string;
 }
 
-type BattlePaginationDatabase = Pick<DrizzleDatabase, "select" | "execute"> & {
+type BattlePaginationDatabase = Pick<DrizzleDatabase, "select"> & {
   query: { battles: Pick<DrizzleDatabase["query"]["battles"], "findMany"> };
 };
 
@@ -60,24 +64,29 @@ export const makeBattlePagination = (
         : Effect.void;
 
     const readPage = Effect.gen(function* () {
-      const startTime = yield* Clock.currentTimeMillis;
-
       const backward = decodedCursor?.direction === "previous";
       const descending = (options.sortOrder !== "asc") !== backward;
       const order = descending ? "desc" : "asc";
 
       const rows = yield* drizzle.query.battles.findMany({
         where: {
-          RAW: (table: typeof battles) =>
-            and(
-              whereBuilder(table),
-              decodedCursor
-                ? (descending ? lt : gt)(table.id, decodedCursor.id)
-                : undefined,
-            ) ?? sql`true`,
+          RAW: (table: typeof battles) => {
+            const scope = whereBuilder(table);
+
+            if (!decodedCursor) return scope;
+            const compare = descending ? lt : gt;
+
+            return and(scope, compare(table.id, decodedCursor.id)) ?? scope;
+          },
         },
         limit: size + 1,
-        with: { warriors: true },
+        columns: {
+          ...battleListColumns,
+          rating: true,
+          ratingDelta: true,
+          honorPoints: true,
+        },
+        with: { warriors: { columns: battleListWarriorColumns } },
         orderBy: { id: order },
       });
 
@@ -91,15 +100,13 @@ export const makeBattlePagination = (
       const first = items[0];
       const last = items[items.length - 1];
 
-      let total: number | undefined;
-      const countStartTime = yield* Clock.currentTimeMillis;
-
-      if (includeTotal) {
-        total = yield* getEstimatedCount(whereBuilder(battles));
-      }
-
-      const countFinishedAt = yield* Clock.currentTimeMillis;
-      const countTime = countFinishedAt - countStartTime;
+      const total = includeTotal
+        ? yield* drizzle
+            .select({ count: count() })
+            .from(battles)
+            .where(whereBuilder(battles))
+            .pipe(Effect.map(([row]) => row?.count ?? 0))
+        : undefined;
 
       const pagination: CursorPagination = {
         size,
@@ -111,19 +118,7 @@ export const makeBattlePagination = (
         ...(total !== undefined && { total }),
       };
 
-      const queryFinishedAt = yield* Clock.currentTimeMillis;
-      const queryTime = queryFinishedAt - startTime;
-
-      return {
-        data: items,
-        pagination,
-        performance: {
-          queryTime,
-          ...(includeTotal && { countTime }),
-          ...(total !== undefined && { totalItems: total }),
-          estimatedTotal: !!total,
-        },
-      };
+      return { data: items, pagination };
     }).pipe(read);
 
     return validateCursor.pipe(
@@ -131,29 +126,6 @@ export const makeBattlePagination = (
       withAdapterSpan("BattlePagination_paginate", "drizzle"),
     );
   };
-
-  const getEstimatedCount = (where: SQL | undefined) =>
-    Effect.gen(function* () {
-      if (!where) {
-        const [row] = yield* drizzle.execute<{ estimated_count: string }>(
-          sql`
-            SELECT reltuples::BIGINT AS estimated_count
-            FROM pg_class
-            WHERE relname = 'battles'
-          `,
-          "objects",
-        );
-
-        return Number(row?.estimated_count ?? 0);
-      }
-
-      const result = yield* drizzle
-        .select({ count: count() })
-        .from(battles)
-        .where(where);
-
-      return result[0]?.count ?? 0;
-    });
 
   return { paginateBattles };
 };

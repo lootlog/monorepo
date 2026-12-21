@@ -66,8 +66,10 @@ one step:
 - **Timelines.** New battles store the submitted events in `battle_timelines`
   in the same transaction as the battle. Battles saved before kept their events
   in R2, which is gone; their rows and statistics remain, but their timeline
-  and raw views answer 404. `battle_legacy_ids` maps their old ID (Prisma CUID,
-  cuid2 or UUIDv4) to the new one, so old public links still resolve.
+  and raw views answer 404. Only UUIDv7 links resolve. Stop old Battlelog instances before
+  migrating. Export `battle_legacy_ids` before deployment if rollback is needed.
+  The migration drops only the mapping table. Restore that export before
+  restarting an older server.
 - **No JIT.** Plans over the hypertables cost more than `jit_above_cost`, and
   compiling them adds about 85 ms to every analytics read.
   `20261008203752_battlelog_disable_jit` sets `jit = off` on the database, so
@@ -124,3 +126,12 @@ clients retrying failed submissions during the cutover. Do not restore the old
 runtime or global unique index after different users have reused a submission
 ID; use a forward fix or a compatible release. No existing battle records should
 be deleted to make a rollback succeed.
+
+## Combat profile
+
+Apply `20261221044950_cover_combat_profile` during the write cutover.
+The ordinary index build blocks writes to `battle_warriors` until commit.
+Allow space for the index (2,149 MiB on the local history of about 38 million
+warriors), temporary sort files and WAL. The index adds work on warrior inserts
+and lets the panel aggregate combat counters and group opponents by profession without reading spell maps.
+No battle data needs a backfill.

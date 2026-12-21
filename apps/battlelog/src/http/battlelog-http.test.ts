@@ -45,6 +45,22 @@ describe("Battlelog HTTP boundary", () => {
     expect(await response.json()).toEqual({ code: "AUTHENTICATION_REQUIRED" });
   });
 
+  it.each([
+    "/battles/@me?size=1.5",
+    "/battles/@me/statistics/head-to-head?size=101",
+    "/battles/public/not-a-uuid",
+    "/battles/@me/statistics/player-vs-player?opponentId=1&excludeBattleId=invalid",
+  ])("returns a validation error before querying %s", async (path) => {
+    const response = await handler(
+      new Request(`http://battlelog.test${path}`, {
+        headers: { "x-auth-user-id": "user", "x-auth-discord-id": "discord" },
+      }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "VALIDATION_ERROR" });
+  });
+
   it("answers a missing battle with the declared 404 body", async () => {
     const operations = makeBattlelogOperations(
       unusedBattles,
@@ -72,13 +88,16 @@ describe("Battlelog HTTP boundary", () => {
 
     try {
       const response = await missing.handler(
-        new Request("http://battlelog.test/battles/public/missing"),
+        new Request(
+          "http://battlelog.test/battles/public/0193f7de-7dd2-7000-8000-000000000000",
+        ),
       );
 
       expect(response.status).toBe(404);
       expect(await response.json()).toEqual({
         code: "NOT_FOUND",
-        message: "Public battle with ID missing not found",
+        message:
+          "Public battle with ID 0193f7de-7dd2-7000-8000-000000000000 not found",
       });
     } finally {
       await missing.dispose();
@@ -88,7 +107,7 @@ describe("Battlelog HTTP boundary", () => {
 
 for (const [method, path] of [
   ["POST", "/battles"],
-  ["PATCH", "/battles/battle-id"],
+  ["PATCH", "/battles/0193f7de-7dd2-7000-8000-000000000000"],
 ] as const) {
   it(`returns 400 for malformed JSON in ${method} ${path}`, async () => {
     const response = await handler(

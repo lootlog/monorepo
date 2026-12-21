@@ -1,24 +1,31 @@
+import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
+import { battleAnalyticsPaging as paging } from "./battle-analytics-paging.service.js";
 import {
   and,
   asc,
+  count,
+  sum,
+  min,
+  max,
   desc,
   eq,
-  getColumns,
   gte,
-  inArray,
-  isNotNull,
   lte,
-  ne,
   notInArray,
+  or,
+  getColumns,
+  isNotNull,
+  ne,
   sql,
   type SQLWrapper,
 } from "drizzle-orm";
 import { Effect } from "effect";
 import type { DrizzleDatabase } from "#src/database/database";
+import { warriorExists } from "#src/battles/battle-warrior-query";
 import {
   battles,
-  battleWarriorFilters,
   battleWarriors,
+  battleWarriorFilters,
 } from "#src/database/schema";
 import {
   lostBy,
@@ -29,60 +36,23 @@ import type {
   BattleStatisticsQuery,
   PlayerVsPlayerQuery,
 } from "./query-battle-statistics.js";
-import type {
-  AbyssSeason,
-  BattleDurationStats,
-  BattleStreak,
-  HeadToHeadRecord,
+import {
+  emptyBattleRecords,
+  type AbyssSeason,
+  type BattleRecords,
+  type HeadToHeadRecord,
 } from "./battle-statistics-response.js";
-import { filterAndSortHeadToHeadRecords } from "./head-to-head-calculator.service.js";
-import { battleSummaryCalculator } from "./battle-summary-calculator.service.js";
 
-import { selectedWarriorOrder } from "#src/battles/battle-warrior-query";
-
-type WarriorSnapshotFields = keyof HeadToHeadRecord["lastBattleUserWarrior"];
-
-const warriorSnapshotSelection = <
-  T extends Record<WarriorSnapshotFields, SQLWrapper>,
->(
-  warrior: T,
-): Pick<T, WarriorSnapshotFields> => ({
-  name: warrior.name,
-  icon: warrior.icon,
-  prof: warrior.prof,
-  lvl: warrior.lvl,
-  fireDamage: warrior.fireDamage,
-  frostDamage: warrior.frostDamage,
-  lightningDamage: warrior.lightningDamage,
-  poisonDamageTaken: warrior.poisonDamageTaken,
-  woundDamageTaken: warrior.woundDamageTaken,
-  critWoundDamageTaken: warrior.critWoundDamageTaken,
-});
-
-const warriorSnapshotJson = (
-  warrior: Record<WarriorSnapshotFields, SQLWrapper>,
-) =>
-  sql<HeadToHeadRecord["lastBattleUserWarrior"]>`jsonb_build_object(${sql.join(
-    Object.entries(warriorSnapshotSelection(warrior)).flatMap(
-      ([field, value]) => [sql.raw(`'${field}'`), sql`${value}`],
-    ),
-    sql`, `,
-  )})`;
-
-const snapshotColumns = {
-  originalId: battleWarriors.originalId,
+const warriorSnapshotColumns = {
   name: battleWarriors.name,
   icon: battleWarriors.icon,
   prof: battleWarriors.prof,
   lvl: battleWarriors.lvl,
-  team: battleWarriors.team,
-  ph: battleWarriors.ph,
   fireDamage: battleWarriors.fireDamage,
   frostDamage: battleWarriors.frostDamage,
   lightningDamage: battleWarriors.lightningDamage,
   poisonDamageTaken: battleWarriors.poisonDamageTaken,
   woundDamageTaken: battleWarriors.woundDamageTaken,
-  critWoundDamageTaken: battleWarriors.critWoundDamageTaken,
 };
 
 const duelTotalColumns = {
@@ -99,162 +69,119 @@ const duelTotalColumns = {
   anguish: battleWarriors.legbonAnguish,
 };
 
+const ratingSummary = (
+  totalRatingDelta: number,
+  battlesWithRating: number,
+) => ({
+  totalRatingDelta,
+  avgRatingDelta:
+    battlesWithRating > 0
+      ? roundMetric(totalRatingDelta / battlesWithRating)
+      : 0,
+});
+
+const roundMetric = (value: number) => Math.round(value * 100) / 100;
+
+const total = (column: SQLWrapper) =>
+  sql<number>`coalesce(${sum(column)},0)`.mapWith(Number);
+
 export const makeBattleAnalyticsRead = (
   db: Pick<DrizzleDatabase, "select">,
   queryModule: BattleAnalyticsQuery,
 ) => {
-  const source = (
-    userId: string,
-    query: Partial<BattleStatisticsQuery>,
-    characterIds: string[],
-    options: {
-      hasFlee?: boolean | undefined;
-      ph?: boolean | undefined;
-      allTypes?: boolean | undefined;
-      opponentId?: string | undefined;
-      excludeBattleId?: string | undefined;
-      ratingDelta?: boolean | undefined;
-      rating?: boolean | undefined;
-      requireOpponent?: boolean | undefined;
-    } = {},
-  ) => {
-    const ownedBy = (battle: typeof battles) =>
-      and(
-        eq(battleWarriorFilters.userId, battle.userId),
-        eq(battleWarriorFilters.battleId, battle.id),
-      );
+  const { source } = queryModule;
 
-    const user = db
-      .select({
-        originalId: battleWarriorFilters.originalId,
-        team: battleWarriorFilters.team,
-        ph: battleWarriorFilters.ph,
-        lvl: battleWarriorFilters.lvl,
-      })
-      .from(battleWarriorFilters)
-      .where(
-        and(
-          ownedBy(battles),
-          inArray(battleWarriorFilters.originalId, characterIds),
-        ),
-      )
-      .orderBy(...selectedWarriorOrder(battles, battleWarriorFilters))
-      .limit(1)
-      .as("analytics_user");
-
-    const opponent = db
-      .select({
-        originalId: battleWarriorFilters.originalId,
-        name: battleWarriorFilters.name,
-        lvl: battleWarriorFilters.lvl,
-      })
-      .from(battleWarriorFilters)
-      .where(
-        and(
-          ownedBy(battles),
-          notInArray(battleWarriorFilters.originalId, characterIds),
-        ),
-      )
-      .orderBy(asc(battleWarriorFilters.originalId))
-      .limit(1)
-      .as("analytics_opponent");
-
-    const buildWhere = options.allTypes
-      ? queryModule.buildCombatProfileWhere
-      : queryModule.buildAnalyticsWhere;
-
-    const where = and(
-      buildWhere(battles, {
-        userId,
-        world: query.world,
-        ...queryModule.getDateRangeFilter(query),
-        matchmaking: query.matchmaking,
-        characterIds,
-        phFilter: options.ph ?? query.ph,
-        hasFlee: options.hasFlee,
-        ratingDeltaNotNull: options.ratingDelta,
-        ratingNotNull: options.rating,
-      }),
-      query.minLevel === undefined
-        ? undefined
-        : gte(opponent.lvl, query.minLevel),
-      query.maxLevel === undefined
-        ? undefined
-        : lte(opponent.lvl, query.maxLevel),
-      options.opponentId === undefined
-        ? undefined
-        : queryModule.warriorExists(
-            battles,
-            eq(battleWarriorFilters.originalId, options.opponentId),
-          ),
-      options.excludeBattleId === undefined
-        ? undefined
-        : ne(battles.id, options.excludeBattleId),
-      options.requireOpponent ? isNotNull(opponent.originalId) : undefined,
-    );
-
-    return { user, opponent, where };
-  };
-
-  const getDuration = Effect.fnUntraced(function* (
+  const getCombatProfile = Effect.fnUntraced(function* (
     userId: string,
     query: BattleStatisticsQuery,
     characterIds: string[],
-  ): Effect.fn.Return<BattleDurationStats, unknown> {
-    const { user, opponent, where } = source(userId, query, characterIds, {
-      hasFlee: false,
-    });
+  ) {
+    const user = queryModule.selectedUser(characterIds);
 
-    const [[row], fastest, longest] = yield* Effect.all(
-      [
-        db
-          .select({
-            avgWinDuration:
-              sql<number>`coalesce(avg(${battles.duration}) filter (where ${user.team} = ${battles.winningTeam}), 0)`.mapWith(
-                Number,
-              ),
-            avgLossDuration:
-              sql<number>`coalesce(avg(${battles.duration}) filter (where ${user.team} <> ${battles.winningTeam}), 0)`.mapWith(
-                Number,
-              ),
-          })
-          .from(battles)
-          .innerJoinLateral(user, sql`true`)
-          .leftJoinLateral(opponent, sql`true`)
-          .where(where),
-        db
-          .select({ duration: battles.duration, battleId: battles.id })
-          .from(battles)
-          .innerJoinLateral(user, sql`true`)
-          .leftJoinLateral(opponent, sql`true`)
-          .where(where)
-          .orderBy(asc(battles.duration), asc(battles.id))
-          .limit(1),
-        db
-          .select({ duration: battles.duration, battleId: battles.id })
-          .from(battles)
-          .innerJoinLateral(user, sql`true`)
-          .leftJoinLateral(opponent, sql`true`)
-          .where(where)
-          .orderBy(desc(battles.duration), desc(battles.id))
-          .limit(1),
-      ],
-      { concurrency: "unbounded" },
+    const participant = and(
+      eq(battleWarriors.battleId, battles.id),
+      eq(battleWarriors.originalId, user.originalId),
     );
 
+    const conditions = and(
+      queryModule.historyWhere(userId, query, characterIds),
+      query.minLevel === undefined && query.maxLevel === undefined
+        ? undefined
+        : warriorExists(
+            battles,
+            notInArray(battleWarriorFilters.originalId, characterIds),
+            query.minLevel === undefined
+              ? undefined
+              : gte(battleWarriorFilters.lvl, query.minLevel),
+            query.maxLevel === undefined
+              ? undefined
+              : lte(battleWarriorFilters.lvl, query.maxLevel),
+          ),
+      eq(battles.hasFlee, false),
+      or(eq(user.team, battles.winningTeam), eq(user.team, battles.losingTeam)),
+    );
+
+    const [totals] = yield* db
+      .select({
+        totalBattles: count(),
+        wins: sql<number>`count(*) filter (where ${eq(user.team, battles.winningTeam)})`.mapWith(
+          Number,
+        ),
+        totalPH: total(user.ph),
+        totalRatingDelta: total(battles.ratingDelta),
+        totalTurns: total(battleWarriors.turns),
+        totalDuration: total(battles.duration),
+        totalDamage: total(battleWarriors.damageDealtAfterDefensive),
+        totalControlTaken: total(battleWarriors.turnsLost),
+      })
+      .from(battles)
+      .innerJoinLateral(user, sql`true`)
+      .innerJoin(battleWarriors, participant)
+      .where(conditions);
+
+    if (!totals)
+      return yield* Effect.die(new Error("Missing combat profile aggregate"));
+
+    const {
+      totalBattles,
+      wins,
+      totalPH,
+      totalRatingDelta,
+      totalTurns,
+      totalDuration,
+      totalDamage,
+      totalControlTaken,
+    } = totals;
+
+    const winRate = totalBattles > 0 ? (wins / totalBattles) * 100 : 0;
+    const avgTurns = totalBattles > 0 ? totalTurns / totalBattles : 0;
+    const avgDuration = totalBattles > 0 ? totalDuration / totalBattles : 0;
+    const damagePerTurn = totalTurns > 0 ? totalDamage / totalTurns : 0;
+
+    const controlRate =
+      totalTurns > 0 ? (totalControlTaken / totalTurns) * 100 : 0;
+
     return {
-      avgWinDuration: Math.round(row?.avgWinDuration ?? 0),
-      avgLossDuration: Math.round(row?.avgLossDuration ?? 0),
-      fastest: fastest[0] ?? null,
-      longest: longest[0] ?? null,
+      summary: {
+        totalBattles,
+        wins,
+        losses: totalBattles - wins,
+        winRate: roundMetric(winRate),
+        totalPH,
+        totalRatingDelta,
+        avgTurns: roundMetric(avgTurns),
+        avgDuration: Math.round(avgDuration),
+        damagePerTurn: roundMetric(damagePerTurn),
+        controlRate: roundMetric(controlRate),
+      },
     };
   });
 
-  const getStreak = Effect.fnUntraced(function* (
+  const getBattleRecords = Effect.fnUntraced(function* (
     userId: string,
     query: BattleStatisticsQuery,
     characterIds: string[],
-  ): Effect.fn.Return<BattleStreak, unknown> {
+  ): Effect.fn.Return<BattleRecords, unknown> {
     const { user, opponent, where } = source(userId, query, characterIds, {
       hasFlee: false,
     });
@@ -263,14 +190,13 @@ export const makeBattleAnalyticsRead = (
 
     const ranked = db
       .select({
+        id: battles.id,
+        duration: battles.duration,
         isWin: isWin.as("is_win"),
-        position:
-          sql<number>`row_number() over (order by ${battles.id} desc)`.as(
-            "position",
+        oppositeResults:
+          sql<number>`row_number() over (order by ${battles.id} desc) - row_number() over (partition by ${isWin} order by ${battles.id} desc)`.as(
+            "opposite_results",
           ),
-        run: sql<number>`row_number() over (order by ${battles.id} desc) - row_number() over (partition by ${isWin} order by ${battles.id} desc)`.as(
-          "run",
-        ),
       })
       .from(battles)
       .innerJoinLateral(user, sql`true`)
@@ -280,21 +206,25 @@ export const makeBattleAnalyticsRead = (
 
     const runs = db
       .select({
+        id: ranked.id,
+        duration: ranked.duration,
         isWin: ranked.isWin,
-        length: sql<number>`count(*)`.as("length"),
-        start: sql<number>`min(${ranked.position})`.as("start"),
+        oppositeResults: ranked.oppositeResults,
+        length:
+          sql<number>`count(*) over (partition by ${ranked.isWin}, ${ranked.oppositeResults})`.as(
+            "run_length",
+          ),
       })
       .from(ranked)
-      .groupBy(ranked.isWin, ranked.run)
       .as("battle_runs");
 
     const [row] = yield* db
       .select({
         currentWin: sql<
           boolean | null
-        >`bool_or(${runs.isWin}) filter (where ${runs.start} = 1)`,
+        >`bool_or(${runs.isWin}) filter (where ${runs.oppositeResults} = 0)`,
         currentCount:
-          sql<number>`coalesce(max(${runs.length}) filter (where ${runs.start} = 1), 0)`.mapWith(
+          sql<number>`count(*) filter (where ${runs.oppositeResults} = 0)`.mapWith(
             Number,
           ),
         wins: sql<number>`coalesce(max(${runs.length}) filter (where ${runs.isWin}), 0)`.mapWith(
@@ -304,91 +234,120 @@ export const makeBattleAnalyticsRead = (
           sql<number>`coalesce(max(${runs.length}) filter (where not ${runs.isWin}), 0)`.mapWith(
             Number,
           ),
+        avgWinDuration:
+          sql<number>`coalesce(avg(${runs.duration}) filter (where ${runs.isWin}), 0)`.mapWith(
+            Number,
+          ),
+        avgLossDuration:
+          sql<number>`coalesce(avg(${runs.duration}) filter (where not ${runs.isWin}), 0)`.mapWith(
+            Number,
+          ),
+        shortest: min(runs.duration),
+        longest: max(runs.duration),
+        firstId: sql<string>`(array_agg(${runs.id} order by ${runs.duration}, ${runs.id}))[1]`,
+        lastId: sql<string>`(array_agg(${runs.id} order by ${desc(runs.duration)}, ${desc(runs.id)}))[1]`,
       })
       .from(runs);
 
-    if (!row || row.currentWin === null)
-      return battleSummaryCalculator.getEmptyStreak();
+    if (!row || row.currentWin === null) return emptyBattleRecords();
 
     return {
-      current: {
-        type: row.currentWin ? "wins" : "losses",
-        count: row.currentCount,
+      streak: {
+        current: {
+          type: row.currentWin ? "wins" : "losses",
+          count: row.currentCount,
+        },
+        longest: { wins: row.wins, losses: row.losses },
       },
-      longest: { wins: row.wins, losses: row.losses },
+      duration: {
+        avgWinDuration: Math.round(row.avgWinDuration),
+        avgLossDuration: Math.round(row.avgLossDuration),
+        fastest:
+          row.shortest === null
+            ? null
+            : { duration: row.shortest, battleId: row.firstId },
+        longest:
+          row.longest === null
+            ? null
+            : { duration: row.longest, battleId: row.lastId },
+      },
     };
   });
 
-  const getPhGrowth = Effect.fnUntraced(function* (
+  const day =
+    sql<string>`to_char(${battles.createdAt} at time zone ${MARGONEM_TIME_ZONE}, 'YYYY-MM-DD')`.as(
+      "battle_day",
+    );
+
+  const valuesByBattle = (column: SQLWrapper) =>
+    sql<number[]>`array_agg(${column} order by ${battles.id})`;
+
+  const getPhGrowth = (
     userId: string,
     query: BattleStatisticsQuery,
     characterIds: string[],
-  ) {
+  ) => {
     const { user, opponent, where } = source(userId, query, characterIds, {
       ph: true,
     });
 
-    const rows = yield* db
-      .select({
-        date: battles.createdAt,
-        ph: user.ph,
-        cumulativePh:
-          sql<number>`sum(${user.ph}) over (order by ${battles.id} rows unbounded preceding)`.mapWith(
-            Number,
-          ),
-        battleId: battles.id,
-      })
+    return db
+      .select({ date: day, ph: valuesByBattle(user.ph) })
       .from(battles)
       .innerJoinLateral(user, sql`true`)
       .leftJoinLateral(opponent, sql`true`)
       .where(where)
-      .orderBy(asc(battles.id));
+      .groupBy(({ date }) => date)
+      .orderBy(({ date }) => date);
+  };
 
-    return rows.map((row) => ({ ...row, date: row.date.toISOString() }));
-  });
+  const getRatingGrowth = (
+    userId: string,
+    query: BattleStatisticsQuery,
+    characterIds: string[],
+  ) => {
+    const { user, opponent, where } = source(userId, query, characterIds);
 
-  const getRatingGrowth = Effect.fnUntraced(function* (
+    return db
+      .select({
+        date: day,
+        ratings: valuesByBattle(battles.rating),
+        deltas: valuesByBattle(battles.ratingDelta),
+      })
+      .from(battles)
+      .innerJoinLateral(user, sql`true`)
+      .leftJoinLateral(opponent, sql`true`)
+      .where(
+        and(where, isNotNull(battles.rating), isNotNull(battles.ratingDelta)),
+      )
+      .groupBy(({ date }) => date)
+      .orderBy(({ date }) => date);
+  };
+
+  const warriorSnapshot = (
+    battleId: SQLWrapper,
+    originalId: SQLWrapper | string,
+    name: string,
+  ) =>
+    db
+      .select(warriorSnapshotColumns)
+      .from(battleWarriors)
+      .where(
+        and(
+          eq(battleWarriors.battleId, battleId),
+          eq(battleWarriors.originalId, originalId),
+        ),
+      )
+      .offset(0)
+      .as(name);
+
+  const getHeadToHead = Effect.fnUntraced(function* (
     userId: string,
     query: BattleStatisticsQuery,
     characterIds: string[],
   ) {
-    const { user, opponent, where } = source(
-      userId,
-      { ...query, matchmaking: true },
-      characterIds,
-      { rating: true, ratingDelta: true },
-    );
-
-    const rows = yield* db
-      .select({
-        date: battles.createdAt,
-        ratingDelta: battles.ratingDelta,
-        rating: battles.rating,
-        battleId: battles.id,
-      })
-      .from(battles)
-      .innerJoinLateral(user, sql`true`)
-      .leftJoinLateral(opponent, sql`true`)
-      .where(where)
-      .orderBy(asc(battles.id));
-
-    return rows.map((row) => ({
-      ...row,
-      date: row.date.toISOString(),
-      ratingDelta: row.ratingDelta ?? 0,
-      rating: row.rating ?? 0,
-    }));
-  });
-
-  const opponentRecords = (
-    userId: string,
-    query: BattleStatisticsQuery,
-    characterIds: string[],
-    ratingOnly = false,
-  ) => {
     const { user, opponent, where } = source(userId, query, characterIds, {
       hasFlee: false,
-      ratingDelta: ratingOnly,
     });
 
     const partition = sql`partition by ${opponent.originalId}`;
@@ -397,7 +356,6 @@ export const makeBattleAnalyticsRead = (
       .select({
         opponentId: sql<string>`${opponent.originalId}`.as("opponent_id"),
         lastBattleId: sql<string>`${battles.id}`.as("last_battle_id"),
-        userOriginalId: sql<string>`${user.originalId}`.as("user_original_id"),
         lastBattleDate: battles.createdAt,
         lastBattleResult: sql<
           "won" | "lost"
@@ -411,10 +369,11 @@ export const makeBattleAnalyticsRead = (
           sql<number>`count(*) filter (where ${user.team} <> ${battles.winningTeam} and ${user.team} = ${battles.losingTeam}) over (${partition})`
             .mapWith(Number)
             .as("losses"),
-        totalRatingDelta:
-          sql<number>`coalesce(sum(${battles.ratingDelta}) over (${partition}), 0)`
-            .mapWith(Number)
-            .as("total_rating_delta"),
+        totalRatingDelta: sql<
+          number | null
+        >`sum(${battles.ratingDelta}) filter (where ${battles.matchmaking}) over (${partition})`
+          .mapWith(Number)
+          .as("total_rating_delta"),
         battlesWithRating:
           sql<number>`count(*) filter (where ${battles.ratingDelta} <> 0) over (${partition})`
             .mapWith(Number)
@@ -436,29 +395,13 @@ export const makeBattleAnalyticsRead = (
       .where(and(eq(ranked.position, 1), isNotNull(ranked.opponentId)))
       .as("latest_opponent_records");
 
-    const latestUser = db
-      .select(snapshotColumns)
-      .from(battleWarriors)
-      .where(
-        and(
-          eq(battleWarriors.battleId, latest.lastBattleId),
-          eq(battleWarriors.originalId, latest.userOriginalId),
-        ),
-      )
-      .as("latest_user");
+    const latestOpponent = warriorSnapshot(
+      latest.lastBattleId,
+      latest.opponentId,
+      "latest_opponent",
+    );
 
-    const latestOpponent = db
-      .select(snapshotColumns)
-      .from(battleWarriors)
-      .where(
-        and(
-          eq(battleWarriors.battleId, latest.lastBattleId),
-          eq(battleWarriors.originalId, latest.opponentId),
-        ),
-      )
-      .as("latest_opponent");
-
-    return db
+    const rows = yield* db
       .select({
         opponentId: latest.opponentId,
         opponentName: latestOpponent.name,
@@ -466,37 +409,18 @@ export const makeBattleAnalyticsRead = (
         opponentProf: latestOpponent.prof,
         opponentLvl: latestOpponent.lvl,
         lastBattleDate: latest.lastBattleDate,
-        lastBattleResult: latest.lastBattleResult,
         wins: latest.wins,
         losses: latest.losses,
         totalRatingDelta: latest.totalRatingDelta,
         battlesWithRating: latest.battlesWithRating,
-        position: latest.position,
-        lastBattleUserWarrior:
-          warriorSnapshotJson(latestUser).as("user_snapshot"),
-        lastBattleOpponentWarrior:
-          warriorSnapshotJson(latestOpponent).as("opponent_snapshot"),
+        lastBattleResult: latest.lastBattleResult,
       })
       .from(latest)
-      .innerJoinLateral(latestUser, sql`true`)
       .innerJoinLateral(latestOpponent, sql`true`)
       .orderBy(desc(latest.lastBattleDate));
-  };
 
-  const getHeadToHead = Effect.fnUntraced(function* (
-    userId: string,
-    query: BattleStatisticsQuery,
-    characterIds: string[],
-  ) {
-    const rows = yield* opponentRecords(userId, query, characterIds);
-
-    const records = rows.map(
-      ({
-        position: _position,
-        battlesWithRating,
-        totalRatingDelta,
-        ...row
-      }) => ({
+    return rows.map<HeadToHeadRecord>(
+      ({ battlesWithRating, totalRatingDelta, ...row }) => ({
         ...row,
         totalBattles: row.wins + row.losses,
         winRate:
@@ -504,50 +428,13 @@ export const makeBattleAnalyticsRead = (
             ? (row.wins / (row.wins + row.losses)) * 100
             : 0,
         lastBattleDate: row.lastBattleDate.toISOString(),
-        ...(query.matchmaking && {
-          totalRatingDelta,
-          avgRatingDelta:
-            battlesWithRating > 0
-              ? Math.round((totalRatingDelta / battlesWithRating) * 100) / 100
-              : 0,
-        }),
+        ...(query.matchmaking
+          ? ratingSummary(totalRatingDelta ?? 0, battlesWithRating)
+          : totalRatingDelta === null
+            ? {}
+            : { totalRatingDelta }),
       }),
     );
-
-    return filterAndSortHeadToHeadRecords(records, query);
-  });
-
-  const getRatingByOpponent = Effect.fnUntraced(function* (
-    userId: string,
-    query: BattleStatisticsQuery,
-    characterIds: string[],
-  ) {
-    const rows = yield* opponentRecords(
-      userId,
-      { ...query, matchmaking: true },
-      characterIds,
-      true,
-    );
-
-    return rows
-      .map((row) => ({
-        opponentId: row.opponentId,
-        opponentName: row.opponentName,
-        opponentIcon: row.opponentIcon,
-        opponentProf: row.opponentProf,
-        opponentLvl: row.opponentLvl,
-        wins: row.wins,
-        losses: row.losses,
-        totalBattles: row.wins + row.losses,
-        totalRatingDelta: row.totalRatingDelta,
-        avgRatingDelta:
-          row.battlesWithRating > 0
-            ? Math.round((row.totalRatingDelta / row.battlesWithRating) * 100) /
-              100
-            : 0,
-        lastBattleDate: row.lastBattleDate.toISOString(),
-      }))
-      .sort((left, right) => right.totalRatingDelta - left.totalRatingDelta);
   });
 
   const getSeasons = Effect.fnUntraced(function* (
@@ -600,13 +487,13 @@ export const makeBattleAnalyticsRead = (
 
     const rows = yield* db
       .select({
-        startedAt: sql<Date>`min(${grouped.createdAt})`.mapWith(
+        startedAt: sql<Date>`${min(grouped.createdAt)}`.mapWith(
           battles.createdAt,
         ),
-        endedAt: sql<Date>`max(${grouped.createdAt})`.mapWith(
+        endedAt: sql<Date>`${max(grouped.createdAt)}`.mapWith(
           battles.createdAt,
         ),
-        totalBattles: sql<number>`count(*)`.mapWith(Number),
+        totalBattles: count(),
         wins: sql<number>`count(*) filter (where ${grouped.isWin})`.mapWith(
           Number,
         ),
@@ -615,16 +502,14 @@ export const makeBattleAnalyticsRead = (
         ),
         totalRatingDelta:
           sql<number>`coalesce(sum(${grouped.ratingDelta}), 0)`.mapWith(Number),
-        peakRating: sql<number | null>`max(${grouped.rating})`,
-        totalPointsGained: sql<
-          number | null
-        >`sum(${grouped.pointsGained})`.mapWith((value) =>
+        peakRating: max(grouped.rating),
+        totalPointsGained: sum(grouped.pointsGained).mapWith((value) =>
           value === null ? null : Number(value),
         ),
       })
       .from(grouped)
       .groupBy(grouped.season)
-      .orderBy(desc(sql`min(${grouped.createdAt})`));
+      .orderBy(desc(min(grouped.createdAt)));
 
     return rows.map((row) => ({
       ...row,
@@ -638,90 +523,80 @@ export const makeBattleAnalyticsRead = (
     }));
   });
 
-  const getPlayerVsPlayerCount = Effect.fnUntraced(function* (
-    userId: string,
-    query: PlayerVsPlayerQuery,
-    characterIds: string[],
-  ) {
-    const { user, opponent, where } = source(userId, query, characterIds, {
-      opponentId: query.opponentId,
-      excludeBattleId: query.excludeBattleId,
-      requireOpponent: true,
-    });
-
-    const [row] = yield* db
-      .select({ total: sql<number>`count(*)`.mapWith(Number) })
-      .from(battles)
-      .innerJoinLateral(user, sql`true`)
-      .leftJoinLateral(opponent, sql`true`)
-      .where(where);
-
-    return row?.total ?? 0;
-  });
-
   const getPlayerVsPlayerPage = Effect.fnUntraced(function* (
     userId: string,
     query: PlayerVsPlayerQuery,
     characterIds: string[],
-    page: { offset: number; size: number },
   ) {
     const { user, opponent, where } = source(userId, query, characterIds, {
       opponentId: query.opponentId,
       excludeBattleId: query.excludeBattleId,
-      requireOpponent: true,
     });
 
-    const selectedOpponent = db
-      .select(snapshotColumns)
-      .from(battleWarriors)
-      .where(
-        and(
-          eq(battleWarriors.battleId, battles.id),
-          eq(battleWarriors.originalId, query.opponentId),
-        ),
-      )
-      .as("selected_opponent");
+    const offset = paging.decodeCursor(query.cursor);
+    const size = Math.min(query.size, Number.MAX_SAFE_INTEGER - 1);
 
-    const selectedUser = db
-      .select(snapshotColumns)
-      .from(battleWarriors)
-      .where(
-        and(
-          eq(battleWarriors.battleId, battles.id),
-          eq(battleWarriors.originalId, user.originalId),
-        ),
-      )
-      .as("selected_user");
+    const selectedOpponent = warriorSnapshot(
+      opponent.battleId,
+      opponent.originalId,
+      "selected_opponent",
+    );
 
-    const rows = yield* db
-      .select({
-        battleId: battles.id,
-        createdAt: battles.createdAt,
-        duration: battles.duration,
-        winner: battles.winner,
-        loser: battles.loser,
-        hasFlee: battles.hasFlee,
-        matchmaking: battles.matchmaking,
-        ratingDelta: battles.ratingDelta,
-        userRating: battles.rating,
-        opponentRating: battles.opponentRating,
-        userWarrior: warriorSnapshotSelection(selectedUser),
-        opponentWarrior: warriorSnapshotSelection(selectedOpponent),
-      })
-      .from(battles)
-      .innerJoinLateral(user, sql`true`)
-      .leftJoinLateral(opponent, sql`true`)
-      .where(where)
-      .innerJoinLateral(selectedOpponent, sql`true`)
-      .innerJoinLateral(selectedUser, sql`true`)
-      .orderBy(desc(battles.id))
-      .limit(page.size)
-      .offset(page.offset);
+    const selectedUser = warriorSnapshot(
+      opponent.battleId,
+      user.originalId,
+      "selected_user",
+    );
 
-    return rows.map((row) => ({
-      ...row,
-      createdAt: row.createdAt.toISOString(),
-    }));
+    const rows = !Number.isSafeInteger(offset)
+      ? []
+      : yield* db
+          .select({
+            total: query.includeTotal
+              ? sql<number>`count(*) over ()`.mapWith(Number)
+              : sql<null>`null`,
+            battleId: battles.id,
+            createdAt: battles.createdAt,
+            duration: battles.duration,
+            winner: battles.winner,
+            hasFlee: battles.hasFlee,
+            matchmaking: battles.matchmaking,
+            ratingDelta: battles.ratingDelta,
+            userRating: battles.rating,
+            opponentRating: battles.opponentRating,
+            userWarrior: getColumns(selectedUser),
+            opponentWarrior: getColumns(selectedOpponent),
+          })
+          .from(battles)
+          .innerJoinLateral(user, sql`true`)
+          .innerJoinLateral(opponent, sql`true`)
+          .where(where)
+          .innerJoinLateral(selectedOpponent, sql`true`)
+          .innerJoinLateral(selectedUser, sql`true`)
+          .orderBy(desc(battles.id))
+          .limit(query.includeTotal ? size : size + 1)
+          .offset(offset);
+
+    let total = rows[0]?.total ?? offset + rows.length;
+
+    if (query.includeTotal && offset > 0 && !rows.length) {
+      const [countRow] = yield* db
+        .select({ total: count() })
+        .from(battles)
+        .innerJoinLateral(user, sql`true`)
+        .innerJoinLateral(opponent, sql`true`)
+        .where(where);
+
+      total = countRow?.total ?? 0;
+    }
+
+    return {
+      battles: rows.slice(0, size).map(({ total: _total, ...row }) => ({
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+      })),
+      pagination: paging.getPage(total, query).pagination,
+    };
   });
 
   const getDuels = (
@@ -764,15 +639,13 @@ export const makeBattleAnalyticsRead = (
   };
 
   return {
+    getCombatProfile,
     getDuels,
-    getDuration,
-    getStreak,
+    getBattleRecords,
     getPhGrowth,
     getRatingGrowth,
     getHeadToHead,
-    getRatingByOpponent,
     getSeasons,
-    getPlayerVsPlayerCount,
     getPlayerVsPlayerPage,
   };
 };

@@ -9,11 +9,9 @@ import {
   ilike,
   inArray,
   lte,
-  not,
+  ne,
   notInArray,
   or,
-  type SQL,
-  sql,
 } from "drizzle-orm";
 import { EmptyFilter } from "drizzle-orm/relations";
 import { Effect } from "effect";
@@ -34,225 +32,122 @@ const MIN_WARRIOR_LEVEL = 1;
 
 const MAX_WARRIOR_LEVEL = 500;
 
-export const makeBattleListFilter = (drizzle: BattleListFilterDatabase) => {
-  const appendTeamResultConditions = (
-    resultConditions: (SQL | undefined)[],
-    battlesRef: typeof battles,
-    characterIds: string[],
-    resultColumn: "winningTeam" | "losingTeam",
-  ): void => {
-    if (!characterIds.length) {
-      resultConditions.push(sql`false`);
-
-      return;
-    }
-
-    resultConditions.push(
-      and(
-        warriorExists(
-          battlesRef,
-          inArray(battleWarriorFilters.originalId, characterIds),
-          eq(battleWarriorFilters.team, battlesRef[resultColumn]),
-        ),
-        inArray(battlesRef[resultColumn], [1, 2]),
-        eq(battlesRef.hasFlee, false),
+const resultFilter = (
+  table: typeof battles,
+  result: BattleListQuery["result"],
+  characterIds: readonly string[],
+) => {
+  const teamResult = (
+    team: typeof table.winningTeam | typeof table.losingTeam,
+  ) =>
+    and(
+      inArray(team, [1, 2]),
+      eq(table.hasFlee, false),
+      warriorExists(
+        table,
+        inArray(battleWarriorFilters.originalId, characterIds),
+        eq(battleWarriorFilters.team, team),
       ),
     );
-  };
 
-  const appendResultConditions = (
-    conditions: (SQL | undefined)[],
-    battlesRef: typeof battles,
-    query: BattleListQuery,
-    characterIds: string[],
-    characterScoped: boolean,
-  ): void => {
-    if (!query.result?.length || (!characterIds.length && !characterScoped)) {
-      return;
-    }
+  return or(
+    result?.includes("won") ? teamResult(table.winningTeam) : undefined,
+    result?.includes("lost") ? teamResult(table.losingTeam) : undefined,
+    result?.includes("flee") ? eq(table.hasFlee, true) : undefined,
+  );
+};
 
-    const resultConditions: (SQL | undefined)[] = [];
+export const makeBattleListFilter = (drizzle: BattleListFilterDatabase) => {
+  const buildFilterConditions = Effect.fnUntraced(
+    function* (query: BattleListQuery, userId: string) {
+      let characterIds: readonly string[] = query.characterId ?? [];
 
-    if (query.result.includes("won")) {
-      appendTeamResultConditions(
-        resultConditions,
-        battlesRef,
-        characterIds,
-        "winningTeam",
-      );
-    }
-
-    if (query.result.includes("lost")) {
-      appendTeamResultConditions(
-        resultConditions,
-        battlesRef,
-        characterIds,
-        "losingTeam",
-      );
-    }
-
-    if (query.result.includes("flee")) {
-      resultConditions.push(eq(battlesRef.hasFlee, true));
-    }
-
-    if (resultConditions.length) {
-      conditions.push(or(...resultConditions));
-    }
-  };
-
-  const appendPhCondition = (
-    conditions: (SQL | undefined)[],
-    battlesRef: typeof battles,
-    query: BattleListQuery,
-    characterIds: string[],
-  ): void => {
-    if (query.ph !== true) {
-      return;
-    }
-
-    const phConditions: (SQL | undefined)[] = [gt(battleWarriorFilters.ph, 0)];
-
-    if (characterIds.length) {
-      phConditions.push(inArray(battleWarriorFilters.originalId, characterIds));
-    }
-
-    conditions.push(warriorExists(battlesRef, ...phConditions));
-  };
-
-  const appendLevelCondition = (
-    conditions: (SQL | undefined)[],
-    battlesRef: typeof battles,
-    query: BattleListQuery,
-    characterIds: string[],
-  ): void => {
-    if (query.minLevel === undefined && query.maxLevel === undefined) {
-      return;
-    }
-
-    const minLevel =
-      query.minLevel !== undefined && query.minLevel > MIN_WARRIOR_LEVEL
-        ? query.minLevel
-        : undefined;
-
-    const maxLevel =
-      query.maxLevel !== undefined && query.maxLevel < MAX_WARRIOR_LEVEL
-        ? query.maxLevel
-        : undefined;
-
-    if (
-      minLevel === undefined &&
-      maxLevel === undefined &&
-      !characterIds.length
-    ) {
-      return;
-    }
-
-    const levelConditions: (SQL | undefined)[] = [];
-
-    if (minLevel !== undefined) {
-      levelConditions.push(gte(battleWarriorFilters.lvl, minLevel));
-    }
-
-    if (maxLevel !== undefined) {
-      levelConditions.push(lte(battleWarriorFilters.lvl, maxLevel));
-    }
-
-    if (characterIds.length) {
-      levelConditions.push(
-        notInArray(battleWarriorFilters.originalId, characterIds),
-      );
-    }
-
-    conditions.push(warriorExists(battlesRef, ...levelConditions));
-  };
-
-  const buildFilterConditions = (query: BattleListQuery, userId?: string) =>
-    Effect.gen(function* () {
-      let characterIds = query.characterId ?? [];
-
-      const characterScoped = Boolean(
-        query.result?.length && (characterIds.length || userId),
-      );
-
-      if (query.result?.length && !characterIds.length && userId) {
-        const userChars = yield* drizzle.query.userCharacters.findMany({
+      if (query.result?.length && !characterIds.length) {
+        const characters = yield* drizzle.query.userCharacters.findMany({
           where: { userId, world: query.world || EmptyFilter },
           columns: { characterId: true },
         });
 
-        characterIds = userChars.map((character) => character.characterId);
+        characterIds = characters.map((character) => character.characterId);
       }
 
-      return (battlesRef: typeof battles) => {
-        const conditions: (SQL | undefined)[] = [];
+      const minLevel =
+        query.minLevel !== undefined && query.minLevel > MIN_WARRIOR_LEVEL
+          ? query.minLevel
+          : undefined;
 
-        if (query.world) conditions.push(eq(battlesRef.world, query.world));
+      const maxLevel =
+        query.maxLevel !== undefined && query.maxLevel < MAX_WARRIOR_LEVEL
+          ? query.maxLevel
+          : undefined;
 
-        if (query.userId) conditions.push(eq(battlesRef.userId, query.userId));
+      const solo = query.type?.includes("solo");
+      const group = query.type?.includes("group");
 
-        if (query.public !== undefined)
-          conditions.push(eq(battlesRef.public, query.public));
-
-        const [firstCharacterId, ...otherCharacterIds] = characterIds;
-
-        if (firstCharacterId !== undefined) {
-          conditions.push(
-            otherCharacterIds.length === 0
-              ? eq(battlesRef.characterId, firstCharacterId)
-              : inArray(battlesRef.characterId, characterIds),
-          );
-        }
-
-        if (query.type?.length) {
-          const hasSolo = query.type.includes("solo");
-          const hasGroup = query.type.includes("group");
-
-          if (hasSolo && !hasGroup) {
-            conditions.push(eq(battlesRef.type, "1v1"));
-          } else if (hasGroup && !hasSolo) {
-            conditions.push(not(eq(battlesRef.type, "1v1")));
-          }
-        }
-
-        appendResultConditions(
-          conditions,
-          battlesRef,
-          query,
-          characterIds,
-          characterScoped,
+      return (table: typeof battles) => {
+        const filters = and(
+          query.world ? eq(table.world, query.world) : undefined,
+          query.public !== undefined
+            ? eq(table.public, query.public)
+            : undefined,
+          characterIds.length
+            ? inArray(table.characterId, characterIds)
+            : undefined,
+          solo === group
+            ? undefined
+            : solo
+              ? eq(table.type, "1v1")
+              : ne(table.type, "1v1"),
+          resultFilter(table, query.result, characterIds),
+          query.ph
+            ? warriorExists(
+                table,
+                gt(battleWarriorFilters.ph, 0),
+                characterIds.length
+                  ? inArray(battleWarriorFilters.originalId, characterIds)
+                  : undefined,
+              )
+            : undefined,
+          query.matchmaking !== undefined
+            ? eq(table.matchmaking, query.matchmaking)
+            : undefined,
+          query.startDate
+            ? gte(table.id, firstBattleIdAt(new Date(query.startDate)))
+            : undefined,
+          query.endDate
+            ? lte(table.id, lastBattleIdAt(new Date(query.endDate)))
+            : undefined,
+          query.search
+            ? warriorExists(
+                table,
+                ilike(battleWarriorFilters.name, `%${query.search}%`),
+              )
+            : undefined,
+          minLevel !== undefined || maxLevel !== undefined
+            ? warriorExists(
+                table,
+                minLevel !== undefined
+                  ? gte(battleWarriorFilters.lvl, minLevel)
+                  : undefined,
+                maxLevel !== undefined
+                  ? lte(battleWarriorFilters.lvl, maxLevel)
+                  : undefined,
+                characterIds.length
+                  ? notInArray(battleWarriorFilters.originalId, [
+                      ...characterIds,
+                    ])
+                  : undefined,
+              )
+            : undefined,
         );
-        appendPhCondition(conditions, battlesRef, query, characterIds);
 
-        if (query.matchmaking !== undefined) {
-          conditions.push(eq(battlesRef.matchmaking, query.matchmaking));
-        }
+        const owner = eq(table.userId, userId);
 
-        if (query.startDate) {
-          conditions.push(
-            gte(battlesRef.id, firstBattleIdAt(new Date(query.startDate))),
-          );
-        }
-
-        if (query.endDate) {
-          conditions.push(
-            lte(battlesRef.id, lastBattleIdAt(new Date(query.endDate))),
-          );
-        }
-
-        if (query.search) {
-          conditions.push(
-            warriorExists(
-              battlesRef,
-              ilike(battleWarriorFilters.name, `%${query.search}%`),
-            ),
-          );
-        }
-
-        appendLevelCondition(conditions, battlesRef, query, characterIds);
-
-        return conditions.length ? and(...conditions) : undefined;
+        return and(owner, filters) ?? owner;
       };
-    }).pipe(withAdapterSpan("BattleListFilter_build", "drizzle"));
+    },
+    withAdapterSpan("BattleListFilter_build", "drizzle"),
+  );
 
   return { buildFilterConditions };
 };

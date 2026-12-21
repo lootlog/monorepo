@@ -1,9 +1,12 @@
 import { getBattleTeamPresentation } from "@lootlog/battle-ui/lib/battle-team-presentation";
-import type { Battle, BattleWarrior } from "@/lib/api/battlelog-types";
+import type {
+  BattleListItem,
+  BattleListWarrior,
+} from "@/lib/api/battlelog-types";
 
-export const getBattleTeams = (battle: Battle) => {
+export const getBattleTeams = (battle: BattleListItem) => {
   const { leftTeam, rightTeam, userWarrior } =
-    getBattleTeamPresentation<BattleWarrior>(battle);
+    getBattleTeamPresentation<BattleListWarrior>(battle);
 
   const duel =
     battle.type === "1v1" &&
@@ -16,7 +19,7 @@ export const getBattleTeams = (battle: Battle) => {
   return { leftTeam, rightTeam, userWarrior, duel };
 };
 
-export const formatBattleTeamNames = (team: BattleWarrior[]) => {
+export const formatBattleTeamNames = (team: BattleListWarrior[]) => {
   if (team.length === 0) {
     return "";
   }

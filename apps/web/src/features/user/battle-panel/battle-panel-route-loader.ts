@@ -4,9 +4,8 @@ import {
   normalizeBattlePanelCharacterId,
 } from "@/features/user/battle-panel/battle-panel-search";
 import {
-  getGetBattleDurationQueryOptions,
+  getGetBattleRecordsQueryOptions,
   getGetCombatProfileQueryOptions,
-  getGetCurrentStreakQueryOptions,
   getGetHeadToHeadQueryOptions,
   getGetPhGrowthQueryOptions,
   getGetProfessionWinRateQueryOptions,
@@ -46,8 +45,7 @@ export const prefetchBattleAnalytics = (
 ) =>
   Promise.all([
     prefetchRouteQuery(queryClient, getGetCombatProfileQueryOptions(params)),
-    prefetchRouteQuery(queryClient, getGetCurrentStreakQueryOptions(params)),
-    prefetchRouteQuery(queryClient, getGetBattleDurationQueryOptions(params)),
+    prefetchRouteQuery(queryClient, getGetBattleRecordsQueryOptions(params)),
     prefetchRouteQuery(
       queryClient,
       getGetHeadToHeadQueryOptions({

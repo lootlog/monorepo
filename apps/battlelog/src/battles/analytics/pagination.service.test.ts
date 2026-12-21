@@ -1,14 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
 import { PgliteClient } from "@effect/sql-pglite";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
 import { migrate } from "drizzle-orm/effect-pglite/migrator";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import { createBattleId } from "#src/battles/battle-id";
-import {
-  BattleListMeta,
-  BattlePagination,
-} from "#src/http-api/contracts/shared";
+import { BattlePagination } from "#src/http-api/contracts/shared";
 import { relations } from "#src/database/relations";
 import { battles } from "#src/database/schema";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
@@ -125,11 +122,6 @@ describe("battle list pagination against PostgreSQL", () => {
             result.pagination,
           ),
         ).not.toThrow();
-        expect(() =>
-          Schema.encodeUnknownSync(Schema.toCodecJson(BattleListMeta))({
-            performance: result.performance,
-          }),
-        ).not.toThrow();
       }
     });
   }
@@ -161,18 +153,16 @@ describe("battle list pagination against PostgreSQL", () => {
     expect(budgetedReads).toBe(0);
   });
 
-  it("estimates the total of an unfiltered list from table statistics", async () => {
-    await runtime.runPromise(database.execute(sql`ANALYZE ${battles}`));
-
+  it("reports an exact total for the authenticated owner", async () => {
     const result = await runtime.runPromise(
-      pagination()(() => undefined, {
+      pagination()((table) => eq(table.userId, "owner"), {
         size: 3,
         sortOrder: "desc",
         includeTotal: true,
       }),
     );
 
-    expect(result.pagination.total).toBe(OWNER_BATTLE_OFFSETS.length + 1);
+    expect(result.pagination.total).toBe(OWNER_BATTLE_OFFSETS.length);
   });
 });
 
@@ -185,11 +175,10 @@ describe("battle list count", () => {
       .mockReturnValueOnce(Effect.succeed([{ count: 2 }]));
 
     const paginate = makeBattlePagination(
-      // SAFETY: the count path only reads `findMany`, `select().from().where()` and `execute`.
+      // SAFETY: the count path only reads `findMany` and `select().from().where()`.
       {
         query: { battles: { findMany: () => Effect.succeed([]) } },
         select: () => ({ from: () => ({ where }) }),
-        execute: mock(),
       } as never,
       (effect) => effect,
     ).paginateBattles;

@@ -25,20 +25,6 @@ export const normalizeBattleSubmission = (
   events: normalizeBattleEvents(data.events),
 });
 
-const getLastDefined = <Value>(
-  events: BattleEvent[],
-  getValue: (event: BattleEvent) => Value | undefined,
-): Value | undefined => {
-  for (let index = events.length - 1; index >= 0; index -= 1) {
-    const event = events[index];
-    const value = event && getValue(event);
-
-    if (value !== undefined) return value;
-  }
-
-  return undefined;
-};
-
 export const createBattleSemanticFingerprint = ({
   data,
   userId,
@@ -51,8 +37,19 @@ export const createBattleSemanticFingerprint = ({
     NonNullable<BattleEvent["f"]["w"]>[string]
   >();
 
+  let matchmakingState: BattleEvent["matchmaking_state"];
+  let matchSummary: BattleEvent["match_summary"];
+  const moves: string[] = [];
+
   for (const event of data.events) {
-    for (const [warriorId, warrior] of Object.entries(event.f.w ?? {})) {
+    matchmakingState = event.matchmaking_state ?? matchmakingState;
+    matchSummary = event.match_summary ?? matchSummary;
+
+    for (const move of event.f.m ?? []) moves.push(move);
+
+    if (!event.f.w) continue;
+
+    for (const [warriorId, warrior] of Object.entries(event.f.w)) {
       warriors.set(warriorId, warrior);
     }
   }
@@ -61,12 +58,9 @@ export const createBattleSemanticFingerprint = ({
     accountId: data.accountId,
     characterId: data.characterId,
     matchmaking: data.matchmaking,
-    matchmakingState: getLastDefined(
-      data.events,
-      (event) => event.matchmaking_state,
-    ),
-    matchSummary: getLastDefined(data.events, (event) => event.match_summary),
-    moves: data.events.flatMap((event) => event.f.m ?? []),
+    matchmakingState,
+    matchSummary,
+    moves,
     userId,
     warriors: [...warriors.entries()]
       .sort(([leftId], [rightId]) => leftId.localeCompare(rightId))

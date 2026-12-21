@@ -24,7 +24,6 @@ import { Redis } from "effect/persistence";
 import { ConnectionError, SqlError } from "effect/sql/SqlError";
 import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
 import {
-  battleLegacyIds,
   battles,
   battleSubmissions,
   battleTimelines,
@@ -42,7 +41,7 @@ export type TestApplication = ReturnType<typeof makeBattlelogTestBoundary> & {
 
 export const requestJson = async <S extends Schema.ConstraintDecoder<unknown>>(
   handler: TestApplication["handler"],
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   schema: S,
   expectedStatus: number,
@@ -182,7 +181,6 @@ const clearBattleTables = async () => {
     battleWarriorFilters,
     battleTimelines,
     battleSubmissions,
-    battleLegacyIds,
   ]) {
     await databaseRuntime.runPromise(sharedDatabase.delete(table));
   }

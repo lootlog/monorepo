@@ -24,7 +24,6 @@ import {
 import { makeBattleAnalyticsCache } from "#src/battles/analytics/battle-analytics-cache.service";
 import { makeBattleAnalyticsQuery } from "#src/battles/analytics/battle-analytics-query.service";
 import { makeBattleAnalyticsRead } from "#src/battles/analytics/battle-analytics-read.service";
-import { makeBattleCombatProfileRead } from "#src/battles/analytics/battle-combat-profile-read.service";
 import { makeBattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
 import { makeBattleListFilter } from "#src/battles/catalog/battle-list-filter.service";
 import { makeBattleMetadata } from "#src/battles/catalog/battle-metadata.service";
@@ -71,6 +70,12 @@ export class BattlelogApplication extends Context.Service<
 
       const read = makeBattleReadBudget(drizzle);
 
+      const historyRead = makeBattleReadBudget(drizzle, {
+        concurrency: 2,
+        statementTimeoutMs: 10_000,
+        timeoutMs: 25_000,
+      });
+
       const wrappedRead = makeBattleReadBudget(drizzle, {
         concurrency: 1,
         statementTimeoutMs: 10_000,
@@ -81,13 +86,16 @@ export class BattlelogApplication extends Context.Service<
 
       const analyticsService = makeBattleAnalytics(
         analyticsRead,
-        makeBattleCombatProfileRead(drizzle, queryService),
         cacheService,
         queryService,
         (effect) => read(effect, { consistentSnapshot: true }),
+        {
+          read: (effect) => historyRead(effect, { consistentSnapshot: true }),
+          lockTtlSeconds: 30,
+        },
       );
 
-      const metadataService = makeBattleMetadata(drizzle, redis, read);
+      const metadataService = makeBattleMetadata(drizzle, read);
 
       const battleRecordedFacts = yield* makeOutboxWorker(
         "Battle recorded",

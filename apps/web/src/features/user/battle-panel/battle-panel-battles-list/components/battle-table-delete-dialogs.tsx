@@ -1,4 +1,4 @@
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { useTranslation } from "react-i18next";
 
@@ -11,7 +11,7 @@ type BattleTableDeleteDialogsProps = {
   onSingleDelete: () => Promise<void>;
   onSingleDeleteOpenChange: (open: boolean) => void;
   selectedCount: number;
-  singleDeleteBattle: Battle | null;
+  singleDeleteBattle: BattleListItem | null;
 };
 
 export const BattleTableDeleteDialogs = ({

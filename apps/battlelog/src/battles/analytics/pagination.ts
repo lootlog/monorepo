@@ -13,17 +13,6 @@ export const CursorPaginationSchema = Schema.Struct({
 
 export type CursorPagination = DeepMutable<typeof CursorPaginationSchema.Type>;
 
-export interface PaginationResult<T> {
-  data: T[];
-  pagination: CursorPagination;
-  performance: {
-    queryTime: number;
-    countTime?: number;
-    totalItems?: number;
-    estimatedTotal?: boolean;
-  };
-}
-
 export interface PaginationOptions {
   sortOrder: SortOrder;
   includeTotal: boolean;

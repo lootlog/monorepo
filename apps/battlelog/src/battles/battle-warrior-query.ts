@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, exists, sql, type SQL } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, QueryBuilder } from "drizzle-orm/pg-core";
 import {
   battleWarriorFilters,
   battleWarriors,
@@ -14,16 +14,22 @@ export const selectedWarriorOrder = (
   asc(warriors.originalId),
 ];
 
+const query = new QueryBuilder();
+
 export const warriorExists = (
   battlesRef: typeof battles,
   ...conditions: (SQL | undefined)[]
 ) =>
-  exists(sql`(
-    SELECT 1 FROM ${battleWarriorFilters}
-    WHERE ${and(
-      eq(battleWarriorFilters.userId, battlesRef.userId),
-      eq(battleWarriorFilters.battleId, battlesRef.id),
-      ...conditions,
-    )}
-    OFFSET 0
-  )`);
+  exists(
+    query
+      .select({ one: sql`1` })
+      .from(battleWarriorFilters)
+      .where(
+        and(
+          eq(battleWarriorFilters.userId, battlesRef.userId),
+          eq(battleWarriorFilters.battleId, battlesRef.id),
+          ...conditions,
+        ),
+      )
+      .offset(0),
+  );

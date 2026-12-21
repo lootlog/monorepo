@@ -46,11 +46,9 @@ export type BattleDeduplicationStore = Pick<
 
 export const makeBattleDeduplication = (
   redisService: BattleDeduplicationStore,
-  deduplicationTiming: BattleDeduplicationTiming,
+  timing: BattleDeduplicationTiming,
 ) => {
-  const requireBattleDeduplicationRedis = <Result, E>(
-    operation: Effect.Effect<Result, E>,
-  ) => {
+  const requireRedis = <Result, E>(operation: Effect.Effect<Result, E>) => {
     return operation.pipe(
       withAdapterSpan("Battles_deduplicationRedis", "battlelog-infrastructure"),
       Effect.tapError((error) =>
@@ -65,24 +63,7 @@ export const makeBattleDeduplication = (
     );
   };
 
-  const throwIfBattleDeduplicationTimedOut = (deadline: number) => {
-    return Clock.currentTimeMillis.pipe(
-      Effect.flatMap((now) =>
-        now >= deadline
-          ? Effect.fail(
-              new DependencyUnavailableError(
-                "Battle deduplication timed out; retry the request",
-              ),
-            )
-          : Effect.void,
-      ),
-    );
-  };
-
-  const releaseBattleDeduplicationLock = (
-    lockKey: string,
-    lockToken: string,
-  ) => {
+  const releaseLock = (lockKey: string, lockToken: string) => {
     return redisService
       .evalScript<number>(
         RELEASE_BATTLE_DEDUPLICATION_LOCK_SCRIPT,
@@ -98,19 +79,19 @@ export const makeBattleDeduplication = (
       );
   };
 
-  const runWithRenewedBattleDeduplicationLock = <Result>(
+  const withRenewal = <Result, E>(
     lockKey: string,
     lockToken: string,
-    operation: Effect.Effect<Result, unknown>,
+    operation: Effect.Effect<Result, E>,
   ) => {
     const renewal = Effect.forever(
-      Effect.sleep(`${deduplicationTiming.lockRefreshIntervalMs} millis`).pipe(
+      Effect.sleep(`${timing.lockRefreshIntervalMs} millis`).pipe(
         Effect.andThen(
-          requireBattleDeduplicationRedis(
+          requireRedis(
             redisService.evalScript<number>(
               EXTEND_BATTLE_DEDUPLICATION_LOCK_SCRIPT,
               [lockKey],
-              [lockToken, deduplicationTiming.lockTtlSeconds],
+              [lockToken, timing.lockTtlSeconds],
             ),
           ),
         ),
@@ -131,85 +112,60 @@ export const makeBattleDeduplication = (
     return Effect.raceFirst(Effect.uninterruptible(operation), renewal);
   };
 
-  const runBattleCreationSingleFlight = (
+  const runBattleCreationSingleFlight = Effect.fnUntraced(function* <E, E2>(
     semanticFingerprint: string,
-    createBattle: () => Effect.Effect<CreateBattleResult, unknown>,
-    reconcileCachedBattle: (
-      result: CreateBattleResult,
-    ) => Effect.Effect<void, unknown>,
-  ) => {
+    create: Effect.Effect<CreateBattleResult, E>,
+    reconcile: (result: CreateBattleResult) => Effect.Effect<void, E2>,
+  ) {
     const cacheKey = `battle-submission:${semanticFingerprint}`;
     const lockKey = `${cacheKey}:lock`;
+    const deadline = (yield* Clock.currentTimeMillis) + timing.waitTimeoutMs;
 
-    const attempt = (
-      deadline?: number,
-    ): Effect.Effect<CreateBattleResult, unknown> =>
-      Effect.gen(function* () {
-        const currentTime = yield* Clock.currentTimeMillis;
+    const readCached = requireRedis(
+      redisService.getJson(cacheKey, CreateBattleResultCodec),
+    ).pipe(Effect.tap((result) => (result ? reconcile(result) : Effect.void)));
 
-        const activeDeadline =
-          deadline ?? currentTime + deduplicationTiming.waitTimeoutMs;
+    const createIfMissing = Effect.gen(function* () {
+      const cached = yield* readCached;
 
-        const cachedResult = yield* requireBattleDeduplicationRedis(
-          redisService.getJson(cacheKey, CreateBattleResultCodec),
+      if (cached) return cached;
+
+      const result = yield* create;
+
+      yield* requireRedis(
+        redisService.setJson(cacheKey, result, timing.cacheTtlSeconds),
+      );
+
+      return result;
+    });
+
+    while (true) {
+      const cached = yield* readCached;
+
+      if (cached) return cached;
+
+      if ((yield* Clock.currentTimeMillis) >= deadline) {
+        return yield* new DependencyUnavailableError(
+          "Battle deduplication timed out; retry the request",
         );
+      }
 
-        if (cachedResult) {
-          yield* reconcileCachedBattle(cachedResult);
+      const token = crypto.randomUUID();
 
-          return cachedResult;
-        }
+      const result = yield* Effect.acquireUseRelease(
+        requireRedis(redisService.setNX(lockKey, token, timing.lockTtlSeconds)),
+        (acquired) =>
+          acquired
+            ? withRenewal(lockKey, token, createIfMissing)
+            : Effect.succeed(null),
+        (acquired) => (acquired ? releaseLock(lockKey, token) : Effect.void),
+      );
 
-        yield* throwIfBattleDeduplicationTimedOut(activeDeadline);
+      if (result) return result;
 
-        const lockToken = crypto.randomUUID();
-
-        const lockAcquired = yield* requireBattleDeduplicationRedis(
-          redisService.setNX(
-            lockKey,
-            lockToken,
-            deduplicationTiming.lockTtlSeconds,
-          ),
-        );
-
-        if (lockAcquired) {
-          return yield* runWithRenewedBattleDeduplicationLock(
-            lockKey,
-            lockToken,
-            Effect.gen(function* () {
-              const cachedAfterLock = yield* requireBattleDeduplicationRedis(
-                redisService.getJson(cacheKey, CreateBattleResultCodec),
-              );
-
-              if (cachedAfterLock) {
-                yield* reconcileCachedBattle(cachedAfterLock);
-
-                return cachedAfterLock;
-              }
-
-              const result = yield* createBattle();
-              yield* requireBattleDeduplicationRedis(
-                redisService.setJson(
-                  cacheKey,
-                  result,
-                  deduplicationTiming.cacheTtlSeconds,
-                ),
-              );
-
-              return result;
-            }),
-          ).pipe(
-            Effect.ensuring(releaseBattleDeduplicationLock(lockKey, lockToken)),
-          );
-        }
-
-        yield* Effect.sleep(`${deduplicationTiming.waitIntervalMs} millis`);
-
-        return yield* attempt(activeDeadline);
-      });
-
-    return attempt();
-  };
+      yield* Effect.sleep(`${timing.waitIntervalMs} millis`);
+    }
+  });
 
   return { runBattleCreationSingleFlight };
 };

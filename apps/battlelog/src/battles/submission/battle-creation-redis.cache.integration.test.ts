@@ -1,7 +1,6 @@
 import { waitFor } from "@lootlog/database/wait-for";
 import { userCharacters } from "#src/database/schema";
 import { makeBattleAnalyticsRead } from "../analytics/battle-analytics-read.service.js";
-import { makeBattleCombatProfileRead } from "../analytics/battle-combat-profile-read.service.js";
 import { expect, it } from "bun:test";
 import { CacheFillTimeoutError } from "@lootlog/database/redis-cache-fill";
 import { Cause, Effect, Exit } from "effect";
@@ -93,49 +92,6 @@ it("invalidates only the user's cache generation and cannot restore a stale in-f
       ),
     ),
   ).toBe(5);
-});
-
-it("reloads corrupted metadata cache and shares invalidation with analytics", async () => {
-  await integration.runtime.runPromise(
-    integration.services.redis.set(
-      "battle-cache-generation:owner",
-      "test-generation",
-    ),
-  );
-
-  const key =
-    "battle-cache:v4:owner:test-generation:battle-characters:list:owner";
-
-  await integration.runtime.runPromise(
-    integration.services.redis.set(key, "{broken-json", 300),
-  );
-  expect(
-    await integration.runtime.runPromise(
-      integration.services.metadata.getUserCharacters("owner"),
-    ),
-  ).toEqual({ characters: [] });
-  await integration.pool.query(
-    `INSERT INTO user_characters (id, "userId", "characterId", name, world) VALUES ('new-uc','owner','hero','Hero','world')`,
-  );
-  await integration.runtime.runPromise(
-    integration.services.cache.invalidateUserAnalytics("owner"),
-  );
-  expect(
-    await integration.runtime.runPromise(
-      integration.services.metadata.getUserCharacters("owner"),
-    ),
-  ).toEqual({
-    characters: [
-      {
-        id: "hero",
-        name: "Hero",
-        world: "world",
-        icon: "",
-        lvl: null,
-        prof: null,
-      },
-    ],
-  });
 });
 
 it("coalesces concurrent analytics fills and retries factory failures without caching them", async () => {
@@ -379,7 +335,7 @@ it("interrupts a coalesced analytics factory and permits a subsequent fill", asy
     integration.services.redis.get("battle-cache-generation:abort"),
   );
 
-  const key = `battle-cache:v4:abort:${generation}:summary`;
+  const key = `battle-cache:v5:abort:${generation}:summary`;
   expect(
     await integration.runtime.runPromise(integration.services.redis.get(key)),
   ).toBeNull();
@@ -430,7 +386,6 @@ it("does not cache an older snapshot's character list under a newly invalidated 
 
   const analytics = makeBattleAnalytics(
     makeBattleAnalyticsRead(database, queryModule),
-    makeBattleCombatProfileRead(database, queryModule),
     integration.services.cache,
     queryModule,
     read,
@@ -439,7 +394,7 @@ it("does not cache an older snapshot's character list under a newly invalidated 
   const owner = "snapshot-owner";
 
   const oldRead = integration.runtime.runPromise(
-    analytics.getBattleAnalytics({}, owner),
+    analytics.getCombatProfile({}, owner),
   );
 
   try {
@@ -448,13 +403,13 @@ it("does not cache an older snapshot's character list under a newly invalidated 
       integration.services.battles.createBattle({ data, userId: owner }),
     );
     resume.resolve();
-    expect((await oldRead).totalBattles).toBe(0);
+    expect((await oldRead).summary.totalBattles).toBe(0);
     expect(
       (
         await integration.runtime.runPromise(
-          analytics.getBattleAnalytics({}, owner),
+          analytics.getCombatProfile({}, owner),
         )
-      ).totalBattles,
+      ).summary.totalBattles,
     ).toBe(1);
   } finally {
     resume.resolve();

@@ -4,7 +4,6 @@ import { Effect } from "effect";
 import { chunk } from "es-toolkit";
 import type { DrizzleDatabase } from "#src/database/database";
 import {
-  battleLegacyIds,
   battles,
   battleSubmissions,
   battleTimelines,
@@ -21,7 +20,7 @@ type DeletionTransaction = Parameters<
 >[0];
 
 export const makeBattleDeletion = (
-  database: Pick<DrizzleDatabase, "select" | "delete" | "transaction">,
+  database: Pick<DrizzleDatabase, "transaction">,
   analytics: Pick<BattleAnalytics, "invalidateAnalyticsCache">,
 ) => {
   const removeBattles = (
@@ -36,13 +35,18 @@ export const makeBattleDeletion = (
         );
 
       yield* transaction.execute(
-        sql`SELECT set_config('timescaledb.max_tuples_decompressed_per_dml_transaction', '0', true)`,
+        sql`SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0`,
       );
 
       const removed = yield* transaction
         .delete(battles)
         .where(owned(battles, battles.id))
-        .returning({ battleId: battles.id, userId: battles.userId });
+        .returning({ battleId: battles.id });
+
+      if (owner.battleId && removed.length === 0)
+        return yield* new ResourceNotFoundError(
+          `Battle with ID ${owner.battleId} not found`,
+        );
 
       for (const batch of chunk(removed, 1_000)) {
         const battleIds = batch.map((row) => row.battleId);
@@ -50,9 +54,6 @@ export const makeBattleDeletion = (
         yield* transaction
           .delete(battleWarriors)
           .where(inArray(battleWarriors.battleId, battleIds));
-        yield* transaction
-          .delete(battleLegacyIds)
-          .where(inArray(battleLegacyIds.battleId, battleIds));
       }
 
       yield* transaction
@@ -65,41 +66,17 @@ export const makeBattleDeletion = (
         .delete(battleSubmissions)
         .where(owned(battleSubmissions, battleSubmissions.battleId));
 
-      return removed;
+      return removed.length;
     });
 
   const deleteBattle = Effect.fn("BattleDeletion.deleteBattle")(function* (
     battleId: string,
+    userId: string,
   ) {
-    const userId = yield* database.transaction((transaction) =>
-      Effect.gen(function* () {
-        const [battle] = yield* transaction
-          .select({ userId: battles.userId })
-          .from(battles)
-          .where(eq(battles.id, battleId));
-
-        const removed = battle
-          ? yield* removeBattles(transaction, {
-              userId: battle.userId,
-              battleId,
-            })
-          : [];
-
-        const [removedBattle] = removed;
-
-        if (!removedBattle) {
-          return yield* new ResourceNotFoundError(
-            `Battle with ID ${battleId} not found`,
-          );
-        }
-
-        return removedBattle.userId;
-      }),
+    yield* database.transaction((transaction) =>
+      removeBattles(transaction, { userId, battleId }),
     );
-
     yield* analytics.invalidateAnalyticsCache(userId);
-
-    return { message: "Battle deleted successfully" };
   });
 
   const deleteUserBattles = Effect.fn("BattleDeletion.deleteUserBattles")(
@@ -122,7 +99,7 @@ export const makeBattleDeletion = (
 
       yield* analytics.invalidateAnalyticsCache(userId);
 
-      return { deletedCount: removed.length };
+      return { deletedCount: removed };
     },
   );
 

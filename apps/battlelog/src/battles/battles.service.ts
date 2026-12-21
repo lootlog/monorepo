@@ -46,26 +46,9 @@ export const makeBattles = (
     battleListFilterService,
   );
 
-  const timelineRead = makeBattleTimelineRead(drizzle, redisService, catalog);
+  const timelineRead = makeBattleTimelineRead(drizzle);
 
-  return {
-    createBattle: creation.createBattle,
-
-    getDashboardBattles: catalog.getDashboardBattles,
-    getBattleFromDatabase: catalog.getBattleFromDatabase,
-    getPublicBattle: catalog.getPublicBattle,
-    updateBattle: catalog.updateBattle,
-    resolveBattleId: catalog.resolveBattleId,
-    assertBattleOwner: catalog.assertBattleOwner,
-
-    getBattleRawData: timelineRead.getBattleRawData,
-    getBattleTimeline: timelineRead.getBattleTimeline,
-    getPublicBattleRaw: timelineRead.getPublicBattleRaw,
-    getPublicBattleTimeline: timelineRead.getPublicBattleTimeline,
-
-    deleteUserBattles: deletion.deleteUserBattles,
-    deleteBattle: deletion.deleteBattle,
-  };
+  return { ...creation, ...catalog, ...timelineRead, ...deletion };
 };
 
 export type Battles = ReturnType<typeof makeBattles>;

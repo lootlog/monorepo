@@ -37,14 +37,12 @@ const hero = {
   lightningDamage: 0,
   poisonDamageTaken: 0,
   woundDamageTaken: 0,
-  critWoundDamageTaken: 0,
 };
 
 const rival = { ...hero, name: "Rival" };
 
 const page = {
   pagination: { size: 5, hasNext: false, hasPrev: false },
-  meta: { performance: { queryTime: 1 } },
 };
 
 const opponent = {
@@ -53,8 +51,6 @@ const opponent = {
   opponentProf: rival.prof,
   opponentLvl: rival.lvl,
   lastBattleResult: "lost",
-  lastBattleUserWarrior: hero,
-  lastBattleOpponentWarrior: rival,
   totalBattles: 5,
   opponentId: "19",
   wins: 2,
@@ -71,7 +67,6 @@ function results(...winners: string[]) {
       createdAt: opponent.lastBattleDate,
       duration: 12,
       winner,
-      loser: winner === hero.name ? rival.name : hero.name,
       hasFlee: false,
       matchmaking: index === 0,
       ratingDelta: null,

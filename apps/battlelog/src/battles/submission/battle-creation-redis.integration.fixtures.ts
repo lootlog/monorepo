@@ -1,7 +1,6 @@
 import { redisCommandCalls } from "@lootlog/database/redis-command-calls";
 import { waitFor } from "@lootlog/database/wait-for";
 import { makeBattleAnalyticsRead } from "#src/battles/analytics/battle-analytics-read.service";
-import { makeBattleCombatProfileRead } from "#src/battles/analytics/battle-combat-profile-read.service";
 import { afterAll, beforeAll, beforeEach } from "bun:test";
 import { BunRedis } from "@effect/platform-bun";
 import type { PgClient } from "@effect/sql-pg";
@@ -96,7 +95,6 @@ const createServices = () =>
 
       const analytics = makeBattleAnalytics(
         makeBattleAnalyticsRead(database, queryModule),
-        makeBattleCombatProfileRead(database, queryModule),
         cache,
         queryModule,
         (operation) => read(operation, { consistentSnapshot: true }),
@@ -108,7 +106,7 @@ const createServices = () =>
         makeBattlePagination(database, read),
         analytics,
         makeBattleListFilter(database),
-        makeBattleMetadata(database, redis, read),
+        makeBattleMetadata(database, read),
         {
           cacheTtlSeconds: 10,
           lockTtlSeconds: 1,
@@ -124,7 +122,7 @@ const createServices = () =>
         redisApi,
         cache,
         analytics,
-        metadata: makeBattleMetadata(database, redis, read),
+        metadata: makeBattleMetadata(database, read),
       };
     }),
   );
@@ -173,7 +171,7 @@ export const useBattleRedisIntegration = () => {
 
   beforeEach(async () => {
     await integration.pool.query(
-      "TRUNCATE battles, battle_warriors, battle_warrior_filters, battle_timelines, battle_submissions, battle_legacy_ids, user_characters",
+      "TRUNCATE battles, battle_warriors, battle_warrior_filters, battle_timelines, battle_submissions, user_characters",
     );
     await integration.runtime.runPromise(
       integration.services.redisApi.send("FLUSHDB"),

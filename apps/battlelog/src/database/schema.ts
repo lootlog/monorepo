@@ -116,11 +116,6 @@ export const battleTimelines = pgTable(
   ],
 );
 
-export const battleLegacyIds = pgTable("battle_legacy_ids", {
-  legacyId: text("legacyId").primaryKey(),
-  battleId: uuid("battleId").notNull().unique("battle_legacy_ids_battleId_key"),
-});
-
 export const userCharacters = pgTable(
   "user_characters",
   {
@@ -279,6 +274,14 @@ export const battleWarriors = pgTable(
       name: "battle_warriors_pkey",
       columns: [table.battleId, table.originalId],
     }),
+    index("battle_warriors_combat_profile_idx").on(
+      table.originalId,
+      table.battleId,
+      table.turns,
+      table.turnsLost,
+      table.damageDealtAfterDefensive,
+      table.prof,
+    ),
   ],
 );
 

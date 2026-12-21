@@ -164,6 +164,7 @@
         "@effect/sql-pg": "catalog:",
         "@lootlog/battle-processor": "workspace:*",
         "@lootlog/database": "workspace:*",
+        "@lootlog/datetime": "workspace:*",
         "@lootlog/instrumentation": "workspace:*",
         "@lootlog/messaging": "workspace:*",
         "@lootlog/protocol": "workspace:*",

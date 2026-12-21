@@ -1,7 +1,8 @@
-const BATTLE_ID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+import { Schema } from "effect";
 
-export const isBattleId = (value: string) => BATTLE_ID_PATTERN.test(value);
+export const BattleId = Schema.String.check(Schema.isUUID(7));
+
+export const isBattleId = Schema.is(BattleId);
 
 export const createBattleId = (now: number) => ({
   id: Bun.randomUUIDv7("hex", now),

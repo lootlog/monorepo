@@ -35,7 +35,11 @@ it("toggles visibility, serves public links and deletes battles stored in compre
   ).toEqual([{ uncompressed: 0 }]);
 
   await integration.runtime.runPromise(
-    integration.services.battles.updateBattle(kept.battleId, { public: true }),
+    integration.services.battles.updateBattle(
+      kept.battleId,
+      { public: true },
+      userId,
+    ),
   );
 
   const visible = await integration.runtime.runPromise(
@@ -51,7 +55,7 @@ it("toggles visibility, serves public links and deletes battles stored in compre
   );
 
   await integration.runtime.runPromise(
-    integration.services.battles.deleteBattle(removed.battleId),
+    integration.services.battles.deleteBattle(removed.battleId, userId),
   );
   expect(
     (

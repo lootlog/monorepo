@@ -24,8 +24,6 @@ const BATTLE_IDS = {
   other: "01a10000-0000-7000-8000-000000000003",
 };
 
-const LEGACY_ONE = "legacy-one";
-
 const battleName = (id: string) =>
   Object.entries(BATTLE_IDS).find(([, battleId]) => battleId === id)?.[0] ?? id;
 
@@ -68,12 +66,11 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await pool.query(
-    "TRUNCATE battles, battle_warriors, battle_warrior_filters, battle_timelines, battle_submissions, battle_legacy_ids, user_characters, weapon_kills",
+    "TRUNCATE battles, battle_warriors, battle_warrior_filters, battle_timelines, battle_submissions, user_characters, weapon_kills",
   );
   await pool.query(`INSERT INTO battles (id, "createdAt", "userId", "accountId", "characterId", world, duration, type, winner, loser, "winningTeam", "losingTeam", public)
     SELECT id, battle_id_created_at(id), owner, 'account', 'character', 'world', 1, 'pvp', 'winner', 'loser', 1, 2, true
     FROM (VALUES ('${BATTLE_IDS.one}'::uuid, 'owner'), ('${BATTLE_IDS.two}'::uuid, 'owner'), ('${BATTLE_IDS.other}'::uuid, 'other-owner')) AS seed(id, owner);
-    INSERT INTO battle_legacy_ids ("legacyId", "battleId") VALUES ('${LEGACY_ONE}', '${BATTLE_IDS.one}');
     INSERT INTO user_characters (id, "userId", "characterId", name, world) VALUES ('character', 'owner', 'character', 'name', 'world');
     INSERT INTO weapon_kills (world, "characterId", "killFingerprint", "itemId", "userId") VALUES ('world', 'character', 'owner-kill', 'item', 'owner'), ('world', 'character', 'other-kill', 'item', 'other-owner');
     INSERT INTO battle_warriors ("battleId", "originalId", name, lvl, prof, icon, team, turns)
@@ -103,16 +100,14 @@ for (const mode of ["single", "user"] as const) {
           invalidateAnalyticsCache: () => Effect.void,
         });
 
-        if (mode === "single") yield* deletion.deleteBattle(BATTLE_IDS.one);
+        if (mode === "single")
+          yield* deletion.deleteBattle(BATTLE_IDS.one, "owner");
         else yield* deletion.deleteUserBattles("owner");
       }),
     );
 
     expect(await storedBattles()).toEqual(
       mode === "single" ? ["two", "other"] : ["other"],
-    );
-    expect((await pool.query("SELECT * FROM battle_legacy_ids")).rows).toEqual(
-      [],
     );
 
     if (mode === "user")

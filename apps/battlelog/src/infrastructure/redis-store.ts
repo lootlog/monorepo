@@ -67,17 +67,6 @@ export const makeRedisStore = (redis: Redis.Redis["Service"]) => {
     setNX,
     evalScript,
     getOrSetJson,
-    expire: (key: string, ttlSeconds: number) =>
-      redis.send<number>("EXPIRE", key, String(ttlSeconds)),
-    zremrangebyscore: (key: string, min: number | "-inf", max: number) =>
-      redis.send<number>("ZREMRANGEBYSCORE", key, String(min), String(max)),
-    zadd: (key: string, score: number, member: string) =>
-      redis.send<number>("ZADD", key, String(score), member),
-    zcard: (key: string) => redis.send<number>("ZCARD", key),
-    zrange: (key: string, start: number, stop: number) =>
-      redis.send<string[]>("ZRANGE", key, String(start), String(stop)),
-    zrem: (key: string, ...members: string[]) =>
-      redis.send<number>("ZREM", key, ...members),
   };
 };
 

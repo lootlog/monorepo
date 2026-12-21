@@ -40,9 +40,6 @@ export const formatStatisticsDay = (date: string) =>
 export const formatStatisticsHour = (instant: string) =>
   getHourFormatter(MARGONEM_TIME_ZONE).format(new Date(instant));
 
-export const formatStatisticsInstantDay = (instant: string) =>
-  getDayMonthFormatter(MARGONEM_TIME_ZONE).format(new Date(instant));
-
 export const formatStatisticsDateHour = (instant: string) =>
   getDateHourFormatter(MARGONEM_TIME_ZONE).format(new Date(instant));
 

@@ -1,0 +1,43 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0bb79eea-8b83-4da2-8d26-a69f35c7316b",
+  "prevIds": ["29787155-7be8-45f7-b363-5b69761d4df3"],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "battle_legacy_ids"],
+      "writes": [
+        "s|tbl|public.battle_legacy_ids",
+        "n|tbl|public.battle_legacy_ids",
+        "e|tbl|public.battle_legacy_ids",
+        "n|rel|public.battle_legacy_ids",
+        "n|type|public.battle_legacy_ids"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"battle_legacy_ids\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"battle_legacy_ids\",\"legacyId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"battle_legacy_ids\",\"battleId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"battle_legacy_ids\",\"battle_legacy_ids_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"battle_legacy_ids\",\"battle_legacy_ids_battleId_key\"]"
+    }
+  ]
+}

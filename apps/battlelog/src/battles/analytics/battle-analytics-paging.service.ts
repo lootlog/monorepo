@@ -1,7 +1,8 @@
-import type {
-  InMemoryPaginationOptions,
-  InMemoryPaginationResult,
-} from "#src/battles/analytics/battle-analytics.types";
+type InMemoryPaginationOptions = {
+  cursor?: string | undefined;
+  includeTotal?: boolean | undefined;
+  size?: number | undefined;
+};
 
 const encodeCursor = (index: number): string =>
   Buffer.from(index.toString()).toString("base64");
@@ -20,11 +21,9 @@ const decodeCursor = (cursor: string | undefined): number => {
 };
 
 export const battleAnalyticsPaging = {
+  decodeCursor,
   getPage,
-  paginate<TRecord>(
-    records: TRecord[],
-    options: InMemoryPaginationOptions,
-  ): InMemoryPaginationResult<TRecord> {
+  paginate<TRecord>(records: TRecord[], options: InMemoryPaginationOptions) {
     const page = getPage(records.length, options);
 
     return {
@@ -33,7 +32,6 @@ export const battleAnalyticsPaging = {
         page.startIndex + page.pagination.size,
       ),
       pagination: page.pagination,
-      totalRecords: page.totalRecords,
     };
   },
 };
@@ -47,7 +45,6 @@ function getPage(totalRecords: number, options: InMemoryPaginationOptions) {
 
   return {
     startIndex,
-    totalRecords,
     pagination: {
       size,
       hasNext,
