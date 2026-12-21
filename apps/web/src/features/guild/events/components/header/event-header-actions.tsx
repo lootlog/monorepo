@@ -79,7 +79,9 @@ export const EventHeaderActions = ({
       loading={isPinPending(event.id)}
       aria-pressed={eventIsPinned}
       data-active={eventIsPinned || undefined}
-      disabled={!eventId || !isEventActive || isPinPending(event.id)}
+      disabled={
+        !eventId || (!isEventActive && !eventIsPinned) || isPinPending(event.id)
+      }
       title={pinActionLabel}
       onClick={() => togglePin(event)}
     >

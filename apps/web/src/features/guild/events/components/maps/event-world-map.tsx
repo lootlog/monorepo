@@ -349,7 +349,7 @@ export function EventWorldMap({
                       .map((record) => (
                         <span
                           key={record.kind + record.userId}
-                          className="text-xs text-muted-foreground"
+                          className="wrap-anywhere text-xs tabular-nums text-muted-foreground"
                         >
                           {t(`events.atlas.${record.kind}`)} · {record.name} ·{" "}
                           {new Date(record.at).toLocaleTimeString(
@@ -357,12 +357,13 @@ export function EventWorldMap({
                           )}
                         </span>
                       ))}
-                    <span className="text-muted-foreground">
+                    <span className="wrap-anywhere text-muted-foreground">
                       {active.assignedMembers.map((m) => m.name).join(", ")}
                     </span>
                     {hero.guardMode !== "AUTOMATIC" && canJoinEvent(policy) && (
                       <Button
                         className="ml-auto"
+                        variant={mine ? "outline" : "default"}
                         size="sm"
                         disabled={!mine && disabled}
                         onClick={() =>

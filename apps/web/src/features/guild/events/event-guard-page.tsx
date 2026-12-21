@@ -7,7 +7,8 @@ import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { useMediaQuery } from "usehooks-ts";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { MapPin } from "lucide-react";
+import { MapPin, LayoutGrid } from "lucide-react";
+import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
@@ -20,7 +21,7 @@ import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
 import { useEventPresence } from "./hooks/socket/use-event-presence";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import { useSelfAssignment } from "./hooks/mutations/use-self-assignment";
-import { EventDetailSkeleton } from "./event-detail-skeleton";
+import { EventGuardSkeleton } from "./event-guard-skeleton";
 import { getMapStatus } from "./components/maps/map-status";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
 import { GuardSection } from "./components/maps/guard-section";
@@ -61,7 +62,7 @@ export function EventGuardPage() {
   const actions = useSelfAssignment(routeParams.guildId, routeParams.eventId);
 
   if (isLoading || maps.isLoading || timers.isLoading)
-    return <EventDetailSkeleton />;
+    return <EventGuardSkeleton />;
 
   if (error || !event || !maps.data || maps.error || timers.error)
     return (
@@ -138,6 +139,36 @@ export function EventGuardPage() {
     ];
   });
 
+  const clearFilters = () => {
+    setSearch("");
+    setFilter("all");
+  };
+
+  const controls = (
+    <>
+      <EventSelect
+        icon={MapPin}
+        label={t("events.guard.filter")}
+        defaultValue="all"
+        value={filter}
+        values={filters}
+        onChange={setFilter}
+        describe={(item) => t(`events.guard.${item}`)}
+      />
+      {wide && (
+        <EventSelect
+          icon={LayoutGrid}
+          label={t("events.guard.view")}
+          defaultValue="list"
+          value={layout}
+          values={layouts}
+          onChange={setLayout}
+          describe={(item) => t(`events.guard.${item}`)}
+        />
+      )}
+    </>
+  );
+
   return (
     <ScrollArea data-under-top-bar className="h-full">
       <EventHeader tab="guard" />
@@ -151,31 +182,36 @@ export function EventGuardPage() {
             placeholder={t("events.guard.search")}
           />
         }
-        filters={
-          <>
-            <EventSelect
-              label={t("events.guard.filter")}
-              value={filter}
-              values={filters}
-              onChange={setFilter}
-              describe={(item) => t(`events.guard.${item}`)}
-            />
-            {wide && (
-              <EventSelect
-                label={t("events.guard.view")}
-                value={layout}
-                values={layouts}
-                onChange={setLayout}
-                describe={(item) => t(`events.guard.${item}`)}
-              />
-            )}
-          </>
+        filters={controls}
+        stackedFilters={controls}
+        chips={
+          filter === "all"
+            ? []
+            : [
+                {
+                  id: "map",
+                  label: t(`events.guard.${filter}`),
+                  onRemove: () => setFilter("all"),
+                },
+              ]
         }
+        clearFiltersLabel={t("common.actions.clearFilters")}
+        onClearFilters={clearFilters}
+        scrollResetKey={JSON.stringify([search, filter, layout])}
       >
         {targets.length ? (
           targets
         ) : (
-          <EmptyState icon={MapPin} compact title={t("events.guard.empty")} />
+          <EmptyState
+            icon={MapPin}
+            compact
+            action={
+              query || filter !== "all" ? (
+                <ClearFiltersButton onClear={clearFilters} />
+              ) : undefined
+            }
+            title={t("events.guard.empty")}
+          />
         )}
       </ResultsSurface>
     </ScrollArea>

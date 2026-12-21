@@ -47,7 +47,7 @@ export const ScoringSimulatorManualInputs = ({
       <p className="rounded-lg bg-muted/40 p-3 text-xs leading-snug text-muted-foreground">
         {t("events.scoring.simulator.manualNote")}
       </p>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+      <div className="grid grid-cols-2 gap-3 *:row-span-2 *:grid-rows-subgrid">
         <ScoringField
           label={t("events.scoring.simulator.trackingPercent")}
           htmlFor={`${fieldId}-trackingPercent`}
@@ -240,28 +240,29 @@ export const ScoringSimulatorManualInputs = ({
             />
           </div>
         </ScoringField>
+        {(["concurrentMaps", "concurrentCharacters"] as const).map((factor) => (
+          <ScoringField
+            key={factor}
+            label={t("events.scoring.factor." + factor)}
+            htmlFor={fieldId + factor}
+          >
+            <Input
+              id={fieldId + factor}
+              type="number"
+              min={0}
+              step={1}
+              className="tabular-nums"
+              value={simulator.peaks[factor]}
+              onChange={(event) =>
+                simulator.setPeaks({
+                  ...simulator.peaks,
+                  [factor]: Number(event.target.value),
+                })
+              }
+            />
+          </ScoringField>
+        ))}
       </div>
-      {(["concurrentMaps", "concurrentCharacters"] as const).map((factor) => (
-        <ScoringField
-          key={factor}
-          label={t("events.scoring.factor." + factor)}
-          htmlFor={fieldId + factor}
-        >
-          <Input
-            id={fieldId + factor}
-            type="number"
-            min={0}
-            step={1}
-            value={simulator.peaks[factor]}
-            onChange={(event) =>
-              simulator.setPeaks({
-                ...simulator.peaks,
-                [factor]: Number(event.target.value),
-              })
-            }
-          />
-        </ScoringField>
-      ))}
       <ScoringEvidenceFields
         evidence={simulator.evidence}
         onChange={simulator.setEvidence}

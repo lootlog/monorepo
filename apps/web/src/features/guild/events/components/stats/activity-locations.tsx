@@ -28,9 +28,10 @@ export function ActivityLocations({
         {report.targets.map((row) => (
           <div
             key={row.heroId}
-            className="grid gap-2 border-t pt-3 sm:grid-cols-2 xl:grid-cols-6"
+            className="grid items-center gap-2 border-t pt-3 tabular-nums wrap-anywhere sm:grid-cols-2 xl:grid-cols-6"
           >
             <ChevronLink
+              className="max-w-full"
               render={
                 <Link
                   to="/$guildId/events/$eventId/heroes/$heroId/kills"
@@ -38,7 +39,7 @@ export function ActivityLocations({
                 />
               }
             >
-              {row.name}
+              <span className="truncate">{row.name}</span>
             </ChevronLink>
             {(["kills", "effort", "cancelled", "unresolved"] as const).map(
               (field) => (
@@ -77,11 +78,12 @@ export function ActivityLocations({
       {maps.map((row) => (
         <div
           key={row.mapId}
-          className="grid gap-2 border-t pt-3 sm:grid-cols-2 xl:grid-cols-5"
+          className="grid items-center gap-2 border-t pt-3 tabular-nums wrap-anywhere sm:grid-cols-2 xl:grid-cols-5"
         >
           <div>
             {row.worstKillId ? (
               <ChevronLink
+                className="max-w-full"
                 render={
                   <Link
                     to="/$guildId/events/$eventId/heroes/$heroId/kills/$killId"
@@ -93,7 +95,7 @@ export function ActivityLocations({
                   />
                 }
               >
-                {row.name}
+                <span className="truncate">{row.name}</span>
               </ChevronLink>
             ) : (
               row.name

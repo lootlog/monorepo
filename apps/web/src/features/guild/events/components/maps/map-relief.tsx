@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
@@ -16,12 +17,32 @@ import { invalidateActivityQueries } from "../../hooks/mutations/invalidate-even
 import { invalidateMapQueries } from "../../hooks/mutations/invalidate-map-queries";
 import { EventSelect } from "../shared/event-select";
 
+function recipientOptions(
+  members: { id: number; name: string }[] | undefined,
+  map: EventMap,
+  recipient: string,
+  unavailableLabel: string,
+) {
+  const names = new Map(
+    members
+      ?.filter((person) => !map.assignedMembers.some((m) => m.id === person.id))
+      .map((person) => [String(person.id), person.name]),
+  );
+
+  const unavailable = recipient !== "" && !names.has(recipient);
+
+  if (unavailable) names.set(recipient, unavailableLabel);
+
+  return { names, unavailable };
+}
+
 export function MapRelief({
   map,
   memberId,
   assigned,
   onConfirm,
-}: { onConfirm: () => void } & {
+}: {
+  onConfirm: () => void;
   map: EventMap;
   memberId: number;
   assigned: boolean;
@@ -72,6 +93,7 @@ export function MapRelief({
           data: { requestId },
         });
       setChoosing(false);
+      setRecipient("");
       toast.success(
         t(action === "ask" ? "events.relief.sent" : "events.relief.done"),
       );
@@ -85,10 +107,11 @@ export function MapRelief({
 
   if (!assigned && !offers.length) return null;
 
-  const names = new Map(
-    members.data
-      ?.filter((person) => !map.assignedMembers.some((m) => m.id === person.id))
-      .map((person) => [String(person.id), person.name]),
+  const { names, unavailable } = recipientOptions(
+    members.data,
+    map,
+    recipient,
+    t("events.relief.unavailable"),
   );
 
   const deadline = map.assignedMembers.find(
@@ -118,7 +141,17 @@ export function MapRelief({
           <>
             {choosing && (
               <>
+                {members.isError && (
+                  <QueryErrorNotice
+                    className="w-full"
+                    message={t("events.maps.membersLoadError")}
+                    onRetry={() => void members.refetch()}
+                    isRetrying={members.isFetching}
+                  />
+                )}
                 <EventSelect
+                  className="flex-1 basis-44"
+                  disabled={busy || members.isPending}
                   label={t("events.relief.recipient")}
                   values={["", ...names.keys()]}
                   value={recipient}
@@ -128,7 +161,11 @@ export function MapRelief({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => setChoosing(false)}
+                  disabled={busy}
+                  onClick={() => {
+                    setChoosing(false);
+                    setRecipient("");
+                  }}
                 >
                   {t("common.cancel")}
                 </Button>
@@ -136,8 +173,9 @@ export function MapRelief({
             )}
             <Button
               size="sm"
-              variant="chip"
-              disabled={busy}
+              variant={choosing ? "default" : "outline"}
+              loading={ask.isPending}
+              disabled={busy || unavailable}
               onClick={() => (choosing ? change("ask", "") : setChoosing(true))}
             >
               {t("events.relief.ask")}
@@ -146,18 +184,21 @@ export function MapRelief({
         )
       )}
       {offers.map((request) => (
-        <div key={request.id} className="flex gap-2">
+        <div key={request.id} className="flex min-w-0 flex-wrap gap-2">
           <Button
-            variant="chip"
+            variant="outline"
+            className="max-w-full"
             size="sm"
             disabled={busy}
             onClick={() => change("accept", request.id)}
           >
-            {t("events.relief.accept", {
-              name: map.assignedMembers.find(
-                (member) => member.id === request.memberId,
-              )?.name,
-            })}
+            <span className="truncate">
+              {t("events.relief.accept", {
+                name: map.assignedMembers.find(
+                  (member) => member.id === request.memberId,
+                )?.name,
+              })}
+            </span>
           </Button>
           {request.toMemberId === memberId && (
             <Button

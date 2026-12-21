@@ -14,7 +14,7 @@ import { EventListCardSkeleton } from "./event-list-card-skeleton";
 import { EventLoadError } from "./components/event-load-error";
 
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { SearchX, Trophy } from "lucide-react";
+import { SearchX, Trophy, ListFilter, ArrowDownUp } from "lucide-react";
 import { toast } from "@lootlog/ui/lib/toast";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import { EventCreateDialog } from "./components/dialogs/event-create-dialog";
@@ -69,7 +69,9 @@ export const Events = () => {
   const filters = (
     <>
       <EventSelect
+        icon={ListFilter}
         label={t("events.list.status")}
+        defaultValue="all"
         value={status}
         values={
           [
@@ -87,7 +89,9 @@ export const Events = () => {
         onChange={setStatus}
       />
       <EventSelect
+        icon={ArrowDownUp}
         label={t("events.list.sort")}
+        defaultValue="recent"
         value={order}
         values={["recent", "name", "world"] as const}
         describe={(item) => t("events.list." + item)}
@@ -196,9 +200,27 @@ export const Events = () => {
           }
           filters={filters}
           stackedFilters={filters}
-          activeFilterCount={
-            Number(status !== "all") + Number(order !== "recent")
-          }
+          chips={[
+            ...(status === "all"
+              ? []
+              : [
+                  {
+                    id: "status",
+                    label: t("events." + status),
+                    onRemove: () => setStatus("all"),
+                  },
+                ]),
+            ...(order === "recent"
+              ? []
+              : [
+                  {
+                    id: "order",
+                    label: t("events.list." + order),
+                    onRemove: () => setOrder("recent"),
+                  },
+                ]),
+          ]}
+          clearFiltersLabel={t("common.actions.clearFilters")}
           onClearFilters={clearFilters}
           scrollResetKey={JSON.stringify([searchValue, status, order])}
           filtersLabel={t("events.filterLabel")}

@@ -29,8 +29,8 @@ export const MapChip = ({
   const { t } = useTranslation();
 
   return (
-    <div className="inline-flex h-7 items-center gap-0.5 rounded border border-primary/20 bg-primary/10 pr-0.5 pl-2 transition-colors hover:bg-primary/15">
-      <span className="mr-0.5 text-xs font-medium text-primary">
+    <div className="inline-flex max-w-full min-h-7 items-center gap-1 rounded-control border bg-muted pr-0.5 pl-2">
+      <span className="min-w-0 wrap-anywhere text-xs font-medium">
         {map.mapName}
       </span>
 
@@ -43,13 +43,15 @@ export const MapChip = ({
                 size="icon-xs"
                 type="button"
                 aria-label={`${t("events.locations.addTo")}: ${map.mapName}`}
-                className="rounded text-primary/60 hover:bg-primary/20 hover:text-primary"
               />
             }
           >
             <MapPin className="size-3" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent
+            align="start"
+            className="max-w-(--available-width) wrap-anywhere"
+          >
             <DropdownMenuItem onClick={() => onLocationChange(null)}>
               {t("events.locations.noLocation")}
             </DropdownMenuItem>
@@ -66,13 +68,13 @@ export const MapChip = ({
       )}
 
       <Button
-        variant="ghost"
+        variant="ghost-destructive"
         size="icon-xs"
         type="button"
         aria-label={t("events.maps.remove", { name: map.mapName })}
         icon=<X className="size-3" />
         onClick={onDelete}
-        className="rounded text-primary/60 hover:bg-destructive/20 hover:text-destructive"
+
         disabled={deletionDisabled}
         loading={isDeleting}
       />

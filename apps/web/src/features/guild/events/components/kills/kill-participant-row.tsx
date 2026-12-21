@@ -150,7 +150,7 @@ export const KillParticipantRow = ({
     >
       <div
         className={cn(
-          "grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-2 px-3 py-0 transition-colors hover:bg-muted/40 lg:grid-cols-[2rem_minmax(0,1fr)_7rem_5rem_6.5rem_5rem]",
+          "grid min-h-14 grid-cols-[1.5rem_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-2 px-3 sm:px-4 py-0 transition-colors hover:bg-muted/40 lg:grid-cols-[2rem_minmax(0,1fr)_7rem_5rem_6.5rem_5rem]",
           isViewer && VIEWER_ROW_CLASS,
         )}
       >
@@ -173,7 +173,7 @@ export const KillParticipantRow = ({
               fallback={memberFallback}
               display="name"
               profileLinks={profileLinks}
-              className="flex w-fit"
+              className="flex w-fit max-w-full"
               nameClassName="text-sm font-semibold"
             />
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs tabular-nums text-muted-foreground lg:hidden">
@@ -263,7 +263,7 @@ export const KillParticipantRow = ({
       </div>
 
       {canInspect && isExpanded ? (
-        <div className="grid gap-4 border-t border-border/60 bg-muted/40 px-5 py-4 lg:grid-cols-2 lg:px-6">
+        <div className="grid gap-4 border-t border-border/60 bg-muted/40 p-3 sm:px-4 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">
               {t("events.kills.scoringBreakdown")}
@@ -305,7 +305,7 @@ export const KillParticipantRow = ({
                     key={mapInfo.mapId}
                     className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-1.5 text-xs first:pt-0"
                   >
-                    <span className="flex min-w-0 items-center gap-1.5 truncate font-medium">
+                    <span className="flex min-w-0 items-center gap-1.5 font-medium wrap-anywhere">
                       <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
                       {mapInfo.mapName}
                     </span>

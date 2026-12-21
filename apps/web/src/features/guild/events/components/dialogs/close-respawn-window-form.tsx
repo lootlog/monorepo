@@ -1,3 +1,4 @@
+import { EventDateTimePicker } from "../shared/event-date-time-picker";
 import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -46,9 +47,15 @@ const createFormSchema = (t: (key: string) => string) =>
   Schema.toStandardSchemaV1(
     FormFields.check(
       Schema.makeFilter((data) => {
-        if (!data.createNewWindow) return;
-
         const issues: Array<Schema.FilterIssue> = [];
+
+        if (!data.effortOnly && !data.killedAt)
+          issues.push({
+            path: ["killedAt"],
+            issue: t("events.respawn.killTimeRequired"),
+          });
+
+        if (!data.createNewWindow) return issues;
 
         if (!data.minTime) {
           issues.push({
@@ -142,7 +149,7 @@ export const CloseRespawnWindowForm = ({
         className="flex min-h-0 flex-col"
         onSubmit={form.handleSubmit(handleConfirm)}
       >
-        <div className="min-h-0 space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <p className="text-sm text-muted-foreground">
             {t("events.respawn.closeWindowDesc")}
           </p>
@@ -171,8 +178,13 @@ export const CloseRespawnWindowForm = ({
                 <FormItem>
                   <FormLabel>{t("events.respawn.killedAt")}</FormLabel>
                   <FormControl
-                    render=<Input type="datetime-local" required {...field} />
+                    render=<EventDateTimePicker
+                      required
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
                   />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -199,16 +211,14 @@ export const CloseRespawnWindowForm = ({
               control={form.control}
               name="createNewWindow"
               render={({ field }) => (
-                <FormItem className="flex items-center gap-2 space-y-0">
+                <FormItem className="flex items-center gap-2">
                   <FormControl
                     render=<Checkbox
                       checked={field.value}
                       onCheckedChange={field.onChange}
                     />
                   />
-                  <FormLabel className="cursor-pointer text-sm font-normal">
-                    {t("events.respawn.createNewWindow")}
-                  </FormLabel>
+                  <FormLabel>{t("events.respawn.createNewWindow")}</FormLabel>
                 </FormItem>
               )}
             />
@@ -223,7 +233,10 @@ export const CloseRespawnWindowForm = ({
                   <FormItem>
                     <FormLabel>{t("events.respawn.minSpawnTime")}</FormLabel>
                     <FormControl
-                      render=<Input type="datetime-local" {...field} />
+                      render=<EventDateTimePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
                     />
                     <FormMessage />
                   </FormItem>
@@ -237,7 +250,10 @@ export const CloseRespawnWindowForm = ({
                   <FormItem>
                     <FormLabel>{t("events.respawn.maxSpawnTime")}</FormLabel>
                     <FormControl
-                      render=<Input type="datetime-local" {...field} />
+                      render=<EventDateTimePicker
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
                     />
                     <FormMessage />
                   </FormItem>

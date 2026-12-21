@@ -1,3 +1,4 @@
+import { Plus, X } from "lucide-react";
 import { CatalogMaps } from "./catalog-maps";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -109,6 +110,7 @@ export function WizardTargets({
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
+          className="max-w-full"
           variant="outline"
           disabled={!additions.length}
           onClick={() =>
@@ -143,6 +145,7 @@ export function WizardTargets({
             return (
               <Button
                 type="button"
+                className="max-w-full"
                 key={npc.timerKey}
                 variant="chip"
                 onClick={() =>
@@ -162,7 +165,9 @@ export function WizardTargets({
                   ])
                 }
               >
-                {npc.name} · {npc.lvl} · {t(`events.guard.${npcType}`)}
+                <span className="truncate">
+                  {npc.name} · {npc.lvl} · {t(`events.guard.${npcType}`)}
+                </span>
               </Button>
             );
           })}
@@ -173,34 +178,45 @@ export function WizardTargets({
             {targets.map((target) => (
               <Button
                 type="button"
+                className="max-w-full"
                 key={target.npcName}
                 aria-pressed={target === active}
-                variant={target === active ? "default" : "chip"}
+                data-active={target === active || undefined}
+                variant="chip"
+                size="sm"
                 onClick={() => setSelected(target.npcName)}
               >
-                {target.npcName} ({target.maps.length})
-                {!target.npcId && t("events.wizard.unbound")}
+                <span className="truncate">
+                  {target.npcName} ({target.maps.length})
+                  {!target.npcId && t("events.wizard.unbound")}
+                </span>
               </Button>
             ))}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
+              className="max-w-full"
               variant="ghost-destructive"
+              size="sm"
               onClick={() =>
                 onChange(targets.filter((target) => target !== active))
               }
             >
-              {t("events.wizard.remove", { name: active.npcName })}
+              <span className="truncate">
+                {t("events.wizard.remove", { name: active.npcName })}
+              </span>
             </Button>
             {templates.data?.map((template) => (
               <Button
                 type="button"
+                className="max-w-full"
                 variant="outline"
+                size="sm"
                 key={template.id}
                 onClick={() => updateMaps(template.maps)}
               >
-                {template.name}
+                <span className="truncate">{template.name}</span>
               </Button>
             ))}
           </div>
@@ -216,9 +232,9 @@ export function WizardTargets({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="flex flex-wrap gap-2">
-            {query.trim() &&
-              maps.data
+          {query.trim() && (
+            <div className="flex flex-wrap gap-2">
+              {maps.data
                 ?.filter((map) =>
                   map.name
                     .toLocaleLowerCase()
@@ -228,23 +244,30 @@ export function WizardTargets({
                 .map((map) => (
                   <Button
                     type="button"
+                    className="max-w-full"
                     variant="chip"
                     key={map.id}
                     onClick={() => updateMaps([map])}
                   >
-                    + {map.name}
+                    <Plus aria-hidden />
+                    <span className="truncate">{map.name}</span>
                   </Button>
                 ))}
-          </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {active.maps.map((map) => (
               <Button
                 type="button"
+                className="max-w-full"
                 variant="outline"
+                size="sm"
+                aria-label={t("events.maps.remove", { name: map.mapName })}
                 key={map.mapId}
                 onClick={() => updateMaps([], map.mapId)}
               >
-                {map.mapName} ×
+                <span className="truncate">{map.mapName}</span>
+                <X aria-hidden />
               </Button>
             ))}
           </div>

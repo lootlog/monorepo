@@ -1,7 +1,7 @@
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Dialog } from "@lootlog/ui/components/dialog";
+import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
 import { Label } from "@lootlog/ui/components/label";
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -88,6 +88,8 @@ export const MemberAssignmentModal = ({
 
   const members = membersQuery.data;
 
+  const assignedIds = new Set(assignedMembers.map((member) => member.id));
+
   const filteredMembers = members?.filter((member) =>
     member.name.toLowerCase().includes(search.toLowerCase()),
   );
@@ -114,186 +116,181 @@ export const MemberAssignmentModal = ({
           description={mapName}
         />
 
-        <div className="flex-1 overflow-y-auto custom-scrollbar [scrollbar-gutter:stable]">
-          <div className="p-5 space-y-5">
-            <div className="space-y-2">
-              <Label>
-                {t("events.maps.assignedMembers")}
-                {assignedMembers.length > 0 && (
-                  <span className="ml-1.5 text-foreground">
-                    ({assignedMembers.length})
-                  </span>
-                )}
-              </Label>
+        <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
+          <div className="space-y-2">
+            <Label>
+              {t("events.maps.assignedMembers")}
+              {assignedMembers.length > 0 && (
+                <span className="tabular-nums">({assignedMembers.length})</span>
+              )}
+            </Label>
 
-              {assignedMembers.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {assignedMembers.map((member) => (
+            {assignedMembers.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {assignedMembers.map((member) => (
+                  <div
+                    key={member.id}
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-signal-ready/20 bg-signal-ready/10 py-0.5 pr-0.5 pl-1"
+                  >
+                    <MemberIdentity
+                      member={{ memberId: member.id }}
+                      fallback={{
+                        name: member.name,
+                        avatarUrl: getDiscordAvatarUrl(
+                          member.userId,
+                          member.avatar,
+                          32,
+                        ),
+                      }}
+                      avatarClassName="size-6"
+                      nameClassName="text-xs font-medium"
+                    />
+                    <Button
+                      variant="ghost-destructive"
+                      size="icon-xs"
+                      loading={
+                        pendingAction?.kind === "unassign" &&
+                        pendingAction.memberId === member.id
+                      }
+                      disabled={Boolean(pendingAction)}
+                      icon=<X className="size-3" />
+                      aria-label={
+                        t("events.maps.unassign") + " · " + member.name
+                      }
+                      title={t("events.maps.unassign")}
+                      onClick={() => handleUnassign(member.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                compact
+                icon={Users}
+                title={t("events.maps.noAssignedMembers")}
+              />
+            )}
+          </div>
+
+          <div className="space-y-2">
+            {isAssignDisabled && disabledMessage && (
+              <div className="flex items-start gap-2 rounded-lg border border-signal-timer/20 bg-signal-timer/10 p-3">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-signal-timer" />
+                <p className="text-xs text-muted-foreground">
+                  {disabledMessage}
+                </p>
+              </div>
+            )}
+            <Label htmlFor={memberSearchInputId}>
+              {t("events.maps.addMember")}
+            </Label>
+            <SearchInput
+              id={memberSearchInputId}
+              placeholder={t("events.maps.searchMember")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
+            <ScrollArea className="max-h-56 rounded-lg border relative">
+              {membersQuery.isPending ? (
+                <div
+                  className="divide-y"
+                  role="status"
+                  aria-label={t("common.loading")}
+                >
+                  {Array.from({ length: 4 }, (_, index) => (
                     <div
-                      key={member.id}
-                      className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-signal-ready/20 bg-signal-ready/10 py-0.5 pr-0.5 pl-1"
+                      key={index}
+                      className="flex items-center gap-3 px-3 py-2.5"
                     >
-                      <MemberIdentity
-                        member={{ memberId: member.id }}
-                        fallback={{
-                          name: member.name,
-                          avatarUrl: getDiscordAvatarUrl(
-                            member.userId,
-                            member.avatar,
-                            32,
-                          ),
-                        }}
-                        avatarClassName="size-6"
-                        nameClassName="text-xs font-medium"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        loading={
-                          pendingAction?.kind === "unassign" &&
-                          pendingAction.memberId === member.id
-                        }
-                        disabled={Boolean(pendingAction)}
-                        icon=<X className="size-3" />
-                        aria-label={t("events.maps.unassign")}
-                        title={t("events.maps.unassign")}
-                        onClick={() => handleUnassign(member.id)}
-                      />
+                      <Skeleton className="size-8 shrink-0 rounded-full" />
+                      <Skeleton className="h-4 w-1/2" />
                     </div>
                   ))}
                 </div>
-              ) : (
-                <EmptyState
-                  compact
-                  icon={Users}
-                  title={t("events.maps.noAssignedMembers")}
-                />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              {isAssignDisabled && disabledMessage && (
-                <div className="flex items-start gap-2 rounded-lg border border-signal-timer/20 bg-signal-timer/10 p-3">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-signal-timer" />
-                  <p className="text-xs text-muted-foreground">
-                    {disabledMessage}
-                  </p>
-                </div>
-              )}
-              <Label htmlFor={memberSearchInputId}>
-                {t("events.maps.addMember")}
-              </Label>
-              <SearchInput
-                id={memberSearchInputId}
-                placeholder={t("events.maps.searchMember")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="text-sm"
-              />
-
-              <ScrollArea className="h-[220px] rounded-lg border relative">
-                {membersQuery.isPending ? (
-                  <div
-                    className="divide-y"
-                    role="status"
-                    aria-label={t("common.loading")}
-                  >
-                    {Array.from({ length: 4 }, (_, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-3 px-3 py-2.5"
-                      >
-                        <Skeleton className="size-8 shrink-0 rounded-full" />
-                        <Skeleton className="h-4 w-1/2" />
-                      </div>
-                    ))}
-                  </div>
-                ) : membersQuery.isError ? (
-                  <div role="alert">
-                    <EmptyState
-                      compact
-                      icon={CircleAlert}
-                      title={t("events.maps.membersLoadError")}
-                      action={
-                        <RetryButton
-                          size="sm"
-                          onRetry={() => membersQuery.refetch()}
-                          isRetrying={membersQuery.isFetching}
-                        />
-                      }
-                    />
-                  </div>
-                ) : filteredMembers?.length === 0 ? (
+              ) : membersQuery.isError ? (
+                <div role="alert">
                   <EmptyState
                     compact
-                    icon={Search}
-                    title={t("events.maps.noMembersFound")}
+                    icon={CircleAlert}
+                    title={t("events.maps.membersLoadError")}
+                    action={
+                      <RetryButton
+                        size="sm"
+                        onRetry={() => membersQuery.refetch()}
+                        isRetrying={membersQuery.isFetching}
+                      />
+                    }
                   />
-                ) : (
-                  <div className="divide-y">
-                    {filteredMembers?.map((member) => {
-                      const isAssigned = assignedMembers.some(
-                        (m) => m.id === member.id,
-                      );
+                </div>
+              ) : filteredMembers?.length === 0 ? (
+                <EmptyState
+                  compact
+                  icon={Search}
+                  title={t("events.maps.noMembersFound")}
+                />
+              ) : (
+                <div className="divide-y">
+                  {filteredMembers?.map((member) => {
+                    const isAssigned = assignedIds.has(member.id);
 
-                      const isPending =
-                        pendingAction?.kind === "assign" &&
-                        pendingAction.memberId === member.id;
+                    const isPending =
+                      pendingAction?.kind === "assign" &&
+                      pendingAction.memberId === member.id;
 
-                      return (
-                        <button
-                          type="button"
-                          key={member.id}
-                          onClick={() => handleAssign(member.id)}
-                          disabled={
-                            isAssigned ||
-                            isAssignDisabled ||
-                            Boolean(pendingAction)
-                          }
-                          aria-busy={isPending || undefined}
-                          className="flex w-full items-center gap-3 px-3 py-2.5 text-left focus-ring-inset transition-colors enabled:cursor-pointer enabled:hover:bg-muted/40 disabled:cursor-default motion-reduce:transition-none"
-                        >
-                          <MemberIdentity
-                            member={{ memberId: member.id }}
-                            fallback={{
-                              name: member.name,
-                              avatarUrl: getDiscordAvatarUrl(
-                                member.userId,
-                                member.avatar,
-                                64,
-                              ),
-                            }}
-                            interactive={false}
-                            className="flex-1 gap-3"
-                            avatarClassName="size-8"
-                            nameClassName="text-sm font-medium"
+                    return (
+                      <button
+                        type="button"
+                        key={member.id}
+                        onClick={() => handleAssign(member.id)}
+                        disabled={
+                          isAssigned ||
+                          isAssignDisabled ||
+                          Boolean(pendingAction)
+                        }
+                        aria-busy={isPending || undefined}
+                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left focus-ring-inset transition-colors enabled:cursor-pointer enabled:hover:bg-muted/40 disabled:cursor-default motion-reduce:transition-none"
+                      >
+                        <MemberIdentity
+                          member={{ memberId: member.id }}
+                          fallback={{
+                            name: member.name,
+                            avatarUrl: getDiscordAvatarUrl(
+                              member.userId,
+                              member.avatar,
+                              64,
+                            ),
+                          }}
+                          interactive={false}
+                          className="min-w-0 flex-1 gap-3"
+                          avatarClassName="size-8"
+                          nameClassName="text-sm font-medium"
+                        />
+                        {isAssigned ? (
+                          <span className="shrink-0 rounded-full bg-signal-ready/10 px-2 py-0.5 text-xs font-medium text-signal-ready">
+                            {t("events.maps.alreadyAssigned")}
+                          </span>
+                        ) : isPending ? (
+                          <Spinner className="size-4 text-muted-foreground" />
+                        ) : (
+                          <UserPlus
+                            aria-hidden
+                            className={cn(
+                              "size-4 shrink-0 text-muted-foreground",
+                              isAssignDisabled && "opacity-50",
+                            )}
                           />
-                          {isAssigned ? (
-                            <span className="shrink-0 rounded-full bg-signal-ready/10 px-2 py-0.5 text-xs font-medium text-signal-ready">
-                              {t("events.maps.alreadyAssigned")}
-                            </span>
-                          ) : isPending ? (
-                            <Spinner className="size-4 text-muted-foreground" />
-                          ) : (
-                            <UserPlus
-                              aria-hidden
-                              className={cn(
-                                "size-4 shrink-0 text-muted-foreground",
-                                isAssignDisabled && "opacity-50",
-                              )}
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </ScrollArea>
-            </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </ScrollArea>
           </div>
         </div>
 
-        <div className="px-5 py-3 border-t bg-muted/30 shrink-0">
+        <DialogFooter className="border-t bg-muted/30 px-5 py-3">
           <Button
             variant="outline"
             disabled={Boolean(pendingAction)}
@@ -302,7 +299,7 @@ export const MemberAssignmentModal = ({
           >
             {t("events.common.close")}
           </Button>
-        </div>
+        </DialogFooter>
       </ScrollableDialogContent>
     </Dialog>
   );

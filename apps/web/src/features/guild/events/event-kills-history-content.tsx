@@ -1,3 +1,5 @@
+import { History } from "lucide-react";
+import { ResultsSurface } from "@/components/common/results-surface";
 import { EventSelect } from "./components/shared/event-select";
 import { WindowHistory } from "./components/kills/window-history";
 import { EventHistoryExport } from "./components/kills/event-history-export";
@@ -128,48 +130,65 @@ export const EventKillsHistoryContent = ({
         ) : (
           <EventHeader tab="kills" />
         )}
-        <HeroTabs
-          placement="page"
-          heroes={heroes}
-          includeAll
-          value={selectedHeroId}
-          onValueChange={handleHeroChange}
-        />
-        <div className="flex flex-wrap justify-between items-end gap-3 p-3">
-          <EventSelect
-            label={t("events.contributions.windowList")}
-            value={mode}
-            onChange={setMode}
-            values={["closed", "REVIEW", "CANCELLED"] as const}
-            describe={(value) => t("events.contributions." + value)}
-          />
-          {mode === "closed" && (
-            <EventHistoryExport
-              key={JSON.stringify([guildId, eventId, selectedHeroId])}
-              params={{ ...routeIds, heroId: selectedHeroId }}
-              disabled={!allKills.length || killsQuery.isError}
+        <ResultsSurface
+          search={
+            heroes.length > 1 && (
+              <HeroTabs
+                placement="page"
+                heroes={heroes}
+                includeAll
+                value={selectedHeroId}
+                onValueChange={handleHeroChange}
+              />
+            )
+          }
+          filters={
+            <>
+              <EventSelect
+                icon={History}
+                label={t("events.contributions.windowList")}
+                value={mode}
+                defaultValue="closed"
+                onChange={setMode}
+                values={["closed", "REVIEW", "CANCELLED"] as const}
+                describe={(value) => t("events.contributions." + value)}
+              />
+              {mode === "closed" && (
+                <EventHistoryExport
+                  key={JSON.stringify([guildId, eventId, selectedHeroId])}
+                  params={{ ...routeIds, heroId: selectedHeroId }}
+                  disabled={!allKills.length || killsQuery.isError}
+                />
+              )}
+            </>
+          }
+          scrollResetKey={mode}
+        >
+          {mode !== "closed" ? (
+            <WindowHistory
+              params={routeIds}
+              heroId={selectedHeroId}
+              outcome={mode}
+              onClearFilters={() => {
+                setMode("closed");
+
+                if (selectedHeroId) handleHeroChange(undefined);
+              }}
+            />
+          ) : (
+            <EventKillsTable
+              kills={allKills}
+              guildId={routeIds.guildId}
+              eventId={routeIds.eventId}
+              scrollElement={scrollElement}
+              resetKey={selectedHeroId ?? "all"}
+              query={killsQuery}
+              onShowAllHeroes={
+                selectedHeroId ? () => handleHeroChange(undefined) : undefined
+              }
             />
           )}
-        </div>
-        {mode !== "closed" ? (
-          <WindowHistory
-            params={routeIds}
-            heroId={selectedHeroId}
-            outcome={mode}
-          />
-        ) : (
-          <EventKillsTable
-            kills={allKills}
-            guildId={routeIds.guildId}
-            eventId={routeIds.eventId}
-            scrollElement={scrollElement}
-            resetKey={selectedHeroId ?? "all"}
-            query={killsQuery}
-            onShowAllHeroes={
-              selectedHeroId ? () => handleHeroChange(undefined) : undefined
-            }
-          />
-        )}
+        </ResultsSurface>
       </ScrollArea>
     </div>
   );

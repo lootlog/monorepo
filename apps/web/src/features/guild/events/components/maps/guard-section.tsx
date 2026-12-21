@@ -48,13 +48,23 @@ export function GuardSection({
 
   return (
     <details open className="border-b border-border">
-      <summary className="focus-ring-inset cursor-pointer bg-muted/30 px-3 py-3 text-sm font-medium">
+      <summary className="focus-ring-inset cursor-pointer bg-muted/30 px-3 py-2 wrap-anywhere text-sm font-medium">
         {hero.npcName} · {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)}
       </summary>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
-        <HeroTimerDisplay timer={timer} t={t} />
-        {status !== "OPEN" && (
-          <span className="text-muted-foreground">
+        {timer && <HeroTimerDisplay timer={timer} t={t} />}
+        {status === "OPEN" ? (
+          <span className="text-signal-ready">
+            {t("events.guard.openWindow")}
+          </span>
+        ) : (
+          <span
+            className={
+              status === "OVERDUE"
+                ? "text-signal-alert"
+                : "text-muted-foreground"
+            }
+          >
             {t(
               status === "OVERDUE"
                 ? "events.guard.overdue"

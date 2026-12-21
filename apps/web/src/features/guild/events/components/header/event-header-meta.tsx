@@ -50,7 +50,7 @@ export const EventHeaderMeta = ({
           render={
             <button
               type="button"
-              className="truncate rounded-sm underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="truncate rounded-sm underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 focus-ring"
             >
               {t("events.header.assignmentTimeoutValue", {
                 minutes: event.assignmentTimeoutMinutes ?? 5,

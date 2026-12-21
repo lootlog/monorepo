@@ -27,12 +27,15 @@ export const EventRankingHeroSelect = ({
 
   if (heroes.length <= 1) return null;
 
+  const playerCounts = new Map<string, number>();
+
+  for (const { heroNpcName } of rankings)
+    playerCounts.set(heroNpcName, (playerCounts.get(heroNpcName) ?? 0) + 1);
+
   const options = heroes.map((hero) => ({
     value: hero.npcName,
     label: hero.npcName,
-    playerCount: rankings.filter(
-      (ranking) => ranking.heroNpcName === hero.npcName,
-    ).length,
+    playerCount: playerCounts.get(hero.npcName) ?? 0,
   }));
 
   return (
@@ -53,12 +56,14 @@ export const EventRankingHeroSelect = ({
           aria-label={t("events.heroTabs.label")}
           className="w-full"
         >
-          <SelectValue />
+          <SelectValue className="min-w-0 truncate" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="max-w-(--available-width)">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              <span className="min-w-0 flex-1 truncate">{option.label}</span>
+              <span className="min-w-0 flex-1 whitespace-normal wrap-anywhere">
+                {option.label}
+              </span>
               <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
                 {t("events.ranking.playerCount", { count: option.playerCount })}
               </span>

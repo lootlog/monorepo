@@ -1,3 +1,7 @@
+import { ResultsSurface } from "@/components/common/results-surface";
+import { useTranslation } from "react-i18next";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
+import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { EventLoadError } from "./components/event-load-error";
 import { EventMemberSkeleton } from "./event-member-skeleton";
 import { useState } from "react";
@@ -151,6 +155,8 @@ export const EventMemberKillsPageContent = ({
   memberId,
   initialHeroId,
 }: EventMemberKillsPageContentProps) => {
+  const { t } = useTranslation();
+
   const [selectedHeroId, setSelectedHeroId] = useState<string | undefined>(
     initialHeroId,
   );
@@ -189,7 +195,13 @@ export const EventMemberKillsPageContent = ({
     limit: EVENT_HISTORY_PAGE_SIZE,
   });
 
-  const { data: rankings = [] } = useListEventRanking(
+  const {
+    data: rankings = [],
+    error: rankingError,
+    refetch: refetchRanking,
+    isLoading: rankingLoading,
+    isFetching: rankingFetching,
+  } = useListEventRanking(
     {
       guildId: queryGuildId,
       eventId: queryEventId,
@@ -230,18 +242,16 @@ export const EventMemberKillsPageContent = ({
     );
   }
 
-  const heroes = event.heroNpcs ?? [];
+  const heroes = event.heroNpcs;
   const allKills = killsQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const member = killsQuery.data?.pages[0]?.member;
   const memberIdNumber = Number.parseInt(queryMemberId, 10);
 
-  const selectedHero = selectedHeroId
-    ? heroes.find((hero) => hero.id === selectedHeroId)
-    : undefined;
+  const selectedHero = heroes.find((hero) => hero.id === selectedHeroId);
 
-  const memberRankings = Number.isNaN(memberIdNumber)
-    ? []
-    : rankings.filter((ranking) => ranking.memberId === memberIdNumber);
+  const memberRankings = rankings.filter(
+    (ranking) => ranking.memberId === memberIdNumber,
+  );
 
   const contextStats = buildContextStats({
     memberRankings,
@@ -284,34 +294,51 @@ export const EventMemberKillsPageContent = ({
         guildId={guildId}
         eventId={eventId}
       />
-      <HeroTabs
-        placement="page"
-        heroes={heroes}
-        includeAll
-        value={selectedHeroId}
-        onValueChange={setSelectedHeroId}
-      />
-      <MemberSummaryStrip
-        contextStats={contextStats}
-        eventKillCount={eventKillCount}
-      />
-      <MemberDailySummary
-        kills={allKills}
-        discordId={member?.userId}
-        partial={killsQuery.hasNextPage}
-        unavailable={killsQuery.isError}
-      />
-      <MemberKillsList
-        guildId={queryGuildId}
-        eventId={queryEventId}
-        scrollElement={scrollElement}
-        resetKey={selectedHeroId ?? "all"}
-        allKills={allKills}
-        query={killsQuery}
-        onShowAllHeroes={
-          selectedHeroId ? () => setSelectedHeroId(undefined) : undefined
+      <ResultsSurface
+        search={
+          heroes.length > 1 && (
+            <HeroTabs
+              placement="page"
+              heroes={heroes}
+              includeAll
+              value={selectedHeroId}
+              onValueChange={setSelectedHeroId}
+            />
+          )
         }
-      />
+      >
+        {rankingError ? (
+          <QueryErrorNotice
+            message={t("events.ranking.error")}
+            isRetrying={rankingFetching}
+            onRetry={() => void refetchRanking()}
+          />
+        ) : rankingLoading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : (
+          <MemberSummaryStrip
+            contextStats={contextStats}
+            eventKillCount={eventKillCount}
+          />
+        )}
+        <MemberDailySummary
+          kills={allKills}
+          discordId={member?.userId}
+          partial={killsQuery.hasNextPage}
+          unavailable={killsQuery.isError}
+        />
+        <MemberKillsList
+          guildId={queryGuildId}
+          eventId={queryEventId}
+          scrollElement={scrollElement}
+          resetKey={selectedHeroId ?? "all"}
+          allKills={allKills}
+          query={killsQuery}
+          onShowAllHeroes={
+            selectedHeroId ? () => setSelectedHeroId(undefined) : undefined
+          }
+        />
+      </ResultsSurface>
     </DetailPage>
   );
 };

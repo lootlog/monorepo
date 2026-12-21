@@ -8,7 +8,7 @@ type MapCardPlayersProps = {
 
 export const MapCardPlayers = ({ players }: MapCardPlayersProps) => {
   return (
-    <div className="flex items-center gap-1 border-t border-border/50 px-3 py-2">
+    <div className="flex flex-wrap items-center gap-1 border-t border-border/50 px-3 py-2">
       {players.slice(0, 5).map((player) => (
         <div key={player.sessionId} className="relative">
           <PlayerTile
@@ -29,7 +29,7 @@ export const MapCardPlayers = ({ players }: MapCardPlayersProps) => {
         </div>
       ))}
       {players.length > 5 && (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           +{players.length - 5}
         </span>
       )}

@@ -131,7 +131,10 @@ export const MapCard = ({
 
     const target = event.target;
 
-    if (target instanceof Element && target.closest("[data-map-row-actions]")) {
+    if (
+      target instanceof Element &&
+      target.closest("button, [data-map-row-actions]")
+    ) {
       return;
     }
 
@@ -162,7 +165,7 @@ export const MapCard = ({
         }}
         onDoubleClick={handleRowDoubleClick}
       >
-        <div className="col-start-1 row-start-1 flex h-5 min-w-0 items-center gap-2">
+        <div className="col-start-1 row-start-1 flex min-h-5 flex-wrap min-w-0 items-center gap-x-2 gap-y-1">
           <MapCardTitle
             map={map}
             isExpandable={hasPlayersToShow}
@@ -185,6 +188,7 @@ export const MapCard = ({
           <span className="text-xs">{t(`events.guard.${status}`)}</span>
           {map.assignedMembers.length > 0 && (
             <MapCardAssignees
+              mine={isAssignedToMe}
               policy={policy}
               map={map}
               presenceData={presenceData}

@@ -1,4 +1,5 @@
 import { getGuardPresence, type GuardPolicy } from "./map-status";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { cn } from "cn";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -11,6 +12,7 @@ import {
 } from "../../hooks/use-window-status";
 
 type MapCardAssigneesProps = {
+  mine: boolean;
   policy?: GuardPolicy;
   map: Pick<EventMap, "mapId" | "mapName" | "assignedMembers">;
   presenceData: Map<string, PlayerPresence[]> | undefined;
@@ -19,10 +21,12 @@ type MapCardAssigneesProps = {
 
 export const MapCardAssignees = ({
   map,
+  mine,
   policy,
   presenceData,
   windowStatus,
 }: MapCardAssigneesProps) => {
+  const { t } = useTranslation();
   const assignedMembers = map.assignedMembers;
   const memberCount = assignedMembers.length;
   const displayedAssignedMembers = assignedMembers.slice(0, 3);
@@ -35,6 +39,11 @@ export const MapCardAssignees = ({
 
   return (
     <>
+      {mine && (
+        <span className="text-xs font-semibold text-primary">
+          {t("events.heroes.columns.mine")}
+        </span>
+      )}
       <div
         className="flex shrink-0 -space-x-1.5"
         onDoubleClick={(event) => event.stopPropagation()}
@@ -82,7 +91,7 @@ export const MapCardAssignees = ({
         )}
       </div>
       <span
-        className="min-w-0 truncate text-xs font-medium text-foreground/80"
+        className="min-w-0 truncate text-xs font-medium text-foreground"
         title={assignedMembers.map((member) => member.name).join(", ")}
       >
         {displayedAssignedMembers.map((member) => member.name).join(", ")}

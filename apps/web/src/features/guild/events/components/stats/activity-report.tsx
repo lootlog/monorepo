@@ -61,8 +61,8 @@ export function ActivityReport({ params, query, target }: Props) {
         </Button>
       }
     >
-      <div className="grid gap-3 p-3 text-sm">
-        <div className="flex items-end gap-3 flex-wrap">
+      <div className="grid min-w-0 gap-3 p-3 text-sm sm:px-4">
+        <div className="flex items-center gap-3 flex-wrap">
           <EventSelect
             label={t("events.contributions.view")}
             value={view}
@@ -70,7 +70,7 @@ export function ActivityReport({ params, query, target }: Props) {
             onChange={setView}
             describe={(item) => t("events.contributions." + item)}
           />
-          <p className="text-muted-foreground">
+          <p className="min-w-48 flex-1 text-muted-foreground tabular-nums">
             {t("events.contributions.incomplete", {
               maps: report.summaries,
               hours: report.hourlySamples,

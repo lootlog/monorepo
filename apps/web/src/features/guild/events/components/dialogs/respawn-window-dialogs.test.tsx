@@ -112,16 +112,26 @@ describe("respawn window dialogs", () => {
       onConfirm,
     };
 
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-25T12:00"));
     const view = render(<CloseRespawnWindowDialog {...props} open />);
     fireEvent.click(
       screen.getByRole("checkbox", { name: "events.respawn.createNewWindow" }),
     );
-    fireEvent.change(screen.getByLabelText("events.respawn.minSpawnTime"), {
-      target: { value: "2026-09-25T15:00" },
-    });
-    fireEvent.change(screen.getByLabelText("events.respawn.maxSpawnTime"), {
-      target: { value: "2026-09-25T18:00" },
-    });
+
+    for (const [label, time] of [
+      ["events.respawn.minSpawnTime", "15:00"],
+      ["events.respawn.maxSpawnTime", "18:00"],
+    ] as const) {
+      const trigger = screen.getByLabelText(label);
+      fireEvent.click(trigger);
+      fireEvent.change(
+        await screen.findByLabelText("common.dateTimePicker.time"),
+        { target: { value: time } },
+      );
+      fireEvent.click(screen.getByText("25"));
+      fireEvent.keyDown(document.activeElement ?? trigger, { key: "Escape" });
+    }
 
     fireEvent.change(screen.getByLabelText("events.respawn.reason"), {
       target: { value: "Missed" },

@@ -50,11 +50,11 @@ export function AssignedEventMaps({
       <Label>
         {t("events.maps.assigned")}
         {totalMapsCount > 0 && (
-          <span className="ml-1.5 text-foreground">({totalMapsCount})</span>
+          <span className="tabular-nums">({totalMapsCount})</span>
         )}
       </Label>
       {totalMapsCount > 0 ? (
-        <ScrollArea className={totalMapsCount > 10 ? "h-[140px]" : undefined}>
+        <ScrollArea className="max-h-40">
           <div className="space-y-3">
             {groups.map(
               (group) =>

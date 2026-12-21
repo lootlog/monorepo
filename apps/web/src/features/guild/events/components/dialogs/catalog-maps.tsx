@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
@@ -48,6 +49,7 @@ export function CatalogMaps({
         variant="chip"
         type="button"
         aria-expanded={open}
+        data-active={open || undefined}
         onClick={() => setOpen(!open)}
       >
         {t("events.wizard.lookup")}
@@ -85,9 +87,11 @@ export function CatalogMaps({
                     variant="chip"
                     type="button"
                     key={area.id}
+                    className="max-w-full"
                     onClick={() => onAdd([area])}
                   >
-                    + {area.name}
+                    <Plus aria-hidden />
+                    <span className="truncate">{area.name}</span>
                   </Button>
                 ))}
               </div>

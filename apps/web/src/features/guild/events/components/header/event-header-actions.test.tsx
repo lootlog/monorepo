@@ -11,11 +11,14 @@ const i18n = await initializeTestTranslations();
 const renderActions = ({
   canManage,
   canDeleteEvent,
+  pinnedAfterEnd = false,
 }: {
   canManage: boolean;
   canDeleteEvent: boolean;
+  pinnedAfterEnd?: boolean;
 }) => {
   const handlers = {
+    togglePin: vi.fn(),
     navigateToEventEdit: vi.fn(),
     openEventStatusDialog: vi.fn(),
     setDeleteDialogOpen: vi.fn(),
@@ -29,10 +32,9 @@ const renderActions = ({
       canScore={false}
       changeStatus={vi.fn()}
       isPinPending={() => false}
-      eventIsPinned={false}
+      eventIsPinned={pinnedAfterEnd}
       pinActionLabel="events.pinEvent"
-      isEventActive
-      togglePin={vi.fn()}
+      isEventActive={!pinnedAfterEnd}
       canManage={canManage}
       canDeleteEvent={canDeleteEvent}
       isUpdatePending={false}
@@ -46,6 +48,19 @@ const renderActions = ({
 
 describe("EventHeaderActions", () => {
   afterEach(cleanup);
+
+  it("lets a member remove a pin after the event ends", () => {
+    const handlers = renderActions({
+      canManage: false,
+      canDeleteEvent: false,
+      pinnedAfterEnd: true,
+    });
+
+    fireEvent.click(screen.getByRole("button", { pressed: true }));
+    expect(handlers.togglePin).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "event-1" }),
+    );
+  });
 
   it("hides event management from a member who cannot manage the event", () => {
     renderActions({ canManage: false, canDeleteEvent: false });

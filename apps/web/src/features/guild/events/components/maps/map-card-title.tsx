@@ -15,17 +15,23 @@ export const MapCardTitle = ({
   isExpanded,
   onToggle,
 }: MapCardTitleProps) => {
+  const title = (
+    <>
+      <span className="wrap-anywhere text-sm font-medium">{map.mapName}</span>
+      <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
+        #{map.mapId}
+      </span>
+    </>
+  );
+
   return isExpandable ? (
     <button
       type="button"
       onClick={onToggle}
-      className="focus-ring flex min-h-6 min-w-0 items-center gap-1.5 text-left"
+      className="focus-ring flex cursor-pointer min-h-6 min-w-0 items-center gap-1.5 text-left"
       aria-expanded={isExpanded}
     >
-      <span className="truncate text-sm font-semibold">{map.mapName}</span>
-      <span className="shrink-0 font-mono text-xs text-muted-foreground/70">
-        #{map.mapId}
-      </span>
+      {title}
       <ChevronDown
         className={cn(
           "size-3.5 shrink-0 text-muted-foreground transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
@@ -34,11 +40,6 @@ export const MapCardTitle = ({
       />
     </button>
   ) : (
-    <span className="flex min-w-0 items-center gap-1.5">
-      <span className="truncate text-sm font-semibold">{map.mapName}</span>
-      <span className="shrink-0 font-mono text-xs text-muted-foreground/70">
-        #{map.mapId}
-      </span>
-    </span>
+    <span className="flex min-w-0 items-center gap-1.5">{title}</span>
   );
 };

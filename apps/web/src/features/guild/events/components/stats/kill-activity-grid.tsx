@@ -1,3 +1,4 @@
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -59,7 +60,7 @@ export function KillActivityGrid({
     report.cells.flat().find((cell) => cell.key === selected)?.items ?? [];
 
   return (
-    <div className="grid gap-3 p-3 text-sm">
+    <div className="grid min-w-0 gap-3 p-3 text-sm sm:px-4">
       <p>
         {t("events.statistics.sample", {
           count: report.count,
@@ -171,8 +172,8 @@ export function KillActivityGrid({
             />
           }
         >
-          {item.heroNpc.npcName} ·{" "}
-          {new Date(item.killedAt).toLocaleString(undefined, {
+          <span className="truncate">{item.heroNpc.npcName}</span> ·{" "}
+          {new Date(item.killedAt).toLocaleString(PRODUCT_LOCALE, {
             timeZone: MARGONEM_TIME_ZONE,
           })}
         </ChevronLink>

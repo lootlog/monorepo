@@ -57,7 +57,7 @@ export const LocationItem = ({
           onMove(offset);
           requestAnimationFrame(() => handle.current?.focus());
         }}
-        className="-my-1 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground/50 focus-ring active:cursor-grabbing"
+        className="-my-1 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-muted-foreground focus-ring active:cursor-grabbing"
       >
         <GripVertical aria-hidden className="size-3" />
       </button>
@@ -74,7 +74,8 @@ export const LocationItem = ({
             })
           }
           size="sm"
-          className="text-xs flex-1"
+          className="min-w-0 flex-1"
+          aria-label={t("events.locations.edit")}
           autoFocus
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing)
@@ -85,7 +86,7 @@ export const LocationItem = ({
           onBlur={handleUpdateLocation}
         />
       ) : (
-        <span className="min-w-0 flex-1 text-xs break-words">
+        <span className="min-w-0 flex-1 text-sm wrap-anywhere">
           {location.name}
         </span>
       )}
@@ -103,18 +104,17 @@ export const LocationItem = ({
             name: location.name,
           })
         }
-        className="rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
       >
-        <Pencil className="size-3" />
+        <Pencil />
       </Button>
       <Button
         variant="ghost-destructive"
         size="icon-sm"
         type="button"
         aria-label={t("events.locations.delete")}
-        icon=<Trash2 className="size-3" />
+        icon=<Trash2 />
         onClick={() => handleDeleteLocation(location.id)}
-        className="rounded"
+
         disabled={deletionDisabled}
         loading={isDeleting}
       />

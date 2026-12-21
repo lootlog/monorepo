@@ -85,9 +85,9 @@ export function ScoringSimulatorResults({
               >
                 {rule.ruleName ?? rule.ruleId}
                 {rule.actionType !== "ZERO_BASE" && (
-                  <span className="ml-1 font-mono">
+                  <span className="ml-1 tabular-nums">
                     {rule.actionType === "SET_BASE" ? "=" : "+"}
-                    {rule.points}
+                    {formatPoints(rule.points)}
                   </span>
                 )}
                 {rule.actionType === "ZERO_BASE" && (

@@ -1,10 +1,12 @@
+import { EventSelect } from "./components/shared/event-select";
+import { EventDateTimePicker } from "./components/shared/event-date-time-picker";
 import { EventAssignmentFields } from "./event-assignment-fields";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useId } from "react";
-import type { UseFormRegister } from "react-hook-form";
+import { Controller, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 export interface EventSettingsFormData {
@@ -19,15 +21,15 @@ export interface EventSettingsFormData {
 }
 
 export function EventSettingsFields({
-  register,
+  form,
 }: {
-  register?: UseFormRegister<EventSettingsFormData>;
+  form?: UseFormReturn<EventSettingsFormData>;
 }) {
   const { t } = useTranslation();
   const prefix = useId();
 
   return (
-    <div aria-busy={!register} className="@container/settings">
+    <div aria-busy={!form} className="@container/settings">
       <BandSection
         id="event-settings-general"
         title={t("events.settings.sections.general")}
@@ -37,10 +39,10 @@ export function EventSettingsFields({
             <Label htmlFor={`${prefix}-name`}>
               {t("events.settings.nameLabel")}
             </Label>
-            {register ? (
+            {form ? (
               <Input
                 id={`${prefix}-name`}
-                {...register("name", { required: true })}
+                {...form.register("name", { required: true })}
               />
             ) : (
               <Skeleton className="h-9 w-full" />
@@ -52,17 +54,43 @@ export function EventSettingsFields({
                 <Label htmlFor={`${prefix}-${field}`}>
                   {t(`events.settings.${field}`)}
                 </Label>
-                {register ? (
-                  <Input
-                    type="datetime-local"
-                    id={`${prefix}-${field}`}
-                    {...register(field)}
+                {form ? (
+                  <Controller
+                    name={field}
+                    control={form.control}
+                    render={({ field: input }) => (
+                      <EventDateTimePicker
+                        id={`${prefix}-${field}`}
+                        value={input.value}
+                        onChange={input.onChange}
+                      />
+                    )}
                   />
                 ) : (
                   <Skeleton className="h-9 w-full" />
                 )}
               </div>
             ))}
+            {form ? (
+              <Controller
+                control={form.control}
+                name="rankingPeriod"
+                render={({ field }) => (
+                  <EventSelect
+                    label={t("events.period.label")}
+                    values={["LIFETIME", "WEEKLY", "MONTHLY"]}
+                    value={field.value}
+                    onChange={field.onChange}
+                    describe={(value) => t(`events.period.${value}`)}
+                  />
+                )}
+              />
+            ) : (
+              <div className="grid gap-2">
+                <Skeleton className="h-3.5 w-28" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            )}
           </div>
           <p className="text-xs text-muted-foreground">
             {t("events.settings.datesHint")}
@@ -75,11 +103,11 @@ export function EventSettingsFields({
       >
         <EventAssignmentFields
           input={
-            register
-              ? (field) => register(field, { valueAsNumber: true })
+            form
+              ? (field) => form.register(field, { valueAsNumber: true })
               : undefined
           }
-        />{" "}
+        />
       </BandSection>
     </div>
   );

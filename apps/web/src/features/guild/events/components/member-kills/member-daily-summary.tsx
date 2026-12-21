@@ -71,11 +71,11 @@ export function MemberDailySummary({
       className="border-b text-sm"
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
-      <summary className="cursor-pointer p-3 font-medium focus-ring-inset">
+      <summary className="cursor-pointer p-3 sm:px-4 font-medium focus-ring-inset">
         {t("events.statistics.daily")}
       </summary>
       {partial && (
-        <p className="px-3 pb-3 text-muted-foreground" role="status">
+        <p className="px-3 pb-3 sm:px-4 text-muted-foreground" role="status">
           {t("events.statistics.partial", { count: kills.length })}
         </p>
       )}
@@ -83,7 +83,7 @@ export function MemberDailySummary({
         dailyActivity(kills).map((row) => (
           <div
             key={row.day}
-            className="grid gap-2 border-t p-3 tabular-nums sm:grid-cols-2 xl:grid-cols-4"
+            className="grid gap-2 border-t p-3 sm:px-4 tabular-nums sm:grid-cols-2 xl:grid-cols-4"
           >
             <strong>{row.day}</strong>
             <span>

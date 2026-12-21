@@ -34,7 +34,10 @@ export const ScoringRuleTemplatesMenu = ({
           </Button>
         }
       />
-      <DropdownMenuContent align="start" className="w-80">
+      <DropdownMenuContent
+        align="start"
+        className="w-80 max-w-(--available-width)"
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel>
             {t("events.scoring.template.sectionSets")}

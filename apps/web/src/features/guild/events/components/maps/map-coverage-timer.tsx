@@ -142,7 +142,7 @@ export const MapCoverageTimer = ({
       <Clock className={cn("size-3", gapTextClassName)} />
       <span
         ref={timerValueRef}
-        className={cn("font-mono text-xs", gapTextClassName)}
+        className={cn("tabular-nums text-xs", gapTextClassName)}
       >
         {formattedDuration}
       </span>

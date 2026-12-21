@@ -1,3 +1,14 @@
+import type { EventRanking } from "@/lib/api/event-types";
+
+export function sortRankings(
+  rankings: EventRanking[],
+  metric: "totalPoints" | "totalKills" | "totalTimeSeconds",
+) {
+  return [...rankings].sort(
+    (a, b) => b[metric] - a[metric] || b.totalPoints - a.totalPoints,
+  );
+}
+
 export const getRankingSelection = <
   Hero extends { npcName: string },
   Ranking extends { heroNpcName: string },

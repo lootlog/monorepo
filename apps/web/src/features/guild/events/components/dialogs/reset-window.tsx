@@ -1,3 +1,4 @@
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "@tanstack/react-router";
@@ -22,7 +23,10 @@ export function ResetWindow({ windowId }: { windowId: string }) {
   return (
     <ConfirmDialog
       trigger={
-        <Button {...DETAIL_BAR_BUTTON}>{t("events.respawn.reset")}</Button>
+        <Button {...DETAIL_BAR_BUTTON}>
+          <RotateCcw />
+          {t("events.respawn.reset")}
+        </Button>
       }
       title={t("events.respawn.reset")}
       description={
@@ -30,6 +34,7 @@ export function ResetWindow({ windowId }: { windowId: string }) {
           <span>{t("events.respawn.resetDesc")}</span>
           <Input
             className="mt-3"
+            disabled={reset.isPending}
             aria-label={t("events.respawn.reason")}
             placeholder={t("events.respawn.reason")}
             value={reason}

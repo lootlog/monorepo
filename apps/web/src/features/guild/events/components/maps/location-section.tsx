@@ -114,10 +114,7 @@ export const LocationSection = ({
   return (
     <div
       data-map-location={title}
-      className={cn(
-        "border-b border-border/70 last:border-b-0",
-        isUngrouped && "text-muted-foreground",
-      )}
+      className="border-b border-border last:border-b-0"
     >
       <button
         type="button"
@@ -136,7 +133,7 @@ export const LocationSection = ({
           )}
         />
         <span className="truncate">{title}</span>
-        <span className="ml-auto text-xs text-muted-foreground shrink-0">
+        <span className="ml-auto tabular-nums text-xs text-muted-foreground shrink-0">
           {canShowCoverageCount ? (
             <span
               className={getCoveredMapsColorClassName(

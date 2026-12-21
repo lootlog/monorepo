@@ -86,11 +86,7 @@ export const EventHeroTiles = ({
               </span>
             </Link>
             <div className={LIST_TILE_ACTIONS_CLASS}>
-              <HeroTimerDisplay
-                timer={timer}
-                t={t}
-                className="rounded-md bg-muted/50 px-2 py-1 ring-1 ring-inset ring-border/70"
-              />
+              <HeroTimerDisplay timer={timer} t={t} />
               {canManage && (
                 <EventHeroActionsMenu
                   hero={hero}

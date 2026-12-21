@@ -25,15 +25,15 @@ export function EventAudit({
 
   return (
     <details
-      className="border-t text-sm"
+      className="border-t text-sm wrap-anywhere"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="cursor-pointer p-3 font-medium focus-ring-inset">
+      <summary className="cursor-pointer p-3 sm:px-4 font-medium focus-ring-inset">
         {t("events.audit.title")}
       </summary>
       {open && (
         <>
-          <div className="flex items-center justify-between flex-wrap gap-2 p-3">
+          <div className="flex items-center justify-between flex-wrap gap-2 p-3 sm:px-4">
             <p className="text-muted-foreground">{t("events.audit.hint")}</p>
             <Button
               size="sm"
@@ -57,10 +57,10 @@ export function EventAudit({
             <ol className="divide-y">
               {audit.data.map((item) => (
                 <li
-                  className="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-4"
+                  className="grid gap-2 p-3 sm:px-4 sm:grid-cols-2 xl:grid-cols-4"
                   key={item.id}
                 >
-                  <time dateTime={item.at}>
+                  <time className="tabular-nums" dateTime={item.at}>
                     {new Date(item.at).toLocaleString(PRODUCT_LOCALE)}
                   </time>
                   <strong>{item.actor ?? t("events.audit.system")}</strong>

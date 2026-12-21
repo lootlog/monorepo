@@ -55,3 +55,9 @@ export const EVENT_STATUS_PRESENTATION = {
   EventStatus,
   { labelKey: string; badgeVariant: "outline" | "live" | "secondary" }
 >;
+
+export function eventPinLabel(active: boolean, pinned: boolean) {
+  if (pinned) return "events.unpinEvent";
+
+  return active ? "events.pinEvent" : "events.pinUnavailable";
+}

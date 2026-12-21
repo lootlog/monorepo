@@ -150,12 +150,11 @@ export const ScoringRuleCard = ({
 
         <CollapsibleContent keepMounted className={cn(!open && "hidden")}>
           <div className="grid gap-4 border-t border-border p-3 sm:p-4">
-            <div className="flex flex-wrap items-end gap-3">
+            <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
               <ScoringField
                 label={t("events.scoring.ruleName")}
                 htmlFor={`rule-${ruleIndex}-name`}
                 hint={t("events.scoring.ruleNameHint")}
-                className="min-w-48 flex-1"
               >
                 <Input
                   id={`rule-${ruleIndex}-name`}
@@ -167,7 +166,7 @@ export const ScoringRuleCard = ({
                 control={control}
                 name={`scoringRules.rules.${ruleIndex}.enabled`}
                 render={({ field }) => (
-                  <label className="mb-6 flex shrink-0 cursor-pointer items-center gap-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <Switch
                       checked={field.value !== false}
                       onCheckedChange={field.onChange}
@@ -213,9 +212,8 @@ export const ScoringRuleCard = ({
               <div className="flex justify-end border-t border-border pt-3">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost-destructive"
                   size="sm"
-                  className="text-muted-foreground hover:text-destructive"
                   onClick={onRemove}
                 >
                   <Trash2 className="size-4" />

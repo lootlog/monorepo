@@ -1,4 +1,3 @@
-import { FilterBar } from "@/components/common/filter-bar";
 import { Tabs, TabsList, TabsTrigger } from "@lootlog/ui/components/tabs";
 import { useTranslation } from "react-i18next";
 
@@ -7,7 +6,7 @@ const ALL_HEROES_VALUE = "all";
 type HeroTabsProps = {
   heroes: readonly { id: string; npcName: string }[];
   valueKey?: "id" | "npcName";
-  value: string | undefined;
+  value: string | null | undefined;
   onValueChange: (value: string | undefined) => void;
   includeAll?: boolean;
   placement: "page" | "section";
@@ -27,13 +26,15 @@ export const HeroTabs = ({
     return null;
   }
 
-  const tabs = (
+  return (
     <Tabs
       value={value ?? (includeAll ? ALL_HEROES_VALUE : heroes[0]?.[valueKey])}
       onValueChange={(nextValue: string) =>
         onValueChange(nextValue === ALL_HEROES_VALUE ? undefined : nextValue)
       }
-      className={placement === "page" ? "min-w-0 flex-1" : undefined}
+      className={
+        placement === "page" ? "min-w-0 flex-1 basis-52 max-w-full" : undefined
+      }
     >
       <TabsList
         aria-label={t("events.heroTabs.label")}
@@ -53,10 +54,4 @@ export const HeroTabs = ({
       </TabsList>
     </Tabs>
   );
-
-  if (placement === "section") {
-    return tabs;
-  }
-
-  return <FilterBar search={tabs} />;
 };

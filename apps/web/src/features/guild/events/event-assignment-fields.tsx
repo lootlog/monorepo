@@ -22,12 +22,11 @@ export function EventAssignmentFields({
 
   return (
     <div className="@container/settings">
-      {" "}
-      <div className="grid gap-4 @[46rem]/settings:grid-cols-3">
+      <div className="grid gap-4 @[40rem]/settings:grid-cols-3">
         {assignmentFields.map(([field, label]) => (
           <div
             key={field}
-            className="grid content-start gap-2 @[46rem]/settings:row-span-3 @[46rem]/settings:grid-rows-subgrid"
+            className="grid content-start gap-2 @[40rem]/settings:row-span-3 @[40rem]/settings:grid-rows-subgrid"
           >
             <Label htmlFor={`${prefix}-${field}`}>
               {t(`events.settings.${label}`)}
@@ -35,6 +34,7 @@ export function EventAssignmentFields({
             {input ? (
               <Input
                 type="number"
+                className="tabular-nums"
                 min={0}
                 id={`${prefix}-${field}`}
                 aria-describedby={`${prefix}-${field}-description`}

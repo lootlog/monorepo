@@ -1,3 +1,5 @@
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { ChevronLeft, ChevronRight, CalendarRange } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { useTranslation } from "react-i18next";
 import type { EventOverviewResponseDto } from "@lootlog/client/main";
@@ -5,6 +7,11 @@ import { EVENT_RANKING_PERIODS } from "@lootlog/domain/event-ranking-period";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import type { useRankingScope } from "../../hooks/use-ranking-scope";
 import { EventSelect } from "./event-select";
+
+const periodDate = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
+  timeZone: MARGONEM_TIME_ZONE,
+  dateStyle: "short",
+});
 
 export function PeriodFilter({
   scope,
@@ -19,8 +26,10 @@ export function PeriodFilter({
   return (
     <>
       <EventSelect
+        icon={CalendarRange}
         label={t("events.period.label")}
         value={period}
+        defaultValue={event.rankingPeriod ?? "LIFETIME"}
         values={EVENT_RANKING_PERIODS}
         describe={(value) => t(`events.period.${value}`)}
         onChange={(value) => {
@@ -29,34 +38,33 @@ export function PeriodFilter({
         }}
       />
       {bounds && (
-        <>
+        <div className="flex min-w-0 items-center gap-1">
           <Button
-            variant="chip"
-            disabled={
-              Date.parse(bounds.from) <=
-              Date.parse(event.startsAt ?? event.createdAt)
-            }
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("events.period.previous")}
+            disabled={!scope.previous}
             onClick={() => setOffset(offset - 1)}
           >
-            {t("events.period.previous")}
+            <ChevronLeft />
           </Button>
-          <span className="py-2 text-sm">
-            {new Date(bounds.from).toLocaleDateString(undefined, {
-              timeZone: MARGONEM_TIME_ZONE,
-            })}{" "}
-            –{" "}
-            {new Date(Date.parse(bounds.to) - 1).toLocaleDateString(undefined, {
-              timeZone: MARGONEM_TIME_ZONE,
-            })}
+          <span
+            className="text-center text-xs font-medium tabular-nums text-muted-foreground"
+            aria-live="polite"
+          >
+            {periodDate.format(new Date(bounds.from))} –{" "}
+            {periodDate.format(new Date(Date.parse(bounds.to) - 1))}
           </span>
           <Button
-            variant="chip"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("events.period.next")}
             disabled={!offset}
             onClick={() => setOffset(offset + 1)}
           >
-            {t("events.period.next")}
+            <ChevronRight />
           </Button>
-        </>
+        </div>
       )}
     </>
   );

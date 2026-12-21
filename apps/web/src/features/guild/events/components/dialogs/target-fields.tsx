@@ -18,7 +18,7 @@ export function TargetFields({
   const id = useId();
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
       {(
         [
           "npcType",
@@ -74,11 +74,12 @@ export function TargetFields({
         if (scoring && !canScore) return null;
 
         return (
-          <div className="space-y-2" key={key}>
+          <div className="min-w-0 space-y-2 self-end" key={key}>
             <Label htmlFor={id + key}>{t(`events.guard.${key}`)}</Label>
             <Input
               id={id + key}
               type="number"
+              className="tabular-nums"
               step={scoring ? 0.01 : 1}
               required={
                 key === "pointsMultiplier" || key === "patrolFreshMinutes"

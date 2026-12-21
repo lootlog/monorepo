@@ -21,7 +21,7 @@ export const ScoringGlobalSettings = ({
   const idPrefix = useId();
 
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:*:row-span-3 md:*:grid-rows-subgrid">
       <ScoringField
         label={t("events.scoring.hardCapPoints")}
         htmlFor={`${idPrefix}-cap`}

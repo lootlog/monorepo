@@ -66,6 +66,8 @@ export function EventSpotEditor({
       invalidateEventMapStructureQueries(queryClient, guildId, eventId),
   });
 
+  const saving = edit.isPending ? edit.variables : undefined;
+
   return (
     <details className="border-t p-3 text-sm">
       <summary className="focus-ring cursor-pointer font-medium">
@@ -81,10 +83,15 @@ export function EventSpotEditor({
         aria-label={t("events.atlas.spotList")}
         aria-invalid={Boolean(text && !points)}
       />
-      {text && !points && <p role="alert">{t("events.atlas.spotInvalid")}</p>}
+      {text && !points && (
+        <p className="mt-1 text-sm text-destructive" role="alert">
+          {t("events.atlas.spotInvalid")}
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         <Button
           size="sm"
+          loading={Boolean(saving?.length)}
           disabled={edit.isPending || !points}
           onClick={() => points && edit.mutate(points)}
         >
@@ -93,6 +100,7 @@ export function EventSpotEditor({
         <Button
           size="sm"
           variant="outline"
+          loading={saving?.length === 0}
           disabled={edit.isPending}
           onClick={() => edit.mutate([])}
         >
@@ -101,13 +109,18 @@ export function EventSpotEditor({
         <Button
           size="sm"
           variant="ghost"
+          loading={saving === null}
           disabled={edit.isPending || previous === null}
           onClick={() => edit.mutate(null)}
         >
           {t("events.atlas.spotRestore")}
         </Button>
       </div>
-      {edit.isError && <p role="alert">{t("events.atlas.spotError")}</p>}
+      {edit.isError && (
+        <p className="mt-1 text-sm text-destructive" role="alert">
+          {t("events.atlas.spotError")}
+        </p>
+      )}
     </details>
   );
 }

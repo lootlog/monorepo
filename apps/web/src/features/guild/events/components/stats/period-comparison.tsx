@@ -1,3 +1,4 @@
+import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { useTranslation } from "react-i18next";
 import { useListEventRanking } from "@lootlog/client/main";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
@@ -38,14 +39,20 @@ export function PeriodComparison({
   const delta = current.seconds - previous.seconds;
 
   return (
-    <p className="border-b p-3 text-sm text-muted-foreground" role="status">
+    <p
+      className="border-b p-3 text-sm tabular-nums sm:px-4 text-muted-foreground"
+      role="status"
+    >
       {t("events.statistics.comparison", {
-        from: new Date(bounds.from).toLocaleDateString(undefined, {
+        from: new Date(bounds.from).toLocaleDateString(PRODUCT_LOCALE, {
           timeZone: MARGONEM_TIME_ZONE,
         }),
-        to: new Date(Date.parse(bounds.to) - 1).toLocaleDateString(undefined, {
-          timeZone: MARGONEM_TIME_ZONE,
-        }),
+        to: new Date(Date.parse(bounds.to) - 1).toLocaleDateString(
+          PRODUCT_LOCALE,
+          {
+            timeZone: MARGONEM_TIME_ZONE,
+          },
+        ),
         points: formatSignedPoints(current.points - previous.points),
         people: formatSignedPoints(current.rows.length - previous.rows.length),
         time:

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { EventStatisticsPage } from "@/features/guild/events/event-statistics-page";
-import { EventDetailSkeleton } from "@/features/guild/events/event-detail-skeleton";
+import { EventStatisticsSkeleton } from "@/features/guild/events/event-statistics-skeleton";
 
 export const Route = createFileRoute(
   "/_authenticated/$guildId/events_/$eventId_/statistics",
@@ -9,5 +9,5 @@ export const Route = createFileRoute(
     navigation: ({ t }) => ({ label: t("events.tabs.statistics") }),
   },
   component: EventStatisticsPage,
-  pendingComponent: EventDetailSkeleton,
+  pendingComponent: EventStatisticsSkeleton,
 });

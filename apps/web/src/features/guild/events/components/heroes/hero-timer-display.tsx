@@ -1,6 +1,6 @@
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { useState, useEffect } from "react";
-import { Clock } from "lucide-react";
+import { AlarmClock, Clock, Hourglass } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -16,25 +16,15 @@ import { formatDuration } from "@/utils/date/format-duration";
 interface HeroTimerDisplayProps {
   timer: EventTimer | undefined;
   t: TFunction;
-  className?: string;
 }
 
 const getHeroTimerTimeLeft = (timer: EventTimer) =>
   new Date(timer.maxSpawnTime).getTime() - Date.now();
 
-export const HeroTimerDisplay = ({
-  timer,
-  t,
-  className,
-}: HeroTimerDisplayProps) => {
+export const HeroTimerDisplay = ({ timer, t }: HeroTimerDisplayProps) => {
   if (!timer) {
     return (
-      <span
-        className={cn(
-          "inline-flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap",
-          className,
-        )}
-      >
+      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
         <Clock className="w-3 h-3" />
         {t("events.heroes.noTimer")}
       </span>
@@ -42,24 +32,20 @@ export const HeroTimerDisplay = ({
   }
 
   return (
-    <HeroTimerDisplayContent
-      key={timer.maxSpawnTime}
-      timer={timer}
-      label={t("events.respawn.maxSpawnTime")}
-      className={className}
-    />
+    <HeroTimerDisplayContent key={timer.maxSpawnTime} timer={timer} t={t} />
   );
 };
 
 const HeroTimerDisplayContent = ({
   timer,
-  label,
-  className,
+  t,
 }: {
   timer: EventTimer;
-  label: string;
-  className?: string;
+  t: TFunction;
 }) => {
+  const windowDuration =
+    Date.parse(timer.maxSpawnTime) - Date.parse(timer.minSpawnTime);
+
   const [timeLeft, setTimeLeft] = useState(() => getHeroTimerTimeLeft(timer));
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the time left
@@ -72,7 +58,8 @@ const HeroTimerDisplayContent = ({
   }, [timer.maxSpawnTime]);
 
   const isOverdue = timeLeft <= 0;
-  const isClose = !isOverdue && timeLeft < 60000;
+  const waiting = timeLeft > windowDuration;
+  const TimerIcon = isOverdue ? AlarmClock : waiting ? Hourglass : Clock;
 
   const displayTime = isOverdue
     ? `-${formatDuration(Math.floor(Math.abs(timeLeft) / 1000), "clock")}`
@@ -84,23 +71,27 @@ const HeroTimerDisplayContent = ({
         render={
           <span
             className={cn(
-              "inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap",
+              "inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap tabular-nums",
               isOverdue
                 ? "text-signal-alert"
-                : isClose
+                : waiting
                   ? "text-signal-timer"
                   : "text-signal-ready",
-              className,
             )}
           >
-            <Clock className="w-3 h-3" />
+            <TimerIcon className="size-3" />
             {displayTime}
           </span>
         }
       />
       <TooltipContent>
         <p className="text-sm">
-          {label}: {formatTime(new Date(timer.maxSpawnTime))}
+          {t("events.respawn.minSpawnTime")}:{" "}
+          {formatTime(new Date(timer.minSpawnTime))}
+        </p>
+        <p className="text-sm">
+          {t("events.respawn.maxSpawnTime")}:{" "}
+          {formatTime(new Date(timer.maxSpawnTime))}
         </p>
       </TooltipContent>
     </Tooltip>

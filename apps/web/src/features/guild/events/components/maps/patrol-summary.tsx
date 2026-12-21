@@ -37,7 +37,7 @@ export function PatrolSummary({
     <>
       <Button
         size="sm"
-        variant="outline"
+        variant={positionsEnabled ? "default" : "outline"}
         aria-pressed={positionsEnabled}
         onClick={() => setPositionsEnabled(!positionsEnabled)}
       >
@@ -49,29 +49,37 @@ export function PatrolSummary({
           {t("events.atlas.lastCircuit", { minutes: age(snapshot.circuitAt) })}
         </span>
       )}
-      {failed && <span role="status">{t("events.atlas.stale")}</span>}
+      {failed && (
+        <span role="status" className="text-signal-alert">
+          {t("events.atlas.stale")}
+        </span>
+      )}
       {snapshot?.visits && (
-        <details>
-          <summary className="focus-ring cursor-pointer">
+        <details className="min-w-0 basis-full">
+          <summary className="focus-ring cursor-pointer py-1 font-medium">
             {t("events.atlas.oldest")}
           </summary>
-          {oldest.map((map) => {
-            const visit = visits.get(map.mapId);
+          <div className="max-h-64 divide-y overflow-y-auto overscroll-contain">
+            {oldest.map((map) => {
+              const visit = visits.get(map.mapId);
 
-            return (
-              <Button
-                key={map.id}
-                variant="ghost"
-                size="sm"
-                onClick={() => select(map.mapId)}
-              >
-                {map.mapName} ·{" "}
-                {visit
-                  ? t("events.atlas.visitAge", { minutes: age(visit) })
-                  : t("events.atlas.noVisit")}
-              </Button>
-            );
-          })}
+              return (
+                <button
+                  type="button"
+                  key={map.id}
+                  className="focus-ring-inset flex w-full items-center justify-between gap-2 px-2 py-2 text-start hover:bg-accent cursor-pointer"
+                  onClick={() => select(map.mapId)}
+                >
+                  <span className="wrap-anywhere">{map.mapName}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground text-xs">
+                    {visit
+                      ? t("events.atlas.visitAge", { minutes: age(visit) })
+                      : t("events.atlas.noVisit")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </details>
       )}
     </>

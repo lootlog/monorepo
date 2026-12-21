@@ -114,7 +114,7 @@ export const KillParticipantsCard = ({
         />
       ) : (
         <>
-          <div className="hidden h-10 grid-cols-[2rem_minmax(0,1fr)_7rem_5rem_6.5rem_5rem] items-center gap-2 border-b border-sidebar-border bg-sidebar px-3 text-xs font-semibold text-muted-foreground lg:grid">
+          <div className="hidden h-10 grid-cols-[2rem_minmax(0,1fr)_7rem_5rem_6.5rem_5rem] items-center gap-2 border-b border-sidebar-border bg-sidebar px-3 sm:px-4 text-xs font-semibold text-muted-foreground lg:grid">
             <span className="text-center">#</span>
             <span>{t("events.ranking.player")}</span>
             <span className="text-right">{t("events.ranking.time")}</span>

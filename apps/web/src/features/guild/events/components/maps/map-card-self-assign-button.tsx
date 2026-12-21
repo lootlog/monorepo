@@ -34,18 +34,11 @@ export const MapCardSelfAssignButton = ({
       <TooltipTrigger
         render={
           <Button
-            variant="outline"
+            variant="ghost-destructive"
             size="icon-sm"
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             loading={pendingAction === "unassign"}
             disabled={isActionDisabled}
-            icon={
-              isAssignmentConfirmed ? (
-                <SuccessCheckIcon />
-              ) : (
-                <X className="size-4" />
-              )
-            }
+            icon={isAssignmentConfirmed ? <SuccessCheckIcon /> : <X />}
             onClick={() => void runAssignment("unassign")}
             aria-label={t("events.maps.unassignSelf")}
           />
@@ -62,7 +55,7 @@ export const MapCardSelfAssignButton = ({
               variant="outline"
               size="icon-sm"
               loading={pendingAction === "assign"}
-              icon=<UserPlus className="size-4" />
+              icon=<UserPlus />
               onClick={() => void runAssignment("assign")}
               disabled={isAssignDisabled}
               aria-label={t("events.maps.assignSelf")}
