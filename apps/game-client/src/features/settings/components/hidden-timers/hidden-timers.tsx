@@ -6,7 +6,9 @@ import { GLOBAL_TIMER_SETTINGS_KEY } from "@/store/timer-settings-sync";
 import { useTimersStore } from "@/store/timers.store";
 import { RotateCcw } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type HiddenTimersProps = {
   guildId?: string;
@@ -19,8 +21,6 @@ export const HiddenTimers: FC<HiddenTimersProps> = ({ guildId }) => {
   const timersGrouping = useTimersStore(
     (state) => state.generalConfig.timersGrouping,
   );
-
-  const { t } = useTranslation();
 
   const key = timersGrouping ? GLOBAL_TIMER_SETTINGS_KEY : guildId;
   const hiddenTimersForAccount = key ? hiddenTimers[key] : undefined;

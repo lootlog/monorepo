@@ -1,13 +1,13 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { AsyncContent } from "@/components/async-content";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import { useGlobalChatChannel } from "../hooks/use-global-chat-channel";
 import { GlobalChatChannelView } from "./global-chat-channel-view";
 
-export const GlobalChatContent = () => {
-  const { t } = useTranslation("globalChat");
+const t = getFixedT("globalChat");
 
+export const GlobalChatContent = () => {
   const { channel, worlds, worldsQuery } = useGlobalChatChannel({
     loadWorlds: true,
   });

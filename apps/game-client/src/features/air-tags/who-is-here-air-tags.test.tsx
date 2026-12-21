@@ -6,7 +6,7 @@ import { createOnlinePlayersTest } from "@/test/online-players-fixtures";
 import { getSocket } from "@/lib/socket";
 import { useGlobalStore } from "@/store/global.store";
 import userEvent from "@testing-library/user-event";
-import i18n from "i18next";
+import { translate } from "@/i18n/translation";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import { useOthersStore } from "@/store/others.store";
 import {
@@ -95,7 +95,7 @@ it("lists enemies seen through AirTags under the native players list and starts 
   });
 
   const section = await screen.findByRole("region", {
-    name: i18n.t("settings:airTags.whoIsHereTitle"),
+    name: translate("settings:airTags.whoIsHereTitle"),
   });
 
   expect(section.closest(".player-list")).toBeNull();

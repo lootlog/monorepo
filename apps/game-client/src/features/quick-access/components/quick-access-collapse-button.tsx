@@ -1,8 +1,10 @@
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { useWindowsStore } from "@/store/windows.store";
+
+const t = getFixedT("quickAccess");
 
 type QuickAccessCollapseButtonProps = {
   collapsed: boolean;
@@ -13,7 +15,6 @@ let focusNextToggle = false;
 export const QuickAccessCollapseButton: FC<QuickAccessCollapseButtonProps> = ({
   collapsed,
 }) => {
-  const { t } = useTranslation("quickAccess");
   const setCollapsed = useWindowsStore((state) => state.setCollapsed);
 
   return (

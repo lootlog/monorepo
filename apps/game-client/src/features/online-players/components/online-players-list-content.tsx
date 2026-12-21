@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { SharedCharacterTileTooltip } from "@/components/shared-character-tile-tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -14,6 +14,8 @@ import {
 } from "@/features/online-players/online-players-list.helpers";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import type { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayersListContentProps = {
   viewMode: OnlinePlayersViewMode;
@@ -34,8 +36,6 @@ export const OnlinePlayersListContent: FC<OnlinePlayersListContentProps> = ({
   areFiltersActive,
   onResetFilters,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
-
   const memberEntries =
     viewMode === "members"
       ? getFilteredMemberEntries(

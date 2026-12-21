@@ -4,13 +4,14 @@ import {
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { updateChatMessagesCache } from "../chat-query-cache.helpers";
 import { removeChatMessage } from "../chat.helpers";
 
+const t = getFixedT("chat");
+
 export const useChatMessageDeletion = () => {
-  const { t } = useTranslation("chat");
   const queryClient = useQueryClient();
 
   const [deletingMessageIds, setDeletingMessageIds] = useState<

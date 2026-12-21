@@ -1,11 +1,13 @@
 import type { FC, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { WindowFooter } from "@/components/draggable-window/window-footer";
 import { Button } from "@/components/ui/button";
 import { useWindowsStore } from "@/store/windows.store";
 import { WarningMessage } from "./warning-message";
+
+const t = getFixedT("common");
 
 type WarningWindowProps = {
   id: "catching-whitelist-warning";
@@ -30,7 +32,6 @@ export const WarningWindow: FC<WarningWindowProps> = ({
   onClose,
   children,
 }) => {
-  const { t } = useTranslation("common");
   const size = useWindowsStore((state) => state[id].size);
 
   return (

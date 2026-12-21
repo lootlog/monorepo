@@ -1,4 +1,4 @@
-import i18n from "@/i18n/config";
+import { translate } from "@/i18n/translation";
 import {
   act,
   fireEvent,
@@ -21,7 +21,7 @@ const keyCaps = (row: ReturnType<typeof chatRow>) =>
 
 const hotkeyRow = (action: HotkeyAction) => {
   const label = screen.getByText(
-    i18n.t(`settings.hotkeys.actions.${action}.label`),
+    translate(`settings.hotkeys.actions.${action}.label`),
   );
 
   const row = label.parentElement?.parentElement;
@@ -51,7 +51,7 @@ describe("HotkeysSettingsTab", () => {
     fireEvent.keyDown(window, { key: "S", shiftKey: true });
 
     expect(
-      chatRow().getByText(i18n.t("settings.hotkeys.conflict")),
+      chatRow().getByText(translate("settings.hotkeys.conflict")),
     ).toBeInTheDocument();
     expect(useWindowsStore.getState().command.open).toBe(false);
     expect(useHotkeysStore.getState().bindings["toggle-chat"]).toMatchObject({
@@ -69,7 +69,7 @@ describe("HotkeysSettingsTab", () => {
     render(<HotkeysSettingsTab />);
 
     expect(
-      screen.queryByText(i18n.t("settings.hotkeys.actions.map-ping.label")),
+      screen.queryByText(translate("settings.hotkeys.actions.map-ping.label")),
     ).not.toBeInTheDocument();
   });
 
@@ -78,7 +78,7 @@ describe("HotkeysSettingsTab", () => {
     render(<HotkeysSettingsTab />);
 
     expect(
-      screen.getByText(i18n.t("settings.hotkeys.actions.map-ping.label")),
+      screen.getByText(translate("settings.hotkeys.actions.map-ping.label")),
     ).toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe("HotkeysSettingsTab", () => {
       chatRow().getByRole("button", { name: "Zmień skrót: Czat" }),
     );
     expect(
-      chatRow().getByText(i18n.t("settings.hotkeys.capture")),
+      chatRow().getByText(translate("settings.hotkeys.capture")),
     ).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
@@ -127,7 +127,7 @@ describe("HotkeysSettingsTab", () => {
     fireEvent.keyDown(window, { key: "S", shiftKey: true });
 
     expect(
-      chatRow().getByText(i18n.t("settings.hotkeys.conflict")),
+      chatRow().getByText(translate("settings.hotkeys.conflict")),
     ).toBeInTheDocument();
     expect(useHotkeysStore.getState().bindings["toggle-chat"]).toMatchObject({
       key: "C",
@@ -210,8 +210,8 @@ describe("HotkeysSettingsTab", () => {
 
     await user.click(
       hotkeyRow("map-ping").getByRole("button", {
-        name: i18n.t("settings.hotkeys.changeLabel", {
-          action: i18n.t("settings.hotkeys.actions.map-ping.label"),
+        name: translate("settings.hotkeys.changeLabel", {
+          action: translate("settings.hotkeys.actions.map-ping.label"),
         }),
       }),
     );

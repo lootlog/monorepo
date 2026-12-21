@@ -6,7 +6,9 @@ import { cn } from "cn";
 import { xor } from "es-toolkit";
 import { GripVertical } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type ServerOrderListProps = {
   guilds: readonly Guild[];
@@ -27,7 +29,6 @@ export const ServerOrderList: FC<ServerOrderListProps> = ({
   disabled = false,
   "aria-label": ariaLabel,
 }) => {
-  const { t } = useTranslation();
   const ids = guilds.map((guild) => guild.id);
 
   const sortable = useSortableList({

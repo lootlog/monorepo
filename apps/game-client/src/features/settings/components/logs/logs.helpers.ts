@@ -4,7 +4,7 @@ import {
   STATUS_LABEL_KEYS,
   type LogStatusFilter,
 } from "@/features/settings/components/logs/logs.constants";
-import i18n from "@/i18n/config";
+import { translate } from "@/i18n/translation";
 import type { LoggedAction, SerializableValue } from "@/store/logs.store";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
@@ -45,17 +45,17 @@ export const formatLogDateTime = (createdAt: string): string => {
 };
 
 export const getActionLabel = (actionType: string): string => {
-  return i18n.t(ACTION_TYPE_LABEL_KEYS[actionType] ?? actionType);
+  return translate(ACTION_TYPE_LABEL_KEYS[actionType] ?? actionType);
 };
 
 export const getStatusLabel = (
   status: LogStatusFilter | LoggedAction["status"],
 ): string => {
   if (status === "all") {
-    return i18n.t("settings.logs.statuses.all");
+    return translate("settings.logs.statuses.all");
   }
 
-  return i18n.t(STATUS_LABEL_KEYS[status]);
+  return translate(STATUS_LABEL_KEYS[status]);
 };
 
 export const matchesActionFilters = (

@@ -1,14 +1,15 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import { getLootlogHostPortalThemeClassName } from "@/components/ui/theme-boundary";
 import { refreshWhoIsHereScroll } from "@/lib/margonem-runtime/adapters/who-is-here-runtime-adapter";
 import { useWhoIsHereAirTagEnemies } from "./use-who-is-here-air-tag-enemies";
 import { WhoIsHereAirTagRow } from "./who-is-here-air-tag-row";
 
+const t = getFixedT("settings");
+
 export function WhoIsHereAirTags() {
-  const { t } = useTranslation("settings");
   const { enemies, host, now } = useWhoIsHereAirTagEnemies();
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- refreshes Margonem's who-is-here scroll container when the rows change

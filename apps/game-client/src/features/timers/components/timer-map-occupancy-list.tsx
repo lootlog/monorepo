@@ -1,9 +1,11 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { PlayerName } from "@/components/player-name";
 import type { MapOccupancy } from "@/lib/presence-map-index";
 import { TimerMapPresenceIndicator } from "./timer-map-presence-indicator";
 import { TimerTooltipRows } from "./timer-tooltip-rows";
 import { TimerTooltipSection } from "./timer-tooltip-section";
+
+const t = getFixedT("timers");
 
 export function TimerMapOccupancyList({
   occupancy,
@@ -12,8 +14,6 @@ export function TimerMapOccupancyList({
   occupancy: MapOccupancy;
   expanded: boolean;
 }) {
-  const { t } = useTranslation("timers");
-
   return (
     <TimerTooltipSection
       heading={

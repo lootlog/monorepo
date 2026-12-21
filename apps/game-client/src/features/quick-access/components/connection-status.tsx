@@ -20,7 +20,11 @@ import { useHeartbeatLatency } from "@/features/quick-access/hooks/use-heartbeat
 import { useSubmissionFeedback } from "@/features/quick-access/hooks/use-submission-feedback";
 import type { RealtimeConnectionStatus } from "@/lib/realtime-connection-status";
 import { LoaderCircle, LogIn, Wifi, WifiOff } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("quickAccess");
+
+const tCommon = getFixedT("common");
 
 const STATUS_ICON = {
   online: {
@@ -58,8 +62,6 @@ const isOutage = (status: RealtimeConnectionStatus) =>
   status === "reconnecting" || status === "unreachable";
 
 export const ConnectionStatus: FC = () => {
-  const { t } = useTranslation("quickAccess");
-  const { t: tCommon } = useTranslation("common");
   const { status } = useSocket();
   const [open, setOpen] = useState(false);
   const [tooltipOpen, setTooltipOpen] = useState(false);

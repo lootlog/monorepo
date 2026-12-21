@@ -5,9 +5,11 @@ import {
 import { cn } from "cn";
 import { COUNT_BADGE_CLASS_NAME } from "@/components/count-badge";
 import { UnreadDot } from "@/components/unread-dot";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { ChatFilter } from "@/store/chat.store";
 import type { getChatUnreadSummary } from "../chat-read-state";
+
+const t = getFixedT("chat");
 
 type Props = {
   value: ChatFilter;
@@ -16,8 +18,6 @@ type Props = {
 };
 
 export function ChatFilterSwitcher({ value, onValueChange, unread }: Props) {
-  const { t } = useTranslation("chat");
-
   const options = [
     { value: "all", unread: false },
     { value: "normal", unread: unread.conversations },

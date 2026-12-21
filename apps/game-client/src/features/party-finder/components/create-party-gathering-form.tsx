@@ -12,10 +12,11 @@ import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { getCreatePartyGatheringErrorMessage } from "@/features/party-finder/get-create-party-gathering-error-message";
 import { usePartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
 import { useId, useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { getFixedT, type TFunction } from "@/i18n/translation";
 import { Schema } from "effect";
 import { useGameStore } from "@/store/game.store";
+
+const t = getFixedT("partyFinder");
 
 const MIN_PARTY_LEVEL = 1;
 
@@ -38,7 +39,7 @@ const FormSchema = Schema.Struct({
   maxLvl: Schema.optional(LevelInput),
 });
 
-const createValidatedFormSchema = (t: TFunction<"partyFinder">) =>
+const createValidatedFormSchema = (t: TFunction) =>
   Schema.toStandardSchemaV1(
     FormSchema.check(
       Schema.makeFilter(({ minLvl, maxLvl }) =>
@@ -62,7 +63,6 @@ const INITIAL_VALUES: typeof FormSchema.Encoded = {
 
 export const CreatePartyGatheringForm = () => {
   const formId = useId();
-  const { t } = useTranslation("partyFinder");
   const [selectedGuildId, setSelectedGuildId] = useState<string>();
 
   const [targetGuildId] = useGuildTargets(

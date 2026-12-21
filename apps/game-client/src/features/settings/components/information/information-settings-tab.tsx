@@ -11,9 +11,11 @@ import {
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 import { once } from "es-toolkit";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { CopyBuildValueButton } from "@/features/settings/components/information/copy-build-value-button";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+
+const t = getFixedT();
 
 const getBuildTimestampFormatter = once(
   () =>
@@ -26,7 +28,6 @@ const getBuildTimestampFormatter = once(
 );
 
 export const InformationSettingsTab = () => {
-  const { t } = useTranslation();
   const notAvailable = t("settings.information.notAvailable");
 
   const metadataRows: {

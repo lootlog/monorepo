@@ -3,7 +3,9 @@ import {
   ChatGatheringNpcLine,
 } from "./chat-gathering-npc-line";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("chat");
 
 type Props = {
   npc?: ChatGatheringNpc;
@@ -20,8 +22,6 @@ export function ChatGatheringDetails({
   minLvl,
   maxLvl,
 }: Props) {
-  const { t } = useTranslation("chat");
-
   const level =
     minLvl !== undefined || maxLvl !== undefined
       ? t("gatherings.level", { min: minLvl ?? 0, max: maxLvl ?? "∞" })

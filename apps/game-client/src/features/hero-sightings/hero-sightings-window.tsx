@@ -1,6 +1,6 @@
 import { Archive, Plus } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { IconButton } from "@/components/ui/icon-button";
@@ -17,12 +17,13 @@ import { useNoticePresence } from "@/hooks/ui/use-notice-presence";
 import { useHeroSightingsStore } from "@/store/hero-sightings.store";
 import { useWindowsStore } from "@/store/windows.store";
 
+const t = getFixedT("heroSightings");
+
 type HeroSightingsWindowProps = {
   isOpen: boolean;
 };
 
 export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
-  const { t } = useTranslation("heroSightings");
   const setOpen = useWindowsStore((state) => state.setOpen);
   const userId = useSession().data?.user.id;
   const ownDetection = useHeroSightingsStore((state) => state.ownDetection);

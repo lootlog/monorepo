@@ -1,7 +1,9 @@
 import { Megaphone } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { Notice } from "@/components/notice";
 import { useOrganizationAnnouncements } from "./use-organization-announcements";
+
+const t = getFixedT("chat");
 
 type OrganizationAnnouncementsBannerProps = {
   selectedGuildId: string;
@@ -10,8 +12,6 @@ type OrganizationAnnouncementsBannerProps = {
 export const OrganizationAnnouncementsBanner = ({
   selectedGuildId,
 }: OrganizationAnnouncementsBannerProps) => {
-  const { t } = useTranslation("chat");
-
   const announcements = useOrganizationAnnouncements().filter(
     ({ guildId }) => selectedGuildId === "all" || guildId === selectedGuildId,
   );

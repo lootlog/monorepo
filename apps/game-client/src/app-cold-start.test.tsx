@@ -20,8 +20,11 @@ import { useGlobalStore } from "@/store/global.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { markSettingsImportDone } from "@/lib/settings-persistence/settings-import";
 import { MARGONEM_ACCOUNT_VALIDATE_URLS } from "@/config/api";
+import { LOOTLOG_APP_URL } from "@/config/app";
 import { SocketProvider } from "@/contexts/socket-context";
 import { realtimeAccessPolicyObservers } from "@/composition/feature-observers";
+
+const CHANGELOG_FEED_URL = `${LOOTLOG_APP_URL}/changelog.json`;
 
 vi.stubGlobal("Engine", createNativeRuntime());
 
@@ -151,8 +154,15 @@ it("starts an initialized character with one bootstrap request, without repeatin
   };
 
   const proofRequests: string[] = [];
+  const changelogRequests: string[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const request = new Request(input, init);
+
+    if (request.url === CHANGELOG_FEED_URL) {
+      changelogRequests.push(request.url);
+
+      return Response.json([]);
+    }
 
     if (request.url !== MARGONEM_ACCOUNT_VALIDATE_URLS.pl)
       throw new Error(`Unexpected external request: ${request.url}`);
@@ -280,6 +290,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
     expect(unexpected).toEqual([]);
     expect(webSocketFactory).toHaveBeenCalledTimes(1);
     expect(proofRequests).toHaveLength(1);
+    expect(changelogRequests).toHaveLength(1);
     expect(requests).toHaveLength(8);
     expect(
       requests.filter(

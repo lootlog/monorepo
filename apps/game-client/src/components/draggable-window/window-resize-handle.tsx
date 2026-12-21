@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { type FC, useRef } from "react";
 import { measureWindowViewport } from "@/hooks/ui/window-viewport";
 import {
@@ -9,6 +9,8 @@ import {
   isWindowResizeSessionActive,
   registerWindowResizeSessionCancellation,
 } from "./window-resize-session";
+
+const t = getFixedT("common");
 
 const KEYBOARD_RESIZE_DELTAS = new Map([
   ["ArrowLeft", { x: -1, y: 0 }],
@@ -111,7 +113,6 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
   onResizeEnd,
   hidden = false,
 }) => {
-  const { t } = useTranslation("common");
   const keyboardResizing = useRef(false);
   const activeTouchIdRef = useRef<number | null>(null);
 

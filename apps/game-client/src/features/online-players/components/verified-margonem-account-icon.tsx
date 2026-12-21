@@ -6,7 +6,9 @@ import {
 import { cn } from "cn";
 import { Check } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
 
 type VerifiedMargonemAccountIconProps = {
   className?: string;
@@ -15,7 +17,6 @@ type VerifiedMargonemAccountIconProps = {
 export const VerifiedMargonemAccountIcon: FC<
   VerifiedMargonemAccountIconProps
 > = ({ className }) => {
-  const { t } = useTranslation("onlinePlayers");
   const label = t("player.verifiedMargonemAccount");
 
   return (

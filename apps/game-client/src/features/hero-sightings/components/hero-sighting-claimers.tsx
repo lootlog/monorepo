@@ -1,8 +1,10 @@
 import { cn } from "cn";
 import { Fragment } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
+
+const t = getFixedT("heroSightings");
 
 type HeroSightingClaim = HeroSightingResponseDto["claims"][number];
 
@@ -15,8 +17,6 @@ export function HeroSightingClaimers({
   memberColors: HeroSightingMemberColors;
   className?: string;
 }) {
-  const { t } = useTranslation("heroSightings");
-
   if (claims.length === 0) {
     return (
       <span

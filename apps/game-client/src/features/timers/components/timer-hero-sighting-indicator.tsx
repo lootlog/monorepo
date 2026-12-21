@@ -1,7 +1,9 @@
 import { cn } from "cn";
 import { Radar } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
+
+const t = getFixedT(["timers", "heroSightings"]);
 
 export function TimerHeroSightingIndicator({
   sighting,
@@ -12,8 +14,6 @@ export function TimerHeroSightingIndicator({
   unconfirmed: boolean;
   decorative?: boolean;
 }) {
-  const { t } = useTranslation(["timers", "heroSightings"]);
-
   const label = decorative
     ? undefined
     : t(

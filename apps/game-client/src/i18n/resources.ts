@@ -1,5 +1,3 @@
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
 import pvpMarkers from "./translations/pvpMarkers.json";
 import battleSummary from "./translations/battle-summary.json";
 import bingo from "./translations/bingo.json";
@@ -33,67 +31,27 @@ const settings = {
   ...settingsTimers,
 };
 
-i18n.use(initReactI18next).init({
-  resources: {
-    pl: {
-      translation: {
-        common,
-        chat,
-        command,
-        onlinePlayers,
-        quickAccess,
-        catchingWhitelistWarning,
-        errorBoundary,
-        globalChat,
-        heroSightings,
-        pvpMarkers,
-        battleSummary,
-        bingo,
-        lootSplit,
-        npcDetector,
-        notifications,
-        npcType,
-        professions,
-        wrappedTitles,
-        partyFinder,
-        pings,
-        settings,
-        timers,
-      },
-      common,
-      chat,
-      command,
-      onlinePlayers,
-      quickAccess,
-      catchingWhitelistWarning,
-      errorBoundary,
-      globalChat,
-      heroSightings,
-      pvpMarkers,
-      battleSummary,
-      bingo,
-      lootSplit,
-      npcDetector,
-      notifications,
-      npcType,
-      professions,
-      wrappedTitles,
-      partyFinder,
-      pings,
-      settings,
-      timers,
-    },
-  },
-  lng: "pl",
-  supportedLngs: ["pl"],
-  interpolation: {
-    escapeValue: false,
-  },
-  react: {
-    useSuspense: false,
-  },
-  pluralSeparator: "_",
-  returnNull: false,
-});
-
-export default i18n;
+export const TRANSLATIONS = {
+  common,
+  chat,
+  command,
+  onlinePlayers,
+  quickAccess,
+  catchingWhitelistWarning,
+  errorBoundary,
+  globalChat,
+  heroSightings,
+  pvpMarkers,
+  battleSummary,
+  bingo,
+  lootSplit,
+  npcDetector,
+  notifications,
+  npcType,
+  professions,
+  wrappedTitles,
+  partyFinder,
+  pings,
+  settings,
+  timers,
+};

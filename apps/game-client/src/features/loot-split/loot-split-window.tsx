@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { WindowMaxHeightAction } from "@/components/draggable-window/window-max-height-action";
@@ -11,9 +11,9 @@ import { LootSplitSection } from "./loot-split-section";
 import { lootSplitStore } from "./loot-split-store";
 import { useLootSplitSocket } from "./use-loot-split-socket";
 
-export const LootSplitWindow = () => {
-  const { t } = useTranslation("lootSplit");
+const t = getFixedT("lootSplit");
 
+export const LootSplitWindow = () => {
   const { state, now } = useSyncExternalStore(
     lootSplitStore.subscribe,
     lootSplitStore.getSnapshot,

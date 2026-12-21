@@ -1,12 +1,13 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { useReadyRoomMinutesLeft } from "@/components/common/use-ready-room-minutes-left";
+
+const t = getFixedT("chat");
 
 type Props = {
   expiresAt: string;
 };
 
 export function ReadyRoomMinutesLeft({ expiresAt }: Props) {
-  const { t } = useTranslation("chat");
   const minutes = useReadyRoomMinutesLeft(expiresAt);
 
   return (

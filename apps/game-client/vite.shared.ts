@@ -67,7 +67,7 @@ export function gameClientViteConfig(mode: string): UserConfig {
       terserOptions: {
         compress: {
           drop_debugger: true,
-          passes: 1,
+          passes: 2,
         },
       },
       target: BROWSER_TARGETS,

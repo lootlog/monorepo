@@ -7,9 +7,11 @@ import {
   type NotificationWithServers,
   type StoredNotification,
 } from "@/store/notifications.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { NotificationGoingList } from "@/features/notifications/components/notification-going-list";
 import { getNotificationGoingScope } from "@/store/notification-going.store";
+
+const t = getFixedT("notifications");
 
 type SingleNotificationNpcProps = {
   notification: StoredNotification & NotificationWithServers;
@@ -18,8 +20,6 @@ type SingleNotificationNpcProps = {
 export const SingleNotificationNpc: FC<SingleNotificationNpcProps> = ({
   notification,
 }) => {
-  const { t } = useTranslation("notifications");
-
   if (!notification.npc) return null;
 
   return (

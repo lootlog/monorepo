@@ -1,4 +1,4 @@
-import { createInstance } from "i18next";
+import type { TFunction } from "@/i18n/translation";
 import { describe, expect, it } from "vitest";
 import {
   filterCommandSuggestions,
@@ -7,11 +7,7 @@ import {
   isCommandSuggestionsInput,
 } from "./command-suggestions.helpers";
 
-const translations = createInstance();
-
-await translations.init({ lng: "pl", resources: {}, initAsync: false });
-
-const translateCommand = translations.getFixedT("pl", "command");
+const translateCommand: TFunction = (key) => key;
 
 describe("command-suggestions.helpers", () => {
   it("opens suggestions only for slash-prefixed input", () => {

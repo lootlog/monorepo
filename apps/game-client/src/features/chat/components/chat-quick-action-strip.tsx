@@ -1,7 +1,7 @@
 import { usePartyCommand } from "@/features/command/hooks/use-party-command";
 import { MapPin, Plus, Siren, Swords } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { HotkeyCaps } from "@/components/hotkey-caps";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -13,8 +13,9 @@ import {
 import { useChatQuickActions } from "@/features/chat/hooks/use-chat-quick-actions";
 import { useHotkeysStore } from "@/store/hotkeys.store";
 
+const t = getFixedT("chat");
+
 export const ChatQuickActionStrip = ({ guildId }: { guildId?: string }) => {
-  const { t } = useTranslation("chat");
   const { sendHelp, sendPosition, isPending } = useChatQuickActions();
   const bindings = useHotkeysStore((state) => state.bindings);
   const { handlePartyCommand } = usePartyCommand();

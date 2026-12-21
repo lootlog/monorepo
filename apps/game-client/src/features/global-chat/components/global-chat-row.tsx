@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
 import { openContextMenuOnKeyDown } from "@/components/ui/context-menu";
@@ -16,6 +16,8 @@ import {
   type GlobalChatRow as GlobalChatRowData,
 } from "../global-chat.helpers";
 import { GlobalChatMessageMenu } from "./global-chat-message-menu";
+
+const t = getFixedT("globalChat");
 
 export type GlobalChatRowContext = {
   channel: GlobalChatChannel;
@@ -47,7 +49,6 @@ export const GlobalChatRow = memo(function GlobalChatRow({
   context,
   row,
 }: GlobalChatRowProps) {
-  const { t } = useTranslation("globalChat");
   const messageGap = appearance.messageGapPx;
 
   const menuTarget = useSharedContextMenuTarget(

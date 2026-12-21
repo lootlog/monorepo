@@ -7,7 +7,9 @@ import {
 import { docsPageUrl } from "@lootlog/domain/public-sites";
 import { cn } from "cn";
 import { UnreadDot } from "@/components/unread-dot";
-import { useTranslation } from "react-i18next";
+import { getFixedT, LANGUAGE } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type WhatsNewEntryProps = {
   item: ChangelogItem;
@@ -21,8 +23,6 @@ const TYPE_BADGE_CLASSES = {
 } satisfies Record<ChangelogEntryType, string>;
 
 export const WhatsNewEntry = ({ item, isUnread }: WhatsNewEntryProps) => {
-  const { t, i18n } = useTranslation();
-
   return (
     <article className="ll:flex ll:flex-col ll:gap-1.5 ll:border-b ll:border-border ll:px-2 ll:py-2.5 ll:last:border-b-0">
       <div className="ll:flex ll:items-center ll:gap-2">
@@ -43,7 +43,7 @@ export const WhatsNewEntry = ({ item, isUnread }: WhatsNewEntryProps) => {
           dateTime={item.date}
           className="ll:ml-auto ll:shrink-0 ll:text-xs ll:tabular-nums ll:text-muted-foreground"
         >
-          {formatChangelogDay(item.date, i18n.language)}
+          {formatChangelogDay(item.date, LANGUAGE)}
         </time>
       </div>
       <h4 className="ll:m-0 ll:flex ll:items-baseline ll:gap-1.5 ll:text-[13px] ll:font-semibold ll:leading-[18px] ll:text-pretty ll:text-foreground">

@@ -7,10 +7,11 @@ import { countOnlinePlayers } from "@/features/online-players/online-players-lis
 import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import { useWindowsStore } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
 
 export const OnlinePlayers = () => {
-  const { t } = useTranslation("onlinePlayers");
   const open = useWindowOpen("online-players");
   const setOpen = useWindowsStore((state) => state.setOpen);
   const viewMode = useOnlinePlayersStore((state) => state.viewMode);

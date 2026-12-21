@@ -3,7 +3,7 @@ import { REALTIME_ERROR_REASONS } from "@lootlog/protocol/realtime";
 import type { AccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type { QueryClient } from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { createGameAccessCache } from "@/lib/game-access-cache";
 import { queryClient } from "@/lib/query-client";
 import {

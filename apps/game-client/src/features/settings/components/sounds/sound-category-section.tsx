@@ -3,7 +3,9 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { SettingsVolumeControl } from "@/features/settings/components/shared/settings-volume-row";
 import type { SettingsControlId } from "@/features/settings/settings-manifest";
 import type { FC, ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type SoundCategorySectionProps = {
   controlId: SettingsControlId;
@@ -26,8 +28,6 @@ export const SoundCategorySection: FC<SoundCategorySectionProps> = ({
   actions,
   children,
 }) => {
-  const { t } = useTranslation();
-
   return (
     <SettingsSection
       controlId={controlId}

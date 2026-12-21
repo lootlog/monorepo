@@ -1,10 +1,12 @@
 import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { Copy } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { CopyStateIcon } from "@/components/copy-state-icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
+
+const t = getFixedT();
 
 type CopyBuildValueButtonProps = {
   label: string;
@@ -15,7 +17,6 @@ export const CopyBuildValueButton: FC<CopyBuildValueButtonProps> = ({
   label,
   value,
 }) => {
-  const { t } = useTranslation();
   const { state, copy } = useClipboardCopy();
 
   return (

@@ -6,7 +6,9 @@ import {
   PLAYER_RELATION_TEXT_CLASS_NAMES,
   type PlayerRelation,
 } from "@/lib/player-relation";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayerTooltipProps = {
   canInviteToParty: boolean;
@@ -28,7 +30,6 @@ export const OnlinePlayerTooltip: FC<OnlinePlayerTooltipProps> = ({
   presence,
   relations,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
   const { player } = presence;
 
   const [firstRelation, ...otherRelations] = relations;

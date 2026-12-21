@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { LootSplitChoiceChip } from "./loot-split-choice-chip";
 import type {
   LootSplit,
@@ -8,6 +8,8 @@ import type {
   LootSplitStatus,
 } from "./loot-split-model";
 import { LootSplitStatusIcon } from "./loot-split-status-icon";
+
+const t = getFixedT("lootSplit");
 
 type LootSplitParticipantRowProps = {
   participant: LootSplit["participants"][number];
@@ -24,7 +26,6 @@ export const LootSplitParticipantRow: FC<LootSplitParticipantRowProps> = ({
   items,
   isHero,
 }) => {
-  const { t } = useTranslation("lootSplit");
   const byLootFilter = view?.autoAccept === "lootFilter";
 
   const statusTitle =

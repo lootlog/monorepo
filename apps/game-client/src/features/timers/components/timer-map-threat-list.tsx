@@ -1,11 +1,13 @@
 import { formatSeenAgo } from "@/utils/format-seen-ago";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { PlayerName } from "@/components/player-name";
 import { useNow } from "@/hooks/ui/use-now";
 import { isMapThreatEnemyFresh, type MapThreat } from "@/lib/map-threat-source";
 import { TimerMapThreatIndicator } from "./timer-map-threat-indicator";
 import { TimerTooltipRows } from "./timer-tooltip-rows";
 import { TimerTooltipSection } from "./timer-tooltip-section";
+
+const t = getFixedT("timers");
 
 export function TimerMapThreatList({
   threat,
@@ -14,7 +16,6 @@ export function TimerMapThreatList({
   threat: MapThreat;
   expanded: boolean;
 }) {
-  const { t } = useTranslation("timers");
   const now = useNow(1_000);
 
   return (

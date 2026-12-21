@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { FC } from "react";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   TIMER_TOOLTIP_DATE_FORMAT,
   getLevelSuffix,
@@ -24,6 +24,8 @@ import { TimerHeroSightingSection } from "./timer-hero-sighting-section";
 import type { TimerHeroSighting } from "./timer-map-presence-provider";
 import { TimerTooltipAuthorSection } from "./timer-tooltip-author-section";
 import { TimerTooltipSection } from "./timer-tooltip-section";
+
+const t = getFixedT("timers");
 
 type TimerTooltipProps = {
   guildNamesById: Record<string, string>;
@@ -44,7 +46,6 @@ export const TimerTooltip: FC<TimerTooltipProps> = ({
   standing,
   expanded = false,
 }) => {
-  const { t } = useTranslation("timers");
   const levelSuffix = getLevelSuffix(timer.npc);
 
   return (

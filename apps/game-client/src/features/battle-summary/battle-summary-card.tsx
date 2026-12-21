@@ -1,6 +1,6 @@
 import { useGetBattle } from "@lootlog/client/battlelog";
 import { useEffect, useState, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +16,8 @@ import { usePvpDetails } from "@/store/pvp-records.store";
 import { BattleSummaryStats } from "./battle-summary-stats";
 import { BattleSummaryShare } from "./battle-summary-share";
 import { buildBattleSummary, previewSummary } from "./battle-summary-model";
+
+const t = getFixedT("battleSummary");
 
 type Props = {
   battleId: string | null;
@@ -38,7 +40,6 @@ export function BattleSummaryCard({
   initiallyExpanded,
   seconds,
 }: Props) {
-  const { t } = useTranslation("battleSummary");
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);

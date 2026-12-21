@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   isHeroSightingClaimable,
   isHeroSightingArchived,
@@ -15,6 +15,8 @@ import { HeroSightingPlace } from "@/features/hero-sightings/components/hero-sig
 import { useHeroSightingActions } from "@/features/hero-sightings/hooks/use-hero-sighting-actions";
 import { useNow } from "@/hooks/ui/use-now";
 import type { OwnHeroDetection } from "@/store/hero-sightings.store";
+
+const t = getFixedT("heroSightings");
 
 type HeroDetectionNoticeProps = {
   detection: OwnHeroDetection;
@@ -33,7 +35,6 @@ export function HeroDetectionNotice({
   className,
   onDismiss,
 }: HeroDetectionNoticeProps) {
-  const { t } = useTranslation("heroSightings");
   const { claim, isPending } = useHeroSightingActions();
   const now = useNow(60_000);
 

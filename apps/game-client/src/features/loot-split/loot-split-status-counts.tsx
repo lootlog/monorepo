@@ -1,6 +1,8 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { LootSplitStatusCount } from "./loot-split-status-count";
+
+const t = getFixedT("lootSplit");
 
 type LootSplitStatusCountsProps = {
   choosing: number;
@@ -13,8 +15,6 @@ export const LootSplitStatusCounts: FC<LootSplitStatusCountsProps> = ({
   timedOut,
   unknown,
 }) => {
-  const { t } = useTranslation("lootSplit");
-
   if (choosing + timedOut + unknown === 0) return null;
 
   return (

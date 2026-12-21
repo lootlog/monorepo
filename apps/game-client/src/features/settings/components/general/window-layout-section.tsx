@@ -3,11 +3,12 @@ import { SettingsSection } from "@/features/settings/components/shared/settings-
 import { Button } from "@/components/ui/button";
 import { useWindowsStore } from "@/store/windows.store";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 
+const t = getFixedT();
+
 export const WindowLayoutSection: FC = () => {
-  const { t } = useTranslation();
   const resetWindowLayout = useWindowsStore((state) => state.resetWindowLayout);
 
   return (

@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Play } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 interface SoundFieldInputProps {
   category: string;
@@ -36,7 +38,6 @@ export const SoundFieldInput: FC<SoundFieldInputProps> = ({
   onPlaySound,
   enabled,
 }) => {
-  const { t } = useTranslation();
   const inputId = `sound-url-${category}-${fieldKey}`;
 
   return (

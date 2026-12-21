@@ -15,7 +15,7 @@ import {
 } from "@lootlog/schema/battle-ping";
 import type { MapPingAck } from "@lootlog/schema/map-ping";
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { isQuickFightButton } from "./battle-controls";
 import { battlePingStore } from "./battle-ping-store";
 import {
@@ -38,6 +38,8 @@ import {
   getPingPresentation,
 } from "./ping-presentation";
 import { useRejectedPingHint, type PingPointer } from "./use-map-pings";
+
+const t = getFixedT("pings");
 
 const ACK_TIMEOUT_MS = 1_500;
 
@@ -116,7 +118,6 @@ export const useBattlePings = () => {
   const enabled = useAccountEnabledFlag("battlePings").data?.enabled ?? false;
   const online = enabled && isNewInterface && connected && joined;
   const showHint = useRejectedPingHint();
-  const { t } = useTranslation("pings");
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- battle store subscription that clears battle pings when the fight ends
   useEffect(() => {

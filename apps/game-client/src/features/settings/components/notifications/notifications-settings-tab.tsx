@@ -17,7 +17,9 @@ import { SettingsGuildPicker } from "@/features/settings/components/shared/setti
 import { NpcType } from "@/api/npcs.api";
 import type { NotificationType } from "@lootlog/schema/account-preferences";
 import { Bell, Globe, Highlighter, TimerOff, Volume2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type NotificationCategory = {
   label: string;
@@ -32,8 +34,6 @@ const SWITCH_COLUMNS = [
 ] as const;
 
 export const NotificationsSettingsTab = () => {
-  const { t } = useTranslation();
-
   const {
     guilds,
     guildIds,

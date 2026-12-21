@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import { changelogFile } from "./vite.changelog-file.ts";
 
 const vendorChunkGroups = {
   "vendor-react": [
@@ -169,6 +170,7 @@ export default defineConfig({
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react({ compiler: true }),
     tailwindcss(),
+    changelogFile(),
   ],
   base: "/",
 });

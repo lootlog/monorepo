@@ -3,12 +3,13 @@ import { SettingsSaveStatus } from "@/features/settings/components/shared/settin
 import { SettingsTabs } from "@/features/settings/components/settings-tabs";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import { useWindowsStore } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const Settings = () => {
   const open = useWindowOpen("settings");
   const setOpen = useWindowsStore((state) => state.setOpen);
-  const { t } = useTranslation();
 
   return (
     <DraggableWindow

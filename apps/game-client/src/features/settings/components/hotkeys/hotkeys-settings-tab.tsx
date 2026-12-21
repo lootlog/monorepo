@@ -15,7 +15,9 @@ import {
 import { groupByToMap } from "@/lib/group-by-to-map";
 import { useShallow } from "zustand/react/shallow";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const categories = [
   ...groupByToMap(HOTKEY_ACTIONS, (config) => config.category),
@@ -53,8 +55,6 @@ export const HotkeysSettingsTab = () => {
     action: HotkeyAction;
     at: number;
   } | null>(null);
-
-  const { t } = useTranslation();
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- window keyboard and mouse listeners that capture a hotkey binding
   useEffect(() => {

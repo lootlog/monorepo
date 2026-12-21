@@ -1,4 +1,4 @@
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { getApiErrorStringField, isApiError } from "@lootlog/client/transport";
 import { ActivePartyGatheringError } from "./active-party-gathering-error";
 

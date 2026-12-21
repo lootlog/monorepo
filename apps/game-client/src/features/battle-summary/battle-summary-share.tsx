@@ -4,10 +4,12 @@ import {
   getGetBattleQueryKey,
 } from "@lootlog/client/battlelog";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { useState } from "react";
 import { LOOTLOG_APP_URL } from "@/config/app";
 import { Button } from "@/components/ui/button";
+
+const t = getFixedT("battleSummary");
 
 export function BattleSummaryShare({
   battleId,
@@ -16,7 +18,6 @@ export function BattleSummaryShare({
   battleId: string;
   isPublic: boolean;
 }) {
-  const { t } = useTranslation("battleSummary");
   const client = useQueryClient();
 
   const [status, setStatus] = useState<

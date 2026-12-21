@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 type UnderBagTimersHeaderProps = {
   actions: ReactNode;
@@ -8,8 +10,6 @@ type UnderBagTimersHeaderProps = {
 export const UnderBagTimersHeader = ({
   actions,
 }: UnderBagTimersHeaderProps) => {
-  const { t } = useTranslation("timers");
-
   return (
     <div className="ll:-mt-1 ll:grid ll:h-7 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1">
       <div className="ll:flex ll:items-center ll:justify-self-start">

@@ -18,10 +18,11 @@ import {
 } from "@lootlog/domain/guild-preferences";
 
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const ServerVisibilitySettingsTab = () => {
-  const { t } = useTranslation();
   const { guildsQuery, preferencesQuery, orderedGuilds } = useLootlogGuilds();
   const updatePreferences = useUpdateUserPreferences();
   const [query, setQuery] = useState("");

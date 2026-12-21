@@ -10,11 +10,13 @@ import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useWindowsStore } from "@/store/windows.store";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { BingoBoardSummary } from "./components/bingo-board-summary";
 import { BingoBoardTabs } from "./components/bingo-board-tabs";
 import { BingoCompactGrid } from "./components/bingo-compact-grid";
 import { useBingoSocket } from "./hooks/use-bingo-socket";
+
+const t = getFixedT("bingo");
 
 const pickActiveBoard = (
   boards: ReadonlyArray<BingoBoardSummaryResponseDto>,
@@ -30,7 +32,6 @@ type BingoWindowProps = {
 };
 
 export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
-  const { t } = useTranslation("bingo");
   const setOpen = useWindowsStore((state) => state.setOpen);
   const guildId = useSelectedLootlogGuildId();
   const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);

@@ -1,5 +1,5 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { getApiErrorStatus } from "@lootlog/client/transport";
 import { AsyncContent } from "@/components/async-content";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
@@ -15,6 +15,8 @@ import { GlobalChatPinned } from "./global-chat-pinned";
 import { GlobalChatToolbar } from "./global-chat-toolbar";
 import { GlobalChatTranscript } from "./global-chat-transcript";
 
+const t = getFixedT("globalChat");
+
 type GlobalChatChannelViewProps = {
   channel: GlobalChatChannel;
   worlds: ReadonlyArray<string>;
@@ -24,7 +26,6 @@ export const GlobalChatChannelView = ({
   channel,
   worlds,
 }: GlobalChatChannelViewProps) => {
-  const { t } = useTranslation("globalChat");
   const { chatAppearance } = useChatAppearanceSettings();
   const appearance = { ...chatAppearance, showTimestamp: false };
   const { query, addSentMessage } = useGlobalChat(channel);

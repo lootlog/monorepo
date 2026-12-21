@@ -1,6 +1,6 @@
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   claimHeroSighting,
   unclaimHeroSighting,
@@ -8,6 +8,8 @@ import {
 } from "@/api/hero-sightings.api";
 import { upsertHeroSightings } from "@/hooks/api/hero-sightings-cache";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
+
+const t = getFixedT("heroSightings");
 
 type HeroSightingAction = "claim" | "unclaim" | "withdraw";
 
@@ -36,7 +38,6 @@ const applyAction = (
 };
 
 export const useHeroSightingActions = () => {
-  const { t } = useTranslation("heroSightings");
   const queryClient = useQueryClient();
 
   const { mutate, isPending } = useMutation({

@@ -6,7 +6,9 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("common");
 
 type WindowMaxHeightActionProps = {
   currentMaxHeight: number;
@@ -19,8 +21,6 @@ export const WindowMaxHeightAction: FC<WindowMaxHeightActionProps> = ({
   isArmed,
   onClick,
 }) => {
-  const { t } = useTranslation("common");
-
   return (
     <Tooltip>
       <TooltipTrigger asChild>

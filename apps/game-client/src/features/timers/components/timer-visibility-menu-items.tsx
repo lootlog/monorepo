@@ -1,7 +1,9 @@
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import { Eye, EyeOff, Globe, Pin, PinOff } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 const ICON_CLASS_NAME = "ll:h-4 ll:w-4 ll:mr-2";
 
@@ -31,7 +33,6 @@ export const TimerVisibilityMenuItems: FC<TimerVisibilityMenuItemsProps> = ({
   onShow,
   onShowAll,
 }) => {
-  const { t } = useTranslation("timers");
   const PinIcon = isPinned ? PinOff : Pin;
   const VisibilityIcon = isHidden ? Eye : EyeOff;
 

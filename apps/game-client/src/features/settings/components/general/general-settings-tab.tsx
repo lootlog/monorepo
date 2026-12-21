@@ -22,7 +22,9 @@ import {
 import { MAP_AURA_MODES } from "@lootlog/schema/character-aura";
 import { MOBILE_UI_MODES } from "@lootlog/domain/settings-documents";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 const LOOT_SPLIT_RARITIES = [
   ItemRarityEnum.UNIQUE,
@@ -60,7 +62,6 @@ export const GeneralSettingsTab: FC = () => {
   const mobileUiMode = useSettingsStore((state) => state.mobileUiMode);
   const setMobileUiMode = useSettingsStore((state) => state.setMobileUiMode);
   const lootSplit = useAccountEnabledFlag("lootSplit");
-  const { t } = useTranslation();
 
   return (
     <SettingsTabLayout>

@@ -16,7 +16,7 @@ import {
 } from "@/lib/api/generated-helpers";
 import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 import type { GuildMember } from "@/types/guild-member";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { requireLocation } from "./require-location";
 import {
   AUTO_TIMER_REQUEST_TIMEOUT_MS,

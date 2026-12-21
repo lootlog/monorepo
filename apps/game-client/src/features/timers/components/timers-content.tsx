@@ -12,8 +12,10 @@ import {
   toolbarStripClassName,
 } from "@/components/ui/toolbar-strip";
 import { AsyncContent } from "@/components/async-content";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
+
+const t = getFixedT(["timers", "common"]);
 
 type TimersContentProps = {
   sortedTimers: TimerWithTimeLeft[];
@@ -60,8 +62,6 @@ export const TimersContent: FC<TimersContentProps> = ({
   hasData = false,
   overlay,
 }) => {
-  const { t } = useTranslation(["timers", "common"]);
-
   return (
     <span
       className={cn(

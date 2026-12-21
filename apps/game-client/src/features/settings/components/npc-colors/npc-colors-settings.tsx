@@ -19,12 +19,13 @@ import {
 import { RotateCcw } from "lucide-react";
 import { useSourceDraft } from "@/features/settings/components/shared/use-source-draft";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { NpcColorEditorPopover } from "./npc-color-editor-popover";
 import { NpcColorPreviewChip } from "./npc-color-preview-chip";
 
+const t = getFixedT();
+
 export const NpcColorsSettings = () => {
-  const { t } = useTranslation();
   const { npcTypeColors, data } = useNpcTypeColors();
   const status = useSettingsSaveStatus();
 

@@ -1,7 +1,9 @@
 import { EyeOff } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { ChatGatheringMenu } from "./chat-gathering-menu";
+
+const t = getFixedT("chat");
 
 export function ChatGatheringHideButton({
   pending,
@@ -10,7 +12,6 @@ export function ChatGatheringHideButton({
   pending: boolean;
   onHide: () => void;
 }) {
-  const { t } = useTranslation("chat");
   const label = t("gatherings.hide");
 
   return (

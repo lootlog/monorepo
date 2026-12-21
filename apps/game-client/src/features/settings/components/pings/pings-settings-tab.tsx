@@ -10,11 +10,12 @@ import {
 } from "@/lib/settings-persistence/use-game-account-preferences";
 import { useGameStore } from "@/store/game.store";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const PingsSettingsTab: FC = () => {
   const gameInterface = useGameStore((state) => state.game?.interface);
-  const { t } = useTranslation();
   const { data: accountPreferences } = useCurrentGameAccountPreferences();
   const updateAccountPreferences = useUpdateGameAccountPreferences();
   const battlePings = useAccountEnabledFlag("battlePings");

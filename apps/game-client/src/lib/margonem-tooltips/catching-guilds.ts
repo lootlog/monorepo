@@ -1,4 +1,4 @@
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import {
   getLootlogOtherGlowColor,
   LOOTLOG_OTHER_GLOW_BLUE,

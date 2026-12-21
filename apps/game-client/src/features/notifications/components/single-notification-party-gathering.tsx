@@ -1,6 +1,8 @@
 import type { FC } from "react";
 import type { PartyGatheringNotification } from "@/store/notifications.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("notifications");
 
 type SingleNotificationPartyGatheringProps = {
   notification: PartyGatheringNotification;
@@ -10,8 +12,6 @@ type SingleNotificationPartyGatheringProps = {
 export const SingleNotificationPartyGathering: FC<
   SingleNotificationPartyGatheringProps
 > = ({ notification, meetsLevelReq }) => {
-  const { t } = useTranslation("notifications");
-
   return (
     <>
       <div className="ll:flex ll:items-baseline ll:gap-1 ll:overflow-hidden ll:text-xs">

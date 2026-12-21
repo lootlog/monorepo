@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   CHAT_APPEARANCE_READABLE_PRESET,
   type ChatAppearanceSettings,
@@ -33,6 +33,8 @@ import { ChatTranscriptPopups } from "./chat-transcript-popups";
 import { ChatTranscriptRow } from "./chat-transcript-row";
 import { ChatTranscriptViewport } from "./chat-transcript-viewport";
 import { useTranscriptWindow } from "../hooks/use-transcript-window";
+
+const t = getFixedT("chat");
 
 export type ChatScrollPosition = {
   atEnd: boolean;
@@ -99,7 +101,6 @@ export const ChatTranscript = ({
   position,
   onPositionChange,
 }: ChatTranscriptProps) => {
-  const { t } = useTranslation("chat");
   const { scrollToMessage } = useMessageScroller();
   const { end } = useMessageScrollerScrollable();
   const { visibleMessageIds } = useMessageScrollerVisibility();

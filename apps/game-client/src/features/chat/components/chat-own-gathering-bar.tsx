@@ -5,7 +5,7 @@ import { GatheringPartyCounter } from "@/components/common/gathering-party-count
 import { Check, LoaderCircle } from "lucide-react";
 import { ChatOwnGatheringOrganizerBar } from "./chat-own-gathering-organizer-bar";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type {
   PartyReadyRoomProjection,
   PartyGatheringSummary,
@@ -14,6 +14,8 @@ import { useReadyRoomWithdrawal } from "@/features/party-finder/hooks/use-ready-
 import { useCancelPartyGathering } from "@/features/party-finder/hooks/use-cancel-party-gathering";
 import { useGatheringPartyState } from "@/components/common/use-gathering-party-state";
 import { getRoomOrganizer } from "@/features/chat/party-gathering-organizer";
+
+const t = getFixedT("chat");
 
 function getLatestDetails(
   room: PartyReadyRoomProjection,
@@ -35,7 +37,6 @@ export function ChatOwnGatheringBar({
   stale?: boolean;
   justJoined?: boolean;
 }) {
-  const { t } = useTranslation("chat");
   const cancellation = useCancelPartyGathering();
   const withdrawal = useReadyRoomWithdrawal(room);
   const [inviteFailed, setInviteFailed] = useState(false);

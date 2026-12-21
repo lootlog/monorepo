@@ -1,4 +1,4 @@
-import type { TFunction } from "i18next";
+import type { TFunction } from "@/i18n/translation";
 import { getChatCommandPrefix } from "@/features/chat/chat-command-prefix";
 
 export type CommandSuggestion = {
@@ -14,7 +14,7 @@ type GetCommandSuggestionsOptions = {
 const MAX_COMMAND_SUGGESTION_INPUT_LENGTH = 4;
 
 export const getCommandSuggestions = (
-  t: TFunction<"command">,
+  t: TFunction,
   options?: GetCommandSuggestionsOptions,
 ): CommandSuggestion[] => {
   const suggestions: CommandSuggestion[] = [

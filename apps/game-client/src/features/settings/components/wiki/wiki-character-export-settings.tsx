@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { SettingsRow } from "@/features/settings/components/shared/settings-row";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
@@ -8,8 +8,9 @@ import { useGameStore } from "@/store/game.store";
 import { WikiCaptureRow } from "./wiki-capture-row";
 import { WikiCharacterExportActions } from "./wiki-character-export-actions";
 
+const t = getFixedT();
+
 export const WikiCharacterExportSettings = () => {
-  const { t } = useTranslation();
   const accountId = useGameStore((state) => state.game?.hero.accountId);
   const characterId = useGameStore((state) => state.game?.hero.characterId);
   const name = useGameStore((state) => state.game?.hero.name);

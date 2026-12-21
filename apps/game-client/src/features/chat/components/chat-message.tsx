@@ -19,7 +19,7 @@ import {
 import { ChatNpcMessage } from "@/features/chat/components/chat-npc-message";
 import { canReplyToChatMessage } from "@/features/chat/chat-reply.helpers";
 import type { ChatMentionContext } from "@/features/chat/chat-mentions.helpers";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 
 import { dispatchChatScrollToMessage } from "@/features/chat/chat-scroll-to-message";
 import { ChatCharacterTooltip } from "@/features/chat/components/chat-character-tooltip";
@@ -27,6 +27,8 @@ import { ChatPlayerMessageView } from "@/features/chat/components/chat-player-me
 import { ChatReplyPreview } from "./chat-reply-preview";
 import { ChatMessageBody } from "./chat-message-body";
 import { ChatMessageContextMenu } from "./chat-message-context-menu";
+
+const t = getFixedT("chat");
 
 type ChatMessageProps = {
   all: boolean;
@@ -53,7 +55,6 @@ export const ChatMessage: FC<ChatMessageProps> = ({
   onDelete,
   isDeleting = false,
 }) => {
-  const { t } = useTranslation("chat");
   const heroName = useGameStore((state) => state.game?.hero.name);
   const gameInterface = useGameStore((state) => state.game?.interface);
   const memberColor = getMemberColorHex(member);

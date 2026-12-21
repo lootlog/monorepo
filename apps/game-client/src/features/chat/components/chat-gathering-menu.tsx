@@ -1,12 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Ellipsis } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Popover,
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
+
+const t = getFixedT("chat");
 
 export function ChatGatheringMenu({
   children,
@@ -15,7 +17,6 @@ export function ChatGatheringMenu({
   children: ReactNode;
   side?: "top" | "bottom";
 }) {
-  const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
 
   return (

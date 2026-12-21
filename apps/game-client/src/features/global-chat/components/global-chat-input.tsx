@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { Loader2, Megaphone } from "lucide-react";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { getApiErrorStatus } from "@lootlog/client/transport";
@@ -20,6 +20,8 @@ import {
   type GlobalChatChannel,
 } from "@/store/global-chat.store";
 import { format } from "@/utils/local-date";
+
+const t = getFixedT("globalChat");
 
 type GlobalChatInputProps = {
   channel: GlobalChatChannel;
@@ -44,7 +46,6 @@ export const GlobalChatInput = ({
   onSent,
   onRefused,
 }: GlobalChatInputProps) => {
-  const { t } = useTranslation("globalChat");
   const [draft, setDraft] = useState("");
   const [allWorlds, setAllWorlds] = useState(false);
   const currentWorld = useGameStore((state) => state.game?.world);

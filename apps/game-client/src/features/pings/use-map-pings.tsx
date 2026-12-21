@@ -16,7 +16,7 @@ import {
   type MapPingType,
 } from "@lootlog/schema/map-ping";
 import { useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { RuntimeCharacterRef } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import {
   getMapPingCharacter,
@@ -34,6 +34,8 @@ import {
   MAP_PING_PLAYER_RING_TYPES,
   MAP_PING_RING_TYPES,
 } from "./ping-presentation";
+
+const t = getFixedT("pings");
 
 const ACK_TIMEOUT_MS = 1_500;
 
@@ -80,7 +82,6 @@ const areMapPingsEnabled = () =>
 
 export const useRejectedPingHint = () => {
   const lastHintAtRef = useRef(0);
-  const { t } = useTranslation("pings");
 
   return (acknowledgement: Extract<MapPingAck, { status: "rejected" }>) => {
     if (
@@ -126,7 +127,6 @@ export const useMapPings = () => {
   const enabled = preferences?.pings.enabled ?? false;
   const active = enabled && gameInitialized && isNewInterface;
   const showHint = useRejectedPingHint();
-  const { t } = useTranslation("pings");
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the map ping controller with Margonem's map
   useEffect(() => {
@@ -198,7 +198,7 @@ export const useMapPings = () => {
     return () => {
       socket.off("map-ping.received", handleMapPing);
     };
-  }, [connected, enabled, isNewInterface, joined, socket, t]);
+  }, [connected, enabled, isNewInterface, joined, socket]);
 
   const resolveStart = (
     pointer: PingPointer,

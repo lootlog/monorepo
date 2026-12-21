@@ -11,9 +11,11 @@ import {
 } from "@/features/chat/chat-mention-suggestions.helpers";
 import { cn } from "cn";
 import { useEffect, useRef, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { CornerDownLeft, Loader2 } from "lucide-react";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
+
+const t = getFixedT("chat");
 
 export type ChatInputSuggestion =
   | ({
@@ -44,7 +46,6 @@ export const ChatMentionSuggestions: FC<ChatMentionSuggestionsProps> = ({
   isLoading = false,
   placement = "above",
 }) => {
-  const { t } = useTranslation("chat");
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const showLoading = useDelayedVisibility(isLoading);
 

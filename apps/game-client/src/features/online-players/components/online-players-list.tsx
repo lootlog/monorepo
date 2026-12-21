@@ -11,7 +11,7 @@ import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import type { FC, ReactNode } from "react";
 import { useGameStore } from "@/store/game.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { AsyncContent } from "@/components/async-content";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
@@ -19,6 +19,8 @@ import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { EmptyState } from "@/components/empty-state";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import { getCharacterFilterScopeKey } from "@/lib/character-filter-scope";
+
+const t = getFixedT("onlinePlayers");
 
 type OnlinePlayersListProps = {
   viewMode: OnlinePlayersViewMode;
@@ -83,8 +85,6 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
   viewMode,
   filtersVisible,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
-
   const { allowWorldSelection, guildId, viewedWorld } = useOnlinePlayersScope();
 
   const filterScope = useGameStore((state) =>

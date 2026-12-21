@@ -1,6 +1,6 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from "react";
 import { Schema } from "effect";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { AddHeroSightingDtoState } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import {
@@ -18,6 +18,8 @@ import { useLoadedTimers } from "@/hooks/api/use-timers";
 import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { useSuggestionList } from "@/hooks/ui/use-suggestion-list";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
+
+const t = getFixedT("heroSightings");
 
 const MAX_HERO_NAME_LENGTH = 100;
 
@@ -112,7 +114,6 @@ export function useAddHeroSightingForm({
   world,
   onClose,
 }: AddHeroSightingFormProps) {
-  const { t } = useTranslation("heroSightings");
   const { mutate: addHeroSighting, isPending } = useAddHeroSighting();
   const { targets, status: targetsStatus } = useAddHeroSightingTargets();
 

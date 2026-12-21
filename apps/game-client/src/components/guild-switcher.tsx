@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { FC } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GuildButton } from "@/components/guild-button";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { useCurrentCharacterId } from "@/hooks/use-selected-lootlog-guild";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { useShallow } from "zustand/react/shallow";
@@ -16,6 +16,8 @@ import { Settings } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { GuildSwitcherItem } from "@/components/guild-switcher-item";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
+
+const t = getFixedT("common");
 
 type GuildSwitcherProps = {
   allowAll?: boolean;
@@ -85,7 +87,6 @@ export const GuildSwitcher: FC<GuildSwitcherProps> = ({
   unreadGuildIds,
   value,
 }) => {
-  const { t } = useTranslation("common");
   const characterId = useCurrentCharacterId();
 
   const { guildsQuery, preferencesQuery, visibleGuilds } = useLootlogGuilds();

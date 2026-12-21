@@ -1,10 +1,12 @@
 import type { TimerHistoryResponseDto } from "@lootlog/client/main";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { TimerHistoryListEntry } from "./timer-history-list-entry";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { EmptyState } from "@/components/empty-state";
+
+const t = getFixedT(["timers", "common"]);
 
 type TimerHistoryListProps = {
   history: TimerHistoryResponseDto[];
@@ -29,7 +31,6 @@ export const TimerHistoryList: FC<TimerHistoryListProps> = ({
   rowLayout = "member",
   title,
 }) => {
-  const { t } = useTranslation(["timers", "common"]);
   const showLoading = isLoading || (isError && isFetching);
 
   return (

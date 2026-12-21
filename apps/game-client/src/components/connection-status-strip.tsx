@@ -1,5 +1,5 @@
 import { type FC, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { AsyncStatusBar } from "@/components/async-status-bar";
 import {
   type ConnectionNotice,
@@ -11,6 +11,8 @@ import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { useNoticePresence } from "@/hooks/ui/use-notice-presence";
 import { useSignInRequired } from "@/hooks/auth/use-login-state";
 import type { RealtimeConnectionStatus } from "@/lib/realtime-connection-status";
+
+const t = getFixedT("common");
 
 type ConnectionStatusStripProps = {
   className?: string;
@@ -86,7 +88,6 @@ export const ConnectionStatusStrip: FC<ConnectionStatusStripProps> = ({
   refreshingLabel,
   onRetry,
 }) => {
-  const { t } = useTranslation("common");
   const { status } = useSocket();
   const signedOut = useSignInRequired();
 

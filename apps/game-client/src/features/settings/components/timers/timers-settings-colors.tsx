@@ -15,7 +15,7 @@ import { useTimersStore } from "@/store/timers.store";
 import { useShallow } from "zustand/react/shallow";
 import { Plus } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { AddColorForm } from "./components/add-color-form";
 import {
   alphaToHex,
@@ -27,6 +27,8 @@ import {
 import { HiddenColorsList } from "./components/hidden-colors-list";
 import { TimerColorListItem } from "./components/timer-color-list-item";
 import { EmptyState } from "@/components/empty-state";
+
+const t = getFixedT();
 
 type TimerColorSelection = {
   id: string;
@@ -115,7 +117,6 @@ export const TimersSettingsColors: FC = () => {
     })),
   );
 
-  const { t } = useTranslation();
   const [openPopover, setOpenPopover] = useState<string | null>(null);
 
   const [draft, setDraft] = useState<{

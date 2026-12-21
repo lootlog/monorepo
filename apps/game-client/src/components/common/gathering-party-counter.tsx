@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { useGatheringPartyState } from "@/components/common/use-gathering-party-state";
 import {
@@ -7,6 +7,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+const t = getFixedT("chat");
+
 export function GatheringPartyCounter({
   partyState,
   stale,
@@ -14,7 +16,6 @@ export function GatheringPartyCounter({
   partyState?: PartyGatheringSummary["partyState"];
   stale?: boolean;
 }) {
-  const { t } = useTranslation("chat");
   const { observation, isStale } = useGatheringPartyState(partyState, stale);
   const partyMemberCount = observation?.members.length;
 

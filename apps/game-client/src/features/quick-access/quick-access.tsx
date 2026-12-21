@@ -12,10 +12,11 @@ import { QuickAccessWindowButton } from "@/features/quick-access/components/quic
 import { useQuickAccessItems } from "@/features/quick-access/hooks/use-quick-access-items";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowsStore } from "@/store/windows.store";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("quickAccess");
 
 export const QuickAccess = () => {
-  const { t } = useTranslation("quickAccess");
   const { isMobile } = useMobileMode();
   const open = useWindowsStore((state) => state["quick-access"].open);
 

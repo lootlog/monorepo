@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Eye, Trash2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { formatLevel } from "@lootlog/domain/profession";
 import {
   isHeroSightingClaimable,
@@ -22,6 +22,8 @@ import {
 import { useHeroSightingActions } from "@/features/hero-sightings/hooks/use-hero-sighting-actions";
 import type { HeroSightingMemberColors } from "@/features/hero-sightings/hooks/use-hero-sighting-member-colors";
 
+const t = getFixedT("heroSightings");
+
 type HeroSightingItemProps = {
   row: HeroSightingRow;
   now: number;
@@ -37,7 +39,6 @@ export function HeroSightingItem({
   writableGuildIds,
   memberColors,
 }: HeroSightingItemProps) {
-  const { t } = useTranslation("heroSightings");
   const { claim, unclaim, withdraw, isPending } = useHeroSightingActions();
 
   const claimedSightings = row.sightings.filter((sighting) =>

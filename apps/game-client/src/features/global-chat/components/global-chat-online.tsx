@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { toWorldOption } from "@/components/world-combobox";
 import {
   GLOBAL_CHAT_SHARED_CHANNEL,
@@ -6,8 +6,9 @@ import {
 } from "@/store/global-chat.store";
 import { useGlobalChatChannel } from "../hooks/use-global-chat-channel";
 
+const t = getFixedT("globalChat");
+
 export const GlobalChatOnline = () => {
-  const { t } = useTranslation("globalChat");
   const { channel } = useGlobalChatChannel({ loadWorlds: true });
 
   const stats = useGlobalChatStore((state) =>

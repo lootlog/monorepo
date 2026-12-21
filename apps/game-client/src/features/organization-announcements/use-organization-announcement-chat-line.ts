@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { appendRuntimeSystemChatMessage } from "@/lib/margonem-runtime/adapters/game-chat-runtime-adapter";
 import { useGlobalStore } from "@/store/global.store";
 import { useOrganizationAnnouncements } from "./use-organization-announcements";
 
+const t = getFixedT("chat");
+
 export const useOrganizationAnnouncementChatLine = () => {
-  const { t } = useTranslation("chat");
   const announcements = useOrganizationAnnouncements();
 
   const gameInitialized = useGlobalStore((state) =>

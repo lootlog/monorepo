@@ -5,10 +5,11 @@ import { DetectorRoutingRule } from "@/features/settings/components/detector/det
 import { useDetectorRoutingForm } from "@/features/settings/components/detector/use-detector-routing-form";
 import { useGameStore } from "@/store/game.store";
 import { Plus } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export const DetectorRoutingSection = () => {
-  const { t } = useTranslation();
   const currentWorld = useGameStore((state) => state.game?.world);
 
   const {

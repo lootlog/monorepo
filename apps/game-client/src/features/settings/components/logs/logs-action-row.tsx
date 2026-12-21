@@ -23,7 +23,9 @@ import {
 import type { LoggedAction, LoggedApiRequest } from "@/store/logs.store";
 import { cn } from "cn";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 type LogsActionRowProps = {
   action: LoggedAction;
@@ -37,7 +39,6 @@ export const LogsActionRow: FC<LogsActionRowProps> = ({
   onCopyRequest,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { t } = useTranslation();
 
   const toggleOpen = () => {
     setIsOpen((currentIsOpen) => !currentIsOpen);

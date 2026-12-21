@@ -5,7 +5,9 @@ import {
 } from "@/lib/settings-persistence/use-sound-settings";
 import { Volume2, VolumeX } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 type TimerSoundMenuItemProps = {
   npcName: string;
@@ -16,7 +18,6 @@ export const TimerSoundMenuItem: FC<TimerSoundMenuItemProps> = ({
   npcName,
   npcType,
 }) => {
-  const { t } = useTranslation("timers");
   const settings = useTimerSoundSettings();
   const { mutate: updateSettings } = useUpdateSoundSettings();
   const npcNames = settings?.timerSoundNpcNames ?? [];

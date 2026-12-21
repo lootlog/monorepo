@@ -1,6 +1,6 @@
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { combatIcons } from "@/lib/combat-icons";
-import { getFixedT } from "@/i18n/get-fixed-t";
+import { getFixedT } from "@/i18n/translation";
 import { escapeTooltipHtml } from "@/lib/margonem-tooltips/html";
 import type { PvpRecord } from "@/store/pvp-records.store";
 

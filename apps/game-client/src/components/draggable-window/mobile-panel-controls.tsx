@@ -1,9 +1,11 @@
 import { Blend, Maximize2, Minimize2, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useMobileUiStore } from "@/store/mobile-ui.store";
 import { useWindowsStore, type WindowOpacity } from "@/store/windows.store";
+
+const t = getFixedT("common");
 
 const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
 
@@ -22,7 +24,6 @@ export const MobilePanelControls = ({
   closable,
   onClose,
 }: MobilePanelControlsProps) => {
-  const { t } = useTranslation("common");
   const opacity = useWindowsStore((state) => state[id].opacity);
   const setOpacity = useWindowsStore((state) => state.setOpacity);
   const sheetExpanded = useMobileUiStore((state) => state.sheetExpanded);

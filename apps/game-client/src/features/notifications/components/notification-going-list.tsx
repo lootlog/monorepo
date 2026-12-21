@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { PlayerName } from "@/components/player-name";
 import {
@@ -12,13 +12,13 @@ import {
   type NotificationGoingScope,
 } from "@/store/notification-going.store";
 
+const t = getFixedT("notifications");
+
 type NotificationGoingListProps = {
   scope: NotificationGoingScope;
 };
 
 export function NotificationGoingList({ scope }: NotificationGoingListProps) {
-  const { t } = useTranslation("notifications");
-
   const going = useNotificationGoingStore(
     useShallow((state) => selectNotificationGoing(state, scope)),
   );

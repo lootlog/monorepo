@@ -7,8 +7,10 @@ import { cn } from "cn";
 import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { getChatMessageBody } from "./chat-message.helpers";
+
+const t = getFixedT("chat");
 
 type ChatMessageBodyProps = {
   isDeleting: boolean;
@@ -23,7 +25,6 @@ export const ChatMessageBody: FC<ChatMessageBodyProps> = ({
   mentionContext,
   message,
 }) => {
-  const { t } = useTranslation("chat");
   const messageBody = getChatMessageBody(message);
 
   const mentionSegments = messageBody

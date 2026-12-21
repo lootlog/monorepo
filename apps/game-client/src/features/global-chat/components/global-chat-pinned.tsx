@@ -1,11 +1,13 @@
 import { Pin, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { GlobalChatMessageResponse } from "@lootlog/client/main";
 import { Notice } from "@/components/notice";
 import { IconButton } from "@/components/ui/icon-button";
 import type { GlobalChatChannel } from "@/store/global-chat.store";
 import { getGlobalChatSenderColor } from "../global-chat.helpers";
 import { useGlobalChatModeration } from "../hooks/use-global-chat-moderation";
+
+const t = getFixedT("globalChat");
 
 type GlobalChatPinnedProps = {
   channel: GlobalChatChannel;
@@ -18,7 +20,6 @@ export const GlobalChatPinned = ({
   message,
   canUnpin,
 }: GlobalChatPinnedProps) => {
-  const { t } = useTranslation("globalChat");
   const { unpinMessage, isPending } = useGlobalChatModeration(channel);
 
   return (

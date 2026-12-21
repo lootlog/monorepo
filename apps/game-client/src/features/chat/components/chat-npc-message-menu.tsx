@@ -2,10 +2,12 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import { Copy, MapPin } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { copyChatText } from "../chat-copy-text";
 import { getChatNpcLocation } from "./chat-message.helpers";
 import { ChatNpcHideTypeMenuItem } from "./chat-npc-hide-type-menu-item";
+
+const t = getFixedT("chat");
 
 type ChatNpcMessageMenuProps = {
   message: string;
@@ -16,8 +18,6 @@ export const ChatNpcMessageMenu: FC<ChatNpcMessageMenuProps> = ({
   message,
   npc,
 }) => {
-  const { t } = useTranslation("chat");
-
   return (
     <>
       <ContextMenuItem onClick={() => void copyChatText(message)}>

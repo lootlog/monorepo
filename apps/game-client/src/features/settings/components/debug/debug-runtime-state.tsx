@@ -5,10 +5,11 @@ import { useOthersStore } from "@/store/others.store";
 import { usePartyStore } from "@/store/party.store";
 import { SettingsPanel } from "@/features/settings/components/shared/settings-panel";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 export function DebugRuntimeState() {
-  const { t } = useTranslation();
   const partyMembers = usePartyStore((s) => s.members);
   const othersById = useOthersStore((s) => s.othersById);
 

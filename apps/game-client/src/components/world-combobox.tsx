@@ -1,7 +1,9 @@
 import { difference, intersection, upperFirst } from "es-toolkit";
 import { cn } from "cn";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { Combobox } from "@/components/ui/combobox";
+
+const t = getFixedT("common");
 
 export type WorldOption = { value: string; label: string };
 
@@ -50,8 +52,6 @@ export const WorldCombobox = ({
   className,
   variant = "default",
 }: WorldComboboxProps) => {
-  const { t } = useTranslation("common");
-
   return (
     <Combobox
       groups={groups}

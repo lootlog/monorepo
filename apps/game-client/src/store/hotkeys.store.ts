@@ -3,7 +3,7 @@ import { isEqual } from "es-toolkit";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { storageKey } from "@/lib/storage-key";
-import i18n from "@/i18n/config";
+import { translate } from "@/i18n/translation";
 import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-client";
 
 const STORAGE_KEY = storageKey("ll:hotkeys:state");
@@ -352,19 +352,19 @@ export const isDefaultBinding = (
 
 export const formatBindingParts = (binding: HotkeyBinding): string[] => {
   if (binding.type === "keyboard" && !binding.key)
-    return [i18n.t("chat:quickActions.unassigned")];
+    return [translate("chat:quickActions.unassigned")];
   const parts: string[] = [];
 
-  if (binding.ctrl) parts.push(i18n.t("settings.hotkeys.modifiers.ctrl"));
+  if (binding.ctrl) parts.push(translate("settings.hotkeys.modifiers.ctrl"));
 
-  if (binding.alt) parts.push(i18n.t("settings.hotkeys.modifiers.alt"));
+  if (binding.alt) parts.push(translate("settings.hotkeys.modifiers.alt"));
 
-  if (binding.shift) parts.push(i18n.t("settings.hotkeys.modifiers.shift"));
+  if (binding.shift) parts.push(translate("settings.hotkeys.modifiers.shift"));
 
   if (binding.type === "keyboard") {
     parts.push(binding.key);
   } else {
-    parts.push(i18n.t(`settings.hotkeys.mouseButtons.${binding.button}`));
+    parts.push(translate(`settings.hotkeys.mouseButtons.${binding.button}`));
   }
 
   return parts;

@@ -1,11 +1,13 @@
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { SetupChecklistStep } from "@/features/setup-checklist/components/setup-checklist-step";
 import type {
   SetupStep,
   SetupStepId,
 } from "@/features/setup-checklist/setup-checklist-steps";
+
+const t = getFixedT("quickAccess");
 
 type SetupChecklistProps = {
   steps: SetupStep[];
@@ -20,8 +22,6 @@ export const SetupChecklist: FC<SetupChecklistProps> = ({
   onAction,
   onDismiss,
 }) => {
-  const { t } = useTranslation("quickAccess");
-
   return (
     <div className="ll:flex ll:flex-col ll:gap-2.5 ll:text-xs">
       <div className="ll:flex ll:items-baseline ll:justify-between ll:gap-2">

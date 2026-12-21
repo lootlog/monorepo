@@ -6,13 +6,15 @@ import { cn } from "cn";
 import { X } from "lucide-react";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
 import { getMobileAlertStackContainer } from "@/lib/mobile-ui/mobile-alert-stack";
 import type { MobileAlertWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useWindowAnimationCancel } from "./use-mobile-frame-lifecycle";
+
+const t = getFixedT("common");
 
 const PORTRAIT_MAX_CONTENT_HEIGHT = 180;
 
@@ -41,7 +43,6 @@ export const MobileAlertFrame = ({
   animationPhase,
   onWindowAnimationEnd,
 }: MobileAlertFrameProps) => {
-  const { t } = useTranslation("common");
   const { orientation } = useMobileMode();
   const bodyRef = useRef<HTMLDivElement>(null);
   const titleId = `ll-${id}-title`;

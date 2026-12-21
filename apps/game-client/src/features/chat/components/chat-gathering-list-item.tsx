@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { UserPlus, LoaderCircle } from "lucide-react";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { ChatGatheringDetails } from "./chat-gathering-details";
 import { ChatGatheringOrganizerMeta } from "./chat-gathering-organizer-meta";
 import { ReadyRoomMinutesLeft } from "@/components/common/ready-room-minutes-left";
 import { getSummaryOrganizer } from "@/features/chat/party-gathering-organizer";
+
+const t = getFixedT("chat");
 
 export function ChatGatheringListItem({
   gathering,
@@ -26,8 +28,6 @@ export function ChatGatheringListItem({
   onApply: () => void;
   onRestore: () => void;
 }) {
-  const { t } = useTranslation("chat");
-
   return (
     <li className="ll:min-w-0 ll:border-x-0 ll:border-t-0 ll:border-b ll:border-separator-subtle ll:bg-gathering ll:p-2 ll:last:border-b-0">
       <div className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">

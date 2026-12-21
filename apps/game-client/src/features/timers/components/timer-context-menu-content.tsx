@@ -5,7 +5,7 @@ import {
 } from "@/features/timers/utils/timers-utils";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { TimerActionConfirmation } from "./timer-action-confirmation";
 import { TimerColorPicker } from "./timer-color-picker";
 import { TimerHistoryPopover } from "./timer-history-popover";
@@ -14,6 +14,8 @@ import { TimerAlwaysVisibleMenuItem } from "./timer-always-visible-menu-item";
 import { TimerVisibilityMenuItems } from "./timer-visibility-menu-items";
 import { TimerSoundMenuItem } from "./timer-sound-menu-item";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
+
+const t = getFixedT("timers");
 
 type CustomColor = {
   id: string;
@@ -99,7 +101,6 @@ export const TimerContextMenuContent: FC<TimerContextMenuContentProps> = ({
   onResetBegin,
   onDelete,
 }) => {
-  const { t } = useTranslation("timers");
   const showAlwaysVisibleOption = !isManualTimer(timer);
   const showHistory = !timersGrouping;
 

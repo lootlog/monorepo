@@ -2,7 +2,9 @@ import { EmptyState } from "@/components/empty-state";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("timers");
 
 type TimersEmptyStateProps = {
   areFiltersActive: boolean;
@@ -13,7 +15,6 @@ export const TimersEmptyState: FC<TimersEmptyStateProps> = ({
   areFiltersActive,
   onResetFilters,
 }) => {
-  const { t } = useTranslation("timers");
   const { hasNoGuilds } = useLootlogGuilds();
 
   if (hasNoGuilds) {

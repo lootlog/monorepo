@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { SendHorizontal } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { GuildTargetSelect } from "@/components/guild-target-select";
 import { IconButton } from "@/components/ui/icon-button";
@@ -16,14 +16,17 @@ import { clearCommandDraft, COMMAND_DRAFT_KEY } from "../command-draft";
 import { getCommandMode, toggleCommandMode } from "../command-mode.helpers";
 import { CommandModeToggle } from "./command-mode-toggle";
 
+const t = getFixedT("command");
+
+const tChat = getFixedT("chat");
+
+const tCommon = getFixedT("common");
+
 type CommandComposerProps = {
   onClose: () => void;
 };
 
 export const CommandComposer: FC<CommandComposerProps> = ({ onClose }) => {
-  const { t } = useTranslation("command");
-  const { t: tChat } = useTranslation("chat");
-  const { t: tCommon } = useTranslation("common");
   const { isMobile } = useMobileMode();
 
   const { commandGuildId, setCommandGuildId } = useChatStore(

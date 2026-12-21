@@ -1,6 +1,8 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import type { MapOccupancy } from "@/lib/presence-map-index";
 import { TimerMapPlayersBadge } from "./timer-map-players-badge";
+
+const t = getFixedT("timers");
 
 export function TimerMapPresenceIndicator({
   occupancy,
@@ -9,7 +11,6 @@ export function TimerMapPresenceIndicator({
   occupancy: MapOccupancy;
   decorative?: boolean;
 }) {
-  const { t } = useTranslation("timers");
   const count = occupancy.players.length;
 
   return (

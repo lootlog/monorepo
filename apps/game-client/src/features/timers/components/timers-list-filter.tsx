@@ -1,9 +1,11 @@
 import type { CustomTimerList } from "@lootlog/schema/timer-settings";
 import { cn } from "cn";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { toolbarStripLightSubRowClassName } from "@/components/ui/toolbar-strip";
 import { TimersListChip } from "./timers-list-chip";
+
+const t = getFixedT("timers");
 
 type TimersListFilterProps = {
   lists: CustomTimerList[];
@@ -16,8 +18,6 @@ export const TimersListFilter: FC<TimersListFilterProps> = ({
   selectedLists,
   onChange,
 }) => {
-  const { t } = useTranslation("timers");
-
   const selectedIds = new Set(selectedLists);
 
   const selected = lists

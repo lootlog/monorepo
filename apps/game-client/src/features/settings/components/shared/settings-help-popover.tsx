@@ -4,7 +4,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { CircleHelp } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT();
 
 interface SettingsHelpPopoverProps {
   description?: string;
@@ -19,8 +21,6 @@ export const SettingsHelpPopover = ({
   example,
   recommendation,
 }: SettingsHelpPopoverProps) => {
-  const { t } = useTranslation();
-
   return (
     <Popover>
       <PopoverTrigger

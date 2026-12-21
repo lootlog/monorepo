@@ -1,7 +1,7 @@
 import { UnreadDot } from "@/components/unread-dot";
 import { ListChecks } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import {
   Popover,
   PopoverContent,
@@ -16,8 +16,9 @@ import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklis
 import { openLootlogApp } from "@/lib/open-lootlog-app";
 import { useWindowsStore } from "@/store/windows.store";
 
+const t = getFixedT("quickAccess");
+
 export const SetupChecklistButton: FC = () => {
-  const { t } = useTranslation("quickAccess");
   const [open, setOpen] = useState(false);
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
 

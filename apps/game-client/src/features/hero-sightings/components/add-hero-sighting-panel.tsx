@@ -1,6 +1,8 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { WindowOverlayPanel } from "@/components/draggable-window/window-overlay-panel";
 import { AddHeroSightingForm } from "@/features/hero-sightings/components/add-hero-sighting-form";
+
+const t = getFixedT("heroSightings");
 
 type AddHeroSightingPanelProps = {
   world: string;
@@ -13,8 +15,6 @@ export function AddHeroSightingPanel({
   onClose,
   className,
 }: AddHeroSightingPanelProps) {
-  const { t } = useTranslation("heroSightings");
-
   return (
     <WindowOverlayPanel
       title={t("addForm.title")}

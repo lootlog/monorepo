@@ -55,53 +55,107 @@ const responseSchemas = (paths: Record<string, JsonObject>) => {
   return operations;
 };
 
+const RESPONSE_CHECK_HELPERS = [
+  `function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }`,
+  `function is_string(v: unknown): boolean { return typeof v === "string" }`,
+  `function is_boolean(v: unknown): boolean { return typeof v === "boolean" }`,
+  `function is_null(v: unknown): boolean { return v === null }`,
+  `function is_defined(v: unknown): boolean { return v !== undefined }`,
+  `function is_empty(v: unknown): boolean { return v === undefined || v === null }`,
+  `function is_blob(v: unknown): boolean { return v instanceof Blob }`,
+  `function is_literal(expected: unknown): ResponseCheck { return (v) => v === expected }`,
+  `function is_one_of(...allowed: unknown[]): ResponseCheck { return (v) => allowed.includes(v) }`,
+  `function is_array_of(item: ResponseCheck): ResponseCheck { return (v) => Array.isArray(v) && v.every((entry: unknown) => item(entry)) }`,
+  `function is_any_of(...checks: ResponseCheck[]): ResponseCheck { return (v) => checks.some((check) => check(v)) }`,
+  `function is_all_of(...checks: ResponseCheck[]): ResponseCheck { return (v) => checks.every((check) => check(v)) }`,
+  `function is_object(required: Record<string, ResponseCheck>, optional: Record<string, ResponseCheck> = {}, additional?: ResponseCheck): ResponseCheck {
+  const requiredFields = Object.entries(required);
+  const optionalFields = Object.entries(optional);
+  return (v) => isResponseObject(v) && requiredFields.every(([key, check]) => check(v[key])) && optionalFields.every(([key, check]) => v[key] === undefined || check(v[key])) && (additional === undefined || Object.values(v).every((entry) => additional(entry)));
+}`,
+  `function lazy_check(build: () => ResponseCheck): ResponseCheck { let check: ResponseCheck | undefined; return (v) => (check ??= build())(v) }`,
+];
+
+const helperName = (helper: string) =>
+  /^function (\w+)/.exec(helper)?.[1] ?? "";
+
+const usedHelpers = (checks: string) => {
+  const used = RESPONSE_CHECK_HELPERS.filter((helper) =>
+    new RegExp(`\\b${helperName(helper)}\\b`).test(checks),
+  );
+
+  const usesObjects = used.some((helper) => helperName(helper) === "is_object");
+
+  return RESPONSE_CHECK_HELPERS.filter(
+    (helper) =>
+      used.includes(helper) ||
+      (usesObjects && helperName(helper) === "isResponseObject"),
+  );
+};
+
+const isCheckReference = (expression: string) => /^[\w.]+$/.test(expression);
+
 export const addResponseGuards = (filePath: string, input: JsonObject) => {
   const document = transformOpenApiDocument(input);
   const operations = responseSchemas(document.paths ?? {});
   const components = document.components?.schemas ?? {};
   const guards = new Map<string, string>();
+  const sharedEnums = new Map<string, string>();
 
-  const checkObject = (schema: JsonObject, value: string): string => {
-    const checks = [`isResponseObject(${value})`];
+  const checkEnum = (values: readonly JsonValue[]) => {
+    const allowed = values.map((item) => javascriptLiteral(item)).join(", ");
+    const name = sharedEnums.get(allowed) ?? `one_of_${sharedEnums.size + 1}`;
+
+    sharedEnums.set(allowed, name);
+
+    return name;
+  };
+
+  const fieldChecks = (fields: readonly (readonly [string, string])[]) =>
+    `{${fields.map(([key, valid]) => `${javascriptLiteral(key)}: ${valid}`).join(", ")}}`;
+
+  const checkObject = (schema: JsonObject): string => {
     const fields = isJsonObject(schema.properties) ? schema.properties : {};
+    const required: [string, string][] = [];
+    const optional: [string, string][] = [];
 
     for (const [key, field] of Object.entries(fields)) {
-      const property = `${value}[${javascriptLiteral(key)}]`;
-      const valid = check(field, property);
-      checks.push(
-        Array.isArray(schema.required) && schema.required.includes(key)
-          ? valid
-          : `(${property} === undefined || ${valid})`,
-      );
+      if (key === "__proto__")
+        throw new Error("Unsupported property __proto__");
+
+      const isRequired =
+        Array.isArray(schema.required) && schema.required.includes(key);
+
+      (isRequired ? required : optional).push([key, check(field)]);
     }
 
-    if (isJsonObject(schema.additionalProperties)) {
-      const valid = check(schema.additionalProperties, "item");
+    const parameters = [fieldChecks(required)];
+    const hasAdditional = isJsonObject(schema.additionalProperties);
 
-      checks.push(`Object.values(${value}).every((item) => ${valid})`);
-    }
+    if (optional.length > 0 || hasAdditional)
+      parameters.push(fieldChecks(optional));
 
-    return `(${checks.join(" && ")})`;
+    if (hasAdditional) parameters.push(check(schema.additionalProperties));
+
+    return `is_object(${parameters.join(", ")})`;
   };
 
   const checkComposition = (
     schema: JsonObject,
-    value: string,
     keyword: "anyOf" | "allOf",
     variants: readonly JsonValue[],
   ): string => {
-    const operator = keyword === "anyOf" ? " || " : " && ";
-    const composed = `(${variants.map((item) => check(item, value)).join(operator)})`;
+    const composed = `is_${keyword === "anyOf" ? "any" : "all"}_of(${variants.map((item) => check(item)).join(", ")})`;
 
     if (!schema.type && !schema.properties) return composed;
 
     const siblings: JsonObject = { ...schema, type: schema.type ?? "object" };
     delete siblings[keyword];
 
-    return `(${check(siblings, value)} && ${composed})`;
+    return `is_all_of(${check(siblings)}, ${composed})`;
   };
 
-  const check = (schema: JsonValue | undefined, value: string): string => {
+  const check = (schema: JsonValue | undefined): string => {
     if (!isJsonObject(schema)) throw new Error("Missing response schema");
 
     if (Predicate.isString(schema.$ref)) {
@@ -114,54 +168,51 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
         guards.set(name, "");
         guards.set(
           name,
-          `function ${name}(v: unknown): boolean { return ${check(components[key], "v")} }`,
+          `const ${name}: ResponseCheck = /*#__PURE__*/ lazy_check(() => ${check(components[key])});`,
         );
       }
 
-      return `${name}(${value})`;
+      return name;
     }
 
     if (schema.const !== undefined)
-      return `${value} === ${javascriptLiteral(schema.const)}`;
+      return `is_literal(${javascriptLiteral(schema.const)})`;
 
-    if (Array.isArray(schema.enum))
-      return `(${schema.enum.map((item) => `${value} === ${javascriptLiteral(item)}`).join(" || ")})`;
+    if (Array.isArray(schema.enum)) return checkEnum(schema.enum);
 
     if (Array.isArray(schema.anyOf))
-      return checkComposition(schema, value, "anyOf", schema.anyOf);
+      return checkComposition(schema, "anyOf", schema.anyOf);
 
     if (Array.isArray(schema.oneOf))
-      return checkComposition(schema, value, "anyOf", schema.oneOf);
+      return checkComposition(schema, "anyOf", schema.oneOf);
 
     if (Array.isArray(schema.allOf))
-      return checkComposition(schema, value, "allOf", schema.allOf);
+      return checkComposition(schema, "allOf", schema.allOf);
 
     switch (schema.type) {
       case "object":
-        return checkObject(schema, value);
+        return checkObject(schema);
       case "array":
         return schema.items === undefined
-          ? `Array.isArray(${value})`
-          : `(Array.isArray(${value}) && ${value}.every((item: unknown) => ${check(schema.items, "item")}))`;
+          ? "Array.isArray"
+          : `is_array_of(${check(schema.items)})`;
       case "integer":
-        return `Number.isInteger(${value})`;
+        return "Number.isInteger";
       case "number":
-        return `Number.isFinite(${value})`;
+        return "Number.isFinite";
       case "string":
-        return schema.format === "binary"
-          ? `${value} instanceof Blob`
-          : `typeof ${value} === "string"`;
+        return schema.format === "binary" ? "is_blob" : "is_string";
       case "boolean":
-        return `typeof ${value} === "boolean"`;
+        return "is_boolean";
       case "null":
-        return `${value} === null`;
+        return "is_null";
       default:
         if (
           Object.keys(schema).every((key) =>
             ["description", "examples", "title", "default"].includes(key),
           )
         )
-          return `${value} !== undefined`;
+          return "is_defined";
         throw new Error(
           `Unsupported response schema ${JSON.stringify(schema)}`,
         );
@@ -178,23 +229,53 @@ export const addResponseGuards = (filePath: string, input: JsonObject) => {
 
       operations.delete(key);
 
-      const predicate = schemas
-        .map((schema) =>
-          schema === undefined
-            ? "v === undefined || v === null"
-            : check(schema, "v"),
-        )
-        .join(" || ");
+      const variants = schemas.map((schema) =>
+        schema === undefined ? "is_empty" : check(schema),
+      );
 
-      return `${call},\n  (v): v is ${type} => ${predicate}\n);`;
+      const [first = "", ...rest] = variants;
+
+      const expression =
+        rest.length === 0 ? first : `is_any_of(${variants.join(", ")})`;
+
+      if (isCheckReference(expression))
+        return `${call},\n  (v): v is ${type} => ${expression}(v)\n);`;
+
+      const guard = `responds_${name}`;
+
+      guards.set(
+        guard,
+        `const ${guard}: ResponseCheck = /*#__PURE__*/ lazy_check(() => ${expression});`,
+      );
+
+      return `${call},\n  (v): v is ${type} => ${guard}(v)\n);`;
     },
   );
 
   if (operations.size > 0)
     throw new Error(`Incomplete response validation in ${filePath}`);
 
+  const checks = [
+    ...Array.from(
+      sharedEnums,
+      ([allowed, name]) =>
+        `const ${name}: ResponseCheck = /*#__PURE__*/ is_one_of(${allowed});`,
+    ),
+    ...guards.values(),
+  ].join("\n");
+
+  const helpers = usedHelpers(`${source}\n${checks}`);
+
   writeFileSync(
     filePath,
-    `${source.trimEnd()}\n\nfunction isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }\n\n${Array.from(guards.values()).join("\n")}\n`,
+    [
+      source.trimEnd(),
+      ...(helpers.length > 0
+        ? ["type ResponseCheck = (v: unknown) => boolean;", helpers.join("\n")]
+        : []),
+      ...(checks ? [checks] : []),
+    ]
+      .join("\n\n")
+      .concat("\n"),
   );
 };

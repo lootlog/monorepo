@@ -10,18 +10,18 @@ import { useBattleStore } from "@/store/game-store/battle.store";
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { BattlePingHistoryRow } from "./battle-ping-history-row";
 import { battlePingStore } from "./battle-ping-store";
 import { BattlePingTargetRow } from "./battle-ping-target-row";
 import { getBattleWarrior } from "./battle-warriors";
 import { getPingPresentation } from "./ping-presentation";
 
+const t = getFixedT("pings");
+
 const NO_WARRIORS = Object.freeze({});
 
 export const BattlePingWindow = () => {
-  const { t } = useTranslation("pings");
-
   const { fightPinged, history, marks, target } = useSyncExternalStore(
     battlePingStore.subscribe,
     battlePingStore.getSnapshot,

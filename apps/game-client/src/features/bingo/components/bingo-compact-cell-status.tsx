@@ -1,5 +1,7 @@
 import { Check, Lock } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("bingo");
 
 type BingoCompactCellStatusProps = {
   readonly isCompleted: boolean;
@@ -14,8 +16,6 @@ export const BingoCompactCellStatus = ({
   currentCount,
   targetCount,
 }: BingoCompactCellStatusProps) => {
-  const { t } = useTranslation("bingo");
-
   if (isCompleted) {
     return (
       <span className="ll:inline-flex ll:items-center ll:gap-0.5 ll:font-semibold ll:text-emerald-300">

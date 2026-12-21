@@ -25,7 +25,11 @@ import {
   type ProfessionFilterValue,
 } from "@/features/online-players/online-players-list.helpers";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("onlinePlayers");
+
+const tCommon = getFixedT("common");
 
 type OnlinePlayersFiltersProps = {
   searchQuery: string;
@@ -42,9 +46,6 @@ export const OnlinePlayersFilters: FC<OnlinePlayersFiltersProps> = ({
   onLevelRangeChange,
   onProfessionChange,
 }) => {
-  const { t } = useTranslation("onlinePlayers");
-  const { t: tCommon } = useTranslation("common");
-
   return (
     <div className={toolbarStripLightClassName}>
       <div className={toolbarStripRowClassName}>

@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { cn } from "cn";
 import type { NpcType } from "@/api/npcs.api";
 import { TIMER_NPC_TYPES } from "../constants/timer-npc-types";
@@ -15,6 +15,8 @@ import { toolbarStripLightDividerClassName } from "@/components/ui/toolbar-strip
 import { getNpcTypeNames } from "@/constants/margonem";
 import { useNpcTypeColors } from "@/lib/settings-persistence/use-appearance-settings";
 
+const t = getFixedT("timers");
+
 const MAX_TRIGGER_BADGES = 3;
 
 type TimersNpcTypeFilterProps = {
@@ -26,7 +28,6 @@ export const TimersNpcTypeFilter: FC<TimersNpcTypeFilterProps> = ({
   selectedNpcTypes,
   onChange,
 }) => {
-  const { t } = useTranslation("timers");
   const [open, setOpen] = useState(false);
   const selected = new Set(selectedNpcTypes);
   const { npcTypeColors } = useNpcTypeColors();

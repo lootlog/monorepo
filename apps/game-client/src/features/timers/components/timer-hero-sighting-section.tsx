@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
 import { formatSeenAgo } from "@/utils/format-seen-ago";
 import { getHeroSightingRefresher } from "@/features/hero-sightings/hero-sighting-rows";
 import { useNow } from "@/hooks/ui/use-now";
@@ -6,13 +6,15 @@ import { TimerHeroSightingIndicator } from "./timer-hero-sighting-indicator";
 import type { TimerHeroSighting } from "./timer-map-presence-provider";
 import { TimerTooltipSection } from "./timer-tooltip-section";
 
+const t = getFixedT("timers");
+
+const tHero = getFixedT("heroSightings");
+
 export function TimerHeroSightingSection({
   heroSighting: { sighting, unconfirmed },
 }: {
   heroSighting: TimerHeroSighting;
 }) {
-  const { t } = useTranslation("timers");
-  const { t: tHero } = useTranslation("heroSightings");
   const now = useNow(60_000);
   const refreshedBy = getHeroSightingRefresher(sighting);
 

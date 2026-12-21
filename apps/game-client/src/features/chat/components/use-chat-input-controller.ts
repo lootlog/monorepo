@@ -55,7 +55,11 @@ import {
   getChatSubmitAction,
 } from "@/features/chat/chat-submit.helpers";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { getFixedT } from "@/i18n/translation";
+
+const t = getFixedT("chat");
+
+const tCommand = getFixedT("command");
 
 export type ChatInputProps = {
   variant?: InputVariant;
@@ -79,8 +83,6 @@ export function useChatInputController({
   onEscape,
   onSubmitted,
 }: ChatComposerOptions) {
-  const { t } = useTranslation("chat");
-  const { t: tCommand } = useTranslation("command");
   const queryClient = useQueryClient();
   const reportSendError = useChatSendError();
 
