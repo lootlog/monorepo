@@ -11,7 +11,7 @@ it("delivers a fresh targeted relief request only once, without re-announcing af
   test.setSessionDiscordId("mine");
   const messages = captureRuntimeMessages();
 
-  const pin = {
+  const targetRef = {
     eventId: "event",
     heroId: "ice",
     guildId: "guild-1",
@@ -38,7 +38,7 @@ it("delivers a fresh targeted relief request only once, without re-announcing af
     delay = 10000,
   ) => (
     <EventAlerts
-      pin={pin}
+      targetRef={targetRef}
       guild="Clan"
       connected={connected}
       hidden

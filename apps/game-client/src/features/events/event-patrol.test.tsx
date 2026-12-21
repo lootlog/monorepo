@@ -92,6 +92,9 @@ it("shares visible spots after NPC initialization and lets a reconnected guard r
       data: { at: stamp, records: [] },
     }),
   );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Szczegóły patrolu" }),
+  );
   await screen.findByText("Widoczne punkty 0 / 5");
   expect(patrols().map((frame) => frame.data.action)).toEqual(["snapshot"]);
   act(() => useNpcsStore.getState().replaceNpcs([]));
@@ -197,13 +200,119 @@ it("shares visible spots after NPC initialization and lets a reconnected guard r
 
   receiveRunner(3, false);
   await screen.findByText(/W trasie/);
-  fireEvent.click(screen.getByRole("button", { name: "Biegnę" }));
+  fireEvent.click(screen.getByRole("button", { name: "Rozpocznij" }));
   await waitFor(() => expect(patrols()[4]?.data.action).toBe("run"));
   receiveRunner(4, true);
   fireEvent.click(
     await screen.findByRole("button", { name: "Zakończ patrol" }),
   );
   await waitFor(() => expect(patrols()[5]?.data.action).toBe("stop"));
+});
+
+it("keeps partial visits open in the patrol and stops the previous hero before switching", async () => {
+  const test = createRealtimeTest();
+  const stamp = Date.parse("2026-12-01T14:00:00Z");
+  setTestRuntimeGame({
+    hero: { level: 50 },
+    map: { id: 8, name: "Przejście", visibility: 30 },
+  });
+
+  useNpcsStore.getState().replaceNpcs([]);
+  onTestFinished(() => useNpcsStore.getState().clearNpcs());
+
+  const panel = (name: string) => (
+    <EventPatrol
+      key={name}
+      guildId="guild-1"
+      name={name}
+      level={50}
+      type="HERO"
+      cycle="2026-12-01T14:00:00Z"
+      freshness={2}
+      areas={[
+        { mapId: 1, mapName: "Las" },
+        { mapId: 2, mapName: "Góra" },
+        { mapId: 3, mapName: "Rzeka" },
+      ]}
+      target={{
+        guildId: "guild-1",
+        eventId: "event",
+        heroId: name,
+        world: "luvia",
+      }}
+    />
+  );
+
+  const { rerender } = render(panel("Smok"), { wrapper: test.wrapper });
+  test.open();
+  await test.join(["guild-1"], undefined, [], true);
+
+  const frames = () =>
+    test.wire.frames.flatMap((frame) =>
+      "type" in frame && frame.type === "event.patrol" ? [frame] : [],
+    );
+
+  const answer = async (
+    index: number,
+    hero: string,
+    action: string,
+    owned: boolean,
+  ) => {
+    await waitFor(() =>
+      expect(frames()[index]?.data).toMatchObject({
+        action,
+        target: { heroId: hero },
+      }),
+    );
+    const requestId = frames()[index]?.requestId;
+
+    if (!requestId) throw new Error("Missing patrol command");
+    act(() =>
+      test.wire.receive({
+        v: 1,
+        requestId,
+        status: "success",
+        data: {
+          at: stamp + index,
+          records: owned
+            ? [
+                {
+                  kind: "runner",
+                  userId: "user",
+                  name: "Guard",
+                  at: stamp,
+                  owned: true,
+                },
+              ]
+            : [],
+          visits: [
+            { mapId: 1, at: stamp, checkedAt: stamp },
+            { mapId: 2, at: stamp - 180000, checkedAt: stamp - 180000 },
+            { mapId: 3, at: stamp },
+          ],
+        },
+      }),
+    );
+  };
+
+  await answer(0, "Smok", "snapshot", true);
+  expect(await screen.findByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "1",
+  );
+  expect(screen.getByText(/Rzeka/)).toBeVisible();
+  rerender(panel("Wąż"));
+  await answer(1, "Wąż", "snapshot", false);
+  fireEvent.click(await screen.findByRole("button", { name: "Rozpocznij" }));
+  fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+  expect(frames()).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Rozpocznij" }));
+  fireEvent.click(screen.getByRole("button", { name: "Zmień patrol" }));
+  await answer(2, "Smok", "stop", false);
+  await answer(3, "Wąż", "run", true);
+  expect(
+    await screen.findByRole("button", { name: "Zakończ patrol" }),
+  ).toBeEnabled();
 });
 
 it("follows a shared timer's next cycle and closes when only another Organization retains it", async () => {

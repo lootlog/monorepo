@@ -274,11 +274,18 @@ describe("event patrol across observers", () => {
       freshMinutes: 1,
     } as const;
 
-    expect((await send(alice, patch)).circuitAt).toBeUndefined();
+    const partial = await send(alice, { ...patch, required: [11, 14] });
+    expect(partial.visits).toEqual([{ mapId: 7, at: partial.at }]);
+    const checked = await send(alice, patch);
+    expect(checked.circuitAt).toBeUndefined();
     Object.assign(alice.data.presence?.location ?? {}, { mapId: 8 });
     const circuit = await send(alice, { ...patch, mapId: 8 });
     expect(circuit.circuitAt).toBe(circuit.at);
-    expect(circuit.visits?.map((v) => v.mapId)).toEqual([7, 8]);
+    const transit = await send(alice, { route: routeIds, mapId: 9 });
+    expect(transit.visits).toEqual([
+      { mapId: 7, at: checked.at, checkedAt: checked.at },
+      { mapId: 8, at: circuit.at, checkedAt: circuit.at },
+    ]);
     expect((await send(web, { route: [7, 8, 9] })).circuitAt).toBeUndefined();
     expect((await send(web, { route: [8, 7] })).circuitAt).toBe(circuit.at);
     await expect(send(web, { action: "manual" })).rejects.toThrow();

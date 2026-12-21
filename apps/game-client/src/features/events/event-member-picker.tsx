@@ -8,14 +8,15 @@ import {
 } from "@lootlog/client/main";
 import { Button } from "@/components/ui/button";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
+import { revealEventControl } from "./event-scroll";
 import { EventSelect } from "./event-select";
-import type { EventPin } from "./event-selection";
+import type { EventTargetRef } from "./event-selection";
 
 const t = getFixedT("events");
 
 type Props = {
   map: EventMapResponseDto;
-  pin: EventPin;
+  targetRef: EventTargetRef;
   manage: boolean;
   relief: boolean;
   submit: (action: () => Promise<void>) => void;
@@ -24,7 +25,7 @@ type Props = {
 
 export function EventMemberPicker({
   map,
-  pin,
+  targetRef,
   manage,
   relief,
   submit,
@@ -32,7 +33,7 @@ export function EventMemberPicker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("");
-  const { guildId, eventId } = pin;
+  const { guildId, eventId } = targetRef;
 
   const members = useGuildMembersSummary(
     { guildId },
@@ -50,7 +51,9 @@ export function EventMemberPicker({
 
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{t(manage ? "manage" : "direct")}</summary>
+      <summary className="ll-custom-cursor-pointer ll:text-selected">
+        {t(manage ? "manage" : "pickMember")}
+      </summary>
       {open &&
         (members.isError ? (
           <Button size="xs" onClick={() => void members.refetch()}>
@@ -59,7 +62,10 @@ export function EventMemberPicker({
         ) : members.isPending ? (
           t("loading")
         ) : (
-          <div className="ll:flex ll:flex-wrap ll:gap-1">
+          <div
+            ref={revealEventControl}
+            className="ll:flex ll:flex-wrap ll:gap-1"
+          >
             <EventSelect
               label={t("person")}
               items={items}

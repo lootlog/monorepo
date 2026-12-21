@@ -103,8 +103,12 @@ if #route>0 then
      redis.call('EXPIRE',KEYS[3],3600)
    end
    local visit=tonumber(redis.call('HGET',KEYS[3],tile))
-   if visit and now-visit<3600000 then table.insert(visits,cjson.encode({mapId=id,at=visit})) end
    local full=tonumber(redis.call('HGET',KEYS[3],'full:'..tile))
+   if visit and now-visit<3600000 then
+     local seen={mapId=id,at=visit}
+     if full and now-full<3600000 then seen.checkedAt=full end
+     table.insert(visits,cjson.encode(seen))
+   end
    if not full or full<=last or now-full>=fresh then all=false end
  end
  if all then last=now; redis.call('HSET',KEYS[3],'route',signature,'at',now) end
@@ -428,9 +432,11 @@ export const createPatrolRoute = (
       const metadata = {
         fresh: patrolFreshMs(input.freshMinutes),
         required: input.required ?? [],
-        route: input.route?.includes(input.mapId)
-          ? Array.from(new Set(input.route)).sort((a, b) => a - b)
-          : [],
+        route:
+          input.route &&
+          (input.action !== "observe" || input.route.includes(input.mapId))
+            ? Array.from(new Set(input.route)).sort((a, b) => a - b)
+            : [],
         tracking: !!input.target,
         renew:
           input.action === "snapshot"

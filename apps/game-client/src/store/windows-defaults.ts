@@ -50,7 +50,7 @@ export const WINDOW_DEFAULTS = {
   "battle-pings": { open: false, size: DEFAULT_SIZE },
   "hero-sightings": { open: false, size: { width: 300, height: 260 } },
   events: { open: false, size: { width: 350, height: 390 } },
-  "event-pins": { open: false, size: { width: 300, height: 230 } },
+  "event-secondary": { open: false, size: { width: 350, height: 390 } },
   bingo: { open: false, size: { width: 420, height: 400 } },
   "loot-split": { open: false, size: { width: 300, height: 220 } },
 } as const satisfies Record<string, Pick<WindowData, "open" | "size">>;

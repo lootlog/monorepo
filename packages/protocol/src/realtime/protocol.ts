@@ -389,7 +389,13 @@ export const PatrolSnapshot = Schema.Struct({
   positions: Schema.optionalKey(Schema.Array(PatrolLocation)),
   circuitAt: Schema.optionalKey(NonNegativeInt),
   visits: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ mapId: NonNegativeInt, at: NonNegativeInt })),
+    Schema.Array(
+      Schema.Struct({
+        mapId: NonNegativeInt,
+        at: NonNegativeInt,
+        checkedAt: Schema.optionalKey(NonNegativeInt),
+      }),
+    ),
   ),
   at: NonNegativeInt,
   records: Schema.Array(

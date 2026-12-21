@@ -36,7 +36,7 @@ const WINDOW_SLOTS: Record<WindowId, WindowSlot> = {
   "create-party-gathering": { zone: "tools" },
   "hero-sightings": { zone: "tools" },
   events: { zone: "tools" },
-  "event-pins": { zone: "tools" },
+  "event-secondary": { zone: "tools" },
   bingo: { zone: "tools" },
   "extension-login": { zone: "prompts", cascadeStep: 0 },
   "app-error": { zone: "prompts", cascadeStep: 0 },

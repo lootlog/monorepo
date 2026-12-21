@@ -1,5 +1,4 @@
 import { alertMode, useEventPreferences } from "./event-preferences";
-import { EventDisplayOptions } from "./event-display-options";
 import { getFixedT } from "@/i18n/translation";
 import { useQuery } from "@tanstack/react-query";
 import { useListEvents } from "@lootlog/client/main";
@@ -7,212 +6,185 @@ import {
   AccessRequirement,
   createAccessPolicy,
 } from "@lootlog/domain/access-policy";
-import { DraggableWindow } from "@/components/draggable-window/draggable-window";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { useAccessibleGuilds } from "@/hooks/api/use-accessible-guilds";
 import { getGuildPermissionsQueryOptions } from "@/hooks/api/guild-permissions-query";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useWindowsStore } from "@/store/windows.store";
 import { useGameStore } from "@/store/game.store";
-import { useEventSelection, type EventPin } from "./event-selection";
+import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
+import { useEventSelection, type EventTargetRef } from "./event-selection";
 import { EventSelect } from "./event-select";
 import { EventTarget } from "./event-target";
+import { EventPanel } from "./event-panel";
 import { TimerPatrol } from "./timer-patrol";
 import { useEventUpdates } from "./use-event-updates";
 
 const t = getFixedT("events");
 
-export function EventWindows({
-  open,
-  detached,
-}: {
-  open: boolean;
-  detached: boolean;
-}) {
-  const setOpen = useWindowsStore((state) => state.setOpen);
+export function EventWindows({ open }: { open: boolean }) {
+  const { targetId, secondaryId } = useEventSelection();
+  const { values } = useEventPreferences();
+  const { isMobile } = useMobileMode();
 
   const {
     guild,
     options,
     guildId,
-    read,
     guilds,
     permissions,
     events,
-    target,
-    targets,
+    read,
     requested,
-    selected,
-    availablePins,
-    visiblePins,
-    connected,
-  } = useEventTargets(open, detached);
+    targets,
+    world,
+  } = useEventOptions(open);
 
-  const canOpen = Boolean(read && guild && !events.isError);
+  const first = targets.find((item) => item.id === targetId) ?? targets[0];
 
-  function renderTarget() {
+  const second = !isMobile
+    ? targets.find((item) => item.id === secondaryId && item !== first)
+    : undefined;
+
+  const frames = second ? [first, second] : [first];
+  const visible = frames.filter((item) => item !== undefined);
+
+  const background = values.subscriptions.filter(
+    (item) =>
+      item.world === world &&
+      alertMode(values, item) !== "muted" &&
+      !guilds.isError &&
+      options.some((g) => g.id === item.guildId) &&
+      !visible.some(
+        (v) => v.guildId === item.guildId && v.heroId === item.heroId,
+      ),
+  );
+
+  const active = [...visible, ...background];
+  const connected = useEventUpdates(active);
+
+  const shared = (item: EventTargetRef) =>
+    active.some(
+      (other) =>
+        other.guildId === item.guildId &&
+        other.eventId === item.eventId &&
+        other.heroId !== item.heroId,
+    );
+
+  const guildPicker = guild && (
+    <EventSelect
+      label={t("guild")}
+      items={options}
+      value={guildId}
+      onChange={(id) =>
+        useEventSelection.setState({
+          guildId: id,
+          targetId: undefined,
+          secondaryId: undefined,
+          timer: undefined,
+        })
+      }
+    />
+  );
+
+  const failure = guilds.isError
+    ? guilds
+    : permissions.isError
+      ? permissions
+      : events.isError
+        ? events
+        : undefined;
+
+  function status() {
     if (requested)
       return (
-        <Button
-          size="xs"
-          variant="outline"
-          onClick={() => useEventSelection.setState({ timer: undefined })}
-        >
-          {t("backToEvents")}
+        <>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => useEventSelection.setState({ timer: undefined })}
+          >
+            {t("backToEvents")}
+          </Button>
+          <TimerPatrol timer={requested} />
+        </>
+      );
+
+    if (failure)
+      return (
+        <Button size="xs" onClick={() => void failure.refetch()}>
+          {t("error")} {t("retry")}
         </Button>
       );
 
-    return guilds.isError || permissions.isError || events.isError ? (
-      <Button
-        size="xs"
-        onClick={() => {
-          if (guilds.isError) void guilds.refetch();
-          else if (permissions.isError) void permissions.refetch();
-          else void events.refetch();
-        }}
-      >
-        {t("error")} {t("retry")}
-      </Button>
-    ) : guilds.isPending ? (
-      t("loading")
-    ) : !guild ? (
-      t("noGuild")
-    ) : permissions.isPending ? (
-      t("loading")
-    ) : !read ? (
-      t("noAccess")
-    ) : events.isPending ? (
-      t("loading")
-    ) : targets.length === 0 ? (
-      t("noEvent")
-    ) : (
-      <EventSelect
-        label={t("target")}
-        value={target?.id ?? ""}
-        items={targets}
-        onChange={(id) =>
-          useEventSelection.setState({
-            targetId: id,
-            timer: undefined,
-          })
-        }
-      />
-    );
+    if (guilds.isPending) return t("loading");
+
+    if (!guild) return t("noGuild");
+
+    if (permissions.isPending) return t("loading");
+
+    if (!read) return t("noAccess");
+
+    return t(events.isPending ? "loading" : "noEvent");
   }
-
-  const background = !open && !detached;
-
-  const mounted =
-    open && selected && canOpen ? [...visiblePins, selected] : visiblePins;
-
-  const shared = (pin: EventPin) =>
-    mounted.some(
-      (p) =>
-        p.guildId === pin.guildId &&
-        p.eventId === pin.eventId &&
-        p.heroId !== pin.heroId,
-    );
-
-  const pinned = visiblePins.map((pin) => (
-    <EventTarget
-      key={pin.heroId}
-      pin={pin}
-      shared={shared(pin)}
-      guildName={options.find((g) => g.id === pin.guildId)?.name ?? ""}
-      compact
-      background={background}
-      skipPatrol={open && canOpen && pin.heroId === selected?.heroId}
-      connected={connected}
-    />
-  ));
 
   return (
     <>
-      {background && pinned}
-      {open && (
-        <DraggableWindow
-          id="events"
-          title={t("title")}
-          isOpen={open}
-          onClose={() => setOpen("events", false)}
-          resizable
-          minWidth={285}
-          minHeight={220}
-        >
-          <ScrollArea className="ll:h-full ll:pr-1">
-            <div className="ll:space-y-2 ll:p-1 ll:text-xs">
-              {guild && (
-                <EventSelect
-                  label={t("guild")}
-                  items={options}
-                  value={guildId}
-                  onChange={(id) =>
-                    useEventSelection.setState({
-                      guildId: id,
-                      targetId: undefined,
-                      timer: undefined,
-                    })
-                  }
-                />
-              )}
-              {!connected && <div role="status">{t("offline")}</div>}
-              {renderTarget()}
-              {selected && canOpen && (
-                <EventTarget
-                  key={selected.heroId}
-                  pin={selected}
-                  shared={shared(selected)}
-                  guildName={guild?.name ?? ""}
-                  connected={connected}
-                />
-              )}
-              {requested && <TimerPatrol timer={requested} />}
-              {availablePins.length > 0 && (
-                <div className="ll:flex ll:items-center ll:justify-between">
-                  <strong>{t("pinned")}</strong>
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    aria-pressed={detached}
-                    onClick={() => setOpen("event-pins", !detached)}
-                  >
-                    {t("detach")}
-                  </Button>
-                </div>
-              )}
-              {!detached && pinned}
-              <EventDisplayOptions />
-            </div>
-          </ScrollArea>
-        </DraggableWindow>
-      )}
-      {detached && (
-        <DraggableWindow
-          id="event-pins"
-          title={t("pinned")}
-          isOpen={detached}
-          onClose={() => setOpen("event-pins", false)}
-          resizable
-          minWidth={245}
-          minHeight={115}
-        >
-          <ScrollArea className="ll:h-full">
-            <div className="ll:space-y-2 ll:p-1 ll:text-xs">
-              {pinned.length ? pinned : t("missing")}
-            </div>
-          </ScrollArea>
-        </DraggableWindow>
-      )}
+      {open &&
+        frames.map((target, index) => {
+          const other = index === 0 ? second : first;
+          const secondary = index === 1;
+
+          function merge(id?: string) {
+            useEventSelection.setState({
+              targetId: id,
+              secondaryId: undefined,
+            });
+          }
+
+          return (
+            <EventPanel
+              key={secondary ? "second" : "first"}
+              secondary={secondary}
+              mobile={isMobile}
+              target={target}
+              other={other}
+              targets={targets}
+              guildName={guild?.name ?? ""}
+              connected={connected}
+              shared={target ? shared(target) : false}
+              onClose={() => {
+                if (other) merge(other.id);
+                else useWindowsStore.getState().setOpen("events", false);
+              }}
+              onMerge={() => merge(target?.id)}
+              guildPicker={!requested && guildPicker}
+            >
+              {!target && status()}
+            </EventPanel>
+          );
+        })}
+      {background.map((item) => (
+        <EventTarget
+          key={item.guildId + ":" + item.heroId}
+          targetRef={item}
+          background
+          shared={shared(item)}
+          guildName={options.find((g) => g.id === item.guildId)?.name ?? ""}
+          connected={connected}
+        />
+      ))}
     </>
   );
 }
 
-function useEventOptions(open: boolean) {
-  const { guildId: chosen } = useEventSelection();
+function useEventGuild() {
+  const { guildId: chosen, timer } = useEventSelection();
   const currentGuild = useSelectedLootlogGuildId();
   const world = useGameStore((state) => state.game?.world ?? "");
 
+  const timerForWorld = timer?.world === world ? timer : undefined;
+  const timerGuild = timerForWorld?.guildId;
   const guilds = useAccessibleGuilds();
 
   const options = (guilds.data ?? []).filter(
@@ -224,9 +196,20 @@ function useEventOptions(open: boolean) {
 
   const guildId = guild?.id ?? "";
 
+  const requested =
+    timerGuild === guildId && !guilds.isError ? timerForWorld : undefined;
+
+  return { guilds, guild, options, guildId, world, requested };
+}
+
+function useEventOptions(open: boolean) {
+  const context = useEventGuild();
+  const { guildId, world, guilds, requested } = context;
+  const enabled = open && !requested && !!guildId && !guilds.isError;
+
   const permissions = useQuery(
     getGuildPermissionsQueryOptions(guildId, {
-      enabled: open && Boolean(guildId),
+      enabled,
     }),
   );
 
@@ -239,68 +222,26 @@ function useEventOptions(open: boolean) {
     { world },
     {
       query: {
-        enabled: open && read && Boolean(guildId && world),
+        enabled: enabled && read && !permissions.isError && !!world,
         staleTime: 15000,
       },
     },
   );
 
-  return { guilds, guild, options, guildId, world, read, permissions, events };
-}
-
-function useEventTargets(open: boolean, detached: boolean) {
-  const { timer, targetId } = useEventSelection();
-
-  const { values } = useEventPreferences();
-  const { pins } = values;
-
-  const state = useEventOptions(open);
-  const { events, guildId, world, options } = state;
-
   const targets =
-    events.data?.flatMap((event) =>
-      event.heroNpcs.map((hero) => ({
-        id: hero.id,
-        name: event.name + " · " + hero.npcName,
-        eventId: event.id,
-        hero,
-      })),
-    ) ?? [];
+    enabled && read && !events.isError && !permissions.isError
+      ? (events.data?.flatMap((event) =>
+          event.heroNpcs.map((hero) => ({
+            id: hero.id,
+            name: hero.npcName,
+            eventName: event.name,
+            guildId,
+            world,
+            eventId: event.id,
+            heroId: hero.id,
+          })),
+        ) ?? [])
+      : [];
 
-  const requested =
-    timer?.world === world && timer.guildId === guildId ? timer : undefined;
-
-  const target = requested
-    ? undefined
-    : (targets.find((item) => item.id === targetId) ?? targets[0]);
-
-  const selected = target && {
-    guildId,
-    world,
-    eventId: target.eventId,
-    heroId: target.id,
-  };
-
-  const availablePins = pins.filter(
-    (pin) => pin.world === world && options.some((g) => g.id === pin.guildId),
-  );
-
-  const visiblePins = availablePins.filter(
-    (pin) =>
-      (!open || detached || pin.heroId !== target?.id) &&
-      (open || detached || alertMode(values, pin) !== "muted"),
-  );
-
-  const connected = useEventUpdates(open ? selected : undefined, visiblePins);
-
-  return {
-    ...state,
-    target,
-    targets,
-    requested,
-    selected,
-    availablePins,
-    visiblePins,
-    connected,
-  };
+  return { ...context, read, permissions, events, targets };
 }

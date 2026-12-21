@@ -3,17 +3,24 @@ import { create } from "zustand";
 import { useWindowsStore } from "@/store/windows.store";
 import type { TimerWithTimeLeft } from "@/features/timers/utils/timers-utils";
 
-export type EventPin = {
+export type EventTargetRef = {
   guildId: string;
   world: string;
   eventId: string;
   heroId: string;
 };
 
+export type Monster = EventTargetRef & {
+  id: string;
+  name: string;
+  eventName: string;
+};
+
 type Selection = {
   timer?: Pick<TimerWithTimeLeft, "guildId" | "world" | "npcId" | "timerKey">;
   guildId?: string;
   targetId?: string;
+  secondaryId?: string;
 };
 
 export const useEventSelection = create<Selection>(() => ({}));
@@ -25,6 +32,7 @@ export function openTimerPatrol(timer: TimerWithTimeLeft) {
     guildId,
     timer: { guildId, world, npcId, timerKey },
     targetId: undefined,
+    secondaryId: undefined,
   });
   useWindowsStore.getState().openAndFocus("events");
 }

@@ -1,3 +1,4 @@
+import { isObjectRecord } from "@lootlog/schema/records";
 import { Option, Schema } from "effect";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -8,7 +9,7 @@ import { useGameStore } from "@/store/game.store";
 const id = Schema.NonEmptyString.check(Schema.isMaxLength(160));
 
 const preferences = Schema.Struct({
-  pins: Schema.Array(
+  subscriptions: Schema.Array(
     Schema.Struct({ guildId: id, eventId: id, heroId: id, world: id }),
   ).check(Schema.isMaxLength(4)),
   routes: Schema.optionalKey(
@@ -37,7 +38,7 @@ const preferences = Schema.Struct({
 type Preferences = typeof preferences.Type;
 
 const defaults: Preferences = {
-  pins: [],
+  subscriptions: [],
   alerts: false,
   showNames: true,
   showCount: true,
@@ -56,6 +57,18 @@ const usePreferences = create<{ settings: Record<string, Preferences> }>()(
   persist(() => ({ settings: {} }), {
     name: storageKey("ll:event-displays:v1"),
     storage: createJSONStorage(() => localStorage),
+    version: 1,
+    migrate: (state) => {
+      if (isObjectRecord(state) && isObjectRecord(state.settings)) {
+        for (const preference of Object.values(state.settings)) {
+          if (!isObjectRecord(preference)) continue;
+          preference.subscriptions = preference.pins;
+          delete preference.pins;
+        }
+      }
+
+      return Option.getOrElse(decode(state), () => ({ settings: {} }));
+    },
     merge: (state, current) => Option.getOrElse(decode(state), () => current),
   }),
 );
@@ -108,13 +121,13 @@ export function useEventRoute(
 
 export function alertMode(
   values: Preferences,
-  pin: Pick<Preferences["pins"][number], "heroId" | "guildId">,
+  targetRef: Pick<Preferences["subscriptions"][number], "heroId" | "guildId">,
 ) {
   const rules = values.notifications;
 
   return (
-    rules?.[pin.guildId + ":" + pin.heroId] ??
-    rules?.[pin.guildId] ??
+    rules?.[targetRef.guildId + ":" + targetRef.heroId] ??
+    rules?.[targetRef.guildId] ??
     (values.alerts ? "guard" : "muted")
   );
 }

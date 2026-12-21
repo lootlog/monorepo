@@ -13,7 +13,7 @@ import {
 } from "@lootlog/client/main";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import type { EventPin } from "./event-selection";
+import type { EventTargetRef } from "./event-selection";
 import { refreshEvent } from "./use-event-updates";
 
 const t = getFixedT("events");
@@ -21,12 +21,12 @@ const t = getFixedT("events");
 type Action = "open" | "reset" | "clear" | "close" | "effort";
 
 export function EventAdministration({
-  pin,
+  targetRef,
   settlementPolicy,
   access,
   timer,
 }: {
-  pin: EventPin;
+  targetRef: EventTargetRef;
   settlementPolicy?: "BOTH" | "EFFORT" | "KILL";
   access: AccessPolicy;
   timer?: EventTimerResponseDto;
@@ -38,7 +38,7 @@ export function EventAdministration({
   const [to, setTo] = useState("");
   const [first, setFirst] = useState(false);
   const now = useNow(15000);
-  const { guildId, eventId, heroId } = pin;
+  const { guildId, eventId, heroId } = targetRef;
   const path = { guildId, eventId, heroId };
   const actions = availableActions(access, timer, settlementPolicy, now);
   const action = chosen && actions.includes(chosen) ? chosen : null;
@@ -72,7 +72,7 @@ export function EventAdministration({
       setReason("");
     },
     onSettled: async () => {
-      await refreshEvent(queryClient, pin);
+      await refreshEvent(queryClient, targetRef);
     },
   });
 

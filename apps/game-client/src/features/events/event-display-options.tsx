@@ -4,7 +4,6 @@ import { useEventPreferences } from "./event-preferences";
 const t = getFixedT("events");
 
 const fields = [
-  "alerts",
   "editRoute",
   "showNames",
   "showCount",

@@ -7,13 +7,17 @@ import {
 } from "@lootlog/client/main";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
-import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
+import {
+  canReadGuardPresence,
+  lacksGuard,
+  useGuardPresence,
+} from "./event-guard-presence";
 import { useSession } from "@/hooks/auth/use-session";
-import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
+
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { useSocket } from "@/contexts/socket-context";
 import { alertMode, useEventPreferences } from "./event-preferences";
-import type { EventPin } from "./event-selection";
+import type { EventTargetRef } from "./event-selection";
 import { mapsForTarget } from "./use-event-updates";
 
 const t = getFixedT("events");
@@ -21,7 +25,7 @@ const t = getFixedT("events");
 type Hero = EventMapsResponseDto["heroNpcs"][number];
 
 type Props = {
-  pin: EventPin;
+  targetRef: EventTargetRef;
   guild: string;
   connected: boolean;
   hidden: boolean | undefined;
@@ -45,13 +49,13 @@ function announce(key: string, message: string) {
 
 function useSettlementNotice(
   active: boolean,
-  pin: EventPin,
+  targetRef: EventTargetRef,
   user: string | undefined,
   scope: string,
   label: string,
 ) {
   const { socket } = useSocket();
-  const { guildId, eventId, heroId } = pin;
+  const { guildId, eventId, heroId } = targetRef;
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- listen only for authorized settlements of this watched target
   useEffect(() => {
     if (!active || !socket || !user) return;
@@ -98,37 +102,6 @@ function useSettlementNotice(
   }, [socket, active, user, scope, label, guildId, eventId, heroId]);
 }
 
-type Presence = ReturnType<typeof usePlayersPresence>;
-
-function hasActiveGuard(
-  players: Presence,
-  hero: Hero,
-  map: Hero["maps"][number],
-  world: string,
-) {
-  if (!players.isCurrent || players.accessState !== "allowed") return undefined;
-
-  for (const member of map.assignedMembers) {
-    for (const { isAfk, player } of players.onlinePlayers[member.userId] ??
-      []) {
-      if (!player || isAfk || player.world !== world) continue;
-      const position = player.location;
-
-      if (!position?.mapId) return undefined;
-
-      if (position.mapId !== map.mapId) continue;
-
-      if (
-        hero.guardMode === "ASSIGNED" ||
-        isGuardLevelEligible(hero, player.lvl, position.dropDestroyLevel)
-      )
-        return true;
-    }
-  }
-
-  return false;
-}
-
 type State = {
   mine: Map<number, string>;
   requests: Map<string, string>;
@@ -138,9 +111,10 @@ type State = {
 };
 
 function currentStatus(
-  { hero, recipientId, timer, now, reviews, access, pin }: Props,
+  { recipientId, now, reviews, access }: Props,
+  maps: Hero["maps"],
   user: string,
-  presence: Presence,
+  presence: ReturnType<typeof useGuardPresence>,
 ) {
   const mine = new Map<number, string>();
   const requests = new Map<string, string>();
@@ -150,19 +124,13 @@ function currentStatus(
   if (access.allows(Capability.LOOTLOG_EVENTS_SETTLE_WINDOWS))
     for (const item of reviews ?? []) review.add(item.id);
 
-  for (const map of mapsForTarget(hero)) {
+  for (const map of maps) {
     const own = map.assignedMembers.find((item) => item.userId === user);
 
     if (own) {
       mine.set(map.mapId, map.mapName);
 
-      if (
-        timer &&
-        Date.parse(timer.minSpawnTime) <= now &&
-        now <= Date.parse(timer.maxSpawnTime) &&
-        hero.guardMode !== "AUTOMATIC" &&
-        hasActiveGuard(presence, hero, map, pin.world) === false
-      )
+      if (lacksGuard(presence?.get(map.mapId)))
         gaps.set(map.mapId, map.mapName);
     }
 
@@ -247,26 +215,38 @@ function reportTime(
 export function EventAlerts(props: Props) {
   const { values } = useEventPreferences();
   const { data: session } = useSession();
-  const { pin, hero, timer, connected, access, now, guild } = props;
-  const mode = alertMode(values, pin);
+  const { targetRef, hero, timer, connected, access, now, guild } = props;
+  const mode = alertMode(values, targetRef);
   const active = connected && mode !== "muted";
   const user = session?.user.discordId;
-  const scope = JSON.stringify([user, pin.guildId, pin.heroId]);
+  const scope = JSON.stringify([user, targetRef.guildId, targetRef.heroId]);
   const label = guild + " · " + hero.npcName;
+
+  const maps = mapsForTarget(hero);
 
   const available =
     active &&
     timer &&
+    Date.parse(timer.minSpawnTime) <= now &&
+    now <= Date.parse(timer.maxSpawnTime) &&
     hero.guardMode !== "AUTOMATIC" &&
-    access.allows(Capability.LOOTLOG_ONLINE_PLAYERS_READ) &&
-    access.allows(Capability.LOOTLOG_PRESENCE_LOCATION_READ);
+    canReadGuardPresence(access);
 
-  const presence = usePlayersPresence(
-    available ? pin.guildId : undefined,
-    pin.world,
+  const assigned =
+    available && user
+      ? maps.filter((map) =>
+          map.assignedMembers.some((member) => member.userId === user),
+        )
+      : [];
+
+  const presence = useGuardPresence(
+    targetRef,
+    hero,
+    assigned,
+    assigned.length > 0,
   );
 
-  useSettlementNotice(active, pin, user, scope, label);
+  useSettlementNotice(active, targetRef, user, scope, label);
   const previous = useRef<State | null>(null);
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- announce new assignments, requests, gaps and timing milestones to the game
   useEffect(() => {
@@ -278,7 +258,7 @@ export function EventAlerts(props: Props) {
 
     const prior = previous.current;
 
-    const current = currentStatus(props, user, presence);
+    const current = currentStatus(props, maps, user, presence);
 
     previous.current = current;
 
@@ -288,11 +268,12 @@ export function EventAlerts(props: Props) {
     if (mode === "all" && timer) reportTime(timer, now, scope, label);
   }, [
     props,
+    maps,
     active,
     user,
     presence,
     hero,
-    pin.world,
+    targetRef.world,
     now,
     scope,
     label,
@@ -300,9 +281,7 @@ export function EventAlerts(props: Props) {
     timer,
   ]);
 
-  if (props.hidden || !active || !timer || !available) return null;
+  if (props.hidden || !assigned.length) return null;
 
-  return (
-    <small>{t(presence.isCurrent ? "liveCoverage" : "staleCoverage")}</small>
-  );
+  return <small>{t(presence ? "liveCoverage" : "staleCoverage")}</small>;
 }

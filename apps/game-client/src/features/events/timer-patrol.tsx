@@ -2,6 +2,10 @@ import { useGetWorldMap, getGetWorldMapQueryKey } from "@lootlog/client/main";
 import { getFixedT } from "@/i18n/translation";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
 import type { Timer } from "@/api/timers.api";
+import { Button } from "@/components/ui/button";
+import { PatrolCircuit } from "./patrol-circuit";
+import { sortByEventRoute } from "@lootlog/domain/event-route";
+import { useEventRoute } from "./event-preferences";
 import { EventPatrol } from "./event-patrol";
 
 const t = getFixedT("events");
@@ -21,6 +25,7 @@ export function TimerPatrol({ timer }: { timer: TimerIdentity }) {
   );
 
   const params = { npcName: current?.npc.name };
+  const route = useEventRoute(timer.guildId, current?.npc.name ?? "");
 
   const maps = useGetWorldMap(params, {
     query: {
@@ -33,7 +38,7 @@ export function TimerPatrol({ timer }: { timer: TimerIdentity }) {
 
   if (!current) return t("closed");
 
-  const areas = maps.data?.flatMap((area) => {
+  const catalog = maps.data?.flatMap((area) => {
     const spawn = area.spawns.find(
       (item) =>
         item.name === current.npc.name &&
@@ -46,6 +51,9 @@ export function TimerPatrol({ timer }: { timer: TimerIdentity }) {
       : [];
   });
 
+  const areas =
+    catalog && sortByEventRoute(catalog, route.maps, (area) => area.mapId);
+
   return (
     <EventPatrol
       key={current.maxSpawnTime}
@@ -55,6 +63,23 @@ export function TimerPatrol({ timer }: { timer: TimerIdentity }) {
       type={current.npc.type}
       cycle={current.maxSpawnTime}
       areas={areas}
-    />
+    >
+      {(view) =>
+        maps.isError ? (
+          <Button size="xs" onClick={() => void maps.refetch()}>
+            {t("retry")}
+          </Button>
+        ) : !areas ? (
+          t("loading")
+        ) : (
+          <PatrolCircuit
+            current={view}
+            areas={areas}
+            name={current.npc.name}
+            guildId={current.guildId}
+          />
+        )
+      }
+    </EventPatrol>
   );
 }

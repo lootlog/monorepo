@@ -266,6 +266,12 @@ const SETTINGS_PATH_MIGRATIONS: readonly [
   [18, migrateGeneralSettingsPath],
 ];
 
+function migrateEventWindow(state: RawPersistedWindows, version: number) {
+  if (version >= 21 || !isObjectRecord(state["event-pins"])) return;
+  state["event-secondary"] = { ...state["event-pins"], open: false };
+  delete state["event-pins"];
+}
+
 export const migrateWindowsState = (
   persisted: unknown,
   version: number,
@@ -311,6 +317,8 @@ export const migrateWindowsState = (
   if (version < 19) delete state["add-timer"];
 
   if (version < 20) delete state["create-notification"];
+
+  migrateEventWindow(state, version);
 
   for (const [since, migrate] of SETTINGS_PATH_MIGRATIONS) {
     if (version < since) migrate(state);
@@ -621,7 +629,7 @@ export const useWindowsStore = create<WindowsState>()(
           ),
         ),
       storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
-      version: 20,
+      version: 21,
       migrate: migrateWindowsState,
       merge: mergePersistedWindows,
     },

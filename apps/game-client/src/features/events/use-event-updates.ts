@@ -7,7 +7,7 @@ import {
 } from "@lootlog/client/main";
 import { useSocket } from "@/contexts/socket-context";
 import { useReconnectCatchUp } from "@/hooks/use-reconnect-catch-up";
-import type { EventPin } from "./event-selection";
+import type { EventTargetRef } from "./event-selection";
 
 export const mapsForTarget = (
   hero: EventMapsResponseDto["heroNpcs"][number],
@@ -15,11 +15,14 @@ export const mapsForTarget = (
 
 export const refreshEvent = (
   queryClient: QueryClient,
-  pin: EventPin,
+  targetRef: EventTargetRef,
   timers = true,
 ) => {
-  const keys = [getListEventMapsQueryKey(pin)];
-  const reads = timers ? [...keys, getListEventHeroTimersQueryKey(pin)] : keys;
+  const keys = [getListEventMapsQueryKey(targetRef)];
+
+  const reads = timers
+    ? [...keys, getListEventHeroTimersQueryKey(targetRef)]
+    : keys;
 
   return Promise.all(
     reads.map(async (queryKey) => {
@@ -31,27 +34,24 @@ export const refreshEvent = (
 
 type Update = { guildId: string; eventId: string; reason?: string };
 
-export function useEventUpdates(
-  selected: EventPin | undefined,
-  pins: readonly EventPin[],
-) {
+export function useEventUpdates(active: readonly EventTargetRef[]) {
   const { socket, connected, joined } = useSocket();
   const queryClient = useQueryClient();
 
-  const active = selected ? [selected, ...pins] : pins;
+  const listening = active.length > 0;
 
   const refresh = useEffectEvent(async (update: Update, timers: boolean) => {
-    const pin = active.find(
+    const targetRef = active.find(
       (item) =>
         item.guildId === update.guildId && item.eventId === update.eventId,
     );
 
-    if (pin) await refreshEvent(queryClient, pin, timers);
+    if (targetRef) await refreshEvent(queryClient, targetRef, timers);
   });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- one subscription per open collection of event windows
   useEffect(() => {
-    if (!socket || !connected || !joined) return;
+    if (!listening || !socket || !connected || !joined) return;
     const pending = new Map<string, { update: Update; timers: boolean }>();
     let flush: ReturnType<typeof setTimeout> | undefined;
 
@@ -87,13 +87,17 @@ export function useEventUpdates(
       socket.off("event.respawn-window-opened", windows);
       socket.off("event.respawn-window-closed", windows);
     };
-  }, [socket, connected, joined]);
+  }, [socket, connected, joined, listening]);
   useReconnectCatchUp(() => {
     const events = new Map(
-      active.map((pin) => [pin.guildId + ":" + pin.eventId, pin]),
+      active.map((targetRef) => [
+        targetRef.guildId + ":" + targetRef.eventId,
+        targetRef,
+      ]),
     );
 
-    for (const pin of events.values()) void refreshEvent(queryClient, pin);
+    for (const targetRef of events.values())
+      void refreshEvent(queryClient, targetRef);
   });
 
   return connected && joined;

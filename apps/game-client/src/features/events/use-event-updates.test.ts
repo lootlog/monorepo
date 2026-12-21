@@ -9,7 +9,7 @@ import { refreshEvent } from "./use-event-updates";
 it("does not let pre-settlement reads hide the new window and map assignments", async () => {
   const client = new QueryClient();
 
-  const pin = {
+  const targetRef = {
     guildId: "org",
     eventId: "event",
     heroId: "hero",
@@ -19,8 +19,8 @@ it("does not let pre-settlement reads hide the new window and map assignments", 
   const stale = Promise.withResolvers<string>();
 
   const keys = [
-    getListEventMapsQueryKey(pin),
-    getListEventHeroTimersQueryKey(pin),
+    getListEventMapsQueryKey(targetRef),
+    getListEventHeroTimersQueryKey(targetRef),
   ];
 
   for (const queryKey of keys) {
@@ -39,7 +39,7 @@ it("does not let pre-settlement reads hide the new window and map assignments", 
     onTestFinished(observer.subscribe(() => {}));
   }
 
-  const updated = refreshEvent(client, pin);
+  const updated = refreshEvent(client, targetRef);
   stale.resolve("before");
   await updated;
   expect(keys.map((key) => client.getQueryData(key))).toEqual([
