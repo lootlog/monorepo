@@ -123,26 +123,35 @@ function FloatingPopupLayer({
     });
   });
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- positions the popup against its anchor before paint and keeps it there while the page resizes or scrolls
-  useLayoutEffect(() => {
+  const place = useEffectEvent(() => {
     const positioner = positionerRef.current;
     const target = anchor();
 
-    if (!positioner || !target) return undefined;
-
-    const place = () =>
-      placeFloating(positioner, anchor() ?? target, {
+    if (positioner && target) {
+      placeFloating(positioner, target, {
         side,
         align,
         sideOffset,
         alignOffset,
         collisionPadding,
       });
+    }
+  });
 
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- positions the popup against its anchor before paint on every commit, because a retained popup can reopen or be pointed at another anchor without remounting
+  useLayoutEffect(() => {
     place();
+  });
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the open popup against its anchor while the page resizes or scrolls
+  useLayoutEffect(() => {
+    const positioner = positionerRef.current;
+    const target = anchor();
+
+    if (ending || !positioner || !target) return undefined;
 
     return trackFloating(positioner, target, place);
-  }, [side, align, sideOffset, alignOffset, collisionPadding]);
+  }, [ending]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- registers the open popup with its parent popup before focus moves into it, so the parent does not read that as focus leaving
   useLayoutEffect(

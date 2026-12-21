@@ -60,6 +60,8 @@ export function Combobox({
     .flatMap((group) => group.items)
     .find((option) => option.value === value);
 
+  const listId = React.useId();
+
   const visibleGroups = groups.flatMap((group) => {
     const items = group.items.filter((option) =>
       matchesQuery(option.label, query),
@@ -109,6 +111,7 @@ export function Combobox({
         role="combobox"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
+        aria-controls={listId}
         aria-expanded={open}
         disabled={disabled}
         data-disabled={disabled ? "" : undefined}
@@ -165,6 +168,8 @@ export function Combobox({
               setHighlightedValue(undefined);
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
+
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 event.preventDefault();
                 highlightSibling(event.key === "ArrowDown" ? 1 : -1);
@@ -187,6 +192,7 @@ export function Combobox({
             <div
               ref={listRef}
               role="listbox"
+              id={listId}
               data-slot="combobox-list"
               className="ll:flex ll:w-full ll:flex-col ll:p-1"
             >
@@ -202,6 +208,7 @@ export function Combobox({
                     <div
                       key={option.value}
                       role="option"
+                      tabIndex={-1}
                       aria-selected={option.value === value}
                       data-value={option.value}
                       data-highlighted={option === highlighted ? "" : undefined}

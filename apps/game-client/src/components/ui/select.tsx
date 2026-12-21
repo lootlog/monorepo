@@ -15,6 +15,7 @@ type SelectState = {
   disabled: boolean;
   value: string | undefined;
   items: SelectItemData[];
+  listId: string;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   setOpen: (open: boolean) => void;
   select: (value: string) => void;
@@ -46,6 +47,7 @@ function Select<Value extends string>({
   disabled = false,
 }: SelectProps<Value>) {
   const [ownOpen, setOwnOpen] = React.useState(false);
+  const listId = React.useId();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
 
   return (
@@ -56,6 +58,7 @@ function Select<Value extends string>({
         disabled,
         value,
         items: getSelectItems(children),
+        listId,
         triggerRef,
         setOpen: setOwnOpen,
         select: (next) => {
@@ -122,6 +125,7 @@ const SelectTrigger = ({
       type="button"
       role="combobox"
       aria-haspopup="listbox"
+      aria-controls={select.listId}
       aria-expanded={select.open}
       disabled={select.disabled}
       data-disabled={select.disabled ? "" : undefined}
@@ -188,6 +192,7 @@ const SelectContent = ({
         ) ?? popupRef.current?.querySelector<HTMLElement>(OPTION_SELECTOR)
       }
       role="listbox"
+      id={select.listId}
       data-slot="select-content"
       className={cn(
         selectPopupClassName,

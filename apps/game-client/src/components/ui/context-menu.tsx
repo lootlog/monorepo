@@ -71,11 +71,11 @@ type ContextMenuProps = {
 
 const ContextMenu = ({ open, onOpenChange, children }: ContextMenuProps) => {
   const [ownOpen, setOwnOpen] = React.useState(false);
-  const pointRef = React.useRef({ x: 0, y: 0 });
+  const [point, setPoint] = React.useState({ x: 0, y: 0 });
 
-  const setOpen = (next: boolean, event: Event, point?: MenuPoint) => {
-    if (next && point) {
-      pointRef.current = { x: point.clientX, y: point.clientY };
+  const setOpen = (next: boolean, event: Event, pressed?: MenuPoint) => {
+    if (next && pressed) {
+      setPoint({ x: pressed.clientX, y: pressed.clientY });
     }
 
     setOwnOpen(next);
@@ -96,7 +96,7 @@ const ContextMenu = ({ open, onOpenChange, children }: ContextMenuProps) => {
         sideOffset: CURSOR_SIDE_OFFSET,
         alignOffset: CURSOR_ALIGN_OFFSET,
         getAnchor: () => {
-          const { x, y } = pointRef.current;
+          const { x, y } = point;
 
           return {
             getBoundingClientRect: () => ({

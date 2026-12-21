@@ -22,7 +22,7 @@ import {
   resolveSuggestionPresentation,
   type TabCompletionSession,
 } from "@/features/chat/chat-input-suggestions.helpers";
-import type { ChatInputEditorHandle } from "@/features/chat/components/chat-input-editor";
+import type { ChatInputEditorHandle } from "@/features/chat/components/use-chat-input-editing";
 import type { ChatInputSuggestion } from "@/features/chat/components/chat-mention-suggestions";
 import { upsertChatMessage } from "@/features/chat/chat.helpers";
 import { useChatMentionData } from "@/features/chat/hooks/use-chat-mention-data";

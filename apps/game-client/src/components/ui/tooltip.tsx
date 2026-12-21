@@ -158,12 +158,13 @@ function TooltipTrigger<Payload = undefined>({
     }
   };
 
-  const hide =
-    (reason: "trigger-hover" | "trigger-focus" | "trigger-press") =>
-    (event: React.SyntheticEvent<HTMLElement>) => {
-      cancelDelay();
-      activeHandle?.hide(event.currentTarget, reason, event.nativeEvent);
-    };
+  const hide = (
+    reason: "trigger-hover" | "trigger-focus" | "trigger-press",
+    event: React.SyntheticEvent<HTMLElement>,
+  ) => {
+    cancelDelay();
+    activeHandle?.hide(event.currentTarget, reason, event.nativeEvent);
+  };
 
   const triggerProps = {
     "data-slot": "tooltip-trigger",
@@ -188,7 +189,8 @@ function TooltipTrigger<Payload = undefined>({
         show();
       }
     },
-    onMouseLeave: hide("trigger-hover"),
+    onMouseLeave: (event: React.MouseEvent<HTMLElement>) =>
+      hide("trigger-hover", event),
     onFocus: (event: React.FocusEvent<HTMLElement>) => {
       if (event.target.matches(":focus-visible")) {
         activeHandle?.show(
@@ -199,8 +201,10 @@ function TooltipTrigger<Payload = undefined>({
         );
       }
     },
-    onBlur: hide("trigger-focus"),
-    onPointerDown: hide("trigger-press"),
+    onBlur: (event: React.FocusEvent<HTMLElement>) =>
+      hide("trigger-focus", event),
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) =>
+      hide("trigger-press", event),
   };
 
   if (asChild && React.isValidElement<SlotProps>(children)) {

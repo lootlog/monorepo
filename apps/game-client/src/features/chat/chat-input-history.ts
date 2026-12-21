@@ -21,8 +21,15 @@ export const recordChatInputHistory = (
   entry: ChatInputHistoryEntry,
   typedAt?: number,
 ) => {
-  const continuesTyping =
+  const current = history.entries[history.index];
+
+  const typedMore =
     typedAt !== undefined &&
+    current !== undefined &&
+    entry.text.length > current.text.length;
+
+  const continuesTyping =
+    typedMore &&
     history.index === history.entries.length - 1 &&
     typedAt - history.lastTypedAt < TYPING_MERGE_WINDOW_MS;
 
@@ -34,7 +41,7 @@ export const recordChatInputHistory = (
   }
 
   history.index = history.entries.length - 1;
-  history.lastTypedAt = typedAt ?? Number.NEGATIVE_INFINITY;
+  history.lastTypedAt = typedMore ? typedAt : Number.NEGATIVE_INFINITY;
 };
 
 export const stepChatInputHistory = (
