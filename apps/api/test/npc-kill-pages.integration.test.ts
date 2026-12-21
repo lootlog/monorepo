@@ -614,7 +614,7 @@ test("member bucket pages include the exact period boundary and exclude earlier 
       const filter = {
         guildId,
         memberId: service.memberId,
-        periodStart: { gte: periodBoundary },
+        periodStart: periodBoundary,
       };
 
       const atBoundary = yield* persistence.findMemberNpcPage(filter, 20);
@@ -625,7 +625,7 @@ test("member bucket pages include the exact period boundary and exclude earlier 
       const afterBoundary = yield* persistence.findMemberNpcPage(
         {
           ...filter,
-          periodStart: { gte: new Date(periodBoundary.getTime() + 1) },
+          periodStart: new Date(periodBoundary.getTime() + 1),
         },
         20,
       );

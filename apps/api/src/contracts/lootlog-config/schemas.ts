@@ -15,13 +15,12 @@ const npcLootlogConfigFields = {
 
 export type LootlogConfigResponse = typeof LootlogConfigResponse.Type;
 
-export const LootlogConfigResponse = Schema.Union([
+export const LootlogConfigResponse = Schema.NullOr(
   Schema.Struct({
     id: Schema.String,
     npcs: Schema.Array(Schema.Struct(npcLootlogConfigFields)),
   }),
-  Schema.Null,
-]).annotate({ identifier: "NullableLootlogConfigResponseDto" });
+).annotate({ identifier: "NullableLootlogConfigResponseDto" });
 
 export type UpdateNpcLootlogConfigRequest =
   typeof UpdateNpcLootlogConfigRequest.Type;

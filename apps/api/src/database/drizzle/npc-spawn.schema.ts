@@ -1,10 +1,10 @@
+import { timestampMs } from "./table-columns.js";
 import {
   integer,
   pgTable,
   primaryKey,
   smallint,
   text,
-  timestamp,
 } from "drizzle-orm/pg-core";
 import { gameVersionEnum } from "./loot.schema.js";
 
@@ -19,15 +19,8 @@ export const npcSpawnPositionTable = pgTable(
     mapName: text("mapName").notNull(),
     templateId: integer("templateId"),
     reports: integer("reports").notNull().default(1),
-    firstReportedAt: timestamp("firstReportedAt", {
-      mode: "date",
-      precision: 3,
-    })
-      .defaultNow()
-      .notNull(),
-    lastReportedAt: timestamp("lastReportedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    firstReportedAt: timestampMs("firstReportedAt").defaultNow().notNull(),
+    lastReportedAt: timestampMs("lastReportedAt").defaultNow().notNull(),
   },
   (table) => [
     primaryKey({

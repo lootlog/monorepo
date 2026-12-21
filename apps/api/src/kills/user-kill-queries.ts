@@ -9,13 +9,10 @@ import {
   readNpcKillPage,
   toNpcKillPage,
 } from "./npc-kill-page.js";
-import { and, desc, eq, gte, ilike, inArray, lte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { Effect, type Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  userKillCharacterTable,
-  type userKillBucketTable,
-} from "#src/database/drizzle/kill-statistics.schema";
+import { userKillCharacterTable } from "#src/database/drizzle/kill-statistics.schema";
 import {
   USER_TOP_NPCS_DEFAULT_LIMIT,
   UserKillStatsResponse,
@@ -24,7 +21,7 @@ import {
   type UserNpcKillsQuery as GetUserNpcKillsDto,
 } from "#src/contracts/kills/schemas";
 import { DEFAULT_PAGE_SIZE } from "#src/shared/keyset-page";
-import { containsPattern } from "#src/shared/sql-like";
+import { npcConditions, type KillNpcFilter } from "./kill-stats.repository.js";
 
 import {
   buildKillQueryCacheKey,
@@ -34,11 +31,13 @@ import {
   currentStatsPeriodStart,
   resolveKillStatsPeriod,
 } from "./kill-stats-period.js";
-import { userKillSource, type UserKillSource } from "./kill-source.js";
+import {
+  npcFields,
+  userKillSource,
+  type UserKillSource,
+} from "./kill-source.js";
 
 const CACHE_TTL_SECONDS = 30;
-
-type NpcType = (typeof userKillBucketTable.npcType.enumValues)[number];
 
 export const makeUserKillQueries = (
   database: typeof ApiDatabase.Service,
@@ -49,34 +48,19 @@ export const makeUserKillQueries = (
   const statsCondition = (
     source: UserKillSource,
     userId: string,
-    options: {
-      readonly world?: string;
-      readonly npcTypes?: ReadonlyArray<NpcType>;
-      readonly search?: string;
-      readonly npcLevelMin?: number;
-      readonly npcLevelMax?: number;
-    },
+    options: KillNpcFilter,
   ) =>
     and(
       eq(source.discordUserId, userId),
-      options.world ? eq(source.world, options.world) : undefined,
-      options.npcTypes && options.npcTypes.length > 0
-        ? inArray(source.npcType, [...options.npcTypes])
-        : undefined,
-      options.search
-        ? ilike(source.npcName, containsPattern(options.search))
-        : undefined,
-      options.npcLevelMin !== undefined && options.npcLevelMin > 0
-        ? gte(source.npcLvl, options.npcLevelMin)
-        : undefined,
-      options.npcLevelMax !== undefined && options.npcLevelMax > 0
-        ? lte(source.npcLvl, options.npcLevelMax)
-        : undefined,
+      ...npcConditions(source, {
+        ...options,
+        npcTypes: options.npcTypes?.length ? options.npcTypes : undefined,
+      }),
     );
 
   const readStats = (
     userId: string,
-    options: Parameters<typeof statsCondition>[2] & {
+    options: KillNpcFilter & {
       readonly periodStart?: Date;
     },
   ) => {
@@ -84,12 +68,7 @@ export const makeUserKillQueries = (
 
     const fields = {
       world: source.world,
-      npcId: source.npcId,
-      npcName: source.npcName,
-      npcType: source.npcType,
-      npcLvl: source.npcLvl,
-      npcProf: source.npcProf,
-      npcIcon: source.npcIcon,
+      ...npcFields(source),
     };
 
     const condition = statsCondition(source, userId, options);

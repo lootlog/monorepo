@@ -24,7 +24,11 @@ import {
 } from "#src/contracts/kills/schemas";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import { decodePageCursor, toPage } from "#src/shared/keyset-page";
-import type { MemberKillSource, UserKillSource } from "./kill-source.js";
+import {
+  npcFields,
+  type MemberKillSource,
+  type UserKillSource,
+} from "./kill-source.js";
 
 type SortBy = "kills" | "level";
 
@@ -109,12 +113,7 @@ const buildNpcKillPageSql = (
   const filtered = query.$with("filtered").as(
     query
       .select({
-        npcId: source.npcId,
-        npcName: source.npcName,
-        npcType: source.npcType,
-        npcLvl: source.npcLvl,
-        npcProf: source.npcProf,
-        npcIcon: source.npcIcon,
+        ...npcFields(source),
         kills: source.kills,
         lastKilledAt: source.lastKilledAt,
       })

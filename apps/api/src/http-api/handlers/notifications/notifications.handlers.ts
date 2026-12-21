@@ -1,6 +1,5 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { operationIdentifiers } from "../../operation-identifiers.js";
 import {
   optionalPathString,
   statusCodeResponse,
@@ -114,10 +113,6 @@ export class NotificationsAuthorization extends Context.Service<
   }
 >()("@lootlog/api/http-api/notifications/authorization") {}
 
-const operationIds = operationIdentifiers(
-  LootlogApi.groups.notifications.endpoints,
-);
-
 const operationFailure = (cause: unknown): NotificationsHttpFailure => {
   if (
     cause instanceof NotificationsAccessDenied ||
@@ -139,7 +134,7 @@ const operation = <A>(
 ) =>
   effect.pipe(
     Effect.mapError(operationFailure),
-    withAdapterSpan(operationIds[endpoint] ?? endpoint, "notifications"),
+    withAdapterSpan(endpoint, "notifications"),
   );
 
 const toHttpResponse = <A, R>(

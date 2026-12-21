@@ -232,8 +232,8 @@ export const makeEventLocationMutations = (
     assignMapToLocation: Effect.fn("assignMapToEventLocation")(function* (
       guild: { id: string },
       eventId: string,
-      heroId: string,
       mapId: string,
+      heroId: string,
       data: AssignEventMapLocationRequest,
     ) {
       if (!(yield* findMap(guild.id, eventId, heroId, mapId)))

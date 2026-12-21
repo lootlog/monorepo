@@ -21,7 +21,6 @@ import type { MemberSummary } from "#src/contracts/shared";
 import type { KillStatsPersistence } from "./kill-stats.repository.js";
 import {
   buildKillQueryCacheKey,
-  buildNpcLevelFilter,
   cachedStaleKillQuery,
   type StaleKillQueryCache,
   type KillQueryRole,
@@ -67,11 +66,9 @@ export const makeGuildKillQueries = (
 
       const filter = {
         guildId,
-        ...(query.npcTypes && { npcType: { in: query.npcTypes } }),
-        ...(query.world && { world: query.world }),
-        ...buildNpcLevelFilter(query.npcLevelMin, query.npcLevelMax),
+        npc: query,
         ...visibility.filter,
-        ...(periodStart && { periodStart: { gte: periodStart } }),
+        periodStart,
       };
 
       return yield* protect(
@@ -111,7 +108,7 @@ export const makeGuildKillQueries = (
             let guildUniqueKills = 0;
 
             for (const summary of guildSummary) {
-              const uniqueKills = summary._sum.uniqueKills;
+              const uniqueKills = summary.uniqueKills;
               killsByType[summary.npcType] =
                 (killsByType[summary.npcType] ?? 0) + uniqueKills;
               guildUniqueKills += uniqueKills;
@@ -130,7 +127,7 @@ export const makeGuildKillQueries = (
             >();
 
             for (const stat of memberStats) {
-              const memberKills = stat._sum.memberKills;
+              const memberKills = stat.memberKills;
               participationsByType[stat.npcType] =
                 (participationsByType[stat.npcType] ?? 0) + memberKills;
               totalMemberParticipations += memberKills;
@@ -216,17 +213,9 @@ export const makeGuildKillQueries = (
             .topGuildNpcs(
               {
                 guildId,
-                ...(query.npcType && { npcType: query.npcType }),
-                ...(query.world && { world: query.world }),
-                ...(query.search && {
-                  npcName: {
-                    contains: query.search,
-                    mode: "insensitive" as const,
-                  },
-                }),
-                ...buildNpcLevelFilter(query.npcLevelMin, query.npcLevelMax),
+                npc: query,
                 ...visibility.filter,
-                ...(periodStart && { periodStart: { gte: periodStart } }),
+                periodStart,
               },
               limit,
             )
@@ -263,9 +252,9 @@ export const makeGuildKillQueries = (
             .topMembersByType(
               {
                 guildId,
-                npcType: { in: npcTypes },
+                npc: { npcTypes },
                 ...visibility.filter,
-                ...(periodStart && { periodStart: { gte: periodStart } }),
+                periodStart,
               },
               limit,
             )
@@ -310,9 +299,9 @@ export const makeGuildKillQueries = (
       const filter = {
         guildId,
         npcId,
-        ...(world && { world }),
+        npc: { world },
         ...visibility.filter,
-        ...(periodStart && { periodStart: { gte: periodStart } }),
+        periodStart,
       };
 
       return yield* protect(

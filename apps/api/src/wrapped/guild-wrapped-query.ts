@@ -1,3 +1,4 @@
+import type { visibilityFilter } from "#src/kills/kill-query-support";
 import { WRAPPED_NIGHT } from "@lootlog/domain/wrapped";
 import type { WrappedYearRange } from "@lootlog/schema/wrapped";
 import {
@@ -24,10 +25,7 @@ import {
   organizationLootRecordTable as record,
   playerSnapshotTable as player,
 } from "#src/database/drizzle/loot.schema";
-import {
-  buildKillStatsCondition,
-  type KillStatsFilter,
-} from "#src/kills/kill-stats.repository";
+import { buildKillStatsCondition } from "#src/kills/kill-stats.repository";
 import { statsLocalTime } from "#src/kills/kill-stats-period";
 import { lootRarityCondition } from "#src/loots/loot-record-facts";
 import { inIntArray } from "#src/shared/sql-array";
@@ -188,25 +186,13 @@ export const buildGuildWrappedKillQueries = (
   options: {
     guildId: string;
     range: WrappedYearRange;
-    visibility: KillStatsFilter;
+    visibility: ReturnType<typeof visibilityFilter>;
   },
 ) => {
-  const filter: KillStatsFilter = {
-    AND: [{ guildId: options.guildId }, options.visibility],
-  };
+  const filter = { ...options.visibility, guildId: options.guildId };
 
   const guildKills = and(
-    buildKillStatsCondition(
-      {
-        guildId: guildBucket.guildId,
-        npcId: guildBucket.npcId,
-        world: guildBucket.world,
-        npcType: guildBucket.npcType,
-        npcLvl: guildBucket.npcLvl,
-        npcName: guildBucket.npcName,
-      },
-      filter,
-    ),
+    buildKillStatsCondition(guildBucket, filter),
     bucketsInYear(guildBucket, options.range),
   );
 
@@ -243,19 +229,7 @@ export const buildGuildWrappedKillQueries = (
       .from(memberBucket)
       .where(
         and(
-          buildKillStatsCondition(
-            {
-              guildId: memberBucket.guildId,
-              userId: memberBucket.discordUserId,
-              memberId: memberBucket.memberId,
-              npcId: memberBucket.npcId,
-              world: memberBucket.world,
-              npcType: memberBucket.npcType,
-              npcLvl: memberBucket.npcLvl,
-              npcName: memberBucket.npcName,
-            },
-            filter,
-          ),
+          buildKillStatsCondition(memberBucket, filter),
           bucketsInYear(memberBucket, options.range),
         ),
       )

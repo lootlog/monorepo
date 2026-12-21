@@ -1,12 +1,5 @@
-import {
-  foreignKey,
-  index,
-  jsonb,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { namedForeignKey, timestampMs, createdAt } from "./table-columns.js";
+import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import type { EventHeroKillJobData } from "#src/events/kills/check-event-hero-kill-params";
 import { guildTable } from "./organization.schema.js";
 
@@ -17,17 +10,16 @@ export const eventHeroCheckOutboxTable = pgTable(
     guildId: text("guildId").notNull(),
     jobId: text("jobId").notNull(),
     payload: jsonb("payload").$type<EventHeroKillJobData>().notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "EventHeroCheckOutbox_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventHeroCheckOutbox_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
     index("EventHeroCheckOutbox_lastAttemptAt_id_idx").on(
       table.lastAttemptAt.asc().nullsFirst(),
       table.id.asc(),

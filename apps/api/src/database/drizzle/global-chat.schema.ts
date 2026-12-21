@@ -1,4 +1,5 @@
-import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { timestampMs, createdAt } from "./table-columns.js";
+import { pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const globalChatMuteTable = pgTable(
   "GlobalChatMute",
@@ -6,11 +7,9 @@ export const globalChatMuteTable = pgTable(
     id: text("id").primaryKey(),
     userId: text("userId").notNull(),
     displayName: text("displayName").notNull(),
-    mutedUntil: timestamp("mutedUntil", { mode: "date", precision: 3 }),
+    mutedUntil: timestampMs("mutedUntil"),
     mutedByUserId: text("mutedByUserId").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [uniqueIndex("GlobalChatMute_userId_key").on(table.userId)],
 );

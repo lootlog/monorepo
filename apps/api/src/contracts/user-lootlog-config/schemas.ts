@@ -43,9 +43,7 @@ export type PlayersCatchingOrganizationsRequest =
 
 export const PlayersCatchingOrganizationsRequest = Schema.Struct({
   players: Schema.Array(LootlogCharacterIdentity).check(
-    Schema.isMaxLength(100).annotate({
-      expected: "a value with a length of at most 100",
-    }),
+    Schema.isMaxLength(100),
   ),
 }).annotate({ identifier: "UserLootlogPlayersCatchingGuildsRequestDto" });
 

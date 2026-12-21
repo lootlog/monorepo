@@ -8,11 +8,11 @@ export const MemberRole = Schema.Struct({
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,
-  color: Schema.Union([FiniteNumber, Schema.Null]),
-  position: Schema.optionalKey(Schema.Union([FiniteNumber, Schema.Null])),
+  color: Schema.NullOr(FiniteNumber),
+  position: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
   permissions: Schema.Array(CapabilitySchema),
-  lvlRangeFrom: Schema.optionalKey(Schema.Union([FiniteNumber, Schema.Null])),
-  lvlRangeTo: Schema.optionalKey(Schema.Union([FiniteNumber, Schema.Null])),
+  lvlRangeFrom: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
+  lvlRangeTo: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
 });
 
 export const RoleResponse = MemberRole.annotate({

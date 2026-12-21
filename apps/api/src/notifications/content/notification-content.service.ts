@@ -24,10 +24,7 @@ import {
   GENERIC_NOTIFICATION_TITLE,
   SPAWN_NOTIFICATION_FALLBACK_NAME,
   TIMER_BEFORE_SPAWN_LABEL,
-  timerMaxSpawnReached,
-  timerMaxSpawnIn,
-  timerMinSpawnReached,
-  timerMinSpawnIn,
+  timerNotificationMessage,
   scheduledMessageNotification,
   ruleTestWithWorld,
   ruleTestWithoutWorld,
@@ -67,16 +64,21 @@ const parseStringList = (value: JsonValue | undefined): string[] | undefined =>
     ? value.filter((entry): entry is string => typeof entry === "string")
     : undefined;
 
-const hasAllowedMentionValues = (params: {
-  parse: AllowedMention[] | undefined;
-  roles: string[] | undefined;
-  users: string[] | undefined;
-  repliedUser: boolean | undefined;
-}): boolean =>
-  (params.parse?.length ?? 0) > 0 ||
-  (params.roles?.length ?? 0) > 0 ||
-  (params.users?.length ?? 0) > 0 ||
-  params.repliedUser !== undefined;
+interface MentionFields {
+  allowedMentions?: DiscordNotificationAllowedMentions;
+}
+
+interface ContentRule {
+  id: number;
+  name: string | null;
+  triggerType: NotificationTriggerType;
+  contentTemplate?: string | null;
+}
+
+interface ContentInput {
+  notificationRule: ContentRule;
+  target: { targetType: NotificationTargetType };
+}
 
 const fillTemplate = (
   template: string,
@@ -87,143 +89,88 @@ const fillTemplate = (
   );
 
 class NotificationContent {
-  buildTimerNotificationPayload(params: {
-    notificationRule: {
-      id: number;
-      name: string | null;
-      triggerType: NotificationTriggerType;
-      scheduleStrategy: NotificationScheduleStrategy | null;
-      scheduleAnchor: NotificationScheduleAnchor | null;
-      scheduleOffsetMinutes: number | null;
-      contentTemplate?: string | null;
-    };
-    target: {
-      targetType: NotificationTargetType;
-    };
-    npcId: number;
-    npcName: string | null;
-    world: string;
-    timerKey: string;
-    minSpawnTime: Date;
-    maxSpawnTime: Date;
-    scheduledFor: Date;
-  }) {
-    const message = this.buildTimerNotificationMessage({
-      npcName: params.npcName,
-      npcId: params.npcId,
-      world: params.world,
-      scheduleAnchor:
-        params.notificationRule.scheduleAnchor ??
-        NotificationScheduleAnchor.MIN_SPAWN,
-      scheduleOffsetMinutes: params.notificationRule.scheduleOffsetMinutes ?? 0,
-    });
-
-    const template =
-      params.notificationRule.contentTemplate ??
-      DEFAULT_TIMER_NOTIFICATION_TEMPLATE;
-
-    const content = this.renderTimerNotificationContent({
-      template,
-      notificationRuleName: params.notificationRule.name,
-      npcId: params.npcId,
-      npcName: params.npcName,
-      world: params.world,
-      minSpawnTime: params.minSpawnTime,
-      maxSpawnTime: params.maxSpawnTime,
-      scheduledFor: params.scheduledFor,
-    });
+  buildTimerNotificationPayload(
+    params: ContentInput & {
+      notificationRule: {
+        scheduleStrategy: NotificationScheduleStrategy | null;
+        scheduleAnchor: NotificationScheduleAnchor | null;
+        scheduleOffsetMinutes: number | null;
+      };
+      npcId: number;
+      npcName: string | null;
+      world: string;
+      timerKey: string;
+      minSpawnTime: Date;
+      maxSpawnTime: Date;
+      scheduledFor: Date;
+    },
+  ) {
+    const { notificationRule: rule, world, npcId } = params;
+    const npcName = params.npcName ?? `NPC #${npcId}`;
 
     return {
       title: TIMER_NOTIFICATION_TITLE,
-      message,
-      content,
-      ...this.allowedMentionsField(template, params.target.targetType),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
-      world: params.world,
-      npcId: params.npcId,
+      message: timerNotificationMessage(
+        npcName,
+        world,
+        rule.scheduleAnchor === NotificationScheduleAnchor.MAX_SPAWN,
+        rule.scheduleOffsetMinutes ?? 0,
+      ),
+      ...this.renderContent(params, DEFAULT_TIMER_NOTIFICATION_TEMPLATE, {
+        ruleName: rule.name?.trim() || SPAWN_NOTIFICATION_FALLBACK_NAME,
+        npcName,
+        npcId: String(npcId),
+        world,
+        minSpawnTime: formatDiscordRelativeTimestamp(params.minSpawnTime),
+        maxSpawnTime: formatDiscordRelativeTimestamp(params.maxSpawnTime),
+        scheduledFor: formatDiscordRelativeTimestamp(params.scheduledFor),
+      }),
+      world,
+      npcId,
       npcName: params.npcName,
       timerKey: params.timerKey,
       minSpawnTime: params.minSpawnTime.toISOString(),
       maxSpawnTime: params.maxSpawnTime.toISOString(),
       scheduledFor: params.scheduledFor.toISOString(),
-      scheduleStrategy: params.notificationRule.scheduleStrategy,
-      scheduleAnchor: params.notificationRule.scheduleAnchor,
-      scheduleOffsetMinutes: params.notificationRule.scheduleOffsetMinutes,
-      contentTemplate:
-        params.notificationRule.contentTemplate ??
-        DEFAULT_TIMER_NOTIFICATION_TEMPLATE,
+      scheduleStrategy: rule.scheduleStrategy,
+      scheduleAnchor: rule.scheduleAnchor,
+      scheduleOffsetMinutes: rule.scheduleOffsetMinutes,
     } satisfies JsonObject;
   }
 
-  buildScheduledMessagePayload(params: {
-    notificationRule: {
-      id: number;
-      name: string | null;
-      triggerType: NotificationTriggerType;
-      contentTemplate?: string | null;
-    };
-    target: {
-      targetType: NotificationTargetType;
-    };
-    scheduledFor: Date;
-  }) {
-    const ruleName = params.notificationRule.name?.trim().length
-      ? params.notificationRule.name.trim()
-      : SCHEDULED_MESSAGE_DEFAULT_NAME;
-
-    const message = scheduledMessageNotification(ruleName);
-
-    const template =
-      params.notificationRule.contentTemplate ??
-      DEFAULT_SCHEDULED_MESSAGE_TEMPLATE;
-
-    const content = this.renderScheduledMessageContent({
-      template,
-      notificationRuleName: params.notificationRule.name,
-      scheduledFor: params.scheduledFor,
-    });
+  buildScheduledMessagePayload(
+    params: ContentInput & {
+      scheduledFor: Date;
+    },
+  ) {
+    const ruleName =
+      params.notificationRule.name?.trim() || SCHEDULED_MESSAGE_DEFAULT_NAME;
 
     return {
       title: SCHEDULED_MESSAGE_TITLE,
-      message,
-      content,
-      ...this.allowedMentionsField(template, params.target.targetType),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
+      message: scheduledMessageNotification(ruleName),
+      ...this.renderContent(params, DEFAULT_SCHEDULED_MESSAGE_TEMPLATE, {
+        ruleName,
+        scheduledFor: formatDiscordRelativeTimestamp(params.scheduledFor),
+      }),
       scheduledFor: params.scheduledFor.toISOString(),
-      contentTemplate:
-        params.notificationRule.contentTemplate ??
-        DEFAULT_SCHEDULED_MESSAGE_TEMPLATE,
     } satisfies JsonObject;
   }
 
-  buildHeroSightingPayload(params: {
-    notificationRule: {
-      id: number;
-      name: string | null;
-      triggerType: NotificationTriggerType;
-      contentTemplate?: string | null;
-    };
-    target: {
-      targetType: NotificationTargetType;
-    };
-    sighting: {
-      readonly id: number;
-      readonly world: string;
-      readonly hero: { readonly name: string; readonly lvl: number };
-      readonly heroLevel: string;
-      readonly mapName: string;
-      readonly detectedBy: string;
-    };
-  }) {
+  buildHeroSightingPayload(
+    params: ContentInput & {
+      sighting: {
+        readonly id: number;
+        readonly world: string;
+        readonly hero: { readonly name: string; readonly lvl: number };
+        readonly heroLevel: string;
+        readonly mapName: string;
+        readonly detectedBy: string;
+      };
+    },
+  ) {
     const { sighting } = params;
     const state = HERO_SIGHTING_STATE_LABEL;
-
-    const template =
-      params.notificationRule.contentTemplate ?? DEFAULT_HERO_SIGHTING_TEMPLATE;
 
     const placeholderValues = {
       ruleName: params.notificationRule.name?.trim() || HERO_SIGHTED_TITLE,
@@ -235,8 +182,6 @@ class NotificationContent {
       world: sighting.world,
     } satisfies Record<string, string>;
 
-    const content = fillTemplate(template, placeholderValues);
-
     return {
       title: HERO_SIGHTED_TITLE,
       message: heroSightingMessage(
@@ -245,31 +190,23 @@ class NotificationContent {
         sighting.mapName,
         sighting.world,
       ),
-      content,
-      ...this.allowedMentionsField(template, params.target.targetType),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
+      ...this.renderContent(
+        params,
+        DEFAULT_HERO_SIGHTING_TEMPLATE,
+        placeholderValues,
+      ),
       world: sighting.world,
       heroSightingId: sighting.id,
       heroName: sighting.hero.name,
       mapName: sighting.mapName,
-      contentTemplate: template,
     } satisfies JsonObject;
   }
 
-  buildLootDrawPayload(params: {
-    notificationRule: {
-      id: number;
-      name: string | null;
-      triggerType: NotificationTriggerType;
-      contentTemplate?: string | null;
-    };
-    target: {
-      targetType: NotificationTargetType;
-    };
-    event: LootDrawResolvedNotificationEvent;
-  }) {
+  buildLootDrawPayload(
+    params: ContentInput & {
+      event: LootDrawResolvedNotificationEvent;
+    },
+  ) {
     const { event } = params;
     const { draw } = event;
     const winner = draw.entrants[draw.winnerIndex];
@@ -277,9 +214,6 @@ class NotificationContent {
 
     const voided =
       event.outcome === LootDrawOutcome.VOIDED ? draw.voided : null;
-
-    const template =
-      params.notificationRule.contentTemplate ?? DEFAULT_LOOT_DRAW_TEMPLATE;
 
     const placeholderValues = {
       ruleName:
@@ -300,37 +234,25 @@ class NotificationContent {
     return {
       title: LOOT_DRAW_RESOLVED_TITLE,
       message: lootDrawMessage(event.item.name, winnerName, voided !== null),
-      content: fillTemplate(template, placeholderValues),
-      ...this.allowedMentionsField(template, params.target.targetType),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
+      ...this.renderContent(
+        params,
+        DEFAULT_LOOT_DRAW_TEMPLATE,
+        placeholderValues,
+      ),
       world: event.world,
       lootId: event.lootId,
       lootDraw: Schema.encodeSync(LootDrawResolvedNotificationEventSchema)(
         event,
       ),
-      contentTemplate: template,
     } satisfies JsonObject;
   }
 
-  buildBingoMilestonePayload(params: {
-    notificationRule: {
-      id: number;
-      name: string | null;
-      triggerType: NotificationTriggerType;
-      contentTemplate?: string | null;
-    };
-    target: {
-      targetType: NotificationTargetType;
-    };
-    event: BingoMilestoneNotificationEvent;
-  }) {
+  buildBingoMilestonePayload(
+    params: ContentInput & {
+      event: BingoMilestoneNotificationEvent;
+    },
+  ) {
     const { event } = params;
-
-    const template =
-      params.notificationRule.contentTemplate ??
-      DEFAULT_BINGO_MILESTONE_TEMPLATE;
 
     const placeholderValues = {
       ruleName: params.notificationRule.name?.trim() || BINGO_MILESTONE_TITLE,
@@ -357,100 +279,97 @@ class NotificationContent {
         event.boardName,
         event.milestoneKind,
       ),
-      content: fillTemplate(template, placeholderValues),
-      ...this.allowedMentionsField(template, params.target.targetType),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
+      ...this.renderContent(
+        params,
+        DEFAULT_BINGO_MILESTONE_TEMPLATE,
+        placeholderValues,
+      ),
       world: event.world,
       boardId: event.boardId,
       tileId: event.tileId,
-      contentTemplate: template,
     } satisfies JsonObject;
   }
 
-  buildGenericTestNotificationPayload(params: {
-    notificationRule: {
-      id: number;
-      ownerType: string;
-      ownerId: string;
-      guildId: string | null;
-      name: string | null;
-      world: string | null;
-      triggerType: NotificationTriggerType;
-      filters: JsonValue | null;
-      scheduleStrategy: NotificationScheduleStrategy | null;
-      scheduleAnchor: NotificationScheduleAnchor | null;
-      scheduleOffsetMinutes: number | null;
-      contentTemplate: string | null;
-    };
-    scheduledFor: Date;
-    targetType: NotificationTargetType;
+  buildGenericTestNotificationPayload({
+    notificationRule: rule,
+  }: {
+    notificationRule: ContentRule & { world: string | null };
   }) {
+    const ruleLabel =
+      rule.name?.trim() ||
+      (rule.triggerType === NotificationTriggerType.TIMER_BEFORE_SPAWN
+        ? TIMER_BEFORE_SPAWN_LABEL
+        : rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE
+          ? SCHEDULED_MESSAGE_DEFAULT_NAME
+          : rule.triggerType === NotificationTriggerType.HERO_SIGHTED
+            ? HERO_SIGHTED_TITLE
+            : GENERIC_NOTIFICATION_TITLE);
+
+    const message = rule.world
+      ? ruleTestWithWorld(ruleLabel, rule.world)
+      : ruleTestWithoutWorld(ruleLabel);
+
     return {
       title: GENERIC_NOTIFICATION_TITLE,
-      message: this.buildRuleTestNotificationMessage({
-        ruleName: params.notificationRule.name,
-        triggerType: params.notificationRule.triggerType,
-        world: params.notificationRule.world,
-      }),
-      content: this.buildRuleTestNotificationMessage({
-        ruleName: params.notificationRule.name,
-        triggerType: params.notificationRule.triggerType,
-        world: params.notificationRule.world,
-      }),
-      ruleId: params.notificationRule.id,
-      ruleName: params.notificationRule.name,
-      triggerType: params.notificationRule.triggerType,
-      world: params.notificationRule.world,
+      message,
+      content: message,
+      ruleId: rule.id,
+      ruleName: rule.name,
+      triggerType: rule.triggerType,
+      world: rule.world,
     } satisfies JsonObject;
   }
 
-  private allowedMentionsField(
-    template: string,
-    targetType: NotificationTargetType,
-  ): { allowedMentions?: DiscordNotificationAllowedMentions } {
-    const allowedMentions = this.buildAllowedMentionsForTarget(
+  private renderContent(
+    { notificationRule: rule, target }: ContentInput,
+    defaultTemplate: string,
+    values: Readonly<Record<string, string>>,
+  ) {
+    const template = rule.contentTemplate ?? defaultTemplate;
+
+    const mentions = this.buildAllowedMentionsForTarget(
       template,
-      targetType,
+      target.targetType,
     );
 
-    return allowedMentions ? { allowedMentions } : {};
+    return {
+      content: fillTemplate(template, values),
+      ...mentions,
+      ruleId: rule.id,
+      ruleName: rule.name,
+      triggerType: rule.triggerType,
+      contentTemplate: template,
+    };
   }
 
-  buildAllowedMentionsForTarget(
+  private buildAllowedMentionsForTarget(
     template: string,
     targetType: NotificationTargetType,
-  ) {
+  ): MentionFields {
     if (targetType === NotificationTargetType.DM) {
-      return undefined;
+      return {};
     }
 
-    const roleIds = Array.from(
-      new Set(
-        Array.from(template.matchAll(/<@&(\d+)>/g))
-          .map((match) => match[1])
-          .filter((roleId): roleId is string => typeof roleId === "string"),
-      ),
-    );
+    const roles = new Set<string>();
 
-    const parse: Array<"everyone"> = [];
-
-    if (template.includes("@everyone") || template.includes("@here")) {
-      parse.push("everyone");
+    for (const [, id] of template.matchAll(/<@&(\d+)>/g)) {
+      if (id) roles.add(id);
     }
 
-    if (roleIds.length === 0 && parse.length === 0) {
-      return undefined;
-    }
+    const everyone =
+      template.includes("@everyone") || template.includes("@here");
 
-    const mentions: DiscordNotificationAllowedMentions = { repliedUser: false };
+    if (!everyone && roles.size === 0) return {};
 
-    if (parse.length > 0) mentions.parse = parse;
+    const allowedMentions: DiscordNotificationAllowedMentions = {
+      repliedUser: false,
+    };
 
-    if (roleIds.length > 0) mentions.roles = roleIds;
+    if (everyone) allowedMentions.parse = ["everyone"];
 
-    return mentions;
+    if (roles.size) allowedMentions.roles = Array.from(roles);
+
+    return { allowedMentions };
   }
 
   parseAllowedMentions(value: JsonValue | undefined) {
@@ -465,10 +384,6 @@ class NotificationContent {
     const repliedUser =
       typeof value.repliedUser === "boolean" ? value.repliedUser : undefined;
 
-    if (!hasAllowedMentionValues({ parse, roles, users, repliedUser })) {
-      return undefined;
-    }
-
     const mentions: DiscordNotificationAllowedMentions = {};
 
     if (parse && parse.length > 0) mentions.parse = parse;
@@ -479,105 +394,7 @@ class NotificationContent {
 
     if (repliedUser !== undefined) mentions.repliedUser = repliedUser;
 
-    return mentions;
-  }
-
-  formatNotificationDate(date: Date) {
-    return formatDiscordRelativeTimestamp(date);
-  }
-
-  private buildTimerNotificationMessage(params: {
-    npcName: string | null;
-    npcId: number;
-    world: string;
-    scheduleAnchor: NotificationScheduleAnchor;
-    scheduleOffsetMinutes: number;
-  }) {
-    const npcLabel = params.npcName ?? `NPC #${params.npcId}`;
-
-    if (params.scheduleAnchor === NotificationScheduleAnchor.MAX_SPAWN) {
-      if (params.scheduleOffsetMinutes === 0) {
-        return timerMaxSpawnReached(npcLabel, params.world);
-      }
-
-      return timerMaxSpawnIn(
-        npcLabel,
-        params.world,
-        params.scheduleOffsetMinutes,
-      );
-    }
-
-    if (params.scheduleOffsetMinutes === 0) {
-      return timerMinSpawnReached(npcLabel, params.world);
-    }
-
-    return timerMinSpawnIn(
-      npcLabel,
-      params.world,
-      params.scheduleOffsetMinutes,
-    );
-  }
-
-  private buildRuleTestNotificationMessage(params: {
-    ruleName: string | null;
-    triggerType: NotificationTriggerType;
-    world: string | null;
-  }) {
-    const ruleLabel = params.ruleName?.trim().length
-      ? params.ruleName.trim()
-      : params.triggerType === NotificationTriggerType.TIMER_BEFORE_SPAWN
-        ? TIMER_BEFORE_SPAWN_LABEL
-        : params.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE
-          ? SCHEDULED_MESSAGE_DEFAULT_NAME
-          : params.triggerType === NotificationTriggerType.HERO_SIGHTED
-            ? HERO_SIGHTED_TITLE
-            : GENERIC_NOTIFICATION_TITLE;
-
-    if (params.world) {
-      return ruleTestWithWorld(ruleLabel, params.world);
-    }
-
-    return ruleTestWithoutWorld(ruleLabel);
-  }
-
-  private renderTimerNotificationContent(params: {
-    template: string;
-    notificationRuleName: string | null;
-    npcId: number;
-    npcName: string | null;
-    world: string;
-    minSpawnTime: Date;
-    maxSpawnTime: Date;
-    scheduledFor: Date;
-  }) {
-    const placeholderValues = {
-      ruleName: params.notificationRuleName?.trim().length
-        ? params.notificationRuleName.trim()
-        : SPAWN_NOTIFICATION_FALLBACK_NAME,
-      npcName: params.npcName ?? `NPC #${params.npcId}`,
-      npcId: String(params.npcId),
-      world: params.world,
-      minSpawnTime: this.formatNotificationDate(params.minSpawnTime),
-      maxSpawnTime: this.formatNotificationDate(params.maxSpawnTime),
-      scheduledFor: this.formatNotificationDate(params.scheduledFor),
-    } satisfies Record<string, string>;
-
-    return fillTemplate(params.template, placeholderValues);
-  }
-
-  private renderScheduledMessageContent(params: {
-    template: string;
-    notificationRuleName: string | null;
-    scheduledFor: Date;
-  }) {
-    const placeholderValues = {
-      ruleName: params.notificationRuleName?.trim().length
-        ? params.notificationRuleName.trim()
-        : SCHEDULED_MESSAGE_DEFAULT_NAME,
-      scheduledFor: this.formatNotificationDate(params.scheduledFor),
-    } satisfies Record<string, string>;
-
-    return fillTemplate(params.template, placeholderValues);
+    return Object.keys(mentions).length ? mentions : undefined;
   }
 }
 

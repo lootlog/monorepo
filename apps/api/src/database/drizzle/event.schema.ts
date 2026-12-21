@@ -1,8 +1,14 @@
+import {
+  namedForeignKey,
+  timestampMs,
+  createdAt,
+  updatedAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import type { JsonValue } from "#src/database/json";
 import {
   boolean,
   doublePrecision,
-  foreignKey,
   index,
   integer,
   jsonb,
@@ -11,7 +17,6 @@ import {
   primaryKey,
   serial,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { guildTable, memberTable } from "./organization.schema.js";
@@ -38,12 +43,9 @@ export const eventTable = pgTable(
     guildId: text("guildId").notNull(),
     name: text("name").notNull(),
     world: text("world").notNull(),
-    startsAt: timestamp("startsAt", { mode: "date", precision: 3 }),
-    endsAt: timestamp("endsAt", { mode: "date", precision: 3 }),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    startsAt: timestampMs("startsAt"),
+    endsAt: timestampMs("endsAt"),
+    ...auditTimestamps(),
     basePointsPerKill: integer("basePointsPerKill").default(1).notNull(),
     assignmentTimeoutMinutes: integer("assignmentTimeoutMinutes")
       .default(5)
@@ -62,18 +64,17 @@ export const eventTable = pgTable(
   },
   (table) => [
     index("Event_guildId_startsAt_endsAt_idx").on(
-      table["guildId"],
-      table["startsAt"],
-      table["endsAt"],
+      table.guildId,
+      table.startsAt,
+      table.endsAt,
     ),
-    index("Event_world_idx").on(table["world"]),
-    foreignKey({
-      columns: [table["guildId"]],
-      foreignColumns: [guildTable["id"]],
-      name: "Event_guildId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    index("Event_world_idx").on(table.world),
+    namedForeignKey(
+      "Event_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -83,27 +84,24 @@ export const userPinnedEventTable = pgTable(
     id: serial("id").notNull().primaryKey(),
     userId: text("userId").notNull(),
     eventId: text("eventId").notNull(),
-    pinnedAt: timestamp("pinnedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    pinnedAt: timestampMs("pinnedAt").defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("UserPinnedEvent_userId_eventId_key").on(
-      table["userId"],
-      table["eventId"],
+      table.userId,
+      table.eventId,
     ),
     index("UserPinnedEvent_userId_pinnedAt_idx").on(
-      table["userId"],
-      table["pinnedAt"].desc(),
+      table.userId,
+      table.pinnedAt.desc(),
     ),
-    index("UserPinnedEvent_eventId_idx").on(table["eventId"]),
-    foreignKey({
-      columns: [table["eventId"]],
-      foreignColumns: [eventTable["id"]],
-      name: "UserPinnedEvent_eventId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    index("UserPinnedEvent_eventId_idx").on(table.eventId),
+    namedForeignKey(
+      "UserPinnedEvent_eventId_fkey",
+      table.eventId,
+      eventTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -114,27 +112,23 @@ export const eventMapLocationTable = pgTable(
     heroNpcId: text("heroNpcId").notNull(),
     name: text("name").notNull(),
     order: integer("order").default(0).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("EventMapLocation_heroNpcId_name_key").on(
-      table["heroNpcId"],
-      table["name"],
+      table.heroNpcId,
+      table.name,
     ),
     index("EventMapLocation_heroNpcId_order_idx").on(
-      table["heroNpcId"],
-      table["order"],
+      table.heroNpcId,
+      table.order,
     ),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventMapLocation_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventMapLocation_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -146,31 +140,26 @@ export const eventMapTable = pgTable(
     locationId: text("locationId"),
     mapId: integer("mapId").notNull(),
     mapName: text("mapName").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("EventMap_heroNpcId_mapId_key").on(
-      table["heroNpcId"],
-      table["mapId"],
+      table.heroNpcId,
+      table.mapId,
     ),
-    index("EventMap_locationId_idx").on(table["locationId"]),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventMap_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["locationId"]],
-      foreignColumns: [eventMapLocationTable["id"]],
-      name: "EventMap_locationId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    index("EventMap_locationId_idx").on(table.locationId),
+    namedForeignKey(
+      "EventMap_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventMap_locationId_fkey",
+      table.locationId,
+      eventMapLocationTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -181,43 +170,41 @@ export const eventMapCoverageGapTable = pgTable(
     mapId: text("mapId").notNull(),
     heroNpcId: text("heroNpcId").notNull(),
     gapType: coverageGapTypeEnum("gapType").notNull(),
-    startedAt: timestamp("startedAt", { mode: "date", precision: 3 }).notNull(),
-    endedAt: timestamp("endedAt", { mode: "date", precision: 3 }),
+    startedAt: timestampMs("startedAt").notNull(),
+    endedAt: timestampMs("endedAt"),
     durationSeconds: integer("durationSeconds"),
     hadAssignedMembers: boolean("hadAssignedMembers"),
   },
   (table) => [
     index("EventMapCoverageGap_mapId_gapType_endedAt_idx").on(
-      table["mapId"],
-      table["gapType"],
-      table["endedAt"],
+      table.mapId,
+      table.gapType,
+      table.endedAt,
     ),
     index("EventMapCoverageGap_heroNpcId_endedAt_idx").on(
-      table["heroNpcId"],
-      table["endedAt"],
+      table.heroNpcId,
+      table.endedAt,
     ),
     index("EventMapCoverageGap_heroNpcId_startedAt_idx").on(
-      table["heroNpcId"],
-      table["startedAt"],
+      table.heroNpcId,
+      table.startedAt,
     ),
     index("EventMapCoverageGap_mapId_startedAt_idx").on(
-      table["mapId"],
-      table["startedAt"],
+      table.mapId,
+      table.startedAt,
     ),
-    foreignKey({
-      columns: [table["mapId"]],
-      foreignColumns: [eventMapTable["id"]],
-      name: "EventMapCoverageGap_mapId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventMapCoverageGap_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventMapCoverageGap_mapId_fkey",
+      table.mapId,
+      eventMapTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventMapCoverageGap_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -228,42 +215,37 @@ export const eventMapAssignmentHistoryTable = pgTable(
     mapId: text("mapId").notNull(),
     heroNpcId: text("heroNpcId").notNull(),
     memberId: integer("memberId").notNull(),
-    assignedAt: timestamp("assignedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    unassignedAt: timestamp("unassignedAt", { mode: "date", precision: 3 }),
+    assignedAt: timestampMs("assignedAt").defaultNow().notNull(),
+    unassignedAt: timestampMs("unassignedAt"),
   },
   (table) => [
     index("EventMapAssignmentHistory_mapId_assignedAt_idx").on(
-      table["mapId"],
-      table["assignedAt"],
+      table.mapId,
+      table.assignedAt,
     ),
     index("EventMapAssignmentHistory_heroNpcId_assignedAt_idx").on(
-      table["heroNpcId"],
-      table["assignedAt"],
+      table.heroNpcId,
+      table.assignedAt,
     ),
-    index("EventMapAssignmentHistory_memberId_idx").on(table["memberId"]),
-    foreignKey({
-      columns: [table["mapId"]],
-      foreignColumns: [eventMapTable["id"]],
-      name: "EventMapAssignmentHistory_mapId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventMapAssignmentHistory_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["memberId"]],
-      foreignColumns: [memberTable["id"]],
-      name: "EventMapAssignmentHistory_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    index("EventMapAssignmentHistory_memberId_idx").on(table.memberId),
+    namedForeignKey(
+      "EventMapAssignmentHistory_mapId_fkey",
+      table.mapId,
+      eventMapTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventMapAssignmentHistory_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventMapAssignmentHistory_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -276,22 +258,19 @@ export const eventHeroNpcTable = pgTable(
     npcName: text("npcName").notNull(),
     npcIcon: text("npcIcon"),
     npcLvl: integer("npcLvl"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     uniqueIndex("EventHeroNpc_eventId_npcName_key").on(
-      table["eventId"],
-      table["npcName"],
+      table.eventId,
+      table.npcName,
     ),
-    foreignKey({
-      columns: [table["eventId"]],
-      foreignColumns: [eventTable["id"]],
-      name: "EventHeroNpc_eventId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventHeroNpc_eventId_fkey",
+      table.eventId,
+      eventTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -302,40 +281,36 @@ export const eventPresenceLogTable = pgTable(
     mapId: text("mapId").notNull(),
     memberId: integer("memberId").notNull(),
     isAfk: boolean("isAfk").notNull(),
-    startedAt: timestamp("startedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    endedAt: timestamp("endedAt", { mode: "date", precision: 3 }),
+    startedAt: timestampMs("startedAt").defaultNow().notNull(),
+    endedAt: timestampMs("endedAt"),
   },
   (table) => [
     index("EventPresenceLog_mapId_memberId_idx").on(
-      table["mapId"],
-      table["memberId"],
+      table.mapId,
+      table.memberId,
     ),
     index("EventPresenceLog_mapId_endedAt_isAfk_memberId_idx").on(
-      table["mapId"],
-      table["endedAt"],
-      table["isAfk"],
-      table["memberId"],
+      table.mapId,
+      table.endedAt,
+      table.isAfk,
+      table.memberId,
     ),
     index("EventPresenceLog_startedAt_endedAt_idx").on(
-      table["startedAt"],
-      table["endedAt"],
+      table.startedAt,
+      table.endedAt,
     ),
-    foreignKey({
-      columns: [table["mapId"]],
-      foreignColumns: [eventMapTable["id"]],
-      name: "EventPresenceLog_mapId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["memberId"]],
-      foreignColumns: [memberTable["id"]],
-      name: "EventPresenceLog_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventPresenceLog_mapId_fkey",
+      table.mapId,
+      eventMapTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventPresenceLog_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -344,50 +319,40 @@ export const eventHeroKillTable = pgTable(
   {
     id: text("id").notNull().primaryKey(),
     heroNpcId: text("heroNpcId").notNull(),
-    killedAt: timestamp("killedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    minSpawnTimeAtKill: timestamp("minSpawnTimeAtKill", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    maxSpawnTimeAtKill: timestamp("maxSpawnTimeAtKill", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
+    killedAt: timestampMs("killedAt").defaultNow().notNull(),
+    minSpawnTimeAtKill: timestampMs("minSpawnTimeAtKill").notNull(),
+    maxSpawnTimeAtKill: timestampMs("maxSpawnTimeAtKill").notNull(),
     timerCreatedById: integer("timerCreatedById"),
     isManualClose: boolean("isManualClose").default(false).notNull(),
     windowKey: text("windowKey"),
   },
   (table) => [
     uniqueIndex("EventHeroKill_heroNpcId_windowKey_isManualClose_key").on(
-      table["heroNpcId"],
-      table["windowKey"],
-      table["isManualClose"],
+      table.heroNpcId,
+      table.windowKey,
+      table.isManualClose,
     ),
     index("EventHeroKill_heroNpcId_killedAt_id_idx").on(
-      table["heroNpcId"],
-      table["killedAt"].desc().nullsFirst(),
-      table["id"].desc().nullsFirst(),
+      table.heroNpcId,
+      table.killedAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
     ),
     index("EventHeroKill_killedAt_id_idx").on(
-      table["killedAt"].desc().nullsFirst(),
-      table["id"].desc().nullsFirst(),
+      table.killedAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
     ),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventHeroKill_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["timerCreatedById"]],
-      foreignColumns: [memberTable["id"]],
-      name: "EventHeroKill_timerCreatedById_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventHeroKill_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventHeroKill_timerCreatedById_fkey",
+      table.timerCreatedById,
+      memberTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -404,52 +369,44 @@ export const eventKillPointTable = pgTable(
       .notNull(),
     trackingDurationSeconds: integer("trackingDurationSeconds"),
     trackingDurationPercentage: doublePrecision("trackingDurationPercentage"),
-    confirmationDeadlineAt: timestamp("confirmationDeadlineAt", {
-      mode: "date",
-      precision: 3,
-    }),
-    confirmedAt: timestamp("confirmedAt", { mode: "date", precision: 3 }),
-    confirmationExpiredAcknowledgedAt: timestamp(
+    confirmationDeadlineAt: timestampMs("confirmationDeadlineAt"),
+    confirmedAt: timestampMs("confirmedAt"),
+    confirmationExpiredAcknowledgedAt: timestampMs(
       "confirmationExpiredAcknowledgedAt",
-      { mode: "date", precision: 3 },
     ),
     timeOnMapSeconds: integer("timeOnMapSeconds").notNull(),
     afkPercentage: doublePrecision("afkPercentage").notNull(),
     wasPresent: boolean("wasPresent").notNull(),
     bonusBreakdown: jsonb("bonusBreakdown").$type<JsonValue>(),
     mapPresenceData: jsonb("mapPresenceData"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     uniqueIndex("EventKillPoint_killId_memberId_key").on(
-      table["killId"],
-      table["memberId"],
+      table.killId,
+      table.memberId,
     ),
     index("EventKillPoint_memberId_killId_idx").on(
-      table["memberId"],
-      table["killId"],
+      table.memberId,
+      table.killId,
     ),
     index("EventKillPoint_memberId_confirmationDeadlineAt_confirmedAt_idx").on(
-      table["memberId"],
-      table["confirmationDeadlineAt"],
-      table["confirmedAt"],
+      table.memberId,
+      table.confirmationDeadlineAt,
+      table.confirmedAt,
     ),
-    foreignKey({
-      columns: [table["killId"]],
-      foreignColumns: [eventHeroKillTable["id"]],
-      name: "EventKillPoint_killId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["memberId"]],
-      foreignColumns: [memberTable["id"]],
-      name: "EventKillPoint_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventKillPoint_killId_fkey",
+      table.killId,
+      eventHeroKillTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventKillPoint_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -468,32 +425,30 @@ export const eventRankingTable = pgTable(
     totalTimeSeconds: integer("totalTimeSeconds").default(0).notNull(),
     avgAfkPercentage: doublePrecision("avgAfkPercentage").default(0).notNull(),
     pointsModified: boolean("pointsModified").default(false).notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    updatedAt: updatedAt(),
   },
   (table) => [
     uniqueIndex("EventRanking_eventId_memberId_heroNpcName_key").on(
-      table["eventId"],
-      table["memberId"],
-      table["heroNpcName"],
+      table.eventId,
+      table.memberId,
+      table.heroNpcName,
     ),
     index("EventRanking_eventId_totalPoints_idx").on(
-      table["eventId"],
-      table["totalPoints"].desc(),
+      table.eventId,
+      table.totalPoints.desc(),
     ),
-    foreignKey({
-      columns: [table["eventId"]],
-      foreignColumns: [eventTable["id"]],
-      name: "EventRanking_eventId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["memberId"]],
-      foreignColumns: [memberTable["id"]],
-      name: "EventRanking_memberId_fkey",
-    })
-      .onDelete("restrict")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventRanking_eventId_fkey",
+      table.eventId,
+      eventTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventRanking_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "restrict",
+    ),
   ],
 );
 
@@ -507,22 +462,19 @@ export const eventPointsEditHistoryTable = pgTable(
     editType: pointsEditTypeEnum("editType").notNull(),
     editedByUserId: text("editedByUserId").notNull(),
     comment: text("comment"),
-    editedAt: timestamp("editedAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    editedAt: timestampMs("editedAt").defaultNow().notNull(),
   },
   (table) => [
     index("EventPointsEditHistory_rankingId_editedAt_idx").on(
-      table["rankingId"],
-      table["editedAt"].desc(),
+      table.rankingId,
+      table.editedAt.desc(),
     ),
-    foreignKey({
-      columns: [table["rankingId"]],
-      foreignColumns: [eventRankingTable["id"]],
-      name: "EventPointsEditHistory_rankingId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventPointsEditHistory_rankingId_fkey",
+      table.rankingId,
+      eventRankingTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -532,22 +484,10 @@ export const eventRespawnWindowSummaryTable = pgTable(
     id: text("id").notNull().primaryKey(),
     heroNpcId: text("heroNpcId").notNull(),
     killId: text("killId"),
-    windowOpenedAt: timestamp("windowOpenedAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    windowClosedAt: timestamp("windowClosedAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    minSpawnTime: timestamp("minSpawnTime", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    maxSpawnTime: timestamp("maxSpawnTime", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
+    windowOpenedAt: timestampMs("windowOpenedAt").notNull(),
+    windowClosedAt: timestampMs("windowClosedAt").notNull(),
+    minSpawnTime: timestampMs("minSpawnTime").notNull(),
+    maxSpawnTime: timestampMs("maxSpawnTime").notNull(),
     wasManualClose: boolean("wasManualClose").default(false).notNull(),
     totalWindowSeconds: integer("totalWindowSeconds").notNull(),
     totalCoverageSeconds: integer("totalCoverageSeconds").notNull(),
@@ -557,27 +497,23 @@ export const eventRespawnWindowSummaryTable = pgTable(
     memberStats: jsonb("memberStats").notNull(),
     mapStats: jsonb("mapStats").notNull(),
     gapsTimeline: jsonb("gapsTimeline").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
-    uniqueIndex("EventRespawnWindowSummary_killId_key").on(table["killId"]),
-    index("EventRespawnWindowSummary_heroNpcId_idx").on(table["heroNpcId"]),
-    foreignKey({
-      columns: [table["heroNpcId"]],
-      foreignColumns: [eventHeroNpcTable["id"]],
-      name: "EventRespawnWindowSummary_heroNpcId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table["killId"]],
-      foreignColumns: [eventHeroKillTable["id"]],
-      name: "EventRespawnWindowSummary_killId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    uniqueIndex("EventRespawnWindowSummary_killId_key").on(table.killId),
+    index("EventRespawnWindowSummary_heroNpcId_idx").on(table.heroNpcId),
+    namedForeignKey(
+      "EventRespawnWindowSummary_heroNpcId_fkey",
+      table.heroNpcId,
+      eventHeroNpcTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "EventRespawnWindowSummary_killId_fkey",
+      table.killId,
+      eventHeroKillTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -590,19 +526,17 @@ export const eventMapToMemberTable = pgTable(
       name: "_EventMapToMember_AB_pkey",
     }),
     index("_EventMapToMember_B_index").on(table.B),
-    foreignKey({
-      columns: [table.A],
-      foreignColumns: [eventMapTable.id],
-      name: "_EventMapToMember_A_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.B],
-      foreignColumns: [memberTable.id],
-      name: "_EventMapToMember_B_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "_EventMapToMember_A_fkey",
+      table.A,
+      eventMapTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "_EventMapToMember_B_fkey",
+      table.B,
+      memberTable.id,
+      "cascade",
+    ),
   ],
 );

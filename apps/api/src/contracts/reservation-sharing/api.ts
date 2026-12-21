@@ -1,11 +1,9 @@
-import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-  OpenApi,
-} from "effect/http-api";
-import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
+  apiGroup,
+  BearerSecurityMiddleware,
+  httpErrors,
+} from "#src/contracts/api-shared";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   AcceptedReservationShareResponse,
   ReservationShareTokenPath,
@@ -18,117 +16,75 @@ import {
   ReservationSharePath,
 } from "./schemas.js";
 
-export class ReservationSharingGroup extends HttpApiGroup.make(
-  "reservation-sharing",
-).add(
-  HttpApiEndpoint.get(
-    "listReservationShares",
-    "/guilds/:guildId/reservation-shares",
-    {
-      params: ReservationSharingOrganizationPath,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-      success: ReservationSharesResponse,
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "listReservationShares")
-    .annotate(
+export class ReservationSharingGroup extends apiGroup("reservation-sharing")
+  .add(
+    HttpApiEndpoint.get(
+      "listReservationShares",
+      "/guilds/:guildId/reservation-shares",
+      {
+        params: ReservationSharingOrganizationPath,
+        error: httpErrors(401, 403, 404),
+        success: ReservationSharesResponse,
+      },
+    ).annotate(
       OpenApi.Summary,
       "List reservation calendar partners and pending invitations",
     ),
-  HttpApiEndpoint.post(
-    "createReservationShareInvitation",
-    "/guilds/:guildId/reservation-share-invitations",
-    {
-      params: ReservationSharingOrganizationPath,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-      success: CreatedReservationShareInvitationResponse.pipe(
-        HttpApiSchema.status(201),
-      ),
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "createReservationShareInvitation")
-    .annotate(
+    HttpApiEndpoint.post(
+      "createReservationShareInvitation",
+      "/guilds/:guildId/reservation-share-invitations",
+      {
+        params: ReservationSharingOrganizationPath,
+        error: httpErrors(401, 403, 404),
+        success: CreatedReservationShareInvitationResponse.pipe(
+          HttpApiSchema.status(201),
+        ),
+      },
+    ).annotate(
       OpenApi.Summary,
       "Create a single-use reservation sharing invitation",
     ),
-  HttpApiEndpoint.delete(
-    "revokeReservationShareInvitation",
-    "/guilds/:guildId/reservation-share-invitations/:invitationId",
-    {
-      params: ReservationShareInvitationPath,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-      success: HttpApiSchema.Empty(204),
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "revokeReservationShareInvitation")
-    .annotate(
+    HttpApiEndpoint.delete(
+      "revokeReservationShareInvitation",
+      "/guilds/:guildId/reservation-share-invitations/:invitationId",
+      {
+        params: ReservationShareInvitationPath,
+        error: httpErrors(401, 403, 404),
+        success: HttpApiSchema.Empty(204),
+      },
+    ).annotate(
       OpenApi.Summary,
       "Revoke a pending reservation sharing invitation",
     ),
-  HttpApiEndpoint.delete(
-    "revokeReservationShare",
-    "/guilds/:guildId/reservation-shares/:shareId",
-    {
-      params: ReservationSharePath,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(403)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-      ],
-      success: HttpApiSchema.Empty(204),
-    },
+    HttpApiEndpoint.delete(
+      "revokeReservationShare",
+      "/guilds/:guildId/reservation-shares/:shareId",
+      {
+        params: ReservationSharePath,
+        error: httpErrors(401, 403, 404),
+        success: HttpApiSchema.Empty(204),
+      },
+    ).annotate(OpenApi.Summary, "Stop sharing reservation calendars"),
+    HttpApiEndpoint.get(
+      "previewReservationShareInvitation",
+      "/reservation-share-invitations/:token",
+      {
+        params: ReservationShareTokenPath,
+        error: httpErrors(401, 404, 409, 410),
+        success: ReservationShareInvitationPreviewResponse,
+      },
+    ).annotate(OpenApi.Summary, "Preview a reservation sharing invitation"),
+    HttpApiEndpoint.post(
+      "acceptReservationShareInvitation",
+      "/reservation-share-invitations/:token",
+      {
+        params: ReservationShareTokenPath,
+        payload: AcceptReservationShareInvitationRequest,
+        error: httpErrors(401, 404, 409, 410),
+        success: AcceptedReservationShareResponse.pipe(
+          HttpApiSchema.status(201),
+        ),
+      },
+    ).annotate(OpenApi.Summary, "Accept a reservation sharing invitation"),
   )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "revokeReservationShare")
-    .annotate(OpenApi.Summary, "Stop sharing reservation calendars"),
-  HttpApiEndpoint.get(
-    "previewReservationShareInvitation",
-    "/reservation-share-invitations/:token",
-    {
-      params: ReservationShareTokenPath,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(410)),
-      ],
-      success: ReservationShareInvitationPreviewResponse,
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "previewReservationShareInvitation")
-    .annotate(OpenApi.Summary, "Preview a reservation sharing invitation"),
-  HttpApiEndpoint.post(
-    "acceptReservationShareInvitation",
-    "/reservation-share-invitations/:token",
-    {
-      params: ReservationShareTokenPath,
-      payload: AcceptReservationShareInvitationRequest,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(401)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(409)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(410)),
-      ],
-      success: AcceptedReservationShareResponse.pipe(HttpApiSchema.status(201)),
-    },
-  )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "acceptReservationShareInvitation")
-    .annotate(OpenApi.Summary, "Accept a reservation sharing invitation"),
-) {}
+  .middleware(BearerSecurityMiddleware) {}

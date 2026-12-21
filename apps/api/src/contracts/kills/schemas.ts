@@ -32,8 +32,8 @@ const KilledNpcSummary = Schema.Struct({
   npcName: Schema.String,
   npcType: Schema.String,
   npcLvl: FiniteNumber,
-  npcProf: Schema.Union([Schema.String, Schema.Null]),
-  npcIcon: Schema.Union([Schema.String, Schema.Null]),
+  npcProf: Schema.NullOr(Schema.String),
+  npcIcon: Schema.NullOr(Schema.String),
   totalKills: FiniteNumber,
 });
 
@@ -147,8 +147,8 @@ export const UserKillStatsResponse = Schema.Struct({
       npcName: Schema.String,
       npcType: Schema.String,
       npcLvl: FiniteNumber,
-      npcIcon: Schema.Union([Schema.String, Schema.Null]),
-      npcProf: Schema.optionalKey(Schema.Union([Schema.String, Schema.Null])),
+      npcIcon: Schema.NullOr(Schema.String),
+      npcProf: Schema.optionalKey(Schema.NullOr(Schema.String)),
       totalKills: FiniteNumber,
     }),
   ),
@@ -191,7 +191,7 @@ export const GuildTopNpcsResponse = Schema.Struct({
       npcName: Schema.String,
       npcType: Schema.String,
       npcLvl: FiniteNumber,
-      npcIcon: Schema.Union([Schema.String, Schema.Null]),
+      npcIcon: Schema.NullOr(Schema.String),
       uniqueKills: FiniteNumber,
     }),
   ),
@@ -209,19 +209,18 @@ export const GuildTopKillersByTypeResponse = Schema.Struct({
 export type NpcKillersResponse = typeof NpcKillersResponse.Type;
 
 export const NpcKillersResponse = Schema.Struct({
-  npc: Schema.Union([
+  npc: Schema.NullOr(
     Schema.Struct({
       npcId: FiniteNumber,
       npcName: Schema.String,
       npcType: Schema.String,
       npcLvl: FiniteNumber,
-      npcProf: Schema.Union([Schema.String, Schema.Null]),
-      npcIcon: Schema.Union([Schema.String, Schema.Null]),
+      npcProf: Schema.NullOr(Schema.String),
+      npcIcon: Schema.NullOr(Schema.String),
       uniqueGuildKills: FiniteNumber,
       totalMemberParticipations: FiniteNumber,
     }),
-    Schema.Null,
-  ]),
+  ),
   killers: Schema.Array(
     Schema.Struct({
       member: MemberSummary,
@@ -234,13 +233,12 @@ export type MemberKillsResponse = typeof MemberKillsResponse.Type;
 
 export const MemberKillsResponse = Schema.Struct({
   member: Schema.NullOr(MemberSummary),
-  overview: Schema.Union([
+  overview: Schema.NullOr(
     Schema.Struct({
       totalParticipations: FiniteNumber,
       participationsByType: Schema.Record(Schema.String, FiniteNumber),
     }),
-    Schema.Null,
-  ]),
+  ),
   npcs: Schema.Array(KilledNpcSummary),
   total: KillPageTotal,
   nextCursor: Schema.NullOr(Schema.String),
