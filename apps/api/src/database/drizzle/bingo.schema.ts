@@ -1,3 +1,10 @@
+import {
+  namedForeignKey,
+  timestampMs,
+  createdAt,
+  updatedAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import type { JsonValue } from "#src/database/json";
 import {
   BINGO_DEFAULT_BOARD_SIZE,
@@ -10,7 +17,6 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
-  foreignKey,
   index,
   integer,
   jsonb,
@@ -19,7 +25,6 @@ import {
   serial,
   smallint,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
@@ -55,13 +60,10 @@ export const bingoBoardTable = pgTable(
     pointsPerLine: integer("pointsPerLine").default(5).notNull(),
     firstCompleterBonus: integer("firstCompleterBonus").default(0).notNull(),
     blackoutBonus: integer("blackoutBonus").default(10).notNull(),
-    startsAt: timestamp("startsAt", { mode: "date", precision: 3 }),
-    endsAt: timestamp("endsAt", { mode: "date", precision: 3 }),
+    startsAt: timestampMs("startsAt"),
+    endsAt: timestampMs("endsAt"),
     createdByMemberId: integer("createdByMemberId"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     index("BingoBoard_guildId_status_updatedAt_idx").on(
@@ -74,20 +76,18 @@ export const bingoBoardTable = pgTable(
       "BingoBoard_size_check",
       sql`${table.size} BETWEEN ${sql.raw(String(BINGO_MIN_BOARD_SIZE))} AND ${sql.raw(String(BINGO_MAX_BOARD_SIZE))}`,
     ),
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "BingoBoard_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.createdByMemberId],
-      foreignColumns: [memberTable.id],
-      name: "BingoBoard_createdByMemberId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoBoard_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoBoard_createdByMemberId_fkey",
+      table.createdByMemberId,
+      memberTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -104,11 +104,8 @@ export const bingoTileTable = pgTable(
     conditionKind: bingoTileConditionKindEnum("conditionKind").notNull(),
     condition: jsonb("condition").$type<BingoTileCondition>().notNull(),
     lockedByMemberId: integer("lockedByMemberId"),
-    lockedAt: timestamp("lockedAt", { mode: "date", precision: 3 }),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    lockedAt: timestampMs("lockedAt"),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("BingoTile_boardId_row_col_key").on(
@@ -124,20 +121,18 @@ export const bingoTileTable = pgTable(
       "BingoTile_row_col_bounds_check",
       sql`${table.row} >= 0 AND ${table.row} < ${sql.raw(String(BINGO_MAX_BOARD_SIZE))} AND ${table.col} >= 0 AND ${table.col} < ${sql.raw(String(BINGO_MAX_BOARD_SIZE))}`,
     ),
-    foreignKey({
-      columns: [table.boardId],
-      foreignColumns: [bingoBoardTable.id],
-      name: "BingoTile_boardId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.lockedByMemberId],
-      foreignColumns: [memberTable.id],
-      name: "BingoTile_lockedByMemberId_fkey",
-    })
-      .onDelete("set null")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoTile_boardId_fkey",
+      table.boardId,
+      bingoBoardTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoTile_lockedByMemberId_fkey",
+      table.lockedByMemberId,
+      memberTable.id,
+      "set null",
+    ),
   ],
 );
 
@@ -150,9 +145,9 @@ export const bingoTileProgressTable = pgTable(
     memberId: integer("memberId").notNull(),
     currentCount: integer("currentCount").default(0).notNull(),
     targetCount: integer("targetCount").notNull(),
-    completedAt: timestamp("completedAt", { mode: "date", precision: 3 }),
+    completedAt: timestampMs("completedAt"),
     manualOverride: boolean("manualOverride").default(false).notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    updatedAt: updatedAt(),
   },
   (table) => [
     uniqueIndex("BingoTileProgress_tileId_memberId_key").on(
@@ -163,27 +158,24 @@ export const bingoTileProgressTable = pgTable(
       table.boardId,
       table.memberId,
     ),
-    foreignKey({
-      columns: [table.boardId],
-      foreignColumns: [bingoBoardTable.id],
-      name: "BingoTileProgress_boardId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.tileId],
-      foreignColumns: [bingoTileTable.id],
-      name: "BingoTileProgress_tileId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "BingoTileProgress_memberId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoTileProgress_boardId_fkey",
+      table.boardId,
+      bingoBoardTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoTileProgress_tileId_fkey",
+      table.tileId,
+      bingoTileTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoTileProgress_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -203,13 +195,8 @@ export const bingoProgressEventTable = pgTable(
     completedLineCount: integer("completedLineCount").default(0).notNull(),
     summary: text("summary").notNull(),
     metadata: jsonb("metadata").$type<JsonValue>(),
-    occurredAt: timestamp("occurredAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
+    occurredAt: timestampMs("occurredAt").notNull(),
+    createdAt: createdAt(),
   },
   (table) => [
     uniqueIndex("BingoProgressEvent_tileId_memberId_dedupKey_key").on(
@@ -221,27 +208,24 @@ export const bingoProgressEventTable = pgTable(
       table.boardId,
       table.createdAt.desc(),
     ),
-    foreignKey({
-      columns: [table.boardId],
-      foreignColumns: [bingoBoardTable.id],
-      name: "BingoProgressEvent_boardId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.tileId],
-      foreignColumns: [bingoTileTable.id],
-      name: "BingoProgressEvent_tileId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "BingoProgressEvent_memberId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoProgressEvent_boardId_fkey",
+      table.boardId,
+      bingoBoardTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoProgressEvent_tileId_fkey",
+      table.tileId,
+      bingoTileTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoProgressEvent_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -251,17 +235,16 @@ export const bingoMilestoneOutboxTable = pgTable(
     id: serial("id").primaryKey(),
     guildId: text("guildId").notNull(),
     event: jsonb("event").$type<BingoMilestoneNotificationEvent>().notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "BingoMilestoneOutbox_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoMilestoneOutbox_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
     index("BingoMilestoneOutbox_lastAttemptAt_id_idx").on(
       table.lastAttemptAt.asc().nullsFirst(),
       table.id.asc(),
@@ -280,25 +263,23 @@ export const bingoKillOutboxTable = pgTable(
     npcName: text("npcName").notNull(),
     npcType: npcTypeEnum("npcType").notNull(),
     npcLvl: integer("npcLvl").notNull(),
-    killedAt: timestamp("killedAt", { mode: "date", precision: 3 }).notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    killedAt: timestampMs("killedAt").notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "BingoKillOutbox_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    foreignKey({
-      columns: [table.memberId],
-      foreignColumns: [memberTable.id],
-      name: "BingoKillOutbox_memberId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "BingoKillOutbox_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "BingoKillOutbox_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "cascade",
+    ),
     index("BingoKillOutbox_lastAttemptAt_id_idx").on(
       table.lastAttemptAt.asc().nullsFirst(),
       table.id.asc(),

@@ -1,33 +1,26 @@
-import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-  OpenApi,
-} from "effect/http-api";
-import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
+  apiGroup,
+  BearerSecurityMiddleware,
+  httpErrors,
+} from "#src/contracts/api-shared";
+import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import {
   RefreshStatsCardResponse,
   StatsCardOrganizationPath,
 } from "./schemas.js";
 
-export class GuildStatsCardGroup extends HttpApiGroup.make(
-  "guild-stats-card",
-).add(
-  HttpApiEndpoint.post(
-    "refreshGuildStatsCard",
-    "/guilds/:guildId/stats-card/refresh",
-    {
-      params: StatsCardOrganizationPath,
-      success: RefreshStatsCardResponse,
-      error: [
-        HttpErrorResponse.pipe(HttpApiSchema.status(404)),
-        HttpErrorResponse.pipe(HttpApiSchema.status(429)),
-      ],
-    },
+export class GuildStatsCardGroup extends apiGroup("guild-stats-card")
+  .add(
+    HttpApiEndpoint.post(
+      "refreshGuildStatsCard",
+      "/guilds/:guildId/stats-card/refresh",
+      {
+        params: StatsCardOrganizationPath,
+        success: RefreshStatsCardResponse,
+        error: httpErrors(404, 429),
+      },
+    )
+      .annotate(OpenApi.Summary, "Refresh public guild stats card")
+      .annotate(OpenApi.Description, "Regenerates the cached PNG."),
   )
-    .middleware(BearerSecurityMiddleware)
-    .annotate(OpenApi.Identifier, "refreshGuildStatsCard")
-    .annotate(OpenApi.Summary, "Refresh public guild stats card")
-    .annotate(OpenApi.Description, "Regenerates the cached PNG."),
-) {}
+  .middleware(BearerSecurityMiddleware) {}

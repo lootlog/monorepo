@@ -1,12 +1,11 @@
+import { namedForeignKey, timestampMs, updatedAt } from "./table-columns.js";
 import {
   boolean,
-  foreignKey,
   index,
   integer,
   pgEnum,
   pgTable,
   text,
-  timestamp,
 } from "drizzle-orm/pg-core";
 import { guildTable } from "./organization.schema.js";
 
@@ -17,20 +16,19 @@ export const organizationEntitlementTable = pgTable(
   {
     guildId: text("guildId").notNull().primaryKey(),
     plan: planEnum("plan"),
-    planValidUntil: timestamp("planValidUntil", { mode: "date", precision: 3 }),
+    planValidUntil: timestampMs("planValidUntil"),
     notificationRuleLimit: integer("notificationRuleLimit"),
     documentLimit: integer("documentLimit"),
     updatedByUserId: text("updatedByUserId"),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    updatedAt: updatedAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "OrganizationEntitlement_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "OrganizationEntitlement_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
   ],
 );
 
@@ -39,11 +37,8 @@ export const userEntitlementTable = pgTable(
   {
     userId: text("userId").notNull().primaryKey(),
     plan: planEnum("plan"),
-    planValidUntil: timestamp("planValidUntil", { mode: "date", precision: 3 }),
-    planExpiryAnnouncedAt: timestamp("planExpiryAnnouncedAt", {
-      mode: "date",
-      precision: 3,
-    }),
+    planValidUntil: timestampMs("planValidUntil"),
+    planExpiryAnnouncedAt: timestampMs("planExpiryAnnouncedAt"),
     notificationRuleLimit: integer("notificationRuleLimit"),
     watchedItemLimit: integer("watchedItemLimit"),
     customThemeLimit: integer("customThemeLimit"),
@@ -51,7 +46,7 @@ export const userEntitlementTable = pgTable(
     equipmentSetLimit: integer("equipmentSetLimit"),
     characterAuras: boolean("characterAuras"),
     updatedByUserId: text("updatedByUserId"),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    updatedAt: updatedAt(),
   },
   (table) => [
     index("UserEntitlement_planValidUntil_idx").on(table.planValidUntil),

@@ -1,176 +1,37 @@
-import type { AccessPolicy } from "@lootlog/domain/access-policy";
-
-import type { roleTable } from "#src/database/drizzle/organization.schema";
-
-type Role = typeof roleTable.$inferSelect;
-
-import type {
-  CloseRespawnWindowRequest,
-  OpenRespawnWindowRequest,
-} from "#src/contracts/events/schemas";
+import type { EventAccess } from "#src/events/event-access";
 import type { EventRespawn } from "#src/events/respawn/event-respawn.service";
 import type { EventPresenceStats } from "#src/events/monitoring/event-presence-stats";
-import { Effect } from "effect";
-import type { EventAccess } from "#src/events/event-access";
 import type { EventGapReads } from "#src/events/monitoring/event-gap-reads";
 import type { EventRespawnCommands } from "#src/events/respawn/event-respawn-commands";
 
 export const makeEventsMonitoring = (
   presenceStats: EventPresenceStats,
   respawn: EventRespawn,
-  eventAccess: EventAccess,
+  { forHero, forMap }: EventAccess,
   gapReads: EventGapReads,
   respawnCommands: EventRespawnCommands,
 ) => ({
-  getHeroCoverageGaps(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    roles: Role[] = [],
-    accessPolicy: AccessPolicy,
-  ) {
-    return Effect.gen(function* () {
-      yield* eventAccess.getHero(
-        guildData.id,
-        eventId,
-        heroId,
-        roles,
-        accessPolicy,
-      );
-
-      return yield* gapReads.getHeroCoverageGaps(guildData, eventId, heroId);
-    }).pipe(Effect.withSpan("EventsMonitoring.getHeroCoverageGaps"));
-  },
-
-  getMapCoverageGaps(
-    guildData: { id: string },
-    eventId: string,
-    mapId: string,
-    roles: Role[],
-    accessPolicy: AccessPolicy,
-  ) {
-    return eventAccess
-      .getMap(guildData.id, eventId, mapId, roles, accessPolicy)
-      .pipe(
-        Effect.andThen(gapReads.getMapCoverageGaps(guildData, eventId, mapId)),
-      );
-  },
-
-  getActiveGapForMap(
-    guildData: { id: string },
-    eventId: string,
-    mapId: string,
-    roles: Role[],
-    accessPolicy: AccessPolicy,
-  ) {
-    return eventAccess
-      .getMap(guildData.id, eventId, mapId, roles, accessPolicy)
-      .pipe(
-        Effect.andThen(gapReads.getActiveGapForMap(guildData, eventId, mapId)),
-      );
-  },
-
-  getActiveGapsForHero(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    roles: Role[] = [],
-    accessPolicy: AccessPolicy,
-  ) {
-    return Effect.gen(function* () {
-      yield* eventAccess.getHero(
-        guildData.id,
-        eventId,
-        heroId,
-        roles,
-        accessPolicy,
-      );
-
-      return yield* gapReads.getActiveGapsForHero(guildData, eventId, heroId);
-    }).pipe(Effect.withSpan("EventsMonitoring.getActiveGapsForHero"));
-  },
-
-  getHeroPresenceStats(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    roles: Role[] = [],
-    accessPolicy: AccessPolicy,
-  ) {
-    return Effect.gen(function* () {
-      yield* eventAccess.getHero(
-        guildData.id,
-        eventId,
-        heroId,
-        roles,
-        accessPolicy,
-      );
-
-      return yield* presenceStats.get(guildData.id, eventId, heroId);
-    }).pipe(Effect.withSpan("EventsMonitoring.getHeroPresenceStats"));
-  },
-
-  getHeroRespawnConfig(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    roles: Role[] = [],
-    accessPolicy: AccessPolicy,
-  ) {
-    return Effect.gen(function* () {
-      yield* eventAccess.getHero(
-        guildData.id,
-        eventId,
-        heroId,
-        roles,
-        accessPolicy,
-      );
-
-      return yield* respawn.getHeroRespawnConfig(guildData.id, eventId, heroId);
-    }).pipe(Effect.withSpan("EventsMonitoring.getHeroRespawnConfig"));
-  },
-
-  closeRespawnWindow(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    data: CloseRespawnWindowRequest,
-    actorMemberId: number,
-    roles: Role[],
-    accessPolicy: AccessPolicy,
-  ) {
-    return eventAccess
-      .getHero(guildData.id, eventId, heroId, roles, accessPolicy)
-      .pipe(
-        Effect.andThen(
-          respawnCommands.close(
-            guildData,
-            eventId,
-            heroId,
-            data,
-            actorMemberId,
-          ),
-        ),
-      );
-  },
-
-  openRespawnWindow(
-    guildData: { id: string },
-    eventId: string,
-    heroId: string,
-    data: OpenRespawnWindowRequest,
-    actorMemberId: number,
-    roles: Role[],
-    accessPolicy: AccessPolicy,
-  ) {
-    return eventAccess
-      .getHero(guildData.id, eventId, heroId, roles, accessPolicy)
-      .pipe(
-        Effect.andThen(
-          respawnCommands.open(guildData, eventId, heroId, data, actorMemberId),
-        ),
-      );
-  },
+  getHeroCoverageGaps: forHero(
+    gapReads.getHeroCoverageGaps,
+    "EventsMonitoring.getHeroCoverageGaps",
+  ),
+  getMapCoverageGaps: forMap(gapReads.getMapCoverageGaps),
+  getActiveGapForMap: forMap(gapReads.getActiveGapForMap),
+  getActiveGapsForHero: forHero(
+    gapReads.getActiveGapsForHero,
+    "EventsMonitoring.getActiveGapsForHero",
+  ),
+  getHeroPresenceStats: forHero(
+    (guild, eventId, heroId) => presenceStats.get(guild.id, eventId, heroId),
+    "EventsMonitoring.getHeroPresenceStats",
+  ),
+  getHeroRespawnConfig: forHero(
+    (guild, eventId, heroId) =>
+      respawn.getHeroRespawnConfig(guild.id, eventId, heroId),
+    "EventsMonitoring.getHeroRespawnConfig",
+  ),
+  closeRespawnWindow: forHero(respawnCommands.close),
+  openRespawnWindow: forHero(respawnCommands.open),
 });
 
 export type EventsMonitoring = ReturnType<typeof makeEventsMonitoring>;

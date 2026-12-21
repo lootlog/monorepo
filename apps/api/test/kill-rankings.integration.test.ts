@@ -186,7 +186,7 @@ test("filters before ranking and keeps all-time metadata with zero counts for an
       const persistence = makeKillStatsPersistence(db);
 
       const visible = yield* persistence.topMembersByType(
-        { guildId, OR: [{ npcType: NpcType.ELITE2, npcLvl: { lte: 150 } }] },
+        { guildId, npc: { npcType: NpcType.ELITE2, npcLevelMax: 150 } },
         1,
       );
 

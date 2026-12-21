@@ -15,11 +15,6 @@ import {
   NotificationScheduleIntervalType,
   NotificationScheduleStrategy,
   NotificationTriggerType,
-  type NotificationOwnerType as NotificationOwnerTypeValue,
-  type NotificationScheduleAnchor as NotificationScheduleAnchorValue,
-  type NotificationScheduleIntervalType as NotificationScheduleIntervalTypeValue,
-  type NotificationScheduleStrategy as NotificationScheduleStrategyValue,
-  type NotificationTriggerType as NotificationTriggerTypeValue,
 } from "@lootlog/schema/notifications";
 import {
   calculateFirstOccurrenceInTimeZone,
@@ -28,23 +23,23 @@ import {
 } from "#src/notifications/rules/notification-schedule-time";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 
-const MAX_NPCS_PER_RULE = 5;
+export const MAX_NPCS_PER_RULE = 5;
 
 const SYSTEM_RULE_NAME_PREFIX = "__system:";
 
 type RuleInput = CreateNotificationRuleRequest | UpdateNotificationRuleRequest;
 
 type ExistingRule = {
-  readonly triggerType: NotificationTriggerTypeValue;
+  readonly triggerType: NotificationTriggerType;
   readonly world: string | null;
   readonly name: string | null;
   readonly filters: JsonValue;
   readonly contentTemplate: string | null;
-  readonly scheduleStrategy: NotificationScheduleStrategyValue | null;
-  readonly scheduleAnchor: NotificationScheduleAnchorValue | null;
+  readonly scheduleStrategy: NotificationScheduleStrategy | null;
+  readonly scheduleAnchor: NotificationScheduleAnchor | null;
   readonly scheduleOffsetMinutes: number | null;
   readonly scheduledAt: Date | null;
-  readonly scheduleIntervalType: NotificationScheduleIntervalTypeValue | null;
+  readonly scheduleIntervalType: NotificationScheduleIntervalType | null;
   readonly scheduleIntervalValue: number | null;
   readonly scheduleWeekday: number | null;
   readonly scheduleTimeOfDay: string | null;
@@ -53,13 +48,6 @@ type ExistingRule = {
   readonly enabled: boolean;
   readonly dedupeWindowSeconds: number;
 };
-
-const firstNonNullish = <T>(
-  fallback: T,
-  ...values: Array<T | null | undefined>
-): T =>
-  values.find((value): value is T => value !== null && value !== undefined) ??
-  fallback;
 
 const requestedRuleName = (
   name: string | null | undefined,
@@ -74,18 +62,16 @@ const requestedRuleName = (
   return name ?? null;
 };
 
-const isScheduledMessage = (triggerType: NotificationTriggerTypeValue) =>
+const isScheduledMessage = (triggerType: NotificationTriggerType) =>
   triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
   triggerType === NotificationTriggerType.PERIODIC_DIGEST;
 
 const validateNpcSelection = (data: RuleInput) => {
-  const npcIds = new Set<number>();
+  const npcIds = new Set(data.npcIds);
 
   if (data.npcId !== undefined && data.npcId !== null) npcIds.add(data.npcId);
 
-  for (const npcId of data.npcIds ?? []) npcIds.add(npcId);
-
-  const templateIds = new Set(data.npcTemplateIds ?? []);
+  const templateIds = new Set(data.npcTemplateIds);
 
   if (npcIds.size + templateIds.size > MAX_NPCS_PER_RULE) {
     throw new InvalidRequestError({
@@ -125,29 +111,19 @@ const buildFilters = (data: RuleInput): JsonObject => {
   return filters;
 };
 
-const normalizeContentTemplate = (value?: string | null) => {
-  if (value === undefined || value === null) return null;
-  const trimmed = value.trim();
-
-  return trimmed.length > 0 ? trimmed : null;
-};
+const normalizeContentTemplate = (value?: string | null) =>
+  value?.trim() || null;
 
 const scheduleConfig = (
-  triggerType: NotificationTriggerTypeValue,
+  triggerType: NotificationTriggerType,
   data: RuleInput,
   existing?: ExistingRule,
 ) => {
-  if (isScheduledMessage(triggerType)) {
-    return {
-      scheduleStrategy: NotificationScheduleStrategy.FIXED_DATETIME,
-      scheduleAnchor: null,
-      scheduleOffsetMinutes: null,
-    };
-  }
-
   if (triggerType !== NotificationTriggerType.TIMER_BEFORE_SPAWN) {
     return {
-      scheduleStrategy: null,
+      scheduleStrategy: isScheduledMessage(triggerType)
+        ? NotificationScheduleStrategy.FIXED_DATETIME
+        : null,
       scheduleAnchor: null,
       scheduleOffsetMinutes: null,
     };
@@ -188,7 +164,7 @@ const scheduleConfig = (
 };
 
 const scheduleTimezone = (
-  ownerType: NotificationOwnerTypeValue,
+  ownerType: NotificationOwnerType,
   provided?: string | null,
   existing?: string | null,
 ) => {
@@ -221,7 +197,7 @@ const scheduledUntil = (data: RuleInput, existing?: ExistingRule) => {
 const firstScheduledOccurrence = (options: {
   readonly data: RuleInput;
   readonly existing?: ExistingRule;
-  readonly intervalType: NotificationScheduleIntervalTypeValue;
+  readonly intervalType: NotificationScheduleIntervalType;
   readonly timeOfDay: string | null;
   readonly weekday: number | null;
   readonly timezone: string | null;
@@ -258,8 +234,36 @@ const firstScheduledOccurrence = (options: {
   });
 };
 
+const scheduleInterval = (data: RuleInput, existing?: ExistingRule) => {
+  const intervalType =
+    data.scheduleIntervalType ??
+    existing?.scheduleIntervalType ??
+    NotificationScheduleIntervalType.ONCE;
+
+  const intervalValue =
+    intervalType === NotificationScheduleIntervalType.HOURLY
+      ? (data.scheduleIntervalValue ?? existing?.scheduleIntervalValue ?? null)
+      : null;
+
+  const weekday =
+    intervalType === NotificationScheduleIntervalType.WEEKLY
+      ? (data.scheduleWeekday ?? existing?.scheduleWeekday ?? null)
+      : null;
+
+  const timeOfDay = isRecurringScheduleInterval(intervalType)
+    ? (data.scheduleTimeOfDay ?? existing?.scheduleTimeOfDay ?? null)
+    : null;
+
+  const until =
+    intervalType === NotificationScheduleIntervalType.ONCE
+      ? null
+      : scheduledUntil(data, existing);
+
+  return { intervalType, intervalValue, weekday, timeOfDay, until };
+};
+
 const scheduledMessageFields = (
-  ownerType: NotificationOwnerTypeValue,
+  ownerType: NotificationOwnerType,
   data: RuleInput | null,
   existing?: ExistingRule,
 ) => {
@@ -275,42 +279,8 @@ const scheduledMessageFields = (
     };
   }
 
-  const intervalType = firstNonNullish(
-    NotificationScheduleIntervalType.ONCE,
-    data.scheduleIntervalType,
-    existing?.scheduleIntervalType,
-  );
-
-  const intervalValue =
-    intervalType === NotificationScheduleIntervalType.HOURLY
-      ? firstNonNullish<number | null>(
-          null,
-          data.scheduleIntervalValue,
-          existing?.scheduleIntervalValue,
-        )
-      : null;
-
-  const weekday =
-    intervalType === NotificationScheduleIntervalType.WEEKLY
-      ? firstNonNullish<number | null>(
-          null,
-          data.scheduleWeekday,
-          existing?.scheduleWeekday,
-        )
-      : null;
-
-  const timeOfDay = isRecurringScheduleInterval(intervalType)
-    ? firstNonNullish<string | null>(
-        null,
-        data.scheduleTimeOfDay,
-        existing?.scheduleTimeOfDay,
-      )
-    : null;
-
-  const until =
-    intervalType === NotificationScheduleIntervalType.ONCE
-      ? null
-      : scheduledUntil(data, existing);
+  const { intervalType, intervalValue, weekday, timeOfDay, until } =
+    scheduleInterval(data, existing);
 
   const timezone = scheduleTimezone(
     ownerType,
@@ -349,7 +319,7 @@ const scheduledMessageFields = (
 };
 
 export const createNotificationRuleValues = (
-  ownerType: NotificationOwnerTypeValue,
+  ownerType: NotificationOwnerType,
   ownerId: string,
   data: CreateNotificationRuleRequest,
 ) => {
@@ -404,7 +374,7 @@ const updatedFilters = (
 };
 
 export const updateNotificationRuleValues = (
-  ownerType: NotificationOwnerTypeValue,
+  ownerType: NotificationOwnerType,
   existing: ExistingRule,
   data: UpdateNotificationRuleRequest,
 ) => {

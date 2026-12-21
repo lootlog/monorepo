@@ -1,11 +1,9 @@
-import { HttpErrorResponse } from "@lootlog/protocol/http/errors";
 import {
-  HttpApiEndpoint,
-  HttpApiGroup,
-  HttpApiSchema,
-  OpenApi,
-} from "effect/http-api";
-import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
+  apiGroup,
+  BearerSecurityMiddleware,
+  httpErrors,
+} from "#src/contracts/api-shared";
+import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   GlobalChatChannelQuery,
   GlobalChatMessageParams,
@@ -21,18 +19,12 @@ import {
   SendGlobalChatMessageRequest,
 } from "./schemas.js";
 
-const forbidden = HttpErrorResponse.pipe(HttpApiSchema.status(403));
-
-const notFound = HttpErrorResponse.pipe(HttpApiSchema.status(404));
-
-export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
+export class GlobalChatGroup extends apiGroup("globalChat")
   .add(
     HttpApiEndpoint.get("getGlobalChatWorlds", "/global-chat/worlds", {
       success: GlobalChatWorldsResponse,
-      error: forbidden,
+      error: httpErrors(403),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "getGlobalChatWorlds")
       .annotate(OpenApi.Summary, "Get global chat worlds")
       .annotate(
         OpenApi.Description,
@@ -41,10 +33,8 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
     HttpApiEndpoint.get("getGlobalChatMessages", "/global-chat/messages", {
       query: GlobalChatMessagesQuery,
       success: GlobalChatMessagesResponse,
-      error: [forbidden, notFound],
+      error: httpErrors(403, 404),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "getGlobalChatMessages")
       .annotate(OpenApi.Summary, "Get global chat messages")
       .annotate(
         OpenApi.Description,
@@ -53,14 +43,8 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
     HttpApiEndpoint.post("sendGlobalChatMessage", "/global-chat/messages", {
       payload: SendGlobalChatMessageRequest,
       success: GlobalChatMessageResponse.pipe(HttpApiSchema.status(201)),
-      error: [
-        forbidden,
-        notFound,
-        HttpErrorResponse.pipe(HttpApiSchema.status(429)),
-      ],
+      error: httpErrors(403, 404, 429),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "sendGlobalChatMessage")
       .annotate(OpenApi.Summary, "Send global chat message")
       .annotate(
         OpenApi.Description,
@@ -73,11 +57,9 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
         params: GlobalChatMessageParams,
         query: GlobalChatChannelQuery,
         success: HttpApiSchema.Empty(204),
-        error: [forbidden, notFound],
+        error: httpErrors(403, 404),
       },
     )
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "deleteGlobalChatMessage")
       .annotate(OpenApi.Summary, "Delete global chat message")
       .annotate(
         OpenApi.Description,
@@ -88,10 +70,8 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
     HttpApiEndpoint.put("pinGlobalChatMessage", "/global-chat/pinned-message", {
       payload: PinGlobalChatMessageRequest,
       success: GlobalChatMessageResponse,
-      error: [forbidden, notFound],
+      error: httpErrors(403, 404),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "pinGlobalChatMessage")
       .annotate(OpenApi.Summary, "Pin global chat message")
       .annotate(
         OpenApi.Description,
@@ -103,11 +83,9 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
       {
         query: GlobalChatChannelQuery,
         success: HttpApiSchema.Empty(204),
-        error: [forbidden, notFound],
+        error: httpErrors(403, 404),
       },
     )
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "unpinGlobalChatMessage")
       .annotate(OpenApi.Summary, "Unpin global chat message")
       .annotate(
         OpenApi.Description,
@@ -115,10 +93,8 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
       ),
     HttpApiEndpoint.get("getGlobalChatMutes", "/global-chat/mutes", {
       success: GlobalChatMutesResponse,
-      error: forbidden,
+      error: httpErrors(403),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "getGlobalChatMutes")
       .annotate(OpenApi.Summary, "Get global chat mutes")
       .annotate(
         OpenApi.Description,
@@ -127,10 +103,8 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
     HttpApiEndpoint.post("muteGlobalChatSender", "/global-chat/mutes", {
       payload: MuteGlobalChatSenderRequest,
       success: GlobalChatMuteResponse.pipe(HttpApiSchema.status(201)),
-      error: [forbidden, notFound],
+      error: httpErrors(403, 404),
     })
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "muteGlobalChatSender")
       .annotate(OpenApi.Summary, "Mute global chat sender")
       .annotate(
         OpenApi.Description,
@@ -142,11 +116,9 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
       {
         params: GlobalChatMuteParams,
         success: HttpApiSchema.Empty(204),
-        error: [forbidden, notFound],
+        error: httpErrors(403, 404),
       },
     )
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "unmuteGlobalChatSender")
       .annotate(OpenApi.Summary, "Unmute global chat sender")
       .annotate(
         OpenApi.Description,
@@ -159,14 +131,13 @@ export class GlobalChatGroup extends HttpApiGroup.make("globalChat")
         params: GlobalChatMessageParams,
         query: GlobalChatChannelQuery,
         success: HttpApiSchema.Empty(204),
-        error: [forbidden, notFound],
+        error: httpErrors(403, 404),
       },
     )
-      .middleware(BearerSecurityMiddleware)
-      .annotate(OpenApi.Identifier, "unmuteGlobalChatMessageSender")
       .annotate(OpenApi.Summary, "Unmute global chat message sender")
       .annotate(
         OpenApi.Description,
         "Lift the mute of the sender of a kept message; 404 when the sender is not muted; global chat admins only",
       ),
-  ) {}
+  )
+  .middleware(BearerSecurityMiddleware) {}

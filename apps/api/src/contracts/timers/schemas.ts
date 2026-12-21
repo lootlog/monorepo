@@ -26,15 +26,15 @@ const TimerNpc = Schema.Struct({
   wt: Schema.String,
   lvl: FiniteNumber,
   type: NpcTypeSchema,
-  icon: Schema.Union([Schema.String, Schema.Null]),
+  icon: Schema.NullOr(Schema.String),
   margonemType: Schema.String,
 });
 
 const TimerActorCharacter = Schema.Struct({
   name: Schema.String,
-  prof: Schema.Union([ProfessionSchema, Schema.Null]),
-  icon: Schema.Union([Schema.String, Schema.Null]),
-  lvl: Schema.Union([FiniteNumber, Schema.Null]),
+  prof: Schema.NullOr(ProfessionSchema),
+  icon: Schema.NullOr(Schema.String),
+  lvl: Schema.NullOr(FiniteNumber),
   characterId: FiniteNumber,
   accountId: FiniteNumber,
 });
@@ -42,11 +42,7 @@ const TimerActorCharacter = Schema.Struct({
 export const TimerActorCharacterInput = Schema.Struct({
   accountId: NonEmptyString,
   characterId: NonEmptyString,
-  name: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  name: NonEmptyString.check(Schema.isMaxLength(50)),
   prof: Schema.optionalKey(Schema.String),
   icon: Schema.optionalKey(Schema.String),
   lvl: Schema.optionalKey(PositiveSafeInteger),
@@ -65,7 +61,7 @@ export const TimerResponse = Schema.Struct({
   wasReset: Schema.Boolean,
   member: Schema.optionalKey(MemberProfile),
   actorCharacter: Schema.optionalKey(TimerActorCharacter),
-  deletedAt: Schema.optionalKey(Schema.Union([DateTimeString, Schema.Null])),
+  deletedAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
   entranceClosesAt: Schema.optionalKey(
     Schema.NullOr(DateTimeString).annotate({
       description:
@@ -88,8 +84,8 @@ export const TimerHistoryResponse = Schema.Struct({
   action: Schema.Literals(["CREATE", "RESET", "DELETE", "RESTORE"]),
   member: MemberProfile,
   actorCharacter: Schema.optionalKey(TimerActorCharacter),
-  minSpawnTime: Schema.Union([DateTimeString, Schema.Null]),
-  maxSpawnTime: Schema.Union([DateTimeString, Schema.Null]),
+  minSpawnTime: Schema.NullOr(DateTimeString),
+  maxSpawnTime: Schema.NullOr(DateTimeString),
   canRestore: Schema.Boolean.annotate({
     description:
       "Whether this entry can restore a deleted timer or undo the latest timer reset.",
@@ -109,8 +105,8 @@ const TimerNpcSearchResult = Schema.Struct({
   location: Schema.String,
   wt: Schema.Union([Schema.String, FiniteNumber]),
   icon: Schema.String,
-  latestRespBaseSeconds: Schema.Union([FiniteNumber, Schema.Null]),
-  latestRespawnRandomness: Schema.Union([FiniteNumber, Schema.Null]),
+  latestRespBaseSeconds: Schema.NullOr(FiniteNumber),
+  latestRespawnRandomness: Schema.NullOr(FiniteNumber),
 }).annotate({ identifier: "SearchTimersNpcResponseDto" });
 
 export type CreateAutoTimerRequest = typeof CreateAutoTimerRequest.Type;
@@ -122,9 +118,7 @@ export const HeroTrackerEntranceSecondsLeft = FiniteNumber.check(
 
 export const CreateAutoTimerRequest = Schema.Struct({
   respBaseSeconds: FiniteNumber.check(
-    Schema.isGreaterThanOrEqualTo(MIN_RESP_BASE_SECONDS).annotate({
-      expected: `a value greater than or equal to ${MIN_RESP_BASE_SECONDS}`,
-    }),
+    Schema.isGreaterThanOrEqualTo(MIN_RESP_BASE_SECONDS),
   ),
   respawnRandomness: Schema.optionalKey(FiniteNumber),
   customMinSpawnTime: Schema.optionalKey(DateTimeString),
@@ -221,24 +215,12 @@ export const ResetTimerRequest = Schema.Struct({
 export type CreateManualTimerRequest = typeof CreateManualTimerRequest.Type;
 
 export const CreateManualTimerRequest = Schema.Struct({
-  name: NonEmptyString.check(
-    Schema.isMaxLength(50).annotate({
-      expected: "a value with a length of at most 50",
-    }),
-  ),
+  name: NonEmptyString.check(Schema.isMaxLength(50)),
   minSeconds: Schema.optionalKey(
-    FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(1).annotate({
-        expected: "a value greater than or equal to 1",
-      }),
-    ),
+    FiniteNumber.check(Schema.isGreaterThanOrEqualTo(1)),
   ),
   maxSeconds: Schema.optionalKey(
-    FiniteNumber.check(
-      Schema.isGreaterThanOrEqualTo(1).annotate({
-        expected: "a value greater than or equal to 1",
-      }),
-    ),
+    FiniteNumber.check(Schema.isGreaterThanOrEqualTo(1)),
   ),
   lvl: Schema.optionalKey(FiniteNumber),
   prof: Schema.optionalKey(Schema.String),
@@ -300,12 +282,8 @@ export const TimerOrganizationPath = Schema.Struct({
 
 const MAX_TIMER_NPC_ID = 2_147_483_647;
 
-const TimerNpcId = Schema.Number.check(
-  Schema.isInt().annotate({ expected: "an integer" }),
-).check(
-  Schema.isBetween({ minimum: 1, maximum: MAX_TIMER_NPC_ID }).annotate({
-    expected: `a value between 1 and ${MAX_TIMER_NPC_ID}`,
-  }),
+const TimerNpcId = Schema.Number.check(Schema.isInt()).check(
+  Schema.isBetween({ minimum: 1, maximum: MAX_TIMER_NPC_ID }),
 );
 
 export type TimerNpcSearchQuery = typeof TimerNpcSearchQuery.Type;

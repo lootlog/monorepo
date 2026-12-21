@@ -1,13 +1,6 @@
+import { namedForeignKey, timestampMs, createdAt } from "./table-columns.js";
 import type { DiscordGuildSyncState } from "@lootlog/schema/discord";
-import {
-  foreignKey,
-  index,
-  jsonb,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import { guildTable } from "./organization.schema.js";
 
 export const discordGuildChannelDeletedOutboxTable = pgTable(
@@ -17,17 +10,16 @@ export const discordGuildChannelDeletedOutboxTable = pgTable(
     guildId: text("guildId").notNull(),
     channelId: text("channelId").notNull(),
     syncState: jsonb("syncState").$type<DiscordGuildSyncState>().notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "DiscordGuildChannelDeletedOutbox_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "DiscordGuildChannelDeletedOutbox_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
     index("DiscordGuildChannelDeletedOutbox_lastAttemptAt_id_idx").on(
       table.lastAttemptAt.asc().nullsFirst(),
       table.id.asc(),

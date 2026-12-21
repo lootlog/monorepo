@@ -106,7 +106,7 @@ describe("organization workspace HTTP error responses", () => {
       );
 
       const response = await respondThroughApi(services, (client) =>
-        client.reservations
+        client
           .createReservation({
             params: { guildId: "guild-a", spotId: "driady" },
             payload: {
@@ -145,7 +145,7 @@ describe("organization workspace HTTP error responses", () => {
     );
 
     const response = await respondThroughApi(services, (client) =>
-      client.roles
+      client
         .getGuildRoles({
           params: { guildId: "guild-a" },
           responseMode: "response-only",

@@ -354,8 +354,8 @@ export const makeEventCatalogMutations = (
     deleteMap: Effect.fn("deleteEventMap")(function* (
       guild: { id: string },
       eventId: string,
-      heroId: string,
       mapId: string,
+      heroId: string,
     ) {
       if (!(yield* findMap(guild.id, eventId, heroId, mapId)))
         return yield* new ResourceNotFoundError("Map not found");

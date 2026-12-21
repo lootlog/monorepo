@@ -1,3 +1,9 @@
+import {
+  timestampMs,
+  timestampWithZone,
+  updatedAt,
+  auditTimestamps,
+} from "./table-columns.js";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -9,7 +15,6 @@ import {
   primaryKey,
   serial,
   text,
-  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { gameVersionEnum } from "./loot.schema.js";
@@ -32,15 +37,12 @@ export const userCharactersLootlogSettingsTable = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex(
       "UserCharactersLootlogSettings_userId_accountId_characterId_key",
-    ).on(table["userId"], table["accountId"], table["characterId"]),
+    ).on(table.userId, table.accountId, table.characterId),
   ],
 );
 
@@ -58,12 +60,9 @@ export const userSettingsTable = pgTable(
       .default(sql`'{}'::text[]`)
       .notNull(),
     theme: text("theme").default("default").notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
-  (table) => [uniqueIndex("UserSettings_userId_key").on(table["userId"])],
+  (table) => [uniqueIndex("UserSettings_userId_key").on(table.userId)],
 );
 
 export const characterAuraTable = pgTable(
@@ -74,7 +73,7 @@ export const characterAuraTable = pgTable(
     characterId: text("characterId").notNull(),
     userId: text("userId").notNull(),
     auraId: text("auraId").notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    updatedAt: updatedAt(),
   },
   (table) => [
     primaryKey({
@@ -88,7 +87,7 @@ export const characterAuraTable = pgTable(
 export const userCharacterAuraGrantTable = pgTable("UserCharacterAuraGrant", {
   userId: text("userId").notNull().primaryKey(),
   grantedByUserId: text("grantedByUserId").notNull(),
-  grantedAt: timestamp("grantedAt", { mode: "date", precision: 3 }).notNull(),
+  grantedAt: timestampMs("grantedAt").notNull(),
 });
 
 export const userPersonalCharacterAuraGrantTable = pgTable(
@@ -97,7 +96,7 @@ export const userPersonalCharacterAuraGrantTable = pgTable(
     userId: text("userId").notNull(),
     auraId: text("auraId").notNull(),
     grantedByUserId: text("grantedByUserId").notNull(),
-    grantedAt: timestamp("grantedAt", { mode: "date", precision: 3 }).notNull(),
+    grantedAt: timestampMs("grantedAt").notNull(),
   },
   (table) => [
     primaryKey({
@@ -113,10 +112,7 @@ export const userMargonemAccountTable = pgTable(
     userId: text("userId").notNull(),
     gameVersion: gameVersionEnum("gameVersion").default("pl").notNull(),
     accountId: text("accountId").notNull(),
-    verifiedAt: timestamp("verifiedAt", {
-      mode: "date",
-      precision: 3,
-    }).notNull(),
+    verifiedAt: timestampMs("verifiedAt").notNull(),
   },
   (table) => [
     primaryKey({
@@ -139,17 +135,11 @@ export const userThemeTable = pgTable(
     name: text("name").notNull(),
     definition: jsonb("definition").notNull(),
     shareToken: text("shareToken"),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
-    index("UserTheme_userId_createdAt_idx").on(
-      table["userId"],
-      table["createdAt"],
-    ),
-    uniqueIndex("UserTheme_shareToken_key").on(table["shareToken"]),
+    index("UserTheme_userId_createdAt_idx").on(table.userId, table.createdAt),
+    uniqueIndex("UserTheme_shareToken_key").on(table.shareToken),
   ],
 );
 
@@ -165,22 +155,19 @@ export const userSettingDocumentTable = pgTable(
       .default(sql`'{}'::jsonb`)
       .notNull(),
     schemaVersion: integer("schemaVersion").default(1).notNull(),
-    createdAt: timestamp("createdAt", { mode: "date", precision: 3 })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updatedAt", { mode: "date", precision: 3 }).notNull(),
+    ...auditTimestamps(),
   },
   (table) => [
     uniqueIndex("UserSettingDocument_userId_domain_scopeType_scopeId_key").on(
-      table["userId"],
-      table["domain"],
-      table["scopeType"],
-      table["scopeId"],
+      table.userId,
+      table.domain,
+      table.scopeType,
+      table.scopeId,
     ),
     index("UserSettingDocument_userId_scopeType_scopeId_idx").on(
-      table["userId"],
-      table["scopeType"],
-      table["scopeId"],
+      table.userId,
+      table.scopeType,
+      table.scopeId,
     ),
   ],
 );
@@ -193,18 +180,10 @@ export const userWrappedTable = pgTable(
     payload: jsonb("payload").notNull(),
     title: text("title"),
     titleShownInGame: boolean("titleShownInGame").default(false).notNull(),
-    computedAt: timestamp("computedAt", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }).notNull(),
+    computedAt: timestampWithZone("computedAt").notNull(),
     style: text("style"),
     shareToken: text("shareToken"),
-    sharedAt: timestamp("sharedAt", {
-      mode: "date",
-      precision: 3,
-      withTimezone: true,
-    }),
+    sharedAt: timestampWithZone("sharedAt"),
   },
   (table) => [
     primaryKey({

@@ -65,7 +65,7 @@ const guildKillBuckets = (periodStart: Date) => {
     .as("kills");
 };
 
-export type GuildKillSource = ReturnType<typeof guildKillBuckets>;
+type GuildKillSource = ReturnType<typeof guildKillBuckets>;
 
 export const guildKillSource = (periodStart?: Date): GuildKillSource =>
   periodStart
@@ -74,3 +74,14 @@ export const guildKillSource = (periodStart?: Date): GuildKillSource =>
         .select(getTableColumns(guildKillTotalTable))
         .from(guildKillTotalTable)
         .as("kills");
+
+export const npcFields = (
+  source: GuildKillSource | MemberKillSource | UserKillSource,
+) => ({
+  npcId: source.npcId,
+  npcName: source.npcName,
+  npcType: source.npcType,
+  npcLvl: source.npcLvl,
+  npcProf: source.npcProf,
+  npcIcon: source.npcIcon,
+});

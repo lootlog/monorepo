@@ -192,7 +192,7 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response = yield* client.notifications.triggerUserTargetTest({
+          const response = yield* client.triggerUserTargetTest({
             params: { targetId: 1 },
             responseMode: "response-only",
           });
@@ -235,7 +235,7 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response = yield* client.events.closeRespawnWindow({
+          const response = yield* client.closeRespawnWindow({
             params: {
               guildId: "guild-1",
               eventId: "event-1",
@@ -314,7 +314,7 @@ describe("domain errors across the HTTP boundary", () => {
             ),
           );
 
-          const response = yield* client.timers.restoreTimerFromHistory({
+          const response = yield* client.restoreTimerFromHistory({
             params: { guildId: "guild-1", historyEntryId: "1" },
             responseMode: "response-only",
           });

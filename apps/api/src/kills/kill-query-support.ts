@@ -1,13 +1,11 @@
 import { buildLootVisibilityCacheRoles } from "#src/loots/loot-visibility-cache";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 import type { Effect, Schema } from "effect";
 import type { GuildRole } from "#src/members/member-access-query";
 import type { roleTable } from "#src/database/drizzle/organization.schema";
 import type { StaleJson } from "#src/redis/stale-json-cache";
-import type { KillStatsFilter } from "./kill-stats.repository.js";
 
 export type KillQueryRole = typeof roleTable.$inferSelect;
 
@@ -36,26 +34,6 @@ export const buildKillQueryCacheKey = <Params extends object>(
   params: Params,
 ) => `kill-stats:${scope}:${ownerId}:${stableJsonCacheKey(params)}`;
 
-export const buildNpcLevelFilter = (
-  npcLevelMin?: number,
-  npcLevelMax?: number,
-) => {
-  const normalizedMin =
-    npcLevelMin && npcLevelMin > 0 ? npcLevelMin : undefined;
-
-  const normalizedMax =
-    npcLevelMax && npcLevelMax > 0 ? npcLevelMax : undefined;
-
-  return normalizedMin === undefined && normalizedMax === undefined
-    ? {}
-    : {
-        npcLvl: {
-          ...(normalizedMin !== undefined && { gte: normalizedMin }),
-          ...(normalizedMax !== undefined && { lte: normalizedMax }),
-        },
-      };
-};
-
 export const readableRoles = <Role extends GuildRole>(
   roles: ReadonlyArray<Role>,
 ) =>
@@ -66,30 +44,7 @@ export const readableRoles = <Role extends GuildRole>(
 export const visibilityFilter = (
   accessPolicy: AccessPolicy,
   roles: ReadonlyArray<GuildRole>,
-): KillStatsFilter => {
-  if (accessPolicy.allows(Capability.OWNER)) return {};
-
-  if (roles.length === 0) return { npcType: { in: [] } };
-
-  return {
-    OR: roles.map((role) => ({
-      AND: [
-        { npcLvl: { gte: Number(role.lvlRangeFrom ?? 0) } },
-        { npcLvl: { lte: Number(role.lvlRangeTo ?? 500) } },
-        ...(!role.permissions.includes(Capability.LOOTLOG_LOOTS_TITANS_READ)
-          ? [{ npcType: { not: NpcType.TITAN } } as const]
-          : []),
-        ...(!role.permissions.includes(Capability.LOOTLOG_LOOTS_HEROES_READ)
-          ? [
-              {
-                npcType: { notIn: [NpcType.HERO, NpcType.EVENT_HERO] },
-              } as const,
-            ]
-          : []),
-      ],
-    })),
-  };
-};
+) => (accessPolicy.allows(Capability.OWNER) ? {} : { roles });
 
 export const visibilityCacheScope = (
   accessPolicy: AccessPolicy,
@@ -109,7 +64,6 @@ export const cachedKillQuery = <
   readonly cache: KillQueryCache;
   readonly key: string;
   readonly scopes: readonly string[];
-  readonly label: string;
   readonly schema: S;
   readonly load: Effect.Effect<S["Type"], unknown>;
 }) =>

@@ -238,46 +238,30 @@ export const makeNotificationsEvents = (options: {
             });
 
             if (visibleGuildIds.length === 0) return;
-            yield* Effect.forEach(
-              rule.targets,
-              ({ target }) => {
-                if (!target.active || !target.canSend) return Effect.void;
-                const title = WATCHED_ITEM_DROPPED_TITLE;
 
-                const message = watchedItemDroppedMessage(
+            yield* scheduleInstantJobs(
+              [rule],
+              {
+                sourceEntityType: "loot",
+                sourceEntityId: String(event.lootId),
+                sourceEventId: `loot:${event.lootId}`,
+              },
+              undefined,
+              () => ({
+                title: WATCHED_ITEM_DROPPED_TITLE,
+                message: watchedItemDroppedMessage(
                   event.world,
                   visibleGuildIds
                     .map((guildId) => guildNames.get(guildId))
                     .filter(Boolean)
                     .join(", "),
                   watchedItem.itemName,
-                );
-
-                return options.scheduler
-                  .create({
-                    notificationRule: rule,
-                    target,
-                    jobKind: NotificationJobKind.INSTANT,
-                    scheduledFor: new Date(),
-                    sourceEntityType: "loot",
-                    sourceEntityId: String(event.lootId),
-                    sourceEventId: `loot:${event.lootId}`,
-                    payloadSnapshot: {
-                      title,
-                      message,
-                      world: event.world,
-                      itemId: watchedItem.itemId,
-                      itemName: watchedItem.itemName,
-                      guildIds: visibleGuildIds,
-                    },
-                  })
-                  .pipe(
-                    Effect.flatMap((job) =>
-                      job ? options.scheduler.enqueue(job.id, 0) : Effect.void,
-                    ),
-                  );
-              },
-              { concurrency: "unbounded", discard: true },
+                ),
+                world: event.world,
+                itemId: watchedItem.itemId,
+                itemName: watchedItem.itemName,
+                guildIds: visibleGuildIds,
+              }),
             );
           });
 
@@ -293,6 +277,16 @@ export const makeNotificationsEvents = (options: {
       );
     },
   );
+
+  const guildButtons = (guildId: string) =>
+    options.webAppUrl
+      ? [
+          {
+            label: "Otwórz w Lootlogu",
+            url: new URL(`/${guildId}`, options.webAppUrl).toString(),
+          },
+        ]
+      : undefined;
 
   const handleLootCreated = Effect.fn("notifications.events.lootCreated")(
     function* (event: LootCreatedNotificationEventV2) {
@@ -311,27 +305,20 @@ export const makeNotificationsEvents = (options: {
             );
 
             const matchingRules = rules.filter((rule) => {
-              const filters = parseNotificationFilters(rule.filters);
+              const { rarities, npcTypes } = parseNotificationFilters(
+                rule.filters,
+              );
 
-              if (filters.rarities && filters.rarities.length > 0) {
-                const rarityMatch = (event.itemRarities ?? []).some(
-                  (rarity) =>
-                    rarity !== null && filters.rarities?.includes(rarity),
-                );
-
-                if (!rarityMatch) return false;
-              }
-
-              if (filters.npcTypes && filters.npcTypes.length > 0) {
-                const npcMatch = event.npcs.some(
-                  (npc) =>
-                    npc.type !== null && filters.npcTypes?.includes(npc.type),
-                );
-
-                if (!npcMatch) return false;
-              }
-
-              return true;
+              return (
+                (!rarities?.length ||
+                  event.itemRarities?.some(
+                    (rarity) => rarity !== null && rarities.includes(rarity),
+                  )) &&
+                (!npcTypes?.length ||
+                  event.npcs.some(
+                    (npc) => npc.type !== null && npcTypes.includes(npc.type),
+                  ))
+              );
             });
 
             if (matchingRules.length === 0) return;
@@ -342,14 +329,7 @@ export const makeNotificationsEvents = (options: {
 
             const worldSafe = escapeDiscordMarkdown(event.world);
 
-            const buttons = options.webAppUrl
-              ? [
-                  {
-                    label: "Otwórz w Lootlogu",
-                    url: new URL(`/${guildId}`, options.webAppUrl).toString(),
-                  },
-                ]
-              : undefined;
+            const buttons = guildButtons(guildId);
 
             yield* scheduleInstantJobs(
               matchingRules,
@@ -387,21 +367,21 @@ export const makeNotificationsEvents = (options: {
     },
   );
 
-  type GuildWorldRule = Effect.Success<
+  type InstantRule = Effect.Success<
     ReturnType<NotificationEventStore["guildWorldRules"]>
   >[number];
 
   const scheduleInstantJobs = (
-    rules: ReadonlyArray<GuildWorldRule>,
+    rules: ReadonlyArray<InstantRule>,
     source: {
       readonly sourceEntityType: string;
       readonly sourceEntityId: string;
       readonly sourceEventId: string;
     },
-    now: number,
+    now: number | undefined,
     payload: (
-      rule: GuildWorldRule,
-      target: GuildWorldRule["targets"][number]["target"],
+      rule: InstantRule,
+      target: InstantRule["targets"][number]["target"],
     ) => Parameters<NotificationJobScheduler["create"]>[0]["payloadSnapshot"],
   ) =>
     Effect.forEach(
@@ -416,7 +396,7 @@ export const makeNotificationsEvents = (options: {
             notificationRule: rule,
             target,
             jobKind: NotificationJobKind.INSTANT,
-            scheduledFor: new Date(now),
+            scheduledFor: now === undefined ? new Date() : new Date(now),
             ...source,
             payloadSnapshot: payload(rule, target),
           })
@@ -552,14 +532,7 @@ export const makeNotificationsEvents = (options: {
     const safeOrganizer = escapeDiscordMarkdown(event.organizerName);
     const safeWorld = escapeDiscordMarkdown(event.world);
 
-    const buttons = options.webAppUrl
-      ? [
-          {
-            label: "Otwórz w Lootlogu",
-            url: new URL(`/${event.guildId}`, options.webAppUrl).toString(),
-          },
-        ]
-      : undefined;
+    const buttons = guildButtons(event.guildId);
 
     yield* scheduleInstantJobs(
       rules,

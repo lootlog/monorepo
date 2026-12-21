@@ -12,7 +12,6 @@ import {
 import type { KillStatsPersistence } from "./kill-stats.repository.js";
 import {
   buildKillQueryCacheKey,
-  buildNpcLevelFilter,
   cachedKillQuery,
   type KillQueryCache,
   type KillQueryRole,
@@ -47,17 +46,12 @@ export const makeMemberKillQuery =
       const filter = {
         guildId,
         memberId,
-        ...(query.npcTypes &&
-          query.npcTypes.length > 0 && {
-            npcType: { in: query.npcTypes },
-          }),
-        ...(query.world && { world: query.world }),
-        ...(query.search && {
-          npcName: { contains: query.search, mode: "insensitive" as const },
-        }),
-        ...buildNpcLevelFilter(query.npcLevelMin, query.npcLevelMax),
+        npc: {
+          ...query,
+          npcTypes: query.npcTypes?.length ? query.npcTypes : undefined,
+        },
         ...visibility,
-        ...(periodStart && { periodStart: { gte: periodStart } }),
+        periodStart,
       };
 
       return yield* decodeNpcKillPageCursor(cursor, filters).pipe(
@@ -72,7 +66,6 @@ export const makeMemberKillQuery =
               limit,
               visibility: visibilityCacheScope(accessPolicy, visibleRoles),
             }),
-            label: "member kills",
             schema: Schema.NullOr(MemberKillsResponse),
             load: Effect.gen(function* () {
               const member = yield* persistence.findMember(guildId, memberId);
@@ -85,12 +78,7 @@ export const makeMemberKillQuery =
               const page = toNpcKillPage(npcs, limit, filters, undefined);
 
               return {
-                member: {
-                  id: member.id,
-                  name: member.name,
-                  avatar: member.avatar,
-                  userId: member.userId,
-                },
+                member,
                 overview: { totalParticipations, participationsByType },
                 npcs: page.items,
                 total,

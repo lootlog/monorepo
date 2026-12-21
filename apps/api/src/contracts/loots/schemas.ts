@@ -92,9 +92,9 @@ const LootStatsTopNpcs = Schema.Array(
   Schema.Struct({
     npcId: FiniteNumber,
     name: Schema.String,
-    type: Schema.Union([NpcTypeSchema, Schema.Null]),
-    lvl: Schema.Union([FiniteNumber, Schema.Null]),
-    icon: Schema.Union([Schema.String, Schema.Null]),
+    type: Schema.NullOr(NpcTypeSchema),
+    lvl: Schema.NullOr(FiniteNumber),
+    icon: Schema.NullOr(Schema.String),
     count: FiniteNumber,
     byRarity: Schema.Record(Schema.String, FiniteNumber),
   }),
@@ -129,7 +129,7 @@ const LootStatsBody = Schema.Struct({
     Schema.Struct({
       memberId: FiniteNumber,
       name: Schema.String,
-      avatar: Schema.Union([Schema.String, Schema.Null]),
+      avatar: Schema.NullOr(Schema.String),
       userId: Schema.String,
       count: FiniteNumber,
       byRarity: Schema.Record(Schema.String, FiniteNumber),
@@ -175,8 +175,8 @@ export const UserLootStatsResponse = Schema.Struct({
       npc: Schema.Struct({
         id: FiniteNumber,
         name: Schema.String,
-        lvl: Schema.Union([FiniteNumber, Schema.Null]),
-        icon: Schema.Union([Schema.String, Schema.Null]),
+        lvl: Schema.NullOr(FiniteNumber),
+        icon: Schema.NullOr(Schema.String),
       }),
       count: FiniteNumber,
       caught: FiniteNumber,
@@ -196,8 +196,8 @@ export const UserLootStatsResponse = Schema.Struct({
       npc: Schema.Struct({
         id: FiniteNumber,
         name: Schema.String,
-        lvl: Schema.Union([FiniteNumber, Schema.Null]),
-        icon: Schema.Union([Schema.String, Schema.Null]),
+        lvl: Schema.NullOr(FiniteNumber),
+        icon: Schema.NullOr(Schema.String),
       }),
       kills: FiniteNumber,
       legends: FiniteNumber,
@@ -208,17 +208,15 @@ export const UserLootStatsResponse = Schema.Struct({
 
 export type ResolvedLootItemResponse = typeof ResolvedLootItemResponse.Type;
 
-export const ResolvedLootItemResponse = Schema.Union([
-  LootItem,
-  Schema.Null,
-]).annotate({ identifier: "NullableLootItemResponseDto" });
+export const ResolvedLootItemResponse = Schema.NullOr(LootItem).annotate({
+  identifier: "NullableLootItemResponseDto",
+});
 
 export type LootDetailResponse = typeof LootDetailResponse.Type;
 
-export const LootDetailResponse = Schema.Union([
-  LootRecord,
-  Schema.Null,
-]).annotate({ identifier: "NullableLootResponseDto" });
+export const LootDetailResponse = Schema.NullOr(LootRecord).annotate({
+  identifier: "NullableLootResponseDto",
+});
 
 export type CreateLootRequest = typeof CreateLootRequest.Type;
 
@@ -237,16 +235,8 @@ export const CreateLootRequest = Schema.Struct({
       own: Schema.optionalKey(FiniteNumber),
     }),
   )
-    .check(
-      Schema.isMinLength(1).annotate({
-        expected: "a value with a length of at least 1",
-      }),
-    )
-    .check(
-      Schema.isMaxLength(10).annotate({
-        expected: "a value with a length of at most 10",
-      }),
-    ),
+    .check(Schema.isMinLength(1))
+    .check(Schema.isMaxLength(10)),
   npcs: Schema.Array(
     Schema.Struct({
       id: FiniteNumber.annotate({
@@ -295,11 +285,7 @@ export const CreateLootRequest = Schema.Struct({
         }),
       ),
     }),
-  ).check(
-    Schema.isMinLength(1).annotate({
-      expected: "a value with a length of at least 1",
-    }),
-  ),
+  ).check(Schema.isMinLength(1)),
   players: Schema.Array(
     Schema.Struct({
       id: FiniteNumber,
@@ -310,11 +296,7 @@ export const CreateLootRequest = Schema.Struct({
       icon: NonEmptyString,
       hpp: Schema.optionalKey(FiniteNumber),
     }),
-  ).check(
-    Schema.isMinLength(1).annotate({
-      expected: "a value with a length of at least 1",
-    }),
-  ),
+  ).check(Schema.isMinLength(1)),
   world: WorldParam,
   gameVersion: GameVersionSchema.annotate({
     description:

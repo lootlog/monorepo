@@ -123,25 +123,18 @@ export const GUILD_LOOT_DROPPED_TITLE = "Nowy łup gildii";
 
 export const PARTY_GATHERING_CREATED_TITLE = "Nowa zbiórka";
 
-export const timerMaxSpawnReached = (npcLabel: string, world: string) =>
-  `${npcLabel} osiąga maksymalny czas spawnu na świecie ${world}.`;
-
-export const timerMaxSpawnIn = (
+export const timerNotificationMessage = (
   npcLabel: string,
   world: string,
+  maximum: boolean,
   minutes: number,
-) =>
-  `${npcLabel} osiągnie maksymalny czas spawnu na świecie ${world} za ${minutes} min.`;
+) => {
+  const window = maximum ? "maksymalny" : "minimalny";
 
-export const timerMinSpawnReached = (npcLabel: string, world: string) =>
-  `${npcLabel} osiąga minimalny czas spawnu na świecie ${world}.`;
-
-export const timerMinSpawnIn = (
-  npcLabel: string,
-  world: string,
-  minutes: number,
-) =>
-  `${npcLabel} osiągnie minimalny czas spawnu na świecie ${world} za ${minutes} min.`;
+  return minutes === 0
+    ? `${npcLabel} osiąga ${window} czas spawnu na świecie ${world}.`
+    : `${npcLabel} osiągnie ${window} czas spawnu na świecie ${world} za ${minutes} min.`;
+};
 
 export const scheduledMessageNotification = (ruleName: string) =>
   `Zaplanowana wiadomosc "${ruleName}".`;

@@ -18,6 +18,13 @@ import {
 } from "#src/database/drizzle/loot.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 
+const activeRecords = (guildId: string, ids: readonly number[]) =>
+  and(
+    eq(organizationLootRecordTable.guildId, guildId),
+    isNull(organizationLootRecordTable.archivedAt),
+    inArray(organizationLootRecordTable.lootId, [...ids]),
+  );
+
 export const makeLootRowReads = (
   database: Pick<typeof ApiDatabase.Service, "select">,
 ) => {
@@ -92,13 +99,7 @@ export const makeLootRowReads = (
         ),
       )
       .innerJoin(memberTable, eq(memberTable.id, lootSubmissionTable.memberId))
-      .where(
-        and(
-          eq(organizationLootRecordTable.guildId, guildId),
-          isNull(organizationLootRecordTable.archivedAt),
-          inArray(organizationLootRecordTable.lootId, [...ids]),
-        ),
-      );
+      .where(activeRecords(guildId, ids));
 
   const selectMapPlayers = (guildId: string, ids: ReadonlyArray<number>) =>
     database
@@ -123,13 +124,7 @@ export const makeLootRowReads = (
         playerSnapshotTable,
         eq(playerSnapshotTable.id, lootMapPlayerTable.playerSnapshotId),
       )
-      .where(
-        and(
-          eq(organizationLootRecordTable.guildId, guildId),
-          isNull(organizationLootRecordTable.archivedAt),
-          inArray(organizationLootRecordTable.lootId, [...ids]),
-        ),
-      )
+      .where(activeRecords(guildId, ids))
       .orderBy(
         asc(playerSnapshotTable.accountId),
         asc(playerSnapshotTable.characterId),
@@ -150,13 +145,7 @@ export const makeLootRowReads = (
           organizationLootRecordTable.id,
         ),
       )
-      .where(
-        and(
-          eq(organizationLootRecordTable.guildId, guildId),
-          isNull(organizationLootRecordTable.archivedAt),
-          inArray(organizationLootRecordTable.lootId, [...ids]),
-        ),
-      )
+      .where(activeRecords(guildId, ids))
       .groupBy(organizationLootRecordTable.lootId);
 
   const selectLikes = (guildId: string, ids: ReadonlyArray<number>) =>
@@ -177,13 +166,7 @@ export const makeLootRowReads = (
         ),
       )
       .innerJoin(memberTable, eq(memberTable.id, lootLikeTable.memberId))
-      .where(
-        and(
-          eq(organizationLootRecordTable.guildId, guildId),
-          isNull(organizationLootRecordTable.archivedAt),
-          inArray(organizationLootRecordTable.lootId, [...ids]),
-        ),
-      )
+      .where(activeRecords(guildId, ids))
       .orderBy(asc(lootLikeTable.createdAt), asc(lootLikeTable.memberId));
 
   const selectStandingDraws = (guildId: string, ids: ReadonlyArray<number>) =>
@@ -206,14 +189,7 @@ export const makeLootRowReads = (
           lootDrawTable.organizationLootRecordId,
         ),
       )
-      .where(
-        and(
-          eq(organizationLootRecordTable.guildId, guildId),
-          isNull(organizationLootRecordTable.archivedAt),
-          inArray(organizationLootRecordTable.lootId, [...ids]),
-          isNull(lootDrawTable.voidedAt),
-        ),
-      )
+      .where(and(activeRecords(guildId, ids), isNull(lootDrawTable.voidedAt)))
       .orderBy(asc(lootDrawTable.id));
 
   return {

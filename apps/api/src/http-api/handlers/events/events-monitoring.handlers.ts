@@ -5,12 +5,12 @@ import {
   HeroRespawnConfigResponse,
   NullableCoverageGapResponse,
 } from "#src/events/monitoring/event-monitoring-response.schema";
-import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
 import { Effect } from "effect";
 import type { EventDataOperations } from "#src/events/events.data-layer";
 import { eventRequirements } from "./events-authorization.js";
 import {
-  stringParameter,
+  encodeEvent,
+  encodeEventList,
   type EventEndpointBuilders,
   type EventEndpointHandlers,
 } from "./events-endpoint.js";
@@ -19,149 +19,67 @@ const { read, manage } = eventRequirements;
 
 export const eventMonitoringHandlers = (
   { event }: EventEndpointBuilders,
-  operations: Pick<EventDataOperations, "monitoring">,
+  { monitoring }: Pick<EventDataOperations, "monitoring">,
 ) =>
   ({
     getHeroCoverageGaps: ({ params }) =>
       event("getHeroCoverageGaps", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring
-            .getHeroCoverageGaps(
-              caller.guild,
-              eventId,
-              heroId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((values) =>
-                values.map((value) =>
-                  encodeUnknownResponse(HeroCoverageGapResponse, value),
-                ),
-              ),
-            ),
-        ),
+        monitoring
+          .getHeroCoverageGaps(caller, eventId, params.heroId)
+          .pipe(encodeEventList(HeroCoverageGapResponse)),
       ),
     getMapCoverageGaps: ({ params }) =>
       event("getMapCoverageGaps", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.mapId, "mapId"), (mapId) =>
-          operations.monitoring
-            .getMapCoverageGaps(
-              caller.guild,
-              eventId,
-              mapId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((values) =>
-                values.map((value) =>
-                  encodeUnknownResponse(CoverageGapResponse, value),
-                ),
-              ),
-            ),
-        ),
+        monitoring
+          .getMapCoverageGaps(caller, eventId, params.mapId)
+          .pipe(encodeEventList(CoverageGapResponse)),
       ),
     getActiveGapForMap: ({ params }) =>
       event("getActiveGapForMap", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.mapId, "mapId"), (mapId) =>
-          operations.monitoring
-            .getActiveGapForMap(
-              caller.guild,
-              eventId,
-              mapId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((value) =>
-                encodeUnknownResponse(NullableCoverageGapResponse, value),
-              ),
-            ),
-        ),
+        monitoring
+          .getActiveGapForMap(caller, eventId, params.mapId)
+          .pipe(encodeEvent(NullableCoverageGapResponse)),
       ),
     getActiveGapsForHero: ({ params }) =>
       event("getActiveGapsForHero", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring
-            .getActiveGapsForHero(
-              caller.guild,
-              eventId,
-              heroId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((values) =>
-                values.map((value) =>
-                  encodeUnknownResponse(CoverageGapResponse, value),
-                ),
-              ),
-            ),
-        ),
+        monitoring
+          .getActiveGapsForHero(caller, eventId, params.heroId)
+          .pipe(encodeEventList(CoverageGapResponse)),
       ),
     getHeroPresenceStats: ({ params }) =>
       event("getHeroPresenceStats", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring
-            .getHeroPresenceStats(
-              caller.guild,
-              eventId,
-              heroId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((value) =>
-                encodeUnknownResponse(HeroPresenceStatsResponse, value),
-              ),
-            ),
-        ),
+        monitoring
+          .getHeroPresenceStats(caller, eventId, params.heroId)
+          .pipe(encodeEvent(HeroPresenceStatsResponse)),
       ),
     getHeroRespawnConfig: ({ params }) =>
       event("getHeroRespawnConfig", read, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring
-            .getHeroRespawnConfig(
-              caller.guild,
-              eventId,
-              heroId,
-              [...caller.roles],
-              caller.accessPolicy,
-            )
-            .pipe(
-              Effect.map((value) =>
-                encodeUnknownResponse(HeroRespawnConfigResponse, value),
-              ),
-            ),
-        ),
+        monitoring
+          .getHeroRespawnConfig(caller, eventId, params.heroId)
+          .pipe(encodeEvent(HeroRespawnConfigResponse)),
       ),
     closeRespawnWindow: ({ params, payload }) =>
       event("closeRespawnWindow", manage, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring.closeRespawnWindow(
-            caller.guild,
+        monitoring
+          .closeRespawnWindow(
+            caller,
             eventId,
-            heroId,
+            params.heroId,
             payload,
             caller.member.id,
-            [...caller.roles],
-            caller.accessPolicy,
-          ),
-        ).pipe(Effect.asVoid),
+          )
+          .pipe(Effect.asVoid),
       ),
     openRespawnWindow: ({ params, payload }) =>
       event("openRespawnWindow", manage, params, (caller, eventId) =>
-        Effect.flatMap(stringParameter(params.heroId, "heroId"), (heroId) =>
-          operations.monitoring.openRespawnWindow(
-            caller.guild,
+        monitoring
+          .openRespawnWindow(
+            caller,
             eventId,
-            heroId,
+            params.heroId,
             payload,
             caller.member.id,
-            [...caller.roles],
-            caller.accessPolicy,
-          ),
-        ).pipe(Effect.asVoid),
+          )
+          .pipe(Effect.asVoid),
       ),
   }) satisfies EventEndpointHandlers;
