@@ -490,7 +490,7 @@ export const healthCheck = async ( options?: Parameters<typeof activityFetch>[1]
 
 
   },
-  (v): v is HealthCheck200 => (isResponseObject(v) && (v["status"] === undefined || typeof v["status"] === "string") && (v["info"] === undefined || ((isResponseObject(v["info"]) && Object.values(v["info"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))) || v["info"] === null)) && (v["error"] === undefined || ((isResponseObject(v["error"]) && Object.values(v["error"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string"))) || v["error"] === null)) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => (isResponseObject(item) && typeof item["status"] === "string")))))
+  (v): v is HealthCheck200 => responds_HealthCheck(v)
 );}
 
 
@@ -650,7 +650,7 @@ export const readinessCheck = async ( options?: Parameters<typeof activityFetch>
 
 
   },
-  (v): v is ReadinessCheck200 => (isResponseObject(v) && (v["status"] === "ok") && (isResponseObject(v["info"]) && (isResponseObject(v["info"]["database"]) && (v["info"]["database"]["status"] === "up"))) && v["error"] === null && (isResponseObject(v["details"]) && (isResponseObject(v["details"]["database"]) && (v["details"]["database"]["status"] === "up"))))
+  (v): v is ReadinessCheck200 => responds_ReadinessCheck(v)
 );}
 
 
@@ -1445,7 +1445,7 @@ export const getMemberActivityStats = async ({ guildId }: GetMemberActivityStats
 
 
   },
-  (v): v is MemberActivityStatsResponseDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_MemberActivityStatsResponseDto(item)))
+  (v): v is MemberActivityStatsResponseDto[] => responds_GetMemberActivityStats(v)
 );}
 
 
@@ -1939,14 +1939,37 @@ export const useGetGetMyOnlineActivityQueryData = () => {
     queryClient.getQueryData<Awaited<ReturnType<typeof getMyOnlineActivity>>>(getGetMyOnlineActivityQueryKey(params));
 }
 
-function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+type ResponseCheck = (v: unknown) => boolean;
 
-function matches_PaginatedActivitiesResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["data"]) && v["data"].every((item: unknown) => (isResponseObject(item) && typeof item["id"] === "string" && typeof item["userId"] === "string" && typeof item["guildId"] === "string" && typeof item["discordId"] === "string" && (item["type"] === "CONNECT_EVENT" || item["type"] === "DISCONNECT_EVENT") && (item["source"] === "GAME" || item["source"] === "WEB_APP") && typeof item["createdAt"] === "string" && (item["world"] === undefined || (typeof item["world"] === "string" || item["world"] === null)) && (item["details"] === undefined || (isResponseObject(item["details"]) && Object.values(item["details"]).every((item) => matches_JsonValue(item)))) && (item["actorSnapshot"] === undefined || (isResponseObject(item["actorSnapshot"]) && typeof item["actorSnapshot"]["id"] === "string" && Number.isFinite(item["actorSnapshot"]["accountId"]) && Number.isFinite(item["actorSnapshot"]["characterId"]) && typeof item["actorSnapshot"]["name"] === "string" && (item["actorSnapshot"]["clanName"] === undefined || (typeof item["actorSnapshot"]["clanName"] === "string" || item["actorSnapshot"]["clanName"] === null)) && (item["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(item["actorSnapshot"]["clanId"]) || item["actorSnapshot"]["clanId"] === null)) && typeof item["actorSnapshot"]["icon"] === "string" && Number.isFinite(item["actorSnapshot"]["lvl"]) && typeof item["actorSnapshot"]["prof"] === "string" && (item["actorSnapshot"]["source"] === "GAME" || item["actorSnapshot"]["source"] === "WEB_APP") && typeof item["actorSnapshot"]["createdAt"] === "string"))))) && (v["nextCursor"] === undefined || typeof v["nextCursor"] === "string") && typeof v["hasMore"] === "boolean") }
-function matches_JsonValue(v: unknown): boolean { return (typeof v === "string" || Number.isFinite(v) || typeof v === "boolean" || v === null || (Array.isArray(v) && v.every((item: unknown) => matches_JsonValue(item))) || (isResponseObject(v) && Object.values(v).every((item) => matches_JsonValue(item)))) }
-function matches_ActorNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_WorldSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["worlds"]) && v["worlds"].every((item: unknown) => typeof item === "string"))) }
-function matches_ClanNameSuggestionsResponseDto(v: unknown): boolean { return (isResponseObject(v) && (Array.isArray(v["suggestions"]) && v["suggestions"].every((item: unknown) => typeof item === "string"))) }
-function matches_MemberActivityStatsResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["source"] === "GAME" || v["source"] === "WEB_APP") && (v["lastSeenAt"] === undefined || (typeof v["lastSeenAt"] === "string" || v["lastSeenAt"] === null)) && Number.isFinite(v["visitCount"]) && Number.isFinite(v["activeSessionCount"]) && typeof v["createdAt"] === "string" && typeof v["updatedAt"] === "string") }
-function matches_ActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["userId"] === "string" && typeof v["guildId"] === "string" && typeof v["discordId"] === "string" && (v["type"] === "CONNECT_EVENT" || v["type"] === "DISCONNECT_EVENT") && (v["source"] === "GAME" || v["source"] === "WEB_APP") && typeof v["createdAt"] === "string" && (v["world"] === undefined || (typeof v["world"] === "string" || v["world"] === null)) && (v["details"] === undefined || (isResponseObject(v["details"]) && Object.values(v["details"]).every((item) => matches_JsonValue(item)))) && (v["actorSnapshot"] === undefined || (isResponseObject(v["actorSnapshot"]) && typeof v["actorSnapshot"]["id"] === "string" && Number.isFinite(v["actorSnapshot"]["accountId"]) && Number.isFinite(v["actorSnapshot"]["characterId"]) && typeof v["actorSnapshot"]["name"] === "string" && (v["actorSnapshot"]["clanName"] === undefined || (typeof v["actorSnapshot"]["clanName"] === "string" || v["actorSnapshot"]["clanName"] === null)) && (v["actorSnapshot"]["clanId"] === undefined || (Number.isFinite(v["actorSnapshot"]["clanId"]) || v["actorSnapshot"]["clanId"] === null)) && typeof v["actorSnapshot"]["icon"] === "string" && Number.isFinite(v["actorSnapshot"]["lvl"]) && typeof v["actorSnapshot"]["prof"] === "string" && (v["actorSnapshot"]["source"] === "GAME" || v["actorSnapshot"]["source"] === "WEB_APP") && typeof v["actorSnapshot"]["createdAt"] === "string"))) }
-function matches_DeleteActivityResponseDto(v: unknown): boolean { return (isResponseObject(v) && Number.isFinite(v["count"])) }
-function matches_UserOnlineResponseDto(v: unknown): boolean { return (isResponseObject(v) && (v["timezone"] === "Europe/Warsaw") && (typeof v["trackingStartedAt"] === "string" || v["trackingStartedAt"] === null) && (typeof v["lastObservedAt"] === "string" || v["lastObservedAt"] === null) && (v["status"] === "fresh" || v["status"] === "stale" || v["status"] === "unavailable") && (typeof v["world"] === "string" || v["world"] === null) && (Array.isArray(v["days"]) && v["days"].every((item: unknown) => (isResponseObject(item) && typeof item["date"] === "string" && (Number.isFinite(item["onlineSeconds"]) || item["onlineSeconds"] === null) && typeof item["partial"] === "boolean" && (Array.isArray(item["worlds"]) && item["worlds"].every((item: unknown) => typeof item === "string")) && typeof item["worldsComplete"] === "boolean")))) }
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+function is_string(v: unknown): boolean { return typeof v === "string" }
+function is_boolean(v: unknown): boolean { return typeof v === "boolean" }
+function is_null(v: unknown): boolean { return v === null }
+function is_one_of(...allowed: unknown[]): ResponseCheck { return (v) => allowed.includes(v) }
+function is_array_of(item: ResponseCheck): ResponseCheck { return (v) => Array.isArray(v) && v.every((entry: unknown) => item(entry)) }
+function is_any_of(...checks: ResponseCheck[]): ResponseCheck { return (v) => checks.some((check) => check(v)) }
+function is_object(required: Record<string, ResponseCheck>, optional: Record<string, ResponseCheck> = {}, additional?: ResponseCheck): ResponseCheck {
+  const requiredFields = Object.entries(required);
+  const optionalFields = Object.entries(optional);
+  return (v) => isResponseObject(v) && requiredFields.every(([key, check]) => check(v[key])) && optionalFields.every(([key, check]) => v[key] === undefined || check(v[key])) && (additional === undefined || Object.values(v).every((entry) => additional(entry)));
+}
+function lazy_check(build: () => ResponseCheck): ResponseCheck { let check: ResponseCheck | undefined; return (v) => (check ??= build())(v) }
+
+const one_of_1: ResponseCheck = /*#__PURE__*/ is_one_of("ok");
+const one_of_2: ResponseCheck = /*#__PURE__*/ is_one_of("up");
+const one_of_3: ResponseCheck = /*#__PURE__*/ is_one_of("CONNECT_EVENT", "DISCONNECT_EVENT");
+const one_of_4: ResponseCheck = /*#__PURE__*/ is_one_of("GAME", "WEB_APP");
+const one_of_5: ResponseCheck = /*#__PURE__*/ is_one_of("Europe/Warsaw");
+const one_of_6: ResponseCheck = /*#__PURE__*/ is_one_of("fresh", "stale", "unavailable");
+const responds_HealthCheck: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({}, {"status": is_string, "info": is_any_of(is_object({}, {}, is_object({"status": is_string})), is_null), "error": is_any_of(is_object({}, {}, is_object({"status": is_string})), is_null), "details": is_object({}, {}, is_object({"status": is_string}))}));
+const responds_ReadinessCheck: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_1, "info": is_object({"database": is_object({"status": one_of_2})}), "error": is_null, "details": is_object({"database": is_object({"status": one_of_2})})}));
+const matches_PaginatedActivitiesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"data": is_array_of(is_object({"id": is_string, "userId": is_string, "guildId": is_string, "discordId": is_string, "type": one_of_3, "source": one_of_4, "createdAt": is_string}, {"world": is_any_of(is_string, is_null), "details": is_object({}, {}, matches_JsonValue), "actorSnapshot": is_object({"id": is_string, "accountId": Number.isFinite, "characterId": Number.isFinite, "name": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "source": one_of_4, "createdAt": is_string}, {"clanName": is_any_of(is_string, is_null), "clanId": is_any_of(Number.isFinite, is_null)})})), "hasMore": is_boolean}, {"nextCursor": is_string}));
+const matches_JsonValue: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_string, Number.isFinite, is_boolean, is_null, is_array_of(matches_JsonValue), is_object({}, {}, matches_JsonValue)));
+const matches_ActorNameSuggestionsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"suggestions": is_array_of(is_string)}));
+const matches_WorldSuggestionsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"worlds": is_array_of(is_string)}));
+const matches_ClanNameSuggestionsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"suggestions": is_array_of(is_string)}));
+const matches_MemberActivityStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"guildId": is_string, "discordId": is_string, "source": one_of_4, "visitCount": Number.isFinite, "activeSessionCount": Number.isFinite, "createdAt": is_string, "updatedAt": is_string}, {"lastSeenAt": is_any_of(is_string, is_null)}));
+const responds_GetMemberActivityStats: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MemberActivityStatsResponseDto));
+const matches_ActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "userId": is_string, "guildId": is_string, "discordId": is_string, "type": one_of_3, "source": one_of_4, "createdAt": is_string}, {"world": is_any_of(is_string, is_null), "details": is_object({}, {}, matches_JsonValue), "actorSnapshot": is_object({"id": is_string, "accountId": Number.isFinite, "characterId": Number.isFinite, "name": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "source": one_of_4, "createdAt": is_string}, {"clanName": is_any_of(is_string, is_null), "clanId": is_any_of(Number.isFinite, is_null)})}));
+const matches_DeleteActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"count": Number.isFinite}));
+const matches_UserOnlineResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"timezone": one_of_5, "trackingStartedAt": is_any_of(is_string, is_null), "lastObservedAt": is_any_of(is_string, is_null), "status": one_of_6, "world": is_any_of(is_string, is_null), "days": is_array_of(is_object({"date": is_string, "onlineSeconds": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string), "worldsComplete": is_boolean}))}));

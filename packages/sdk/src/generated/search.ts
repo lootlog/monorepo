@@ -94,9 +94,20 @@ export const searchPlayers = async (params?: SearchPlayersParams, options?: Para
 
 
   },
-  (v): v is PlayerHitDto[] => (Array.isArray(v) && v.every((item: unknown) => matches_PlayerHitDto(item)))
+  (v): v is PlayerHitDto[] => responds_SearchPlayers(v)
 );}
 
-function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+type ResponseCheck = (v: unknown) => boolean;
 
-function matches_PlayerHitDto(v: unknown): boolean { return (isResponseObject(v) && typeof v["id"] === "string" && typeof v["name"] === "string" && Number.isFinite(v["lvl"]) && typeof v["prof"] === "string" && typeof v["icon"] === "string" && Number.isFinite(v["characterId"]) && Number.isFinite(v["accountId"]) && typeof v["world"] === "string") }
+function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+function is_string(v: unknown): boolean { return typeof v === "string" }
+function is_array_of(item: ResponseCheck): ResponseCheck { return (v) => Array.isArray(v) && v.every((entry: unknown) => item(entry)) }
+function is_object(required: Record<string, ResponseCheck>, optional: Record<string, ResponseCheck> = {}, additional?: ResponseCheck): ResponseCheck {
+  const requiredFields = Object.entries(required);
+  const optionalFields = Object.entries(optional);
+  return (v) => isResponseObject(v) && requiredFields.every(([key, check]) => check(v[key])) && optionalFields.every(([key, check]) => v[key] === undefined || check(v[key])) && (additional === undefined || Object.values(v).every((entry) => additional(entry)));
+}
+function lazy_check(build: () => ResponseCheck): ResponseCheck { let check: ResponseCheck | undefined; return (v) => (check ??= build())(v) }
+
+const matches_PlayerHitDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string, "characterId": Number.isFinite, "accountId": Number.isFinite, "world": is_string}));
+const responds_SearchPlayers: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PlayerHitDto));

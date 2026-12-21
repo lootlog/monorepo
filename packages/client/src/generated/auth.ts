@@ -260,7 +260,7 @@ export const healthCheck = async ( options?: Parameters<typeof authFetch>[1]): P
 
 
   },
-  (v): v is void => v === undefined || v === null
+  (v): v is void => is_empty(v)
 );}
 
 
@@ -398,7 +398,7 @@ export const verifySession = async ( options?: Parameters<typeof authFetch>[1]):
 
 
   },
-  (v): v is VerifySession200 => (isResponseObject(v) && (v["status"] === "OK"))
+  (v): v is VerifySession200 => responds_VerifySession(v)
 );}
 
 
@@ -536,7 +536,7 @@ export const getMyScopes = async ( options?: Parameters<typeof authFetch>[1]): P
 
 
   },
-  (v): v is string[] => (Array.isArray(v) && v.every((item: unknown) => typeof item === "string"))
+  (v): v is string[] => responds_GetMyScopes(v)
 );}
 
 
@@ -671,7 +671,7 @@ export const apiKeysListApiKeys = async ( options?: Parameters<typeof authFetch>
 
 
   },
-  (v): v is ApiKeysListApiKeys200 => (isResponseObject(v) && (Array.isArray(v["keys"]) && v["keys"].every((item: unknown) => (isResponseObject(item) && (Array.isArray(item["organizationIds"]) && item["organizationIds"].every((item: unknown) => typeof item === "string")) && (item["mode"] === "read" || item["mode"] === "read-write") && typeof item["personalData"] === "boolean" && typeof item["id"] === "string" && typeof item["name"] === "string" && (typeof item["start"] === "string" || item["start"] === null) && typeof item["createdAt"] === "string" && (typeof item["expiresAt"] === "string" || item["expiresAt"] === null)))))
+  (v): v is ApiKeysListApiKeys200 => responds_ApiKeysListApiKeys(v)
 );}
 
 
@@ -799,7 +799,7 @@ export const apiKeysCreateApiKey = async (apiKeysCreateApiKeyBody: ApiKeysCreate
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysCreateApiKeyBody)
   },
-  (v): v is ApiKeysCreateApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null) && typeof v["key"] === "string")
+  (v): v is ApiKeysCreateApiKey200 => responds_ApiKeysCreateApiKey(v)
 );}
 
 
@@ -869,7 +869,7 @@ export const apiKeysRenameApiKey = async ({ id }: ApiKeysRenameApiKeyPathParamet
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(apiKeysRenameApiKeyBody)
   },
-  (v): v is ApiKeysRenameApiKey200 => (isResponseObject(v) && (Array.isArray(v["organizationIds"]) && v["organizationIds"].every((item: unknown) => typeof item === "string")) && (v["mode"] === "read" || v["mode"] === "read-write") && typeof v["personalData"] === "boolean" && typeof v["id"] === "string" && typeof v["name"] === "string" && (typeof v["start"] === "string" || v["start"] === null) && typeof v["createdAt"] === "string" && (typeof v["expiresAt"] === "string" || v["expiresAt"] === null))
+  (v): v is ApiKeysRenameApiKey200 => responds_ApiKeysRenameApiKey(v)
 );}
 
 
@@ -938,7 +938,7 @@ export const apiKeysDeleteApiKey = async ({ id }: ApiKeysDeleteApiKeyPathParamet
 
 
   },
-  (v): v is ApiKeysDeleteApiKey200 => (isResponseObject(v) && (v["success"] === true))
+  (v): v is ApiKeysDeleteApiKey200 => responds_ApiKeysDeleteApiKey(v)
 );}
 
 
@@ -990,6 +990,29 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getApiKeysDeleteApiKeyMutationOptions(options), queryClient);
     }
 
+type ResponseCheck = (v: unknown) => boolean;
+
 function isResponseObject(v: unknown): v is Record<string, unknown> { return typeof v === "object" && v !== null && !Array.isArray(v) }
+function is_string(v: unknown): boolean { return typeof v === "string" }
+function is_boolean(v: unknown): boolean { return typeof v === "boolean" }
+function is_null(v: unknown): boolean { return v === null }
+function is_empty(v: unknown): boolean { return v === undefined || v === null }
+function is_one_of(...allowed: unknown[]): ResponseCheck { return (v) => allowed.includes(v) }
+function is_array_of(item: ResponseCheck): ResponseCheck { return (v) => Array.isArray(v) && v.every((entry: unknown) => item(entry)) }
+function is_any_of(...checks: ResponseCheck[]): ResponseCheck { return (v) => checks.some((check) => check(v)) }
+function is_object(required: Record<string, ResponseCheck>, optional: Record<string, ResponseCheck> = {}, additional?: ResponseCheck): ResponseCheck {
+  const requiredFields = Object.entries(required);
+  const optionalFields = Object.entries(optional);
+  return (v) => isResponseObject(v) && requiredFields.every(([key, check]) => check(v[key])) && optionalFields.every(([key, check]) => v[key] === undefined || check(v[key])) && (additional === undefined || Object.values(v).every((entry) => additional(entry)));
+}
+function lazy_check(build: () => ResponseCheck): ResponseCheck { let check: ResponseCheck | undefined; return (v) => (check ??= build())(v) }
 
-
+const one_of_1: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
+const one_of_2: ResponseCheck = /*#__PURE__*/ is_one_of("read", "read-write");
+const one_of_3: ResponseCheck = /*#__PURE__*/ is_one_of(true);
+const responds_VerifySession: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_1}));
+const responds_GetMyScopes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_string));
+const responds_ApiKeysListApiKeys: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"keys": is_array_of(is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}))}));
+const responds_ApiKeysCreateApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null), "key": is_string}));
+const responds_ApiKeysRenameApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}));
+const responds_ApiKeysDeleteApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_3}));
