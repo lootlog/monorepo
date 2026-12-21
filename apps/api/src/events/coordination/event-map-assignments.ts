@@ -5,7 +5,10 @@ import {
   activeGuardHero,
 } from "../kills/event-scoring-revision.js";
 import { makeEventRespawnStore } from "#src/events/respawn/event-respawn.repository";
-import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
+import {
+  closedGap,
+  makeEventGapWrites,
+} from "#src/events/monitoring/event-gap-writes";
 import {
   adapterOperation,
   withAdapterSpan,
@@ -13,7 +16,7 @@ import {
 import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import { eventMapScope } from "#src/events/event-scope-query";
 import { makeEventReadInvalidator } from "#src/events/catalog/event-read-cache.service";
-import { and, eq, isNull, inArray, sql, gt } from "drizzle-orm";
+import { and, eq, isNull, inArray, gt } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -222,10 +225,7 @@ export const makeEventMapAssignments = (
               );
             yield* tx
               .update(gaps)
-              .set({
-                endedAt: now,
-                durationSeconds: sql`greatest(0,round(extract(epoch from (${now.toISOString()}::timestamp - ${gaps.startedAt}))))`,
-              })
+              .set(closedGap(now))
               .where(and(inArray(gaps.mapId, ids), isNull(gaps.endedAt)));
             yield* tx.insert(gaps).values(
               ids.map((mapId) => ({
@@ -446,8 +446,6 @@ export const makeEventMapAssignments = (
       if (!memberRows[0])
         return yield* new ResourceNotFoundError("Member not found");
 
-      const effectiveNpcId = getEventHeroNpcId(scoped.hero);
-
       if (scoped.hero.guardMode === "AUTOMATIC")
         return yield* new InvalidRequestError(
           "Automatic guard does not accept reservations",
@@ -465,7 +463,8 @@ export const makeEventMapAssignments = (
         : yield* timers.getEventRespawnTimer({
             guildId: guild.id,
             world: scoped.event.world,
-            npcId: effectiveNpcId,
+            startsAt: scoped.event.startsAt,
+            npcId: getEventHeroNpcId(scoped.hero),
             npcName: scoped.hero.npcName,
           });
 

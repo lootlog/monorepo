@@ -149,11 +149,19 @@ describe("RealtimeHub federation", () => {
       [false, true].map((visible) => {
         const session = makeAdminSession(`${index}-${visible}`, {
           guilds: [
-            membership(scope.organizationId, [Capability.LOOTLOG_EVENTS_READ], {
-              roleId: "role",
-              lvlRangeFrom: 1,
-              lvlRangeTo: visible ? 500 : 100,
-            }),
+            membership(
+              scope.organizationId,
+              [
+                index === 0
+                  ? Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS
+                  : Capability.LOOTLOG_EVENTS_READ,
+              ],
+              {
+                roleId: "role",
+                lvlRangeFrom: 1,
+                lvlRangeTo: visible ? 500 : 100,
+              },
+            ),
           ],
         });
 

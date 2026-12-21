@@ -69,7 +69,7 @@ export const LocationSection = ({
 
     return (
       <MapCard
-        automatic={policy?.guardMode === "AUTOMATIC"}
+        policy={policy}
         key={map.id}
         map={map}
         status={status}

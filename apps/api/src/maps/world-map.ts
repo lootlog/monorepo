@@ -1,11 +1,17 @@
 import type { RedisService } from "#src/redis/redis.service";
-import { Effect } from "effect";
+import { makeJsonCodec } from "@lootlog/database/redis-cache-fill";
+import { slidingWindowRateLimitScript } from "@lootlog/database/sliding-window-rate-limit";
+import { RateLimitedError } from "@lootlog/protocol/http/errors";
+import { Effect, Schema } from "effect";
 import { sql, or, inArray } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { worldMapTable } from "#src/database/drizzle/world-map.schema";
-import type {
-  GameMapsResponse,
-  WorldMapObservation,
+import {
+  worldMapTable,
+  worldMapSpawnNames,
+} from "#src/database/drizzle/world-map.schema";
+import {
+  type GameMapsResponse,
+  type WorldMapObservation,
   WorldAtlasArea,
 } from "#src/contracts/maps/schemas";
 import { PublicSystemOperationError } from "#src/http-api/access/public-system.access";
@@ -15,7 +21,27 @@ const failure = (cause: unknown) => new PublicSystemOperationError({ cause });
 const fingerprint = (data: WorldMapObservation | [string, string]) =>
   new Bun.CryptoHasher("sha256").update(JSON.stringify(data)).digest("hex");
 
-type ConfirmationStore = Pick<RedisService, "setNxGet" | "set">;
+type ConfirmationStore = Pick<
+  RedisService,
+  "setNxGet" | "set" | "getOrSetJson" | "invalidateScopes"
+> & {
+  eval: (
+    ...args: Parameters<RedisService["eval"]>
+  ) => ReturnType<RedisService["eval"]>;
+};
+
+const atlasScope = "maps:atlas:v1";
+
+const atlasCodec = makeJsonCodec(Schema.Array(WorldAtlasArea));
+
+const reportLimitScript = slidingWindowRateLimitScript({
+  refreshExpiryOnReject: false,
+  includeTimestamp: false,
+});
+
+const decodeLimit = Schema.decodeUnknownEffect(
+  Schema.Tuple([Schema.Literals([0, 1]), Schema.Finite]),
+);
 
 const voteTTL = 7 * 86400;
 
@@ -67,18 +93,24 @@ export const makeWorldMap = (
   known: Effect.Effect<GameMapsResponse, PublicSystemOperationError>,
   store: ConfirmationStore,
 ) => ({
-  atlas: db
-    .select({
-      data: sql<WorldAtlasArea>`${worldMapTable.data} - 'file' - 'spawns'`,
-    })
-    .from(worldMapTable)
-    .orderBy(worldMapTable.mapId)
-    .pipe(
-      Effect.mapBoth({
-        onSuccess: (rows) => rows.map((row) => row.data),
-        onFailure: failure,
-      }),
-    ),
+  atlas: store.getOrSetJson({
+    key: atlasScope,
+    scopes: [atlasScope],
+    ttlSeconds: 60,
+    codec: atlasCodec,
+    factory: db
+      .select({
+        data: sql<WorldAtlasArea>`${worldMapTable.data} - 'file' - 'spawns'`,
+      })
+      .from(worldMapTable)
+      .orderBy(worldMapTable.mapId)
+      .pipe(
+        Effect.mapBoth({
+          onSuccess: (rows) => rows.map((row) => row.data),
+          onFailure: failure,
+        }),
+      ),
+  }),
   read: ({ npcName, ids }: { npcName?: string; ids?: string }) =>
     db
       .select({ data: worldMapTable.data })
@@ -89,7 +121,7 @@ export const makeWorldMap = (
             ? inArray(worldMapTable.mapId, ids.split(",").map(Number))
             : undefined,
           npcName
-            ? sql`${worldMapTable.data}->'spawns' @> ${JSON.stringify([{ name: npcName }])}::jsonb`
+            ? sql`${worldMapSpawnNames(worldMapTable.data)} @> ${JSON.stringify([npcName])}::jsonb`
             : sql`false`,
         ),
       )
@@ -105,6 +137,22 @@ export const makeWorldMap = (
     map: WorldMapObservation,
     userId: string,
   ) {
+    const [accepted, retryAfterMs] = yield* store
+      .eval(
+        reportLimitScript,
+        ["maps:report:v1:" + userId],
+        [60_000, 30, crypto.randomUUID()],
+      )
+      .pipe(Effect.flatMap(decodeLimit), Effect.mapError(failure));
+
+    if (!accepted)
+      return yield* failure(
+        new RateLimitedError({
+          code: "WORLD_MAP_REPORT_LIMITED",
+          retryAfterMs,
+        }),
+      );
+
     if (!validMap(map, yield* known)) return;
 
     const key =
@@ -130,15 +178,26 @@ export const makeWorldMap = (
     }
 
     const data = sql`excluded.data || jsonb_build_object('spawns',case when excluded.data->'spawns'='[]'::jsonb then ${worldMapTable.data}->'spawns' else excluded.data->'spawns' end,'gateways',case when excluded.data->'gateways'='[]'::jsonb then ${worldMapTable.data}->'gateways' else excluded.data->'gateways' end)`;
-    yield* db
+
+    const changed = yield* db
       .insert(worldMapTable)
       .values({ mapId: map.mapId, data: map })
       .onConflictDoUpdate({
         target: worldMapTable.mapId,
-        set: { data },
+        set: { data, previousData: sql`${worldMapTable.data}` },
         setWhere: sql`${worldMapTable.data} is distinct from (${data})`,
       })
+      .returning({ id: worldMapTable.mapId })
       .pipe(Effect.mapError(failure));
+
+    if (changed.length)
+      yield* store
+        .invalidateScopes(atlasScope)
+        .pipe(
+          Effect.catch(() =>
+            Effect.logWarning("Failed to invalidate the world atlas"),
+          ),
+        );
     yield* store.set(key, digest, voteTTL).pipe(Effect.mapError(failure));
   }),
 });

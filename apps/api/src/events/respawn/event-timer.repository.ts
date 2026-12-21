@@ -20,6 +20,7 @@ const identity = (guildId: string, world: string, timerKey: string) =>
     eq(timerTable.guildId, guildId),
     eq(timerTable.world, world),
     eq(timerTable.timerKey, timerKey),
+    isNull(timerTable.deletedAt),
   );
 
 export const makeEventTimerStore = (database: ApiDatabaseValue) => {
@@ -96,33 +97,6 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
         .pipe(Effect.map((rows) => rows[0] ?? null)),
     );
 
-  const findActiveTimerKeys = (
-    lookups: ReadonlyArray<{
-      readonly guildId: string;
-      readonly world: string;
-      readonly timerKey: string;
-    }>,
-  ) =>
-    lookups.length === 0
-      ? Effect.succeed([])
-      : operation(
-          "eventTimerStore.findActiveKeys",
-          database
-            .select({
-              guildId: timerTable.guildId,
-              world: timerTable.world,
-              timerKey: timerTable.timerKey,
-            })
-            .from(timerTable)
-            .where(
-              or(
-                ...lookups.map((lookup) =>
-                  identity(lookup.guildId, lookup.world, lookup.timerKey),
-                ),
-              ),
-            ),
-        );
-
   const findHeroTimerKeys = (
     lookups: ReadonlyArray<{
       readonly guildId: string;
@@ -142,6 +116,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
                 world: timerTable.world,
                 npcId: timerTable.npcId,
                 timerKey: timerTable.timerKey,
+                maxSpawnTime: timerTable.maxSpawnTime,
               },
             )
             .from(timerTable)
@@ -190,6 +165,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
           and(
             eq(timerTable.guildId, guildId),
             eq(timerTable.world, world),
+            isNull(timerTable.deletedAt),
             inArray(timerTable.timerKey, timerKeys),
           ),
         ),
@@ -209,6 +185,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
           and(
             eq(timerTable.guildId, guildId),
             eq(timerTable.world, world),
+            isNull(timerTable.deletedAt),
             inArray(sql`${timerTable.npc}->>'name'`, npcNames),
           ),
         )
@@ -219,7 +196,6 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
     findTimer,
     upsertTimer,
     deleteTimer,
-    findActiveTimerKeys,
     findHeroTimerKeys,
     findEventHeroTimersByKeys,
     findEventHeroTimersByNames,

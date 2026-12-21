@@ -37,6 +37,7 @@ const toPlayerPresence = (
     ...presence.character,
     userId: presence.userId,
     margonemAccountVerified: presence.confidence === "verified",
+    dropDestroyLevel: location?.dropDestroyLevel,
     mapId: location?.mapId,
     x: location?.x,
     y: location?.y,
@@ -57,6 +58,7 @@ export interface PlayerPresence {
   lvl: number;
   prof: string;
   margonemAccountVerified?: boolean;
+  dropDestroyLevel?: number;
   mapId?: number;
   x?: number;
   y?: number;

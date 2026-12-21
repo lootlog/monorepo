@@ -26,6 +26,7 @@ export const evidenceSchema = Schema.Struct({
   isFirst: Schema.Boolean,
   fightNpcId: Schema.optionalKey(Schema.Int),
   activeGuards: Schema.optionalKey(Schema.Array(Schema.Int)),
+  verificationFailures: Schema.optionalKey(Schema.Int),
   pendingOnline: Schema.optionalKey(
     Schema.Record(
       Schema.String,
@@ -169,7 +170,15 @@ export const correctAttendance = Effect.fn("events.points.correctAttendance")(
       previous.length > 0,
     );
 
+    const pendingOnline = evidence.pendingOnline && {
+      ...evidence.pendingOnline,
+    };
+
+    const manualConfirmation =
+      interval && pendingOnline?.[memberId] !== undefined;
+
     if (
+      !manualConfirmation &&
       sameInterval(previous, interval) &&
       EVENT_SCORING_EVIDENCE_FACTORS.every(
         (key) => confirmations[key] === previousEvidence[key],
@@ -179,8 +188,11 @@ export const correctAttendance = Effect.fn("events.points.correctAttendance")(
     const now = new Date(yield* Clock.currentTimeMillis);
     const changes = evidence["corrections"];
 
+    if (manualConfirmation && pendingOnline) delete pendingOnline[memberId];
+
     const updated = {
       ...evidence,
+      ...(pendingOnline && { pendingOnline }),
       confirmations: { ...evidence.confirmations, [memberId]: confirmations },
       intervals: interval
         ? [...evidence.intervals.filter(([id]) => id !== memberId), interval]

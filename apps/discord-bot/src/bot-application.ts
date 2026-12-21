@@ -281,7 +281,9 @@ const BotConsumer = Layer.effectDiscard(
         refresh(guildId, "event-audit");
       });
 
-    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, refreshEvent);
+    yield* consumeEvent(rabbit, liveBoardEventMapsRoute, (event) =>
+      event.reason === "presence" ? Effect.void : refreshEvent(event),
+    );
     yield* consumeEvent(rabbit, liveBoardOpens, refreshEvent);
     yield* consumeEvent(rabbit, liveBoardCloses, refreshEvent);
     yield* consumeEvent(rabbit, liveBoardPoints, refreshEvent);

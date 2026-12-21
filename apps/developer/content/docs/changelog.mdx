@@ -29,6 +29,7 @@ unavailable. The viewer may lack permission to inspect it.
   to load all visible targets together. Use `getWorldAtlas` for the public
   transition graph and `getWorldMap` for individual map revisions and gateways.
   Keep Organization overlays separate from public catalog data.
+  `reportWorldMap` rate limits reports per User. Honor `Retry-After` on HTTP 429.
 - Page through `listEventLoots` with the returned cursor and the same optional
   `heroId` and `killId`. Both event and loot visibility apply. The server
   derives the world, targets and dates. A kill restricts the interval to

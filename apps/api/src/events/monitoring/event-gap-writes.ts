@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
-import { and, eq, isNull } from "drizzle-orm";
-import { Effect } from "effect";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { eventMapCoverageGapTable } from "#src/database/drizzle/event.schema";
 
@@ -9,6 +9,11 @@ type GapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
 type Database = typeof ApiDatabase.Service;
 
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+export const closedGap = (endedAt: Date) => ({
+  endedAt,
+  durationSeconds: sql`greatest(0,round(extract(epoch from (${endedAt.toISOString()}::timestamp - ${eventMapCoverageGapTable.startedAt}))))`,
+});
 
 export const makeEventGapWrites = (database: Database | Tx) => {
   const query = adapterOperation("events.gaps.drizzle");
@@ -19,7 +24,6 @@ export const makeEventGapWrites = (database: Database | Tx) => {
       database
         .select({
           id: eventMapCoverageGapTable.id,
-          startedAt: eventMapCoverageGapTable.startedAt,
         })
         .from(eventMapCoverageGapTable)
         .where(
@@ -64,17 +68,31 @@ export const makeEventGapWrites = (database: Database | Tx) => {
         "events.gaps.close",
         database
           .update(eventMapCoverageGapTable)
-          .set({
-            endedAt,
-            durationSeconds: Math.round(
-              (endedAt.getTime() - gap.startedAt.getTime()) / 1000,
-            ),
-          })
+          .set(closedGap(endedAt))
           .where(eq(eventMapCoverageGapTable.id, gap.id)),
       );
 
       return true;
     });
 
-  return { openGap, closeGap };
+  const closeAllGapsForHero = Effect.fnUntraced(function* (
+    heroNpcId: string,
+    at?: Date,
+  ) {
+    const endedAt = at ?? new Date(yield* Clock.currentTimeMillis);
+    yield* query(
+      "events.gaps.closeAll",
+      database
+        .update(eventMapCoverageGapTable)
+        .set(closedGap(endedAt))
+        .where(
+          and(
+            eq(eventMapCoverageGapTable.heroNpcId, heroNpcId),
+            isNull(eventMapCoverageGapTable.endedAt),
+          ),
+        ),
+    );
+  });
+
+  return { openGap, closeGap, closeAllGapsForHero };
 };

@@ -78,3 +78,17 @@ it("uses the current window’s unrestricted level range and regular credit whil
   expect(isGuardLevelEligible(current, 120)).toBe(true);
   expect(isGuardLevelEligible(target, 120)).toBe(false);
 });
+
+it("applies game level limits only to ordinary heroes and honors organizer limits on both", () => {
+  const ordinary = { npcType: "HERO", npcLvl: 40 };
+  const event = { npcType: "EVENT_HERO", npcLvl: 40 };
+  expect(isGuardLevelEligible(event, 300, 13)).toBe(true);
+  expect(isGuardLevelEligible({ ...event, npcLvl: 300 }, 1)).toBe(true);
+  expect(isGuardLevelEligible({ ...event, maxCharacterLevel: 299 }, 300)).toBe(
+    false,
+  );
+  expect(isGuardLevelEligible(ordinary, 19, 13)).toBe(false);
+  expect(isGuardLevelEligible(ordinary, 20, 13)).toBe(true);
+  expect(isGuardLevelEligible(ordinary, 53, 13)).toBe(true);
+  expect(isGuardLevelEligible(ordinary, 54, 13)).toBe(false);
+});

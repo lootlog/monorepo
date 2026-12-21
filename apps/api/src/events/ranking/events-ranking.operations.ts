@@ -145,13 +145,16 @@ export const makeEventsRanking = (
     roles: Role[] = [],
     accessPolicy: AccessPolicy,
   ) {
+    const admin = accessPolicy.allowsAny(AccessRequirement.ADMINISTER);
+
     return heroSummary.getTimers(guildData, eventId).pipe(
       Effect.map((timers) =>
-        timers.flatMap(({ npcLvl, sharedType, ...timer }) =>
-          (!sharedType ||
+        timers.flatMap(({ npcLvl, sharedType, sharedLevel, ...timer }) =>
+          (admin ||
+            !sharedType ||
             canReadNpcFeatureSource(roles, "timers", {
               tier: getNpcTypeRoutingTier(sharedType),
-              npcLevel: npcLvl ?? undefined,
+              npcLevel: sharedLevel ?? undefined,
             })) &&
           eventAccess.isHeroVisible({ npcLvl }, roles, accessPolicy)
             ? [timer]

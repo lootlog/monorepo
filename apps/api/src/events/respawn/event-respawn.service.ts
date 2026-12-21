@@ -33,6 +33,7 @@ export const makeEventRespawn = (
       : yield* timers.getEventRespawnTimer({
           guildId,
           world: hero.event.world,
+          startsAt: hero.event.startsAt,
           npcId: getEventHeroNpcId(hero),
           npcName: hero.npcName,
         });

@@ -6,7 +6,7 @@ import {
   PublicGuildStatsCardImageAdapter,
   makePublicGuildStatsCard,
 } from "#src/public-guild-stats-card/public-guild-stats-card.service";
-import { Effect, Layer, Exit } from "effect";
+import { Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeSharedWrappedReader } from "#src/wrapped/user-wrapped-operations";
 import { makeWrappedCard } from "#src/wrapped/wrapped-card";
@@ -56,15 +56,9 @@ export const publicSystemData = Layer.unwrap(
       Effect.mapError((cause) => new PublicSystemOperationError({ cause })),
     );
 
-    const worldMap = makeWorldMap(database, getMaps, redis);
-
-    const atlas = yield* Effect.cachedWithTTL(worldMap.atlas, (exit) =>
-      Exit.isSuccess(exit) ? "60 seconds" : 0,
-    );
-
     return PublicSystemData.layerServices({
       getMaps,
-      worldMap: { ...worldMap, atlas },
+      worldMap: makeWorldMap(database, getMaps, redis),
       statsCard: makePublicGuildStatsCard({
         repository,
         environment: config.environment,

@@ -346,7 +346,7 @@ describe("event presence tracking", () => {
         endedAt: new Date(+fixedNow + 3000),
       },
       { sessionId: "A", isAfk: true, endedAt: new Date(+fixedNow + 5000) },
-      { sessionId: "B", eligible: false, isAfk: false, endedAt: null },
+      { sessionId: "B", eligible: true, isAfk: false, endedAt: null },
       {
         sessionId: "C",
         eligible: true,

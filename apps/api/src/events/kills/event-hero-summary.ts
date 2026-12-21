@@ -4,9 +4,8 @@ import {
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
 import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
-import { extractEventTimerNpc } from "#src/events/respawn/event-timer-npc";
+import { indexEventTimers } from "#src/events/respawn/event-timer-npc";
 import { getEventHeroNpcId } from "@lootlog/domain/npc-identity";
-import { isObjectRecord } from "@lootlog/schema/records";
 import {
   or,
   and,
@@ -45,6 +44,7 @@ export const makeEventHeroSummary = (
         database
           .select({
             world: eventTable.world,
+            startsAt: eventTable.startsAt,
             hero: {
               id: eventHeroNpcTable.id,
               npcId: eventHeroNpcTable.npcId,
@@ -73,6 +73,7 @@ export const makeEventHeroSummary = (
 
       return {
         world: event.world,
+        startsAt: event.startsAt,
         heroNpcs: rows.flatMap(({ hero }) => (hero ? [hero] : [])),
       };
     });
@@ -102,7 +103,10 @@ export const makeEventHeroSummary = (
       guild: { id: string },
       eventId: string,
     ) {
-      const { heroNpcs, world } = yield* eventWithHeroes(guild.id, eventId);
+      const { heroNpcs, world, startsAt } = yield* eventWithHeroes(
+        guild.id,
+        eventId,
+      );
 
       if (heroNpcs.length === 0) return [];
 
@@ -149,12 +153,7 @@ export const makeEventHeroSummary = (
       );
 
       const byTarget = Map.groupBy(windows, (row) => row.heroNpcId);
-      const timersById = Map.groupBy(values, (timer) => timer.npcId);
-
-      const timersByName = Map.groupBy(
-        values,
-        (timer) => extractEventTimerNpc(timer.npc).name,
-      );
+      const sharedTimer = indexEventTimers(heroNpcs, values, startsAt);
 
       return heroNpcs.flatMap((hero) => {
         const local = byTarget.get(hero.id) ?? [];
@@ -165,38 +164,25 @@ export const makeEventHeroSummary = (
             outcome === "REVIEW" ? [{ id, minSpawnTime, maxSpawnTime }] : [],
         );
 
-        const shared = (
-          hero.npcId === null
-            ? timersByName.get(hero.npcName)
-            : timersById.get(hero.npcId)
-        )?.[0];
-
-        const timer =
-          active ?? reviews[0] ?? (local.length === 0 ? shared : undefined);
+        const shared = local.length === 0 ? sharedTimer(hero) : undefined;
+        const timer = active ?? reviews[0] ?? shared;
 
         if (!timer) return [];
-        const npc = isObjectRecord(shared?.npc) ? shared.npc : {};
 
         return [
           {
-            sharedType: timer === shared ? hero.npcType : null,
+            sharedType: shared ? (shared.type ?? hero.npcType) : null,
+            sharedLevel: shared?.level ?? hero.npcLvl,
             heroId: hero.id,
             windowId: active?.id ?? null,
             reviewOnly: !active && reviews.length > 0,
             reviews,
-            npcLvl:
-              hero.npcLvl ??
-              (Schema.is(Schema.Finite)(npc.lvl) ? npc.lvl : null),
-            npcId:
-              hero.npcId ??
-              (timer === shared ? shared.npcId : getEventHeroNpcId(hero)),
+            npcLvl: hero.npcLvl ?? shared?.level ?? null,
+            npcId: shared?.npcId ?? getEventHeroNpcId(hero),
             world,
             minSpawnTime: timer.minSpawnTime,
             maxSpawnTime: timer.maxSpawnTime,
-            npc:
-              active || reviews.length > 0
-                ? { name: hero.npcName, icon: hero.npcIcon }
-                : extractEventTimerNpc(npc),
+            npc: shared?.npc ?? { name: hero.npcName, icon: hero.npcIcon },
           },
         ];
       });

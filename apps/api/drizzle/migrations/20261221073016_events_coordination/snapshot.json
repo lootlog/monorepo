@@ -638,6 +638,17 @@
       ]
     },
     {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "WorldMap", "WorldMap_spawns_idx"],
+      "writes": [
+        "s|idx|public.WorldMap_spawns_idx",
+        "n|idx|public.WorldMap_spawns_idx",
+        "e|idx|public.WorldMap_spawns_idx",
+        "n|rel|public.WorldMap_spawns_idx"
+      ],
+      "reads": ["n|tbl|public.WorldMap", "n|sch|public"]
+    },
+    {
       "statementType": "create_fk",
       "statementTarget": ["table", "public", "EventSettlementOutbox"],
       "writes": [
@@ -1826,6 +1837,22 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "WorldMap",
+        "name": "previousData",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "EventSettlementOutbox",
         "name": "EventSettlementOutbox_lastAttemptAt_id_idx",
         "nameExplicit": true,
@@ -2022,6 +2049,29 @@
         "where": null,
         "with": "",
         "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "WorldMap",
+        "name": "WorldMap_spawns_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "(jsonb_path_query_array(\"data\", '$.spawns[*].name')) jsonb_path_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
         "entityType": "indexes"
       }
     },

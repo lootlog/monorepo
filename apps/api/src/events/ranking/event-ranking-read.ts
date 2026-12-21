@@ -1,3 +1,8 @@
+import {
+  selectedKills,
+  confirmedPoint,
+  pointTotals,
+} from "../kills/event-ranking-query.js";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
@@ -5,18 +10,7 @@ import {
   displayRolesByMember,
 } from "#src/members/member-display-role";
 import { roundEventDisplayValue } from "#src/events/round-event-display-value";
-import {
-  and,
-  desc,
-  eq,
-  inArray,
-  or,
-  isNull,
-  lte,
-  gte,
-  lt,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -69,12 +63,6 @@ export const makeEventRankingRead = (
     eventId: string,
     period: RankingPeriod,
   ) => {
-    const effectiveEnd = sql<Date>`least(${eventHeroKillTable.killedAt},${eventHeroKillTable.maxSpawnTimeAtKill})`;
-
-    const points = sql<number>`sum(${eventKillPointTable.points})`.mapWith(
-      Number,
-    );
-
     return database
       .select({
         ranking: {
@@ -82,24 +70,15 @@ export const makeEventRankingRead = (
           eventId: eventRankingTable.eventId,
           memberId: eventRankingTable.memberId,
           heroNpcName: eventRankingTable.heroNpcName,
-          totalPoints: points,
+          ...pointTotals,
           manualAdjustmentPoints:
             sql<number>`sum(${eventKillPointTable.manualAdjustmentPoints})`.mapWith(
-              Number,
-            ),
-          totalKills:
-            sql<number>`count(*) filter (where ${eventHeroKillTable.outcome}='KILL')`.mapWith(
-              Number,
-            ),
-          totalTimeSeconds:
-            sql<number>`coalesce(sum(${eventKillPointTable.trackingDurationSeconds}),0)`.mapWith(
               Number,
             ),
           avgAfkPercentage:
             sql<number>`coalesce(avg(${eventKillPointTable.afkPercentage}) filter (where ${eventHeroKillTable.outcome}='KILL'),0)`.mapWith(
               Number,
             ),
-          pointsModified: sql<boolean>`bool_or(${eventKillPointTable.manualAdjustmentPoints}<>0)`,
           updatedAt: eventRankingTable.updatedAt,
         },
         member: memberTable,
@@ -133,23 +112,12 @@ export const makeEventRankingRead = (
       .where(
         and(
           eq(eventRankingTable.eventId, eventId),
-          period.from
-            ? gte(effectiveEnd, new Date(period.from).toISOString())
-            : undefined,
-          period.to
-            ? lt(effectiveEnd, new Date(period.to).toISOString())
-            : undefined,
-          or(
-            isNull(eventKillPointTable.confirmationDeadlineAt),
-            lte(
-              eventKillPointTable.confirmedAt,
-              eventKillPointTable.confirmationDeadlineAt,
-            ),
-          ),
+          selectedKills(period),
+          confirmedPoint,
         ),
       )
       .groupBy(eventRankingTable.id, memberTable.id)
-      .orderBy(desc(points));
+      .orderBy(desc(pointTotals.totalPoints));
   };
 
   const getRankingUncached = (

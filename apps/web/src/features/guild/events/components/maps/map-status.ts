@@ -1,3 +1,4 @@
+import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
 import type { EventHeroNpc, EventMap } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
 
@@ -40,7 +41,7 @@ export const onEventMap = (
 
 export type GuardPolicy = Pick<
   EventHeroNpc,
-  "guardMode" | "minCharacterLevel" | "maxCharacterLevel"
+  "guardMode" | "npcLvl" | "npcType" | "minCharacterLevel" | "maxCharacterLevel"
 >;
 
 export const getMapStatus = (
@@ -66,6 +67,18 @@ export const getMapStatus = (
         (member) => presenceData.get(member.userId) ?? [],
       );
 
+  return getGuardPresence(map, candidates, policy);
+};
+
+export function getGuardPresence(
+  map: Pick<EventMap, "mapId" | "mapName">,
+  candidates: Iterable<readonly PlayerPresence[]>,
+  policy?: GuardPolicy,
+) {
+  const requiresLevel =
+    policy?.guardMode === "AUTOMATIC" ||
+    policy?.guardMode === "ACTIVE_ASSIGNED";
+
   let afk = false;
 
   for (const players of candidates) {
@@ -73,9 +86,8 @@ export const getMapStatus = (
       if (!onEventMap(map, player)) continue;
 
       if (
-        automatic &&
-        (player.lvl < (policy?.minCharacterLevel ?? 0) ||
-          player.lvl > (policy?.maxCharacterLevel ?? Infinity))
+        requiresLevel &&
+        !isGuardLevelEligible(policy, player.lvl, player.dropDestroyLevel)
       )
         continue;
 
@@ -87,7 +99,7 @@ export const getMapStatus = (
   if (afk) return "ASSIGNED_AFK";
 
   return "ASSIGNED_ABSENT";
-};
+}
 
 export function isCoverageGap(status: MapStatus) {
   return (

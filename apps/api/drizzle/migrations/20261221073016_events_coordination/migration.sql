@@ -50,9 +50,11 @@ CREATE TABLE "EventWindow" (
 --> statement-breakpoint
 CREATE TABLE "WorldMap" (
 	"mapId" integer PRIMARY KEY,
-	"data" jsonb NOT NULL
+	"data" jsonb NOT NULL,
+	"previousData" jsonb
 );
 --> statement-breakpoint
+CREATE INDEX "WorldMap_spawns_idx" ON "WorldMap" USING gin ((jsonb_path_query_array("data", '$.spawns[*].name')) jsonb_path_ops);--> statement-breakpoint
 ALTER TABLE "EventHeroKill" ADD COLUMN "scoringRevisionId" text;--> statement-breakpoint
 ALTER TABLE "EventHeroKill" ADD COLUMN "verificationDueAt" timestamp(3);--> statement-breakpoint
 ALTER TABLE "EventHeroKill" ADD COLUMN "scoringEvidence" jsonb;--> statement-breakpoint
@@ -85,6 +87,9 @@ ALTER TABLE "EventPresenceLog" ADD COLUMN "characterId" integer;--> statement-br
 ALTER TABLE "EventPresenceLog" ADD COLUMN "characterLevel" integer;--> statement-breakpoint
 ALTER TABLE "EventPresenceLog" ADD COLUMN "disconnected" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "EventPresenceLog" ADD COLUMN "eligible" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+UPDATE "EventPresenceLog"
+SET "endedAt" = greatest("startedAt", transaction_timestamp() AT TIME ZONE 'UTC')
+WHERE "endedAt" IS NULL;--> statement-breakpoint
 ALTER TABLE "Event" ADD COLUMN "status" text DEFAULT 'PUBLISHED' NOT NULL;--> statement-breakpoint
 ALTER TABLE "Event" ADD COLUMN "rankingPeriod" text DEFAULT 'LIFETIME' NOT NULL;--> statement-breakpoint
 ALTER TABLE "Event" ADD COLUMN "signupOpensAt" timestamp(3);--> statement-breakpoint
@@ -108,11 +113,37 @@ WITH RECURSIVE hashes(id, pos, hash) AS (
  SELECT id,pos+1, (hash*31 + ascii(substr(id,pos+1,1))) & 4294967295::bigint FROM hashes WHERE pos<least(length(id),256)
 ), identities AS (
  SELECT id,-greatest(1,abs(CASE WHEN hash>2147483647 THEN hash-4294967296 ELSE hash END)) AS synthetic FROM hashes WHERE pos=least(length(id),256)
+), candidates AS (
+ SELECT DISTINCT ON (h.id,t."npcId") h.id AS target, h."eventId" AS event, t."timerKey" AS timer,
+        coalesce(t."windowOpenedAt",t."updatedAt") AS opened,
+        t."minSpawnTime" AS minimum, t."maxSpawnTime" AS maximum, t."createdById" AS actor,
+        CASE WHEN h."npcId"=t."npcId" THEN 0
+             WHEN t."npcId"=i.synthetic THEN 1
+             WHEN t.npc->>'name'=h."npcName" THEN 2
+             ELSE 3 END AS priority
+ FROM "EventHeroNpc" h
+ JOIN "Event" e ON e.id=h."eventId"
+ LEFT JOIN identities i ON i.id=h.id
+ JOIN "Timer" t ON t."guildId"=e."guildId" AND t.world=e.world
+ WHERE t."deletedAt" IS NULL AND (e."endsAt" IS NULL OR e."endsAt">now())
+   AND (e."startsAt" IS NULL OR t."maxSpawnTime">=e."startsAt")
+   AND (h."npcId"=t."npcId" OR (h."npcId" IS NULL AND (
+     t."npcId"=i.synthetic OR (
+       t."npcId">0 AND lower(t.npc->>'name')=lower(h."npcName")
+       AND (h."npcLvl" IS NULL OR t.npc->>'lvl' IS NULL OR t.npc->>'lvl'=h."npcLvl"::text)
+       AND (t.npc->>'type' IS NULL OR t.npc->>'type' IN ('HERO','EVENT_HERO'))
+     )
+   )))
+ ORDER BY h.id,t."npcId",t."updatedAt" DESC,t."timerKey"
+), preferred AS (
+ SELECT *,min(priority) OVER (PARTITION BY target) AS best_for_target,
+          min(priority) OVER (PARTITION BY event,timer) AS best_for_timer
+ FROM candidates
+), matches AS (
+ SELECT *,count(*) OVER (PARTITION BY target) AS timers,
+          count(*) OVER (PARTITION BY event,timer) AS targets
+ FROM preferred WHERE priority=best_for_target AND priority=best_for_timer
 )
 INSERT INTO "EventWindow" ("id","heroNpcId","openedAt","minSpawnTime","maxSpawnTime","actorMemberId")
-SELECT DISTINCT ON (h.id) gen_random_uuid()::text,h.id,coalesce(t."windowOpenedAt",t."updatedAt"),t."minSpawnTime",t."maxSpawnTime",t."createdById"
-FROM "EventHeroNpc" h JOIN "Event" e ON e.id=h."eventId"
-LEFT JOIN identities i ON i.id=h.id JOIN "Timer" t ON t."guildId"=e."guildId" AND t.world=e.world
-AND (h."npcId"=t."npcId" OR (h."npcId" IS NULL AND (t."npcId"=i.synthetic OR (t."npcId">0 AND lower(t.npc->>'name')=lower(h."npcName")))))
-WHERE t."deletedAt" IS NULL AND (e."endsAt" IS NULL OR e."endsAt">now())
-ORDER BY h.id,(t."npcId"=i.synthetic) DESC NULLS LAST,t."updatedAt" DESC,t."timerKey";
+SELECT gen_random_uuid()::text,target,opened,minimum,maximum,actor
+FROM matches WHERE timers=1 AND targets=1;

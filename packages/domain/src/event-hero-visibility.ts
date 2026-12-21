@@ -55,21 +55,18 @@ export function isGuardLevelEligible(
   const level = target.npcLvl ?? 0;
   let minimum = 1;
 
-  if (target.npcType === "HERO" || target.npcType === "EVENT_HERO") {
-    minimum =
-      target.npcType === "HERO" && level >= 100
-        ? level - 50
-        : Math.floor(level / 2);
-  }
+  if (target.npcType === "HERO") {
+    minimum = level >= 100 ? level - 50 : Math.floor(level / 2);
 
-  if (
-    target.npcType === "HERO" &&
-    level > 0 &&
-    level < 250 &&
-    dropDestroyLevel !== undefined &&
-    characterLevel > level + dropDestroyLevel
-  )
-    return false;
+    if (
+      level > 0 &&
+      level < 250 &&
+      dropDestroyLevel !== undefined &&
+      characterLevel > level + dropDestroyLevel
+    ) {
+      return false;
+    }
+  }
 
   return (
     characterLevel >= Math.max(1, minimum, target.minCharacterLevel ?? 1) &&

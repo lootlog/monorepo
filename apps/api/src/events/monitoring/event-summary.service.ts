@@ -51,6 +51,7 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
       maxSpawnTime: Date,
       wasManualClose: boolean,
       evidence?: {
+        assignedMode: boolean;
         maps: Effect.Success<ReturnType<EventSummaryStore["findMaps"]>>;
         logs: Effect.Success<ReturnType<EventSummaryStore["findPresenceLogs"]>>;
       },
@@ -135,7 +136,12 @@ export const makeEventSummary = (repository: EventSummaryStore) => {
         memberStats.sort((a, b) => b.timeSeconds - a.timeSeconds);
 
         const byMap = Map.groupBy(
-          presenceLogs.filter((log) => log.eligible && !log.isAfk),
+          presenceLogs.filter(
+            (log) =>
+              !log.isAfk &&
+              (log.eligible ||
+                (evidence?.assignedMode && log.sessionId === null)),
+          ),
           (log) => log.mapId,
         );
 

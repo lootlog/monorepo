@@ -98,28 +98,35 @@ function useSettlementNotice(
   }, [socket, active, user, scope, label, guildId, eventId, heroId]);
 }
 
-function eligibleOnMap(
-  players: ReturnType<typeof usePlayersPresence>,
+type Presence = ReturnType<typeof usePlayersPresence>;
+
+function hasActiveGuard(
+  players: Presence,
   hero: Hero,
+  map: Hero["maps"][number],
   world: string,
 ) {
-  const active = new Set<number>();
-
   if (!players.isCurrent || players.accessState !== "allowed") return undefined;
 
-  for (const rows of Object.values(players.onlinePlayers)) {
-    for (const { isAfk, player } of rows) {
+  for (const member of map.assignedMembers) {
+    for (const { isAfk, player } of players.onlinePlayers[member.userId] ??
+      []) {
       if (!player || isAfk || player.world !== world) continue;
       const position = player.location;
 
       if (!position?.mapId) return undefined;
 
-      if (isGuardLevelEligible(hero, player.lvl, position.dropDestroyLevel))
-        active.add(position.mapId);
+      if (position.mapId !== map.mapId) continue;
+
+      if (
+        hero.guardMode === "ASSIGNED" ||
+        isGuardLevelEligible(hero, player.lvl, position.dropDestroyLevel)
+      )
+        return true;
     }
   }
 
-  return active;
+  return false;
 }
 
 type State = {
@@ -131,9 +138,9 @@ type State = {
 };
 
 function currentStatus(
-  { hero, recipientId, timer, now, reviews, access }: Props,
+  { hero, recipientId, timer, now, reviews, access, pin }: Props,
   user: string,
-  present: Set<number> | undefined,
+  presence: Presence,
 ) {
   const mine = new Map<number, string>();
   const requests = new Map<string, string>();
@@ -153,8 +160,8 @@ function currentStatus(
         timer &&
         Date.parse(timer.minSpawnTime) <= now &&
         now <= Date.parse(timer.maxSpawnTime) &&
-        present &&
-        !present.has(map.mapId)
+        hero.guardMode !== "AUTOMATIC" &&
+        hasActiveGuard(presence, hero, map, pin.world) === false
       )
         gaps.set(map.mapId, map.mapName);
     }
@@ -250,6 +257,7 @@ export function EventAlerts(props: Props) {
   const available =
     active &&
     timer &&
+    hero.guardMode !== "AUTOMATIC" &&
     access.allows(Capability.LOOTLOG_ONLINE_PLAYERS_READ) &&
     access.allows(Capability.LOOTLOG_PRESENCE_LOCATION_READ);
 
@@ -270,11 +278,7 @@ export function EventAlerts(props: Props) {
 
     const prior = previous.current;
 
-    const current = currentStatus(
-      props,
-      user,
-      eligibleOnMap(presence, hero, pin.world),
-    );
+    const current = currentStatus(props, user, presence);
 
     previous.current = current;
 

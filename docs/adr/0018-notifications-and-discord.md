@@ -83,6 +83,8 @@ so a lost entry would strand a job unless something recovers it.
 
 ### Live boards
 
+- Event alert and audit boards depend on assignments, relief, windows and recorded actions. Presence-only map updates skip the audience lookup and refresh because they cannot change either digest.
+
 - Event alert and audit boards are opt-in. Before publishing grouped counts, verify the guild text channel, roles and all readers. Bound the audience check to guilds below 1,000 members and at most eight human readers including the installer. Require one matching published active event, identical visible targets and identical results for every reader. Another bot, missing access or an inconclusive check leaves a private action. Recheck access for each private response. Timestamp a shared snapshot only when writing it so repeated reads cannot cause a refresh loop. Remove the board before opening the channel to a wider audience.
 
 - The API reserves a slot under the Organization row lock before Discord receives a new message. A pending publication counts toward the five-board limit. An existing board can still be changed or removed when the Organization is at capacity.

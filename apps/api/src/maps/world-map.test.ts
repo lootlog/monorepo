@@ -2,6 +2,7 @@ import { expect, it } from "bun:test";
 import { Effect, Schema } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import { WorldMapObservation } from "#src/contracts/maps/schemas";
+import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import { makeWorldMap } from "./world-map.js";
 
 it("keeps coordinates on partial updates and rejects foreign map identifiers, out-of-bounds spawns and paths", async () => {
@@ -14,6 +15,9 @@ it("keeps coordinates on partial updates and rejects foreign map identifiers, ou
       database,
       Effect.succeed([{ id: 7, name: "Valley" }]),
       {
+        eval: () => Effect.succeed([1, 0]),
+        getOrSetJson: ({ factory }) => factory,
+        invalidateScopes: () => Effect.void,
         setNxGet: (key, value) =>
           Effect.sync(() => {
             const old = pending.get(key);
@@ -83,12 +87,15 @@ it("keeps coordinates on partial updates and rejects foreign map identifiers, ou
     expect(await run(maps.read({ npcName: "Other", ids: "7" }))).toEqual(
       initial,
     );
+    const stored = () => run(database.select().from(worldMapTable));
+    expect((await stored())[0]?.previousData).toBeNull();
     const changed = { ...sample, file: "valley.3.png" };
     await report(changed);
     expect(await run(maps.read({ ids: "7" }))).toEqual(initial);
     await run(maps.report(changed, "two"));
     const latest = await run(maps.read({ ids: "7" }));
-    expect(latest[0]?.file).toBe(changed.file);
+    expect(latest).toEqual([{ ...changed, revision: expect.any(String) }]);
+    expect((await stored())[0]?.previousData).toEqual(sample);
     expect(latest[0]?.revision).not.toBe(initial[0]?.revision);
   } finally {
     await dispose();

@@ -1,4 +1,5 @@
-import { auditEventRows, recordEventAction } from "#src/events/event-audit";
+import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
+import { recordEventAction } from "#src/events/event-audit";
 import {
   adapterOperation,
   withAdapterSpan,
@@ -91,6 +92,32 @@ function validateSettlement(
 
   return null;
 }
+
+const settlementTime = Effect.fnUntraced(function* (
+  data: CloseRespawnWindowRequest,
+  window: typeof windows.$inferSelect,
+  startsAt: Date | null,
+) {
+  if (
+    window.outcome === "REVIEW" &&
+    (data.createNewWindow || data.updateSharedTimer)
+  )
+    return yield* new InvalidRequestError(
+      "Review cannot replace current timer",
+    );
+  const now = new Date(yield* Clock.currentTimeMillis);
+  const killedAt = data.killedAt ? new Date(data.killedAt) : now;
+
+  if (
+    killedAt > now ||
+    (startsAt && killedAt < startsAt) ||
+    killedAt < window.minSpawnTime ||
+    (data.effortOnly && now < window.maxSpawnTime)
+  )
+    return yield* new InvalidRequestError("Invalid settlement time");
+
+  return killedAt;
+});
 
 export const makeEventRespawnCommands = (
   database: typeof ApiDatabase.Service,
@@ -416,49 +443,69 @@ export const makeEventRespawnCommands = (
       data: { reason: string; windowId?: string },
       actorMemberId: number,
     ) {
-      const [row] = yield* query(
-        "events.reset.hero",
-        queryEventHero(database, guild.id, eventId, heroId),
-      );
+      const { windowId } = data;
 
-      if (!row) return yield* new ResourceNotFoundError("Hero not found");
-
-      if (!data.reason.trim() || !data.windowId)
+      if (!data.reason.trim() || !windowId)
         return yield* new InvalidRequestError("Window and reason required");
 
-      const [cancelled] = yield* query(
-        "events.reset.window",
-        auditEventRows(
-          database,
-          database
-            .update(windows)
-            .set({
-              closedAt: new Date(yield* Clock.currentTimeMillis),
-              resolvedBy: actorMemberId,
-              outcome: "CANCELLED",
-              reason: data.reason.trim(),
-            })
-            .where(
-              and(
-                eq(windows.id, data.windowId),
-                eq(windows.heroNpcId, heroId),
-                isNull(windows.closedAt),
-              ),
-            )
-            .returning({ id: windows.id }),
-          heroId,
-        ),
-      );
+      return yield* atomic(guild.id, eventId, (afterCommit) =>
+        Effect.gen(function* () {
+          const [row] = yield* query(
+            "events.reset.hero",
+            queryEventHero(database, guild.id, eventId, heroId).for("update", {
+              of: eventHeroNpcTable,
+            }),
+          );
 
-      if (!cancelled)
-        return yield* new InvalidRequestError("Window no longer open");
-      yield* invalidate(guild.id, eventId);
-      yield* publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
-        guildId: guild.id,
-        eventId,
-        heroId,
-        heroNpcLvl: row.hero.npcLvl,
-      });
+          if (!row) return yield* new ResourceNotFoundError("Hero not found");
+
+          const [window] = yield* query(
+            "events.reset.window",
+            database
+              .select({ outcome: windows.outcome })
+              .from(windows)
+              .where(
+                and(
+                  eq(windows.id, windowId),
+                  eq(windows.heroNpcId, heroId),
+                  isNull(windows.closedAt),
+                ),
+              )
+              .for("update"),
+          );
+
+          if (!window)
+            return yield* new InvalidRequestError("Window no longer open");
+          const closedAt = new Date(yield* Clock.currentTimeMillis);
+          yield* query(
+            "events.reset.cancel",
+            database
+              .update(windows)
+              .set({
+                closedAt,
+                resolvedBy: actorMemberId,
+                outcome: "CANCELLED",
+                reason: data.reason.trim(),
+              })
+              .where(eq(windows.id, windowId)),
+          );
+
+          if (window.outcome !== "REVIEW")
+            yield* makeEventGapWrites(database).closeAllGapsForHero(
+              heroId,
+              closedAt,
+            );
+
+          afterCommit(
+            publish(RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED, {
+              guildId: guild.id,
+              eventId,
+              heroId,
+              heroNpcLvl: row.hero.npcLvl,
+            }),
+          );
+        }),
+      );
     }),
 
     close: Effect.fn("closeRespawnWindow")(function* (
@@ -515,22 +562,12 @@ export const makeEventRespawnCommands = (
           if (!window)
             return yield* new InvalidRequestError("Window no longer open");
 
-          if (
-            window.outcome === "REVIEW" &&
-            (data.createNewWindow || data.updateSharedTimer)
-          )
-            return yield* new InvalidRequestError(
-              "Review cannot replace current timer",
-            );
-          const now = new Date(yield* Clock.currentTimeMillis);
-          const killedAt = data.killedAt ? new Date(data.killedAt) : now;
+          const killedAt = yield* settlementTime(
+            data,
+            window,
+            row.event.startsAt,
+          );
 
-          if (
-            killedAt > now ||
-            killedAt < window.minSpawnTime ||
-            (data.effortOnly && now < window.maxSpawnTime)
-          )
-            return yield* new InvalidRequestError("Invalid settlement time");
           yield* manualKill.record({
             guildId: guild.id,
             hero: row.hero,

@@ -347,7 +347,7 @@ function usePatrol(props: Props) {
 
   const mine = session?.user.id;
   const runners = records.filter((record) => record.kind === "runner");
-  const running = runners.some((record) => record.userId === mine);
+  const running = runners.some((record) => record.owned === true);
 
   const checked = new Map(
     records

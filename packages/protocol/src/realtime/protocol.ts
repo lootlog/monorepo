@@ -405,6 +405,7 @@ export const PatrolSnapshot = Schema.Struct({
         "visit",
         "complete",
       ]),
+      owned: Schema.optionalKey(Schema.Boolean),
       point: Schema.optionalKey(NonNegativeInt),
     }),
   ),

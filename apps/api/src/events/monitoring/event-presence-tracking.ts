@@ -29,7 +29,6 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
   eventScoringRevisionTable,
-  eventMapCoverageGapTable,
   eventMapTable,
   eventMapToMemberTable,
   eventPresenceLogTable,
@@ -89,50 +88,14 @@ export const makeEventPresenceTracking = (
   const query = <A, E>(operation: string, effect: Effect.Effect<A, E>) =>
     effect.pipe(withAdapterSpan(operation, "events.presence.drizzle"));
 
-  const { openGap, closeGap } = makeEventGapWrites(database);
+  const { openGap, closeGap, closeAllGapsForHero } =
+    makeEventGapWrites(database);
 
   const openUnassignedGap = (
     mapId: string,
     heroNpcId: string,
     startedAt: Date,
   ) => openGap(mapId, heroNpcId, "UNASSIGNED", startedAt);
-
-  const closeAllGapsForHero = (heroNpcId: string) =>
-    Effect.gen(function* () {
-      const gaps = yield* query(
-        "events.presence.gap.listOpen",
-        database
-          .select()
-          .from(eventMapCoverageGapTable)
-          .where(
-            and(
-              eq(eventMapCoverageGapTable.heroNpcId, heroNpcId),
-              isNull(eventMapCoverageGapTable.endedAt),
-            ),
-          ),
-      );
-
-      const endedAt = new Date(yield* Clock.currentTimeMillis);
-      yield* query(
-        "events.presence.gap.closeAll",
-        database.transaction((transaction) =>
-          Effect.forEach(
-            gaps,
-            (gap) =>
-              transaction
-                .update(eventMapCoverageGapTable)
-                .set({
-                  endedAt,
-                  durationSeconds: Math.round(
-                    (endedAt.getTime() - gap.startedAt.getTime()) / 1000,
-                  ),
-                })
-                .where(eq(eventMapCoverageGapTable.id, gap.id)),
-            { discard: true },
-          ),
-        ),
-      );
-    });
 
   const hasActiveEventMap = (
     guildId: string,
@@ -235,7 +198,11 @@ export const makeEventPresenceTracking = (
             .select({
               map: eventMapTable,
               hero: activeGuardHero,
-              event: { id: eventTable.id, world: eventTable.world },
+              event: {
+                id: eventTable.id,
+                world: eventTable.world,
+                startsAt: eventTable.startsAt,
+              },
               localWindow: eventWindowTable.openedAt,
             })
             .from(eventMapTable)
@@ -320,6 +287,7 @@ export const makeEventPresenceTracking = (
               sharedTimerCandidates.map(({ hero, event }) => ({
                 guildId,
                 world: event.world,
+                startsAt: event.startsAt,
                 npcId: getEventHeroNpcId(hero),
                 npcName: hero.npcName,
               })),

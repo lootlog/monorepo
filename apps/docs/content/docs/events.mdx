@@ -25,7 +25,12 @@ event i potwory, które widzisz. Zapis na kilka map liczy się tu jako jedna oso
 
 Zakres poziomów roli ogranicza widoczne potwory i ich wyniki. Zobacz
 [uprawnienia do eventów](/permissions#eventy). Jeśli chcesz zachować
-wyniki, zakończ event. Trwałe usunięcie usuwa również historię.
+wyniki, zakończ event. Trwałe usunięcie całego eventu usuwa również historię.
+Usunięcie z niego pojedynczej mapy lub potwora zachowuje dotychczasowe wyniki.
+
+Okno otwarte w evencie widzą osoby z dostępem do tego potwora w evencie.
+Jeżeli event korzysta ze wspólnego timera organizacji, do jego odczytu
+potrzebujesz też dostępu do timerów tego typu potwora.
 
 ### Użyj ustawień ponownie
 
@@ -72,8 +77,17 @@ możesz włączyć oznaczenia miejsc respu.
   poszczególnych miejsc respu. Samo wejście na mapę może nie wystarczyć.
 - Brak współrzędnych nie oznacza sprawdzenia mapy. Sprawdzenie opisuje
   stan w danej chwili. Potwór może pojawić się później.
+- Herosi eventowi nie mają limitu poziomu w grze. Postać na 300. poziomie
+  może obstawiać herosa eventowego na 40. poziomie i odwrotnie.
+  Organizator może ustawić własny zakres poziomów obstawy.
 - Gdy postać jest poza wymaganym zakresem poziomów, wizyta może być widoczna,
-  choć sprawdzenie i automatyczna obstawa nie zostaną zaliczone.
+  choć sprawdzenie i aktywna obecność nie zostaną zaliczone. Gdy obowiązują
+  zapisy z aktywną obecnością, liczą się tylko osoby zapisane na tę mapę.
+
+Wybierz **Biegnę**, żeby inni widzieli Cię na liście patrolu. Podczas
+poszukiwań dodatek odświeża zgłoszenie. Po pięciu minutach bez odświeżenia
+zgłoszenie wygasa. Po ponownym połączeniu możesz wybrać **Biegnę** jeszcze
+raz. Aby zejść z listy od razu, wybierz **Zakończ patrol**.
 
 ### Połączenia między mapami
 

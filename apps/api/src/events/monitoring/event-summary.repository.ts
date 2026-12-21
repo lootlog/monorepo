@@ -59,6 +59,7 @@ export const makeEventSummaryStore = (database: ApiDatabaseValue) => ({
           startedAt: eventPresenceLogTable.startedAt,
           endedAt: eventPresenceLogTable.endedAt,
           eligible: eventPresenceLogTable.eligible,
+          sessionId: eventPresenceLogTable.sessionId,
           characterId: eventPresenceLogTable.characterId,
           isAfk: eventPresenceLogTable.isAfk,
         },

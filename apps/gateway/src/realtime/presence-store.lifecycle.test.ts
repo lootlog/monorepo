@@ -117,6 +117,44 @@ describe("PresenceStore", () => {
     ]);
   });
 
+  test("tracks joined character level-ups but never awards coverage from invalid levels or a different character", async () => {
+    const coverage = new RecordingCoverage();
+    const { store } = makeStore({ coverage });
+    const joined = { ...character, characterId: "123", lvl: 100 };
+    const publisher = socket({ ...session([READ]), character: joined });
+    const location = { map: "Ithan", mapId: 1 };
+
+    const update = (lvl: number, characterId = "123") =>
+      publish(store, publisher, {
+        location,
+        character: { ...joined, characterId, lvl },
+      });
+
+    await update(100);
+    await update(2147483648);
+    await update(150, "other");
+    await update(101);
+    await update(502);
+    await update(90, "another");
+    expect(publisher.data.presence?.character?.lvl).toBe(101);
+    expect(coverage.events).toMatchObject([
+      { hasPlayer: true, scope: { characterId: 123, characterLevel: 100 } },
+      { hasPlayer: true, scope: { characterId: 123, characterLevel: 101 } },
+    ]);
+
+    const invalid = socket({
+      ...session([READ]),
+      connectionId: "new",
+      character: { ...joined, lvl: 501 },
+    });
+
+    await publish(store, invalid, { location });
+    expect(invalid.data.presence?.character?.lvl).toBe(0);
+    expect(coverage.events.at(-1)).toMatchObject({
+      scope: { sessionId: "new", characterLevel: 0 },
+    });
+  });
+
   test("rechecks event eligibility when roles change without removing the Organization", async () => {
     let now = 1000;
     const coverage = new RecordingCoverage();

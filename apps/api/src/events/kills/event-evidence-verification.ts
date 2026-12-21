@@ -1,5 +1,6 @@
-import { and, eq, inArray, lte, isNotNull } from "drizzle-orm";
-import { Clock, Effect, Schema } from "effect";
+import { TaggedError as TaggedErrorClass } from "effect/Schema";
+import { and, eq, inArray, lte, isNotNull, sql } from "drizzle-orm";
+import { Cause, Clock, Effect, Schema } from "effect";
 import { chunk } from "es-toolkit";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import { isJsonObject } from "#src/database/json";
@@ -23,6 +24,17 @@ type OnlineCheck = (input: {
   at: number;
   userIds: readonly string[];
 }) => Effect.Effect<readonly string[], unknown>;
+
+class InvalidEventEvidence extends TaggedErrorClass<
+  InvalidEventEvidence,
+  { readonly brand: unique symbol }
+>()("InvalidEventEvidence", {
+  message: Schema.String,
+}) {}
+
+const VERIFICATION_LEASE_MS = 120_000;
+
+const VERIFICATION_LIMIT = 4;
 
 type Evidence = typeof evidenceSchema.Type;
 
@@ -134,9 +146,12 @@ export const makeEventVerification = (
   const verify = Effect.fn("events.verify")(function* (
     kill: typeof kills.$inferSelect,
   ) {
-    const evidence = yield* Schema.decodeUnknownEffect(evidenceSchema)(
-      kill.scoringEvidence,
-    );
+    const evidence = kill.scoringEvidence;
+
+    if (!Schema.is(evidenceSchema)(evidence))
+      return yield* new InvalidEventEvidence({
+        message: "Invalid event scoring evidence",
+      });
 
     const [event] = yield* db
       .select({ guildId: events.guildId, id: events.id, world: events.world })
@@ -201,7 +216,7 @@ export const makeEventVerification = (
         const [current] = yield* db
           .select({ data: kills.scoringEvidence, config: revisions.config })
           .from(kills)
-          .innerJoin(
+          .leftJoin(
             revisions,
             and(
               eq(revisions.id, kills.scoringRevisionId),
@@ -211,15 +226,20 @@ export const makeEventVerification = (
           .where(and(eq(kills.id, kill.id), eq(kills.verificationDueAt, lease)))
           .for("update", { of: kills });
 
+        if (!current) return;
+
         if (
-          !current ||
+          !current.config ||
           !isJsonObject(current.data) ||
           !Schema.is(evidenceSchema)(current.data)
         )
-          return;
+          return yield* new InvalidEventEvidence({
+            message: "Missing scoring revision or invalid event evidence",
+          });
 
         const {
           pendingOnline,
+          verificationFailures: _failures,
           fightNpcId: _,
           activeGuards: _activeGuards,
           ...saved
@@ -272,6 +292,60 @@ export const makeEventVerification = (
     yield* cache.invalidateEvent(event.guildId, event.id);
   });
 
+  const handleFailure = Effect.fnUntraced(function* (
+    kill: typeof kills.$inferSelect,
+    cause: Cause.Cause<unknown>,
+  ) {
+    if (Cause.hasInterruptsOnly(cause)) return yield* Effect.interrupt;
+
+    if (!kill.verificationDueAt) return;
+
+    const evidence = Schema.is(evidenceSchema)(kill.scoringEvidence)
+      ? kill.scoringEvidence
+      : null;
+
+    const failures = (evidence?.verificationFailures ?? 0) + 1;
+
+    const retryAt =
+      evidence &&
+      failures < VERIFICATION_LIMIT &&
+      !(Cause.squash(cause) instanceof InvalidEventEvidence)
+        ? new Date(
+            (yield* Clock.currentTimeMillis) +
+              VERIFICATION_LEASE_MS * 2 ** (failures - 1),
+          )
+        : null;
+
+    const [updated] = yield* db
+      .update(kills)
+      .set({
+        verificationDueAt: retryAt,
+        scoringEvidence: evidence
+          ? sql`${kills.scoringEvidence} || jsonb_build_object('verificationFailures',${failures}::integer)`
+          : undefined,
+      })
+      .where(
+        and(
+          eq(kills.id, kill.id),
+          eq(kills.verificationDueAt, kill.verificationDueAt),
+        ),
+      )
+      .returning({ id: kills.id });
+
+    if (!updated) return;
+
+    const log = retryAt
+      ? Effect.logWarning("Event verification deferred", cause)
+      : Effect.logError(
+          "Event verification stopped, unresolved evidence retained",
+          cause,
+        );
+
+    yield* log.pipe(
+      Effect.annotateLogs({ killId: kill.id, attempt: failures, retryAt }),
+    );
+  });
+
   return Effect.fn("events.verifyDue")(function* () {
     const now = yield* Clock.currentTimeMillis;
 
@@ -285,7 +359,7 @@ export const makeEventVerification = (
 
     const rows = yield* db
       .update(kills)
-      .set({ verificationDueAt: new Date(now + 120000) })
+      .set({ verificationDueAt: new Date(now + VERIFICATION_LEASE_MS) })
       .where(inArray(kills.id, due))
       .returning();
 
@@ -293,11 +367,7 @@ export const makeEventVerification = (
       rows,
       (kill) =>
         verify(kill).pipe(
-          Effect.catch(() =>
-            Effect.logWarning("Event verification deferred", {
-              killId: kill.id,
-            }),
-          ),
+          Effect.catchCause((cause) => handleFailure(kill, cause)),
         ),
       { concurrency: 3, discard: true },
     );

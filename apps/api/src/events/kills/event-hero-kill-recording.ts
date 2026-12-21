@@ -24,6 +24,30 @@ type Event = typeof eventTable.$inferSelect;
 
 type EventHeroNpc = typeof eventHeroNpcTable.$inferSelect;
 
+function scoringBounds(
+  window:
+    | Pick<KillTimerData, "minSpawnTime" | "maxSpawnTime">
+    | undefined
+    | null,
+  timer: Pick<KillTimerData, "previousMinSpawnTime" | "previousMaxSpawnTime">,
+  killedAt: Date,
+  startsAt: Date | null,
+) {
+  const minimum =
+    window?.minSpawnTime ?? timer.previousMinSpawnTime ?? killedAt;
+
+  const maximum =
+    window?.maxSpawnTime ?? timer.previousMaxSpawnTime ?? killedAt;
+
+  if (startsAt && maximum < startsAt)
+    return { minSpawnTimeAtKill: killedAt, maxSpawnTimeAtKill: killedAt };
+
+  return {
+    minSpawnTimeAtKill: startsAt && minimum < startsAt ? startsAt : minimum,
+    maxSpawnTimeAtKill: maximum,
+  };
+}
+
 export const makeEventHeroKillRecording = (
   repository: Pick<EventKillStore, "recordKill" | "settleWindow" | "detection">,
   signalSettlement: Effect.Effect<void>,
@@ -93,11 +117,12 @@ export const makeEventHeroKillRecording = (
       },
       (window, first, revision, maps) =>
         Effect.gen(function* () {
-          const minSpawnTimeAtKill =
-            window?.minSpawnTime ?? timerData.previousMinSpawnTime ?? killedAt;
-
-          const maxSpawnTimeAtKill =
-            window?.maxSpawnTime ?? timerData.previousMaxSpawnTime ?? killedAt;
+          const { minSpawnTimeAtKill, maxSpawnTimeAtKill } = scoringBounds(
+            window,
+            timerData,
+            killedAt,
+            event.startsAt,
+          );
 
           const effectiveKilledAt = getEffectiveWindowEndAt(
             killedAt,
@@ -205,7 +230,11 @@ export const makeEventHeroKillRecording = (
             minSpawnTimeAtKill,
             maxSpawnTimeAtKill,
             isManualClose,
-            { maps: heroMaps, logs },
+            {
+              maps: heroMaps,
+              logs,
+              assignedMode: revision.config.guardMode === "ASSIGNED",
+            },
           );
 
           if (

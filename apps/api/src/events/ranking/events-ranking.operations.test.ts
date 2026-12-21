@@ -50,6 +50,7 @@ it("filters hero timers by NPC level before exposing their public projection", a
         id: "event-1",
         guildId: "guild-1",
         name: "Event",
+        startsAt: now,
         world: "Aldous",
         updatedAt: now,
       }),
@@ -115,7 +116,13 @@ it("filters hero timers by NPC level before exposing their public projection", a
       summary,
     );
 
-    const getTimers = () =>
+    const getTimers = (
+      permissions: Capability[] = [
+        Capability.LOOTLOG_EVENTS_READ,
+        Capability.LOOTLOG_TIMERS_READ,
+        Capability.LOOTLOG_TIMERS_HEROES_READ,
+      ],
+    ) =>
       boundary.run(
         ranking.getEventHeroTimers(
           { id: "guild-1" },
@@ -128,11 +135,7 @@ it("filters hero timers by NPC level before exposing their public projection", a
               name: "Role",
               color: null,
               position: null,
-              permissions: [
-                Capability.LOOTLOG_EVENTS_READ,
-                Capability.LOOTLOG_TIMERS_READ,
-                Capability.LOOTLOG_TIMERS_HEROES_READ,
-              ],
+              permissions,
               lvlRangeFrom: 1,
               lvlRangeTo: 100,
               createdAt: now,
@@ -140,11 +143,14 @@ it("filters hero timers by NPC level before exposing their public projection", a
             },
           ],
           createAccessPolicy({
-            capabilities: [Capability.LOOTLOG_EVENTS_READ],
+            capabilities: permissions,
           }),
         ),
       );
 
+    const eventReader = [Capability.LOOTLOG_EVENTS_READ];
+    expect(await getTimers(eventReader)).toEqual([]);
+    expect(await getTimers([Capability.ADMIN])).toHaveLength(3);
     const visible = await getTimers();
     expect(visible.map((timer) => timer.npc.name).sort()).toEqual([
       "Low",
@@ -201,7 +207,7 @@ it("filters hero timers by NPC level before exposing their public projection", a
         maxSpawnTime: now,
       }),
     );
-    expect(await getTimers()).toMatchObject([
+    expect(await getTimers(eventReader)).toMatchObject([
       {
         windowId: "current",
         reviewOnly: false,
@@ -209,6 +215,69 @@ it("filters hero timers by NPC level before exposing their public projection", a
         reviews: [{ id: "pending" }, { id: "old" }],
       },
     ]);
+
+    await boundary.run(
+      database.insert(eventHeroNpcTable).values({
+        id: "unbound",
+        eventId: "event-1",
+        npcName: "Ice",
+        npcLvl: 60,
+        npcType: "EVENT_HERO",
+      }),
+    );
+
+    const iceTimer = (npcId: number, lvl = 60, type = "EVENT_HERO") => ({
+      guildId: "guild-1",
+      world: "Aldous",
+      npcId,
+      timerKey: buildTimerKey(npcId, "Ice"),
+      createdById: 1,
+      minSpawnTime: now,
+      maxSpawnTime: now,
+      updatedAt: now,
+      npc: { name: "Ice", lvl, type },
+    });
+
+    const unbound = async () =>
+      (await getTimers()).filter((row) => row.heroId === "unbound");
+
+    await boundary.run(
+      database.insert(timerTable).values([
+        iceTimer(4, 300),
+        iceTimer(5, 60, "TITAN"),
+        {
+          ...iceTimer(6),
+          maxSpawnTime: new Date(now.getTime() - 1),
+          minSpawnTime: new Date(now.getTime() - 60000),
+        },
+      ]),
+    );
+    expect(await unbound()).toEqual([]);
+    await boundary.run(
+      database.insert(eventHeroNpcTable).values({
+        id: "titan",
+        eventId: "event-1",
+        npcName: "Titan",
+        npcId: 5,
+        npcLvl: 60,
+        npcType: "TITAN",
+      }),
+    );
+    expect((await getTimers()).some((row) => row.heroId === "titan")).toBe(
+      false,
+    );
+
+    const titanReader = await getTimers([
+      Capability.LOOTLOG_EVENTS_READ,
+      Capability.LOOTLOG_TIMERS_READ,
+      Capability.LOOTLOG_TIMERS_TITANS_READ,
+    ]);
+
+    expect(titanReader.some((row) => row.heroId === "titan")).toBe(true);
+    await boundary.run(database.insert(timerTable).values(iceTimer(7)));
+    expect(await unbound()).toMatchObject([{ npcId: 7 }]);
+    await boundary.run(database.insert(timerTable).values(iceTimer(8)));
+    expect(await unbound()).toEqual([]);
   } finally {
     await boundary.dispose();
   }

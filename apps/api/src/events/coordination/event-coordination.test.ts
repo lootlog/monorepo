@@ -128,7 +128,9 @@ it("opens all selected targets together, rejects partial changes and leaves shar
 
     if (!first) throw new Error("Missing first window");
     const reset = { windowId: first.id, reason: "Maintenance" };
+    setSystemTime(instant + 30000);
     await run(windows.reset(guild, "e", "a", reset, 2));
+    setSystemTime(instant + 45000);
     await expect(
       run(windows.open(guild, "e", "a", batch, 1, () => true)),
     ).rejects.toBeInstanceOf(InvalidRequestError);
@@ -143,9 +145,47 @@ it("opens all selected targets together, rejects partial changes and leaves shar
       resolvedBy: 2,
       reason: "Maintenance",
     });
-    expect(await run(db.select().from(eventMapCoverageGapTable))).toHaveLength(
-      2,
+    await run(
+      db.insert(eventWindowTable).values({
+        id: "review",
+        heroNpcId: "a",
+        actorMemberId: 1,
+        openedAt: new Date(instant - 300000),
+        minSpawnTime: new Date(instant - 120000),
+        maxSpawnTime: new Date(instant - 90000),
+        outcome: "REVIEW",
+      }),
     );
+    await run(
+      windows.reset(
+        guild,
+        "e",
+        "a",
+        { windowId: "review", reason: "Duplicate" },
+        2,
+      ),
+    );
+
+    const gaps = await run(
+      db
+        .select()
+        .from(eventMapCoverageGapTable)
+        .orderBy(
+          eventMapCoverageGapTable.heroNpcId,
+          eventMapCoverageGapTable.startedAt,
+        ),
+    );
+
+    expect(gaps).toMatchObject([
+      {
+        heroNpcId: "a",
+        startedAt: new Date(instant),
+        endedAt: new Date(instant + 30000),
+        durationSeconds: 30,
+      },
+      { heroNpcId: "a", startedAt: new Date(instant + 45000), endedAt: null },
+      { heroNpcId: "b", startedAt: new Date(instant), endedAt: null },
+    ]);
   } finally {
     await boundary.dispose();
   }

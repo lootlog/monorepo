@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { expect, it, onTestFinished } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -9,8 +15,9 @@ import { createTimerFixture } from "@/test/timer-fixtures";
 import { queryKeys } from "@/lib/query-keys";
 import { EventPatrol } from "./event-patrol";
 
-it("reports only visible regular hero spots after NPC initialization and shows the shared progress", async () => {
+it("shares visible spots after NPC initialization and lets a reconnected guard reclaim a patrol", async () => {
   const test = createRealtimeTest();
+  test.setSessionDiscordId("mine");
   const cycle = "2026-12-01T14:00:00Z";
   const stamp = Date.parse(cycle) - 10000;
 
@@ -162,6 +169,41 @@ it("reports only visible regular hero spots after NPC initialization and shows t
   });
   rerender(patrol(null));
   expect(screen.getByText("Widoczne punkty 4 / 5")).toBeVisible();
+
+  const receiveRunner = (index: number, owned: boolean) => {
+    const requestId = patrols()[index]?.requestId;
+
+    if (!requestId) throw new Error("Missing patrol request");
+    act(() =>
+      test.wire.receive({
+        v: 1,
+        requestId,
+        status: "success",
+        data: {
+          at: stamp + index,
+          records: [
+            { ...actor, kind: "runner", owned },
+            { ...actor, kind: "visit" },
+            ...encoded.map((point) => ({
+              ...actor,
+              kind: "point" as const,
+              point,
+            })),
+          ],
+        },
+      }),
+    );
+  };
+
+  receiveRunner(3, false);
+  await screen.findByText(/W trasie/);
+  fireEvent.click(screen.getByRole("button", { name: "Biegnę" }));
+  await waitFor(() => expect(patrols()[4]?.data.action).toBe("run"));
+  receiveRunner(4, true);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Zakończ patrol" }),
+  );
+  await waitFor(() => expect(patrols()[5]?.data.action).toBe("stop"));
 });
 
 it("follows a shared timer's next cycle and closes when only another Organization retains it", async () => {

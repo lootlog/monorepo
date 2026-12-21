@@ -121,6 +121,7 @@ exceptions, or invariants that the compiler's memoization depends on.
 
 - Share the clock and data cache between pinned windows. Request a single target when possible and share the event map request across multiple targets. Keep the optional overlays and alerts off until selected.
 - Coalesce map packets for 350 ms. Compare geometry and spawn content separately so a packet without spawns can reuse a previous observation. Retain up to 128 acknowledgements in memory and index up to 512 maps in browser storage. Record acknowledgement only after the upload succeeds.
+- Renew a live patrol from existing authorized messages on its owning game session. Redis refreshes the runner timestamp only in the second half of its five-minute lifetime. The response identifies ownership without exposing the runner session ID. A new session may explicitly take over.
 - Precise patrol positions require an active runner, sharing enabled and demand from authorized viewers. Viewer leases expire after 5.5 seconds and position samples expire after 3.2 seconds. Keep no trail. Normal presence and local patrol progress remain independent of this stream.
 
 ## Consequences

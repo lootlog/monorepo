@@ -1,4 +1,3 @@
-import { getEffectiveWindowEndAt } from "../monitoring/tracking-window.js";
 import { scoringRevision, scoringConfig } from "./event-scoring-revision.js";
 import {
   getTrackingDurationSecondsForRanking,
@@ -77,6 +76,7 @@ export const makeEventPointsRecalculator = (
     EventPointsStore,
     | "findEvent"
     | "findRankings"
+    | "findRankingCarry"
     | "findRankingAdjustments"
     | "findKillPointsForEvent"
     | "findScoringEvidence"
@@ -200,43 +200,33 @@ export const makeEventPointsRecalculator = (
 
     const originalRules = scope.correct ? yield* scope.correct : undefined;
 
-    const existingRankings = yield* repository.findRankings(eventId);
+    const selected = yield* repository.findKillPointsForEvent(eventId, scope);
 
-    const rankingAdjustments = yield* repository.findRankingAdjustments(
-      eventId,
-      KILL_POINT_ADJUSTMENTS_TRACKED_SINCE,
+    const keys = {
+      members: [...new Set(selected.map((point) => point.memberId))],
+      names: [...new Set(selected.map((point) => point.kill.heroNpc.npcName))],
+    };
+
+    const affectedKeys = new Set(
+      selected.map(({ memberId, kill }) =>
+        createRankingKey({ memberId, heroNpcName: kill.heroNpc.npcName }),
+      ),
     );
+
+    const existingRankings = scope.preview
+      ? []
+      : yield* repository.findRankings(eventId, keys);
+
+    const rankingAdjustments = scope.preview
+      ? new Map<string, number>()
+      : yield* repository.findRankingAdjustments(
+          eventId,
+          KILL_POINT_ADJUSTMENTS_TRACKED_SINCE,
+          keys,
+        );
 
     const existingRankingsByKey = new Map(
-      existingRankings.map((ranking) => [
-        createRankingKey({
-          memberId: ranking.memberId,
-          heroNpcName: ranking.heroNpcName,
-        }),
-        ranking,
-      ]),
-    );
-
-    const killPoints = yield* repository.findKillPointsForEvent(eventId);
-
-    const selected = killPoints.filter((point) => {
-      const end = getEffectiveWindowEndAt(
-        point.kill.killedAt,
-        point.kill.maxSpawnTimeAtKill,
-      ).getTime();
-
-      return (
-        (!scope.killId || scope.killId === point.killId) &&
-        (!scope.heroId || point.kill.heroNpc.id === scope.heroId) &&
-        (!scope.from || end >= Date.parse(scope.from)) &&
-        (!scope.to || end < Date.parse(scope.to))
-      );
-    });
-
-    const selectedIds = new Set(selected.map((point) => point.id));
-
-    const affectedNames = new Set(
-      selected.map((point) => point.kill.heroNpc.npcName),
+      existingRankings.map((ranking) => [createRankingKey(ranking), ranking]),
     );
 
     const byKill = yield* loadPresence(eventId, selected);
@@ -255,9 +245,19 @@ export const makeEventPointsRecalculator = (
         totalKills: number;
         totalTimeSeconds: number;
         afkSum: number;
-        hasManualAdjustment: boolean;
+        pointsModified: boolean;
       }
     >();
+
+    if (!scope.preview) {
+      const carry = yield* repository.findRankingCarry(eventId, scope, keys);
+
+      for (const row of carry) {
+        const key = createRankingKey(row);
+
+        if (affectedKeys.has(key)) rankingMap.set(key, row);
+      }
+    }
 
     const killPointUpdates: Parameters<
       EventPointsStore["applyRecalculation"]
@@ -271,7 +271,7 @@ export const makeEventPointsRecalculator = (
       fingerprint,
     );
 
-    const scoreKillPoint = (killPoint: (typeof killPoints)[number]) => {
+    const scoreKillPoint = (killPoint: (typeof selected)[number]) => {
       const { kill, memberId } = killPoint;
       const snapshot = byKill.get(killPoint.killId);
 
@@ -312,40 +312,31 @@ export const makeEventPointsRecalculator = (
       };
     };
 
-    for (const killPoint of killPoints) {
-      if (!affectedNames.has(killPoint.kill.heroNpc.npcName)) continue;
-
-      const update = selectedIds.has(killPoint.id)
-        ? scoreKillPoint(killPoint)
-        : null;
-
-      if (update) {
-        killPointUpdates.push(update);
-        fingerprint.update(
-          JSON.stringify([
-            killPoint.id,
-            killPoint.points,
-            killPoint.confirmedAt,
-            update,
-          ]),
-        );
-
-        if (isKillPointCountedInRanking(killPoint)) {
-          const change = changeMap.get(killPoint.memberId) ?? {
-            memberId: killPoint.memberId,
-            before: 0,
-            after: 0,
-          };
-
-          change.before = roundPoints(change.before + killPoint.points);
-          change.after = roundPoints(change.after + update.points);
-          changeMap.set(killPoint.memberId, change);
-        }
-      }
-
-      const effective = update ?? killPoint;
+    for (const killPoint of selected) {
+      const update = scoreKillPoint(killPoint);
+      killPointUpdates.push(update);
+      fingerprint.update(
+        JSON.stringify([
+          killPoint.id,
+          killPoint.points,
+          killPoint.confirmedAt,
+          update,
+        ]),
+      );
 
       if (!isKillPointCountedInRanking(killPoint)) continue;
+
+      const change = changeMap.get(killPoint.memberId) ?? {
+        memberId: killPoint.memberId,
+        before: 0,
+        after: 0,
+      };
+
+      change.before = roundPoints(change.before + killPoint.points);
+      change.after = roundPoints(change.after + update.points);
+      changeMap.set(killPoint.memberId, change);
+
+      if (scope.preview) continue;
 
       const { memberId } = killPoint;
       const heroNpcName = killPoint.kill.heroNpc.npcName;
@@ -358,18 +349,17 @@ export const makeEventPointsRecalculator = (
         totalKills: 0,
         totalTimeSeconds: 0,
         afkSum: 0,
-        hasManualAdjustment: false,
+        pointsModified: false,
       };
 
-      ranking.totalPoints = roundPoints(ranking.totalPoints + effective.points);
+      ranking.totalPoints = roundPoints(ranking.totalPoints + update.points);
 
       if (killPoint.kill.outcome === "KILL") ranking.totalKills += 1;
-      ranking.totalTimeSeconds +=
-        getTrackingDurationSecondsForRanking(effective);
+      ranking.totalTimeSeconds += getTrackingDurationSecondsForRanking(update);
 
       if (killPoint.kill.outcome === "KILL")
         ranking.afkSum += killPoint.afkPercentage;
-      ranking.hasManualAdjustment ||= killPoint.manualAdjustmentPoints !== 0;
+      ranking.pointsModified ||= killPoint.manualAdjustmentPoints !== 0;
       rankingMap.set(key, ranking);
     }
 
@@ -398,7 +388,7 @@ export const makeEventPointsRecalculator = (
               ? 0
               : Math.round((ranking.afkSum / ranking.totalKills) * 100) / 100,
           pointsModified:
-            manualAdjustmentPoints !== 0 || ranking.hasManualAdjustment,
+            manualAdjustmentPoints !== 0 || ranking.pointsModified,
         };
 
         if (existingRanking) {
@@ -418,10 +408,7 @@ export const makeEventPointsRecalculator = (
       }
 
       for (const [rankingKey, existingRanking] of existingRankingsByKey) {
-        if (
-          !affectedNames.has(existingRanking.heroNpcName) ||
-          rankingMap.has(rankingKey)
-        ) {
+        if (!affectedKeys.has(rankingKey) || rankingMap.has(rankingKey)) {
           continue;
         }
 

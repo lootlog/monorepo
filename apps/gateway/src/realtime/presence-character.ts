@@ -1,3 +1,4 @@
+import { isCharacterLevel } from "@lootlog/domain/equipment-set";
 import type { PresenceCoverageScope } from "@lootlog/protocol/rabbit/events";
 import type { PublishedPresence } from "@lootlog/protocol/realtime";
 import type { Basic, Precise } from "#src/realtime/presence-records";
@@ -25,7 +26,7 @@ export const coverageScope = (
     userId: presence.userId,
     sessionId: presence.sessionId,
     characterId: id,
-    characterLevel: character.lvl,
+    characterLevel: isCharacterLevel(character.lvl) ? character.lvl : 0,
     dropDestroyLevel:
       "location" in presence ? presence.location?.dropDestroyLevel : undefined,
     world: character.world,
@@ -38,21 +39,25 @@ export function publishedCharacter(
   session: SessionData,
   data: typeof PublishedPresence.Type,
 ) {
-  const joined = session.character;
-  const reported = data.character;
+  const joined = session.character ?? data.character;
 
-  if (!joined) return reported;
+  if (!joined) return undefined;
 
-  if (
-    !reported ||
-    reported.world !== joined.world ||
-    reported.accountId !== joined.accountId ||
-    reported.characterId !== joined.characterId ||
-    reported.lvl === joined.lvl
-  )
-    return joined;
+  const levelFrom = (candidate: SessionData["character"]) =>
+    candidate &&
+    candidate.world === joined.world &&
+    candidate.accountId === joined.accountId &&
+    candidate.characterId === joined.characterId &&
+    isCharacterLevel(candidate.lvl)
+      ? candidate.lvl
+      : undefined;
 
-  return { ...joined, lvl: reported.lvl };
+  const lvl =
+    levelFrom(data.character) ??
+    levelFrom(session.presence?.character) ??
+    (isCharacterLevel(joined.lvl) ? joined.lvl : 0);
+
+  return lvl === joined.lvl ? joined : { ...joined, lvl };
 }
 
 export function keepsPatrolPosition(

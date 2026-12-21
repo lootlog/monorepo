@@ -1,7 +1,5 @@
-import {
-  canViewEventHero,
-  isGuardLevelEligible,
-} from "@lootlog/domain/event-hero-visibility";
+import { admitWithinWindow } from "./command-admission.js";
+import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
 import { canReadNpcFeatureSource } from "@lootlog/domain/npc-permissions";
 import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
 import { Capability } from "@lootlog/schema/permissions";
@@ -16,6 +14,7 @@ import { Effect, Schema } from "effect";
 import type { CommandRoutes } from "./command-routes.js";
 import { consumePingRateLimit, type PingScriptStore } from "./ping-routing.js";
 import {
+  canReadEventTarget,
   canReadPreciseLocation,
   hasPermission,
 } from "./subscription-policy.js";
@@ -43,7 +42,7 @@ local function write(key,field,kind,point)
     local record={userId=who,name=name,at=now,kind=kind,point=point}
     if kind=='runner' then record.session=input.session end
     redis.call('HSET',key,field,cjson.encode(record))
-    redis.call('EXPIRE',key,3600)
+    redis.call('PEXPIRE',key,kind=='runner' and ${EVENT_PATROL_FRESH_MS} or 3600000)
   end
 end
 if action=='run' then write(KEYS[2],who,'runner') end
@@ -76,7 +75,17 @@ for i=1,2 do
   local history=record.kind=='visit' or record.kind=='complete'
   local lifetime=i==2 and ${EVENT_PATROL_FRESH_MS} or 3600000
   if age>=lifetime then redis.call('HDEL',KEYS[i],entries[j])
-  elseif i==2 then record.session=nil; table.insert(records,cjson.encode(record))
+  elseif i==2 then
+    if input.session and entries[j]==who and record.session==input.session then
+      if input.renew and age>=${EVENT_PATROL_FRESH_MS / 2} then
+        write(KEYS[2],who,'runner')
+        record.at=now
+        record.name=name
+      end
+      record.owned=true
+    end
+    record.session=nil
+    table.insert(records,cjson.encode(record))
   elseif history or age<fresh then table.insert(records,entries[j+1]) end
  end
 end
@@ -165,24 +174,15 @@ function readable(session: SessionData, input: Request) {
   )
     return false;
 
-  const admin = hasPermission(session, organizationId, Capability.ADMIN);
+  if (input.target) return canReadEventTarget(session, membership, npcLevel);
 
-  if (input.target) {
-    if (
-      !hasPermission(session, organizationId, Capability.LOOTLOG_EVENTS_READ) ||
-      (!admin && !canViewEventHero({ npcLvl: npcLevel }, membership.roles, []))
-    )
-      return false;
-  } else if (
-    !admin &&
-    !canReadNpcFeatureSource(membership.roles, "timers", {
+  return (
+    hasPermission(session, organizationId, Capability.ADMIN) ||
+    canReadNpcFeatureSource(membership.roles, "timers", {
       tier: getNpcTypeRoutingTier(npcType),
       npcLevel,
     })
-  )
-    return false;
-
-  return true;
+  );
 }
 
 function validSource(session: SessionData, input: Request) {
@@ -207,6 +207,22 @@ function validSource(session: SessionData, input: Request) {
   return true;
 }
 
+function canRenewPatrol(session: SessionData, input: Request) {
+  const presence = session.presence;
+
+  return (
+    session.platform === "game" &&
+    !!presence?.character &&
+    !presence.isAfk &&
+    presence.location?.mapId === input.mapId &&
+    hasPermission(
+      session,
+      input.organizationId,
+      Capability.LOOTLOG_EVENTS_WRITE,
+    )
+  );
+}
+
 function allowed(session: SessionData, input: Request) {
   if (!validSource(session, input)) return false;
   const { organizationId, action, npcLevel, npcType } = input;
@@ -225,24 +241,20 @@ function allowed(session: SessionData, input: Request) {
 
   if (action === "snapshot" && !input.position) return true;
 
-  if (
-    session.platform !== "game" ||
-    !presence ||
-    !character ||
-    !hasPermission(session, organizationId, Capability.LOOTLOG_EVENTS_WRITE)
-  )
-    return false;
+  if (action === "stop")
+    return (
+      session.platform === "game" &&
+      hasPermission(session, organizationId, Capability.LOOTLOG_EVENTS_WRITE)
+    );
 
-  if (action === "stop") return true;
-
-  if (presence.isAfk || presence.location?.mapId !== input.mapId) return false;
+  if (!canRenewPatrol(session, input) || !character) return false;
 
   return (
     action !== "observe" ||
     isGuardLevelEligible(
       { npcLvl: npcLevel, npcType },
       character.lvl,
-      presence.location.dropDestroyLevel,
+      presence?.location?.dropDestroyLevel,
     )
   );
 }
@@ -344,6 +356,33 @@ function trackRequest(
   return true;
 }
 
+const PATROL_RATE_WINDOW_MS = 10_000;
+
+const GAME_PATROL_LIMIT = { perSession: 64, perUser: 320 };
+
+const WEB_PATROL_LIMIT = { perSession: 40, perUser: 80 };
+
+function admitPatrol(redis: PingScriptStore, session: SessionData) {
+  const limits =
+    session.platform === "game" ? GAME_PATROL_LIMIT : WEB_PATROL_LIMIT;
+
+  const local = admitWithinWindow(
+    (session.patrolRequestsSentAt ??= []),
+    limits.perSession,
+    performance.now(),
+    PATROL_RATE_WINDOW_MS,
+  );
+
+  if (!local.admitted) return Effect.succeed(false);
+
+  return consumePingRateLimit(redis, "event.patrol", {
+    key: `event-patrol:limit:${session.platform}:${session.userId}`,
+    windowMs: PATROL_RATE_WINDOW_MS,
+    limit: limits.perUser,
+    pingId: crypto.randomUUID(),
+  }).pipe(Effect.map((result) => result?.[0] === 1));
+}
+
 export const createPatrolRoute = (
   redis: PingScriptStore,
 ): CommandRoutes["event.patrol"] => ({
@@ -356,14 +395,7 @@ export const createPatrolRoute = (
       if (!allowed(session, input))
         return yield* new OrganizationAccessDenied();
 
-      const limit = yield* consumePingRateLimit(redis, "event.patrol", {
-        key: `event-patrol:limit:${session.userId}`,
-        windowMs: 10000,
-        limit: 40,
-        pingId: crypto.randomUUID(),
-      });
-
-      if (!limit?.[0])
+      if (!(yield* admitPatrol(redis, session)))
         return yield* new RealtimeDependencyError({
           operation: "event.patrol",
           cause: "Busy",
@@ -400,6 +432,10 @@ export const createPatrolRoute = (
           ? Array.from(new Set(input.route)).sort((a, b) => a - b)
           : [],
         tracking: !!input.target,
+        renew:
+          input.action === "snapshot"
+            ? canRenewPatrol(session, input)
+            : input.action !== "stop",
         mapId: input.mapId,
         session: session.presence?.sessionId,
         viewer,

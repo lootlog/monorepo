@@ -1,3 +1,4 @@
+import { overlapsEventStart } from "./event-timer-npc.js";
 import { isObjectRecord } from "@lootlog/schema/records";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -24,6 +25,7 @@ import { buildTimerKey, buildTimerLockKey } from "#src/timers/timer-key";
 import type { EventTimerStore } from "#src/events/respawn/event-timer.repository";
 
 interface EventTimerLookupInput {
+  readonly startsAt?: Date | null;
   readonly afterCommit?: (
     effect: Effect.Effect<void, EventTimersError>,
   ) => void;
@@ -64,7 +66,7 @@ export interface EventTimersPort {
   ) => Effect.Effect<EventHeroTimer[], EventTimersError>;
 }
 
-type EventHeroTimer = Pick<
+export type EventHeroTimer = Pick<
   Timer,
   "npcId" | "timerKey" | "world" | "minSpawnTime" | "maxSpawnTime" | "npc"
 >;
@@ -192,21 +194,24 @@ export const makeEventTimersPort = ({
       "eventTimers.resolveKeys",
       store.findHeroTimerKeys(lookups).pipe(
         Effect.map((rows) => {
-          const keysByNpc = new Map(
+          const timersByNpc = new Map(
             rows.map((row) => [
               `${row.guildId}:${row.world}:${row.npcId}`,
-              row.timerKey,
+              row,
             ]),
           );
 
-          return lookups.map((lookup) => ({
-            guildId: lookup.guildId,
-            world: lookup.world,
-            timerKey:
-              keysByNpc.get(
-                `${lookup.guildId}:${lookup.world}:${lookup.npcId}`,
-              ) ?? buildTimerKey(lookup.npcId, lookup.npcName),
-          }));
+          return lookups.map((lookup) => {
+            const timer = timersByNpc.get(
+              `${lookup.guildId}:${lookup.world}:${lookup.npcId}`,
+            );
+
+            return {
+              timerKey:
+                timer?.timerKey ?? buildTimerKey(lookup.npcId, lookup.npcName),
+              active: overlapsEventStart(timer, lookup.startsAt),
+            };
+          });
         }),
       ),
     );
@@ -226,6 +231,10 @@ export const makeEventTimersPort = ({
           mapped(
             "eventTimers.getRespawn",
             store.findTimer(lookup.guildId, lookup.world, timerKey),
+          ).pipe(
+            Effect.map((timer) =>
+              overlapsEventStart(timer, lookup.startsAt) ? timer : null,
+            ),
           ),
         ),
       ),
@@ -242,27 +251,7 @@ export const makeEventTimersPort = ({
 
     hasEventRespawnTimers: (lookups) =>
       resolveTimerKeys(lookups).pipe(
-        Effect.flatMap((resolved) =>
-          mapped(
-            "eventTimers.getActiveKeys",
-            store.findActiveTimerKeys(resolved),
-          ).pipe(
-            Effect.map((timers) => {
-              const existing = new Set(
-                timers.map(
-                  (timer) =>
-                    `${timer.guildId}:${timer.world}:${timer.timerKey}`,
-                ),
-              );
-
-              return resolved.map((lookup) =>
-                existing.has(
-                  `${lookup.guildId}:${lookup.world}:${lookup.timerKey}`,
-                ),
-              );
-            }),
-          ),
-        ),
+        Effect.map((resolved) => resolved.map((timer) => timer.active)),
       ),
 
     getTimersForEventHeroFilters: (guildId, world, heroes) => {

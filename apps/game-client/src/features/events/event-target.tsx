@@ -17,7 +17,10 @@ import {
   acceptEventRelief,
   useGetCurrentMember,
 } from "@lootlog/client/main";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
+import {
+  AccessRequirement,
+  createAccessPolicy,
+} from "@lootlog/domain/access-policy";
 import {
   activeEventTarget,
   isGuardLevelEligible,
@@ -109,11 +112,11 @@ export function EventTarget({
       </Button>
     );
 
-  const alerts = (
+  const alerts = !skipPatrol && (
     <EventAlerts
       pin={pin}
       guild={guildName}
-      hidden={background || skipPatrol}
+      hidden={background}
       hero={hero}
       connected={connected}
       timer={timer}
@@ -410,7 +413,7 @@ function useTarget(pin: EventPin, shared: boolean) {
   const afk = useGameStore((state) => state.game?.hero.stasis);
   const permissions = useQuery(getGuildPermissionsQueryOptions(guildId));
   const access = createAccessPolicy({ capabilities: permissions.data ?? [] });
-  const enabled = access.allows(Capability.LOOTLOG_EVENTS_READ);
+  const enabled = access.allowsAny(AccessRequirement.READ_EVENTS);
 
   const maps = useQuery({
     ...getListEventMapsQueryOptions(path, shared ? undefined : { heroId }),

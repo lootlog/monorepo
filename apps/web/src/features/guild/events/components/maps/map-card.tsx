@@ -28,11 +28,12 @@ import {
   type STATUS_STYLES,
   WINDOW_CLOSED_STYLE,
   type MapStatus,
+  type GuardPolicy,
 } from "./map-status";
 
 interface MapCardProps {
   map: EventMap;
-  automatic?: boolean;
+  policy?: GuardPolicy;
   status: MapStatus;
   style: (typeof STATUS_STYLES)[MapStatus];
   canManage: boolean;
@@ -52,7 +53,7 @@ interface MapCardProps {
 
 export const MapCard = ({
   map,
-  automatic,
+  policy,
   status,
   style,
   canManage,
@@ -182,8 +183,9 @@ export const MapCard = ({
           data-map-assignment-row
         >
           <span className="text-xs">{t(`events.guard.${status}`)}</span>
-          {!automatic && map.assignedMembers.length > 0 && (
+          {map.assignedMembers.length > 0 && (
             <MapCardAssignees
+              policy={policy}
               map={map}
               presenceData={presenceData}
               windowStatus={windowStatus}

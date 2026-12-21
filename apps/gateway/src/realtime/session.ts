@@ -45,6 +45,7 @@ export interface SessionData extends AuthenticatedIdentity {
   airTagBatchesSentAt?: number[];
   airTagReported?: boolean;
   npcPresence?: NpcPresenceState;
+  patrolRequestsSentAt?: number[];
   patrolLeases?: Map<string, { until: number; release: Effect.Effect<void> }>;
   activityOrganizationIds?: string[];
   character?: typeof PresenceCharacter.Type;

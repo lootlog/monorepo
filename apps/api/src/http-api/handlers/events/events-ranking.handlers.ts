@@ -83,7 +83,6 @@ export const eventRankingHandlers = (
           .getEventHeroTimers(
             caller.guild,
             eventId,
-
             [...caller.roles],
             caller.accessPolicy,
           )

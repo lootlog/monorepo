@@ -1,3 +1,9 @@
+import {
+  selectedKills,
+  confirmedPoint,
+  pointTotals,
+  type ScoreFilter,
+} from "./event-ranking-query.js";
 import { recordEventAction } from "#src/events/event-audit";
 import { scoringTargetColumns } from "./event-scoring-revision.js";
 import {
@@ -7,6 +13,7 @@ import {
   gte,
   inArray,
   isNull,
+  not,
   lt,
   lte,
   or,
@@ -30,6 +37,15 @@ import {
 } from "#src/database/drizzle/event.schema";
 
 type Database = ApiDatabaseValue;
+
+type RankingKeys = { members: number[]; names: string[] };
+
+const rankingFilter = (eventId: string, keys: RankingKeys) =>
+  and(
+    eq(eventRankingTable.eventId, eventId),
+    inArray(eventRankingTable.heroNpcName, keys.names),
+    inArray(eventRankingTable.memberId, keys.members),
+  );
 
 type RankingInsert = typeof eventRankingTable.$inferInsert;
 
@@ -134,18 +150,19 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     ).pipe(Effect.map((rows) => rows[0] ?? null));
   }
 
-  function findRankings(eventId: string) {
+  function findRankings(eventId: string, keys: RankingKeys) {
     return run((database) =>
       database
         .select()
         .from(eventRankingTable)
-        .where(eq(eventRankingTable.eventId, eventId)),
+        .where(rankingFilter(eventId, keys)),
     );
   }
 
   function findRankingAdjustments(
     eventId: string,
     legacyKillPointsBefore: Date,
+    keys: RankingKeys,
   ) {
     return run((database) =>
       database
@@ -163,7 +180,7 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
         )
         .where(
           and(
-            eq(eventRankingTable.eventId, eventId),
+            rankingFilter(eventId, keys),
             or(
               eq(eventPointsEditHistoryTable.editType, "RANKING"),
               and(
@@ -241,7 +258,47 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     );
   }
 
-  function findKillPointsForEvent(eventId: string) {
+  function findRankingCarry(
+    eventId: string,
+    scope: ScoreFilter,
+    keys: RankingKeys,
+  ) {
+    const selection = selectedKills(scope);
+
+    if (!selection || keys.members.length === 0) return Effect.succeed([]);
+
+    return database
+      .select({
+        memberId: eventKillPointTable.memberId,
+        heroNpcName: eventHeroNpcTable.npcName,
+        ...pointTotals,
+        afkSum:
+          sql<number>`coalesce(sum(${eventKillPointTable.afkPercentage}) filter (where ${eventHeroKillTable.outcome}='KILL'),0)`.mapWith(
+            Number,
+          ),
+      })
+      .from(eventKillPointTable)
+      .innerJoin(
+        eventHeroKillTable,
+        eq(eventHeroKillTable.id, eventKillPointTable.killId),
+      )
+      .innerJoin(
+        eventHeroNpcTable,
+        eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+      )
+      .where(
+        and(
+          eq(eventHeroNpcTable.eventId, eventId),
+          inArray(eventHeroNpcTable.npcName, keys.names),
+          inArray(eventKillPointTable.memberId, keys.members),
+          confirmedPoint,
+          not(selection),
+        ),
+      )
+      .groupBy(eventKillPointTable.memberId, eventHeroNpcTable.npcName);
+  }
+
+  function findKillPointsForEvent(eventId: string, scope: ScoreFilter) {
     return Effect.gen(function* () {
       const rows = yield* database
         .select({
@@ -281,7 +338,13 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
           eventHeroNpcTable,
           eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
         )
-        .where(eq(eventHeroNpcTable.eventId, eventId))
+        .where(
+          and(
+            eq(eventHeroNpcTable.eventId, eventId),
+            scope.heroId ? eq(eventHeroNpcTable.id, scope.heroId) : undefined,
+            selectedKills(scope),
+          ),
+        )
         .orderBy(asc(eventKillPointTable.id));
 
       const heroIds = [...new Set(rows.map(({ hero }) => hero.id))];
@@ -509,6 +572,7 @@ export const makeEventPointsStore = (database: ApiDatabaseValue) => {
     findPresenceLogs,
     findRankingAdjustments,
     findRankings,
+    findRankingCarry,
     findScoringEvidence,
     withEventLock: <A>(eventId: string, work: Effect.Effect<A, unknown>) =>
       withEventLock(database, eventId, work),

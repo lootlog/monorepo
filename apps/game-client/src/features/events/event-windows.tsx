@@ -3,8 +3,10 @@ import { EventDisplayOptions } from "./event-display-options";
 import { getFixedT } from "@/i18n/translation";
 import { useQuery } from "@tanstack/react-query";
 import { useListEvents } from "@lootlog/client/main";
-import { createAccessPolicy } from "@lootlog/domain/access-policy";
-import { Capability } from "@lootlog/schema/permissions";
+import {
+  AccessRequirement,
+  createAccessPolicy,
+} from "@lootlog/domain/access-policy";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -120,7 +122,7 @@ export function EventWindows({
       guildName={options.find((g) => g.id === pin.guildId)?.name ?? ""}
       compact
       background={background}
-      skipPatrol={open && pin.heroId === selected?.heroId}
+      skipPatrol={open && canOpen && pin.heroId === selected?.heroId}
       connected={connected}
     />
   ));
@@ -230,7 +232,7 @@ function useEventOptions(open: boolean) {
 
   const read = createAccessPolicy({
     capabilities: permissions.data ?? [],
-  }).allows(Capability.LOOTLOG_EVENTS_READ);
+  }).allowsAny(AccessRequirement.READ_EVENTS);
 
   const events = useListEvents(
     { guildId },

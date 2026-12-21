@@ -17,7 +17,7 @@ import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { eventSettlementOutboxTable } from "#src/database/drizzle/event-settlement-outbox.schema";
 import { makeEventPointRecalculation } from "./event-point-recalculation.js";
-import { it, expect } from "bun:test";
+import { it, expect, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { and, eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -36,6 +36,7 @@ import {
   eventHeroKillTable,
   eventRespawnWindowSummaryTable,
   eventRankingTable,
+  eventPointsEditHistoryTable,
   eventMapAssignmentHistoryTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
@@ -151,6 +152,36 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
             endedAt: null,
           });
 
+          if (firstSpawnEligibility === "ASSIGNED")
+            yield* db.insert(eventPresenceLogTable).values({
+              id: "pre-cutover",
+              memberId: 1,
+              mapId: "map",
+              isAfk: false,
+              startedAt: at(80),
+              endedAt: at(90),
+              sessionId: null,
+              eligible: false,
+            });
+
+          if (firstSpawnEligibility === "ONLINE_ON_WORLD") {
+            yield* db.insert(memberTable).values(
+              createMemberFixture({
+                id: 3,
+                userId: "third",
+                globalUserId: null,
+              }),
+            );
+            yield* db.insert(eventMapAssignmentHistoryTable).values({
+              id: "third",
+              mapId: "map",
+              heroNpcId: hero.id,
+              memberId: 3,
+              assignedAt: at(70),
+              unassignedAt: at(105),
+            });
+          }
+
           for (const time of [100, 200]) {
             const windowId = String(time);
             yield* db.insert(eventWindowTable).values({
@@ -182,8 +213,39 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
 
             if (!kill) throw new Error("Missing settlement");
 
+            if (firstSpawnEligibility === "ASSIGNED" && time === 100)
+              expect(
+                yield* db.select().from(eventRespawnWindowSummaryTable),
+              ).toMatchObject([{ totalCoverageSeconds: 15 }]);
+
             if (firstSpawnEligibility === "ONLINE_ON_WORLD" && time === 100) {
               expect(yield* db.select().from(eventKillPointTable)).toEqual([]);
+
+              const recalculate = makeEventPointRecalculation(
+                db,
+                { invalidateScopes: () => Effect.void },
+                { recalculate: service.recalculateEventPoints },
+              );
+
+              yield* recalculate(
+                {
+                  guild: { id: event.guildId },
+                  roles: [],
+                  accessPolicy: createAccessPolicy({
+                    capabilities: [Capability.ADMIN],
+                  }),
+                },
+                event.id,
+                {},
+                {
+                  killId: kill.id,
+                  userId: "manager",
+                  memberId: 3,
+                  reason: "Confirmed attendance",
+                  from: at(92).toISOString(),
+                  to: at(99).toISOString(),
+                },
+              );
 
               const verify = makeEventVerification(
                 db,
@@ -202,9 +264,28 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
 
               yield* verify();
               yield* verify();
-              expect(yield* db.select().from(eventRankingTable)).toMatchObject([
+              expect(
+                yield* db
+                  .select()
+                  .from(eventRankingTable)
+                  .orderBy(eventRankingTable.memberId),
+              ).toMatchObject([
                 { memberId: 1, totalPoints: 5, totalKills: 1 },
+                {
+                  memberId: 3,
+                  totalPoints: 5,
+                  totalKills: 1,
+                  totalTimeSeconds: 7,
+                },
               ]);
+            }
+
+            if (time === 200) {
+              const stored = yield* makeEventPointsStore(
+                db,
+              ).findKillPointsForEvent(event.id, { killId: kill.id });
+
+              expect(stored.map((p) => p.killId)).toEqual([kill.id, kill.id]);
             }
 
             const points = yield* db
@@ -220,6 +301,9 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
                       memberId: firstSpawnEligibility === "ON_MAP" ? 2 : 1,
                       points: 5,
                     },
+                    ...(firstSpawnEligibility === "ONLINE_ON_WORLD"
+                      ? [{ memberId: 3, points: 5, trackingDurationSeconds: 7 }]
+                      : []),
                   ]
                 : [
                     { memberId: 1, points: 1 },
@@ -589,6 +673,33 @@ it("settles eligible active time once through maximum, replays compact evidence 
           .where(eq(eventHeroKillTable.outcome, "EFFORT"));
 
         if (!settlement) throw new Error("Missing effort settlement");
+
+        const [leader] = yield* db
+          .update(eventRankingTable)
+          .set({ totalPoints: 6.25, manualAdjustmentPoints: 1 })
+          .returning();
+
+        if (!leader) throw new Error("Missing ranking");
+        yield* db.insert(eventPointsEditHistoryTable).values({
+          id: "manual",
+          rankingId: leader.id,
+          previousPoints: 5.25,
+          newPoints: 6.25,
+          editType: "RANKING",
+          editedByUserId: "manager",
+        });
+        yield* db.insert(eventKillPointTable).values({
+          id: "pending",
+          killId: "historical",
+          memberId: 1,
+          basePoints: 20,
+          points: 20,
+          timeOnMapSeconds: 35,
+          afkPercentage: 100,
+          wasPresent: false,
+          trackingDurationSeconds: 35,
+          confirmationDeadlineAt: at(-10),
+        });
         yield* recalculate(
           caller,
           event.id,
@@ -610,6 +721,27 @@ it("settles eligible active time once through maximum, replays compact evidence 
         ).toMatchObject([
           { totalKills: 0, totalTimeSeconds: 30, totalPoints: 2 },
         ]);
+
+        expect(
+          yield* db
+            .select()
+            .from(eventRankingTable)
+            .where(eq(eventRankingTable.memberId, 1)),
+        ).toMatchObject([
+          {
+            totalKills: 1,
+            totalTimeSeconds: 70,
+            totalPoints: 6.25,
+            manualAdjustmentPoints: 1,
+            pointsModified: true,
+          },
+        ]);
+        expect(
+          yield* db
+            .select()
+            .from(eventKillPointTable)
+            .where(eq(eventKillPointTable.id, "pending")),
+        ).toMatchObject([{ points: 20, confirmedAt: null }]);
 
         const [kill] = yield* db
           .select()
@@ -1060,7 +1192,14 @@ it("does not mistake assignment alone for guarding without a fight slot", async 
 
         const [event] = yield* db
           .insert(eventTable)
-          .values({ id: "e", guildId, world, name: "Event", updatedAt: at(0) })
+          .values({
+            id: "e",
+            guildId,
+            world,
+            name: "Event",
+            startsAt: at(50),
+            updatedAt: at(0),
+          })
           .returning();
 
         const [target] = yield* db
@@ -1108,6 +1247,7 @@ it("does not mistake assignment alone for guarding without a fight slot", async 
           Effect.die("Not an online check"),
         )();
         const [kill] = yield* db.select().from(eventHeroKillTable);
+        expect(kill?.minSpawnTimeAtKill).toEqual(at(50));
         expect(kill?.scoringEvidence).toEqual(
           expect.objectContaining({
             confirmations: {
@@ -1209,6 +1349,78 @@ it("clips elapsed effort and coverage to the target map membership in the settle
       }),
     );
   } finally {
+    await dispose();
+  }
+});
+
+it("backs off a persistent Activity outage and retains unverified attendance when automatic checks stop", async () => {
+  const { database: db, run, dispose } = await createDatabaseBoundary();
+
+  try {
+    const { cache, points } = services(db);
+    const now = at(600);
+    setSystemTime(now);
+    await run(
+      Effect.gen(function* () {
+        yield* db.insert(guildTable).values(createGuildFixture());
+        yield* db
+          .insert(memberTable)
+          .values(createMemberFixture({ globalUserId: "account" }));
+        yield* db.insert(eventTable).values({
+          id: "e",
+          guildId: "guild-1",
+          world: "Aldous",
+          name: "Event",
+          updatedAt: at(0),
+        });
+        yield* db
+          .insert(eventHeroNpcTable)
+          .values({ id: "t", eventId: "e", npcName: "Hero" });
+
+        const evidence = {
+          version: 1,
+          isFirst: true,
+          intervals: [[1, 0, 5000]],
+          pendingOnline: { "1": [5, 0, true, 0] },
+        };
+
+        yield* db.insert(eventHeroKillTable).values({
+          id: "pending",
+          heroNpcId: "t",
+          minSpawnTimeAtKill: at(50),
+          maxSpawnTimeAtKill: at(90),
+          killedAt: at(55),
+          verificationDueAt: at(300),
+          scoringEvidence: evidence,
+        });
+
+        let previousDelay = 0;
+
+        for (let attempt = 1; attempt <= 4; attempt++) {
+          const verify = makeEventVerification(db, points, cache, () =>
+            Effect.fail(new Error("Activity unavailable")),
+          );
+
+          yield* verify();
+          const [row] = yield* db.select().from(eventHeroKillTable);
+          expect(row?.scoringEvidence).toMatchObject(evidence);
+
+          if (attempt === 4) {
+            expect(row?.verificationDueAt).toBeNull();
+          } else {
+            if (!row?.verificationDueAt) throw new Error("Missing retry");
+            const delay = row.verificationDueAt.getTime() - Date.now();
+            expect(delay).toBeGreaterThan(previousDelay);
+            previousDelay = delay;
+            setSystemTime(row.verificationDueAt);
+          }
+        }
+
+        expect(yield* db.select().from(eventKillPointTable)).toEqual([]);
+      }),
+    );
+  } finally {
+    setSystemTime();
     await dispose();
   }
 });

@@ -1,3 +1,4 @@
+import { closedGap } from "#src/events/monitoring/event-gap-writes";
 import { auditEventRows, recordEventAction } from "#src/events/event-audit";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 
@@ -14,7 +15,7 @@ import {
 
 import { makeEventCatalogLookups } from "#src/events/catalog/event-catalog-lookups";
 import { makeEventLocationMutations } from "#src/events/catalog/event-location-mutations";
-import { and, eq, isNull, inArray, sql } from "drizzle-orm";
+import { and, eq, isNull, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type {
   ApiDatabase,
@@ -179,10 +180,7 @@ export const makeEventCatalogMutations = (
               );
             yield* tx
               .update(eventMapCoverageGapTable)
-              .set({
-                endedAt: now,
-                durationSeconds: sql`greatest(0,round(extract(epoch from (${now.toISOString()}::timestamp - ${eventMapCoverageGapTable.startedAt}))))`,
-              })
+              .set(closedGap(now))
               .where(
                 and(
                   inArray(eventMapCoverageGapTable.mapId, ids),
