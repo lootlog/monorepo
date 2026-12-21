@@ -12,7 +12,7 @@ type Props = Pick<
   | "hero"
   | "heroProf"
   | "heroTimer"
-  | "canManage"
+  | "settleWindows"
   | "manageWindows"
   | "respawnAction"
   | "handleRespawnActionClick"
@@ -23,49 +23,56 @@ export const HeroDetailHeader = ({
   hero,
   heroProf,
   heroTimer,
-  canManage,
+  settleWindows,
   manageWindows,
   respawnAction,
   handleRespawnActionClick,
   RespawnActionIcon,
-}: Props) => (
-  <>
-    <h1 className="sr-only">{hero.npcName}</h1>
-    <DetailBar
-      meta={
-        <>
-          <span className="flex min-w-0 items-center gap-2.5">
-            <HeroAvatar hero={hero} />
-            <span className="min-w-0 truncate text-sm font-semibold">
-              {hero.npcName}
-              {hero.npcLvl ? (
-                <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                  {formatLevel(hero.npcLvl, heroProf)}
-                </span>
-              ) : null}
-            </span>
-          </span>
-          <HeroTimerCountdown timer={heroTimer} />
-        </>
-      }
-      actions={
-        (canManage || (manageWindows && heroTimer?.windowId)) && (
+}: Props) => {
+  const canOperateWindow = heroTimer?.windowId ? settleWindows : manageWindows;
+
+  return (
+    <>
+      <h1 className="sr-only">{hero.npcName}</h1>
+      <DetailBar
+        meta={
           <>
-            {manageWindows && heroTimer?.windowId && (
-              <ResetWindow
-                key={heroTimer.windowId}
-                windowId={heroTimer.windowId}
-              />
-            )}
-            {canManage && (
-              <Button {...DETAIL_BAR_BUTTON} onClick={handleRespawnActionClick}>
-                <RespawnActionIcon />
-                {respawnAction.label}
-              </Button>
-            )}
+            <span className="flex min-w-0 items-center gap-2.5">
+              <HeroAvatar hero={hero} />
+              <span className="min-w-0 truncate text-sm font-semibold">
+                {hero.npcName}
+                {hero.npcLvl ? (
+                  <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                    {formatLevel(hero.npcLvl, heroProf)}
+                  </span>
+                ) : null}
+              </span>
+            </span>
+            <HeroTimerCountdown timer={heroTimer} />
           </>
-        )
-      }
-    />
-  </>
-);
+        }
+        actions={
+          (canOperateWindow || (manageWindows && heroTimer?.windowId)) && (
+            <>
+              {manageWindows && heroTimer?.windowId && (
+                <ResetWindow
+                  key={heroTimer.windowId}
+                  windowId={heroTimer.windowId}
+                />
+              )}
+              {canOperateWindow && (
+                <Button
+                  {...DETAIL_BAR_BUTTON}
+                  onClick={handleRespawnActionClick}
+                >
+                  <RespawnActionIcon />
+                  {respawnAction.label}
+                </Button>
+              )}
+            </>
+          )
+        }
+      />
+    </>
+  );
+};

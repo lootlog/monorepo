@@ -6,7 +6,7 @@ import { useRankingScope } from "./hooks/use-ranking-scope";
 import { Button } from "@lootlog/ui/components/button";
 import { EventSelect } from "./components/shared/event-select";
 import { downloadEventCsv } from "./utils/event-csv";
-import { canAdjustPoints } from "./utils/event-access";
+import { getEventOperationPolicy, canAdjustPoints } from "./utils/event-access";
 import {
   getRankingSelection,
   sortRankings,
@@ -40,8 +40,6 @@ export const EventRankingPage = () => {
   const { data: accessPolicy } = useGuildPermissions();
 
   const { data: currentMember } = useCurrentMember(guildId);
-
-  const canEditPoints = canAdjustPoints(accessPolicy);
 
   const {
     data: event,
@@ -98,6 +96,10 @@ export const EventRankingPage = () => {
       />
     );
   }
+
+  const canEditPoints = canAdjustPoints(
+    getEventOperationPolicy(accessPolicy, event.status),
+  );
 
   const heroes = event.heroNpcs;
 

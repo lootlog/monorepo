@@ -2,6 +2,9 @@ import labels from "@/i18n/translations/events.json";
 
 export const templatePrefix = labels.wizard.templatePrefix + " ";
 
+export const isEventPublished = (status: string | undefined) =>
+  status === undefined || status === "PUBLISHED";
+
 export const isEventTemplate = (event: { status?: string; name?: string }) =>
   event.status === "DRAFT" && !!event.name?.startsWith(templatePrefix);
 

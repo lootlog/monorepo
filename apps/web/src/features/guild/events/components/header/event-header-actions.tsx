@@ -1,4 +1,4 @@
-import { isEventTemplate } from "../../utils/event-activity";
+import { isEventPublished, isEventTemplate } from "../../utils/event-activity";
 import {
   DETAIL_BAR_BUTTON,
   DETAIL_BAR_ICON_BUTTON,
@@ -110,7 +110,7 @@ export const EventHeaderActions = ({
               {t("events.editButton")}
             </DropdownMenuItem>
           )}
-          {canManage && (!event.status || event.status === "PUBLISHED") && (
+          {canManage && isEventPublished(event.status) && (
             <DropdownMenuItem
               disabled={isUpdatePending}
               onClick={openEventStatusDialog}
@@ -128,9 +128,7 @@ export const EventHeaderActions = ({
               disabled={isUpdatePending}
               onClick={() =>
                 changeStatus(
-                  event.status === "ARCHIVED" || event.status === "DRAFT"
-                    ? "PUBLISHED"
-                    : "ARCHIVED",
+                  !isEventPublished(event.status) ? "PUBLISHED" : "ARCHIVED",
                 )
               }
             >

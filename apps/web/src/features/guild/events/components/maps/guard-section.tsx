@@ -1,3 +1,4 @@
+import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
@@ -14,6 +15,7 @@ import { HeroTimerDisplay } from "../heroes/hero-timer-display";
 import type { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
 
 export function GuardSection({
+  accessPolicy,
   hero,
   event,
   params,
@@ -23,6 +25,7 @@ export function GuardSection({
   timer,
   vertical,
 }: {
+  accessPolicy?: AccessPolicy;
   hero: EventMapsResponseDtoHeroNpcsItem;
   event: EventOverviewResponseDto;
   params: { guildId: string; eventId: string };
@@ -84,6 +87,7 @@ export function GuardSection({
         </ChevronLink>
       </div>
       <EventMapGrid
+        accessPolicy={accessPolicy}
         policy={hero}
         locations={hero.locations}
         maps={hero.maps}

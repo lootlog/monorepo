@@ -126,7 +126,7 @@ export const HeroDetail = () => {
           heroProf={heroProf}
           heroTimer={heroTimer}
           manageWindows={manageWindows}
-          canManage={model.canOperateWindow}
+          settleWindows={settleWindows}
           respawnAction={respawnAction}
           handleRespawnActionClick={handleRespawnActionClick}
           RespawnActionIcon={RespawnActionIcon}
@@ -249,6 +249,7 @@ export const HeroDetail = () => {
               >
                 <OrganizationPresenceStatus guildId={presenceGuildId} />
                 <EventWorldMap
+                  operationPolicy={model.operationPolicy}
                   organizationId={event.guildId}
                   eventId={queryEventId}
                   world={event.world}
@@ -267,6 +268,7 @@ export const HeroDetail = () => {
                   unassign={handleSelfUnassignClick}
                 />
                 <EventMapGrid
+                  accessPolicy={model.operationPolicy}
                   policy={hero}
                   locations={hero.locations}
                   maps={hero.maps}

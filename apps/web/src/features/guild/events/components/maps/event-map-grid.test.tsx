@@ -1,12 +1,10 @@
 import { RouterProvider } from "@tanstack/react-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getGetGuildPermissionsQueryKey } from "@lootlog/client/main";
 import { createOrganizationTestRouter } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { EventMap, EventMapLocation } from "@/lib/api/event-types";
 import { EventMapGrid } from "./event-map-grid";
 
@@ -31,17 +29,8 @@ describe("EventMapGrid location sections", () => {
   afterEach(cleanup);
 
   it("hides collapsed map rows without unmounting them", async () => {
-    const queryClient = new QueryClient();
-    queryClient.setQueryData(
-      getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
-      [],
-    );
-    onTestFinished(() => queryClient.clear());
-
     const router = createOrganizationTestRouter(
-      <QueryClientProvider client={queryClient}>
-        <EventMapGrid locations={[location]} maps={[]} vertical />
-      </QueryClientProvider>,
+      <EventMapGrid locations={[location]} maps={[]} vertical />,
     );
 
     await router.load();

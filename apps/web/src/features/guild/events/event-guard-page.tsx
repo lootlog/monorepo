@@ -1,3 +1,5 @@
+import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
+import { getEventOperationPolicy } from "./utils/event-access";
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import { useListEventMaps, useListEventHeroTimers } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
@@ -48,6 +50,7 @@ export function EventGuardPage() {
   });
 
   const { data: member } = useCurrentMember(routeParams.guildId);
+  const { data: accessPolicy } = useGuildPermissions();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
 
@@ -126,6 +129,7 @@ export function EventGuardPage() {
 
     return [
       <GuardSection
+        accessPolicy={getEventOperationPolicy(accessPolicy, event.status)}
         key={hero.id}
         hero={{ ...hero, maps: visible, locations }}
         event={event}
