@@ -1,57 +1,57 @@
-import { formatWeekRange, isCurrentWeek } from "@lootlog/changelog/changelog";
-import { useEffect, useState } from "react";
-import { getFixedT, LANGUAGE } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import { Button } from "@/components/ui/button";
-import { openLootlogApp } from "@/lib/open-lootlog-app";
 import { useWhatsNew } from "./use-whats-new";
-import { WhatsNewEntry } from "./whats-new-entry";
+import { WhatsNewWeeks } from "./whats-new-weeks";
 
 const t = getFixedT();
 
-const LISTED_WEEK_COUNT = 4;
+const tCommon = getFixedT("common");
 
 export const WhatsNewSettingsTab = () => {
-  const { weeks, unreadIds, markAllSeen } = useWhatsNew();
+  const { weeks, hasFailed, retry } = useWhatsNew();
 
-  const [unreadOnOpen] = useState(unreadIds);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- marks the changelog read in local storage while the tab is on screen
-  useEffect(() => {
-    markAllSeen();
-  });
+  if (weeks.length > 0) {
+    return (
+      <SettingsTabLayout>
+        <WhatsNewWeeks />
+      </SettingsTabLayout>
+    );
+  }
 
   return (
     <SettingsTabLayout>
-      {weeks.slice(0, LISTED_WEEK_COUNT).map((week, index) => (
-        <SettingsSection
-          key={week.weekStart}
-          controlId={index === 0 ? "whats-new" : undefined}
-          contentClassName="ll:gap-0"
-          title={
-            isCurrentWeek(week.weekStart)
-              ? t("settings.whatsNew.thisWeek")
-              : formatWeekRange(week.weekStart, LANGUAGE)
-          }
-        >
-          {[...week.entries, ...week.fixes].map((item) => (
-            <WhatsNewEntry
-              key={item.id}
-              item={item}
-              isUnread={unreadOnOpen.includes(item.id)}
-            />
-          ))}
-        </SettingsSection>
-      ))}
-      <Button
-        variant="outline"
-        size="sm"
-        className="ll:self-start"
-        onClick={() => openLootlogApp("/@me/whats-new")}
+      <SettingsSection
+        controlId="whats-new"
+        title={t("settings.whatsNew.title")}
       >
-        {t("settings.whatsNew.allChanges")}
-      </Button>
+        {hasFailed ? (
+          <>
+            <p
+              role="alert"
+              className="ll:m-0 ll:text-xs ll:text-muted-foreground"
+            >
+              {t("settings.whatsNew.loadFailed")}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="ll:self-start"
+              onClick={retry}
+            >
+              {tCommon("actions.retry")}
+            </Button>
+          </>
+        ) : (
+          <p
+            role="status"
+            className="ll:m-0 ll:text-xs ll:text-muted-foreground"
+          >
+            {tCommon("async.loading")}
+          </p>
+        )}
+      </SettingsSection>
     </SettingsTabLayout>
   );
 };
