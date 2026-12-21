@@ -1,17 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useWhatsNew } from "./use-whats-new";
 
-const renderWhatsNew = (feed: object[]) => {
+const renderWhatsNew = (feed: object[], options = { fetchNow: true }) => {
   vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
     Response.json(feed),
   );
 
   const queryClient = new QueryClient();
 
-  return renderHook(() => useWhatsNew(), {
+  return renderHook(() => useWhatsNew(options), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),
@@ -27,6 +27,7 @@ const entry = {
 };
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -51,4 +52,17 @@ it("treats the first loaded feed as already read instead of announcing every pas
 
   expect(result.current.unreadIds).toEqual([]);
   expect(localStorage.length).toBe(1);
+});
+
+it("leaves the feed request out of startup unless the list is on screen", async () => {
+  vi.useFakeTimers();
+  renderWhatsNew([entry], { fetchNow: false });
+
+  await act(() => vi.advanceTimersByTimeAsync(4000));
+
+  expect(fetch).not.toHaveBeenCalled();
+
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

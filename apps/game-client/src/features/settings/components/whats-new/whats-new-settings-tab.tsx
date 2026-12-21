@@ -10,7 +10,7 @@ const t = getFixedT();
 const tCommon = getFixedT("common");
 
 export const WhatsNewSettingsTab = () => {
-  const { weeks, hasFailed, retry } = useWhatsNew();
+  const { weeks, hasFailed, retry } = useWhatsNew({ fetchNow: true });
 
   if (weeks.length > 0) {
     return (
