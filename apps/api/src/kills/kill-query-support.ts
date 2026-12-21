@@ -32,7 +32,7 @@ export const buildKillQueryCacheKey = <Params extends object>(
   scope: string,
   ownerId: string,
   params: Params,
-) => `kill-stats:${scope}:${ownerId}:${stableJsonCacheKey(params)}`;
+) => `kill-stats:v2:${scope}:${ownerId}:${stableJsonCacheKey(params)}`;
 
 export const readableRoles = <Role extends GuildRole>(
   roles: ReadonlyArray<Role>,
@@ -53,27 +53,9 @@ export const visibilityCacheScope = (
   accessPolicy.allows(Capability.OWNER)
     ? { administrativeUser: true }
     : {
-        visibilityVersion: 2,
         administrativeUser: false,
         roles: buildLootVisibilityCacheRoles(roles),
       };
-
-export const cachedKillQuery = <
-  S extends Schema.ConstraintDecoder<unknown>,
->(options: {
-  readonly cache: KillQueryCache;
-  readonly key: string;
-  readonly scopes: readonly string[];
-  readonly schema: S;
-  readonly load: Effect.Effect<S["Type"], unknown>;
-}) =>
-  options.cache.getOrSet(
-    options.key,
-    options.schema,
-    options.load,
-    30,
-    options.scopes,
-  );
 
 const GUILD_KILL_STATS_FRESH_SECONDS = 3_600;
 

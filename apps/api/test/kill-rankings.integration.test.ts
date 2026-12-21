@@ -68,7 +68,7 @@ beforeAll(seed);
 afterAll(cleanup);
 
 for (const period of ["all", "24h"] as const) {
-  test(`SQL rankings preserve cross-world sums, per-type limits and metadata outside the top member (${period})`, async () => {
+  test(`SQL rankings preserve cross-world sums and metadata outside the top member (${period})`, async () => {
     await runtime.runPromise(
       Effect.gen(function* () {
         const service = yield* queries;
@@ -88,27 +88,15 @@ for (const period of ["all", "24h"] as const) {
           }),
         ]);
 
-        const members = yield* service.getGuildTopKillersByType(
-          guildId,
-          policy,
-          [],
-          [NpcType.ELITE2, NpcType.HERO, NpcType.TITAN],
-          { limit: 1, period },
-        );
+        const stats = yield* service.getGuildKillStats(guildId, policy, [], {
+          period,
+        });
 
-        expect(new Map(Object.entries(members)).get(NpcType.ELITE2)).toEqual([
-          {
-            member: expect.objectContaining({ name: "first" }),
-            totalParticipations: 12,
-          },
+        expect(stats.overview.totalMemberParticipations).toBe(65);
+        expect(stats.memberRanking.map(({ member }) => member.name)).toEqual([
+          "second",
+          "first",
         ]);
-        expect(members[NpcType.HERO]).toEqual([
-          {
-            member: expect.objectContaining({ name: "second" }),
-            totalParticipations: 50,
-          },
-        ]);
-        expect(members[NpcType.TITAN]).toEqual([]);
 
         const npc = yield* service.getNpcKillers(
           guildId,
@@ -182,20 +170,6 @@ test("filters before ranking and keeps all-time metadata with zero counts for an
       );
       expect(empty?.killers).toEqual([]);
       expect(yield* service.getNpcKillers(guildId, policy, [], -1)).toBeNull();
-      const db = yield* ApiDatabase;
-      const persistence = makeKillStatsPersistence(db);
-
-      const visible = yield* persistence.topMembersByType(
-        { guildId, npc: { npcType: NpcType.ELITE2, npcLevelMax: 150 } },
-        1,
-      );
-
-      expect(visible).toEqual([
-        expect.objectContaining({
-          memberName: "first",
-          totalParticipations: 12,
-        }),
-      ]);
     }),
   );
 });
@@ -218,22 +192,6 @@ test("role visibility restricts totals and metadata before every SQL ranking", a
 
       expect(top.topNpcs).toEqual([
         expect.objectContaining({ npcId: 1, npcLvl: 100, uniqueKills: 7 }),
-      ]);
-
-      const members = yield* service.getGuildTopKillersByType(
-        guildId,
-        restricted,
-        roles,
-        [NpcType.ELITE2, NpcType.HERO],
-        { period: "all" },
-      );
-
-      expect(members[NpcType.HERO]).toEqual([]);
-      expect(new Map(Object.entries(members)).get(NpcType.ELITE2)).toEqual([
-        {
-          member: expect.objectContaining({ name: "first" }),
-          totalParticipations: 12,
-        },
       ]);
 
       const npc = yield* service.getNpcKillers(

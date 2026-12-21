@@ -1,6 +1,24 @@
+import {
+  KILL_RANKING_LIMIT,
+  type UserKillAnalyticsQuery,
+} from "#src/contracts/kills/analytics-schemas";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
-import { and, eq, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import {
+  and,
+  eq,
+  sql,
+  gt,
+  type Subquery,
+  gte,
+  lte,
+  lt,
+  desc,
+  sum,
+  max,
+  min,
+  type SQLWrapper,
+} from "drizzle-orm";
+import { QueryBuilder, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { DateTime } from "effect";
 import {
   userCharacterKillBucketTable,
@@ -24,7 +42,6 @@ export const getKillAnalyticsRange = (now: DateTime.Utc, days: number) => {
 
   return {
     days,
-    generatedAt: DateTime.formatIso(now),
     startDate: DateTime.formatIsoDate(start),
     endDate: DateTime.formatIsoDate(today),
     start: DateTime.formatIso(start),
@@ -43,14 +60,11 @@ export type UserKillAnalyticsScope = {
 
 const ISO_UTC = 'YYYY-MM-DD"T"HH24:MI:SS"Z"';
 
-const USER_KILL_ANALYTICS_NPC_LIMIT = 500;
-
 export const userKillAnalyticsSql = (
   discordUserId: string,
-  { world, characterId }: UserKillAnalyticsScope,
+  { world, characterId, npcType, npcLimit }: UserKillAnalyticsQuery,
   range: KillAnalyticsRange,
   activityOnly: boolean,
-  npcType?: string,
 ) => {
   const bucket = characterId
     ? userCharacterKillBucketTable
@@ -71,78 +85,201 @@ export const userKillAnalyticsSql = (
         : undefined,
     );
 
+  const q = new QueryBuilder();
+
+  const iso = (value: SQLWrapper) =>
+    sql`to_char(${value} at time zone 'UTC', ${ISO_UTC})`;
+
   const trackedSince = characterId
-    ? sql`(select to_char(min(${userKillCharacterTable.firstKilledAt}) at time zone 'UTC', ${ISO_UTC})
-        from ${userKillCharacterTable} where ${eq(userKillCharacterTable.discordUserId, discordUserId)})`
+    ? q
+        .select({ first: iso(min(userKillCharacterTable.firstKilledAt)) })
+        .from(userKillCharacterTable)
+        .where(eq(userKillCharacterTable.discordUserId, discordUserId))
     : sql`null`;
 
-  const start = sql`${range.start}::timestamptz`;
-  const previousThrough = sql`${range.previousThrough}::timestamptz`;
-  const through = sql`${range.through}::timestamptz`;
-  const rankedType = npcType ? sql`and "npcType" = ${npcType}` : sql``;
+  const lifetime = q
+    .select({ kills: sum(total.kills) })
+    .from(total)
+    .where(scope(total));
 
-  return sql`
-    with lifetime as (
-      select coalesce(sum(${total.kills}), 0)::float8 as total from ${total} where ${scope(total)}
-    ), coverage as (
-      select coalesce(sum(${bucket.kills}), 0)::float8 as timed,
-        to_char(min(${bucket.periodStart}) at time zone 'UTC', ${ISO_UTC}) as first
-      from ${bucket} where ${scope(bucket)}
-    ), buckets as materialized (
-      select ${bucket.world} as world, ${bucket.npcId} as "npcId", ${bucket.npcName} as "npcName",
-        ${bucket.npcType} as "npcType", ${bucket.npcLvl} as "npcLvl", ${bucket.npcProf} as "npcProf",
-        ${bucket.npcIcon} as "npcIcon", ${bucket.kills} as kills, ${bucket.periodStart} as "periodStart",
-        ${statsLocalTime(bucket.periodStart)} as local_time
-      from ${bucket} where ${scope(bucket)}
-        and ${bucket.periodStart} >= ${activityOnly ? range.start : range.previousStart}::timestamptz
-        and ${bucket.periodStart} <= ${through}
-    ), daily as (
-      select to_char(local_time, 'YYYY-MM-DD') as date, world, sum(kills)::float8 as kills
-      from buckets group by 1, 2
-    )
-    ${
-      activityOnly
-        ? sql``
-        : sql`, npc_totals as (
-      select world, "npcId", (array_agg("npcName" order by "periodStart" desc))[1] as "npcName",
-        (array_agg("npcType" order by "periodStart" desc))[1]::text as "npcType",
-        (array_agg("npcLvl" order by "periodStart" desc))[1] as "npcLvl",
-        (array_agg("npcProf" order by "periodStart" desc))[1] as "npcProf",
-        (array_agg("npcIcon" order by "periodStart" desc))[1] as "npcIcon",
-        coalesce(sum(kills) filter (where "periodStart" >= ${start}), 0)::float8 as "totalKills",
-        coalesce(sum(kills) filter (where "periodStart" >= ${start} and "periodStart" < ${through}), 0)::float8 as "comparisonKills",
-        coalesce(sum(kills) filter (where "periodStart" < ${previousThrough}), 0)::float8 as "previousKills"
-      from buckets group by world, "npcId"
-    ), npc_ranked as (
-      select n.*, (n."comparisonKills" - n."previousKills") as "deltaKills"
-      from npc_totals n
-    )`
-    }
-    select json_build_object(
-      'allTimeKills', lifetime.total, 'timedKills', coverage.timed, 'firstBucketAt', coverage.first, 'trackedSince', ${trackedSince},
-      'daily', coalesce((select json_agg(d order by d.date, d.world) from daily d), '[]'::json)
-      ${
-        activityOnly
-          ? sql``
-          : sql`,
-      'currentKills', (select coalesce(sum(kills),0)::float8 from buckets where "periodStart" >= ${start} and "periodStart" < ${through}),
-      'previousKills', (select coalesce(sum(kills),0)::float8 from buckets where "periodStart" < ${previousThrough}),
-      'uniqueNpcs', (select count(*)::int from npc_totals where "totalKills">0),
-      'hourlyWeekday', coalesce((select json_agg(h) from (
-        select extract(isodow from local_time)::int as weekday, extract(hour from local_time)::int as hour, sum(kills)::float8 as kills
-        from buckets where "periodStart" >= ${start} group by 1,2 order by 1,2
-      ) h), '[]'::json),
-      'types', coalesce((select json_agg(t) from (
-        select "npcType" as "npcType", sum("totalKills")::float8 as "totalKills", count(*)::int as "uniqueNpcs"
-        from npc_totals where "totalKills">0 group by "npcType" order by sum("totalKills") desc, "npcType"
-      ) t), '[]'::json),
-      'npcs', coalesce((select json_agg(n) from (select * from npc_ranked where "totalKills">0 ${rankedType} order by "totalKills" desc, world, "npcId" limit ${USER_KILL_ANALYTICS_NPC_LIMIT}) n), '[]'::json),
-      'worldComparisons', coalesce((select json_agg(w) from (
-        select world, coalesce(sum(kills) filter(where "periodStart" >= ${start} and "periodStart" < ${through}),0)::float8 as "comparisonKills",
-          coalesce(sum(kills) filter(where "periodStart" < ${previousThrough}),0)::float8 as "previousKills"
-        from buckets group by world
-      ) w), '[]'::json)
-      `
-      }
-    ) as payload from lifetime cross join coverage`;
+  const coverage = q.$with("coverage").as(
+    q
+      .select({
+        timed: sql`coalesce(${sum(bucket.kills)},0)`.as("timed"),
+        first: iso(min(bucket.periodStart)).as("first"),
+      })
+      .from(bucket)
+      .where(scope(bucket)),
+  );
+
+  const start = new Date(range.start);
+  const through = new Date(range.through);
+  const previousThrough = new Date(range.previousThrough);
+
+  const buckets = q.$with("buckets").as(
+    q
+      .select({
+        world: bucket.world,
+        npcId: bucket.npcId,
+        kills: bucket.kills,
+        periodStart: bucket.periodStart,
+      })
+      .from(bucket)
+      .where(
+        and(
+          scope(bucket),
+          gte(
+            bucket.periodStart,
+            activityOnly ? start : new Date(range.previousStart),
+          ),
+          lte(bucket.periodStart, through),
+        ),
+      ),
+  );
+
+  const hours = q.$with("hours").as(
+    q
+      .select({
+        world: buckets.world,
+        local: statsLocalTime(buckets.periodStart).as("local"),
+        kills: sum(buckets.kills).as("kills"),
+      })
+      .from(buckets)
+      .where(activityOnly ? undefined : gte(buckets.periodStart, start))
+      .groupBy(buckets.world, buckets.periodStart),
+  );
+
+  const local = hours.local;
+  const day = sql`${local}::date`;
+
+  const daily = q
+    .select({
+      date: sql`to_char(${day},'YYYY-MM-DD')`.as("date"),
+      world: hours.world,
+      kills: sum(hours.kills).as("kills"),
+    })
+    .from(hours)
+    .groupBy(day, hours.world)
+    .as("daily");
+
+  const list = (rows: Subquery) =>
+    q
+      .select({
+        value: sql`coalesce(json_agg(${sql.identifier(rows._.alias)}), '[]'::json)`,
+      })
+      .from(rows);
+
+  const base = sql`'allTimeKills',coalesce((${lifetime}),0),'timedKills',${coverage.timed},'firstBucketAt',${coverage.first},'trackedSince',(${trackedSince}),'daily',(${list(daily)})`;
+
+  if (activityOnly)
+    return q
+      .with(coverage, buckets, hours)
+      .select({ payload: sql`json_build_object(${base})`.as("payload") })
+      .from(coverage)
+      .getSQL();
+
+  const weekday = sql`extract(isodow from ${local})::int`;
+  const hour = sql`extract(hour from ${local})::int`;
+
+  const heatmap = q
+    .select({
+      weekday: weekday.as("weekday"),
+      hour: hour.as("hour"),
+      kills: sum(hours.kills).as("kills"),
+    })
+    .from(hours)
+    .groupBy(weekday, hour)
+    .as("heatmap");
+
+  const current = gte(buckets.periodStart, start);
+
+  const countWhere = (condition: SQLWrapper | undefined) =>
+    sql<number>`coalesce(sum(${buckets.kills}) filter (where ${condition}),0)`;
+
+  const totals = q.$with("totals").as(
+    q
+      .select({
+        world: buckets.world,
+        npcId: buckets.npcId,
+        latest: max(buckets.periodStart).as("latest"),
+        totalKills: countWhere(current).as("totalKills"),
+        comparisonKills: countWhere(
+          and(current, lt(buckets.periodStart, through)),
+        ).as("comparisonKills"),
+        previousKills: countWhere(lt(buckets.periodStart, previousThrough)).as(
+          "previousKills",
+        ),
+      })
+      .from(buckets)
+      .groupBy(buckets.world, buckets.npcId),
+  );
+
+  const worlds = q
+    .select({
+      world: totals.world,
+      totalKills: sum(totals.totalKills).as("totalKills"),
+      comparisonKills: sum(totals.comparisonKills).as("comparisonKills"),
+      previousKills: sum(totals.previousKills).as("previousKills"),
+    })
+    .from(totals)
+    .groupBy(totals.world)
+    .as("worlds");
+
+  const npcs = q.$with("npcs").as(
+    q
+      .select({
+        world: bucket.world,
+        npcId: bucket.npcId,
+        npcName: bucket.npcName,
+        npcType: bucket.npcType,
+        npcLvl: bucket.npcLvl,
+        npcProf: bucket.npcProf,
+        npcIcon: bucket.npcIcon,
+        totalKills: totals.totalKills,
+        comparisonKills: totals.comparisonKills,
+        previousKills: totals.previousKills,
+      })
+      .from(totals)
+      .innerJoin(
+        bucket,
+        and(
+          scope(bucket),
+          gte(bucket.periodStart, start),
+          lte(bucket.periodStart, through),
+          eq(bucket.world, totals.world),
+          eq(bucket.npcId, totals.npcId),
+          eq(bucket.periodStart, totals.latest),
+        ),
+      )
+      .where(gt(totals.totalKills, 0)),
+  );
+
+  const types = q
+    .select({
+      npcType: npcs.npcType,
+      totalKills: sum(npcs.totalKills).as("totalKills"),
+    })
+    .from(npcs)
+    .groupBy(npcs.npcType)
+    .orderBy(desc(sum(npcs.totalKills)), sql`${npcs.npcType}::text`)
+    .as("types");
+
+  const ranked = q
+    .select()
+    .from(npcs)
+    .where(npcType ? eq(npcs.npcType, npcType) : undefined)
+    .orderBy(desc(npcs.totalKills), npcs.world, npcs.npcId)
+    .limit(npcLimit ?? KILL_RANKING_LIMIT)
+    .as("ranked");
+
+  return q
+    .with(coverage, buckets, hours, totals, npcs)
+    .select({
+      payload:
+        sql`json_build_object(${base},'hourlyWeekday',(${list(heatmap)}),'worldComparisons',(${list(worlds)}),'types',(${list(types)}),'npcs',(${list(ranked)}))`.as(
+          "payload",
+        ),
+    })
+    .from(coverage)
+    .getSQL();
 };

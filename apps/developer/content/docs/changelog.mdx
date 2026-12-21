@@ -3,6 +3,30 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — kill statistics (breaking)
+
+Update the API, Web app and generated clients together. The underlying kill
+records and pagination cursors are unchanged.
+
+- Call `getUserKillStats()` without filters. The response is now
+  `{ totalKills, worlds }` for the lifetime of the account. Use
+  `getUserNpcKills` for a filtered, sortable list of NPCs.
+- `getUserKillAnalytics` accepts `npcLimit` from 1 to 500 (default 500).
+  Both `npcLimit` and `npcType` apply only to the NPC ranking. The overview,
+  type totals, world totals and charts cover the entire selected scope.
+  Comparisons return deltas and percentages and exclude the incomplete hour.
+  The daily series replaces the weekly series and per-world calendars.
+  Request a specific world to get its daily series. Only the best day remains
+  in `records`. Use `meta.coverage` and `daily[].partial` for gaps in tracking.
+- `getUserKillActivity` returns only `daily`, including contributing worlds.
+  Unknown dates have a null count. `getUserKillCharacters` lists character
+  details in last-active order without totals or timestamps.
+- Remove calls to `getGuildTopKillersByType`. The Organization overview
+  provides `memberRanking` with participation counts by type.
+- A storage failure during `POST /kills` now returns an error instead of
+  reporting zero updates. Retry transient failures promptly using the same
+  report. The duplicate detection window is finite.
+
 ## Unreleased — SDK 0.5.0, response validation and PNG cards (breaking)
 
 Remove calls to `getBattleAnalytics` and `getRatingDeltaByOpponent`. Both

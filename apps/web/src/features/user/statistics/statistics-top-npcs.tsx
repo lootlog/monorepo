@@ -18,12 +18,11 @@ type StatisticsTopNpcsProps = {
 
 export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
   const { t } = useTranslation();
-  const top = npcs.slice(0, STATISTICS_PREVIEW_SIZE);
 
   return (
     <StatsLeaderboardSection
       title={t("statistics.ranking")}
-      emptyMessage={top.length ? undefined : t("statistics.noData")}
+      emptyMessage={npcs.length ? undefined : t("statistics.noData")}
       actions={
         <ChevronLink
           render=<Link
@@ -35,7 +34,7 @@ export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
         </ChevronLink>
       }
     >
-      {top.map((npc, index) => (
+      {npcs.map((npc, index) => (
         <StatsLeaderboardRow
           key={`${npc.world}:${npc.npcId}`}
           rank={index + 1}

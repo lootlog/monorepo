@@ -17,8 +17,6 @@ import {
   GuildKillStatsResponse,
   KillOrganizationPath,
   GuildKillStatsQuery,
-  GuildTopKillersByTypeResponse,
-  GuildTopKillersQuery,
   GuildTopNpcsResponse,
   GuildTopNpcsQuery,
   MemberKillsResponse,
@@ -28,7 +26,6 @@ import {
   NpcKillersPath,
   NpcKillersQuery,
   UserKillStatsResponse,
-  UserKillStatsQuery,
   UserNpcKillsResponse,
   UserNpcKillsQuery,
 } from "./schemas.js";
@@ -57,13 +54,12 @@ export class KillsGroup extends apiGroup("kills")
         "Includes an overview and a member ranking.",
       ),
     HttpApiEndpoint.get("getUserKillStats", "/users/@me/stats/kills", {
-      query: UserKillStatsQuery,
       success: UserKillStatsResponse,
     })
       .annotate(OpenApi.Summary, "Get personal kill statistics")
       .annotate(
         OpenApi.Description,
-        "Across all guilds, counting each kill once.",
+        "Lifetime kill count and worlds for the authenticated user, counting each kill once.",
       ),
     HttpApiEndpoint.get(
       "getUserKillAnalytics",
@@ -73,7 +69,7 @@ export class KillsGroup extends apiGroup("kills")
       .annotate(OpenApi.Summary, "Get personal kill analytics")
       .annotate(
         OpenApi.Description,
-        "Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. Comparisons exclude the current incomplete hour.",
+        "Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.",
       ),
     HttpApiEndpoint.get(
       "getUserKillActivity",
@@ -109,21 +105,6 @@ export class KillsGroup extends apiGroup("kills")
         error: httpErrors(403, 404),
       },
     ).annotate(OpenApi.Summary, "Get top killed NPCs in guild"),
-    HttpApiEndpoint.get(
-      "getGuildTopKillersByType",
-      "/guilds/:guildId/stats/kills/top-killers",
-      {
-        params: KillOrganizationPath,
-        query: GuildTopKillersQuery,
-        success: GuildTopKillersByTypeResponse,
-        error: httpErrors(403, 404),
-      },
-    )
-      .annotate(OpenApi.Summary, "Get top killers by NPC type in guild")
-      .annotate(
-        OpenApi.Description,
-        "Members ranked by kill count for each of the TITAN, HERO and EVENT_HERO types.",
-      ),
     HttpApiEndpoint.get(
       "getNpcKillers",
       "/guilds/:guildId/stats/kills/npcs/:npcId/killers",

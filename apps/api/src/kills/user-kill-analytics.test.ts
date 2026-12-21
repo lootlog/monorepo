@@ -29,15 +29,12 @@ const base = {
 
 const raw = {
   ...base,
-  currentKills: 19,
-  previousKills: 5,
-  uniqueNpcs: 2,
   hourlyWeekday: [],
   types: [],
   npcs: [],
   worldComparisons: [
-    { world: "tempest", comparisonKills: 19, previousKills: 5 },
-    { world: "lunia", comparisonKills: 0, previousKills: 9 },
+    { world: "tempest", totalKills: 30, comparisonKills: 19, previousKills: 5 },
+    { world: "lunia", totalKills: 0, comparisonKills: 0, previousKills: 9 },
   ],
 };
 
@@ -61,7 +58,6 @@ describe("personal kill analytics calendar semantics", () => {
       range,
     );
 
-    expect(result.meta.untimedKills).toBe(100);
     expect(result.meta.coverage).toBe("partial");
     expect(result.daily[0]).toEqual({
       date: "2026-10-19",
@@ -147,11 +143,9 @@ describe("personal kill analytics calendar semantics", () => {
     const result = buildKillAnalytics(raw, range);
     expect(result.overview).toEqual({
       totalKills: 30,
-      activeDays: 3,
       averagePerDay: 10,
       currentStreak: 3,
       longestStreak: 3,
-      uniqueNpcs: 2,
     });
 
     const yesterday = buildKillAnalytics(
@@ -168,48 +162,34 @@ describe("personal kill analytics calendar semantics", () => {
 
     expect(broken.overview.currentStreak).toBe(0);
   });
-  it("retains previous-only worlds and distinguishes covered zeroes from missing history", () => {
+  it("retains previous-only worlds in comparisons", () => {
     const result = buildKillAnalytics(raw, range);
     const previous = result.worlds.find((world) => world.world === "lunia");
     expect(previous?.totalKills).toBe(0);
     expect(previous?.deltaKills).toBe(-9);
     expect(previous?.deltaPercent).toBe(-100);
-    expect(previous?.daily).toHaveLength(7);
-    expect(previous?.daily.every((day) => day.kills === 0)).toBe(true);
   });
-  it("exposes partial calendar records and never produces Infinity comparisons", () => {
-    const result = buildKillAnalytics({ ...raw, previousKills: 0 }, range);
-    expect(result.comparison.deltaPercent).toBeNull();
-    expect(result.comparison.partial).toBe(true);
-    expect(result.records.bestDay?.startDate).toBe("2026-10-25");
-    expect(result.records.bestDay?.partial).toBe(true);
-    expect(result.records.bestMonth?.partial).toBe(true);
-    expect(result.hourlyWeekday).toHaveLength(168);
-  });
-  it("counts a full leap February and keeps the first week when weekly totals tie", () => {
+  it("selects the best day and never produces Infinity comparisons", () => {
     const result = buildKillAnalytics(
       {
         ...raw,
-        daily: [
-          { date: "2024-02-05", world: "tempest", kills: 9 },
-          { date: "2024-02-29", world: "tempest", kills: 9 },
+        worldComparisons: [
+          {
+            world: "tempest",
+            totalKills: 30,
+            comparisonKills: 19,
+            previousKills: 0,
+          },
         ],
       },
-      getKillAnalyticsRange(DateTime.makeUnsafe("2024-03-01T10:00:00Z"), 30),
+      range,
     );
 
-    expect(result.records.bestMonth).toEqual({
-      startDate: "2024-02-01",
-      endDate: "2024-02-29",
-      kills: 18,
-      partial: false,
-    });
-    expect(result.records.bestWeek).toEqual({
-      startDate: "2024-02-05",
-      endDate: "2024-02-11",
-      kills: 9,
-      partial: false,
-    });
+    expect(result.comparison.deltaPercent).toBeNull();
+
+    expect(result.records.bestDay?.startDate).toBe("2026-10-25");
+
+    expect(result.hourlyWeekday).toHaveLength(168);
   });
   it("returns an unavailable calendar for only untimed history, not fabricated zeros", () => {
     const result = buildKillAnalytics(
@@ -219,8 +199,6 @@ describe("personal kill analytics calendar semantics", () => {
         timedKills: 0,
         firstBucketAt: null,
         daily: [],
-        currentKills: 0,
-        uniqueNpcs: 0,
       },
       range,
     );

@@ -41,8 +41,6 @@ import type {
   CreateKillRequest,
   GuildKillStatsResponse,
   GuildKillStatsQuery,
-  GuildTopKillersByTypeResponse,
-  GuildTopKillersQuery,
   GuildTopNpcsResponse,
   GuildTopNpcsQuery,
   MemberKillsResponse,
@@ -50,7 +48,6 @@ import type {
   NpcKillersResponse,
   NpcKillersQuery,
   UserKillStatsResponse,
-  UserKillStatsQuery,
   UserNpcKillsResponse,
   UserNpcKillsQuery,
 } from "#src/contracts/kills/schemas";
@@ -171,7 +168,6 @@ export class RecordsData extends Context.Service<
     ) => DataEffect<UserKillCharactersResponse>;
     readonly getUserKillStats: (
       caller: AuthenticatedCaller,
-      query: UserKillStatsQuery,
     ) => DataEffect<UserKillStatsResponse>;
     readonly getUserNpcKills: (
       caller: AuthenticatedCaller,
@@ -181,10 +177,6 @@ export class RecordsData extends Context.Service<
       caller: AuthorizedGuildCaller,
       query: GuildTopNpcsQuery,
     ) => DataEffect<GuildTopNpcsResponse>;
-    readonly getGuildTopKillersByType: (
-      caller: AuthorizedGuildCaller,
-      query: GuildTopKillersQuery,
-    ) => DataEffect<GuildTopKillersByTypeResponse>;
     readonly getNpcKillers: (
       caller: AuthorizedGuildCaller,
       npcId: number,

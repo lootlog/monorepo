@@ -1,6 +1,6 @@
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import type { KillQueryCache } from "./kill-query-support.js";
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 import {
   afterEach,
   beforeEach,
@@ -10,7 +10,6 @@ import {
   setSystemTime,
 } from "bun:test";
 
-import { OperationError } from "@lootlog/instrumentation/operation";
 import { makeUserKillQueries } from "./user-kill-queries.js";
 import { makeKillCreation, type KillCreationCache } from "./kill-creation.js";
 import type { CreateKillRequest } from "#src/contracts/kills/schemas";
@@ -25,60 +24,6 @@ const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
-
-describe("user kill queries Effect module", () => {
-  it("returns a cached overview without touching Drizzle", async () => {
-    const boundary = await createDatabaseBoundary();
-
-    try {
-      const expected = {
-        overview: {
-          totalKills: 3,
-          killsByType: { HERO: 3 },
-          killsByWorld: { tempest: 3 },
-        },
-        topNpcs: [],
-      };
-
-      let observedKey = "";
-
-      const cache: KillQueryCache = {
-        getOrSet: (key, schema) => {
-          observedKey = key;
-
-          return Effect.sync(() => Schema.decodeSync(schema)(expected));
-        },
-      };
-
-      const queries = makeUserKillQueries(boundary.database, cache);
-
-      await expect(
-        boundary.run(queries.getUserKillStats("discord-1", {})),
-      ).resolves.toEqual(expected);
-      expect(observedKey).toStartWith("kill-stats:user-overview:discord-1:");
-    } finally {
-      await boundary.dispose();
-    }
-  });
-
-  it("maps a cache failure to the typed module error", async () => {
-    const boundary = await createDatabaseBoundary();
-
-    try {
-      const cache: KillQueryCache = {
-        getOrSet: () => Effect.fail(new Error("redis unavailable")),
-      };
-
-      const queries = makeUserKillQueries(boundary.database, cache);
-
-      await expect(
-        boundary.run(queries.getUserKillStats("discord-1", {})),
-      ).rejects.toBeInstanceOf(OperationError);
-    } finally {
-      await boundary.dispose();
-    }
-  });
-});
 
 describe("per-character personal kills", () => {
   const passthrough: KillQueryCache = {
@@ -158,18 +103,17 @@ describe("per-character personal kills", () => {
 
       expect(
         characters
-          .map(({ characterId, name, kills }) => ({ characterId, name, kills }))
+          .map(({ characterId, name }) => ({ characterId, name }))
           .sort((a, b) => a.characterId.localeCompare(b.characterId)),
       ).toEqual([
-        { characterId: "char-a", name: "Alpha", kills: 2 },
-        { characterId: "char-b", name: null, kills: 1 },
+        { characterId: "char-a", name: "Alpha" },
+        { characterId: "char-b", name: null },
       ]);
 
       const account = await boundary.run(
         queries.getUserKillAnalytics("discord-1", { days: 7 }),
       );
 
-      expect(account.meta.allTimeKills).toBe(8);
       expect(account.overview.totalKills).toBe(8);
       expect(account.meta.trackedSince).toBeNull();
 
@@ -181,7 +125,7 @@ describe("per-character personal kills", () => {
       );
 
       expect(alpha.meta.characterId).toBe("char-a");
-      expect(alpha.meta.allTimeKills).toBe(2);
+
       expect(alpha.overview.totalKills).toBe(2);
       expect(alpha.meta.coverage).toBe("partial");
       expect(alpha.npcs.map(({ totalKills }) => totalKills)).toEqual([2]);
@@ -196,7 +140,6 @@ describe("per-character personal kills", () => {
       expect(beta.daily.reduce((sum, day) => sum + (day.kills ?? 0), 0)).toBe(
         1,
       );
-      expect(beta.meta.trackedSince).toBe(alpha.meta.trackedSince);
     } finally {
       await boundary.dispose();
     }

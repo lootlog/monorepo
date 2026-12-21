@@ -1,14 +1,16 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
-import { selectCharacterCatchingGuildIds } from "#src/members/character-catching-guilds";
+import { sql } from "drizzle-orm";
+import { memberTable } from "#src/database/drizzle/organization.schema";
+import { characterCatchingGuildsQuery } from "#src/members/character-catching-guilds";
 import {
   ForwardAuthIdentity,
   requestApiKeyAccess,
 } from "#src/runtime/auth/forward-auth-identity";
 import {
-  selectAccessibleGuilds,
-  selectActiveGuildMembers,
+  accessibleGuildsQuery,
+  activeGuildMemberJoin,
 } from "#src/members/member-access-query";
-import { Clock, Effect, Option } from "effect";
+import { Clock, Effect, Option, Result } from "effect";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
 import { getNpcType, isDropSourceBossType } from "@lootlog/domain/npc-type";
 import { getKillLootRolls } from "@lootlog/domain/loot-rolls";
@@ -26,8 +28,8 @@ import {
 } from "./kill-dedup-key.js";
 import { getKillStatsBucketStart } from "./kill-stats-period.js";
 import {
-  incrementGuild,
-  incrementMember,
+  incrementGuilds,
+  incrementMembers,
   incrementUser,
   type KillInput,
   type KillWrite,
@@ -88,17 +90,6 @@ export const makeKillCreation = (
     readonly token: string;
   }
 
-  const claim = Effect.fnUntraced(function* (key: string, operation: string) {
-    const token = crypto.randomUUID();
-
-    const acquired = yield* protect(
-      operation,
-      cache.setNx(key, token, DEDUP_TTL_SECONDS),
-    );
-
-    return acquired ? ({ key, token } satisfies Claim) : null;
-  });
-
   const release = ({ key, token }: Claim) =>
     cache.deleteIfValue(key, token).pipe(
       Effect.catch((error) =>
@@ -144,11 +135,18 @@ export const makeKillCreation = (
 
     const claims: Claim[] = [];
 
-    const track = (acquired: Claim | null) => {
-      if (acquired) claims.push(acquired);
+    const claim = Effect.fnUntraced(function* (key: string, operation: string) {
+      const token = crypto.randomUUID();
+
+      const acquired = yield* protect(
+        operation,
+        cache.setNx(key, token, DEDUP_TTL_SECONDS),
+      );
+
+      if (acquired) claims.push({ key, token });
 
       return acquired;
-    };
+    }, Effect.uninterruptible);
 
     const releaseAll = Effect.forEach(claims, release, {
       concurrency: "unbounded",
@@ -158,44 +156,35 @@ export const makeKillCreation = (
     const writeKill = Effect.gen(function* () {
       const claimPersonal =
         !apiKey || apiKey.personalData
-          ? claim(
-              buildUserKillDedupKey(discordId, { world: data.world, npcId }),
-              "kills.dedup.user",
-            ).pipe(Effect.map(track))
-          : Effect.succeed(null);
+          ? claim(buildUserKillDedupKey(discordId, input), "kills.dedup.user")
+          : Effect.succeed(false);
 
       const readTargets = Effect.gen(function* () {
-        const [catchingGuildIds, writableGuildRows] = yield* protect(
+        const accessible = (yield* accessibleGuildsQuery(database, discordId, [
+          Capability.LOOTLOG_LOOTS_WRITE,
+        ])).as("accessible");
+
+        const settings = characterCatchingGuildsQuery(
+          database,
+          discordId,
+          data,
+        ).as("settings");
+
+        return yield* protect(
           "kills.create.scope",
-          Effect.all(
-            [
-              selectCharacterCatchingGuildIds(database, discordId, data),
-              selectAccessibleGuilds(database, discordId, [
-                Capability.LOOTLOG_LOOTS_WRITE,
-              ]).pipe(
-                Effect.map((rows) =>
-                  rows.map(({ guild }) => ({ id: guild.id })),
-                ),
-              ),
-            ],
-            { concurrency: "unbounded" },
-          ),
+          database
+            .select({ guildId: memberTable.guildId, memberId: memberTable.id })
+            .from(accessible)
+            .innerJoin(
+              memberTable,
+              activeGuildMemberJoin(discordId, accessible.guild.id),
+            )
+            .innerJoin(
+              settings,
+              sql`${accessible.guild.id} = any(${settings.catchingGuildIds})`,
+            )
+            .orderBy(memberTable.guildId),
         );
-
-        const writableGuildIds = new Set(writableGuildRows.map(({ id }) => id));
-
-        const guildIds = catchingGuildIds.filter((guildId) =>
-          writableGuildIds.has(guildId),
-        );
-
-        if (guildIds.length === 0) return { guildIds, members: [] };
-
-        const members = yield* protect(
-          "kills.create.members",
-          selectActiveGuildMembers(database, discordId, guildIds),
-        );
-
-        return { guildIds, members };
       });
 
       const [personalResult, targetsResult] = yield* Effect.all(
@@ -204,122 +193,76 @@ export const makeKillCreation = (
       );
 
       const personalClaim = yield* Effect.fromResult(personalResult);
-      const { guildIds, members } = yield* Effect.fromResult(targetsResult);
+      const members = yield* Effect.fromResult(targetsResult);
 
-      const memberByGuild = new Map(
-        members.map((member) => [member.guildId, member]),
-      );
-
-      const claimGuilds = Effect.forEach(
-        guildIds,
-        (guildId) => {
-          const member = memberByGuild.get(guildId);
-
-          if (!member) return Effect.succeed(null);
-          const killKey = { world: data.world, npcId };
-
-          return Effect.gen(function* () {
-            const memberClaim = track(
-              yield* claim(
-                buildMemberKillDedupKey(guildId, member.id, killKey),
-                "kills.dedup.member",
-              ),
+      const results = yield* Effect.all(
+        members.map(({ guildId, memberId }) =>
+          Effect.gen(function* () {
+            const memberClaim = yield* claim(
+              buildMemberKillDedupKey(guildId, memberId, input),
+              "kills.dedup.member",
             );
 
             if (!memberClaim) return null;
 
-            const guildClaim = yield* claim(
-              buildGuildKillDedupKey(guildId, killKey),
+            const countsGuild = yield* claim(
+              buildGuildKillDedupKey(guildId, input),
               "kills.dedup.guild",
-            ).pipe(
-              Effect.map(track),
-              Effect.catch((error) =>
-                Effect.logError({
-                  message: `Failed to claim guild kill for guildId ${guildId}`,
-                  error,
-                }).pipe(Effect.as(null)),
-              ),
             );
 
-            return {
-              guildId,
-              memberId: member.id,
-              countsGuild: guildClaim !== null,
-            };
-          }).pipe(
-            Effect.catch((error) =>
-              Effect.logError({
-                message: `Failed to claim kill stats for guildId ${guildId}`,
-                error,
-              }).pipe(Effect.as(null)),
-            ),
-          );
-        },
-        { concurrency: "unbounded" },
+            return { guildId, memberId, countsGuild };
+          }),
+        ),
+        { concurrency: "unbounded", mode: "result" },
       );
 
-      const targets = (yield* claimGuilds)
-        .filter((target) => target !== null)
-        .toSorted((a, b) => a.guildId.localeCompare(b.guildId));
+      const targets = (yield* Effect.fromResult(Result.all(results))).filter(
+        (target) => target !== null,
+      );
 
       if (!personalClaim && targets.length === 0)
         return { deduplicated: true, updated: 0 };
 
+      const counted = targets
+        .filter(({ countsGuild }) => countsGuild)
+        .map(({ guildId }) => guildId);
+
       const bossKilledAt =
-        isDropSourceBossType(npcType) && targets.some((t) => t.countsGuild)
-          ? yield* cache
-              .setNxGet(
-                buildBossKillDedupKey({ world: data.world, npcId }),
+        isDropSourceBossType(npcType) && counted.length > 0
+          ? yield* protect(
+              "kills.dedup.boss",
+              cache.setNxGet(
+                buildBossKillDedupKey(input),
                 killedAt.toISOString(),
                 DEDUP_TTL_SECONDS,
-              )
-              .pipe(
-                Effect.map((first) =>
-                  first === null ? killedAt : new Date(first),
-                ),
-                Effect.catch((error) =>
-                  Effect.logWarning("Failed to claim boss kill", {
-                    error,
-                  }).pipe(Effect.as(null)),
-                ),
-              )
+              ),
+            ).pipe(
+              Effect.map((first) =>
+                first === null ? killedAt : new Date(first),
+              ),
+            )
           : null;
 
-      const writes: KillWrite[] = [
-        ...(personalClaim
-          ? [
-              incrementUser(
-                input,
-                {
-                  characterId: data.characterId,
-                  name: data.character?.name ?? null,
-                  level: data.character?.lvl ?? null,
-                  profession: data.character?.prof ?? null,
-                  icon: data.character?.icon ?? null,
-                },
-                periodStart,
-              ),
-            ]
-          : []),
-        ...targets.flatMap(({ guildId, memberId, countsGuild }) => [
-          incrementMember({ ...input, guildId, memberId }, periodStart),
-          ...(countsGuild
-            ? [incrementGuild({ ...input, guildId }, periodStart)]
-            : []),
-        ]),
-        ...targets.map(({ guildId, memberId }) =>
-          memberKillFollowUp.enqueue({ ...input, guildId, memberId }),
-        ),
-        ...(bossKilledAt
-          ? targets
-              .filter(({ countsGuild }) => countsGuild)
-              .map(({ guildId }) =>
-                recordBossKill({ ...input, guildId }, bossKilledAt),
-              )
-          : []),
-      ];
+      const writes: KillWrite[] = [];
 
-      const committed = yield* protect(
+      if (personalClaim) writes.push(incrementUser(input, data, periodStart));
+
+      if (targets.length)
+        writes.push(incrementMembers(input, targets, periodStart));
+
+      if (counted.length)
+        writes.push(incrementGuilds(input, counted, periodStart));
+
+      for (const { guildId, memberId } of targets)
+        writes.push(
+          memberKillFollowUp.enqueue({ ...input, guildId, memberId }),
+        );
+
+      if (bossKilledAt)
+        for (const guildId of counted)
+          writes.push(recordBossKill({ ...input, guildId }, bossKilledAt));
+
+      yield* protect(
         "kills.create.write",
         database.transaction((transaction) =>
           Effect.all(
@@ -328,16 +271,11 @@ export const makeKillCreation = (
           ),
         ),
       ).pipe(
-        Effect.as(true),
-        Effect.catch((error) =>
-          Effect.logError({
-            message: "Failed to upsert kill stats",
-            error,
-          }).pipe(Effect.andThen(releaseAll), Effect.as(false)),
-        ),
+        Effect.map(() => {
+          claims.length = 0;
+        }),
+        Effect.uninterruptible,
       );
-
-      if (!committed) return { updated: 0 };
 
       if (personalClaim) {
         yield* invalidate(`kill-stats:user:${discordId}`);
@@ -350,13 +288,8 @@ export const makeKillCreation = (
       }
 
       yield* Effect.forEach(
-        targets,
-        ({ guildId }) => invalidate(`kill-stats:guild:${guildId}`),
-        { concurrency: "unbounded", discard: true },
-      );
-      yield* Effect.forEach(
-        targets.filter(({ countsGuild }) => countsGuild),
-        ({ guildId }) =>
+        counted,
+        (guildId) =>
           publishActivity({ ...input, guildId }).pipe(Effect.forkDetach),
         { discard: true },
       );

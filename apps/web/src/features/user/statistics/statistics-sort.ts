@@ -12,14 +12,9 @@ export const sortStatisticsRows = <T>(
   value: (row: T) => number,
   asc: boolean,
 ) =>
-  rows
-    .map((row, index) => ({ row, index }))
-    .sort(
-      (left, right) =>
-        (asc ? 1 : -1) * (value(left.row) - value(right.row)) ||
-        left.index - right.index,
-    )
-    .map(({ row }) => row);
+  [...rows].sort(
+    (left, right) => (asc ? 1 : -1) * (value(left) - value(right)),
+  );
 
 export type StatisticsSortColumn = readonly [StatisticsSort, string];
 

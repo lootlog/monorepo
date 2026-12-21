@@ -100,14 +100,6 @@ export const MAIN_KILL_OPERATIONS = [
   {
     service: "main",
     method: "GET",
-    path: "/guilds/{guildId}/stats/kills/top-killers",
-    operationId: "getGuildTopKillersByType",
-    access: "read",
-    data: "organization",
-  },
-  {
-    service: "main",
-    method: "GET",
     path: "/guilds/{guildId}/stats/kills/npcs/{npcId}/killers",
     operationId: "getNpcKillers",
     access: "read",

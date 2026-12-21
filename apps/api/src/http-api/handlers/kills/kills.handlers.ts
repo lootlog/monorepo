@@ -7,11 +7,9 @@ import { Effect } from "effect";
 import type {
   CreateKillRequest,
   GuildKillStatsQuery,
-  GuildTopKillersQuery,
   GuildTopNpcsQuery,
   MemberKillsQuery,
   NpcKillersQuery,
-  UserKillStatsQuery,
   UserNpcKillsQuery,
 } from "#src/contracts/kills/schemas";
 import {
@@ -42,12 +40,10 @@ const getGuildKillStats = Effect.fn("kills.getGuildKillStats")(function* (
   return yield* data((service) => service.getGuildKillStats(caller, query));
 });
 
-const getUserKillStats = Effect.fn("kills.getUserKillStats")(function* (
-  query: UserKillStatsQuery,
-) {
+const getUserKillStats = Effect.fn("kills.getUserKillStats")(function* () {
   const caller = yield* requireCaller;
 
-  return yield* data((service) => service.getUserKillStats(caller, query));
+  return yield* data((service) => service.getUserKillStats(caller));
 });
 
 const getUserNpcKills = Effect.fn("kills.getUserNpcKills")(function* (
@@ -66,16 +62,6 @@ const getGuildTopNpcs = Effect.fn("kills.getGuildTopNpcs")(function* (
 
   return yield* data((service) => service.getGuildTopNpcs(caller, query));
 });
-
-const getGuildTopKillersByType = Effect.fn("kills.getGuildTopKillersByType")(
-  function* (guildId: string | undefined, query: GuildTopKillersQuery) {
-    const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_ACCESS]);
-
-    return yield* data((service) =>
-      service.getGuildTopKillersByType(caller, query),
-    );
-  },
-);
 
 const getNpcKillers = Effect.fn("kills.getNpcKillers")(function* (
   guildId: string | undefined,
@@ -168,8 +154,8 @@ export const KillsHandlers = HttpApiBuilder.group(
       .handle("getUserKillCharacters", () =>
         toRecordsHttpResponse(getUserKillCharacters()),
       )
-      .handle("getUserKillStats", ({ query }) =>
-        toRecordsHttpResponse(getUserKillStats(query)),
+      .handle("getUserKillStats", () =>
+        toRecordsHttpResponse(getUserKillStats()),
       )
       .handle("getUserNpcKills", ({ query }) =>
         toRecordsHttpResponse(getUserNpcKills(query)),
@@ -177,11 +163,6 @@ export const KillsHandlers = HttpApiBuilder.group(
       .handle("getGuildTopNpcs", ({ params, query }) =>
         toRecordsHttpResponse(
           getGuildTopNpcs(optionalPathString(params.guildId), query),
-        ),
-      )
-      .handle("getGuildTopKillersByType", ({ params, query }) =>
-        toRecordsHttpResponse(
-          getGuildTopKillersByType(optionalPathString(params.guildId), query),
         ),
       )
       .handle("getNpcKillers", ({ params, query }) =>

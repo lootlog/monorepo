@@ -41,8 +41,8 @@ export const makeKillRankingFixture = () => {
         const members = yield* db
           .insert(memberTable)
           .values(
-            ["first", "second"].map((name) => ({
-              guildId,
+            ["first", "second", "outside"].map((name) => ({
+              guildId: name === "outside" ? otherGuildId : guildId,
               userId: name,
               name,
               updatedAt: new Date(),
@@ -50,9 +50,10 @@ export const makeKillRankingFixture = () => {
           )
           .returning();
 
-        const [first, second] = members;
+        const [first, second, outside] = members;
 
-        if (!first || !second) throw new Error("Missing fixture members");
+        if (!first || !second || !outside)
+          throw new Error("Missing fixture members");
 
         memberIds.first = first.id;
         memberIds.second = second.id;
@@ -70,6 +71,15 @@ export const makeKillRankingFixture = () => {
         };
 
         const stats = [
+          {
+            ...base,
+            memberId: outside.id,
+            discordUserId: outside.userId,
+            world: "a",
+            kills: 999,
+            npcName: "Outside",
+            npcLvl: 400,
+          },
           {
             ...base,
             memberId: first.id,

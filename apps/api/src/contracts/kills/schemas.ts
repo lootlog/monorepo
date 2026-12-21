@@ -39,11 +39,6 @@ const KilledNpcSummary = Schema.Struct({
 
 const KillPageTotal = FiniteNumber;
 
-const RankedKiller = Schema.Struct({
-  member: MemberSummary,
-  totalParticipations: FiniteNumber,
-});
-
 export type CreateKillRequest = typeof CreateKillRequest.Type;
 
 export const CreateKillRequest = Schema.Struct({
@@ -136,22 +131,8 @@ export const GuildKillStatsResponse = Schema.Struct({
 export type UserKillStatsResponse = typeof UserKillStatsResponse.Type;
 
 export const UserKillStatsResponse = Schema.Struct({
-  overview: Schema.Struct({
-    totalKills: FiniteNumber,
-    killsByType: KillCountsByNpcType,
-    killsByWorld: Schema.Record(Schema.String, FiniteNumber),
-  }),
-  topNpcs: Schema.Array(
-    Schema.Struct({
-      npcId: FiniteNumber,
-      npcName: Schema.String,
-      npcType: Schema.String,
-      npcLvl: FiniteNumber,
-      npcIcon: Schema.NullOr(Schema.String),
-      npcProf: Schema.optionalKey(Schema.NullOr(Schema.String)),
-      totalKills: FiniteNumber,
-    }),
-  ),
+  totalKills: FiniteNumber,
+  worlds: Schema.Array(Schema.String),
 }).annotate({ identifier: "UserKillStatsResponseDto" });
 
 export type UserNpcKillsResponse = typeof UserNpcKillsResponse.Type;
@@ -166,8 +147,6 @@ export type NpcType = typeof NpcType.Type;
 export const NpcType = NpcTypeSchema.annotate({ identifier: "NpcType" });
 
 export const GUILD_TOP_NPCS_DEFAULT_LIMIT = 10;
-
-export const GUILD_TOP_KILLERS_DEFAULT_LIMIT = 5;
 
 export type GuildTopNpcsQuery = typeof GuildTopNpcsQuery.Type;
 
@@ -196,15 +175,6 @@ export const GuildTopNpcsResponse = Schema.Struct({
     }),
   ),
 }).annotate({ identifier: "GuildTopNpcsResponseDto" });
-
-export type GuildTopKillersByTypeResponse =
-  typeof GuildTopKillersByTypeResponse.Type;
-
-export const GuildTopKillersByTypeResponse = Schema.Struct({
-  TITAN: Schema.optionalKey(Schema.Array(RankedKiller)),
-  HERO: Schema.optionalKey(Schema.Array(RankedKiller)),
-  EVENT_HERO: Schema.optionalKey(Schema.Array(RankedKiller)),
-}).annotate({ identifier: "GuildTopKillersByTypeResponseDto" });
 
 export type NpcKillersResponse = typeof NpcKillersResponse.Type;
 
@@ -259,20 +229,6 @@ export const GuildKillStatsQuery = Schema.Struct({
   period: Schema.optionalKey(Period),
 }).check(NpcLevelRange.check);
 
-export type UserKillStatsQuery = typeof UserKillStatsQuery.Type;
-
-export const USER_TOP_NPCS_DEFAULT_LIMIT = 5;
-
-export const UserKillStatsQuery = Schema.Struct({
-  npcTypes: Schema.optionalKey(NpcTypes),
-  npcType: Schema.optionalKey(NpcType),
-  world: Schema.optionalKey(WorldParam),
-  topNpcsLimit: Schema.optionalKey(
-    PageSize.annotate({ default: USER_TOP_NPCS_DEFAULT_LIMIT }),
-  ),
-  period: Schema.optionalKey(Period),
-});
-
 export type UserNpcKillsQuery = typeof UserNpcKillsQuery.Type;
 
 export const UserNpcKillsQuery = Schema.Struct({
@@ -286,15 +242,6 @@ export const UserNpcKillsQuery = Schema.Struct({
   ...NpcLevelRange.fields,
   period: Schema.optionalKey(Period),
 }).check(NpcLevelRange.check);
-
-export type GuildTopKillersQuery = typeof GuildTopKillersQuery.Type;
-
-export const GuildTopKillersQuery = Schema.Struct({
-  limit: Schema.optionalKey(
-    PageSize.annotate({ default: GUILD_TOP_KILLERS_DEFAULT_LIMIT }),
-  ),
-  period: Schema.optionalKey(Period),
-});
 
 export type NpcKillersPath = typeof NpcKillersPath.Type;
 

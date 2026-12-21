@@ -13,13 +13,11 @@ import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { guildKillSource } from "#src/kills/kill-source";
+import { guildKillTotalTable as organizationKills } from "#src/database/drizzle/kill-statistics.schema";
 import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type { EventTimersPort } from "#src/events/respawn/event-timers.port";
 import { EventHeroStatsResponse } from "#src/events/kills/event-kill-response.schema";
-
-const organizationKills = guildKillSource();
 
 export const makeEventHeroSummary = (
   database: typeof ApiDatabase.Service,

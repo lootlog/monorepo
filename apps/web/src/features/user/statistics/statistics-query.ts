@@ -1,12 +1,8 @@
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
 
-export const matchesStatisticsQuery = (
-  query: string | undefined,
-  ...texts: string[]
-) => {
+export const statisticsMatcher = (query: string | undefined) => {
   const phrase = query && normalizeSearchText(query);
 
-  return (
-    !phrase || texts.some((text) => normalizeSearchText(text).includes(phrase))
-  );
+  return (...texts: string[]) =>
+    !phrase || texts.some((text) => normalizeSearchText(text).includes(phrase));
 };
