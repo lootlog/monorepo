@@ -35,7 +35,6 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@hookform/resolvers": "catalog:",
     "@lexical/react": "catalog:",
     "@lexical/utils": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
@@ -61,7 +60,6 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-error-boundary": "^6.1.7",
-    "react-hook-form": "catalog:",
     "react-i18next": "^18.0.3",
     "zustand": "^5.1.0"
   },
