@@ -1,3 +1,4 @@
+import type { Battle } from "@/lib/api/battlelog-types";
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
 import {
   LIST_BAND_HEADING_CLASS,
@@ -29,7 +30,7 @@ import { useTranslation } from "react-i18next";
 type BattleHpTimelineChartProps = {
   battleId: string;
   timeline: BattleTimelineResponseDto["timeline"];
-  warriors: BattleTimelineResponseDto["warriors"];
+  warriors: Battle["warriors"];
   characterId: string | null;
   selectedTurn: number | null;
   onTurnSelect: (turn: number) => void;

@@ -43,7 +43,6 @@ function renderCard(battles: BattlesListResponseDto["battles"]) {
           const response: BattlesListResponseDto = {
             battles,
             pagination: { size: 5, hasNext: false, hasPrev: false },
-            meta: { performance: { queryTime: 0 } },
           };
 
           return Response.json(response);

@@ -3,7 +3,7 @@ import type { useBattleTableSelection } from "@/features/user/battle-panel/battl
 import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattlePanelTeamSummary } from "@/features/user/battle-panel/components/battle-panel-team-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import type { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
@@ -25,10 +25,10 @@ type ColumnsProps = Pick<
   onMatchmakingClick?: () => void;
   onPhClick?: () => void;
   onWorldClick?: (world: string) => void;
-  renderBattleActions: (battle: Battle) => ReactNode;
+  renderBattleActions: (battle: BattleListItem) => ReactNode;
 };
 
-const renderBattleStatus = (battle: Battle) => {
+const renderBattleStatus = (battle: BattleListItem) => {
   const result = getBattleResult(battle);
 
   return (
@@ -51,7 +51,7 @@ export function useBattleTableColumns({
   const { t } = useTranslation();
   const selectionId = useId();
 
-  const columns: ColumnDef<typeof coreTableFeatures, Battle>[] = [
+  const columns: ColumnDef<typeof coreTableFeatures, BattleListItem>[] = [
     {
       id: "select",
       header: () => (

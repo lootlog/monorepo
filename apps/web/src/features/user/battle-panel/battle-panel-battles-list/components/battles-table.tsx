@@ -11,7 +11,7 @@ import { useBattleTableSelection } from "@/features/user/battle-panel/battle-pan
 import type { FilterChip } from "@/components/common/filter-chip-list";
 import { BattlePanelPaginationFooter } from "@/features/user/battle-panel/components/battle-panel-pagination-footer";
 import { ResultsSurface } from "@/components/common/results-surface";
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { Table } from "@lootlog/ui/components/table";
 import { BattleLinkCell } from "./battle-link-cell";
@@ -31,7 +31,7 @@ import { useBattleTableColumns } from "./use-battle-table-columns";
 
 type BattlesTableProps = {
   activeFilterChips?: FilterChip[];
-  battles: Battle[];
+  battles: BattleListItem[];
   clearFiltersLabel?: string;
   hasError?: boolean;
   isRetrying?: boolean;
@@ -126,7 +126,7 @@ export const BattlesTable = ({
     selectedBattles,
   });
 
-  const renderBattleActions = (battle: Battle) => {
+  const renderBattleActions = (battle: BattleListItem) => {
     return (
       <BattleTableActionsMenu
         battle={battle}

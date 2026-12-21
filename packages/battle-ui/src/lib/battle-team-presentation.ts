@@ -1,8 +1,8 @@
-import type { Battle, BattleWarrior } from "./battle-types";
+import type { Battle, TeamMember } from "./battle-types";
 
 type BattleTeamNumber = 1 | 2;
 
-type BattleTeamPresentation<TWarrior extends BattleWarrior> = {
+type BattleTeamPresentation<TWarrior extends TeamMember> = {
   characterId: string;
   leftTeam: TWarrior[];
   rightTeam: TWarrior[];
@@ -15,22 +15,11 @@ const ATTACKING_TEAM_NUMBER = 1 satisfies BattleTeamNumber;
 
 const DEFENDING_TEAM_NUMBER = 2 satisfies BattleTeamNumber;
 
-const getPresentationCharacterId = (
-  battle: Battle,
-  preferredCharacterId: string | undefined,
-) => {
-  if (preferredCharacterId) {
-    return preferredCharacterId;
-  }
-
-  return battle.characterId;
-};
-
-export const getBattleTeamPresentation = <TWarrior extends BattleWarrior>(
+export const getBattleTeamPresentation = <TWarrior extends TeamMember>(
   battle: Battle<TWarrior>,
   preferredCharacterId?: string,
 ): BattleTeamPresentation<TWarrior> => {
-  const characterId = getPresentationCharacterId(battle, preferredCharacterId);
+  const characterId = preferredCharacterId || battle.characterId;
 
   const attackingTeam = battle.warriors.filter(
     (warrior) => warrior.team === ATTACKING_TEAM_NUMBER,

@@ -17,9 +17,8 @@ import {
 import { makeBattleAnalyticsCache } from "./battle-analytics-cache.service.js";
 import { makeBattleAnalyticsQuery } from "./battle-analytics-query.service.js";
 import { makeBattleAnalyticsRead } from "./battle-analytics-read.service.js";
-import { makeBattleCombatProfileRead } from "./battle-combat-profile-read.service.js";
 import { makeBattleAnalytics } from "./battle-analytics.service.js";
-import type { BattleStatisticsQuery } from "./query-battle-statistics.js";
+import type { HeadToHeadQuery } from "./query-battle-statistics.js";
 
 const runtime = ManagedRuntime.make(PgliteClient.layer({}));
 
@@ -52,15 +51,18 @@ const characters = ["hero-1", "hero-2"];
 
 const cachedValues = new Map<string, string>();
 
-const query = (
-  overrides: Partial<BattleStatisticsQuery> = {},
-): BattleStatisticsQuery => ({
+const query = (overrides: Partial<HeadToHeadQuery> = {}): HeadToHeadQuery => ({
   size: 20,
   includeTotal: false,
   sortBy: "totalBattles",
   sortOrder: "desc",
   ...overrides,
 });
+
+const battleDate = (index: number) =>
+  index === 4
+    ? new Date("2024-01-05T23:30:00Z")
+    : new Date(Date.UTC(2024, index < 8 ? 0 : 2, index + 1));
 
 beforeAll(async () => {
   db = await runtime.runPromise(dbEffect);
@@ -89,13 +91,7 @@ beforeAll(async () => {
 
   const queryModule = makeBattleAnalyticsQuery(db);
   reads = makeBattleAnalyticsRead(db, queryModule);
-  service = makeBattleAnalytics(
-    reads,
-    makeBattleCombatProfileRead(db, queryModule),
-    cache,
-    queryModule,
-    (effect) => effect,
-  );
+  service = makeBattleAnalytics(reads, cache, queryModule, (effect) => effect);
   await runtime.runPromise(
     db.insert(userCharacters).values(
       characters.map((characterId) => ({
@@ -110,7 +106,7 @@ beforeAll(async () => {
   for (let index = 0; index < 14; index++) {
     const { id, createdAt } = namedBattle(
       `battle-${String(index).padStart(2, "0")}`,
-      new Date(Date.UTC(2024, index < 8 ? 0 : 2, index + 1)),
+      battleDate(index),
     );
 
     const characterId = characters[index % 2]!;
@@ -175,8 +171,9 @@ beforeAll(async () => {
 
 afterAll(() => runtime.dispose());
 
-it("shares cached opponent aggregates and PvP counts across forward and backward pagination", async () => {
+it("shares opponent aggregates across pages and navigates PvP history in both directions", async () => {
   cachedValues.clear();
+  const requiredCursor = Schema.decodeUnknownSync(Schema.String);
   const filtersQuery = query({ size: 1, includeTotal: true });
 
   const first = await runtime.runPromise(
@@ -185,9 +182,25 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
 
   const afterFirst = cachedValues.size;
 
+  const discord = await runtime.runPromise(
+    service.getHeadToHead(query(), "owner", true),
+  );
+
+  expect(
+    discord.records.find((row) => row.opponentId === "opponent-2")
+      ?.totalRatingDelta,
+  ).toBe(0);
+  expect(
+    discord.records.find((row) => row.opponentId === "opponent-1")
+      ?.totalRatingDelta,
+  ).toBe(3);
+
   const next = await runtime.runPromise(
     service.getHeadToHead(
-      { ...filtersQuery, cursor: first.pagination.nextCursor },
+      {
+        ...filtersQuery,
+        cursor: requiredCursor(first.pagination.nextCursor),
+      },
       "owner",
     ),
   );
@@ -198,7 +211,10 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
     (
       await runtime.runPromise(
         service.getHeadToHead(
-          { ...filtersQuery, cursor: next.pagination.previousCursor },
+          {
+            ...filtersQuery,
+            cursor: requiredCursor(next.pagination.previousCursor),
+          },
           "owner",
         ),
       )
@@ -210,22 +226,36 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
     service.getPlayerVsPlayerBattles(pvpQuery, "owner"),
   );
 
-  const beforePageTwo = cachedValues.size;
-
   const pvpNext = await runtime.runPromise(
     service.getPlayerVsPlayerBattles(
-      { ...pvpQuery, cursor: pvpFirst.pagination.nextCursor },
+      {
+        ...pvpQuery,
+        cursor: requiredCursor(pvpFirst.pagination.nextCursor),
+      },
       "owner",
     ),
   );
 
-  expect(cachedValues.size).toBe(beforePageTwo);
+  const preview = await runtime.runPromise(
+    service.getPlayerVsPlayerBattles(
+      { ...pvpQuery, includeTotal: false },
+      "owner",
+    ),
+  );
+
+  expect(preview.battles).toEqual(pvpFirst.battles);
+  expect(preview.pagination.nextCursor).toBe(pvpFirst.pagination.nextCursor);
+  expect(preview.pagination).not.toHaveProperty("total");
+  expect(pvpNext.pagination.total).toBe(pvpFirst.pagination.total);
   expect(pvpNext.battles[0]?.battleId).not.toBe(pvpFirst.battles[0]?.battleId);
   expect(
     (
       await runtime.runPromise(
         service.getPlayerVsPlayerBattles(
-          { ...pvpQuery, cursor: pvpNext.pagination.previousCursor },
+          {
+            ...pvpQuery,
+            cursor: requiredCursor(pvpNext.pagination.previousCursor),
+          },
           "owner",
         ),
       )
@@ -254,10 +284,10 @@ it("shares cached opponent aggregates and PvP counts across forward and backward
   }
 });
 
-it("folds combat history across tied-date batches without losing team matchups or visibility", async () => {
-  const battleRows = Array.from({ length: 264 }, (_, index) => ({
+it("counts each eligible group battle once and excludes foreign battles, draws and flees", async () => {
+  const battleRows = Array.from({ length: 6 }, (_, index) => ({
     ...createBattleId(Date.UTC(2025, 0, 1)),
-    userId: index === 263 ? "foreign" : "owner",
+    userId: index === 5 ? "foreign" : "owner",
     accountId: "account",
     characterId: "hero-1",
     world: "combat-test",
@@ -265,9 +295,9 @@ it("folds combat history across tied-date batches without losing team matchups o
     duration: 100 + index,
     winner: "Winner",
     loser: "Loser",
-    winningTeam: index === 260 ? 0 : index % 2 === 0 ? 1 : 2,
-    losingTeam: index === 260 ? 0 : index % 2 === 0 ? 2 : 1,
-    hasFlee: index === 261,
+    winningTeam: index === 2 ? 0 : index % 2 === 0 ? 1 : 2,
+    losingTeam: index === 2 ? 0 : index % 2 === 0 ? 2 : 1,
+    hasFlee: index === 3,
     ratingDelta: index % 2 === 0 ? 5 : -4,
   }));
 
@@ -287,14 +317,8 @@ it("folds combat history across tied-date batches without losing team matchups o
           turnsLost: 1,
           ph: 5,
           damageDealtAfterDefensive: index % 2 === 0 ? 300 : 100,
-          meleeDamage: 100,
-          fireDamage: index % 2 === 0 ? 40 : 10,
           blockedDamage: 20,
           damageTaken: 200,
-          blocks: 2,
-          spellsUsedMap: {
-            [index % 2 === 0 ? "102" : "101"]: index % 2 === 0 ? 2 : 3,
-          },
         },
         {
           battleId: battle.id,
@@ -311,7 +335,7 @@ it("folds combat history across tied-date batches without losing team matchups o
           originalId: "combat-opponent",
           name: "Enemy",
           icon: "enemy.gif",
-          lvl: index === 262 ? 50 : 200,
+          lvl: index === 4 ? 50 : 200,
           prof: "m",
           team: 2,
           turns: 2,
@@ -328,28 +352,18 @@ it("folds combat history across tied-date batches without losing team matchups o
     ph: true,
   });
 
-  const queryModule = makeBattleAnalyticsQuery(db);
-
   const actual = await runtime.runPromise(
-    makeBattleCombatProfileRead(db, queryModule).getCombatProfile(
-      "owner",
-      filters,
-      characters,
-    ),
+    reads.getCombatProfile("owner", filters, characters),
   );
 
   expect(actual.summary).toMatchObject({
-    totalBattles: 260,
-    wins: 130,
-    losses: 130,
-    totalPH: 1300,
+    totalBattles: 2,
+    wins: 1,
+    losses: 1,
+    totalPH: 10,
+    controlRate: 20,
+    damagePerTurn: 40,
   });
-  expect(actual.matchupByProfession).toEqual([
-    { prof: "m", wins: 130, losses: 130, totalBattles: 260, winRate: 50 },
-  ]);
-  expect(actual.phTrend.map((point) => point.battleId)).toEqual(
-    battleRows.slice(0, 260).map((battle) => battle.id),
-  );
 });
 
 it("selects the recorder among multiple owned participants and uses character order when recorder is absent", async () => {
@@ -411,14 +425,8 @@ it("selects the recorder among multiple owned participants and uses character or
 
   const filters = query({ world: "combat-selection" });
 
-  const queryModule = makeBattleAnalyticsQuery(db);
-
   const actual = await runtime.runPromise(
-    makeBattleCombatProfileRead(db, queryModule).getCombatProfile(
-      "owner",
-      filters,
-      characters,
-    ),
+    reads.getCombatProfile("owner", filters, characters),
   );
 
   expect(actual.summary).toMatchObject({
@@ -427,28 +435,23 @@ it("selects the recorder among multiple owned participants and uses character or
     losses: 0,
     totalPH: 30,
   });
-  expect(
-    actual.phTrend.map(({ battleId, value }) => ({ battleId, value })),
-  ).toEqual([
-    { battleId: idOf("selection-fallback"), value: 10 },
-    { battleId: idOf("selection-recorder"), value: 20 },
-  ]);
 });
 
 it("filters and sorts opponent records, breaking ties by latest battle", async () => {
-  const headToHead = async (overrides: Partial<BattleStatisticsQuery>) =>
+  cachedValues.clear();
+
+  const headToHead = async (overrides: Partial<HeadToHeadQuery>) =>
     (
       await runtime.runPromise(
-        reads.getHeadToHead(
-          "owner",
+        service.getHeadToHead(
           query({ matchmaking: true, ...overrides }),
-          characters,
+          "owner",
         ),
       )
-    ).map((record) => record.opponentId.replace("opponent-", ""));
+    ).records.map((record) => record.opponentId.replace("opponent-", ""));
 
   const expectedOrders: Array<
-    [NonNullable<BattleStatisticsQuery["sortBy"]>, "asc" | "desc", string]
+    [NonNullable<HeadToHeadQuery["sortBy"]>, "asc" | "desc", string]
   > = [
     ["wins", "asc", "021"],
     ["wins", "desc", "120"],
@@ -478,14 +481,16 @@ it("filters and sorts opponent records, breaking ties by latest battle", async (
   expect(await headToHead({ minBattles: 3 })).toEqual(["1", "0"]);
   expect(await headToHead({ search: "opponent", minBattles: 4 })).toEqual([]);
 
-  const [record] = await runtime.runPromise(
-    reads.getHeadToHead(
-      "owner",
+  const {
+    records: [record],
+  } = await runtime.runPromise(
+    service.getHeadToHead(
       query({ matchmaking: true, search: "Opponent 9" }),
-      characters,
+      "owner",
     ),
   );
 
+  expect(cachedValues.size).toBe(1);
   expect(record).toMatchObject({
     opponentId: "opponent-0",
     opponentName: "Opponent 9",
@@ -499,7 +504,28 @@ it("filters and sorts opponent records, breaking ties by latest battle", async (
     lastBattleResult: "lost",
     lastBattleDate: "2024-03-10T00:00:00.000Z",
   });
+});
 
+it("keeps streaks and duration records on the same filtered duels, excluding flees and other owners", async () => {
+  const records = await runtime.runPromise(
+    reads.getBattleRecords("owner", query({ world: "alpha" }), characters),
+  );
+
+  expect(records).toEqual({
+    streak: {
+      current: { type: "losses", count: 2 },
+      longest: { wins: 2, losses: 2 },
+    },
+    duration: {
+      avgWinDuration: 160,
+      avgLossDuration: 178,
+      fastest: { battleId: idOf("battle-00"), duration: 100 },
+      longest: { battleId: idOf("battle-12"), duration: 256 },
+    },
+  });
+});
+
+it("breaks duration ties by battle ID and reports the latest duel result", async () => {
   await runtime.runPromise(
     db.insert(battles).values(
       [
@@ -543,14 +569,27 @@ it("filters and sorts opponent records, breaking ties by latest battle", async (
   );
   await runtime.runPromise(syncBattleWarriorFilters(db));
 
+  const filters = query({ matchmaking: true, world: "h2h-latest" });
+
   expect(
     await runtime.runPromise(
-      reads.getHeadToHead(
-        "owner",
-        query({ matchmaking: true, world: "h2h-latest" }),
-        characters,
-      ),
+      reads.getBattleRecords("owner", filters, characters),
     ),
+  ).toEqual({
+    streak: {
+      current: { type: "losses", count: 1 },
+      longest: { wins: 1, losses: 1 },
+    },
+    duration: {
+      avgWinDuration: 100,
+      avgLossDuration: 100,
+      fastest: { battleId: idOf("latest-older-win"), duration: 100 },
+      longest: { battleId: idOf("latest-newer-loss"), duration: 100 },
+    },
+  });
+
+  expect(
+    await runtime.runPromise(reads.getHeadToHead("owner", filters, characters)),
   ).toMatchObject([
     {
       opponentId: "latest-opponent",
@@ -562,15 +601,31 @@ it("filters and sorts opponent records, breaking ties by latest battle", async (
   ]);
 });
 
+it("keeps both battles across UTC midnight on the same Warsaw day in save order", async () => {
+  const filters = {
+    startDate: "2024-01-05T00:00:00Z",
+    endDate: "2024-01-07T23:59:59Z",
+  };
+
+  expect(
+    await runtime.runPromise(
+      service.getRatingGrowthTimeSeries(filters, "owner"),
+    ),
+  ).toEqual([
+    { date: "2024-01-06", ratings: [1440, 1450], deltas: [0, 0] },
+    { date: "2024-01-07", ratings: [1460], deltas: [1] },
+  ]);
+  expect(
+    await runtime.runPromise(service.getPhGrowthTimeSeries(filters, "owner")),
+  ).toEqual([{ date: "2024-01-06", ph: [5, 5] }]);
+});
+
 it("keeps PH-filtered rating responses separate from unfiltered cached responses", async () => {
   const ratingResponses = (ph: boolean) => {
     const filters = query({ world: "alpha", ph });
 
     return runtime.runPromise(
-      Effect.all([
-        service.getRatingGrowthTimeSeries(filters, "owner"),
-        service.getRatingDeltaByOpponent(filters, "owner"),
-      ]),
+      service.getRatingGrowthTimeSeries(filters, "owner"),
     );
   };
 
@@ -631,28 +686,24 @@ it("pages only 1v1 battles against the requested opponent inside the level range
     excludeBattleId: idOf("battle-05"),
   };
 
-  expect(
-    await runtime.runPromise(
-      reads.getPlayerVsPlayerCount("owner", pvpQuery, characters),
+  const page = await runtime.runPromise(
+    service.getPlayerVsPlayerBattles(pvpQuery, "owner"),
+  );
+
+  expect(page.pagination).not.toHaveProperty("total");
+
+  const filtered = await runtime.runPromise(
+    service.getPlayerVsPlayerBattles(
+      {
+        ...query({ minLevel: 95, maxLevel: 99, includeTotal: true }),
+        opponentId: "opponent-1",
+      },
+      "owner",
     ),
-  ).toBe(1);
-  expect(
-    await runtime.runPromise(
-      reads.getPlayerVsPlayerCount(
-        "owner",
-        { ...query({ minLevel: 95, maxLevel: 99 }), opponentId: "opponent-1" },
-        characters,
-      ),
-    ),
-  ).toBe(1);
-  expect(
-    await runtime.runPromise(
-      reads.getPlayerVsPlayerPage("owner", pvpQuery, characters, {
-        offset: 0,
-        size: 20,
-      }),
-    ),
-  ).toMatchObject([
+  );
+
+  expect(filtered.pagination.total).toBe(1);
+  expect(page.battles).toMatchObject([
     {
       battleId: idOf("battle-08"),
       createdAt: "2024-03-09T00:00:00.000Z",
@@ -671,15 +722,13 @@ it("pages only 1v1 battles against the requested opponent inside the level range
   ]);
 });
 
-it("keeps the strongest combat highlights, skips flees and admits battles with any opponent in the level range", async () => {
+it("aggregates combat metrics, skips flees and admits battles with any opponent in the level range", async () => {
   const combatBattles = [
     {
       id: "explicit-small-win",
       day: 1,
       won: true,
       damage: 100,
-      taken: 500,
-      blocked: 20,
       levels: [300],
     },
     {
@@ -687,8 +736,6 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
       day: 2,
       won: false,
       damage: 300,
-      taken: 100,
-      blocked: 50,
       levels: [300, 80],
     },
     {
@@ -696,8 +743,6 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
       day: 3,
       won: true,
       damage: 999,
-      taken: 999,
-      blocked: 999,
       levels: [300],
       hasFlee: true,
     },
@@ -706,8 +751,6 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
       day: 4,
       won: true,
       damage: 5000,
-      taken: 5000,
-      blocked: 5000,
       levels: [80],
     },
   ];
@@ -745,9 +788,6 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
           turns: 5,
           ph: 10,
           damageDealtAfterDefensive: battle.damage,
-          meleeDamage: battle.damage,
-          damageTaken: battle.taken,
-          blockedDamage: battle.blocked,
         },
         ...battle.levels.map((lvl, index) => ({
           battleId: idOf(battle.id),
@@ -765,10 +805,7 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
   await runtime.runPromise(syncBattleWarriorFilters(db));
 
   const profile = await runtime.runPromise(
-    makeBattleCombatProfileRead(
-      db,
-      makeBattleAnalyticsQuery(db),
-    ).getCombatProfile(
+    reads.getCombatProfile(
       "owner",
       query({ world: "combat-explicit", minLevel: 250, maxLevel: 350 }),
       characters,
@@ -781,28 +818,9 @@ it("keeps the strongest combat highlights, skips flees and admits battles with a
     losses: 1,
     totalPH: 20,
     totalRatingDelta: 10,
+    winRate: 50,
+    avgTurns: 5,
+    avgDuration: 100,
+    damagePerTurn: 40,
   });
-  expect(
-    profile.highlights.map(({ battleId, type, value }) => ({
-      battleId,
-      type,
-      value,
-    })),
-  ).toEqual([
-    {
-      battleId: idOf("explicit-small-win"),
-      type: "biggestComeback",
-      value: 500,
-    },
-    { battleId: idOf("explicit-big-loss"), type: "biggestDamage", value: 300 },
-    {
-      battleId: idOf("explicit-big-loss"),
-      type: "biggestMitigation",
-      value: 50,
-    },
-  ]);
-  expect(profile.matchupByProfession).toEqual([
-    { prof: "m", wins: 1, losses: 1, totalBattles: 2, winRate: 50 },
-    { prof: "p", wins: 0, losses: 1, totalBattles: 1, winRate: 0 },
-  ]);
 });

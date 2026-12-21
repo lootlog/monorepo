@@ -1,9 +1,9 @@
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { useState } from "react";
 import { getBattleTableSelectionState } from "../utils/battle-table-selection-state";
 
 type UseBattleTableSelectionParams = {
-  battles: Battle[];
+  battles: BattleListItem[];
   onSelectionLimitReached: (limit: number) => void;
   selectionLimit?: number;
 };

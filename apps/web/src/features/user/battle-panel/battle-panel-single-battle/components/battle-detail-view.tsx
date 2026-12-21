@@ -132,6 +132,7 @@ export function BattleDetailView({
 
   const chart = shouldRenderTimelineSlot ? (
     <BattleDetailChart
+      warriors={battle?.warriors}
       characterId={getBattleCharacterId(battle)}
       selectedTurn={selectedTurnNumber}
       timeline={hasTimeline ? timeline : undefined}

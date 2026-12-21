@@ -1,17 +1,17 @@
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { BattlePanelBattleCard } from "@/features/user/battle-panel/components/battle-panel-battle-card";
 import { BattlePanelBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-battle-card-skeleton";
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
 type BattlesCardListProps = {
-  battles: Battle[];
+  battles: BattleListItem[];
   isLoading: boolean;
   isRefreshing: boolean;
   loadingRowCount: number;
   selectedBattleIds: ReadonlySet<string>;
-  renderBattleActions: (battle: Battle) => ReactNode;
+  renderBattleActions: (battle: BattleListItem) => ReactNode;
   handleSelectionChange: ComponentProps<
     typeof BattlePanelBattleCard
   >["onSelectionChange"];

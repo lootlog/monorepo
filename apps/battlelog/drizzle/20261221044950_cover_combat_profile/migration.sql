@@ -1,0 +1,1 @@
+CREATE INDEX "battle_warriors_combat_profile_idx" ON "battle_warriors" ("originalId","battleId","turns","turnsLost","damageDealtAfterDefensive","prof");

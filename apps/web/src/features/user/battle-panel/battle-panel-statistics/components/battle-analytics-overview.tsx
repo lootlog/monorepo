@@ -1,9 +1,8 @@
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import type { Period } from "@lootlog/schema/http-scalars";
 import {
-  useGetBattleDuration,
+  useGetBattleRecords,
   useGetCombatProfile,
-  useGetCurrentStreak,
   useGetHeadToHead,
   useGetPhGrowth,
   useGetProfessionWinRate,
@@ -46,8 +45,7 @@ export function BattleAnalyticsOverview({
   const rated = params.matchmaking;
 
   const combatProfileQuery = useGetCombatProfile(params);
-  const streakQuery = useGetCurrentStreak(params);
-  const durationQuery = useGetBattleDuration(params);
+  const recordsQuery = useGetBattleRecords(params);
   const professionQuery = useGetProfessionWinRate(params);
 
   const opponentsQuery = useGetHeadToHead({
@@ -62,19 +60,6 @@ export function BattleAnalyticsOverview({
   const ratingGrowthQuery = useGetRatingGrowth(params, {
     query: { enabled: rated },
   });
-
-  const recordsQuery = {
-    isError: streakQuery.isError || durationQuery.isError,
-    isFetching: streakQuery.isFetching || durationQuery.isFetching,
-    data:
-      streakQuery.data && durationQuery.data
-        ? [streakQuery.data, durationQuery.data]
-        : undefined,
-    refetch: () => {
-      void streakQuery.refetch();
-      void durationQuery.refetch();
-    },
-  };
 
   const getOpponentLink = (opponentId: string): LinkProps => ({
     to: "/@me/battle-panel/statistics/player-vs-player/$myId/$opponentId",
@@ -96,9 +81,9 @@ export function BattleAnalyticsOverview({
         title={t("battlePanel.statistics.records.title")}
       >
         <BattleRecordsSection
-          streak={streakQuery.data}
-          duration={durationQuery.data}
-          isLoading={streakQuery.isLoading || durationQuery.isLoading}
+          streak={recordsQuery.data?.streak}
+          duration={recordsQuery.data?.duration}
+          isLoading={recordsQuery.isLoading}
         />
       </StatisticsQueryPanel>
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">

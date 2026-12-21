@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type BattlePanelChartFrameProps = {
-  children: ReactNode;
+  children: (width: number) => ReactNode;
   className?: string;
 };
 
@@ -11,26 +11,26 @@ export const BattlePanelChartFrame = ({
   className,
 }: BattlePanelChartFrameProps) => {
   const elementRef = useRef<HTMLDivElement>(null);
-  const [isReady, setIsReady] = useState(false);
+  const [width, setWidth] = useState(0);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that waits until the chart frame has a size
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that tracks the available width of the chart
   useEffect(() => {
-    const updateReadiness = () => {
+    const measure = () => {
       const rect = elementRef.current?.getBoundingClientRect();
-      setIsReady(Boolean(rect && rect.width > 0 && rect.height > 0));
+      setWidth(rect && rect.height > 0 ? Math.floor(rect.width) : 0);
     };
 
-    updateReadiness();
+    measure();
 
     if (typeof ResizeObserver === "undefined") {
-      const animationFrame = window.requestAnimationFrame(updateReadiness);
+      const animationFrame = window.requestAnimationFrame(measure);
 
       return () => {
         window.cancelAnimationFrame(animationFrame);
       };
     }
 
-    const resizeObserver = new ResizeObserver(updateReadiness);
+    const resizeObserver = new ResizeObserver(measure);
 
     if (elementRef.current) {
       resizeObserver.observe(elementRef.current);
@@ -43,7 +43,7 @@ export const BattlePanelChartFrame = ({
 
   return (
     <div ref={elementRef} className={cn("min-w-0", className)}>
-      {isReady ? children : null}
+      {width > 0 ? children(width) : null}
     </div>
   );
 };

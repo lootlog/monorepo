@@ -1,11 +1,11 @@
+import type { Battle } from "@/lib/api/battlelog-types";
 import { getBattleHpTimelinePlayerTeam } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-colors";
 import { isBattleHpTimelineGroupBattle } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-group-series";
 import { getBattleHpTimelineTeamLabel } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-labels";
-import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { useTranslation } from "react-i18next";
 
 export function useBattleHpTimelineTeamLabel(
-  warriors: BattleTimelineResponseDto["warriors"],
+  warriors: Battle["warriors"],
   characterId: string | null,
 ) {
   const { t } = useTranslation();

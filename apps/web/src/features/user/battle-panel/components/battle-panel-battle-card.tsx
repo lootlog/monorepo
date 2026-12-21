@@ -4,7 +4,7 @@ import {
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { upperFirst } from "es-toolkit";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { Badge } from "@lootlog/ui/components/badge";
@@ -20,7 +20,7 @@ import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type BattlePanelBattleCardProps = {
   actions?: ReactNode;
-  battle: Battle;
+  battle: BattleListItem;
   isChecked: boolean;
   onSelectionChange: (battleId: string, selected: boolean) => void;
 };

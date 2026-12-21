@@ -5,7 +5,9 @@ export type BattleWarrior = Warrior;
 
 export type RawBattleParsedEvent = ParsedMove;
 
-export type Battle<TWarrior extends BattleWarrior = BattleWarrior> = {
+export type TeamMember = Pick<BattleWarrior, "originalId" | "team">;
+
+export type Battle<TWarrior extends TeamMember = BattleWarrior> = {
   readonly characterId: string;
   readonly warriors: TWarrior[];
 };

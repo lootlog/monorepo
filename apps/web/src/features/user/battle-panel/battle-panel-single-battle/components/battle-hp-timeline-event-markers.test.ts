@@ -26,7 +26,6 @@ const createTurn = (
   teamHp: { "1": 80, "2": 42 },
   actions: [],
   flags: [],
-  labels: [],
   ...overrides,
 });
 

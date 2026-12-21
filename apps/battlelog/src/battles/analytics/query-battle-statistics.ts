@@ -1,19 +1,33 @@
+import { BattleId } from "#src/battles/battle-id";
 import { Effect, Schema } from "effect";
+import { BattlePaginationFields } from "#src/battles/catalog/query-battles";
 import {
-  booleanFromString,
-  intFromString,
-} from "#src/infrastructure/query-schema";
-import { QueryBattleAnalyticsSchema } from "#src/battles/analytics/query-battle-analytics";
+  DateTimeString,
+  PositiveSafeInteger,
+} from "@lootlog/schema/http-scalars";
 
-const QueryBattleStatisticsSchema = Schema.Struct({
-  ...QueryBattleAnalyticsSchema.fields,
-  period: Schema.optional(
+export const QueryBattleStatisticsSchema = Schema.Struct({
+  characterId: Schema.optionalKey(Schema.String),
+  world: Schema.optionalKey(Schema.String),
+  period: Schema.optionalKey(
     Schema.Literals(["24h", "3d", "7d", "14d", "30d", "90d", "180d", "all"]),
   ),
-  cursor: Schema.optional(Schema.String),
-  size: intFromString({ min: 1 }).pipe(
-    Schema.withDecodingDefaultTypeKey(Effect.succeed(20)),
-  ),
+  minLevel: Schema.optionalKey(PositiveSafeInteger),
+  maxLevel: Schema.optionalKey(PositiveSafeInteger),
+  startDate: Schema.optionalKey(DateTimeString),
+  endDate: Schema.optionalKey(DateTimeString),
+  ph: Schema.optionalKey(Schema.Boolean),
+  matchmaking: Schema.optionalKey(Schema.Boolean),
+});
+
+export type BattleStatisticsQuery = typeof QueryBattleStatisticsSchema.Type;
+
+export const QueryHeadToHeadSchema = Schema.Struct({
+  ...QueryBattleStatisticsSchema.fields,
+  ...BattlePaginationFields,
+  size: PositiveSafeInteger.check(Schema.isLessThanOrEqualTo(200))
+    .annotate({ default: 20 })
+    .pipe(Schema.withDecodingDefaultTypeKey(Effect.succeed(20))),
   sortBy: Schema.Literals([
     "wins",
     "losses",
@@ -22,30 +36,29 @@ const QueryBattleStatisticsSchema = Schema.Struct({
     "lastBattleDate",
     "totalRatingDelta",
     "avgRatingDelta",
-  ]).pipe(Schema.withDecodingDefaultTypeKey(Effect.succeed("totalBattles"))),
-  sortOrder: Schema.Literals(["asc", "desc"]).pipe(
-    Schema.withDecodingDefaultTypeKey(Effect.succeed("desc")),
-  ),
-  includeTotal: booleanFromString.pipe(
-    Schema.withDecodingDefaultTypeKey(Effect.succeed(false)),
-  ),
-  search: Schema.optional(Schema.String),
-  minBattles: Schema.optional(intFromString({ min: 1 })),
+  ])
+    .annotate({ default: "totalBattles" })
+    .pipe(Schema.withDecodingDefaultTypeKey(Effect.succeed("totalBattles"))),
+  search: Schema.optionalKey(Schema.String),
+  minBattles: Schema.optionalKey(PositiveSafeInteger),
 });
 
-export type BattleStatisticsQuery = typeof QueryBattleStatisticsSchema.Type;
+export type HeadToHeadQuery = typeof QueryHeadToHeadSchema.Type;
 
-const QueryPlayerVsPlayerSchema = Schema.Struct({
+export const QueryPlayerVsPlayerSchema = Schema.Struct({
   ...QueryBattleStatisticsSchema.fields,
+  cursor: BattlePaginationFields.cursor,
+  size: BattlePaginationFields.size,
+  includeTotal: BattlePaginationFields.includeTotal,
   opponentId: Schema.String,
-  excludeBattleId: Schema.optional(Schema.String),
+  excludeBattleId: Schema.optionalKey(BattleId),
 });
 
 export type PlayerVsPlayerQuery = typeof QueryPlayerVsPlayerSchema.Type;
 
-const QueryAbyssSeasonsSchema = Schema.Struct({
+export const QueryAbyssSeasonsSchema = Schema.Struct({
   characterId: Schema.String,
-  world: Schema.optional(Schema.String),
+  world: Schema.optionalKey(Schema.String),
 });
 
 export type AbyssSeasonsQuery = typeof QueryAbyssSeasonsSchema.Type;

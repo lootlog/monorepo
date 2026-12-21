@@ -1,10 +1,6 @@
-import {
-  ApplicationError,
-  InvalidRequestError,
-} from "@lootlog/protocol/http/errors";
+import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import { ContextLogger } from "@lootlog/instrumentation";
-import { and, eq, gte, lt } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { CreateBattleInput } from "#src/battles/submission/create-battle";
 import type { BattleAnalytics } from "#src/battles/analytics/battle-analytics.service";
@@ -20,10 +16,7 @@ import {
 } from "#src/database/schema";
 import { encodeBattleEvents } from "#src/battles/battle-timeline";
 import { createBattleId, firstBattleIdAt } from "#src/battles/battle-id";
-import type {
-  BattleDeduplication,
-  BattleDeduplicationTiming,
-} from "#src/battles/submission/battle-deduplication";
+import type { BattleDeduplication } from "#src/battles/submission/battle-deduplication";
 import {
   createBattleSemanticFingerprint,
   normalizeBattleSubmission,
@@ -37,119 +30,123 @@ import type { Warrior } from "@lootlog/battle-processor/warrior";
 import type { BattleRecordedV1 } from "@lootlog/protocol/rabbit/events";
 import type { CreateBattleParams } from "#src/battles/battle-service";
 
+const MATCH_WINDOW_MS = 10_000;
+
 type BattleCreationDatabase = Pick<
   DrizzleDatabase,
-  "select" | "update" | "transaction"
-> & {
-  query: {
-    battles: Pick<DrizzleDatabase["query"]["battles"], "findFirst">;
-  };
-};
+  "select" | "insert" | "update" | "transaction"
+>;
 
 const battleRecordedFact = (
   data: CreateBattleParams["data"],
   userId: string,
   analysis: BattleAnalysis,
-  battle: { readonly id: string; readonly createdAt: Date },
-): BattleRecordedV1 => {
-  const userWarrior = analysis.warriors.find(
-    (warrior) => warrior.originalId === data.characterId,
-  );
-
-  return {
-    version: 1,
-    battleId: battle.id,
-    userId,
-    accountId: data.accountId,
-    characterId: data.characterId,
-    world: data.world,
-    battleType: analysis.type,
-    matchmaking: Boolean(analysis.matchmaking),
-    won:
-      userWarrior !== undefined &&
-      analysis.outcome.winningTeam > 0 &&
-      userWarrior.team === analysis.outcome.winningTeam,
-    unfinished: analysis.outcome.unfinished,
-    hasFlee: analysis.outcome.hasFlee,
-    occurredAt: battle.createdAt.toISOString(),
-  };
-};
+  battle: ReturnType<typeof createBattleId>,
+  userWarrior: Warrior | undefined,
+): BattleRecordedV1 => ({
+  version: 1,
+  battleId: battle.id,
+  userId,
+  accountId: data.accountId,
+  characterId: data.characterId,
+  world: data.world,
+  battleType: analysis.type,
+  matchmaking: Boolean(analysis.matchmaking),
+  won:
+    userWarrior !== undefined &&
+    analysis.outcome.winningTeam > 0 &&
+    userWarrior.team === analysis.outcome.winningTeam,
+  unfinished: analysis.outcome.unfinished,
+  hasFlee: analysis.outcome.hasFlee,
+  occurredAt: battle.createdAt.toISOString(),
+});
 
 export const makeBattleCreation = (
   drizzle: BattleCreationDatabase,
   battleAnalyticsService: Pick<BattleAnalytics, "invalidateAnalyticsCache">,
   battleMetadataService: Pick<BattleMetadata, "upsertUserCharacter">,
   deduplication: BattleDeduplication,
-  deduplicationTiming: Pick<BattleDeduplicationTiming, "cacheTtlSeconds">,
   battleRecordedQueued: Effect.Effect<void> = Effect.void,
 ) => {
-  const logger = new ContextLogger("Battles");
+  const processor = new BattleProcessor("statistics");
 
-  const preserveCanonicalBattleDuration = (
+  const preserveCanonicalBattleDuration = Effect.fnUntraced(function* (
     battleId: string,
     duration: number,
     userId: string,
-  ) => {
-    if (duration <= 0) return Effect.void;
+  ) {
+    if (duration <= 0) return;
 
-    return drizzle
+    const updatedAt = new Date(yield* Clock.currentTimeMillis);
+
+    const [updated] = yield* drizzle
       .update(battles)
-      .set({ duration, updatedAt: new Date() })
-      .where(and(eq(battles.id, battleId), lt(battles.duration, duration)))
+      .set({ duration, updatedAt })
+      .where(
+        and(
+          eq(battles.id, battleId),
+          eq(battles.userId, userId),
+          lt(battles.duration, duration),
+        ),
+      )
       .returning({ id: battles.id })
       .pipe(
         withAdapterSpan("Battles_preserveDuration", "battlelog-infrastructure"),
-        Effect.flatMap((updated) =>
-          updated.length > 0
-            ? battleAnalyticsService.invalidateAnalyticsCache(userId)
-            : Effect.void,
-        ),
       );
-  };
 
-  const getRecentBattleIdBySemanticFingerprint = (
-    semanticFingerprint: string,
-    userId: string,
-  ) => {
-    return Clock.currentTimeMillis.pipe(
-      Effect.flatMap((now) =>
-        drizzle.query.battles
-          .findFirst({
-            where: {
-              semanticFingerprint,
-              userId,
-              RAW: (table) =>
-                gte(
-                  table.id,
-                  firstBattleIdAt(
-                    new Date(now - deduplicationTiming.cacheTtlSeconds * 1_000),
-                  ),
-                ),
-            },
-            columns: { id: true },
-            orderBy: { id: "desc" },
-          })
-          .pipe(
-            withAdapterSpan(
-              "Battles_findRecentFingerprint",
-              "battlelog-infrastructure",
-            ),
+    if (updated) yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
+  });
+
+  const matchRecentBattle = Effect.fnUntraced(
+    function* (
+      semanticFingerprint: string,
+      userId: string,
+      submissionId: string | undefined,
+      since: Date,
+    ) {
+      const recent = drizzle
+        .select({
+          userId: battles.userId,
+          submissionId: sql<string>`${submissionId ?? null}::text`.as(
+            "submissionId",
           ),
-      ),
-      Effect.map((battle) => battle?.id ?? null),
-    );
-  };
+          battleId: battles.id,
+        })
+        .from(battles)
+        .where(
+          and(
+            eq(battles.userId, userId),
+            eq(battles.semanticFingerprint, semanticFingerprint),
+            gte(battles.id, firstBattleIdAt(since)),
+          ),
+        )
+        .orderBy(desc(battles.id))
+        .limit(1);
 
-  const getMatchingBattleBySubmissionId = (
+      const [match] = submissionId
+        ? yield* drizzle
+            .insert(battleSubmissions)
+            .select(recent.for("key share"))
+            .onConflictDoNothing()
+            .returning({ battleId: battleSubmissions.battleId })
+        : yield* recent;
+
+      return match?.battleId;
+    },
+    withAdapterSpan(
+      "Battles_findRecentFingerprint",
+      "battlelog-infrastructure",
+    ),
+  );
+
+  const getMatchingBattleBySubmissionId = Effect.fnUntraced(function* (
     submissionId: string | undefined,
     userId: string,
     semanticFingerprint: string,
-  ) => {
-    if (!submissionId) {
-      return Effect.succeed(null);
-    }
+  ) {
+    if (!submissionId) return null;
 
-    return drizzle
+    const [battle] = yield* drizzle
       .select({
         id: battles.id,
         semanticFingerprint: battles.semanticFingerprint,
@@ -171,287 +168,212 @@ export const makeBattleCreation = (
       .limit(1)
       .pipe(
         withAdapterSpan("Battles_findSubmission", "battlelog-infrastructure"),
-        Effect.flatMap(([battle]) => {
-          if (
-            battle &&
-            battle.semanticFingerprint !== null &&
-            battle.semanticFingerprint !== semanticFingerprint
-          ) {
-            return Effect.fail(
-              new InvalidRequestError(
-                "Submission ID is already used for a different battle",
-              ),
-            );
-          }
-
-          return Effect.succeed(battle ?? null);
-        }),
       );
-  };
 
-  const analyzeBattle = (dto: CreateBattleInput): BattleAnalysis => {
-    try {
-      const processor = new BattleProcessor("statistics");
-      const analysis = processor.processBattle(dto);
-
-      return analysis;
-    } catch (error) {
-      logger.error("Failed to analyze battle data:", error);
-      throw new Error("Battle analysis failed", { cause: error });
+    if (
+      battle &&
+      battle.semanticFingerprint !== null &&
+      battle.semanticFingerprint !== semanticFingerprint
+    ) {
+      return yield* new InvalidRequestError(
+        "Submission ID is already used for a different battle",
+      );
     }
-  };
 
-  const storeBattleInDatabase = (
+    return battle ?? null;
+  });
+
+  const storeBattleInDatabase = Effect.fnUntraced(function* (
     data: CreateBattleInput,
     userId: string,
-    analysis: BattleAnalysis,
     semanticFingerprint: string,
-  ) => {
-    const store = Effect.gen(function* () {
-      const userWarrior = analysis.warriors.find(
-        (w) => w.originalId === data.characterId,
-      );
+  ) {
+    const analysis = processor.processBattle(data);
 
-      const events = encodeBattleEvents(data.events);
-
-      const [, battle] = yield* Effect.all(
-        [
-          userWarrior
-            ? battleMetadataService.upsertUserCharacter({
-                userId,
-                characterId: data.characterId,
-                name: userWarrior.name,
-                world: data.world,
-                icon: userWarrior.icon,
-              })
-            : Effect.void,
-          drizzle
-            .transaction((tx) =>
-              Effect.gen(function* () {
-                const now = yield* Clock.currentTimeMillis;
-                const battleId = createBattleId(now);
-
-                if (data.submissionId) {
-                  const [claimed] = yield* tx
-                    .insert(battleSubmissions)
-                    .values({
-                      userId,
-                      submissionId: data.submissionId,
-                      battleId: battleId.id,
-                    })
-                    .onConflictDoNothing()
-                    .returning({ battleId: battleSubmissions.battleId });
-
-                  if (!claimed) return null;
-                }
-
-                yield* tx.insert(battles).values({
-                  ...battleId,
-                  userId,
-                  updatedAt: new Date(now),
-                  accountId: data.accountId,
-                  characterId: data.characterId,
-                  semanticFingerprint,
-                  world: data.world,
-                  duration: analysis.duration,
-                  type: analysis.type,
-                  winner: analysis.outcome.winner,
-                  loser: analysis.outcome.loser,
-                  winningTeam: analysis.outcome.winningTeam,
-                  losingTeam: analysis.outcome.losingTeam,
-                  hasFlee: analysis.outcome.hasFlee,
-                  unfinished: analysis.outcome.unfinished,
-                  matchmaking: !!analysis.matchmaking,
-                  ...(analysis.matchmaking && {
-                    difficultyRank: analysis.matchmaking.difficultyRank,
-                    result: analysis.matchmaking.result,
-                    ratingDelta: analysis.matchmaking.ratingDelta,
-                    opponentLvl: analysis.matchmaking.opponentLvl,
-                    opponentOplvl: analysis.matchmaking.opponentOplvl,
-                    opponentRating: analysis.matchmaking.opponentRating,
-                    rating: analysis.matchmaking.rating,
-                    status: analysis.matchmaking.status,
-                    pointsGained: analysis.matchmaking.pointsGained,
-                    placementCur: analysis.matchmaking.placementCur,
-                    placementMax: analysis.matchmaking.placementMax,
-                    dailyStageId: analysis.matchmaking.dailyStageId,
-                    dailyPointsCur: analysis.matchmaking.dailyPointsCur,
-                    dailyPointsMax: analysis.matchmaking.dailyPointsMax,
-                    dailyPointsStep: analysis.matchmaking.dailyPointsStep,
-                    dailyRewardsLast: analysis.matchmaking.dailyRewardsLast,
-                    dailyRewardsCur: analysis.matchmaking.dailyRewardsCur,
-                    dailyRewardsMax: analysis.matchmaking.dailyRewardsMax,
-                  }),
-                });
-
-                const warriorValues = analysis.warriors.map(
-                  (warrior: Warrior) => ({
-                    ...warrior,
-                    battleId: battleId.id,
-                  }),
-                );
-
-                yield* tx.insert(battleWarriors).values(warriorValues);
-                yield* tx.insert(battleWarriorFilters).values(
-                  warriorValues.map((warrior) => ({
-                    userId,
-                    battleId: warrior.battleId,
-                    originalId: warrior.originalId,
-                    name: warrior.name,
-                    lvl: warrior.lvl,
-                    ph: warrior.ph,
-                    team: warrior.team,
-                  })),
-                );
-                yield* tx.insert(battleTimelines).values({
-                  battleId: battleId.id,
-                  userId,
-                  events,
-                });
-                yield* tx.insert(battleRecordedOutbox).values({
-                  event: battleRecordedFact(data, userId, analysis, battleId),
-                });
-
-                return { id: battleId.id, created: true };
-              }),
-            )
-            .pipe(
-              withAdapterSpan(
-                "Battles_storeTransaction",
-                "battlelog-infrastructure",
-              ),
-            ),
-        ],
-        { concurrency: "unbounded" },
-      );
-
-      if (battle) return battle;
-
-      const existingBattle = yield* getMatchingBattleBySubmissionId(
-        data.submissionId,
-        userId,
-        semanticFingerprint,
-      );
-
-      if (existingBattle) {
-        return { id: existingBattle.id, created: false };
-      }
-
-      return yield* Effect.die(new Error("Battle insert did not return a row"));
-    });
-
-    return store.pipe(
-      Effect.tapError((error) =>
-        Effect.sync(() => {
-          if (error instanceof ApplicationError) return;
-
-          logger.error("Failed to store battle in database:", error);
-        }),
-      ),
+    const userWarrior = analysis.warriors.find(
+      (w) => w.originalId === data.characterId,
     );
-  };
 
-  const createCanonicalBattle = ({
-    data,
-    semanticFingerprint,
-    userId,
-    existingBattleId,
-  }: {
-    data: CreateBattleInput;
-    semanticFingerprint: string;
-    userId: string;
-    existingBattleId?: string;
-  }) => {
-    return Effect.gen(function* () {
-      const canonicalBattleId =
-        existingBattleId ??
-        (yield* getRecentBattleIdBySemanticFingerprint(
-          semanticFingerprint,
-          userId,
-        ));
+    const events = encodeBattleEvents(data.events);
 
-      if (canonicalBattleId) {
+    const [, battle] = yield* Effect.all(
+      [
+        userWarrior
+          ? battleMetadataService.upsertUserCharacter({
+              userId,
+              characterId: data.characterId,
+              name: userWarrior.name,
+              world: data.world,
+              icon: userWarrior.icon,
+            })
+          : Effect.void,
+        drizzle
+          .transaction((tx) =>
+            Effect.gen(function* () {
+              const now = yield* Clock.currentTimeMillis;
+              const battleId = createBattleId(now);
+
+              if (data.submissionId) {
+                const [claimed] = yield* tx
+                  .insert(battleSubmissions)
+                  .values({
+                    userId,
+                    submissionId: data.submissionId,
+                    battleId: battleId.id,
+                  })
+                  .onConflictDoNothing()
+                  .returning({ battleId: battleSubmissions.battleId });
+
+                if (!claimed) return null;
+              }
+
+              yield* tx.insert(battles).values({
+                ...battleId,
+                userId,
+                updatedAt: battleId.createdAt,
+                accountId: data.accountId,
+                characterId: data.characterId,
+                semanticFingerprint,
+                world: data.world,
+                duration: analysis.duration,
+                type: analysis.type,
+                ...analysis.outcome,
+                matchmaking: Boolean(analysis.matchmaking),
+                ...analysis.matchmaking,
+              });
+
+              const warriorValues = analysis.warriors.map((warrior) => ({
+                ...warrior,
+                battleId: battleId.id,
+              }));
+
+              yield* tx.insert(battleWarriors).values(warriorValues);
+              yield* tx.insert(battleWarriorFilters).values(
+                warriorValues.map((warrior) => ({
+                  userId,
+                  battleId: warrior.battleId,
+                  originalId: warrior.originalId,
+                  name: warrior.name,
+                  lvl: warrior.lvl,
+                  ph: warrior.ph,
+                  team: warrior.team,
+                })),
+              );
+              yield* tx.insert(battleTimelines).values({
+                battleId: battleId.id,
+                userId,
+                events,
+              });
+              yield* tx.insert(battleRecordedOutbox).values({
+                event: battleRecordedFact(
+                  data,
+                  userId,
+                  analysis,
+                  battleId,
+                  userWarrior,
+                ),
+              });
+
+              return { id: battleId.id, created: true };
+            }),
+          )
+          .pipe(
+            withAdapterSpan(
+              "Battles_storeTransaction",
+              "battlelog-infrastructure",
+            ),
+          ),
+      ],
+      { concurrency: "unbounded" },
+    );
+
+    if (battle) return battle;
+
+    const existingBattle = yield* getMatchingBattleBySubmissionId(
+      data.submissionId,
+      userId,
+      semanticFingerprint,
+    );
+
+    if (existingBattle) {
+      if (existingBattle.semanticFingerprint !== null)
         yield* preserveCanonicalBattleDuration(
-          canonicalBattleId,
-          calculateBattleDuration(data.events),
+          existingBattle.id,
+          analysis.duration,
           userId,
         );
 
-        return { battleId: canonicalBattleId };
-      }
+      return { id: existingBattle.id, created: false };
+    }
 
-      const analysis = analyzeBattle(data);
+    return yield* Effect.die(new Error("Battle insert did not return a row"));
+  });
 
-      const stored = yield* storeBattleInDatabase(
-        data,
-        userId,
-        analysis,
-        semanticFingerprint,
-      );
+  const createBattle = Effect.fnUntraced(function* ({
+    data,
+    userId,
+  }: CreateBattleParams) {
+    const normalizedData = normalizeBattleSubmission(data);
 
-      yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
-
-      if (stored.created) yield* battleRecordedQueued;
-
-      return { battleId: stored.id };
+    const semanticFingerprint = createBattleSemanticFingerprint({
+      data: normalizedData,
+      userId,
     });
-  };
 
-  const createBattle = (params: CreateBattleParams) => {
-    const { data, userId } = params;
-
-    return Effect.gen(function* () {
-      const normalizedData = normalizeBattleSubmission(data);
-
-      const semanticFingerprint = createBattleSemanticFingerprint({
-        data: normalizedData,
+    const reconcile = (battleId: string) =>
+      preserveCanonicalBattleDuration(
+        battleId,
+        calculateBattleDuration(normalizedData.events),
         userId,
-      });
-
-      const existingSubmission = yield* getMatchingBattleBySubmissionId(
-        normalizedData.submissionId,
-        userId,
-        semanticFingerprint,
       );
 
-      if (existingSubmission?.semanticFingerprint === null) {
-        return { battleId: existingSubmission.id };
-      }
+    const existing = yield* getMatchingBattleBySubmissionId(
+      normalizedData.submissionId,
+      userId,
+      semanticFingerprint,
+    );
 
-      if (existingSubmission) {
-        return yield* createCanonicalBattle({
-          data: normalizedData,
+    if (existing) {
+      if (existing.semanticFingerprint !== null) yield* reconcile(existing.id);
+
+      return { battleId: existing.id };
+    }
+
+    const now = yield* Clock.currentTimeMillis;
+
+    const since = new Date(now - MATCH_WINDOW_MS);
+
+    return yield* deduplication.runBattleCreationSingleFlight(
+      semanticFingerprint,
+      Effect.gen(function* () {
+        const battleId = yield* matchRecentBattle(
           semanticFingerprint,
           userId,
-          existingBattleId: existingSubmission.id,
-        });
-      }
+          normalizedData.submissionId,
+          since,
+        );
 
-      return yield* deduplication.runBattleCreationSingleFlight(
-        semanticFingerprint,
-        () =>
-          createCanonicalBattle({
-            data: normalizedData,
-            semanticFingerprint,
-            userId,
-          }),
-        (result) =>
-          preserveCanonicalBattleDuration(
-            result.battleId,
-            calculateBattleDuration(normalizedData.events),
-            userId,
-          ),
-      );
-    }).pipe(
-      Effect.tapError((error) =>
-        Effect.sync(() => {
-          if (error instanceof ApplicationError) return;
+        if (battleId) {
+          yield* reconcile(battleId);
 
-          logger.error(`Failed to create battle for user ${userId}:`, error);
-        }),
-      ),
+          return { battleId };
+        }
+
+        const stored = yield* storeBattleInDatabase(
+          normalizedData,
+          userId,
+          semanticFingerprint,
+        );
+
+        if (stored.created) {
+          yield* battleAnalyticsService.invalidateAnalyticsCache(userId);
+          yield* battleRecordedQueued;
+        }
+
+        return { battleId: stored.id };
+      }),
     );
-  };
+  });
 
   return { createBattle };
 };

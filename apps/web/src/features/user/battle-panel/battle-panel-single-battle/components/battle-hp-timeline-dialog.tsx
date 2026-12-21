@@ -1,3 +1,4 @@
+import type { Battle } from "@/lib/api/battlelog-types";
 import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
 import { getBattleHpTimelineEventLayerCounts } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-event-markers";
 import { BattleHpTimelineLayerControls } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-layer-controls";
@@ -27,7 +28,7 @@ import type { BattleHpTimelineGroupSelection } from "@/features/user/battle-pane
 
 type BattleHpTimelineDialogProps = {
   timeline: BattleTimelineResponseDto["timeline"];
-  warriors: BattleTimelineResponseDto["warriors"];
+  warriors: Battle["warriors"];
   characterId: string | null;
   groupSelection: BattleHpTimelineGroupSelection | null;
   warriorPicker: ReactNode;

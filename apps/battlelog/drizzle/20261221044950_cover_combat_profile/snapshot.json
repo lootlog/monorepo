@@ -1,0 +1,94 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "304120fa-2b5f-4d3f-9b7a-724ec6adf2c7",
+  "prevIds": ["0bb79eea-8b83-4da2-8d26-a69f35c7316b"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "battle_warriors",
+        "battle_warriors_combat_profile_idx"
+      ],
+      "writes": [
+        "s|idx|public.battle_warriors_combat_profile_idx",
+        "n|idx|public.battle_warriors_combat_profile_idx",
+        "e|idx|public.battle_warriors_combat_profile_idx",
+        "n|rel|public.battle_warriors_combat_profile_idx"
+      ],
+      "reads": [
+        "n|tbl|public.battle_warriors",
+        "n|sch|public",
+        "n|col|public.battle_warriors.originalId",
+        "n|col|public.battle_warriors.battleId",
+        "n|col|public.battle_warriors.turns",
+        "n|col|public.battle_warriors.turnsLost",
+        "n|col|public.battle_warriors.damageDealtAfterDefensive",
+        "n|col|public.battle_warriors.prof"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "battle_warriors",
+        "name": "battle_warriors_combat_profile_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "originalId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "battleId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "turns",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "turnsLost",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "damageDealtAfterDefensive",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "prof",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

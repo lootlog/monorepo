@@ -11,32 +11,10 @@ import { HttpRouter, HttpServerRequest, HttpServerError } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { BattlelogApplication } from "#src/battlelog-application";
 import type { BattlelogOperations } from "#src/battles/battlelog-operations";
-import {
-  CreateBattleSchema,
-  type CreateBattleInput,
-} from "#src/battles/submission/create-battle";
-import type { BattleAnalyticsCriteria } from "#src/battles/analytics/query-battle-analytics";
-import type {
-  AbyssSeasonsQuery,
-  BattleStatisticsQuery,
-  PlayerVsPlayerQuery,
-} from "#src/battles/analytics/query-battle-statistics";
-import type { BattleListQuery } from "#src/battles/catalog/query-battles";
-import {
-  UpdateBattleSchema,
-  type BattleUpdate,
-} from "#src/battles/catalog/update-battle";
-import {
-  RecordWeaponKillsSchema,
-  type RecordWeaponKillsInput,
-} from "#src/battles/weapon-kills/weapon-kills";
+import { CreateBattleSchema } from "#src/battles/submission/create-battle";
+import { UpdateBattleSchema } from "#src/battles/catalog/update-battle";
+import { RecordWeaponKillsSchema } from "#src/battles/weapon-kills/weapon-kills";
 import { BattlelogApi } from "../http-api/battlelog-api.js";
-import type {
-  GetBattleAnalyticsQuery,
-  GetCombatProfileQuery,
-  GetDashboardBattlesQuery,
-  GetPlayerVsPlayerBattlesQuery,
-} from "../http-api/contracts/battles/endpoints.schemas.js";
 import {
   ApplicationError,
   AuthenticationRequiredError,
@@ -77,10 +55,9 @@ const invalidJsonBody = new Schema.SchemaError(
 
 const withJsonBody = <I, A, R>(
   schema: Schema.Codec<I, unknown>,
-  onExcessProperty: "error" | "ignore",
   run: (body: I) => Effect.Effect<A, OperationError, R>,
 ) =>
-  HttpServerRequest.schemaBodyJson(schema, { onExcessProperty }).pipe(
+  HttpServerRequest.schemaBodyJson(schema, { onExcessProperty: "error" }).pipe(
     Effect.matchEffect({
       onFailure: (error) => {
         if (Schema.isSchemaError(error)) {
@@ -123,38 +100,6 @@ const publicOperation = <A>(
   run: (operations: BattlelogOperations) => Effect.Effect<A, OperationError>,
 ) => respond(Effect.flatMap(operations, run));
 
-const dashboardQuery = (query: GetDashboardBattlesQuery): BattleListQuery => ({
-  ...query,
-  size: query.size ?? 20,
-  sortOrder: query.sortOrder ?? "desc",
-  includeTotal: query.includeTotal ?? false,
-  type: query.type ? [...query.type] : undefined,
-  characterId: query.characterId ? [...query.characterId] : undefined,
-  result: query.result ? [...query.result] : undefined,
-});
-
-const analyticsQuery = (
-  query: GetBattleAnalyticsQuery,
-): BattleAnalyticsCriteria => ({ ...query });
-
-const statisticsQuery = (
-  query: GetCombatProfileQuery,
-): BattleStatisticsQuery => ({
-  ...query,
-  size: query.size ?? 20,
-  sortBy: query.sortBy ?? "totalBattles",
-  sortOrder: query.sortOrder ?? "desc",
-  includeTotal: query.includeTotal ?? false,
-});
-
-const playerVsPlayerQuery = (
-  query: GetPlayerVsPlayerBattlesQuery,
-): PlayerVsPlayerQuery => ({
-  ...statisticsQuery(query),
-  opponentId: query.opponentId,
-  excludeBattleId: query.excludeBattleId,
-});
-
 const BattlelogHandlers = Layer.mergeAll(
   HttpApiBuilder.group(BattlelogApi, "health", (handlers) =>
     handlers.handle("healthCheck", () => Effect.void),
@@ -163,83 +108,58 @@ const BattlelogHandlers = Layer.mergeAll(
     handlers
       .handleRaw("createBattle", () =>
         secured(({ battles }, userId) =>
-          withJsonBody(CreateBattleSchema, "error", (data: CreateBattleInput) =>
+          withJsonBody(CreateBattleSchema, (data) =>
             battles.createBattle(data, userId),
           ),
         ),
       )
       .handle("getDashboardBattles", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getDashboardBattles(dashboardQuery(query), userId),
+          battles.getDashboardBattles(query, userId),
         ),
       )
       .handle("getUserCharacters", () =>
         secured(({ battles }, userId) => battles.getUserCharacters(userId)),
       )
-      .handle("getBattleAnalytics", ({ query }) =>
-        secured(({ battles }, userId) =>
-          battles.getBattleAnalytics(analyticsQuery(query), userId),
-        ),
-      )
       .handle("getAbyssSeasons", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getAbyssSeasons(
-            {
-              characterId: query.characterId,
-              world: query.world,
-            } satisfies AbyssSeasonsQuery,
-            userId,
-          ),
+          battles.getAbyssSeasons(query, userId),
         ),
       )
       .handle("getCombatProfile", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getCombatProfile(statisticsQuery(query), userId),
+          battles.getCombatProfile(query, userId),
         ),
       )
       .handle("getProfessionWinRate", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getProfessionWinRate(statisticsQuery(query), userId),
+          battles.getProfessionWinRate(query, userId),
         ),
       )
       .handle("getHeadToHead", ({ query }) =>
-        secured(({ battles }, userId) =>
-          battles.getHeadToHead(statisticsQuery(query), userId),
-        ),
+        secured(({ battles }, userId) => battles.getHeadToHead(query, userId)),
       )
-      .handle("getCurrentStreak", ({ query }) =>
+      .handle("getBattleRecords", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getCurrentStreak(statisticsQuery(query), userId),
-        ),
-      )
-      .handle("getBattleDuration", ({ query }) =>
-        secured(({ battles }, userId) =>
-          battles.getBattleDuration(statisticsQuery(query), userId),
+          battles.getBattleRecords(query, userId),
         ),
       )
       .handle("getPhGrowth", ({ query }) =>
-        secured(({ battles }, userId) =>
-          battles.getPhGrowth(statisticsQuery(query), userId),
-        ),
+        secured(({ battles }, userId) => battles.getPhGrowth(query, userId)),
       )
       .handle("getRatingGrowth", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getRatingGrowth(statisticsQuery(query), userId),
-        ),
-      )
-      .handle("getRatingDeltaByOpponent", ({ query }) =>
-        secured(({ battles }, userId) =>
-          battles.getRatingDeltaByOpponent(statisticsQuery(query), userId),
+          battles.getRatingGrowth(query, userId),
         ),
       )
       .handle("getPlayerVsPlayerBattles", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.getPlayerVsPlayerBattles(playerVsPlayerQuery(query), userId),
+          battles.getPlayerVsPlayerBattles(query, userId),
         ),
       )
       .handle("searchWarriors", ({ query }) =>
         secured(({ battles }, userId) =>
-          battles.searchWarriors(query.q ?? "", userId),
+          battles.searchWarriors(query.q, userId),
         ),
       )
       .handle("getBattleTimeline", ({ params }) =>
@@ -259,7 +179,7 @@ const BattlelogHandlers = Layer.mergeAll(
       )
       .handleRaw("updateBattle", ({ params }) =>
         secured(({ battles }, userId) =>
-          withJsonBody(UpdateBattleSchema, "error", (data: BattleUpdate) =>
+          withJsonBody(UpdateBattleSchema, (data) =>
             battles.updateBattle(params.battleId, data, userId),
           ),
         ),
@@ -274,11 +194,8 @@ const BattlelogHandlers = Layer.mergeAll(
     handlers
       .handleRaw("recordWeaponKills", () =>
         secured(({ weaponKills }, userId) =>
-          withJsonBody(
-            RecordWeaponKillsSchema,
-            "ignore",
-            (data: RecordWeaponKillsInput) =>
-              weaponKills.recordWeaponKills(data, userId),
+          withJsonBody(RecordWeaponKillsSchema, (data) =>
+            weaponKills.recordWeaponKills(data, userId),
           ),
         ),
       )

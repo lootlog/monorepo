@@ -1,4 +1,4 @@
-import type { Battle } from "@/lib/api/battlelog-types";
+import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { upperFirst } from "es-toolkit";
 import { Badge } from "@lootlog/ui/components/badge";
 import { badgeVariants } from "@lootlog/ui/lib/badge-variants";
@@ -16,7 +16,7 @@ import {
 } from "./battle-table-events";
 
 type BattleTableInfoBadgesProps = {
-  battle: Battle;
+  battle: BattleListItem;
   onMatchmakingClick?: () => void;
   onPhClick?: () => void;
   onWorldClick?: (world: string) => void;

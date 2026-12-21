@@ -2,7 +2,7 @@ import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-n
 import { formatLevel } from "@lootlog/domain/profession";
 import { PlayerTile } from "@/components/tiles/player-tile";
 import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content";
-import type { BattleWarrior } from "@/lib/api/battlelog-types";
+import type { BattleListWarrior } from "@/lib/api/battlelog-types";
 import {
   Tooltip,
   TooltipContent,
@@ -15,16 +15,16 @@ import { formatBattleTeamNames } from "@/components/battle/utils/battle-result-p
 type BattlePanelTeamSummaryProps = {
   className?: string;
   maxVisibleWarriors?: number;
-  team: BattleWarrior[];
-  userWarrior?: BattleWarrior;
-  opponent?: BattleWarrior;
+  team: BattleListWarrior[];
+  userWarrior?: BattleListWarrior;
+  opponent?: BattleListWarrior;
 };
 
 const getVisibleWarriorCount = (teamSize: number, maxVisible: number) =>
   teamSize > maxVisible ? maxVisible - 1 : teamSize;
 
 const renderSprite = (
-  warrior: BattleWarrior,
+  warrior: BattleListWarrior,
   isUserWarrior: boolean,
   isInGroup: boolean,
 ) => (
@@ -47,7 +47,7 @@ export const BattlePanelTeamSummary = ({
   userWarrior,
   opponent,
 }: BattlePanelTeamSummaryProps) => {
-  const isUserWarrior = (warrior: BattleWarrior) =>
+  const isUserWarrior = (warrior: BattleListWarrior) =>
     warrior.originalId === userWarrior?.originalId;
 
   const [soloWarrior] = team;

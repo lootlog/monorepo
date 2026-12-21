@@ -82,7 +82,7 @@ beforeEach(() => {
           if (init?.method === "DELETE") {
             await mocks.remove();
 
-            return Response.json({ message: "Deleted" });
+            return new Response(null, { status: 204 });
           }
 
           await mocks.update();
