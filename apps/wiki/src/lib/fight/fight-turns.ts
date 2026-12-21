@@ -1,8 +1,10 @@
+import type { TrainingDecision } from "./fight-training";
 import type { FightLogRow } from "./fight-battle-log";
 import type { FightEvent } from "./fight-events";
 import type { FighterSnapshot } from "./fight-snapshot";
 
 export type RecordedEvent = {
+  readonly decision?: TrainingDecision;
   readonly event: FightEvent;
   readonly turn: number;
   readonly after: readonly FighterSnapshot[];
@@ -14,6 +16,7 @@ type FightTurnEntry = {
 };
 
 export type FightTurn = {
+  readonly decision?: TrainingDecision;
   readonly number: number | null;
   readonly phase: "start" | "fight" | "end";
   readonly entries: readonly FightTurnEntry[];
@@ -23,6 +26,7 @@ export type FightTurn = {
 
 type Group = {
   phase: FightTurn["phase"];
+  decision?: TrainingDecision;
   entries: FightTurnEntry[];
   first: number;
   last: number;
@@ -45,13 +49,14 @@ export const groupFightTurns = (
     const key = phaseKey(row, recorded);
     const at = row.event ?? (row.at === 0 ? -1 : recorded.length - 1);
 
-    const group = groups.get(key) ?? {
+    const group: Group = groups.get(key) ?? {
       phase: row.event !== null ? "fight" : row.at === 0 ? "start" : "end",
       entries: [],
       first: at,
       last: at,
     };
 
+    group.decision ??= recorded[at]?.decision;
     group.entries.push({
       row: index + 1,
       event: row.event === null ? null : (recorded[row.event]?.event ?? null),
@@ -73,6 +78,7 @@ export const groupFightTurns = (
     return {
       number: group.phase === "fight" ? number : null,
       phase: group.phase,
+      decision: group.phase === "fight" ? group.decision : undefined,
       entries: group.entries,
       before:
         group.phase === "fight"

@@ -1,5 +1,7 @@
 import { useId } from "react";
 import {
+  AI_KNOWLEDGE,
+  DEFAULT_AI_KNOWLEDGE,
   BATTLE_AI_FINISH_LIMIT,
   BATTLE_AI_IDLE_LIMIT,
   type BattleAi,
@@ -35,6 +37,11 @@ const AI_STYLES = [
   { id: "cautious", healBelow: 70, restoreBelow: 60 },
 ] as const;
 
+const KNOWLEDGE_ITEMS = AI_KNOWLEDGE.map((value) => ({
+  value,
+  label: t(`battleAi.knowledgeOptions.${value}`),
+}));
+
 const FULL_COMBO = "full";
 
 const FINISH_ITEMS = [
@@ -62,7 +69,9 @@ export function SetBattleAi({
   const healId = useId();
   const restoreId = useId();
   const finishId = useId();
+  const knowledgeId = useId();
   const ai = battleAi(set.tactics);
+  const knowledge = ai.knowledge ?? DEFAULT_AI_KNOWLEDGE;
 
   const learnedActives = tree.filter(
     (skill) => skill.active && (set.skills[skill.id] ?? 0) > 0,
@@ -234,6 +243,63 @@ export function SetBattleAi({
           onChange={(learns) => change({ learns })}
           disabled={false}
         />
+        {ai.learns ? (
+          <>
+            <SettingRow
+              label={t("battleAi.knowledge")}
+              labelId={knowledgeId}
+              description={t(`battleAi.knowledgeHints.${knowledge}`)}
+            >
+              <Select
+                items={KNOWLEDGE_ITEMS}
+                value={knowledge}
+                onValueChange={(value) =>
+                  change({ knowledge: value ?? DEFAULT_AI_KNOWLEDGE })
+                }
+              >
+                <SelectTrigger size="sm" aria-labelledby={knowledgeId}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {KNOWLEDGE_ITEMS.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </SettingRow>
+            <SettingRow
+              label={t("battleAi.depth")}
+              description={t(
+                ai.depth === "deep" ? "battleAi.deepHint" : "battleAi.fastHint",
+              )}
+            >
+              <div
+                role="group"
+                aria-label={t("battleAi.depth")}
+                className="flex flex-wrap gap-1"
+              >
+                {(["fast", "deep"] as const).map((depth) => {
+                  const selected = (ai.depth ?? "fast") === depth;
+
+                  return (
+                    <Button
+                      key={depth}
+                      type="button"
+                      size="xs"
+                      variant={selected ? "secondary" : "ghost"}
+                      aria-pressed={selected}
+                      onClick={() => change({ depth })}
+                    >
+                      {t(`battleAi.${depth}`)}
+                    </Button>
+                  );
+                })}
+              </div>
+            </SettingRow>
+          </>
+        ) : null}
         {learnedPolicy ? (
           <div className="pb-3">
             <BattleAiLearned

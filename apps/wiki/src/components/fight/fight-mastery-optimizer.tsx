@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { practiceRivals } from "@/lib/fight/practice-rivals";
 import { withBattleAi } from "@lootlog/domain/battle-tactics";
 import { useEffect, useId, useRef, useState } from "react";
 import { Progress } from "@lootlog/ui/components/progress";
@@ -32,6 +34,7 @@ export function FightMasteryOptimizer({
   inputs,
 }: FightMasteryOptimizerProps) {
   const { changeMastery, changeTactics } = useEquipmentSet();
+  const queryClient = useQueryClient();
   const titleId = useId();
   const [progress, setProgress] = useState<number | null>(null);
   const [isLearning, setIsLearning] = useState(false);
@@ -65,7 +68,11 @@ export function FightMasteryOptimizer({
 
     const startedWith = inputs;
 
-    const scorer = startFightScorer(controller.signal, setIsLearning);
+    const scorer = startFightScorer(
+      controller.signal,
+      setIsLearning,
+      practiceRivals(queryClient),
+    );
 
     const found = await optimizeMastery(fighters, {
       seed: randomSeed(),

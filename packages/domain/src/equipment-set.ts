@@ -10,6 +10,7 @@ import {
   type BattleTactics,
   decodeBattleAi,
   decodeBattleModePart,
+  decodeLearningSettings,
   decodeTacticRule,
   EMPTY_BATTLE_TACTICS,
   encodeBattleTactics,
@@ -199,12 +200,13 @@ export const decodeEquipmentSet = (value: string): EquipmentSet => {
   const skills: SkillRanks = {};
   let mastery = EMPTY_BATTLE_MASTERY;
   const rules: TacticRule[] = [];
+  const learning = decodeLearningSettings(parts);
   let ai: BattleAi | undefined;
 
   for (const part of parts) {
     if (isTacticsMarker(part)) continue;
 
-    const decodedAi = decodeBattleAi(part);
+    const decodedAi = decodeBattleAi(part, learning);
 
     if (decodedAi) {
       ai = decodedAi;

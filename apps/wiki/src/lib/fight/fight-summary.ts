@@ -60,7 +60,6 @@ export type FightSummary = {
   readonly runs: number;
   readonly fights: readonly FightRecord[];
   readonly winRate: readonly number[];
-  readonly winRateMargin: readonly number[];
   readonly drawRate: number;
   readonly averageMoves: number;
   readonly moves: {
@@ -79,8 +78,19 @@ const MAX_LENGTH_BUCKETS = 20;
 
 export const CONFIDENCE_Z = 1.96;
 
-export const winRateMargin = (share: number, runs: number) =>
-  CONFIDENCE_Z * Math.sqrt((share * (1 - share)) / Math.max(1, runs));
+export const wilsonInterval = (share: number, runs: number) => {
+  const z = CONFIDENCE_Z;
+  const denominator = runs + z ** 2;
+  const center = (runs * share + z ** 2 / 2) / denominator;
+
+  const radius =
+    (z * Math.sqrt(runs * share * (1 - share) + z ** 2 / 4)) / denominator;
+
+  return {
+    low: Math.max(0, center - radius),
+    high: Math.min(1, center + radius),
+  };
+};
 
 const quantile = (sorted: readonly number[], share: number) =>
   sorted[Math.floor(share * (sorted.length - 1))] ?? 0;
@@ -441,7 +451,6 @@ export const summarizeFights = (
     runs: outcomes.length,
     fights: outcomes,
     winRate: wins.map(per),
-    winRateMargin: wins.map((count) => winRateMargin(per(count), runs)),
     drawRate: per(draws),
     averageMoves: per(sortedMoves.reduce((total, moves) => total + moves, 0)),
     moves: {

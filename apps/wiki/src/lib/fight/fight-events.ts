@@ -1,3 +1,5 @@
+import type { ObservedOpponent } from "./fight-opponent-model";
+import type { AiReason } from "./fight-tactics";
 import type { CastOutcome } from "./fight-cast";
 import type { StrikeChances } from "./fight-chances";
 import type { ActiveSkill } from "./fight-skills";
@@ -7,6 +9,7 @@ import type { Strike } from "./fight-strike";
 export type Targeting = "lowestLevel" | "random";
 
 export type FightSetup = {
+  readonly practiceTeam?: number;
   readonly teams: readonly (readonly Combatant[])[];
   readonly targeting?: Targeting;
   readonly levelAdvantage?: boolean;
@@ -70,6 +73,8 @@ export type FightEvent =
     }
   | {
       readonly kind: "step";
+      readonly aiReason?: AiReason;
+      readonly observation?: ObservedOpponent;
       readonly actor: number;
       readonly hp: readonly number[];
     }
@@ -82,6 +87,8 @@ export type FightEvent =
     }
   | (CastOutcome & {
       readonly kind: "skill";
+      readonly aiReason?: AiReason;
+      readonly observation?: ObservedOpponent;
       readonly actor: number;
       readonly target: number;
       readonly skill: ActiveSkill;
@@ -93,6 +100,8 @@ export type FightEvent =
     })
   | (Strike & {
       readonly kind: "strike";
+      readonly aiReason?: AiReason;
+      readonly observation?: ObservedOpponent;
       readonly chances: StrikeChances | null;
       readonly actor: number;
       readonly target: number;

@@ -1,3 +1,4 @@
+import { BuildFightGuide } from "./build-fight-guide";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
@@ -34,6 +35,7 @@ export function BuildFinderResult({
   const { run } = entry;
   const { proposal, itemsById, matchups } = run;
   const [reference] = matchups;
+  const showProposal = proposal.improves || run.generated === true;
 
   return (
     <div className="flex min-w-0 flex-col text-sm motion-safe:animate-rise-in">
@@ -43,7 +45,10 @@ export function BuildFinderResult({
         onApply={onApply}
         onUndo={onUndo}
       />
-      {proposal.improves ? (
+      {run.guides ? (
+        <BuildFightGuide run={run} tree={tree} proposed={showProposal} />
+      ) : null}
+      {showProposal ? (
         <BuildResultChanges run={run} tree={tree} rerun={rerun} />
       ) : null}
       {reference ? (
@@ -61,12 +66,17 @@ export function BuildFinderResult({
           <div className="@container flex flex-col gap-5 px-3 py-4 sm:px-4">
             <BuildMatchups
               matchups={matchups}
-              showsProposed={proposal.improves}
+              showsProposed={showProposal}
+              generated={!!run.generated}
               onSimulate={onSimulate}
             />
-            {proposal.improves ? (
+            {matchups.some(({ substitute }) => substitute) ||
+            (entry.settings.equipment &&
+              (entry.settings.startFromScratch ||
+                entry.settings.maxItemChanges === null)) ? (
               <BuildSubstitutes
-                base={proposal.set}
+                proposed={showProposal}
+                base={showProposal ? proposal.set : run.from}
                 matchups={matchups}
                 itemsById={itemsById}
               />
@@ -88,7 +98,7 @@ export function BuildFinderResult({
             <BuildAlternatives
               base={proposal.set}
               baseWinRate={
-                proposal.improves
+                showProposal
                   ? proposal.proposed.winRate
                   : proposal.current.winRate
               }

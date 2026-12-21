@@ -79,16 +79,19 @@ describe("findMatchups", () => {
   it("keeps a substitute only against the opponent it clearly beats more often", async () => {
     const matchups = await findMatchups(
       [HUNTER, MAGE],
-      { worn: EMPTY_EQUIPMENT_SET, found: BASE },
       {
-        tailor: () => Promise.resolve(TAILORED),
-        score: (set, faced) =>
+        worn: EMPTY_EQUIPMENT_SET,
+        found: BASE,
+        swaps: [{ set: TAILORED, slots: ["secondary"] }],
+      },
+      {
+        score: (set, faced, _runs, screening) =>
           Promise.resolve(
             steady(
               set === EMPTY_EQUIPMENT_SET
                 ? 0.1
                 : set.items.secondary === PIERCE_SHIELD &&
-                    faced === HUNTER.profile
+                    (screening || faced === HUNTER.profile)
                   ? 0.9
                   : 0.5,
             ),

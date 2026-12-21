@@ -1,3 +1,4 @@
+import { battleAi } from "./battle-tactics.js";
 import { describe, expect, it } from "bun:test";
 import {
   decodeEquipmentSet,
@@ -140,6 +141,40 @@ describe("equipment set link", () => {
       set.tactics,
     );
   });
+
+  it("keeps a deep search distinct from the same fighter on fast learning", () => {
+    const fast = "p300_mai_mplh35r10f2i41";
+    const set = decodeEquipmentSet(fast);
+
+    const deep = {
+      ...set,
+      tactics: {
+        ...set.tactics,
+        ai: { ...battleAi(set.tactics), depth: "deep" as const },
+      },
+    };
+
+    expect(encodeEquipmentSet(set)).toBe(fast);
+    expect(decodeEquipmentSet(encodeEquipmentSet(deep))).toEqual(deep);
+  });
+
+  it.each(["unknown", "exact"] as const)(
+    "keeps %s opponent knowledge in shared builds at both learning depths",
+    (knowledge) => {
+      for (const link of ["p300_mai", "p300_mai_mplh35r10f2i41_mdeep"]) {
+        const set = decodeEquipmentSet(link);
+
+        const tactics = {
+          ...set.tactics,
+          ai: { ...battleAi(set.tactics), knowledge },
+        };
+
+        expect(
+          decodeEquipmentSet(encodeEquipmentSet({ ...set, tactics })).tactics,
+        ).toEqual(tactics);
+      }
+    },
+  );
 
   it("writes nothing to a link for untouched AI settings", () => {
     expect(encodeEquipmentSet(decodeEquipmentSet("p300_mai"))).toBe("p300_mai");

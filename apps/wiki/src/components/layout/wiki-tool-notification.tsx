@@ -24,6 +24,14 @@ const buildFinderDetail = (entry: BuildSearchEntry | undefined) => {
 
   const { current, proposed, improves } = entry.run.proposal;
 
+  if (entry.run.generated)
+    return [
+      label,
+      t("buildFinder.impact.generated", {
+        share: formatShare(proposed.winRate),
+      }),
+    ].join(" · ");
+
   return improves
     ? t("notifications.buildFinderBetter", {
         matchup: label,

@@ -38,12 +38,11 @@ export type SetItems = {
   symbols: Parameters<typeof keepFittingSymbol>[2];
 };
 
-const useSetItems = (set: EquipmentSet) => {
-  const hasSymbol = Object.values(set.upgrades).some(
-    (upgrade) => upgrade?.symbol !== undefined,
-  );
+export const hasSocketSymbol = (set: EquipmentSet) =>
+  Object.values(set.upgrades).some((upgrade) => upgrade?.symbol !== undefined);
 
-  const { items: symbols } = useSocketCatalog(hasSymbol);
+const useSetItems = (set: EquipmentSet) => {
+  const { items: symbols } = useSocketCatalog(hasSocketSymbol(set));
 
   return { set, symbols, ...useSetCatalogItems(set) };
 };

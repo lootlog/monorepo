@@ -1,3 +1,4 @@
+import { parseItemStatEntries } from "@lootlog/domain/item-stat";
 import type { Profession } from "@lootlog/domain/equipment-set";
 import type { BuildItemKind } from "./build-pool";
 
@@ -6,6 +7,16 @@ const ELEMENTS = ["fire", "light", "frost"] as const;
 type Element = (typeof ELEMENTS)[number];
 
 const DAMAGE_STATS = [...ELEMENTS, "poison", "wound"] as const;
+
+export const weaponDamageTypes = (stat: string) => {
+  const keys = new Set(
+    parseItemStatEntries(stat)
+      .filter(({ value }) => value !== "0")
+      .map(({ key }) => key),
+  );
+
+  return DAMAGE_STATS.filter((key) => keys.has(key));
+};
 
 type DamageStat = (typeof DAMAGE_STATS)[number];
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import {
   addTacticRule,
+  encodeBattleTactics,
+  decodeTacticRule,
   EMPTY_BATTLE_TACTICS,
   moveTacticCondition,
   TACTIC_CONDITION_LIMIT,
@@ -79,4 +81,34 @@ describe("moving a tactic condition", () => {
       ),
     ).toBe(moved);
   });
+});
+
+it("preserves reactive alternatives and large thresholds in a shared rule", () => {
+  const groups: TacticCondition[][] = [
+    [
+      { kind: "previous", enemy: true, active: false, skillId: 247 },
+      { kind: "status", enemy: false, status: "fire", active: true },
+    ],
+    [
+      {
+        kind: "compare",
+        enemy: true,
+        resource: "hp",
+        operator: "≤",
+        amount: 123456,
+        percent: false,
+      },
+      { kind: "parity", even: false, enemy: false },
+    ],
+  ];
+
+  const rule = { action: 247, groups };
+
+  const [part] = encodeBattleTactics({
+    ...EMPTY_BATTLE_TACTICS,
+    mode: "rules",
+    rules: [rule],
+  });
+
+  expect(decodeTacticRule(part ?? "")).toEqual(rule);
 });

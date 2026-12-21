@@ -4,19 +4,16 @@ import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import { formatClockTime } from "@/lib/clock-time";
 import { buildSearchMatchup } from "./build-search-matchup";
+import { buildScopeSummary } from "./build-search-summary";
 
 type BuildSearchTileDetailsProps = {
   entry: BuildSearchEntry;
 };
 
-const SCOPE = ["equipment", "skills", "mastery"] as const;
-
 export function BuildSearchTileDetails({ entry }: BuildSearchTileDetailsProps) {
   const matchup = buildSearchMatchup(entry);
 
-  const scope = SCOPE.flatMap((part) =>
-    entry.settings[part] ? [t(`buildFinder.summary.scopeParts.${part}`)] : [],
-  ).join(", ");
+  const scope = buildScopeSummary(entry.settings);
 
   return (
     <>

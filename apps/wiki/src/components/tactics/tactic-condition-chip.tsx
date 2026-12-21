@@ -11,6 +11,7 @@ import type {
   TacticConditionAt,
 } from "@lootlog/domain/battle-tactics";
 import { t } from "@/i18n/messages";
+import { usePreviousSkills } from "./use-previous-skills";
 import { conditionLook } from "./tactic-condition-categories";
 import { TacticConditionField } from "./tactic-condition-field";
 import { tacticConditionText } from "./tactic-condition-text";
@@ -34,7 +35,8 @@ export function TacticConditionChip({
 }) {
   const { drag, begin } = useTacticDnd();
   const { icon: Icon, tone } = conditionLook(condition.kind);
-  const label = tacticConditionText(condition);
+  const { data: skills } = usePreviousSkills(condition.kind === "previous");
+  const label = tacticConditionText(condition, skills);
   const target = { kind: "condition", target: at } as const;
 
   const isDragged =
@@ -49,7 +51,7 @@ export function TacticConditionChip({
   return (
     <span
       {...{ [DROP_ATTRIBUTE]: JSON.stringify(target) }}
-      className="relative flex items-center"
+      className="relative flex min-w-0 max-w-full items-center"
     >
       {isInsertPoint ? (
         <span
@@ -67,7 +69,7 @@ export function TacticConditionChip({
               }
               className={cn(
                 TACTIC_BLOCK_CLASS,
-                "shadow-sm",
+                "h-auto min-h-8 max-w-full py-1 text-left shadow-sm",
                 tone,
                 isDragged && "opacity-30",
               )}

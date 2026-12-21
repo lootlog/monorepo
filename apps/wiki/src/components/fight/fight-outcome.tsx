@@ -11,7 +11,11 @@ import { t } from "@/i18n/messages";
 import type { FighterSummary, FightSummary } from "@/lib/fight/fight-summary";
 import { FightKpi } from "./fight-kpi";
 import { FightNotes } from "./fight-notes";
-import { formatShare, formatTenths } from "./fight-stat-rows";
+import {
+  formatShare,
+  formatTenths,
+  formatWinRateInterval,
+} from "./fight-stat-rows";
 
 type FightOutcomeProps = {
   summary: FightSummary;
@@ -68,7 +72,7 @@ export function FightOutcome({
             </span>
             <span className="text-xs text-muted-foreground">
               {t("fightPage.winRateDetail", {
-                margin: formatShare(summary.winRateMargin[0] ?? 0),
+                interval: formatWinRateInterval(won, summary.runs),
                 runs: formatNumber(summary.runs),
               })}
             </span>

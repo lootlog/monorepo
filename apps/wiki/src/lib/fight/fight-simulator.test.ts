@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { fightBattleLog } from "./fight-battle-log";
 import { attackTime } from "./fight-attack-speed";
 import { simulateFight } from "./fight-ai";
-import { DEFAULT_AI_POLICY } from "./fight-tactics";
+import { DEFAULT_AI_POLICY, matchingRule } from "./fight-tactics";
 import { strike } from "./fight-strike";
 import type { FightEvent } from "./fight-events";
 import { snapshotFighter, type FighterSnapshot } from "./fight-snapshot";
@@ -219,6 +219,39 @@ describe("battle mastery", () => {
     effects: new Map([["adddmg_physical-perw", { value: 0, turns: 1 }]]),
   });
 
+  test("a swing victim's last heal saves the fight even without a recorder", () => {
+    const blade: ActiveSkill = {
+      ...skill(127, "Wirujące ostrze", 0),
+      effects: new Map([["dmg-swing_absolute-perw", { value: 72, turns: 1 }]]),
+    };
+
+    const attacker = fighter({
+      profession: "b",
+      hp: 1000,
+      attackSpeed: 10,
+      physical: { min: 1250, max: 1250 },
+      mastery: { steps: [blade], repeat: false },
+    });
+
+    const survivor = fighter({
+      hp: 1000,
+      armor: 1100,
+      attackSpeed: 9,
+      physical: { min: 600, max: 600 },
+      legendary: { ...NO_LEGENDARY_BONUSES, lastheal: { min: 40, max: 40 } },
+    });
+
+    const setup = {
+      teams: [[attacker], [survivor, fighter({ hp: 1, attackSpeed: 9 })]],
+    };
+
+    const logged = simulateFight(setup, 1001, () => undefined);
+
+    expect(logged.winner).toBe(1);
+    expect(logged.fighters[1]?.healed).toBe(300);
+    expect(simulateFight(setup, 1001)).toEqual(logged);
+  });
+
   const actionsOf = (
     queue: MasteryQueue,
     turns: number,
@@ -295,6 +328,122 @@ describe("battle mastery", () => {
     ).toEqual(["uderzenie", "cios", "cios", "cios"]);
   });
 
+  test("reacts to the immediately preceding cast only on even turns", () => {
+    const shot = skill(247, "Duszący pocisk", 0);
+    expect(
+      actionsOf({ steps: [swing], repeat: true }, 5, {
+        ...NO_TACTICS,
+        rules: [
+          {
+            step: shot,
+            source: 0,
+            groups: [
+              [
+                {
+                  kind: "previous",
+                  enemy: false,
+                  skillId: swing.id,
+                  active: true,
+                },
+                { kind: "parity", enemy: false, even: true },
+                { kind: "status", enemy: true, status: "fire", active: false },
+                {
+                  kind: "compare",
+                  resource: "hp",
+                  operator: ">",
+                  amount: 90,
+                  percent: true,
+                  enemy: true,
+                },
+              ],
+            ],
+          },
+        ],
+      }),
+    ).toEqual(["cios", "Duszący pocisk", "cios", "Duszący pocisk", "cios"]);
+  });
+
+  test("a missing previous move does not trigger a negative reaction on the opening turn", () => {
+    expect(
+      actionsOf({ steps: [swing], repeat: true }, 3, {
+        ...NO_TACTICS,
+        rules: [
+          {
+            step: slam,
+            source: 0,
+            groups: [
+              [
+                {
+                  kind: "previous",
+                  enemy: false,
+                  skillId: slam.id,
+                  active: false,
+                },
+              ],
+            ],
+          },
+        ],
+      }),
+    ).toEqual(["cios", "uderzenie", "cios"]);
+  });
+
+  test("reacts to the selected enemy's previous skill and remaining armor", () => {
+    const actor = createState(
+      fighter({
+        tactics: {
+          ...NO_TACTICS,
+          rules: [
+            {
+              step: slam,
+              source: 0,
+              groups: [
+                [
+                  {
+                    kind: "previous",
+                    enemy: true,
+                    skillId: swing.id,
+                    active: true,
+                  },
+                  {
+                    kind: "compare",
+                    resource: "armor",
+                    operator: "≥",
+                    amount: 75,
+                    percent: true,
+                    enemy: true,
+                  },
+                  { kind: "status", enemy: true, status: "fire", active: true },
+                ],
+              ],
+            },
+          ],
+        },
+      }),
+      0,
+      0,
+    );
+
+    const enemy = createState(fighter({ armor: 1000 }), 1, 1);
+
+    const view = {
+      actor,
+      enemy,
+      reach: { reachesEnemy: true, meleeContact: true, canStep: false },
+    };
+
+    enemy.moves = 1;
+    enemy.previousSkill = swing;
+    enemy.armorLost = 250;
+    expect(matchingRule(view)).toBeNull();
+    enemy.skillDots.set("fire", { source: 0, damage: 100, turnsLeft: 1 });
+    expect(matchingRule(view)?.step).toBe(slam);
+    enemy.armorLost = 251;
+    expect(matchingRule(view)).toBeNull();
+    enemy.armorLost = 0;
+    enemy.previousSkill = null;
+    expect(matchingRule(view)).toBeNull();
+  });
+
   test("takes a rule when any of its alternatives holds and counts its uses", () => {
     const tactics: Tactics = {
       ...NO_TACTICS,
@@ -351,6 +500,17 @@ describe("battle mastery", () => {
         actives: [swing, crush],
       }),
     ).toEqual(["miażdżenie", "miażdżenie", "miażdżenie"]);
+  });
+
+  test("keeps a disabled strike out of AI decisions", () => {
+    expect(
+      actionsOf({ steps: [], repeat: true }, 1, {
+        rules: [],
+        fallback: "ai",
+        actives: [crush],
+        policy: { ...DEFAULT_AI_POLICY, idle: new Set([crush.id]) },
+      }),
+    ).toEqual(["atak"]);
   });
 
   test("gives the first turn of an even fight to the side that started it", () => {
@@ -460,6 +620,277 @@ describe("battle mastery", () => {
     ).toBe(0);
   });
 
+  test("deep AI learns two stuns before a lethal blow and respects disabled skills", () => {
+    const stun = {
+      ...skill(8, "ogłuszenie", 0),
+      effects: new Map([["stun", { value: 100, turns: 1 }]]),
+    };
+
+    const blow = {
+      ...crush,
+      effects: new Map([["adddmg_physical-perw", { value: 500, turns: 1 }]]),
+    };
+
+    const winner = (aiDepth: "fast" | "deep", idle: number[] = []) =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                critChance: 0,
+                tactics: {
+                  aiDepth,
+                  rules: [],
+                  fallback: "ai",
+                  actives: [blow, stun],
+                  startingPolicy: { ...DEFAULT_AI_POLICY, idle: new Set(idle) },
+                },
+              }),
+            ],
+            [fighter({ hp: 8000, physical: { min: 60000, max: 60000 } })],
+          ],
+        },
+        3,
+      ).winner;
+
+    expect([winner("fast"), winner("deep"), winner("deep", [stun.id])]).toEqual(
+      [1, 0, 1],
+    );
+  });
+
+  test("saves energy through three combo builders to pay for the finishing blow", () => {
+    const jab = {
+      ...skill(20, "jab", 0),
+      effects: new Map([["combo-skill", { value: 1, turns: 1 }]]),
+    };
+
+    const costly = {
+      ...skill(21, "heavy", 0),
+      cost: 10,
+      effects: new Map([
+        ["combo-skill", { value: 1, turns: 1 }],
+        ["adddmg_physical-perw", { value: 500, turns: 1 }],
+      ]),
+    };
+
+    const finish = {
+      ...skill(22, "finish", 0),
+      cost: 30,
+      effects: new Map([
+        ["combo-max", { value: 3, turns: 1 }],
+        ["combo_dmg_hpp-target", { value: 34, turns: 1 }],
+      ]),
+    };
+
+    const winner = (aiDepth: "fast" | "deep") =>
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                energy: 30,
+                hp: 40000,
+                critChance: 0,
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  aiDepth,
+                  actives: [jab, costly, finish],
+                },
+              }),
+            ],
+            [
+              fighter({
+                hp: 25000,
+                critChance: 0,
+                physical: { min: 10000, max: 10000 },
+              }),
+            ],
+          ],
+          starter: 0,
+        },
+        3,
+      ).winner;
+
+    expect([winner("fast"), winner("deep")]).toEqual([1, 0]);
+  });
+
+  test("reacts to a late immunity cast without wasting a charged attack or knowing the next action", () => {
+    const shield = {
+      ...skill(15, "shield", 8),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["immunity_to_dmg", { value: 1, turns: 1 }]]),
+    };
+
+    const burst = { ...crush, cooldown: 2 };
+
+    const attacks = (defence: ActiveSkill | "attack") => {
+      const turns: number[] = [];
+
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                hp: 100000,
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  aiDepth: "deep",
+                  actives: [burst],
+                  policy: {
+                    ...DEFAULT_AI_POLICY,
+                    weights: new Map([[burst.id, 5]]),
+                  },
+                },
+              }),
+            ],
+            [
+              fighter({
+                hp: 100000,
+                mastery: {
+                  steps: ["attack", "attack", defence],
+                  repeat: false,
+                },
+              }),
+            ],
+          ],
+          starter: 0,
+        },
+        3,
+        (event, states) => {
+          if (event.kind === "skill" && event.actor === 0)
+            turns.push(states[0]?.moves ?? -1);
+        },
+      );
+
+      return turns.slice(0, 2);
+    };
+
+    expect(attacks("attack")).toEqual([0, 3]);
+    expect(attacks(shield)).toEqual([0, 4]);
+  });
+
+  test("keeps a defensive spell for an observed burst instead of following a fixed turn number", () => {
+    const shield = {
+      ...skill(15, "shield", 8),
+      selfCast: true,
+      attacks: false,
+      effects: new Map([["immunity_to_dmg", { value: 1, turns: 2 }]]),
+    };
+
+    const response = (attacks: number) => {
+      const turns: number[] = [];
+
+      const burst = {
+        ...crush,
+        effects: new Map([["adddmg_physical-perw", { value: 600, turns: 1 }]]),
+      };
+
+      simulateFight(
+        {
+          teams: [
+            [
+              fighter({
+                hp: 12000,
+                critChance: 0,
+                tactics: {
+                  rules: [],
+                  fallback: "ai",
+                  aiDepth: "deep",
+                  actives: [shield],
+                  policy: { ...DEFAULT_AI_POLICY, rescue: shield.id },
+                },
+              }),
+            ],
+            [
+              fighter({
+                hp: 100000,
+                critChance: 0,
+                mastery: {
+                  steps: [
+                    ...Array.from({ length: attacks }, () => "attack" as const),
+                    burst,
+                  ],
+                  repeat: false,
+                },
+              }),
+            ],
+          ],
+          starter: 0,
+        },
+        3,
+        (event, states) => {
+          if (event.kind === "skill" && event.actor === 0)
+            turns.push(states[0]?.moves ?? -1);
+        },
+      );
+
+      return turns[0];
+    };
+
+    expect([response(2), response(4)]).toEqual([3, 5]);
+  });
+
+  test("switches from a preferred strike to lethal damage after the opponent loses health", () => {
+    const preferred = skill(16, "preferred", 0);
+    const actions: string[] = [];
+
+    simulateFight(
+      {
+        teams: [
+          [
+            fighter({
+              critChance: 0,
+              tactics: {
+                rules: [],
+                fallback: "ai",
+                aiDepth: "deep",
+                actives: [preferred, crush],
+                policy: {
+                  ...DEFAULT_AI_POLICY,
+                  weights: new Map([[preferred.id, 5]]),
+                  pressBelow: 35,
+                },
+              },
+            }),
+          ],
+          [fighter({ hp: 6000, critChance: 0 })],
+        ],
+        starter: 0,
+      },
+      3,
+      (event) => {
+        if (event.kind === "skill" && event.actor === 0)
+          actions.push(event.skill.name);
+      },
+    );
+
+    expect(actions).toEqual([
+      ...Array<string>(4).fill(preferred.name),
+      crush.name,
+    ]);
+  });
+
+  test("opens with armor destruction when even a weighted hit loses against heavy armor", () => {
+    const opener = {
+      ...skill(15, "Zadziorny atak", 0),
+      cost: 33,
+      effects: new Map([
+        ["active_acdmg_per", { value: 6, turns: 1 }],
+        ["sa_per", { value: 20, turns: 1 }],
+      ]),
+    };
+
+    const hit = {
+      ...crush,
+      effects: new Map([["adddmg_physical-perw", { value: 30, turns: 1 }]]),
+    };
+
+    expect(winnerWith([opener, hit], { armor: 1650, hp: 2800 })).toBe(0);
+  });
+
   test("has the AI finish a combo early when waiting for a full one loses the fight", () => {
     const jab: ActiveSkill = {
       ...skill(9, "dźgnięcie", 0),
@@ -528,38 +959,56 @@ describe("battle mastery", () => {
     ]).toEqual([undefined, own]);
   });
 
-  test("has the AI heal at the health its settled rules name", () => {
-    const mend: ActiveSkill = {
-      ...skill(11, "opatrunek", 0),
-      selfCast: true,
-      attacks: false,
-      effects: new Map([["heal_per", { value: 10, turns: 1 }]]),
-    };
+  test.each([
+    { key: "heal_per", buff: null },
+    { key: "bandage_per", buff: "resfire_per" },
+    { key: "bandage_per", buff: "active_redstun" },
+  ])(
+    "has the AI respect its healing threshold for $key with $buff",
+    ({ key, buff }) => {
+      const effects = new Map([[key, { value: 10, turns: 1 }]]);
 
-    const healsWhenUnder = (healBelow: number) =>
-      simulateFight(
-        {
-          teams: [
-            [
-              fighter({
-                hp: 100_000,
-                physical: { min: 1000, max: 1000 },
-                tactics: {
-                  rules: [],
-                  fallback: "ai",
-                  actives: [mend],
-                  policy: { ...DEFAULT_AI_POLICY, healBelow },
-                },
-              }),
+      if (buff) effects.set(buff, { value: 40, turns: 2 });
+
+      const mend: ActiveSkill = {
+        ...skill(11, "opatrunek", 0),
+        selfCast: true,
+        attacks: false,
+        effects,
+      };
+
+      const healsWhenUnder = (
+        healBelow: number,
+        enemyHp = 20_000,
+        opener?: number,
+      ) =>
+        simulateFight(
+          {
+            teams: [
+              [
+                fighter({
+                  hp: 100_000,
+                  physical: { min: 1000, max: 1000 },
+                  tactics: {
+                    rules: [],
+                    fallback: "ai",
+                    actives: [mend],
+                    policy: { ...DEFAULT_AI_POLICY, healBelow, opener },
+                  },
+                }),
+              ],
+              [fighter({ hp: enemyHp, physical: { min: 1000, max: 1000 } })],
             ],
-            [fighter({ hp: 20_000, physical: { min: 1000, max: 1000 } })],
-          ],
-        },
-        3,
-      ).fighters[0]?.skillUses.has(mend.name);
+          },
+          3,
+        ).fighters[0]?.skillUses.has(mend.name);
 
-    expect([healsWhenUnder(50), healsWhenUnder(95)]).toEqual([false, true]);
-  });
+      expect([healsWhenUnder(50), healsWhenUnder(95)]).toEqual([false, true]);
+
+      expect(healsWhenUnder(100, 5000)).toBe(buff === null);
+      expect(healsWhenUnder(100, 5000, mend.id)).toBe(buff === null);
+    },
+  );
 
   test("has the AI restore energy at the share its settled rules name", () => {
     const costly = { ...crush, cost: 30 };

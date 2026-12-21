@@ -1,11 +1,53 @@
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import { poolMinLevel } from "@/lib/build-finder/build-pool";
 import type { BuildRival } from "@/lib/build-finder/build-run";
-import type { BuildSettings } from "@/lib/build-finder/build-settings";
+import {
+  hasOpponentCounts,
+  tunesItems,
+  type BuildSettings,
+} from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
 
-const SCOPE = ["equipment", "skills", "mastery"] as const;
+const SCOPE = [
+  "equipment",
+  "bonuses",
+  "symbols",
+  "skills",
+  "mastery",
+  "ai",
+] as const;
+
+export const buildScopeSummary = (settings: BuildSettings) =>
+  [
+    settings.quickSearch && (settings.equipment || settings.skills)
+      ? t("buildFinder.quickSearch")
+      : "",
+    settings.startFromScratch ? t("buildFinder.presets.scratch") : "",
+    ...SCOPE.flatMap((part) =>
+      (settings[part] ?? settings.equipment)
+        ? [t(`buildFinder.summary.scopeParts.${part}`)]
+        : [],
+    ),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+const opponentSummary = ({ opponentCounts }: BuildSettings) =>
+  hasOpponentCounts(opponentCounts)
+    ? t("buildFinder.counts.summary", {
+        counts: PROFESSION_SHORTNAMES.flatMap((profession) => {
+          const count = opponentCounts?.[profession];
+
+          return count
+            ? [
+                `${t(`filters.professions.${profession}`)} × ${formatNumber(count)}`,
+              ]
+            : [];
+        }).join(", "),
+      })
+    : t("buildFinder.counts.equal");
 
 export const buildSearchSummary = (
   side: FightSide,
@@ -13,9 +55,7 @@ export const buildSearchSummary = (
   settings: BuildSettings,
   level: number | null,
 ) => {
-  const scope = SCOPE.flatMap((part) =>
-    settings[part] ? [t(`buildFinder.summary.scopeParts.${part}`)] : [],
-  );
+  const scope = buildScopeSummary(settings);
 
   const { all, slots } = settings.items;
   const exceptions = Object.keys(slots).length;
@@ -30,9 +70,9 @@ export const buildSearchSummary = (
 
   return [
     `${t(`buildFinder.summary.who.${side}`)} ${t(`buildFinder.summary.against.${against === "references" ? against : side}`)}.`,
+    against === "references" ? opponentSummary(settings) : "",
     t("buildFinder.summary.scope", {
-      scope:
-        scope.length > 0 ? scope.join(", ") : t("buildFinder.summary.nothing"),
+      scope: scope || t("buildFinder.summary.nothing"),
     }),
     settings.equipment
       ? t("buildFinder.summary.items", {
@@ -41,14 +81,18 @@ export const buildSearchSummary = (
           rules,
         })
       : "",
-    settings.equipment && settings.lockedSlots.length > 0
+    tunesItems(settings) &&
+    !settings.startFromScratch &&
+    settings.lockedSlots.length > 0
       ? t("buildFinder.summary.locked", {
           slots: settings.lockedSlots
             .map((slotId) => t(`slots.${slotId}`).toLowerCase())
             .join(", "),
         })
       : "",
-    settings.equipment && settings.maxItemChanges !== null
+    settings.equipment &&
+    !settings.startFromScratch &&
+    settings.maxItemChanges !== null
       ? t("buildFinder.summary.itemLimit", { count: settings.maxItemChanges })
       : "",
     settings.equipment && all.excludedItems.length > 0

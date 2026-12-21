@@ -1,12 +1,13 @@
 import {
   changeTacticAction,
-  defaultTacticCondition,
   insertTacticCondition,
   moveTacticCondition,
   moveTacticRule,
   removeTacticCondition,
   removeTacticRule,
   type BattleTactics,
+  type TacticConditionKind,
+  type TacticCondition,
   type TacticRule,
 } from "@lootlog/domain/battle-tactics";
 import type { ResolvedTacticTemplate } from "@/lib/fight/tactic-templates";
@@ -14,6 +15,10 @@ import type { TacticDragItem, TacticDropTarget } from "./tactic-dnd";
 
 type TacticDropActions = {
   readonly templates: readonly ResolvedTacticTemplate[];
+  readonly conditionFor: (
+    kind: TacticConditionKind,
+    rule: number,
+  ) => TacticCondition;
   readonly apply: (edit: (current: BattleTactics) => BattleTactics) => void;
   readonly addRule: (rule: TacticRule, at?: number) => void;
   readonly select: (index: number) => void;
@@ -22,7 +27,7 @@ type TacticDropActions = {
 export const dropTactic = (
   item: TacticDragItem,
   target: TacticDropTarget,
-  { templates, apply, addRule, select }: TacticDropActions,
+  { templates, conditionFor, apply, addRule, select }: TacticDropActions,
 ) => {
   switch (item.kind) {
     case "paletteCondition":
@@ -31,7 +36,7 @@ export const dropTactic = (
           insertTacticCondition(
             current,
             target.target,
-            defaultTacticCondition(item.condition),
+            conditionFor(item.condition, target.target.rule),
           ),
         );
         select(target.target.rule);

@@ -1,11 +1,13 @@
+import type { FightGuide } from "@/lib/fight/fight-guide";
+import { practiceRivals } from "@/lib/fight/practice-rivals";
 import type { QueryClient } from "@tanstack/react-query";
 import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
-import type { BuildSettings } from "./build-settings";
+import { type BuildSettings, setForBuildFight } from "./build-settings";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
-import { wornItemsOf } from "@/hooks/use-worn-items";
+import { hasSocketSymbol, wornItemsOf } from "@/hooks/use-worn-items";
 import {
   BUILD_SLOTS,
   type BuildPool,
@@ -15,6 +17,7 @@ import {
 import { rosterScorer } from "./build-roster";
 import {
   type BuildMatchup,
+  type BuildSubstitute,
   findMatchups,
   type RosterOpponent,
 } from "./build-substitutes";
@@ -31,7 +34,7 @@ export const BUILD_RIVALS = ["opponent", "references"] as const;
 
 export type BuildRival = (typeof BUILD_RIVALS)[number];
 
-export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes";
+export type BuildRunPhase = "pool" | BuildSearchPhase | "substitutes" | "guide";
 
 export type BuildSearchFailure = "aborted" | "failed" | "noItems";
 
@@ -46,37 +49,54 @@ export type BuildRunProgress = {
 };
 
 export type BuildRun = {
+  readonly guides?: readonly (FightGuide | null)[];
   readonly from: EquipmentSet;
+  readonly generated?: boolean;
   readonly proposal: BuildProposal;
   readonly matchups: readonly BuildMatchup[];
   readonly workers: number;
   readonly seconds: number;
+  readonly timing?: { pool: number; workers: number };
   readonly itemsById: BuildSearchInput["itemsById"];
 };
 
 const NO_POOL: BuildPool = new Map();
 
-const SUBSTITUTE_SEED = 3;
+const SUBSTITUTE_SEED = 4;
+
+const SCREEN_SEED = 5;
+
+export const recommendedBuild = (
+  run: Pick<BuildRun, "from" | "generated" | "proposal">,
+) => (run.generated || run.proposal.improves ? run.proposal.set : run.from);
 
 export const runBuildSearch = async (
   input: Omit<
     BuildSearchInput,
     "pool" | "levelAdvantage" | "starter" | "symbols"
   > & { readonly roster: readonly RosterOpponent[] },
-  settings: BuildSettings,
+  chosen: BuildSettings,
   context: {
+    readonly startedAt: number;
     readonly queryClient: QueryClient;
     readonly signal: AbortSignal;
     readonly seed: number;
     readonly onProgress: (progress: BuildRunProgress) => void;
   },
 ): Promise<BuildRun | BuildSearchFailure> => {
-  const searchStages = buildSearchStages(settings, BUILD_SEARCH_STARTS);
+  const settings = chosen.startFromScratch
+    ? { ...chosen, lockedSlots: [], maxItemChanges: null }
+    : chosen;
+
+  const starts = settings.quickSearch ? 1 : BUILD_SEARCH_STARTS;
+
+  const searchStages = buildSearchStages(settings, starts);
 
   const stages: readonly BuildRunPhase[] = [
     "pool",
     ...searchStages,
     ...(input.roster.length > 0 ? (["substitutes"] as const) : []),
+    "guide",
   ];
 
   let shown: BuildRunProgress = {
@@ -99,25 +119,31 @@ export const runBuildSearch = async (
   const itemFilters = (slotId: (typeof BUILD_SLOTS)[number]) =>
     slotItemFilters(settings.items, slotId);
 
-  const pool = settings.equipment
-    ? await loadBuildPool(
-        context.queryClient,
-        input.set,
-        BUILD_SLOTS.filter(
-          (slotId) =>
-            !settings.lockedSlots.includes(slotId) &&
-            !(settings.withoutBlessings && slotId === "blessing"),
-        ),
-        itemFilters,
-      ).catch(() => null)
-    : NO_POOL;
+  const poolStart = performance.now();
 
-  const symbols = settings.equipment
-    ? await context.queryClient
-        .fetchQuery(getGetItemsQueryOptions(socketItemsQuery))
-        .then(({ hits }) => hits)
-        .catch(() => null)
-    : [];
+  const [pool, symbols] = await Promise.all([
+    settings.equipment
+      ? loadBuildPool(
+          context.queryClient,
+          input.set,
+          BUILD_SLOTS.filter(
+            (slotId) =>
+              !settings.lockedSlots.includes(slotId) &&
+              !(settings.withoutBlessings && slotId === "blessing"),
+          ),
+          itemFilters,
+        ).catch(() => null)
+      : NO_POOL,
+
+    settings.equipment || settings.symbols || hasSocketSymbol(input.set)
+      ? context.queryClient
+          .fetchQuery(getGetItemsQueryOptions(socketItemsQuery))
+          .then(({ hits }) => hits)
+          .catch(() => null)
+      : [],
+  ]);
+
+  const poolSeconds = (performance.now() - poolStart) / 1000;
 
   if (context.signal.aborted) return "aborted";
 
@@ -126,11 +152,11 @@ export const runBuildSearch = async (
   if (pool.size > 0 && [...pool.values()].every((items) => items.length === 0))
     return "noItems";
 
-  const scorer = startFightScorer(context.signal, (isLearning) =>
-    show({ ...shown, isLearning }),
+  const scorer = startFightScorer(
+    context.signal,
+    (isLearning) => show({ ...shown, isLearning }),
+    practiceRivals(context.queryClient),
   );
-
-  const startedAt = performance.now();
 
   const fight = {
     levelAdvantage: settings.levelAdvantage,
@@ -148,15 +174,25 @@ export const runBuildSearch = async (
     BuildRun,
     "workers" | "seconds"
   > | null> => {
+    if (context.signal.aborted) return null;
+    let swaps: readonly BuildSubstitute[] = [];
+
     const proposal = await findBuild(search, {
+      onSubstitutes: input.roster.length
+        ? (sets) => {
+            swaps = sets;
+          }
+        : undefined,
       ...settings,
       itemFilters,
       seed: context.seed,
-      starts: BUILD_SEARCH_STARTS,
+      starts,
+      explainChanges: true,
       ...(input.roster.length > 0
         ? rosterScorer(
             input.roster.map(({ profile }) => profile),
             scorer,
+            settings.opponentCounts,
           )
         : scorer),
       onProgress: (progress) =>
@@ -170,58 +206,110 @@ export const runBuildSearch = async (
 
     if (!proposal) return null;
 
+    const generated =
+      settings.startFromScratch === true &&
+      Object.keys(proposal.set.items).length > 0;
+
+    const profiles = new WeakMap<
+      EquipmentSet,
+      NonNullable<ReturnType<typeof setFighterProfile>>
+    >();
+
+    const profileOf = (build: EquipmentSet) => {
+      const known = profiles.get(build);
+
+      if (known) return known;
+
+      const set = setForBuildFight(build, settings);
+
+      const profile = setFighterProfile(
+        set,
+        wornItemsOf({ set, itemsById, symbols }),
+        input.tree,
+      );
+
+      if (profile) profiles.set(build, profile);
+
+      return profile;
+    };
+
+    const recommended = recommendedBuild({
+      from: input.set,
+      generated,
+      proposal,
+    });
+
+    let simulations = proposal.facts.simulations;
+
     const matchups = await findMatchups(
       input.roster,
-      { worn: input.set, found: proposal.set },
       {
-        score: (set, opponent, runs) => {
-          const mine = setFighterProfile(
-            set,
-            wornItemsOf({ set, itemsById, symbols }),
-            input.tree,
-          );
+        worn: input.set,
+        found: recommended,
+        swaps,
+      },
+      {
+        score: (set, opponent, runs, screening) => {
+          simulations += runs;
+          const mine = profileOf(set);
 
           return mine
             ? scorer.score(
                 { mine, opponent, names: input.names, ...fight },
                 runs,
-                context.seed + SUBSTITUTE_SEED,
+                context.seed + (screening ? SCREEN_SEED : SUBSTITUTE_SEED),
               )
             : Promise.resolve(null);
-        },
-        tailor: async (opponent) => {
-          const tailored =
-            settings.equipment &&
-            settings.maxItemChanges === null &&
-            proposal.improves
-              ? await findBuild(
-                  { ...search, set: proposal.set, itemsById, opponent },
-                  {
-                    ...settings,
-                    itemFilters,
-                    skills: false,
-                    mastery: false,
-                    seed: context.seed,
-                    starts: 1,
-                    ...scorer,
-                    onProgress: () => {},
-                  },
-                )
-              : null;
-
-          return tailored?.improves ? tailored.set : null;
         },
         onStep: (share) =>
           show({
             ...shown,
+            simulations,
             phase: "substitutes",
-            stage: stages.length - 1,
-            share: (stages.length - 1 + share) / stages.length,
+            stage: stages.length - 2,
+            share: (stages.length - 2 + share) / stages.length,
           }),
       },
     );
 
-    return matchups && { from: input.set, proposal, matchups, itemsById };
+    if (!matchups || context.signal.aborted) return null;
+
+    show({
+      ...shown,
+      phase: "guide",
+      stage: stages.length - 1,
+      share: (stages.length - 1) / stages.length,
+    });
+
+    const mine = profileOf(recommended);
+
+    const rivals = input.roster.length
+      ? input.roster.map(({ profile }) => profile)
+      : [input.opponent];
+
+    const guides = mine
+      ? await Promise.all(
+          rivals.map((opponent) =>
+            scorer
+              .guide(
+                { mine, opponent, names: input.names, ...fight },
+                context.seed + SUBSTITUTE_SEED,
+              )
+              .catch(() => null),
+          ),
+        )
+      : [];
+
+    return context.signal.aborted
+      ? null
+      : {
+          from: input.set,
+          generated,
+          proposal: { ...proposal, facts: { ...proposal.facts, simulations } },
+          matchups,
+          itemsById,
+          guides,
+        };
   };
 
   const run = await found()
@@ -234,7 +322,8 @@ export const runBuildSearch = async (
     ? {
         ...run,
         workers: scorer.workers,
-        seconds: (performance.now() - startedAt) / 1000,
+        timing: { pool: poolSeconds, workers: scorer.busySeconds() },
+        seconds: (performance.now() - context.startedAt) / 1000,
       }
     : "aborted";
 };

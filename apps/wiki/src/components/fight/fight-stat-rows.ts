@@ -1,7 +1,7 @@
 import { formatDecimal, formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import { formatPercent } from "@/lib/calculator-format";
-import type { FighterSummary } from "@/lib/fight/fight-summary";
+import { type FighterSummary, wilsonInterval } from "@/lib/fight/fight-summary";
 
 export type FightStatRow = {
   id: string;
@@ -21,6 +21,12 @@ export type FightStatSectionId =
 
 export const formatShare = (rate: number) =>
   formatPercent(Math.round(rate * 1000) / 10);
+
+export const formatWinRateInterval = (share: number, runs: number) => {
+  const { low, high } = wilsonInterval(share, runs);
+
+  return `${formatShare(Math.floor(low * 1000) / 1000)}–${formatShare(Math.ceil(high * 1000) / 1000)}`;
+};
 
 export const formatTenths = (value: number) =>
   formatDecimal(Math.round(value * 10) / 10);

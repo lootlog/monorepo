@@ -27,7 +27,61 @@ type TacticAtLeastKind = (typeof AT_LEAST_KINDS)[number];
 
 export type TacticFlagKind = (typeof FLAG_KINDS)[number];
 
+export const TACTIC_STATUSES = [
+  "poison",
+  "wound",
+  "fire",
+  "light",
+  "stun",
+  "curse",
+  "injure",
+  "frost",
+  "anguish",
+  "immune",
+] as const;
+
+export const TACTIC_RESOURCES = [
+  "hp",
+  "mana",
+  "energy",
+  "armor",
+  "combo",
+  "distance",
+  "turn",
+] as const;
+
+export const TACTIC_OPERATORS = ["<", "≤", "=", "≠", "≥", ">"] as const;
+
+type Resource = (typeof TACTIC_RESOURCES)[number];
+
+export const supportsTacticPercent = (resource: Resource) =>
+  resource === "hp" ||
+  resource === "mana" ||
+  resource === "energy" ||
+  resource === "armor";
+
 export type TacticCondition =
+  | {
+      readonly kind: "previous";
+      readonly enemy: boolean;
+      readonly skillId: number;
+      readonly active: boolean;
+    }
+  | {
+      readonly kind: "status";
+      readonly enemy: boolean;
+      readonly status: (typeof TACTIC_STATUSES)[number];
+      readonly active: boolean;
+    }
+  | { readonly kind: "parity"; readonly enemy: boolean; readonly even: boolean }
+  | {
+      readonly kind: "compare";
+      readonly enemy: boolean;
+      readonly resource: Resource;
+      readonly operator: (typeof TACTIC_OPERATORS)[number];
+      readonly amount: number;
+      readonly percent: boolean;
+    }
   | {
       readonly kind: TacticThresholdKind;
       readonly below: boolean;
@@ -56,7 +110,15 @@ export const BATTLE_MODES = ["ai", "queue", "rules"] as const;
 
 export type BattleMode = (typeof BATTLE_MODES)[number];
 
+export const AI_KNOWLEDGE = ["unknown", "archetype", "exact"] as const;
+
+export type AiKnowledge = (typeof AI_KNOWLEDGE)[number];
+
+export const DEFAULT_AI_KNOWLEDGE = "archetype";
+
 export type BattleAi = {
+  readonly knowledge?: AiKnowledge;
+  readonly depth?: "fast" | "deep";
   readonly learns: boolean;
   readonly healBelow: number;
   readonly restoreBelow: number;
@@ -87,6 +149,8 @@ export const battleAi = ({ ai }: Pick<BattleTactics, "ai">): BattleAi =>
   ai ?? DEFAULT_BATTLE_AI;
 
 const isDefaultBattleAi = (ai: BattleAi) =>
+  (ai.knowledge ?? DEFAULT_AI_KNOWLEDGE) === DEFAULT_AI_KNOWLEDGE &&
+  ai.depth !== "deep" &&
   ai.learns === DEFAULT_BATTLE_AI.learns &&
   ai.healBelow === DEFAULT_BATTLE_AI.healBelow &&
   ai.restoreBelow === DEFAULT_BATTLE_AI.restoreBelow &&
@@ -129,6 +193,10 @@ export const battleFallback = ({
 }: BattleTactics): TacticFallback => (mode === "rules" ? fallback : mode);
 
 export const TACTIC_CONDITION_KINDS = [
+  "previous",
+  "status",
+  "compare",
+  "parity",
   "ownHp",
   "enemyHp",
   "combo",
@@ -148,6 +216,21 @@ export const defaultTacticCondition = (
   kind: TacticConditionKind,
 ): TacticCondition => {
   switch (kind) {
+    case "previous":
+      return { kind, enemy: false, skillId: 247, active: false };
+    case "status":
+      return { kind, enemy: true, status: "fire", active: true };
+    case "parity":
+      return { kind, enemy: false, even: true };
+    case "compare":
+      return {
+        kind,
+        enemy: false,
+        resource: "hp",
+        operator: "<",
+        amount: 50,
+        percent: true,
+      };
     case "ownHp":
     case "enemyHp":
       return { kind, below: true, percent: 50 };
@@ -184,6 +267,28 @@ const PROFESSION_CODE = "f";
 
 const RULE_PREFIX = "mc";
 
+const DEEP_AI_PART = "mdeep";
+
+const KNOWLEDGE_PARTS = { unknown: "munknown", exact: "mexact" } as const;
+
+type LearningSettings = Pick<BattleAi, "knowledge" | "depth">;
+
+export const decodeLearningSettings = (
+  parts: readonly string[],
+): LearningSettings => {
+  const settings: LearningSettings = parts.includes(DEEP_AI_PART)
+    ? { depth: "deep" }
+    : {};
+
+  if (parts.includes(KNOWLEDGE_PARTS.unknown))
+    return { ...settings, knowledge: "unknown" };
+
+  if (parts.includes(KNOWLEDGE_PARTS.exact))
+    return { ...settings, knowledge: "exact" };
+
+  return settings;
+};
+
 const AI_FALLBACK_PART = "mai";
 
 const MODE_PARTS = { ai: "mta", queue: "mtq", rules: "mtr" } as const;
@@ -201,9 +306,9 @@ const CODED_ACTIONS: ReadonlyMap<string, number> = new Map(
   [...ACTION_CODES].map(([action, code]) => [code, action]),
 );
 
-const RULE_PART = /^mc(a|s|\d{1,5})((?:[-.][a-z]{1,2}\d{0,4})*)$/;
+const RULE_PART = /^mc(a|s|\d{1,5})((?:[-.][a-z]{1,2}\d{0,10})*)$/;
 
-const CONDITION_PART = /([-.])([a-z]{1,2}\d{0,4})/g;
+const CONDITION_PART = /([-.])([a-z]{1,2}\d{0,10})/g;
 
 const AND_MARK = "-";
 
@@ -218,6 +323,31 @@ const clampTo = (value: number, max: number) =>
 
 const encodeCondition = (condition: TacticCondition) => {
   switch (condition.kind) {
+    case "previous":
+      return (
+        "x" +
+        Number(condition.enemy) +
+        Number(condition.active) +
+        condition.skillId
+      );
+    case "status":
+      return (
+        "y" +
+        Number(condition.enemy) +
+        Number(condition.active) +
+        TACTIC_STATUSES.indexOf(condition.status)
+      );
+    case "parity":
+      return "z" + Number(condition.enemy) + Number(condition.even);
+    case "compare":
+      return (
+        "v" +
+        Number(condition.enemy) +
+        TACTIC_RESOURCES.indexOf(condition.resource) +
+        TACTIC_OPERATORS.indexOf(condition.operator) +
+        Number(condition.percent) +
+        condition.amount
+      );
     case "ownHp":
     case "enemyHp":
       return `${THRESHOLD_CODES[condition.kind]}${condition.below ? "l" : "g"}${condition.percent}`;
@@ -239,6 +369,41 @@ const codedKind = <Kind extends string>(
   codes: Readonly<Record<Kind, string>>,
   code: string,
 ) => kinds.find((kind) => codes[kind] === code);
+
+const decodeReaction = (head: string, rest: string): TacticCondition | null => {
+  const enemy = rest[0] === "1";
+  const active = rest[1] === "1";
+
+  if (head === "x" && /^[01]{2}[1-9]\d{0,4}$/.test(rest))
+    return { kind: "previous", enemy, active, skillId: Number(rest.slice(2)) };
+
+  if (head === "y" && /^[01]{2}\d$/.test(rest)) {
+    const status = TACTIC_STATUSES[Number(rest[2])];
+
+    return status ? { kind: "status", enemy, active, status } : null;
+  }
+
+  if (head === "z" && /^[01]{2}$/.test(rest))
+    return { kind: "parity", enemy, even: active };
+
+  if (head === "v" && /^[01]\d\d[01]\d{1,6}$/.test(rest)) {
+    const resource = TACTIC_RESOURCES[Number(rest[1])];
+    const operator = TACTIC_OPERATORS[Number(rest[2])];
+    const percent = rest[3] === "1";
+    const amount = Number(rest.slice(4));
+
+    if (
+      !resource ||
+      !operator ||
+      (percent && (!supportsTacticPercent(resource) || amount > 100))
+    )
+      return null;
+
+    return { kind: "compare", enemy, resource, operator, percent, amount };
+  }
+
+  return null;
+};
 
 const decodeCondition = (code: string): TacticCondition | null => {
   const head = code.charAt(0);
@@ -286,7 +451,7 @@ const decodeCondition = (code: string): TacticCondition | null => {
     return profession ? { kind: "enemyProfession", profession } : null;
   }
 
-  return null;
+  return decodeReaction(head, rest);
 };
 
 const encodeBattleAi = ({
@@ -298,7 +463,10 @@ const encodeBattleAi = ({
 }: BattleAi) =>
   `mp${learns ? "l" : "m"}h${healBelow}r${restoreBelow}${finishAt === null ? "" : `f${finishAt}`}${idle.map((skillId) => `i${skillId}`).join("")}`;
 
-export const decodeBattleAi = (part: string): BattleAi | null => {
+export const decodeBattleAi = (
+  part: string,
+  learning: LearningSettings,
+): BattleAi | null => {
   const match = AI_PART.exec(part);
 
   if (!match) return null;
@@ -306,6 +474,7 @@ export const decodeBattleAi = (part: string): BattleAi | null => {
   const finishAt = match[4] === undefined ? null : Number(match[4]);
 
   return {
+    ...learning,
     learns: match[1] === "l",
     healBelow: clampTo(Number(match[2]), MAX_PERCENT),
     restoreBelow: clampTo(Number(match[3]), MAX_PERCENT),
@@ -340,6 +509,10 @@ export const encodeBattleTactics = ({
     ? []
     : [MODE_PARTS[mode]]),
   ...(ai ? [encodeBattleAi(ai)] : []),
+  ...(ai?.depth === "deep" ? [DEEP_AI_PART] : []),
+  ...(ai?.knowledge && ai.knowledge !== DEFAULT_AI_KNOWLEDGE
+    ? [KNOWLEDGE_PARTS[ai.knowledge]]
+    : []),
 ];
 
 const conditionCount = (rule: TacticRule) =>

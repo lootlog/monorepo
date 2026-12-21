@@ -6,9 +6,15 @@ import {
   simulateFights,
   summarizeFights,
   tallyFights,
+  wilsonInterval,
 } from "./fight-summary";
 
 describe("simulateFights", () => {
+  test("keeps uncertainty when all 100 fights have the same outcome", () => {
+    expect(wilsonInterval(0, 100).high).toBeCloseTo(0.037, 3);
+    expect(wilsonInterval(1, 100).low).toBeCloseTo(0.963, 3);
+  });
+
   test("sums fights tallied in chunks on workers into the one-pass summary", () => {
     const setup = {
       teams: [

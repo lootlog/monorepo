@@ -22,14 +22,14 @@ import { Hint } from "@/components/common/hint";
 
 type BuildItemChangeProps = {
   slotId: BuildSlotId;
-  from: BuildItemSide;
+  from: BuildItemSide | undefined;
   to: BuildItemSide;
   rerun?: BuildChangeRerun;
 };
 
 export type BuildChangeRerun = {
   isAvailable: boolean;
-  onKeep: (slotId: BuildSlotId) => void;
+  onKeep: ((slotId: BuildSlotId) => void) | undefined;
   onExclude: (item: ExcludedItem) => void;
 };
 
@@ -112,10 +112,15 @@ export function BuildItemChange({
 }: BuildItemChangeProps) {
   const label = t(`slots.${slotId}`);
   const proposed = to.item;
-  const isSwapped = from.item?.id !== proposed?.id;
+  const isSwapped = from?.item?.id !== proposed?.id;
 
   return (
-    <li className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0 @xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]">
+    <li
+      className={cn(
+        "grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 border-b border-border/50 py-2 text-[0.8125rem] last:border-b-0",
+        from && "@xl:grid-cols-[1rem_minmax(0,1fr)_1rem_minmax(0,1fr)]",
+      )}
+    >
       <Hint label={label}>
         <span role="img" aria-label={label}>
           <EquipmentSlotIcon
@@ -124,26 +129,32 @@ export function BuildItemChange({
           />
         </span>
       </Hint>
-      <span className="min-w-0 opacity-70">{side(from)}</span>
-      <span role="img" aria-label={t("buildFinder.replacedBy")}>
-        <CornerDownRight className="size-4 text-muted-foreground @xl:hidden" />
-        <ArrowRight className="hidden size-4 text-muted-foreground @xl:block" />
-      </span>
+      {from ? (
+        <>
+          <span className="min-w-0 opacity-70">{side(from)}</span>
+          <span role="img" aria-label={t("buildFinder.replacedBy")}>
+            <CornerDownRight className="size-4 text-muted-foreground @xl:hidden" />
+            <ArrowRight className="hidden size-4 text-muted-foreground @xl:block" />
+          </span>
+        </>
+      ) : null}
       <span className="min-w-0">{side(to, from)}</span>
       {rerun && isSwapped ? (
         <span className="col-span-full flex flex-wrap justify-end gap-1">
-          <Hint label={t("buildFinder.slotLock.keepMineHint")}>
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              disabled={!rerun.isAvailable}
-              onClick={() => rerun.onKeep(slotId)}
-            >
-              <Lock aria-hidden="true" />
-              {t("buildFinder.slotLock.keepMine")}
-            </Button>
-          </Hint>
+          {rerun.onKeep ? (
+            <Hint label={t("buildFinder.slotLock.keepMineHint")}>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={!rerun.isAvailable}
+                onClick={() => rerun.onKeep?.(slotId)}
+              >
+                <Lock aria-hidden="true" />
+                {t("buildFinder.slotLock.keepMine")}
+              </Button>
+            </Hint>
+          ) : null}
           {proposed ? (
             <Hint label={t("buildFinder.excludedItems.excludeHint")}>
               <Button

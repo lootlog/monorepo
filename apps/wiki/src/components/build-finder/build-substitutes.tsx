@@ -1,6 +1,10 @@
+import { buildMatchupName } from "./build-matchup-name";
 import { groupBy } from "es-toolkit";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
-import type { EquipmentSet } from "@lootlog/domain/equipment-set";
+import {
+  encodeEquipmentSet,
+  type EquipmentSet,
+} from "@lootlog/domain/equipment-set";
 import { formatShare } from "@/components/fight/fight-stat-rows";
 import { t } from "@/i18n/messages";
 import { buildItemSide } from "@/lib/build-finder/build-item-side";
@@ -10,19 +14,17 @@ import { BuildItemChangeList } from "./build-item-change-list";
 
 type BuildSubstitutesProps = {
   base: EquipmentSet;
+  proposed: boolean;
   matchups: readonly BuildMatchup[];
   itemsById: ReadonlyMap<number, CatalogItemDto>;
 };
 
 const swapsOf = ({ substitute }: BuildMatchup) =>
-  substitute
-    ? substitute.slots
-        .map((slotId) => `${slotId}:${substitute.set.items[slotId]}`)
-        .join()
-    : "";
+  substitute ? encodeEquipmentSet(substitute.set) : "";
 
 export function BuildSubstitutes({
   base,
+  proposed,
   matchups,
   itemsById,
 }: BuildSubstitutesProps) {
@@ -53,19 +55,23 @@ export function BuildSubstitutes({
           >
             <p className="text-xs text-pretty">
               {group
-                .map(({ opponent, proposed, substitute: swapped }) =>
+                .map((matchup) =>
                   t("buildFinder.substitutes.gain", {
-                    profession: opponent.profession
-                      ? t(`filters.professions.${opponent.profession}`)
-                      : "",
-                    from: formatShare(proposed),
-                    to: formatShare(swapped?.winRate ?? proposed),
+                    profession: buildMatchupName(matchup),
+                    from: formatShare(matchup.proposed),
+                    to: formatShare(
+                      matchup.substitute?.winRate ?? matchup.proposed,
+                    ),
                   }),
                 )
                 .join(" · ")}
             </p>
             <BuildItemChangeList
-              fromLabel={t("buildFinder.changeColumns.proposed")}
+              fromLabel={t(
+                proposed
+                  ? "buildFinder.changeColumns.proposed"
+                  : "buildFinder.changeColumns.current",
+              )}
               toLabel={t("buildFinder.changeColumns.substitute")}
             >
               {substitute.slots.map((slotId) => (

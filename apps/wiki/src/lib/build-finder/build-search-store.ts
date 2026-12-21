@@ -37,6 +37,7 @@ export type BuildSearchEntry = BuildSearchJob & {
         readonly status: "done";
         readonly run: BuildRun;
         readonly isApplied: boolean;
+        readonly previousSet?: EquipmentSet;
       }
     | { readonly status: "failed"; readonly reason?: "noItems" }
   );
@@ -54,7 +55,10 @@ type BuildSearchState = {
   readonly changeSettings: (settings: BuildSettings) => void;
   readonly start: (job: BuildSearchJob, task: BuildSearchTask) => string | null;
   readonly cancel: () => void;
-  readonly markApplied: (id: string, isApplied: boolean) => void;
+  readonly markApplied: (
+    id: string,
+    previousSet: EquipmentSet | undefined,
+  ) => void;
   readonly dismiss: (id: string) => void;
 };
 
@@ -256,9 +260,11 @@ export const useBuildSearchStore = create<BuildSearchState>()(
           return id;
         },
         cancel: () => running?.abort(),
-        markApplied: (id, isApplied) =>
+        markApplied: (id, previousSet) =>
           change(id, (entry) =>
-            entry.status === "done" ? { ...entry, isApplied } : entry,
+            entry.status === "done"
+              ? { ...entry, isApplied: previousSet !== undefined, previousSet }
+              : entry,
           ),
         dismiss: (id) => change(id, () => null),
       };

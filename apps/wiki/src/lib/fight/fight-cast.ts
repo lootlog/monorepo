@@ -116,6 +116,24 @@ const lostHealthArmorBonus = (caster: FighterState, lostPerPercent: number) =>
       )
     : 0;
 
+const healingShare = (caster: FighterState, share: number, uses: number) =>
+  restoredShare(share, uses, HEAL_DECAY) *
+  (1 - buffTotal(caster, "lowheal_per-enemies") / 100);
+
+export const bandageFits = (caster: FighterState, skill: ActiveSkill) => {
+  const share = skill.effects.get("bandage_per")?.value;
+
+  if (share === undefined) return true;
+
+  const uses = caster.healUses.get("bandage_per") ?? 0;
+
+  const amount = Math.round(
+    healingShare(caster, share, uses) * caster.combatant.hp,
+  );
+
+  return amount > 0 && amount <= caster.combatant.hp - caster.hp;
+};
+
 const healShare = (cast: Cast, key: string) => {
   const share = cast.plan.effect(key);
 
@@ -125,10 +143,7 @@ const healShare = (cast: Cast, key: string) => {
 
   cast.caster.healUses.set(key, uses + 1);
 
-  return (
-    restoredShare(share, uses, HEAL_DECAY) *
-    (1 - buffTotal(cast.caster, "lowheal_per-enemies") / 100)
-  );
+  return healingShare(cast.caster, share, uses);
 };
 
 const heal = (cast: Cast) => {

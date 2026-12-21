@@ -1,4 +1,7 @@
-import { groupBy, orderBy, pick, sum, uniq, uniqBy } from "es-toolkit";
+import { type BuildSubstitute, substituteOf } from "./build-substitutes";
+import { referenceBuilds } from "./reference-builds";
+import { setForBuildFight, tunesItems } from "./build-settings";
+import { groupBy, orderBy, pick, sum, uniqBy } from "es-toolkit";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
   type EquipmentSet,
@@ -21,7 +24,7 @@ import {
   type UpgradeLevel,
 } from "@lootlog/domain/item-upgrade";
 import { type SetItems, wornItemsOf } from "@/hooks/use-worn-items";
-import type { TacticFallback } from "@lootlog/domain/battle-tactics";
+import { battleAi, type TacticFallback } from "@lootlog/domain/battle-tactics";
 import { optimizeMastery } from "@/lib/fight/fight-optimizer";
 import { seededRandom } from "@/lib/fight/fight-random";
 import { type BuildVerdict, sparringOf } from "./build-sparring";
@@ -31,7 +34,8 @@ import {
   type Fighters,
   scoreLead,
 } from "@/lib/fight/fight-run";
-import type { FightScorer, FightSettler } from "@/lib/fight/fight-scorer";
+import type { CandidateScorer } from "./build-roster";
+import type { FightSettler } from "@/lib/fight/fight-scorer";
 import {
   type FighterProfile,
   setFighterProfile,
@@ -47,7 +51,15 @@ import {
   isSkippedItem,
   type SlotItemFilters,
 } from "./build-pool";
-import { filled, highest, playoff, type Scored, settle } from "./build-duel";
+import {
+  filled,
+  highest,
+  playoff,
+  type Scored,
+  screenedSets,
+  settle,
+} from "./build-duel";
+import { measureBuildChanges, type BuildImpact } from "./build-impact";
 import { reviewBuild } from "./build-review";
 import {
   searchCombinations,
@@ -109,8 +121,11 @@ export type BuildAlternative = {
 
 export type BuildSearchOptions = {
   readonly equipment: boolean;
+  readonly bonuses?: boolean;
+  readonly symbols?: boolean;
   readonly skills: boolean;
   readonly mastery: boolean;
+  readonly ai: boolean;
   readonly lockedSlots: readonly BuildSlotId[];
   readonly maxItemChanges: number | null;
   readonly withoutBlessings: boolean;
@@ -131,6 +146,7 @@ export type BuildSearchInput = {
 };
 
 export type BuildProposal = BuildVerdict & {
+  readonly impacts?: readonly BuildImpact[];
   readonly set: EquipmentSet;
   readonly alternatives: readonly BuildAlternative[];
   readonly runs: number;
@@ -190,10 +206,6 @@ const MIN_SCREEN_RUNS = 50;
 
 const MIN_SCREENED_SETS = 8;
 
-const SURVIVOR_SHARE = 0.25;
-
-const MIN_SURVIVORS = 3;
-
 class SearchAborted extends Error {}
 
 const withFallback = (
@@ -208,13 +220,33 @@ const withFallback = (
   },
 });
 
+const withLearningAi = (set: EquipmentSet, depth: "fast" | "deep") => {
+  const { tactics } = withFallback(set, "ai");
+
+  return {
+    ...set,
+    tactics: {
+      ...tactics,
+      ai: { ...battleAi(tactics), learns: true, depth },
+    },
+  };
+};
+
 const searchStarts = (
   options: Pick<BuildSearchOptions, "equipment" | "skills">,
   starts: number,
 ) => (options.equipment || options.skills ? starts : 1);
 
+type BuildScope = Pick<
+  BuildSearchOptions,
+  "equipment" | "skills" | "mastery" | "ai" | "bonuses" | "symbols"
+>;
+
+const onlyAi = (options: BuildScope) =>
+  options.ai && !tunesItems(options) && !options.skills && !options.mastery;
+
 export const buildSearchStages = (
-  options: Pick<BuildSearchOptions, "equipment" | "skills" | "mastery">,
+  options: BuildScope,
   starts: number,
 ): BuildSearchPhase[] => [
   ...Array.from(
@@ -222,15 +254,55 @@ export const buildSearchStages = (
       length: searchStarts(options, starts) * (SEARCH_ROUNDS + EXTRA_ROUNDS),
     },
     () => [
-      ...(options.equipment ? (["equipment"] as const) : []),
+      ...(tunesItems(options) ? (["equipment"] as const) : []),
       ...(options.skills ? (["skills"] as const) : []),
     ],
   ).flat(),
   ...(options.mastery ? (["mastery"] as const) : []),
-  "review",
+  ...(onlyAi(options) ? [] : (["review"] as const)),
   "confirm",
   ...(options.equipment ? (["availability"] as const) : []),
 ];
+
+const legendaryBonusOf =
+  (itemsById: SetItems["itemsById"]) => (itemId: number | undefined) => {
+    const item = itemsById.get(itemId ?? Number.NaN);
+    const bonus = item && itemStatValue(item.stat, "legbon");
+
+    return bonus?.split(",")[0];
+  };
+
+const buildUpgradeChoices = (
+  itemsById: SetItems["itemsById"],
+  symbols: SetItems["symbols"],
+) => {
+  const bonusChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
+    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+    const upgrade = set.upgrades[slotId];
+
+    return item && upgrade?.level === MAX_UPGRADE_LEVEL
+      ? upgradeBonusOptions(itemForCharacter(item, set.level)).map(({ key }) =>
+          upgradeSlot(set, slotId, { ...upgrade, bonus: key }),
+        )
+      : [];
+  };
+
+  const symbolChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
+    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
+
+    return item
+      ? socketOptions(itemForCharacter(item, set.level), symbols ?? []).map(
+          ({ bonus }) =>
+            upgradeSlot(set, slotId, {
+              ...(set.upgrades[slotId] ?? NO_UPGRADE),
+              symbol: bonus,
+            }),
+        )
+      : [];
+  };
+
+  return { bonusChoices, symbolChoices };
+};
 
 export const findBuild = async (
   input: BuildSearchInput,
@@ -238,13 +310,23 @@ export const findBuild = async (
     readonly itemFilters: SlotItemFilters;
     readonly seed: number;
     readonly starts: number;
-    readonly score: FightScorer;
+    readonly skipAlternatives?: boolean;
+    readonly explainChanges?: boolean;
+    readonly startFromScratch?: boolean;
+    readonly onSubstitutes?: (sets: readonly BuildSubstitute[]) => void;
+    readonly onFinalist?: (set: EquipmentSet) => void;
+    readonly score: CandidateScorer;
     readonly settle: FightSettler;
     readonly onProgress: (progress: BuildSearchProgress) => void;
   },
 ): Promise<BuildProposal | null> => {
   const { tree, pool } = input;
   const { seed } = options;
+  const optimizeAi = options.ai && !options.mastery;
+  const previewAi = options.skills && options.mastery;
+
+  const finalSet = (set: EquipmentSet) =>
+    optimizeAi ? withLearningAi(set, "deep") : set;
 
   const locked = new Set<BuildSlotId>([
     ...options.lockedSlots,
@@ -259,8 +341,17 @@ export const findBuild = async (
   const typeOf = (itemId: number | undefined) =>
     itemId === undefined ? undefined : itemsById.get(itemId)?.type;
 
-  const wornOf = (set: EquipmentSet) =>
-    wornItemsOf({ set, itemsById, symbols: input.symbols });
+  const wornCache = new WeakMap<EquipmentSet, ReturnType<typeof wornItemsOf>>();
+
+  const wornOf = (set: EquipmentSet) => {
+    const cached = wornCache.get(set);
+
+    if (cached) return cached;
+    const worn = wornItemsOf({ set, itemsById, symbols: input.symbols });
+    wornCache.set(set, worn);
+
+    return worn;
+  };
 
   const skillContext = { tree, wornOf };
 
@@ -342,7 +433,7 @@ export const findBuild = async (
     const fighters = stopped ? null : against(set);
 
     const score = fighters
-      ? await options.score(fighters, runs, runSeed)
+      ? await options.score(fighters, runs, runSeed, set)
       : null;
 
     if (!score || stopped) throw new SearchAborted();
@@ -371,7 +462,12 @@ export const findBuild = async (
     for (let reforge = reforges; reforge >= 0; reforge -= 1) {
       const next = equipItem(set, item, { ...upgrade, reforge }, typeOf);
 
-      if (wornOf(next).get(slotId)?.issues.length === 0) return next;
+      const worn = wornOf(next).get(slotId);
+
+      if (worn && !worn.issues.length)
+        return worn.upgrade.symbol === upgrade.symbol
+          ? next
+          : upgradeSlot(next, slotId, worn.upgrade);
     }
 
     return null;
@@ -429,32 +525,10 @@ export const findBuild = async (
     return reforged ? [reforged] : [];
   };
 
-  const bonusChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
-    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
-    const upgrade = set.upgrades[slotId];
-
-    return item && upgrade?.level === MAX_UPGRADE_LEVEL
-      ? upgradeBonusOptions(itemForCharacter(item, set.level)).map(({ key }) =>
-          upgradeSlot(set, slotId, { ...upgrade, bonus: key }),
-        )
-      : [];
-  };
-
-  const symbolChoices = (set: EquipmentSet, slotId: BuildSlotId) => {
-    const item = itemsById.get(set.items[slotId] ?? Number.NaN);
-
-    return item
-      ? socketOptions(
-          itemForCharacter(item, set.level),
-          input.symbols ?? [],
-        ).map(({ bonus }) =>
-          upgradeSlot(set, slotId, {
-            ...(set.upgrades[slotId] ?? NO_UPGRADE),
-            symbol: bonus,
-          }),
-        )
-      : [];
-  };
+  const { bonusChoices, symbolChoices } = buildUpgradeChoices(
+    itemsById,
+    input.symbols,
+  );
 
   const skillWeaponsOf = (set: EquipmentSet) =>
     [...wornSkillWeapons(wornOf(set))].sort().join();
@@ -473,12 +547,7 @@ export const findBuild = async (
       : [];
   };
 
-  const legendaryOf = (itemId: number | undefined) => {
-    const item = itemsById.get(itemId ?? Number.NaN);
-    const bonus = item && itemStatValue(item.stat, "legbon");
-
-    return bonus?.split(",")[0];
-  };
+  const legendaryOf = legendaryBonusOf(itemsById);
 
   const isWearable = (set: EquipmentSet) =>
     [...wornOf(set).values()].every(({ issues }) => issues.length === 0);
@@ -542,7 +611,9 @@ export const findBuild = async (
     readonly finish: (phase: BuildSearchPhase) => void;
   };
 
-  const searcherOf = (searchSeed: number, progress: StartProgress) => {
+  const searcherOf = (startIndex: number, progress: StartProgress) => {
+    const searchSeed = (seed + startIndex * START_SEED_STEP) >>> 0;
+
     const sparring = sparringOf(plainFightersOf);
 
     const fightersOf = (set: EquipmentSet) => sparring.fightersOf(set);
@@ -594,15 +665,7 @@ export const findBuild = async (
         }),
       );
 
-      const ranked = orderBy(glimpsed, [({ score }) => score.score], ["desc"]);
-
-      return uniq([
-        ...ranked.slice(
-          0,
-          Math.max(MIN_SURVIVORS, Math.ceil(sets.length * SURVIVOR_SHARE)),
-        ),
-        ...uniqBy(ranked, ({ set }) => groupOf(set)),
-      ]).map(({ set }) => set);
+      return screenedSets(glimpsed, groupOf);
     };
 
     const scored = async (
@@ -624,12 +687,18 @@ export const findBuild = async (
       );
     };
 
-    const rematchOf =
-      (kind: BuildKind) => (set: EquipmentSet, runs: number) => {
-        facts.rematches += 0.5;
+    const rematchOf = (kind: BuildKind) => {
+      let lastRound = 0;
+
+      return (set: EquipmentSet, runs: number) => {
+        if (runs !== lastRound) {
+          facts.rematches += 1;
+          lastRound = runs;
+        }
 
         return scoreOf(set, kind, runs);
       };
+    };
 
     const duel = (holder: Scored, challenger: Scored, kind: BuildKind) =>
       settle(holder, challenger, options.runs, rematchOf(kind));
@@ -670,17 +739,24 @@ export const findBuild = async (
     };
 
     const craft = async (start: Scored, slotId: BuildSlotId) => {
-      const reforged = await bestOf(
-        start,
-        reforgedChoices(start.set, slotId),
-        "craftedBuilds",
-      );
+      const reforged = options.equipment
+        ? await bestOf(
+            start,
+            reforgedChoices(start.set, slotId),
+            "craftedBuilds",
+          )
+        : start;
 
-      const upgraded = await fairestOf(
-        reforged,
-        bonusChoices(reforged.set, slotId),
-        "craftedBuilds",
-      );
+      const upgraded =
+        (options.bonuses ?? options.equipment)
+          ? await fairestOf(
+              reforged,
+              bonusChoices(reforged.set, slotId),
+              "craftedBuilds",
+            )
+          : reforged;
+
+      if (!(options.symbols ?? options.equipment)) return upgraded;
 
       return bestOf(
         upgraded,
@@ -714,6 +790,19 @@ export const findBuild = async (
     };
 
     const searchEquipment = async (start: Scored) => {
+      if (!options.equipment) {
+        let tuned = start;
+
+        for (const slot of BUILD_SLOTS) {
+          if (!locked.has(slot) && tuned.set.items[slot] !== undefined)
+            tuned = await craft(tuned, slot);
+        }
+
+        progress.finish("equipment");
+
+        return tuned;
+      }
+
       const slots = BUILD_SLOTS.filter(
         (slotId) => !locked.has(slotId) && (pool.get(slotId)?.length ?? 0) > 0,
       );
@@ -880,7 +969,23 @@ export const findBuild = async (
     };
 
     const searchSkills = async (start: Scored) => {
-      const best = await improveSkills(start, (share) =>
+      const { profession, level } = start.set;
+
+      const templates =
+        profession && level && (starts === 1 || startIndex > 0)
+          ? referenceBuilds(profession, level).flatMap(({ set }) => {
+              if (set.level !== level) return [];
+              const candidate = { ...start.set, skills: set.skills };
+
+              return withoutDeadSkills(skillContext, candidate) === candidate
+                ? [candidate]
+                : [];
+            })
+          : [];
+
+      const initial = await bestOf(start, templates, "skillBuilds");
+
+      const best = await improveSkills(initial, (share) =>
         progress.report("skills", share),
       );
 
@@ -976,13 +1081,14 @@ export const findBuild = async (
 
   const alternativesTo = async (searcher: Searcher, found: EquipmentSet) => {
     const alternatives: BuildAlternative[] = [];
-    const known = new Set([encodeEquipmentSet(found)]);
+    const known = new Set([encodeEquipmentSet(finalSet(found))]);
 
     for (const [
       index,
       { availability, isRare },
     ] of AVAILABILITY_TIERS.entries()) {
-      const set = await alternativeTo(searcher, found, isRare);
+      const candidate = await alternativeTo(searcher, found, isRare);
+      const set = candidate && finalSet(candidate);
       const key = set && encodeEquipmentSet(set);
 
       if (set && key && !known.has(key)) {
@@ -1004,20 +1110,94 @@ export const findBuild = async (
     return alternatives;
   };
 
-  const search = async () => {
-    const bare = options.withoutBlessings
-      ? unequipSlot(input.set, "blessing")
-      : input.set;
+  const reportFinalists = (candidates: readonly { set: EquipmentSet }[]) => {
+    if (options.onFinalist)
+      for (const { set } of candidates) options.onFinalist(set);
+  };
 
+  const confirmBuild = async (
+    wearing: EquipmentSet,
+    found: EquipmentSet,
+    searcher: Searcher,
+    confirmationRuns: number,
+  ) => {
+    const confirmScore = (set: EquipmentSet, against = plainFightersOf) =>
+      simulateWith(set, confirmationRuns, seed + 1, against);
+
+    const verdict = await searcher.sparring.confirm(
+      wearing,
+      found,
+      confirmScore,
+    );
+
+    const impacts = options.explainChanges
+      ? await measureBuildChanges(wearing, found, verdict, confirmScore)
+      : undefined;
+
+    return { ...verdict, impacts };
+  };
+
+  const collectSubstitutes = (
+    searcher: Searcher,
+    found: EquipmentSet,
+    withKept: (set: EquipmentSet) => EquipmentSet,
+    finalists: readonly { set: EquipmentSet }[],
+  ) => {
+    if (
+      !options.onSubstitutes ||
+      !options.equipment ||
+      options.maxItemChanges !== null
+    )
+      return;
+
+    const weapons = skillWeaponsOf(found);
+    const swaps: BuildSubstitute[] = [];
+
+    const consider = (candidate: EquipmentSet) => {
+      const swap = substituteOf(found, candidate);
+
+      if (
+        !swap ||
+        swap.slots.some(
+          (slot) => locked.has(slot) || swap.set.items[slot] === undefined,
+        )
+      )
+        return;
+
+      if (isWearable(swap.set) && skillWeaponsOf(swap.set) === weapons)
+        swaps.push({ ...swap, set: withKept(swap.set) });
+    };
+
+    for (const { set } of finalists) consider(set);
+
+    for (const [slot, genes] of genesOf(searcher.variants(), anyItem)) {
+      for (const gene of genes) {
+        if (gene.itemId === found.items[slot]) continue;
+
+        const swap = wearGene(found, slot, gene);
+
+        if (swap) consider(swap);
+      }
+    }
+
+    options.onSubstitutes(uniqBy(swaps, ({ set }) => encodeEquipmentSet(set)));
+  };
+
+  const search = async () => {
+    const bare = setForBuildFight(input.set, options);
     const wearing = wearable(bare);
     const worn = withoutSkipped(wearing);
 
     facts.unwearableItems = itemCount(bare) - itemCount(wearing);
     facts.skippedItems = itemCount(wearing) - itemCount(worn);
 
-    const start: EquipmentSet = options.skills
-      ? withFallback(worn, "ai")
-      : worn;
+    const aiOnly = onlyAi(options);
+
+    const start: EquipmentSet = optimizeAi
+      ? withLearningAi(worn, "fast")
+      : previewAi
+        ? withFallback(worn, "ai")
+        : worn;
 
     const positions = Array.from({ length: starts }, () => 0);
     const searching = Array.from({ length: starts }, () => 0);
@@ -1049,10 +1229,9 @@ export const findBuild = async (
     };
 
     const explore = async (startIndex: number) => {
-      const searcher = searcherOf(
-        (seed + startIndex * START_SEED_STEP) >>> 0,
-        startProgress(startIndex),
-      );
+      const searcher = searcherOf(startIndex, startProgress(startIndex));
+
+      if (aiOnly) return { set: start, searcher };
 
       let best = await searcher.settled(start);
 
@@ -1062,7 +1241,7 @@ export const findBuild = async (
         const before = best.set;
         const boost = searcher.sparring.boost();
 
-        if (options.equipment) best = await searcher.searchEquipment(best);
+        if (tunesItems(options)) best = await searcher.searchEquipment(best);
 
         if (options.skills) best = await searcher.searchSkills(best);
 
@@ -1084,6 +1263,8 @@ export const findBuild = async (
     );
 
     const candidates = uniqBy(explored, ({ set }) => encodeEquipmentSet(set));
+
+    reportFinalists(candidates);
 
     const picked =
       candidates.length > 1
@@ -1117,35 +1298,47 @@ export const findBuild = async (
       ? await tuneMastery(picked.set, searcher.fightersOf)
       : picked.set;
 
-    const playable = options.mastery ? withFallback(worn, "queue") : worn;
+    const playable = options.mastery
+      ? withFallback(worn, "queue")
+      : optimizeAi
+        ? start
+        : worn;
 
-    const reviewed = await reviewBuild(playable, tuned, {
-      ...skillContext,
-      locked,
-      maxItemChanges: options.equipment ? options.maxItemChanges : null,
-      score: (set) =>
-        simulateWith(set, CONFIRM_RUNS, seed + 2, searcher.fightersOf),
-      onStep: (share) => report("review", share),
-    });
+    const reviewed = aiOnly
+      ? { set: tuned, dropped: 0 }
+      : await reviewBuild(playable, tuned, {
+          ...skillContext,
+          locked,
+          maxItemChanges: options.equipment ? options.maxItemChanges : null,
+          score: (set) =>
+            simulateWith(set, CONFIRM_RUNS, seed + 2, searcher.fightersOf),
+          onStep: (share) => report("review", share),
+        });
 
-    const found = reviewed.set;
+    const found = finalSet(reviewed.set);
+
+    const confirmationRuns = aiOnly ? options.runs : CONFIRM_RUNS;
 
     facts.droppedChanges = reviewed.dropped;
-    finish("review");
+
+    if (!aiOnly) finish("review");
 
     report("confirm", 0);
 
-    const verdict = await searcher.sparring.confirm(
+    const verdict = await confirmBuild(
       wearing,
       found,
-      (set, against) => simulateWith(set, CONFIRM_RUNS, seed + 1, against),
+      searcher,
+      confirmationRuns,
     );
 
     finish("confirm");
 
     const alternatives =
-      options.equipment && options.maxItemChanges === null
-        ? await alternativesTo(searcher, found)
+      options.equipment &&
+      options.maxItemChanges === null &&
+      !options.skipAlternatives
+        ? await alternativesTo(searcher, reviewed.set)
         : [];
 
     if (options.equipment) finish("availability");
@@ -1158,6 +1351,16 @@ export const findBuild = async (
       upgrades: { ...set.upgrades, ...pick(input.set.upgrades, kept) },
     });
 
+    const improves =
+      facts.unwearableItems + facts.skippedItems > 0 || verdict.improves;
+
+    const recommended = improves || options.startFromScratch ? found : wearing;
+
+    collectSubstitutes(searcher, recommended, withKept, [
+      ...candidates,
+      { set: found },
+    ]);
+
     return {
       set: withKept(found),
       alternatives: alternatives.map((alternative) => ({
@@ -1165,9 +1368,8 @@ export const findBuild = async (
         set: withKept(alternative.set),
       })),
       ...verdict,
-      improves:
-        facts.unwearableItems > 0 || facts.skippedItems > 0 || verdict.improves,
-      runs: CONFIRM_RUNS,
+      improves,
+      runs: verdict.current.outcomes.length,
       facts,
     };
   };

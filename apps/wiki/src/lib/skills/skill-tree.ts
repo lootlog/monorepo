@@ -189,7 +189,10 @@ export const spentSkillPoints = (
     .filter((skill) => skill.level < belowLevel)
     .reduce((sum, skill) => sum + learnedRank(skill, ranks), 0);
 
-const isLearnable = (tree: readonly SkillDefinition[], ranks: SkillRanks) =>
+export const isLearnable = (
+  tree: readonly SkillDefinition[],
+  ranks: SkillRanks,
+) =>
   tree.every(
     (skill) =>
       learnedRank(skill, ranks) === 0 ||

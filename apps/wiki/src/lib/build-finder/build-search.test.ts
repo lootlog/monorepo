@@ -21,6 +21,8 @@ import type {
   SlotItemFilters,
 } from "./build-pool";
 import { type BuildSearchOptions, findBuild } from "./build-search";
+import { buildSearchSeed, startingBuild } from "./build-search-inputs";
+import { DEFAULT_BUILD_SETTINGS } from "./build-settings";
 
 const LEVEL = 60;
 
@@ -95,6 +97,12 @@ const SOCKETED_SWORD = item(
   "dmg=7200,8000;socket_content=0",
 );
 
+const WEAK_SOCKETED_SWORD = item(
+  40,
+  "ONE_HAND_WEAPON",
+  "dmg=100,120;socket_content=0",
+);
+
 const SYMBOLS = ["verycrit", "curse"].map((bonus, index) => ({
   id: 100 + index,
   stat: `legbon=${bonus},1;target_class=1;target_min_lvl=20;target_max_lvl=100`,
@@ -119,6 +127,7 @@ const ITEMS = [
   REFORGEABLE_SWORD,
   EQUAL_GREATSWORD,
   SOCKETED_SWORD,
+  WEAK_SOCKETED_SWORD,
   BLESSING,
   STRONG_BLESSING,
   BOW,
@@ -178,6 +187,7 @@ const WITHOUT_EVENTS: BuildItemFilters = { ...NO_FILTERS, withoutEvents: true };
 
 type SearchOptions = BuildSearchOptions & {
   readonly itemFilters: SlotItemFilters;
+  readonly onSubstitutes?: Parameters<typeof findBuild>[1]["onSubstitutes"];
 };
 
 const EQUIPMENT_ONLY: SearchOptions = {
@@ -185,6 +195,7 @@ const EQUIPMENT_ONLY: SearchOptions = {
   equipment: true,
   skills: false,
   mastery: false,
+  ai: false,
   lockedSlots: [],
   maxItemChanges: null,
   withoutBlessings: false,
@@ -237,6 +248,7 @@ const search = (
     {
       ...options,
       seed: 7,
+      explainChanges: true,
       starts,
       settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       score:
@@ -253,6 +265,41 @@ const search = (
 };
 
 describe("build search", () => {
+  it("compares the original queue with learning AI only on the chosen side", async () => {
+    const set = warrior({ weapon: SWORD.id });
+    const modes = new Set<string>();
+
+    const result = await search(
+      set,
+      [],
+      { ...EQUIPMENT_ONLY, equipment: false, ai: true },
+      {
+        score: (fighters, runs, seed) => {
+          const { mine, opponent } = fighters;
+
+          modes.add(mine.tactics.aiDepth ?? "fast");
+          expect(opponent.tactics.fallback).toBe("queue");
+
+          return Promise.resolve(
+            fightScore([countFights(fighters, seed, 0, runs)], runs),
+          );
+        },
+      },
+    );
+
+    expect(modes).toEqual(new Set(["fast", "deep"]));
+    expect(result?.set).toMatchObject({
+      items: set.items,
+      skills: set.skills,
+      mastery: set.mastery,
+      tactics: {
+        mode: "ai",
+        fallback: "ai",
+        ai: { learns: true, depth: "deep" },
+      },
+    });
+  });
+
   it("proposes the pool item that wins more fights against the opponent", async () => {
     const proposal = await search(
       warrior({ weapon: SWORD.id }),
@@ -283,6 +330,44 @@ describe("build search", () => {
     );
   });
 
+  it("rejects a sparring gain when the chosen opponent wins more often after the swap", async () => {
+    const substitutes: number[] = [];
+
+    const proposal = await search(
+      warrior({ weapon: STEADY_SWORD.id }),
+      [["weapon", [STEADY_SWORD, SHARP_SWORD]]],
+      {
+        ...EQUIPMENT_ONLY,
+        onSubstitutes: (swaps) => {
+          for (const { set } of swaps)
+            if (set.items.weapon) substitutes.push(set.items.weapon);
+        },
+      },
+      {
+        score: async ({ mine, opponentBoost }, runs) => {
+          const swapped = mine.stats.physical.min > 5000;
+
+          const baseline = (opponentBoost ?? 1) > 1 ? 0.3 : 0.95;
+          const wins = Math.round(runs * (swapped ? 0.7 : baseline));
+
+          const outcomes = new Float32Array(runs).fill(1, 0, wins);
+
+          return fightScore([{ wins, margin: 0, outcomes }], runs);
+        },
+      },
+    );
+
+    expect(proposal?.sparring?.proposed.winRate).toBeGreaterThan(
+      proposal?.sparring?.current.winRate ?? 1,
+    );
+    expect(proposal?.proposed.winRate).toBeLessThan(
+      proposal?.current.winRate ?? 0,
+    );
+    expect(proposal?.improves).toBe(false);
+    expect(substitutes).toContain(SHARP_SWORD.id);
+    expect(substitutes).not.toContain(STEADY_SWORD.id);
+  });
+
   it("picks the +5 bonus of an item it upgrades to the maximum", async () => {
     const proposal = await search(
       warrior({ weapon: SWORD.id }),
@@ -307,6 +392,29 @@ describe("build search", () => {
     expect(proposal?.set.upgrades.weapon?.bonus).toBeDefined();
     expect(proposal?.set.upgrades.weapon?.bonus).not.toBe("resdmg");
   });
+
+  it.each(["bonuses", "symbols"] as const)(
+    "changes only %s on worn gear without replacing it",
+    async (axis) => {
+      const set = upgradeSlot(
+        warrior({ weapon: SOCKETED_SWORD.id }),
+        "weapon",
+        { level: 5 },
+      );
+
+      const proposal = await search(set, [], {
+        ...EQUIPMENT_ONLY,
+        equipment: false,
+        [axis]: true,
+      });
+
+      expect(proposal?.set.items).toEqual(set.items);
+      const upgrade = proposal?.set.upgrades.weapon;
+      expect(upgrade?.level).toBe(5);
+      expect(Boolean(upgrade?.bonus)).toBe(axis === "bonuses");
+      expect(Boolean(upgrade?.symbol)).toBe(axis === "symbols");
+    },
+  );
 
   it("fills a missing +5 bonus and an empty socket that change no fight", async () => {
     const proposal = await search(
@@ -339,6 +447,20 @@ describe("build search", () => {
     expect(proposal?.set.upgrades.weapon?.reforge).toBe(LEVEL - 50);
   });
 
+  it("drops the old symbol when switching to a weapon without a socket", async () => {
+    const proposal = await search(
+      upgradeSlot(warrior({ weapon: WEAK_SOCKETED_SWORD.id }), "weapon", {
+        level: 5,
+        symbol: "verycrit",
+      }),
+      [["weapon", [SHARP_SWORD]]],
+      { ...EQUIPMENT_ONLY, upgrade: 5 },
+    );
+
+    expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
+    expect(proposal?.set.upgrades.weapon?.symbol).toBeUndefined();
+  });
+
   it("puts a symbol into the socket of an item it picks", async () => {
     const proposal = await search(
       warrior({ weapon: SWORD.id }),
@@ -363,6 +485,7 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBe(EQUAL_GREATSWORD.id);
     expect(proposal?.set.skills).toEqual({ [TWO_HANDED_HEALTH.id]: 10 });
+    expect(proposal?.set.tactics).toEqual(EMPTY_EQUIPMENT_SET.tactics);
   });
 
   it("keeps a locked slot even when the pool holds a stronger item", async () => {
@@ -461,7 +584,7 @@ describe("build search", () => {
   });
 
   it("keeps the strongest of many pool items that are screened on fewer fights", async () => {
-    const weak = Array.from({ length: 12 }, (_, index) =>
+    const weak = Array.from({ length: 31 }, (_, index) =>
       item(
         200 + index,
         "ONE_HAND_WEAPON",
@@ -501,6 +624,49 @@ describe("build search", () => {
 
     expect(proposal?.set.items.weapon).toBe(SHARP_SWORD.id);
     expect(proposal?.set.items.blessing).toBe(BLESSING.id);
+  });
+
+  it("builds from level and profession alone even when a previous set exists", async () => {
+    const original = {
+      ...warrior({ weapon: GREATSWORD.id }),
+      skills: { 2: 10 },
+      mastery: { actions: [2], repeat: true },
+    };
+
+    const settings = { ...DEFAULT_BUILD_SETTINGS, startFromScratch: true };
+    const empty = warrior({});
+
+    const seedOf = (mine: EquipmentSet) =>
+      buildSearchSeed({
+        side: "mine",
+        against: "references",
+        settings,
+        sets: { mine, opponent: empty },
+      });
+
+    expect(seedOf(original)).toBe(seedOf(empty));
+    const start = startingBuild(original, settings);
+    expect(start).toEqual(empty);
+
+    const proposal = await search(
+      start,
+      [
+        ["weapon", [STEADY_SWORD]],
+        ["secondary", [SHIELD]],
+      ],
+      { ...EQUIPMENT_ONLY, skills: true, mastery: true },
+      { tree: WARRIOR_SKILLS, against: warrior({ weapon: SWORD.id }) },
+    );
+
+    expect(proposal?.set.items).toMatchObject({
+      weapon: STEADY_SWORD.id,
+      secondary: SHIELD.id,
+    });
+    expect(
+      spentSkillPoints(WARRIOR_SKILLS, proposal?.set.skills ?? {}),
+    ).toBeGreaterThan(0);
+    expect(proposal?.impacts?.[0]?.part).toBe("equipment");
+    expect(proposal?.impacts?.at(-1)?.after).toBe(proposal?.proposed.winRate);
   });
 
   it("arms a bare hunter who dies before reaching an archer", async () => {
@@ -547,6 +713,7 @@ describe("build search", () => {
     const spent = spentSkillPoints(WARRIOR_SKILLS, proposal?.set.skills ?? {});
 
     expect(proposal?.improves).toBe(true);
+    expect(proposal?.set.tactics).toEqual(EMPTY_EQUIPMENT_SET.tactics);
     expect(spent).toBeGreaterThan(0);
     expect(spent).toBeLessThanOrEqual(skillPointsAt(LEVEL));
   });
@@ -590,6 +757,47 @@ describe("build search", () => {
 
     expect(proposal?.set.tactics.fallback).toBe("queue");
     expect(proposal?.set.mastery.actions.length).toBeGreaterThan(0);
+    expect(proposal?.impacts?.map(({ part }) => part)).toEqual([
+      "skills",
+      "strategy",
+    ]);
+
+    const control =
+      proposal &&
+      setFighterProfile(
+        {
+          ...proposal.set,
+          mastery: EMPTY_EQUIPMENT_SET.mastery,
+          tactics: EMPTY_EQUIPMENT_SET.tactics,
+        },
+        wornItemsOf({ set: proposal.set, itemsById, symbols: SYMBOLS }),
+        WARRIOR_SKILLS,
+      );
+
+    const mirror = warrior({ weapon: STEADY_SWORD.id, secondary: SHIELD.id });
+
+    const opponent = setFighterProfile(
+      mirror,
+      wornItemsOf({ set: mirror, itemsById, symbols: SYMBOLS }),
+      WARRIOR_SKILLS,
+    );
+
+    if (!control || !opponent || !proposal) throw new Error("Missing proposal");
+
+    const controlWins = countFights(
+      {
+        mine: control,
+        opponent,
+        names: { mine: "mine", opponent: "opponent" },
+        levelAdvantage: true,
+        starter: "mine",
+      },
+      8,
+      0,
+      proposal.runs,
+    ).wins;
+
+    expect(proposal.impacts?.[1]?.before).toBe(controlWins / proposal.runs);
     expect(proposal?.improves).toBe(true);
   });
 

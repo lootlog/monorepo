@@ -1,3 +1,5 @@
+import { buildResultValues } from "./build-result-values";
+import { buildMatchupName } from "./build-matchup-name";
 import { cn } from "cn";
 import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { Swords } from "lucide-react";
@@ -10,18 +12,27 @@ import { BuildOutcomeRow } from "./build-outcome-row";
 type BuildMatchupsProps = {
   matchups: readonly BuildMatchup[];
   showsProposed: boolean;
+  generated: boolean;
   onSimulate: (matchup: BuildMatchup) => void;
 };
 
 export function BuildMatchups({
   matchups,
   showsProposed,
+  generated,
   onSimulate,
 }: BuildMatchupsProps) {
+  const values = buildResultValues(generated, showsProposed);
+
+  const score = (matchup: BuildMatchup) =>
+    showsProposed ? matchup.proposed : matchup.current;
+
+  const byDifficulty = [...matchups].sort((a, b) => score(a) - score(b));
+
   return (
     <ul className="flex flex-col gap-1.5">
-      {matchups.map((matchup) => {
-        const { profession, level } = matchup.opponent;
+      {byDifficulty.map((matchup) => {
+        const { profession } = matchup.opponent;
         const { archetype } = matchup;
 
         return profession ? (
@@ -31,24 +42,11 @@ export function BuildMatchups({
           >
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 tabular-nums @xl:grid-cols-[10rem_auto]">
               <BuildOutcomeRow
-                label={
-                  archetype
-                    ? t("buildFinder.matchups.archetypeOpponent", {
-                        profession: t(`filters.professions.${profession}`),
-                        archetype: t(`referenceBuilds.archetypes.${archetype}`),
-                        level: level ?? 0,
-                      })
-                    : t("buildFinder.matchups.opponent", {
-                        profession: t(`filters.professions.${profession}`),
-                        level: level ?? 0,
-                      })
-                }
-                before={formatShare(matchup.current)}
-                after={showsProposed ? formatShare(matchup.proposed) : null}
-                isBetter={matchup.proposed > matchup.current}
+                label={buildMatchupName(matchup)}
+                {...values(matchup.current, matchup.proposed)}
               />
             </dl>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {matchup.substitute ? (
                 <span
                   className={cn(
@@ -65,11 +63,27 @@ export function BuildMatchups({
                 type="button"
                 size="xs"
                 variant="outline"
-                onClick={() => onSimulate(matchup)}
+                aria-label={t("buildFinder.matchups.simulateBase", {
+                  name: buildMatchupName(matchup),
+                })}
+                onClick={() => onSimulate({ ...matchup, substitute: null })}
               >
                 <Swords aria-hidden="true" />
                 {t("fightPage.simulate")}
               </Button>
+              {matchup.substitute ? (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  aria-label={t("buildFinder.matchups.simulateVariant", {
+                    name: buildMatchupName(matchup),
+                  })}
+                  onClick={() => onSimulate(matchup)}
+                >
+                  {t("buildFinder.matchups.trySubstitute")}
+                </Button>
+              ) : null}
             </div>
           </li>
         ) : null;

@@ -1,4 +1,4 @@
-import { orderBy, uniq } from "es-toolkit";
+import { orderBy, uniq, uniqBy } from "es-toolkit";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { type FightScore, scoreLead } from "@/lib/fight/fight-run";
 
@@ -28,6 +28,46 @@ const duelRunsOf = (searchRuns: number) =>
 
 const ranked = (contenders: readonly Scored[]) =>
   orderBy(contenders, [({ score }) => score.score], ["desc"]);
+
+const SURVIVOR_SHARE = 0.25;
+
+const MIN_SURVIVORS = 3;
+
+const CLEAR_WIN_RATE_GAP = 0.1;
+
+export const screenedSets = (
+  contenders: readonly Scored[],
+  groupOf: (set: EquipmentSet) => string,
+) => {
+  const field = ranked(contenders);
+  const [leader] = field;
+
+  if (!leader) return [];
+
+  const seats = Math.max(
+    MIN_SURVIVORS,
+    Math.ceil(field.length * SURVIVOR_SHARE),
+  );
+
+  const competitive = field
+    .slice(0, seats)
+    .filter(
+      ({ score }, index) =>
+        index < MIN_SURVIVORS ||
+        leader.score.winRate - score.winRate < CLEAR_WIN_RATE_GAP ||
+        score.outcomes.length !== leader.score.outcomes.length ||
+        scoreLead(leader.score, score) < SETTLED_LEAD ||
+        score.outcomes.some(
+          (result, run) =>
+            result > 0.5 && (leader.score.outcomes[run] ?? 0) < 0.5,
+        ),
+    );
+
+  return uniq([
+    ...competitive,
+    ...uniqBy(field, ({ set }) => groupOf(set)),
+  ]).map(({ set }) => set);
+};
 
 export const highest = (start: Scored, rivals: readonly Scored[]) =>
   rivals.reduce(

@@ -17,9 +17,15 @@ import {
   type TacticRuleStep,
   type TacticStep,
 } from "./fight-skills";
-import { restoredBy } from "./fight-cast";
+import { currentArmor } from "./fight-defence";
+import { closingDuel } from "./fight-opponent-model";
+import { plannedCandidates, canPress, rescueAction } from "./fight-reactions";
+import { bandageFits, restoredBy } from "./fight-cast";
 import {
+  combatDistance,
   hasDamageOverTime,
+  healthShare,
+  isImmune,
   inMeleeContact,
   type FighterState,
 } from "./fight-state";
@@ -29,9 +35,6 @@ export type TacticView = {
   readonly enemy: FighterState | null;
   readonly reach: Reach;
 };
-
-const hpPercent = (state: FighterState) =>
-  (100 * state.hp) / state.combatant.hp;
 
 type SkillKeys = Pick<ReadonlySet<string>, "has">;
 
@@ -92,6 +95,108 @@ const flagHolds = (
   }
 };
 
+const affected = (
+  state: FighterState,
+  status: Extract<TacticCondition, { kind: "status" }>["status"],
+) => {
+  switch (status) {
+    case "poison":
+      return state.poison !== null;
+    case "wound":
+      return state.wound !== null;
+    case "fire":
+    case "light":
+      return state.skillDots.has(status);
+    case "stun":
+      return state.stunned;
+    case "curse":
+      return state.cursed;
+    case "injure":
+      return state.injure !== null;
+    case "frost":
+      return state.frostSlow !== null;
+    case "anguish":
+      return state.anguish !== null;
+    case "immune":
+      return isImmune(state);
+  }
+};
+
+const compareResource = (
+  condition: Extract<TacticCondition, { kind: "compare" }>,
+  subject: FighterState,
+  view: TacticView,
+) => {
+  const { resource, operator, amount, percent } = condition;
+  let value: number;
+
+  switch (resource) {
+    case "turn":
+      value = subject.moves + Number(!condition.enemy);
+      break;
+    case "distance":
+      if (!view.enemy) return false;
+      value = Math.max(0, combatDistance(view.actor, view.enemy));
+      break;
+    case "combo":
+      value = subject.comboPoints;
+      break;
+    default: {
+      value = resource === "armor" ? currentArmor(subject) : subject[resource];
+
+      if (percent) {
+        const base = subject.combatant[resource];
+
+        if (base <= 0) return false;
+        value = (100 * value) / base;
+      }
+    }
+  }
+
+  switch (operator) {
+    case "<":
+      return value < amount;
+    case "≤":
+      return value <= amount;
+    case "=":
+      return value === amount;
+    case "≠":
+      return value !== amount;
+    case "≥":
+      return value >= amount;
+    case ">":
+      return value > amount;
+  }
+};
+
+const reactionHolds = (
+  condition: Extract<TacticCondition, { enemy: boolean }>,
+  view: TacticView,
+) => {
+  const { actor, enemy } = view;
+  const subject = condition.enemy ? enemy : actor;
+
+  if (!subject) return false;
+
+  switch (condition.kind) {
+    case "previous":
+      return (
+        subject.moves > 0 &&
+        (subject.previousSkill?.id === condition.skillId) === condition.active
+      );
+    case "status":
+      return affected(subject, condition.status) === condition.active;
+    case "parity": {
+      const turn = subject.moves + Number(!condition.enemy);
+
+      return turn > 0 && (turn % 2 === 0) === condition.even;
+    }
+
+    case "compare":
+      return compareResource(condition, subject, view);
+  }
+};
+
 const holds = (
   condition: TacticCondition,
   step: TacticStep,
@@ -100,6 +205,11 @@ const holds = (
   const { actor, enemy } = view;
 
   switch (condition.kind) {
+    case "previous":
+    case "status":
+    case "parity":
+    case "compare":
+      return reactionHolds(condition, view);
     case "ownHp":
     case "enemyHp": {
       const subject = condition.kind === "ownHp" ? actor : enemy;
@@ -107,8 +217,8 @@ const holds = (
       if (subject === null) return false;
 
       return condition.below
-        ? hpPercent(subject) < condition.percent
-        : hpPercent(subject) >= condition.percent;
+        ? healthShare(subject) < condition.percent
+        : healthShare(subject) >= condition.percent;
     }
 
     case "combo":
@@ -153,10 +263,26 @@ export const startingPolicyOf = ({
 const policyOf = (actor: FighterState) =>
   startingPolicyOf(actor.combatant.tactics);
 
-export const strikeWeight = (actor: FighterState, step: TacticStep) =>
+const preferredWeight = (actor: FighterState, step: TacticStep) =>
   step === "attack" || step === "step"
     ? 1
     : (policyOf(actor).weights.get(step.id) ?? 1);
+
+export const strikeWeight = (actor: FighterState, step: TacticStep) => {
+  const weight = preferredWeight(actor, step);
+
+  const model = actor.opponentModel;
+
+  if (!model || step === "attack" || step === "step") return weight;
+
+  if (!model.broken && policyOf(actor).fastStrikes) return weight;
+
+  const speed = 1 + (step.effects.get("sa_per")?.value ?? 0) / 100;
+
+  return (
+    speed * (model.broken && step.effects.has("active_acdmg_per") ? 1 : weight)
+  );
+};
 
 const HEAL_KEYS: ReadonlySet<string> = new Set([
   "heal_per",
@@ -184,21 +310,28 @@ const DEBUFF_KEYS: ReadonlySet<string> = new Set([
   ...ENEMY_TEAM_DEBUFFS,
 ]);
 
-const keysOf = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
-  new Set([...skill.effects.keys()].filter((key) => keys.has(key)));
+const hasAny = (skill: ActiveSkill, keys: ReadonlySet<string>) => {
+  for (const key of skill.effects.keys()) {
+    if (keys.has(key)) return true;
+  }
 
-const hasAny = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
-  keysOf(skill, keys).size > 0;
+  return false;
+};
 
 const lastingKeysOf = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
   new Set(
-    [...keysOf(skill, keys)].filter(
-      (key) => (skill.effects.get(key)?.turns ?? 1) > 1,
+    [...skill.effects].flatMap(([key, effect]) =>
+      effect.turns > 1 && keys.has(key) ? [key] : [],
     ),
   );
 
-const keepsUp = (skill: ActiveSkill, keys: ReadonlySet<string>) =>
-  lastingKeysOf(skill, keys).size > 0;
+const keepsUp = (skill: ActiveSkill, keys: ReadonlySet<string>) => {
+  for (const [key, effect] of skill.effects) {
+    if (effect.turns > 1 && keys.has(key)) return true;
+  }
+
+  return false;
+};
 
 export const healsItself = (skill: ActiveSkill) => hasAny(skill, HEAL_KEYS);
 
@@ -270,13 +403,17 @@ const unlocksSkill = (actor: FighterState, restoring: ActiveSkill) => {
       : 0,
   );
 
-  return actor.combatant.tactics.actives.some((skill: ActiveSkill) => {
-    const held = skill.resource === "energy" ? actor.energy : actor.mana;
+  const settings = policyOf(actor);
+
+  return actor.combatant.tactics.actives.some((skill) => {
+    const held = actor[skill.resource];
+    const cost = skill.cost;
 
     return (
       skill !== restoring &&
-      skill.cost > held &&
-      skill.cost <= held + restored[skill.resource]
+      !settings.idle.has(skill.id) &&
+      cost > held &&
+      cost <= held + restored[skill.resource]
     );
   });
 };
@@ -286,8 +423,12 @@ const occasionOf = (
   { actor, enemy }: TacticView,
   settings: AiPolicy,
 ): number | null => {
-  if (hpPercent(actor) < settings.healBelow && hasAny(skill, HEAL_KEYS))
-    return 0;
+  const bandage = skill.effects.get("bandage_per");
+  const needsHealing = healthShare(actor) < settings.healBelow;
+
+  if (bandage) return needsHealing ? 0 : null;
+
+  if (needsHealing && healsItself(skill)) return 0;
 
   if (hasDamageOverTime(actor) && hasAny(skill, CLEANSE_KEYS)) return 1;
 
@@ -320,6 +461,28 @@ const occasionOf = (
     : null;
 };
 
+export const canOpenWith = (skill: ActiveSkill) =>
+  !isComboFinisher(skill) &&
+  !healsItself(skill) &&
+  !restoresItself(skill) &&
+  !hasAny(skill, CLEANSE_KEYS);
+
+export const canRescue = (skill: ActiveSkill) =>
+  healsItself(skill) ||
+  skill.effects.has("immunity_to_dmg") ||
+  skill.effects.has("stun");
+
+export const openingAttacks = (actives: readonly ActiveSkill[]) =>
+  actives.filter((skill) => skill.attacks && canOpenWith(skill));
+
+export const PLAN_THRESHOLDS = { healBelow: 80, pressBelow: 20 } as const;
+
+const openingSkill = (actor: FighterState) => {
+  if (actor.moves === 0) return policyOf(actor).opener;
+
+  return actor.moves === 1 ? policyOf(actor).followUp : undefined;
+};
+
 const urgencyOf = (skill: ActiveSkill, view: TacticView): number | null => {
   const { actor } = view;
   const settings = policyOf(actor);
@@ -327,9 +490,12 @@ const urgencyOf = (skill: ActiveSkill, view: TacticView): number | null => {
 
   if (finisher && actor.comboPoints === 0) return null;
 
-  const occasion = settings.idle.has(skill.id)
-    ? null
-    : occasionOf(skill, view, settings);
+  if (settings.rescue === skill.id && skill.effects.has("immunity_to_dmg"))
+    return null;
+
+  if (openingSkill(actor) === skill.id) return 0;
+
+  const occasion = occasionOf(skill, view, settings);
 
   if (occasion === 0) return 0;
 
@@ -355,9 +521,14 @@ export const hasTacticRole = (skill: ActiveSkill, role: TacticRole) => {
   }
 };
 
-const takeable = ({ actor, reach }: TacticView): TacticStep[] => {
+export const takeable = ({ actor, reach }: TacticView): TacticStep[] => {
+  const { idle } = policyOf(actor);
+
   const skills = actor.combatant.tactics.actives.filter(
-    (skill: ActiveSkill) => availabilityOf(actor, skill, reach) === "take",
+    (skill: ActiveSkill) =>
+      !idle.has(skill.id) &&
+      availabilityOf(actor, skill, reach) === "take" &&
+      bandageFits(actor, skill),
   );
 
   if (availabilityOf(actor, "attack", reach) === "take") {
@@ -369,11 +540,149 @@ const takeable = ({ actor, reach }: TacticView): TacticStep[] => {
     : skills;
 };
 
+const REASONS = [
+  "heal",
+  "cleanse",
+  "restore",
+  "buff",
+  "debuff",
+  "finisher",
+] as const;
+
+export type AiReason =
+  | "lookahead"
+  | "lesson"
+  | (typeof REASONS)[number]
+  | "pressure"
+  | "closing"
+  | "anticipated"
+  | "rescue"
+  | "press"
+  | "reserve"
+  | "immune"
+  | "opener"
+  | "combo"
+  | "strike"
+  | "preferred"
+  | "approach";
+
+type ChooseHit = (
+  steps: readonly TacticStep[],
+  goal?: "weighted" | "damage",
+) => TacticStep | null;
+
+const chooseStrike = (
+  view: TacticView,
+  candidates: TacticStep[],
+  limited: boolean,
+  hardestHit: ChooseHit,
+  explain?: (reason: AiReason) => void,
+): TacticStep | null => {
+  const strikes = candidates.filter(
+    (step) => step === "attack" || step === "step" || isStrikeSkill(step),
+  );
+
+  const builders = strikes.filter(
+    (step) => step !== "attack" && step !== "step" && buildsCombo(step),
+  );
+
+  const savesForFinisher =
+    builders.length > 0 &&
+    view.actor.combatant.tactics.actives.some(
+      (skill) =>
+        isComboFinisher(skill) && !policyOf(view.actor).idle.has(skill.id),
+    );
+
+  const step = hardestHit(savesForFinisher ? builders : strikes);
+
+  if (step && limited) {
+    explain?.(view.enemy && isImmune(view.enemy) ? "immune" : "reserve");
+
+    return step;
+  }
+
+  if (step)
+    explain?.(
+      step === "step"
+        ? "approach"
+        : savesForFinisher
+          ? "combo"
+          : preferredWeight(view.actor, step) > 1
+            ? "preferred"
+            : "strike",
+    );
+
+  return step;
+};
+
+const pressureAction = (
+  view: TacticView,
+  policy: AiPolicy,
+  candidates: TacticStep[],
+  explain?: (reason: AiReason) => void,
+) => {
+  const pressure = policy.pressure;
+
+  if (
+    pressure &&
+    view.enemy &&
+    openingSkill(view.actor) === undefined &&
+    !isImmune(view.enemy)
+  ) {
+    const closing = closingDuel(view.actor, view.enemy);
+    const id = closing ? pressure.late : pressure.early;
+
+    const strike = candidates.find(
+      (step) => step !== "step" && step !== "attack" && step.id === id,
+    );
+
+    if (strike) {
+      explain?.(closing ? "closing" : "pressure");
+
+      return strike;
+    }
+  }
+};
+
 export const situationalStep = (
   view: TacticView,
-  hardestHit: (steps: readonly TacticStep[]) => TacticStep | null,
+  hardestHit: ChooseHit,
+  explain?: (reason: AiReason) => void,
 ): TacticStep | null => {
-  const candidates = takeable(view);
+  const policy = policyOf(view.actor);
+  const available = takeable(view);
+  const candidates = plannedCandidates(view, available, policy);
+  const rescue = rescueAction(view, candidates, policy);
+
+  if (rescue) {
+    explain?.(
+      view.actor.damageSinceDecision >= view.actor.hp
+        ? "rescue"
+        : "anticipated",
+    );
+
+    return rescue;
+  }
+
+  if (canPress(view, policy)) {
+    const attacks = available.filter(
+      (step) =>
+        step === "attack" ||
+        (step !== "step" &&
+          (isStrikeSkill(step) ||
+            (step.attacks &&
+              isComboFinisher(step) &&
+              view.actor.comboPoints > 0))),
+    );
+
+    const attack = hardestHit(attacks, "damage");
+
+    if (attack) {
+      explain?.("press");
+
+      return attack;
+    }
+  }
 
   const urgent = candidates.reduce<{
     skill: ActiveSkill | null;
@@ -389,21 +698,29 @@ export const situationalStep = (
         : best;
     },
     { skill: null, urgency: Infinity },
-  ).skill;
-
-  if (urgent) return urgent;
-
-  const strikes = candidates.filter(
-    (step) => step === "attack" || step === "step" || isStrikeSkill(step),
   );
 
-  const builders = strikes.filter(
-    (step) => step !== "attack" && step !== "step" && buildsCombo(step),
+  if (urgent.urgency > 2 && urgent.urgency !== 5) {
+    const attack = pressureAction(view, policy, candidates, explain);
+
+    if (attack) return attack;
+  }
+
+  if (urgent.skill) {
+    explain?.(
+      openingSkill(view.actor) === urgent.skill.id
+        ? "opener"
+        : (REASONS[urgent.urgency] ?? "strike"),
+    );
+
+    return urgent.skill;
+  }
+
+  return chooseStrike(
+    view,
+    candidates,
+    available.length > candidates.length,
+    hardestHit,
+    explain,
   );
-
-  const savesForFinisher =
-    builders.length > 0 &&
-    view.actor.combatant.tactics.actives.some(isComboFinisher);
-
-  return hardestHit(savesForFinisher ? builders : strikes);
 };

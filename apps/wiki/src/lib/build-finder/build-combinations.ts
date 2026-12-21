@@ -88,20 +88,15 @@ export const slotGenes = (
   return uniqBy([...leaders, ...perLegendary], geneKey);
 };
 
-export const searchCombinations = async ({
-  start,
+const combinationOperators = ({
   genes,
   wear,
-  isWearable,
-  score,
   legendaryOf,
   random,
-}: CombinationSearch): Promise<readonly Scored[]> => {
+}: Pick<CombinationSearch, "genes" | "wear" | "legendaryOf" | "random">) => {
   const slots = [...genes.keys()].filter(
     (slotId) => (genes.get(slotId)?.length ?? 0) > 1,
   );
-
-  if (slots.length < 2) return [];
 
   const shuffledSlots = () =>
     orderBy(
@@ -217,6 +212,23 @@ export const searchCombinations = async ({
     return child;
   };
 
+  return { mutated, crossed, legendarySwapped, pickIndex, slots };
+};
+
+export const searchCombinations = async ({
+  start,
+  genes,
+  wear,
+  isWearable,
+  score,
+  legendaryOf,
+  random,
+}: CombinationSearch): Promise<readonly Scored[]> => {
+  const { mutated, crossed, legendarySwapped, pickIndex, slots } =
+    combinationOperators({ genes, wear, legendaryOf, random });
+
+  if (slots.length < 2) return [];
+
   const tournament = (population: readonly Scored[]) =>
     ranked(
       Array.from(
@@ -224,6 +236,23 @@ export const searchCombinations = async ({
         () => population[pickIndex(population.length)] ?? start,
       ),
     )[0] ?? start;
+
+  const breed = (population: readonly Scored[]) => {
+    const parent = tournament(population).set;
+    const roll = random();
+
+    const base =
+      roll < CROSSOVER_SHARE && population.length > 1
+        ? crossed(parent, tournament(population).set)
+        : parent;
+
+    return (
+      base &&
+      (roll >= CROSSOVER_SHARE && roll < CROSSOVER_SHARE + LEGENDARY_SWAP_SHARE
+        ? legendarySwapped(base)
+        : mutated(base, 1 + pickIndex(MAX_MUTATED_SLOTS)))
+    );
+  };
 
   const seen = new Set([encodeEquipmentSet(start.set)]);
 
@@ -235,27 +264,14 @@ export const searchCombinations = async ({
     generation < GENERATIONS && stale < STALE_GENERATIONS;
     generation += 1
   ) {
-    const children: EquipmentSet[] = [];
+    const children = new Map<string, EquipmentSet>();
 
     for (
       let attempt = 0;
-      attempt < MAX_ATTEMPTS && children.length < CHILDREN;
+      attempt < MAX_ATTEMPTS && children.size < CHILDREN;
       attempt += 1
     ) {
-      const parent = tournament(population).set;
-      const roll = random();
-
-      const base =
-        roll < CROSSOVER_SHARE && population.length > 1
-          ? crossed(parent, tournament(population).set)
-          : parent;
-
-      const child =
-        base &&
-        (roll >= CROSSOVER_SHARE &&
-        roll < CROSSOVER_SHARE + LEGENDARY_SWAP_SHARE
-          ? legendarySwapped(base)
-          : mutated(base, 1 + pickIndex(MAX_MUTATED_SLOTS)));
+      const child = breed(population);
 
       if (!child || !isWearable(child)) continue;
 
@@ -263,15 +279,18 @@ export const searchCombinations = async ({
 
       if (seen.has(key)) continue;
 
-      seen.add(key);
-      children.push(child);
+      children.set(key, child);
     }
 
-    if (children.length === 0) break;
+    if (children.size === 0) break;
 
     const leader = population[0]?.score.score ?? Number.NEGATIVE_INFINITY;
 
-    population = ranked([...population, ...(await score(children))]).slice(
+    const candidates = [...children.values()];
+
+    for (const candidate of candidates) seen.add(encodeEquipmentSet(candidate));
+
+    population = ranked([...population, ...(await score(candidates))]).slice(
       0,
       POPULATION,
     );

@@ -1,0 +1,72 @@
+{
+  "b:p": {
+    "opener": 272,
+    "pressure": {
+      "early": 210,
+      "late": 272
+    },
+    "healBelow": 80,
+    "pressBelow": 20,
+    "followUp": 209
+  },
+  "b:w": {
+    "opener": 209,
+    "pressure": {
+      "early": 210,
+      "late": 272
+    },
+    "healBelow": 80,
+    "pressBelow": 20,
+    "followUp": 272
+  },
+  "p:w": {
+    "opener": 197,
+    "pressure": {
+      "early": 112,
+      "late": 197
+    },
+    "healBelow": 80,
+    "pressBelow": 20,
+    "reserve": 191,
+    "rescue": 191,
+    "followUp": 197
+  },
+  "p:m": {
+    "opener": 197,
+    "pressure": {
+      "early": 197,
+      "late": 197
+    },
+    "healBelow": 80,
+    "pressBelow": 20
+  },
+  "h:w": {
+    "opener": 178,
+    "pressure": {
+      "early": 97,
+      "late": 217
+    },
+    "healBelow": 80,
+    "pressBelow": 20,
+    "followUp": 97
+  },
+  "h:m": {
+    "opener": 97,
+    "pressure": {
+      "early": 97,
+      "late": 217
+    },
+    "healBelow": 80,
+    "pressBelow": 20
+  },
+  "h:t": {
+    "opener": 178,
+    "pressure": {
+      "early": 113,
+      "late": 97
+    },
+    "healBelow": 80,
+    "pressBelow": 20,
+    "followUp": 178
+  }
+}

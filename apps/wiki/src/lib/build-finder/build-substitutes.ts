@@ -1,3 +1,4 @@
+import { maxBy } from "es-toolkit";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { type FightScore, scoreLead } from "@/lib/fight/fight-run";
 import type { FighterProfile } from "@/lib/fight/fighter-profile";
@@ -24,6 +25,8 @@ export type BuildMatchup = {
 };
 
 const SUBSTITUTE_RUNS = 2000;
+
+const SCREEN_RUNS = 100;
 
 const PROVEN_LEAD = 2;
 
@@ -66,14 +69,18 @@ export const substituteOf = (
 
 export const findMatchups = async (
   roster: readonly RosterOpponent[],
-  builds: { readonly worn: EquipmentSet; readonly found: EquipmentSet },
+  builds: {
+    readonly worn: EquipmentSet;
+    readonly found: EquipmentSet;
+    readonly swaps: readonly BuildSubstitute[];
+  },
   context: {
     readonly score: (
       set: EquipmentSet,
       opponent: FighterProfile,
       runs: number,
+      screening: boolean,
     ) => Promise<FightScore | null>;
-    readonly tailor: (opponent: FighterProfile) => Promise<EquipmentSet | null>;
     readonly onStep: (share: number) => void;
   },
 ): Promise<BuildMatchup[] | null> => {
@@ -83,26 +90,43 @@ export const findMatchups = async (
     index,
     { archetype, set: opponent, profile },
   ] of roster.entries()) {
-    const tailored = await context.tailor(profile);
-    const substitute = tailored && substituteOf(builds.found, tailored);
+    const trials = await Promise.all(
+      builds.swaps.map(async (swap) => {
+        const score = await context.score(swap.set, profile, SCREEN_RUNS, true);
+
+        return score ? { swap, score } : null;
+      }),
+    );
+
+    if (trials.includes(null)) return null;
+
+    const substitute = maxBy(
+      trials.filter((trial) => trial !== null),
+      (trial) => trial.score.score,
+    )?.swap;
 
     const [current, proposed, swapped] = await Promise.all([
-      context.score(builds.worn, profile, SUBSTITUTE_RUNS),
-      context.score(builds.found, profile, SUBSTITUTE_RUNS),
+      builds.worn === builds.found
+        ? undefined
+        : context.score(builds.worn, profile, SUBSTITUTE_RUNS, false),
+      context.score(builds.found, profile, SUBSTITUTE_RUNS, false),
       substitute
-        ? context.score(substitute.set, profile, SUBSTITUTE_RUNS)
+        ? context.score(substitute.set, profile, SUBSTITUTE_RUNS, false)
         : null,
     ]);
 
-    if (!current || !proposed) return null;
+    if (current === null || !proposed || (substitute && !swapped)) return null;
 
     matchups.push({
       archetype,
       opponent,
-      current: current.winRate,
+      current: (current ?? proposed).winRate,
       proposed: proposed.winRate,
       substitute:
-        substitute && swapped && scoreLead(swapped, proposed) >= PROVEN_LEAD
+        substitute &&
+        swapped &&
+        swapped.winRate > proposed.winRate &&
+        scoreLead(swapped, proposed) >= PROVEN_LEAD
           ? { ...substitute, winRate: swapped.winRate }
           : null,
     });
