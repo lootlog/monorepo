@@ -1,19 +1,7 @@
 import { difference, intersection, upperFirst } from "es-toolkit";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import {
-  Combobox,
-  ComboboxCollection,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxLabel,
-  ComboboxList,
-  ComboboxTrigger,
-  ComboboxValue,
-} from "@/components/ui/combobox";
+import { Combobox } from "@/components/ui/combobox";
 
 export type WorldOption = { value: string; label: string };
 
@@ -64,48 +52,19 @@ export const WorldCombobox = ({
 }: WorldComboboxProps) => {
   const { t } = useTranslation("common");
 
-  const selectedOption =
-    groups
-      .flatMap((group) => group.items)
-      .find((option) => option.value === value) ?? null;
-
   return (
-    <Combobox<WorldOption>
-      items={groups}
-      value={selectedOption}
-      onValueChange={(option) => {
-        if (option) onValueChange(option.value);
-      }}
-      isItemEqualToValue={(item, selected) => item.value === selected.value}
+    <Combobox
+      groups={groups}
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      searchPlaceholder={t("worldSelector.searchPlaceholder")}
+      emptyLabel={t("worldSelector.empty")}
+      aria-label={t("worldSelector.placeholder")}
       disabled={disabled}
-      autoHighlight
-    >
-      <ComboboxTrigger
-        size="sm"
-        variant={variant}
-        aria-label={t("worldSelector.placeholder")}
-        className={cn(variant === "default" && "ll:mb-1", className)}
-      >
-        <ComboboxValue placeholder={placeholder} />
-      </ComboboxTrigger>
-      <ComboboxContent>
-        <ComboboxInput placeholder={t("worldSelector.searchPlaceholder")} />
-        <ComboboxEmpty>{t("worldSelector.empty")}</ComboboxEmpty>
-        <ComboboxList>
-          {(group: WorldGroup) => (
-            <ComboboxGroup key={group.value} items={group.items}>
-              <ComboboxLabel>{group.label}</ComboboxLabel>
-              <ComboboxCollection>
-                {(option: WorldOption) => (
-                  <ComboboxItem key={option.value} value={option}>
-                    {option.label}
-                  </ComboboxItem>
-                )}
-              </ComboboxCollection>
-            </ComboboxGroup>
-          )}
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+      size="sm"
+      variant={variant}
+      className={cn(variant === "default" && "ll:mb-1", className)}
+    />
   );
 };

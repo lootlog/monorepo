@@ -1,4 +1,9 @@
-import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
+import {
+  ScrollAreaContent,
+  ScrollAreaRoot,
+  ScrollAreaViewport,
+} from "./primitives/scroll-area-primitive";
+import { applyRefs } from "./primitives/slot";
 import { ScrollBar } from "./scroll-bar";
 import { cn } from "cn";
 import {
@@ -10,11 +15,7 @@ import {
 
 type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
 
-export type ScrollAreaProps = Omit<
-  ComponentProps<typeof BaseScrollArea.Root>,
-  "className"
-> & {
-  className?: string;
+export type ScrollAreaProps = ComponentProps<"div"> & {
   orientation?: ScrollAreaOrientation;
   viewportStyle?: CSSProperties;
 };
@@ -28,16 +29,6 @@ export const ScrollArea = ({
   ...props
 }: ScrollAreaProps) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
-
-  const setViewportRef = (element: HTMLDivElement | null) => {
-    viewportRef.current = element;
-
-    if (typeof ref === "function") {
-      ref(element);
-    } else if (ref) {
-      ref.current = element;
-    }
-  };
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- non-passive wheel listener that scrolls horizontal areas with the vertical wheel
   useEffect(() => {
@@ -83,26 +74,25 @@ export const ScrollArea = ({
     orientation === "vertical" ? { minWidth: 0, width: "100%" } : undefined;
 
   return (
-    <BaseScrollArea.Root
+    <ScrollAreaRoot
       {...props}
       className={cn(
         "ll:relative ll:min-h-0 ll:min-w-0 ll:overflow-hidden",
         className,
       )}
     >
-      <BaseScrollArea.Viewport
-        ref={setViewportRef}
+      <ScrollAreaViewport
+        ref={(element) => applyRefs(element, viewportRef, ref)}
         data-ll-scroll-area-viewport=""
         className="ll-scroll-area-viewport ll:h-full ll:w-full ll:max-h-[inherit] ll:rounded-[inherit] ll:select-text"
         style={{ ...overflowStyle, ...viewportStyle }}
       >
-        <BaseScrollArea.Content className="ll:min-h-full" style={contentStyle}>
+        <ScrollAreaContent className="ll:min-h-full" style={contentStyle}>
           {children}
-        </BaseScrollArea.Content>
-      </BaseScrollArea.Viewport>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
       {orientation !== "horizontal" && <ScrollBar />}
       {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
-      {orientation === "both" && <BaseScrollArea.Corner />}
-    </BaseScrollArea.Root>
+    </ScrollAreaRoot>
   );
 };

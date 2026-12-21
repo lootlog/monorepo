@@ -382,8 +382,8 @@ find it unchanged on the next.
   before pushing; successful generation alone is not verification.
 - Before committing, run `bun run check:changed` (the pre-commit hook runs it
   too). It runs CI's fast checks for the branch's changes, uncommitted files
-  included: format, lint and typecheck of the packages CI plans, the tests
-  beside changed files, knip, the lint ratchet, and `client:check` when CI
+  included: format, lint, typecheck and React Doctor of the packages CI plans,
+  the tests beside changed files, knip, the lint ratchet, and `client:check` when CI
   would run it, then lists what remains for CI. Knip reports exports, files,
   and dependencies that a simplification or a deleted caller leaves behind;
   remove the leftover or drop its `export`.

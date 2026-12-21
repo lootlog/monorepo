@@ -97,7 +97,7 @@ export const ChatComposeModeMenu = ({
         initialFocus={() =>
           popupRef.current?.querySelector<HTMLElement>(
             'button[aria-pressed="true"]',
-          ) ?? true
+          )
         }
         finalFocus={false}
         onKeyDown={(event) => {

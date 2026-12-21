@@ -4,30 +4,19 @@ import {
   getChatCommandPrefix,
   type ChatCommandHints,
 } from "@/features/chat/chat-command-prefix";
-import { AutoFocusPlugin } from "@lexical/react/LexicalAutoFocusPlugin";
-import { LexicalComposer } from "@lexical/react/LexicalComposer";
-import { ContentEditable } from "@lexical/react/LexicalContentEditable";
-import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
-import { EditorRefPlugin } from "@lexical/react/LexicalEditorRefPlugin";
-import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
-import { PlainTextPlugin } from "@lexical/react/LexicalPlainTextPlugin";
-import { ChatInputConstraintsPlugin } from "@/features/chat/components/chat-input-constraints-plugin";
-import { ChatInputEditorPlugin } from "@/features/chat/components/chat-input-editor-plugin";
-import { ChatInputTokensPlugin } from "@/features/chat/components/chat-input-tokens-plugin";
-import { ChatMentionNode } from "@/features/chat/chat-mention-node";
+import { CHAT_INPUT_MAX_LENGTH } from "@/features/chat/chat.constants";
 import {
-  focusChatInputEditor,
-  setChatInputEditorValue,
-} from "@/features/chat/chat-input-editor.helpers";
-import type { ChatMentionContext } from "@/features/chat/chat-mentions.helpers";
+  getChatMentionSegments,
+  type ChatMentionContext,
+} from "@/features/chat/chat-mentions.helpers";
+import { ChatInputMentionOverlay } from "@/features/chat/components/chat-input-mention-overlay";
 import { cn } from "cn";
 import {
-  useImperativeHandle,
-  useRef,
-  type KeyboardEvent,
-  type Ref,
-} from "react";
-import type { LexicalEditor } from "lexical";
+  stopPropagation,
+  useChatInputEditing,
+  type ChatInputEditorHandle,
+} from "@/features/chat/components/use-chat-input-editing";
+import type { KeyboardEvent, Ref } from "react";
 
 type ChatInputEditorProps = {
   ref?: Ref<ChatInputEditorHandle>;
@@ -41,26 +30,13 @@ type ChatInputEditorProps = {
   className?: string;
   onChange: (message: string, caretIndex: number) => void;
   onCaretChange: (caretIndex: number) => void;
-  onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   size?: "sm" | "md";
 };
 
 const TEXT_SIZE_CLASS_NAMES = {
   sm: "ll:text-xs ll:leading-[14px]",
   md: "ll:text-[13px] ll:leading-[18px]",
-};
-
-export type ChatInputEditorHandle = {
-  focus: (caretIndex: number) => void;
-  setValue: (message: string, caretIndex: number) => void;
-};
-
-const initialConfig = {
-  namespace: "LootlogChatInput",
-  nodes: [ChatMentionNode],
-  onError: (error: Error) => {
-    throw error;
-  },
 };
 
 export const ChatInputEditor = ({
@@ -78,123 +54,95 @@ export const ChatInputEditor = ({
   size = "sm",
   ref,
 }: ChatInputEditorProps) => {
-  const lexicalEditorRef = useRef<LexicalEditor>(null);
   const commandPrefix = getChatCommandPrefix(message);
   const hiddenPrefix = commandPrefix?.text ?? "";
   const commandHint = commandPrefix && commandHints?.[commandPrefix.mode];
+  const text = message.slice(hiddenPrefix.length);
+  const editorCaretIndex = Math.max(0, caretIndex - hiddenPrefix.length);
+  const segments = getChatMentionSegments(text, mentionContext);
+  const hasMention = segments.some((segment) => segment.isMention);
 
-  const toEditorCaret = (entryCaretIndex: number, prefix = hiddenPrefix) =>
-    Math.max(0, entryCaretIndex - prefix.length);
+  const commandColor = commandPrefix
+    ? getNotificationColors(CHAT_COMMAND_COLOR_KEYS[commandPrefix.mode], true)
+        .text
+    : undefined;
 
-  useImperativeHandle(ref, () => ({
-    focus: (nextCaretIndex) => {
-      const editor = lexicalEditorRef.current;
-
-      if (editor) {
-        focusChatInputEditor({
-          caretIndex: toEditorCaret(nextCaretIndex),
-          editor,
-        });
-      }
-    },
-    setValue: (nextMessage, nextCaretIndex) => {
-      const editor = lexicalEditorRef.current;
-      const nextPrefix = getChatCommandPrefix(nextMessage)?.text ?? "";
-
-      if (editor) {
-        setChatInputEditorValue({
-          caretIndex: toEditorCaret(nextCaretIndex, nextPrefix),
-          editor,
-          message: nextMessage.slice(nextPrefix.length),
-        });
-      }
-    },
-  }));
+  const {
+    attachInput,
+    attachOverlayText,
+    alignOverlay,
+    handleChange,
+    handleSelect,
+    handleKeyDown,
+    handlePaste,
+  } = useChatInputEditing({
+    ref,
+    autoFocus,
+    disabled,
+    editorCaretIndex,
+    hiddenPrefix,
+    segments,
+    text,
+    onChange,
+    onCaretChange,
+    onKeyDown,
+  });
 
   return (
-    <LexicalComposer initialConfig={initialConfig}>
-      <div
-        className={cn("ll:relative ll:h-full ll:w-full ll:min-w-0", className)}
-      >
-        <PlainTextPlugin
-          ErrorBoundary={LexicalErrorBoundary}
-          contentEditable=<ContentEditable
-            role="textbox"
-            aria-label={placeholder}
-            aria-description={commandHint || undefined}
-            aria-multiline={false}
-            spellCheck={false}
-            tabIndex={disabled ? -1 : 0}
-            data-slot="chat-input"
-            style={{
-              color: commandPrefix
-                ? getNotificationColors(
-                    CHAT_COMMAND_COLOR_KEYS[commandPrefix.mode],
-                    true,
-                  ).text
-                : undefined,
-            }}
-            className={cn(
-              "ll:block ll:content-center ll:h-full ll:w-full ll:min-w-0 ll:overflow-x-auto ll:overflow-y-hidden ll:px-1 ll:py-0 ll:text-foreground ll:caret-white ll:cursor-text ll:outline-none ll:whitespace-pre ll:[&>p]:m-0",
-              TEXT_SIZE_CLASS_NAMES[size],
-              disabled && "ll:cursor-not-allowed ll:opacity-50",
-            )}
-            onMouseDown={(event) => {
-              event.stopPropagation();
-            }}
-            onInput={(event) => {
-              event.stopPropagation();
-            }}
-            onKeyDown={(event) => {
-              event.stopPropagation();
-              onKeyDown?.(event);
-            }}
-            onKeyUp={(event) => {
-              event.stopPropagation();
-            }}
-            onPaste={(event) => {
-              event.stopPropagation();
-            }}
-            onCut={(event) => {
-              event.stopPropagation();
-            }}
-          />
-          placeholder=<span
-            aria-hidden
-            className={cn(
-              "ll:pointer-events-none ll:absolute ll:left-1 ll:top-1/2 ll:-translate-y-1/2 ll:text-gray-500",
-              TEXT_SIZE_CLASS_NAMES[size],
-            )}
-          >
-            {commandHint || placeholder}
-          </span>
+    <div
+      className={cn("ll:relative ll:h-full ll:w-full ll:min-w-0", className)}
+    >
+      {hasMention ? (
+        <ChatInputMentionOverlay
+          ref={attachOverlayText}
+          className={cn(
+            TEXT_SIZE_CLASS_NAMES[size],
+            disabled && "ll:opacity-50",
+          )}
+          color={commandColor}
+          segments={segments}
         />
-        <HistoryPlugin />
-        <EditorRefPlugin editorRef={lexicalEditorRef} />
-        <ChatInputConstraintsPlugin />
-        <ChatInputTokensPlugin mentionContext={mentionContext} />
-        {autoFocus && <AutoFocusPlugin defaultSelection="rootEnd" />}
-        <ChatInputEditorPlugin
-          caretIndex={toEditorCaret(caretIndex)}
-          disabled={disabled}
-          hiddenPrefix={hiddenPrefix}
-          message={message.slice(hiddenPrefix.length)}
-          onChange={(nextText, nextCaretIndex) => {
-            onChange(
-              `${hiddenPrefix}${nextText}`,
-              nextCaretIndex + hiddenPrefix.length,
-            );
-          }}
-          onCaretChange={(nextCaretIndex) => {
-            onCaretChange(nextCaretIndex + hiddenPrefix.length);
-          }}
-          onBackspaceAtStart={
-            hiddenPrefix
-              ? () => onChange(message.slice(hiddenPrefix.length), 0)
-              : undefined
-          }
-        />
-      </div>
-    </LexicalComposer>
+      ) : null}
+      <input
+        ref={attachInput}
+        type="text"
+        aria-label={placeholder}
+        aria-description={commandHint || undefined}
+        aria-disabled={disabled || undefined}
+        autoComplete="off"
+        spellCheck={false}
+        readOnly={disabled}
+        tabIndex={disabled ? -1 : 0}
+        maxLength={CHAT_INPUT_MAX_LENGTH}
+        data-slot="chat-input"
+        value={text}
+        style={{ color: hasMention ? "transparent" : commandColor }}
+        className={cn(
+          "ll:relative ll:block ll:h-full ll:w-full ll:min-w-0 ll:border-0 ll:bg-transparent ll:px-1 ll:py-0 ll:text-foreground ll:caret-white ll:cursor-text ll:outline-none",
+          TEXT_SIZE_CLASS_NAMES[size],
+          disabled && "ll:cursor-not-allowed ll:opacity-50",
+        )}
+        onChange={handleChange}
+        onSelect={handleSelect}
+        onScroll={alignOverlay}
+        onMouseDown={stopPropagation}
+        onInput={stopPropagation}
+        onKeyDown={handleKeyDown}
+        onKeyUp={stopPropagation}
+        onPaste={handlePaste}
+        onCut={stopPropagation}
+      />
+      {text ? null : (
+        <span
+          aria-hidden
+          className={cn(
+            "ll:pointer-events-none ll:absolute ll:left-1 ll:top-1/2 ll:-translate-y-1/2 ll:text-gray-500",
+            TEXT_SIZE_CLASS_NAMES[size],
+          )}
+        >
+          {commandHint || placeholder}
+        </span>
+      )}
+    </div>
   );
 };

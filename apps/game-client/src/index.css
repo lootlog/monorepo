@@ -12,7 +12,7 @@
  * shadcn's versions of these variants also accept Radix's `data-state`
  * spelling. Two alternatives make a stacked variant (`data-active:hover:`)
  * compile to a multi-argument `:is()` subject that the browser tries against
- * every game element. Base UI and Lootlog only set the attribute itself.
+ * every game element. Lootlog only sets the attribute itself.
  */
 @custom-variant data-active (&:where([data-active]:not([data-active="false"])));
 @custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
@@ -95,11 +95,9 @@
 }
 
 /*
- * Base UI hides the native scrollbar of a ScrollArea viewport with a hoisted
- * inline <style>, which the game page does not always apply. Without it the
- * `overflow: scroll` viewport reserves a native track and every list under
- * the bag ends short of the strips above it. Own the rule here so it ships
- * with the rest of the stylesheet on every installation method.
+ * A ScrollArea viewport draws its own overlay scrollbars. Without this rule
+ * the `overflow: scroll` viewport reserves a native track and every list
+ * under the bag ends short of the strips above it.
  */
 .ll-scroll-area-viewport {
   scrollbar-width: none;

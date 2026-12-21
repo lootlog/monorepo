@@ -28,7 +28,7 @@ describe("ChatInput mentions", () => {
 
     await user.keyboard("{Enter}");
 
-    expect(editor.textContent).toBe("@Raid Team ");
+    expect(editor.value).toBe("@Raid Team ");
     expect(sendRequest).not.toHaveBeenCalled();
   });
 
@@ -41,14 +41,14 @@ describe("ChatInput mentions", () => {
     await user.paste("@ra");
 
     await user.keyboard("{Tab}");
-    expect(editor.textContent).toBe("@Raid Team ");
+    expect(editor.value).toBe("@Raid Team ");
     expect(sendRequest).not.toHaveBeenCalled();
 
     await user.keyboard("{Tab}");
-    expect(editor.textContent).toBe("@Raider ");
+    expect(editor.value).toBe("@Raider ");
 
     await user.keyboard("{Tab}");
-    expect(editor.textContent).toBe("@Raid Team ");
+    expect(editor.value).toBe("@Raid Team ");
   });
 
   it("supports keyboard navigation, colored overlay for resolved mentions, and resets dismissed suggestions after the query changes", async () => {
@@ -60,7 +60,7 @@ describe("ChatInput mentions", () => {
     await user.paste("hej @ra");
 
     await user.keyboard("{ArrowDown}{Enter}");
-    expect(editor.textContent).toBe("hej @Raider ");
+    expect(editor.value).toBe("hej @Raider ");
 
     firstRender.unmount();
 
@@ -176,13 +176,13 @@ describe("ChatInput mentions", () => {
     await user.click(editor);
     await user.paste("@Raider ");
 
-    const mention = editor.querySelector("[data-chat-mention='raider']");
+    const mention = document.querySelector("[data-chat-mention='raider']");
 
     expect(mention).toHaveTextContent("@Raider");
 
     await user.keyboard("{Control>}{Backspace}{/Control}");
     await waitFor(() => {
-      expect(editor.textContent).toBe("");
+      expect(editor.value).toBe("");
     });
 
     await user.paste("@ra");

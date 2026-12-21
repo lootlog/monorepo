@@ -1,8 +1,9 @@
-import type { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import type { TooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { createContext, useContext } from "react";
 
-export const TimerTooltipContext =
-  createContext<BaseTooltip.Handle<string> | null>(null);
+export const TimerTooltipContext = createContext<TooltipHandle<string> | null>(
+  null,
+);
 
 export const useTimerTooltipHandle = () => {
   const handle = useContext(TimerTooltipContext);

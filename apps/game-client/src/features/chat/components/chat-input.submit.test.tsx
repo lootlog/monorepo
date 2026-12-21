@@ -38,7 +38,7 @@ describe("ChatInput submission", () => {
       }),
     );
     await waitFor(() => expect(editor).toHaveAttribute("tabindex", "0"));
-    expect(editor.textContent).toBe("");
+    expect(editor.value).toBe("");
   });
 
   it("retains the notification draft without posting chat after a 429 response", async () => {
@@ -59,7 +59,7 @@ describe("ChatInput submission", () => {
         "Wysyłasz zbyt szybko. Spróbuj ponownie za chwilę.",
       ),
     );
-    expect(editor.textContent).toBe("alarm");
+    expect(editor.value).toBe("alarm");
     expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe("!alarm");
   });
 
@@ -120,7 +120,7 @@ describe("ChatInput submission", () => {
     expect(screen.queryByText("Wyczyścić czat?")).not.toBeInTheDocument();
     await waitFor(() => expect(editor).toHaveFocus());
     expect(clearRequest).not.toHaveBeenCalled();
-    expect(editor.textContent?.trim()).toBe("/clr");
+    expect(editor.value.trim()).toBe("/clr");
 
     await user.keyboard("{Enter}");
     await user.click(screen.getByRole("button", { name: "Wyczyść" }));
@@ -132,7 +132,7 @@ describe("ChatInput submission", () => {
       );
     });
     expect(chatInputFixture.queryClient.getQueryData(chatQueryKey)).toEqual([]);
-    expect(editor.textContent).toBe("");
+    expect(editor.value).toBe("");
     expect(screen.queryByText("Wyczyścić czat?")).not.toBeInTheDocument();
   });
 
@@ -179,7 +179,7 @@ describe("ChatInput submission", () => {
     await waitFor(() => {
       expect(editor).toHaveFocus();
     });
-    expect(editor.textContent).toBe("");
+    expect(editor.value).toBe("");
   });
 
   it("preserves the draft and restores focus after a send error", async () => {
@@ -201,6 +201,6 @@ describe("ChatInput submission", () => {
     expect(chatInputFixture.messages).toContain(
       "Nie udało się wysłać wiadomości na czat",
     );
-    expect(editor.textContent).toBe("hello");
+    expect(editor.value).toBe("hello");
   });
 });

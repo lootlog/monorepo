@@ -116,31 +116,20 @@ export const render = (ui: ReactElement) => {
 };
 
 export const getEditor = () => {
-  return screen.getByRole("textbox", { name: "Wiadomość…" });
+  return screen.getByRole<HTMLInputElement>("textbox", { name: "Wiadomość…" });
 };
 
-export const setPlainEditorSelection = ({
+export const setEditorSelection = ({
   editor,
   end,
   start,
 }: {
-  editor: HTMLElement;
+  editor: HTMLInputElement;
   end?: number;
   start: number;
 }) => {
-  const textNode = editor.querySelector("[data-lexical-text]")?.firstChild;
-  const selection = document.getSelection();
-
-  if (!(textNode instanceof Text) || !selection) {
-    throw new Error("Expected a plain text Lexical node");
-  }
-
-  const range = document.createRange();
-  range.setStart(textNode, start);
-  range.setEnd(textNode, end ?? start);
-  selection.removeAllRanges();
-  selection.addRange(range);
-  fireEvent(document, new Event("selectionchange"));
+  editor.setSelectionRange(start, end ?? start);
+  fireEvent.select(editor);
 };
 
 export const createSentMessageResponse = (): ChatMessageResponseDto => ({

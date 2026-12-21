@@ -1,4 +1,4 @@
-import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
+import { ScrollAreaScrollbar } from "./primitives/scroll-area-primitive";
 import { cn } from "cn";
 
 const scrollbarClassName =
@@ -13,17 +13,15 @@ export function ScrollBar({
   orientation?: "vertical" | "horizontal";
 }) {
   return (
-    <BaseScrollArea.Scrollbar
+    <ScrollAreaScrollbar
       orientation={orientation}
+      thumbClassName={thumbClassName}
       className={cn(
         scrollbarClassName,
         orientation === "vertical"
           ? "ll:my-1 ll:mr-1 ll:h-[calc(100%-0.5rem)] ll:w-1"
           : "ll:mx-1 ll:mb-px ll:h-1 ll:w-[calc(100%-0.5rem)] ll:flex-col",
       )}
-      onPointerDown={(event) => event.stopPropagation()}
-    >
-      <BaseScrollArea.Thumb className={thumbClassName} />
-    </BaseScrollArea.Scrollbar>
+    />
   );
 }

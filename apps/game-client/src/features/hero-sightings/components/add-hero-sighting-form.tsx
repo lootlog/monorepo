@@ -24,7 +24,7 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
     isPending,
     targets,
     targetsStatus,
-    register,
+    field,
     errors,
     suggestedHeroes,
     suggestions,
@@ -35,7 +35,7 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
     onSubmit,
   } = useAddHeroSightingForm(props);
 
-  const nameField = register("name");
+  const nameField = field("name");
 
   return (
     <form
@@ -57,13 +57,10 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
               aria-describedby="heroNameHint"
               {...nameField}
               onChange={(event) => {
-                void nameField.onChange(event);
+                nameField.onChange(event);
                 suggestions.open();
               }}
-              onBlur={(event) => {
-                void nameField.onBlur(event);
-                suggestions.closeAfterBlur();
-              }}
+              onBlur={suggestions.closeAfterBlur}
               onPaste={handleNamePaste}
               onKeyDown={handleNameKeyDown}
             />
@@ -82,7 +79,7 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
                 </>
               )}
             />
-            <FormFieldError message={errors.name?.message} />
+            <FormFieldError message={errors.name} />
             <p id="heroNameHint" className={cn(hintClassName, "ll:mt-1")}>
               {t("addForm.pasteHint")}
             </p>
@@ -101,9 +98,9 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
               autoComplete="off"
               inputMode="numeric"
               placeholder={t("addForm.lvlPlaceholder")}
-              {...register("lvl")}
+              {...field("lvl")}
             />
-            <FormFieldError message={errors.lvl?.message} />
+            <FormFieldError message={errors.lvl} />
           </div>
 
           <div className="ll:w-full">
@@ -114,9 +111,9 @@ export function AddHeroSightingForm(props: AddHeroSightingFormProps) {
               id="heroMapName"
               autoComplete="off"
               placeholder={t("addForm.mapPlaceholder")}
-              {...register("mapName")}
+              {...field("mapName")}
             />
-            <FormFieldError message={errors.mapName?.message} />
+            <FormFieldError message={errors.mapName} />
           </div>
 
           <p className={hintClassName} role="status">

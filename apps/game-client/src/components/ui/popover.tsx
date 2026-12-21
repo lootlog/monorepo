@@ -1,95 +1,158 @@
-import { Popover as BasePopover } from "@base-ui/react/popover";
 import * as React from "react";
 import { cn } from "cn";
-import { getLootlogPortalContainer } from "./theme-boundary";
+import type { FloatingAnchor } from "./primitives/floating";
+import {
+  FloatingPopup,
+  type FloatingPopupProps,
+} from "./primitives/floating-popup";
+import {
+  requestOpenChange,
+  type OpenChangeHandler,
+  type OpenChangeReason,
+} from "./primitives/open-change";
+import { applyRefs, Slot, type SlotProps } from "./primitives/slot";
 
-function Popover(props: BasePopover.Root.Props) {
-  return <BasePopover.Root {...props} />;
-}
-
-type PopoverTriggerProps = Omit<BasePopover.Trigger.Props, "render"> & {
-  asChild?: boolean;
+type PopoverState = {
+  open: boolean;
+  triggerRef: React.RefObject<HTMLElement | null>;
+  setOpen: (open: boolean, reason: OpenChangeReason, event: Event) => void;
 };
 
-function PopoverTrigger({ asChild, children, ...props }: PopoverTriggerProps) {
-  if (asChild && React.isValidElement(children)) {
-    return (
-      <BasePopover.Trigger
-        data-slot="popover-trigger"
-        render={children}
-        {...props}
-      />
-    );
-  }
+const PopoverContext = React.createContext<PopoverState | null>(null);
+
+const usePopover = () => {
+  const popover = React.useContext(PopoverContext);
+
+  if (!popover) throw new Error("Popover parts must be inside <Popover>");
+
+  return popover;
+};
+
+type PopoverProps = {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: OpenChangeHandler;
+  children?: React.ReactNode;
+};
+
+function Popover({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: PopoverProps) {
+  const [ownOpen, setOwnOpen] = React.useState(defaultOpen);
+  const triggerRef = React.useRef<HTMLElement>(null);
 
   return (
-    <BasePopover.Trigger data-slot="popover-trigger" {...props}>
+    <PopoverContext.Provider
+      // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
+      value={{
+        open: open ?? ownOpen,
+        triggerRef,
+        setOpen: (next, reason, event) => {
+          if (requestOpenChange(onOpenChange, next, reason, event)) {
+            setOwnOpen(next);
+          }
+        },
+      }}
+    >
       {children}
-    </BasePopover.Trigger>
+    </PopoverContext.Provider>
   );
 }
 
-type PopoverPositioningProps = Pick<
-  BasePopover.Positioner.Props,
-  | "align"
-  | "alignOffset"
-  | "anchor"
-  | "collisionAvoidance"
-  | "collisionBoundary"
-  | "collisionPadding"
-  | "side"
-  | "sideOffset"
->;
+type PopoverTriggerProps = React.ComponentProps<"button"> & {
+  asChild?: boolean;
+};
 
-type PopoverContentProps = BasePopover.Popup.Props & PopoverPositioningProps;
+function PopoverTrigger({
+  asChild,
+  children,
+  ref,
+  onClick,
+  ...props
+}: PopoverTriggerProps) {
+  const { open, setOpen, triggerRef } = usePopover();
+
+  const triggerProps = {
+    "data-slot": "popover-trigger",
+    "aria-expanded": open,
+    "aria-haspopup": "dialog" as const,
+    "data-popup-open": open ? "" : undefined,
+    ...props,
+    ref: (element: HTMLElement | null) =>
+      applyRefs<HTMLElement>(element, triggerRef, ref),
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      setOpen(!open, "trigger-press", event.nativeEvent);
+    },
+  };
+
+  if (asChild && React.isValidElement<SlotProps>(children)) {
+    return <Slot element={children} {...triggerProps} />;
+  }
+
+  return (
+    <button type="button" {...triggerProps}>
+      {children}
+    </button>
+  );
+}
+
+type PopoverAnchor =
+  | FloatingAnchor
+  | React.RefObject<FloatingAnchor | null>
+  | null;
+
+type PopoverContentProps = Omit<
+  FloatingPopupProps,
+  "open" | "getAnchor" | "getTrigger" | "onDismiss" | "positionerClassName"
+> & {
+  anchor?: PopoverAnchor;
+};
+
+const resolveAnchor = (anchor: PopoverAnchor | undefined) =>
+  anchor && "current" in anchor ? anchor.current : anchor;
 
 function PopoverContent({
   align = "center",
-  alignOffset,
   anchor,
   children,
   className,
-  collisionAvoidance,
-  collisionBoundary,
   collisionPadding = 8,
-  side,
   sideOffset = 8,
   ...props
 }: PopoverContentProps) {
+  const { open, setOpen, triggerRef } = usePopover();
+
   return (
-    <BasePopover.Portal container={getLootlogPortalContainer()}>
-      <BasePopover.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        anchor={anchor}
-        className="ll:z-[500]"
-        collisionAvoidance={collisionAvoidance}
-        collisionBoundary={collisionBoundary}
-        collisionPadding={collisionPadding}
-        side={side}
-        sideOffset={sideOffset}
-      >
-        <BasePopover.Popup
-          data-slot="popover-content"
-          className={cn(
-            "ll:bg-black ll:border ll:border-white/50 ll:shadow-[2px_2px_3px_3px_rgba(12,13,13,0.4)] ll:text-popover-foreground ll:animate-in ll:fade-in-0 ll:zoom-in-95 ll:data-[ending-style]:animate-out ll:data-[ending-style]:fade-out-0 ll:data-[ending-style]:zoom-out-95 ll:data-[side=bottom]:slide-in-from-top-2 ll:data-[side=left]:slide-in-from-right-2 ll:data-[side=right]:slide-in-from-left-2 ll:data-[side=top]:slide-in-from-bottom-2 ll:z-[500] ll:origin-(--transform-origin) ll:rounded-lg ll:p-2 ll:outline-hidden",
-            className,
-          )}
-          {...props}
-        >
-          {children}
-        </BasePopover.Popup>
-      </BasePopover.Positioner>
-    </BasePopover.Portal>
+    <FloatingPopup
+      open={open}
+      getAnchor={() => resolveAnchor(anchor) ?? triggerRef.current}
+      getTrigger={() => triggerRef.current}
+      onDismiss={(reason, event) => setOpen(false, reason, event)}
+      positionerClassName="ll:z-[500]"
+      align={align}
+      collisionPadding={collisionPadding}
+      sideOffset={sideOffset}
+      role="dialog"
+      data-slot="popover-content"
+      className={cn(
+        "ll:bg-black ll:border ll:border-white/50 ll:shadow-[2px_2px_3px_3px_rgba(12,13,13,0.4)] ll:text-popover-foreground ll:animate-in ll:fade-in-0 ll:zoom-in-95 ll:data-[ending-style]:animate-out ll:data-[ending-style]:fade-out-0 ll:data-[ending-style]:zoom-out-95 ll:data-[side=bottom]:slide-in-from-top-2 ll:data-[side=left]:slide-in-from-right-2 ll:data-[side=right]:slide-in-from-left-2 ll:data-[side=top]:slide-in-from-bottom-2 ll:z-[500] ll:origin-(--transform-origin) ll:rounded-lg ll:p-2 ll:outline-hidden",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </FloatingPopup>
   );
 }
 
 export { Popover, PopoverTrigger, PopoverContent };
 
 export const preservePopoverOnMenuPress =
-  (
-    onOpenChange: NonNullable<BasePopover.Root.Props["onOpenChange"]>,
-  ): NonNullable<BasePopover.Root.Props["onOpenChange"]> =>
+  (onOpenChange: OpenChangeHandler): OpenChangeHandler =>
   (open, details) => {
     if (
       !open &&

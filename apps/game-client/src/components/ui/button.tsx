@@ -1,7 +1,7 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactElement } from "react";
+import { Slot, type SlotProps } from "./primitives/slot";
 import { Spinner } from "@/components/ui/spinner";
 
 export const LINK_CLASS_NAME =
@@ -58,9 +58,10 @@ const buttonVariants = cva(
   },
 );
 
-type ButtonProps = ComponentProps<typeof ButtonPrimitive> &
+type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     loading?: boolean;
+    render?: ReactElement<SlotProps>;
   };
 
 export const Button = ({
@@ -71,6 +72,7 @@ export const Button = ({
   disabled,
   children,
   onMouseDown,
+  render,
   ...props
 }: ButtonProps) => {
   const handleMouseDown: ButtonProps["onMouseDown"] = (event) => {
@@ -78,33 +80,35 @@ export const Button = ({
     onMouseDown?.(event);
   };
 
+  const buttonProps = {
+    "data-slot": "button",
+    "data-variant": variant ?? "default",
+    className: cn(
+      buttonVariants({ variant, size }),
+      loading && "ll:relative",
+      className,
+    ),
+    onMouseDown: handleMouseDown,
+    ...props,
+    "aria-busy": loading || props["aria-busy"],
+    children: loading ? (
+      <>
+        <span
+          aria-hidden
+          className="ll:absolute ll:inset-0 ll:flex ll:items-center ll:justify-center ll:animate-in ll:fade-in-0 ll:duration-150"
+        >
+          <Spinner />
+        </span>
+        <span className="ll:contents ll:invisible">{children}</span>
+      </>
+    ) : (
+      children
+    ),
+  };
+
+  if (render) return <Slot element={render} {...buttonProps} />;
+
   return (
-    <ButtonPrimitive
-      data-slot="button"
-      data-variant={variant ?? "default"}
-      className={cn(
-        buttonVariants({ variant, size }),
-        loading && "ll:relative",
-        className,
-      )}
-      onMouseDown={handleMouseDown}
-      {...props}
-      disabled={disabled || loading}
-      aria-busy={loading || props["aria-busy"]}
-    >
-      {loading ? (
-        <>
-          <span
-            aria-hidden
-            className="ll:absolute ll:inset-0 ll:flex ll:items-center ll:justify-center ll:animate-in ll:fade-in-0 ll:duration-150"
-          >
-            <Spinner />
-          </span>
-          <span className="ll:contents ll:invisible">{children}</span>
-        </>
-      ) : (
-        children
-      )}
-    </ButtonPrimitive>
+    <button type="button" {...buttonProps} disabled={disabled || loading} />
   );
 };

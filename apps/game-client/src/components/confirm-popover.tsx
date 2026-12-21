@@ -1,5 +1,4 @@
-import { Popover as BasePopover } from "@base-ui/react/popover";
-import { type ComponentProps, type ReactElement, useRef } from "react";
+import { type ComponentProps, type ReactElement, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +43,8 @@ export const ConfirmPopover = ({
 }: ConfirmPopoverProps) => {
   const { t } = useTranslation("common");
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   return (
     <Popover
@@ -58,6 +59,8 @@ export const ConfirmPopover = ({
         side={side}
         align={align}
         role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         className="ll:w-64"
         initialFocus={cancelRef}
         finalFocus={finalFocus}
@@ -73,13 +76,19 @@ export const ConfirmPopover = ({
       >
         <div className="ll:flex ll:flex-col ll:gap-2">
           <div className="ll:flex ll:flex-col ll:gap-1">
-            <BasePopover.Title className="ll:m-0 ll:text-xs ll:font-semibold ll:text-popover-foreground">
+            <h2
+              id={titleId}
+              className="ll:m-0 ll:text-xs ll:font-semibold ll:text-popover-foreground"
+            >
               {title}
-            </BasePopover.Title>
+            </h2>
             {description ? (
-              <BasePopover.Description className="ll:m-0 ll:text-[11px] ll:text-muted-foreground">
+              <p
+                id={descriptionId}
+                className="ll:m-0 ll:text-[11px] ll:text-muted-foreground"
+              >
                 {description}
-              </BasePopover.Description>
+              </p>
             ) : null}
           </div>
           <div className="ll:flex ll:justify-end ll:gap-2">

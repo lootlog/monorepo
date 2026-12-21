@@ -1,5 +1,9 @@
 import { cn } from "cn";
-import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
+import {
+  ScrollAreaContent,
+  ScrollAreaRoot,
+  ScrollAreaViewport,
+} from "@/components/ui/primitives/scroll-area-primitive";
 import { MessageScroller } from "@shadcn/react/message-scroller";
 import type { ComponentType, ReactElement, ReactNode, RefObject } from "react";
 import { ScrollToLatestButton } from "@/components/common/scroll-to-latest-button";
@@ -38,13 +42,13 @@ export const ChatTranscriptViewport = ({
     useTranscriptFollow(viewport);
 
   return (
-    <BaseScrollArea.Root
+    <ScrollAreaRoot
       render=<MessageScroller.Root />
       className="ll:relative ll:flex ll:size-full ll:min-h-0 ll:flex-col ll:overflow-hidden"
     >
       {empty}
       {overlay}
-      <BaseScrollArea.Viewport
+      <ScrollAreaViewport
         render=<MessageScroller.Viewport
           preserveScrollOnPrepend={preserveScrollOnPrepend}
         />
@@ -67,7 +71,7 @@ export const ChatTranscriptViewport = ({
         onWheel={resumeOnWheel}
       >
         <Popups>
-          <BaseScrollArea.Content
+          <ScrollAreaContent
             render=<MessageScroller.Content />
             role="list"
             aria-live="off"
@@ -75,11 +79,11 @@ export const ChatTranscriptViewport = ({
             style={getChatDensityStyle(fontScalePercent)}
           >
             {children}
-          </BaseScrollArea.Content>
+          </ScrollAreaContent>
         </Popups>
-      </BaseScrollArea.Viewport>
+      </ScrollAreaViewport>
       <ScrollBar />
       <ScrollToLatestButton label={latestLabel} />
-    </BaseScrollArea.Root>
+    </ScrollAreaRoot>
   );
 };
