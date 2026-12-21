@@ -745,7 +745,7 @@ it("restores hidden gatherings through the gatherings menu and keeps new IDs and
   await user.click(screen.getByRole("button", { name: "Ukryj zbiórkę" }));
   expect(screen.queryByRole("button", { name: "Zgłoś się" })).toBeNull();
   expect(screen.getByRole("textbox", { name: "Wiadomość…" })).toBe(editor);
-  expect(editor).toHaveTextContent("Keep this draft");
+  expect(editor).toHaveValue("Keep this draft");
 
   act(() =>
     setTestRuntimeGame({
@@ -803,7 +803,7 @@ it("restores hidden gatherings through the gatherings menu and keeps new IDs and
   );
   expandGatherings();
   expect(await screen.findByText("Original gathering")).toBeVisible();
-  expect(editor).toHaveTextContent("Keep this draft");
+  expect(editor).toHaveValue("Keep this draft");
   expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe(
     "Keep this draft",
   );
@@ -958,17 +958,17 @@ it.each([
 it("preserves the editor focus, draft and caret while gatherings appear, change and disappear", async () => {
   const user = userEvent.setup();
   const harness = await setup();
-  const editor = screen.getByRole("textbox", { name: "Wiadomość…" });
+
+  const editor = screen.getByRole<HTMLInputElement>("textbox", {
+    name: "Wiadomość…",
+  });
+
   await user.click(editor);
   await user.paste("Keep this draft");
-  const textNode = editor.querySelector("[data-lexical-text]")?.firstChild;
-  const selection = document.getSelection();
 
-  if (!(textNode instanceof Text) || !selection)
-    throw new Error("Expected editor text selection");
   act(() => {
-    selection.setBaseAndExtent(textNode, 4, textNode, 4);
-    fireEvent(document, new Event("selectionchange"));
+    editor.setSelectionRange(4, 4);
+    fireEvent.select(editor);
   });
 
   const gathering = createGathering();
@@ -991,9 +991,8 @@ it("preserves the editor focus, draft and caret while gatherings appear, change 
   );
   expect(screen.getByRole("textbox", { name: "Wiadomość…" })).toBe(editor);
   expect(editor).toHaveFocus();
-  expect(editor).toHaveTextContent("Keep this draft");
-  expect(selection.focusNode).toBe(textNode);
-  expect(selection.focusOffset).toBe(4);
+  expect(editor).toHaveValue("Keep this draft");
+  expect(editor.selectionEnd).toBe(4);
   await user.keyboard("!");
   expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe(
     "Keep! this draft",

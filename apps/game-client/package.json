@@ -34,10 +34,7 @@
     "zip:extension:production:firefox": "bun extension/build.ts zip production firefox"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "catalog:",
-    "@lexical/react": "catalog:",
-    "@lexical/utils": "catalog:",
     "@lootlog/battle-processor": "workspace:*",
     "@lootlog/battle-ui": "workspace:*",
     "@lootlog/changelog": "workspace:*",
@@ -56,7 +53,6 @@
     "effect": "catalog:",
     "es-toolkit": "catalog:",
     "i18next": "^27.2.11",
-    "lexical": "catalog:",
     "lucide-react": "^1.89.0",
     "react": "catalog:",
     "react-dom": "catalog:",

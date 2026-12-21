@@ -1,4 +1,4 @@
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { createTooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { SharedContextMenu } from "@/components/common/shared-context-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import type { ChatMessageResponseDtoCharacterData as ChatCharacter } from "@lootlog/client/main";
@@ -18,8 +18,8 @@ export const ChatTranscriptPopups = ({
   children,
 }: ChatTranscriptPopupsProps) => {
   const [popups] = useState(() => ({
-    characterTooltip: BaseTooltip.createHandle<ChatCharacter>(),
-    npcTooltip: BaseTooltip.createHandle<ChatNpcTooltipPayload>(),
+    characterTooltip: createTooltipHandle<ChatCharacter>(),
+    npcTooltip: createTooltipHandle<ChatNpcTooltipPayload>(),
   }));
 
   return (

@@ -197,7 +197,7 @@ describe("ChatAppearanceSettingsForm", () => {
     ).toBe(100);
     expect(patchRequest).not.toHaveBeenCalled();
 
-    fireEvent.pointerUp(document, {
+    fireEvent.pointerUp(sliderControl, {
       button: 0,
       clientX: 0,
       clientY: 4,

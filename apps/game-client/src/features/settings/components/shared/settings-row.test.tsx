@@ -24,6 +24,6 @@ describe("SettingsRow description", () => {
 
     await user.click(screen.getByText("Łączy timery w jeden zbiorczy."));
 
-    expect(onCheckedChange).toHaveBeenCalledWith(false, expect.any(Object));
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 });

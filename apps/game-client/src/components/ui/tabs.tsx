@@ -1,22 +1,48 @@
-import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import { focusSiblingOnArrow } from "./primitives/roving";
+import { createContext, useContext, type ComponentProps } from "react";
+
+type TabsOrientation = "horizontal" | "vertical";
+
+const TabsContext = createContext<{
+  orientation: TabsOrientation;
+  value: string | undefined;
+  onValueChange: (value: string) => void;
+}>({ orientation: "horizontal", value: undefined, onValueChange: () => {} });
+
+type TabsProps = Omit<ComponentProps<"div">, "onChange"> & {
+  orientation?: TabsOrientation;
+  value?: string;
+  onValueChange?: (value: string) => void;
+};
 
 function Tabs({
   className,
   orientation = "horizontal",
+  value,
+  onValueChange,
   ...props
-}: BaseTabs.Root.Props) {
+}: TabsProps) {
   return (
-    <BaseTabs.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn(
-        "ll:group/tabs ll:flex ll:gap-2 ll:data-horizontal:flex-col",
-        className,
-      )}
-      {...props}
-    />
+    <TabsContext.Provider
+      // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
+      value={{
+        orientation,
+        value,
+        onValueChange: (next) => onValueChange?.(next),
+      }}
+    >
+      <div
+        data-slot="tabs"
+        data-orientation={orientation}
+        className={cn(
+          "ll:group/tabs ll:flex ll:gap-2 ll:data-horizontal:flex-col",
+          className,
+        )}
+        {...props}
+      />
+    </TabsContext.Provider>
   );
 }
 
@@ -39,21 +65,43 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  onKeyDown,
   ...props
-}: BaseTabs.List.Props & VariantProps<typeof tabsListVariants>) {
+}: ComponentProps<"div"> & VariantProps<typeof tabsListVariants>) {
+  const { orientation } = useContext(TabsContext);
+
   return (
-    <BaseTabs.List
+    <div
+      role="tablist"
       data-slot="tabs-list"
       data-variant={variant}
+      data-orientation={orientation}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        focusSiblingOnArrow(event, '[role="tab"]:not(:disabled)');
+      }}
     />
   );
 }
 
-function TabsTrigger({ className, ...props }: BaseTabs.Tab.Props) {
+type TabsTriggerProps = Omit<ComponentProps<"button">, "value"> & {
+  value: string;
+};
+
+function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
+  const tabs = useContext(TabsContext);
+  const active = tabs.value === value;
+
   return (
-    <BaseTabs.Tab
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      tabIndex={active ? 0 : -1}
+      data-active={active ? "" : undefined}
+      data-orientation={tabs.orientation}
       data-slot="tabs-trigger"
       className={cn(
         "ll:relative ll:inline-flex ll:h-full ll:flex-1 ll:items-center ll:justify-center ll:gap-1.5 ll:rounded-sm ll:border-0 ll:bg-transparent ll:px-2 ll:py-0.5 ll:text-[13px] ll:font-semibold ll:whitespace-nowrap ll:text-foreground ll:transition-[color,background-color] ll:duration-150 ll:ease-out ll:group-data-vertical/tabs:w-full ll:group-data-vertical/tabs:justify-start ll:hover:bg-accent/60 ll:hover:text-foreground ll:focus-visible:outline-2 ll:focus-visible:outline-ring ll:disabled:pointer-events-none ll:disabled:opacity-50 ll:aria-disabled:pointer-events-none ll:aria-disabled:opacity-50 ll:data-active:bg-primary ll:data-active:text-primary-foreground ll:data-active:hover:bg-primary/90 ll:data-active:hover:text-primary-foreground ll:[&_svg]:pointer-events-none ll:[&_svg]:shrink-0 ll:[&_svg:not([class*=size-])]:size-3.5 ll-custom-cursor-pointer",
@@ -62,13 +110,27 @@ function TabsTrigger({ className, ...props }: BaseTabs.Tab.Props) {
         className,
       )}
       {...props}
+      onClick={(event) => {
+        props.onClick?.(event);
+        tabs.onValueChange(value);
+      }}
     />
   );
 }
 
-function TabsContent({ className, ...props }: BaseTabs.Panel.Props) {
+function TabsContent({
+  className,
+  value,
+  ...props
+}: ComponentProps<"div"> & { value: string }) {
+  const tabs = useContext(TabsContext);
+
+  if (tabs.value !== value) return null;
+
   return (
-    <BaseTabs.Panel
+    <div
+      role="tabpanel"
+      data-orientation={tabs.orientation}
       data-slot="tabs-content"
       className={cn("ll:flex-1 ll:outline-none", className)}
       {...props}

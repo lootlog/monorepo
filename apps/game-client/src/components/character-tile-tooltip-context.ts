@@ -1,4 +1,4 @@
-import type { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import type { TooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import type { MargonemCharacter } from "@/api/characters.api";
 import { createContext } from "react";
 
@@ -8,4 +8,4 @@ export type CharacterTileCharacter = Pick<
 >;
 
 export const CharacterTileTooltipContext =
-  createContext<BaseTooltip.Handle<CharacterTileCharacter> | null>(null);
+  createContext<TooltipHandle<CharacterTileCharacter> | null>(null);

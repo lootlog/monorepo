@@ -1,4 +1,4 @@
-import type { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import type { TooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { createContext, useContext, type ComponentProps } from "react";
 import type { OnlinePlayerTooltip } from "./online-player-tooltip";
 
@@ -7,7 +7,7 @@ export type OnlinePlayerTooltipPayload = ComponentProps<
 >;
 
 export const OnlinePlayerTooltipContext =
-  createContext<BaseTooltip.Handle<OnlinePlayerTooltipPayload> | null>(null);
+  createContext<TooltipHandle<OnlinePlayerTooltipPayload> | null>(null);
 
 export const useOnlinePlayerTooltipHandle = () => {
   const handle = useContext(OnlinePlayerTooltipContext);

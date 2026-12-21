@@ -1,5 +1,11 @@
-import { Toggle as BaseToggle } from "@base-ui/react/toggle";
-import { ToggleGroup as BaseToggleGroup } from "@base-ui/react/toggle-group";
+import {
+  ToggleGroupPrimitive,
+  type ToggleGroupPrimitiveProps,
+} from "./primitives/toggle-group-primitive";
+import {
+  TogglePrimitive,
+  type TogglePrimitiveProps,
+} from "./primitives/toggle-primitive";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { toggleVariants } from "@/components/ui/toggle";
@@ -25,23 +31,23 @@ function ToggleGroup<Value extends string>({
   orientation = "horizontal",
   children,
   ...props
-}: BaseToggleGroup.Props<Value> &
+}: ToggleGroupPrimitiveProps<Value> &
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
   }) {
   return (
-    <BaseToggleGroup
+    <ToggleGroupPrimitive
       data-slot="toggle-group"
       data-variant={variant}
       data-size={size}
       data-spacing={spacing}
-      data-orientation={orientation}
       style={{ "--gap": spacing }}
       className={cn(
         "ll:group/toggle-group ll:flex ll:w-fit ll:flex-row ll:items-center ll:gap-[--spacing(var(--gap))] ll:rounded-sm ll:data-vertical:flex-col ll:data-vertical:items-stretch",
         className,
       )}
+      orientation={orientation}
       {...props}
     >
       <ToggleGroupContext.Provider
@@ -50,7 +56,7 @@ function ToggleGroup<Value extends string>({
       >
         {children}
       </ToggleGroupContext.Provider>
-    </BaseToggleGroup>
+    </ToggleGroupPrimitive>
   );
 }
 
@@ -60,11 +66,11 @@ function ToggleGroupItem({
   variant = "default",
   size = "default",
   ...props
-}: BaseToggle.Props & VariantProps<typeof toggleVariants>) {
+}: TogglePrimitiveProps & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext);
 
   return (
-    <BaseToggle
+    <TogglePrimitive
       data-slot="toggle-group-item"
       data-variant={context.variant || variant}
       data-size={context.size || size}
@@ -80,7 +86,7 @@ function ToggleGroupItem({
       {...props}
     >
       {children}
-    </BaseToggle>
+    </TogglePrimitive>
   );
 }
 

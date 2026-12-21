@@ -1,4 +1,4 @@
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { createTooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { SharedContextMenu } from "@/components/common/shared-context-menu";
 import { SharedCharacterTileTooltip } from "@/components/shared-character-tile-tooltip";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
@@ -15,7 +15,7 @@ type OnlinePlayersPopupsProps = {
 
 export const OnlinePlayersPopups = ({ children }: OnlinePlayersPopupsProps) => {
   const [playerTooltip] = useState(() =>
-    BaseTooltip.createHandle<OnlinePlayerTooltipPayload>(),
+    createTooltipHandle<OnlinePlayerTooltipPayload>(),
   );
 
   return (

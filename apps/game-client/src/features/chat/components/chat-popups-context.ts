@@ -1,4 +1,4 @@
-import type { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import type { TooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import type {
   ChatMessageResponseDtoCharacterData as ChatCharacter,
   ChatMessageResponseDtoNpc as ChatNpc,
@@ -12,8 +12,8 @@ export type ChatNpcTooltipPayload = {
 };
 
 type ChatPopups = {
-  characterTooltip: BaseTooltip.Handle<ChatCharacter>;
-  npcTooltip: BaseTooltip.Handle<ChatNpcTooltipPayload>;
+  characterTooltip: TooltipHandle<ChatCharacter>;
+  npcTooltip: TooltipHandle<ChatNpcTooltipPayload>;
 };
 
 export const ChatPopupsContext = createContext<ChatPopups | null>(null);

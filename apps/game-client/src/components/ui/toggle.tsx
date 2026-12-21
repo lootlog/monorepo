@@ -1,4 +1,7 @@
-import { Toggle as BaseToggle } from "@base-ui/react/toggle";
+import {
+  TogglePrimitive,
+  type TogglePrimitiveProps,
+} from "./primitives/toggle-primitive";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
@@ -30,9 +33,9 @@ function Toggle({
   variant = "default",
   size = "default",
   ...props
-}: BaseToggle.Props & VariantProps<typeof toggleVariants>) {
+}: TogglePrimitiveProps & VariantProps<typeof toggleVariants>) {
   return (
-    <BaseToggle
+    <TogglePrimitive
       data-slot="toggle"
       className={cn(toggleVariants({ variant, size, className }))}
       {...props}

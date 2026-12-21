@@ -1,4 +1,4 @@
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { createTooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useState, type ReactNode } from "react";
 import { CharacterTileTooltipContent } from "./character-tile-tooltip-content";
@@ -15,7 +15,7 @@ export const SharedCharacterTileTooltip = ({
   children,
 }: SharedCharacterTileTooltipProps) => {
   const [handle] = useState(() =>
-    BaseTooltip.createHandle<CharacterTileCharacter>(),
+    createTooltipHandle<CharacterTileCharacter>(),
   );
 
   return (

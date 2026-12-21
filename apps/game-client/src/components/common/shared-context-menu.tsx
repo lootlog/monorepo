@@ -1,8 +1,8 @@
-import type { BaseUIEvent } from "@base-ui/react/types";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuTrigger,
+  type ContextMenuTriggerEvent,
 } from "@/components/ui/context-menu";
 import {
   Fragment,
@@ -41,7 +41,9 @@ export const SharedContextMenu = ({ children }: SharedContextMenuProps) => {
 
   if (open && !entry) setOpen(false);
 
-  const selectTarget = (event: BaseUIEvent<SyntheticEvent<HTMLElement>>) => {
+  const selectTarget = (
+    event: ContextMenuTriggerEvent<SyntheticEvent<HTMLElement>>,
+  ) => {
     const target =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>(TARGET_SELECTOR)
@@ -50,14 +52,14 @@ export const SharedContextMenu = ({ children }: SharedContextMenuProps) => {
     const key = target?.getAttribute(SHARED_CONTEXT_MENU_KEY_ATTRIBUTE);
 
     if (!target || !key || !event.currentTarget.contains(target)) {
-      event.preventBaseUIHandler();
+      event.preventMenu();
 
       return;
     }
 
     if (!registry.get(key)) {
       if (event.type === "contextmenu") event.preventDefault();
-      event.preventBaseUIHandler();
+      event.preventMenu();
 
       return;
     }

@@ -7,6 +7,7 @@ import {
   notificationRequest,
   render,
   getEditor,
+  setEditorSelection,
   createSentMessageResponse,
 } from "./chat-input.fixtures";
 import { ChatInput } from "./chat-input";
@@ -30,7 +31,7 @@ describe("ChatInput commands and compose modes", () => {
     await waitFor(() => {
       expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe("/grp ");
     });
-    expect(editor.textContent).toBe("");
+    expect(editor.value).toBe("");
   });
 
   it("hides /grp as soon as it is typed, with the space after it", async () => {
@@ -40,12 +41,12 @@ describe("ChatInput commands and compose modes", () => {
     await user.click(editor);
     await user.paste("/grp");
 
-    expect(editor.textContent).toBe("");
+    expect(editor.value).toBe("");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
 
     await user.paste(" hydra");
 
-    expect(editor.textContent).toBe("hydra");
+    expect(editor.value).toBe("hydra");
     expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe("/grp hydra");
   });
 
@@ -70,8 +71,8 @@ describe("ChatInput commands and compose modes", () => {
     await user.click(editor);
     await user.paste("!alarm");
 
-    expect(editor.textContent).toBe("alarm");
-    expect(document.getSelection()?.focusOffset).toBe("alarm".length);
+    expect(editor.value).toBe("alarm");
+    expect(editor.selectionEnd).toBe("alarm".length);
 
     fireEvent.keyDown(editor, { key: "Enter" });
 
@@ -91,13 +92,7 @@ describe("ChatInput commands and compose modes", () => {
     await user.click(editor);
     await user.paste("!alarm");
 
-    const textNode = editor.querySelector("[data-lexical-text]")?.firstChild;
-    const selection = document.getSelection();
-
-    if (!(textNode instanceof Text) || !selection)
-      throw new Error("Expected text selection");
-    selection.setBaseAndExtent(textNode, 0, textNode, 0);
-    fireEvent(document, new Event("selectionchange"));
+    setEditorSelection({ editor, start: 0 });
     fireEvent.keyDown(editor, { key: "Backspace" });
 
     await waitFor(() => {
@@ -118,7 +113,7 @@ describe("ChatInput commands and compose modes", () => {
     );
 
     expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe("!alarm");
-    expect(editor.textContent).toBe("alarm");
+    expect(editor.value).toBe("alarm");
     await waitFor(() => expect(editor).toHaveFocus());
     expect(
       screen.queryByRole("group", { name: "Tryb wysyłania" }),
@@ -160,7 +155,7 @@ describe("ChatInput commands and compose modes", () => {
     fireEvent.keyDown(editor, { key: "Enter" });
 
     await waitFor(() => expect(notificationRequest).toHaveBeenCalledOnce());
-    await waitFor(() => expect(editor.textContent).toBe(""));
+    await waitFor(() => expect(editor.value).toBe(""));
     expect(
       screen.getByRole("button", { name: "Tryb: Powiadomienie" }),
     ).toBeInTheDocument();
@@ -254,11 +249,11 @@ describe("ChatInput commands and compose modes", () => {
     const editor = getEditor();
     await user.click(editor);
     await user.paste("!alarm");
-    await waitFor(() => expect(editor.textContent).toBe("alarm"));
+    await waitFor(() => expect(editor.value).toBe("alarm"));
 
     await user.keyboard("{Control>}z{/Control}");
 
-    expect(editor.textContent).toBe("alarm");
+    expect(editor.value).toBe("alarm");
     expect(useChatStore.getState().draftsByGuild["guild-1"]).toBe("!alarm");
   });
 });

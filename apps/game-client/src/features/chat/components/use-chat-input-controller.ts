@@ -393,7 +393,6 @@ export function useChatInputController({
     setTabCompletionSession(null);
     setRequestedMentionIndex(-1);
     setIsClearConfirmOpen(false);
-    editorRef.current?.setValue(defaultDraft, defaultDraft.length);
   };
 
   const completeSubmission = () => {

@@ -1,4 +1,4 @@
-import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { createTooltipHandle } from "@/components/ui/primitives/tooltip-handle";
 import { SharedContextMenu } from "@/components/common/shared-context-menu";
 import { Tooltip, TooltipContent } from "@/components/ui/tooltip";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -21,7 +21,7 @@ export const TimerGridPopups = ({
   style,
   timersByKey,
 }: TimerGridPopupsProps) => {
-  const [tooltipHandle] = useState(() => BaseTooltip.createHandle<string>());
+  const [tooltipHandle] = useState(() => createTooltipHandle<string>());
 
   return (
     <TimerTooltipContext.Provider value={tooltipHandle}>

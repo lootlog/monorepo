@@ -1,36 +1,86 @@
-import { Select as BaseSelect } from "@base-ui/react/select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { cn } from "cn";
-import { getLootlogPortalContainer } from "./theme-boundary";
+import {
+  FloatingPopup,
+  type FloatingPopupProps,
+} from "./primitives/floating-popup";
+import { focusRovingItem, rovingItemProps } from "./primitives/roving";
+import { applyRefs } from "./primitives/slot";
 
-const SelectValue = BaseSelect.Value;
+type SelectItemData = { label: React.ReactNode; value: string };
 
-type SelectProps<Value extends string> = Omit<
-  BaseSelect.Root.Props<Value>,
-  "onValueChange"
-> & {
+type SelectState = {
+  open: boolean;
+  disabled: boolean;
+  value: string | undefined;
+  items: SelectItemData[];
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  setOpen: (open: boolean) => void;
+  select: (value: string) => void;
+};
+
+const SelectContext = React.createContext<SelectState | null>(null);
+
+const useSelect = () => {
+  const select = React.useContext(SelectContext);
+
+  if (!select) throw new Error("Select parts must be inside <Select>");
+
+  return select;
+};
+
+type SelectProps<Value extends string> = {
+  value?: Value;
   onValueChange?: (value: Value) => void;
+  open?: boolean;
+  disabled?: boolean;
+  children?: React.ReactNode;
 };
 
 function Select<Value extends string>({
   children,
-  items,
+  value,
   onValueChange,
-  ...props
+  open,
+  disabled = false,
 }: SelectProps<Value>) {
-  const inferredItems = getSelectItems<Value>(children);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
 
   return (
-    <BaseSelect.Root<Value>
-      {...props}
-      items={items ?? inferredItems}
-      onValueChange={(nextValue) => {
-        if (nextValue !== null) onValueChange?.(nextValue);
+    <SelectContext.Provider
+      // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
+      value={{
+        open: open ?? ownOpen,
+        disabled,
+        value,
+        items: getSelectItems(children),
+        triggerRef,
+        setOpen: setOwnOpen,
+        select: (next) => {
+          setOwnOpen(false);
+
+          if (next === value) return;
+
+          // SAFETY: every option rendered inside this select carries one of its Value items.
+          onValueChange?.(next as Value);
+        },
       }}
     >
       {children}
-    </BaseSelect.Root>
+    </SelectContext.Provider>
+  );
+}
+
+function SelectValue({ placeholder }: { placeholder?: React.ReactNode }) {
+  const { items, value } = useSelect();
+  const selected = items.find((item) => item.value === value);
+
+  return (
+    <span data-placeholder={value === undefined ? "" : undefined}>
+      {selected?.label ?? value ?? placeholder}
+    </span>
   );
 }
 
@@ -49,7 +99,7 @@ export const selectGroupLabelClassName =
 export const selectTriggerStripClassName =
   "ll:data-[size=sm]:h-[30px] ll:rounded-none ll:border-x-0 ll:border-y ll:border-separator ll:bg-black/20 ll:hover:bg-black/30 ll:hover:text-foreground ll:focus-visible:border-separator ll:focus-visible:ring-0 ll:focus-visible:outline-2 ll:focus-visible:-outline-offset-2 ll:focus-visible:outline-ring ll:data-[popup-open]:border-separator ll:data-[popup-open]:ring-0 ll:data-[popup-open]:bg-black/30";
 
-type SelectTriggerProps = BaseSelect.Trigger.Props & {
+type SelectTriggerProps = React.ComponentProps<"button"> & {
   size?: "sm" | "default";
   variant?: "default" | "strip";
 };
@@ -60,136 +110,158 @@ const SelectTrigger = ({
   size = "default",
   variant = "default",
   ref,
+  onClick,
+  onKeyDown,
   ...props
-}: SelectTriggerProps) => (
-  <BaseSelect.Trigger
-    ref={ref}
-    data-slot="select-trigger"
-    data-size={size}
-    data-variant={variant}
-    className={cn(
-      selectTriggerClassName,
-      "ll:mobile:min-h-10",
-      variant === "strip" && selectTriggerStripClassName,
-      className,
-    )}
-    {...props}
-  >
-    {children}
-    <BaseSelect.Icon
-      render=<ChevronDown className="ll:size-3.5 ll:opacity-70" />
-    />
-  </BaseSelect.Trigger>
-);
+}: SelectTriggerProps) => {
+  const select = useSelect();
 
-const SelectScrollUpButton = (props: BaseSelect.ScrollUpArrow.Props) => (
-  <BaseSelect.ScrollUpArrow
-    className="ll:flex ll:cursor-default ll:items-center ll:justify-center ll:py-1 ll:text-popover-foreground"
-    {...props}
-  >
-    <ChevronUp className="ll:h-4 ll:w-4" />
-  </BaseSelect.ScrollUpArrow>
-);
+  return (
+    <button
+      ref={(element) => applyRefs<HTMLElement>(element, ref, select.triggerRef)}
+      type="button"
+      role="combobox"
+      aria-haspopup="listbox"
+      aria-expanded={select.open}
+      disabled={select.disabled}
+      data-disabled={select.disabled ? "" : undefined}
+      data-popup-open={select.open ? "" : undefined}
+      data-slot="select-trigger"
+      data-size={size}
+      data-variant={variant}
+      className={cn(
+        selectTriggerClassName,
+        "ll:mobile:min-h-10",
+        variant === "strip" && selectTriggerStripClassName,
+        className,
+      )}
+      {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        select.setOpen(!select.open);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
 
-const SelectScrollDownButton = (props: BaseSelect.ScrollDownArrow.Props) => (
-  <BaseSelect.ScrollDownArrow
-    className="ll:flex ll:cursor-default ll:items-center ll:justify-center ll:py-1 ll:text-popover-foreground"
-    {...props}
-  >
-    <ChevronDown className="ll:h-4 ll:w-4" />
-  </BaseSelect.ScrollDownArrow>
-);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          select.setOpen(true);
+        }
+      }}
+    >
+      {children}
+      <ChevronDown className="ll:size-3.5 ll:opacity-70" />
+    </button>
+  );
+};
 
-type SelectContentProps = BaseSelect.Popup.Props &
-  Pick<
-    BaseSelect.Positioner.Props,
-    | "align"
-    | "alignOffset"
-    | "collisionAvoidance"
-    | "collisionBoundary"
-    | "collisionPadding"
-    | "side"
-    | "sideOffset"
-  > & {
-    position?: "item-aligned" | "popper";
-  };
+const OPTION_SELECTOR = '[role="option"]:not([data-disabled])';
+
+type SelectContentProps = Omit<
+  FloatingPopupProps,
+  "open" | "getAnchor" | "getTrigger" | "onDismiss" | "positionerClassName"
+>;
 
 const SelectContent = ({
-  align,
-  alignOffset,
   children,
   className,
-  collisionAvoidance,
-  collisionBoundary,
   collisionPadding = 8,
-  position = "popper",
-  side,
-  sideOffset,
   ref,
+  onKeyDown,
   ...props
-}: SelectContentProps) => (
-  <BaseSelect.Portal container={getLootlogPortalContainer()}>
-    <BaseSelect.Positioner
-      align={align}
-      alignItemWithTrigger={position === "item-aligned"}
-      alignOffset={alignOffset}
-      collisionAvoidance={collisionAvoidance}
-      collisionBoundary={collisionBoundary}
+}: SelectContentProps) => {
+  const select = useSelect();
+  const popupRef = React.useRef<HTMLDivElement>(null);
+
+  return (
+    <FloatingPopup
+      ref={(element) => applyRefs(element, ref, popupRef)}
+      open={select.open}
+      getAnchor={() => select.triggerRef.current}
+      getTrigger={() => select.triggerRef.current}
+      onDismiss={() => select.setOpen(false)}
+      positionerClassName="ll:z-[500] ll:min-w-[var(--anchor-width)]"
       collisionPadding={collisionPadding}
-      side={side}
-      sideOffset={sideOffset}
-      className="ll:z-[500] ll:min-w-[var(--anchor-width)]"
+      initialFocus={() =>
+        popupRef.current?.querySelector<HTMLElement>(
+          '[role="option"][aria-selected="true"]',
+        ) ?? popupRef.current?.querySelector<HTMLElement>(OPTION_SELECTOR)
+      }
+      role="listbox"
+      data-slot="select-content"
+      className={cn(
+        selectPopupClassName,
+        "ll:data-[side=bottom]:translate-y-1 ll:data-[side=left]:-translate-x-1 ll:data-[side=right]:translate-x-1 ll:data-[side=top]:-translate-y-1 ll:min-w-[var(--anchor-width)] ll:outline-none",
+        className,
+      )}
+      {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+
+        if (!event.defaultPrevented) focusRovingItem(event, OPTION_SELECTOR);
+      }}
     >
-      <BaseSelect.Popup
-        ref={ref}
-        data-slot="select-content"
-        className={cn(
-          selectPopupClassName,
-          position === "popper" &&
-            "ll:data-[side=bottom]:translate-y-1 ll:data-[side=left]:-translate-x-1 ll:data-[side=right]:translate-x-1 ll:data-[side=top]:-translate-y-1 ll:min-w-[var(--anchor-width)]",
-          className,
-        )}
-        {...props}
-      >
-        <SelectScrollUpButton />
-        <BaseSelect.List className="ll:flex ll:w-full ll:min-w-[var(--anchor-width)] ll:flex-col ll:p-1">
-          {children}
-        </BaseSelect.List>
-        <SelectScrollDownButton />
-      </BaseSelect.Popup>
-    </BaseSelect.Positioner>
-  </BaseSelect.Portal>
-);
+      <div className="ll:flex ll:w-full ll:min-w-[var(--anchor-width)] ll:flex-col ll:p-1">
+        {children}
+      </div>
+    </FloatingPopup>
+  );
+};
+
+type SelectItemProps = Omit<React.ComponentProps<"div">, "value"> & {
+  value: string;
+  disabled?: boolean;
+};
 
 const SelectItem = ({
   className,
   children,
-  ref,
+  value,
+  disabled,
   ...props
-}: BaseSelect.Item.Props) => (
-  <BaseSelect.Item
-    ref={ref}
-    className={cn(selectItemClassName, className)}
-    {...props}
-  >
-    <BaseSelect.ItemText className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
-      {children}
-    </BaseSelect.ItemText>
-    <BaseSelect.ItemIndicator
-      render=<span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center" />
-    >
-      <Check className="ll:size-3.5" />
-    </BaseSelect.ItemIndicator>
-  </BaseSelect.Item>
-);
+}: SelectItemProps) => {
+  const select = useSelect();
+  const selected = select.value === value;
 
-function getSelectItems<Value extends string>(children: React.ReactNode) {
-  const items: Array<{ label: React.ReactNode; value: Value }> = [];
+  return (
+    <div
+      role="option"
+      aria-selected={selected}
+      aria-disabled={disabled || undefined}
+      data-selected={selected ? "" : undefined}
+      data-disabled={disabled ? "" : undefined}
+      className={cn(selectItemClassName, className)}
+      {...rovingItemProps}
+      {...props}
+      onClick={() => {
+        if (!disabled) select.select(value);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.currentTarget.click();
+        }
+      }}
+    >
+      <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1.5 ll:truncate">
+        {children}
+      </span>
+      {selected ? (
+        <span className="ll:absolute ll:right-2 ll:flex ll:size-3.5 ll:items-center ll:justify-center">
+          <Check className="ll:size-3.5" />
+        </span>
+      ) : null}
+    </div>
+  );
+};
+
+function getSelectItems(children: React.ReactNode) {
+  const items: SelectItemData[] = [];
 
   const visit = (node: React.ReactNode) => {
     React.Children.forEach(node, (child) => {
       if (
-        !React.isValidElement<{ children?: React.ReactNode; value?: Value }>(
+        !React.isValidElement<{ children?: React.ReactNode; value?: string }>(
           child,
         )
       ) {
