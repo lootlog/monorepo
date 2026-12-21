@@ -78,8 +78,12 @@
       "entry": ["src/loot-slot.css!"]
     },
     "apps/wiki": {
-      "project": ["src/**/*.{ts,tsx,css}!", "*.{ts,mts,js,mjs}"],
-      "entry": ["src/**/*.test.ts", "vite.worktree.mts"]
+      "project": [
+        "scripts/**/*.ts",
+        "src/**/*.{ts,tsx,css}!",
+        "*.{ts,mts,js,mjs}"
+      ],
+      "entry": ["{src,scripts}/**/*.test.ts", "vite.worktree.mts"]
     },
     "packages/battle-processor": {
       "project": ["src/**/*.{ts,tsx}!", "test/**/*.ts"],

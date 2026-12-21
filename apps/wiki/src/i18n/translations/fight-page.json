@@ -1,4 +1,13 @@
 {
+  "training": {
+    "title": "Trener walki",
+    "perspective": "Grasz jako {{actor}}. W tej turze wykonano „{{move}}”. Wybierz inny ruch i porównaj wyniki z perspektywy tej postaci.",
+    "choice": "Inny ruch w tej turze",
+    "compare": "Porównaj ruchy",
+    "cancel": "Anuluj",
+    "running": "Sprawdzam oba ruchy…",
+    "failed": "Nie udało się porównać ruchów. Spróbuj ponownie."
+  },
   "title": "Symulator walki",
   "description": "Twoja postać to zestaw do walki z kreatora, przeciwnik ma własny zestaw. Symulacja rozgrywa wybraną liczbę walk według wzorów z pomocy Margonem i pokazuje przebieg jednej z nich.",
   "sections": "Części symulatora",
@@ -61,7 +70,7 @@
     "description": "Od profesji zależą umiejętności, sposób walki i statystyki postaci."
   },
   "outcomeTitle": "Wynik symulacji",
-  "winRateDetail": "wygranych · ±{{margin}} (95% ufności) przy {{runs}} walkach",
+  "winRateDetail": "wygranych · {{interval}} (95% ufności) przy {{runs}} walkach",
   "drawRateDetail": "remisy {{rate}}",
   "lossRateDetail": "przegrane",
   "outcomeBarLabel": "Wygrane {{won}}, remisy {{drawn}}, przegrane {{lost}}.",

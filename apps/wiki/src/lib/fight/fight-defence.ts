@@ -138,17 +138,15 @@ export const blockChance = (
     : 0;
 };
 
+export const armorBuff = (defender: FighterState) =>
+  buffTotal(defender, "achpp_per", "ac_per", "aura-ac_per", "sunshield_per");
+
+export const shieldBuff = (defender: FighterState) =>
+  buffTotal(defender, "acshield_per");
+
 const bonusArmor = (defender: FighterState) =>
-  (defender.combatant.armor *
-    buffTotal(
-      defender,
-      "achpp_per",
-      "ac_per",
-      "aura-ac_per",
-      "sunshield_per",
-    )) /
-    100 +
-  (defender.combatant.shieldArmor * buffTotal(defender, "acshield_per")) / 100;
+  (defender.combatant.armor * armorBuff(defender)) / 100 +
+  (defender.combatant.shieldArmor * shieldBuff(defender)) / 100;
 
 export const isArmorBroken = (defender: FighterState) =>
   defender.combatant.armor - defender.armorLost <=

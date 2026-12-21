@@ -562,18 +562,21 @@ const defendedDamage = (
     third: keep(thirdTaken),
   };
 
-  const total = (parts: StrikeDamage) =>
-    Object.values(parts).reduce((sum, value) => sum + value, 0);
-
-  const damage = immune ? NO_STRIKE_DAMAGE : unshielded;
+  const unshieldedDealt =
+    unshielded.physical +
+    unshielded.offhand +
+    unshielded.fire +
+    unshielded.frost +
+    unshielded.light +
+    unshielded.third;
 
   return {
     critred,
     facade,
-    damage,
+    damage: immune ? NO_STRIKE_DAMAGE : unshielded,
     unshielded,
-    dealt: total(damage),
-    unshieldedDealt: total(unshielded),
+    dealt: immune ? 0 : unshieldedDealt,
+    unshieldedDealt,
     done:
       main.strength.physical +
       main.strength.fire +
@@ -670,12 +673,7 @@ export const strike = (
 
   const takenBonus = arrowBlocked
     ? 0
-    : takenDamageBonus(
-        defender,
-        Object.values(main.strength),
-        [offhand, third],
-        missed,
-      );
+    : takenDamageBonus(defender, main.strength, [offhand, third], missed);
 
   const crush = struck
     ? crushOf(attacker, main.strength.physical, damage.physical)

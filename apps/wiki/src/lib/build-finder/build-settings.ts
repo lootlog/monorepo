@@ -1,3 +1,8 @@
+import { type EquipmentSet, unequipSlot } from "@lootlog/domain/equipment-set";
+import {
+  PROFESSION_SHORTNAMES,
+  type ProfessionShortname,
+} from "@lootlog/domain/profession";
 import { MAX_UPGRADE_LEVEL } from "@lootlog/domain/item-upgrade";
 import {
   DEFAULT_FIGHT_STARTER,
@@ -11,15 +16,37 @@ import type {
 } from "./build-pool";
 import type { BuildSearchOptions } from "./build-search";
 
+export const setForBuildFight = (
+  set: EquipmentSet,
+  settings: Pick<BuildSearchOptions, "withoutBlessings">,
+) => (settings.withoutBlessings ? unequipSlot(set, "blessing") : set);
+
 export const BUILD_RUN_OPTIONS = [100, 200, 500, 1000] as const;
 
-export const DEFAULT_BUILD_RUNS = 200;
+const DEFAULT_BUILD_RUNS = 200;
+
+export type OpponentCounts = Partial<Record<ProfessionShortname, number>>;
+
+export const hasOpponentCounts = (counts: OpponentCounts = {}) =>
+  PROFESSION_SHORTNAMES.some((profession) => (counts[profession] ?? 0) > 0);
+
+export const opponentWeight = (
+  profession: ProfessionShortname,
+  counts?: OpponentCounts,
+) => (hasOpponentCounts(counts) ? (counts?.[profession] ?? 0) : 1);
 
 export type BuildSettings = BuildSearchOptions & {
+  readonly quickSearch?: boolean;
+  readonly startFromScratch?: boolean;
+  readonly opponentCounts?: OpponentCounts;
   readonly items: BuildItemRules;
   readonly levelAdvantage: boolean;
   readonly starter: FightStarter;
 };
+
+export const tunesItems = (
+  options: Pick<BuildSearchOptions, "equipment" | "bonuses" | "symbols">,
+) => options.equipment || options.bonuses || options.symbols;
 
 export const DEFAULT_ITEM_FILTERS: BuildItemFilters = {
   excludedItems: [],
@@ -35,6 +62,7 @@ export const DEFAULT_BUILD_SETTINGS: BuildSettings = {
   equipment: true,
   skills: true,
   mastery: true,
+  ai: false,
   items: { all: DEFAULT_ITEM_FILTERS, slots: {} },
   upgrade: MAX_UPGRADE_LEVEL,
   lockedSlots: [],

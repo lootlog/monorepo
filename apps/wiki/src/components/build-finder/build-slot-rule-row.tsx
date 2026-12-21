@@ -14,7 +14,7 @@ type BuildSlotRuleRowProps = {
   filters: BuildItemFilters;
   isChanged: boolean;
   defaultMinLevel: number | null;
-  onChangedChange: () => void;
+  onChangedChange: (() => void) | undefined;
   onFiltersChange: (filters: SlotItemOverrides) => void;
   disabled: boolean;
 };
@@ -42,7 +42,7 @@ export function BuildSlotRuleRow({
         <Checkbox
           checked={isChanged}
           onCheckedChange={onChangedChange}
-          disabled={disabled}
+          disabled={disabled || !onChangedChange}
           aria-label={`${t("buildFinder.slotRules.change")}, ${slot}`}
         />
         <span className="text-xs text-muted-foreground @xl:sr-only">

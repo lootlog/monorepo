@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
@@ -29,6 +30,7 @@ import {
 export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const search = useSearch({ from: "/simulator" });
   const { set: mySet } = useEquipmentSet();
   const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
@@ -80,6 +82,7 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
 
     void navigate({ to: "/simulator" });
     void startFightSimulation({
+      queryClient,
       fighters,
       runs,
       inputs,

@@ -138,7 +138,11 @@
       "enemyInMelee": "Przeciwnik jest w zwarciu",
       "enemyAbsorb": "Przeciwnik ma absorpcję",
       "ownTurn": "Moja tura nie dalej niż",
-      "enemyProfession": "Profesja przeciwnika"
+      "enemyProfession": "Profesja przeciwnika",
+      "previous": "Umiejętność w poprzedniej turze",
+      "status": "Efekt na postaci",
+      "parity": "Parzystość tury",
+      "compare": "Porównaj wartość"
     },
     "blocks": {
       "ownHp": "Moje życie",
@@ -153,7 +157,11 @@
       "enemyInMelee": "Wróg w zwarciu",
       "enemyAbsorb": "Absorpcja wroga",
       "ownTurn": "Moja tura",
-      "enemyProfession": "Profesja wroga"
+      "enemyProfession": "Profesja wroga",
+      "previous": "Poprzednia umiejętność",
+      "status": "Efekt na postaci",
+      "parity": "Parzystość tury",
+      "compare": "Porównaj wartość"
     },
     "chips": {
       "ownHp": "Moje życie {{comparison}} {{percent}}%",
@@ -186,7 +194,17 @@
       "enemyAbsorb": {
         "on": "wróg ma absorpcję",
         "off": "wróg bez absorpcji"
-      }
+      },
+      "previous": {
+        "on": "{{target}} · poprzednia tura = {{skill}}",
+        "off": "{{target}} · poprzednia tura ≠ {{skill}}"
+      },
+      "status": {
+        "on": "{{target}} · {{status}}",
+        "off": "{{target}} · {{status}} nie działa"
+      },
+      "parity": "{{target}} · tura {{parity}}",
+      "compare": "{{target}} · {{resource}} {{operator}} {{amount}}{{unit}}"
     },
     "templates": {
       "heal": {
@@ -217,6 +235,42 @@
         "name": "Dobij słabego wroga",
         "hint": "Cios, gdy wróg ma poniżej 30% życia."
       }
+    },
+    "target": "Postać",
+    "self": "Ja",
+    "enemy": "Wróg",
+    "unit": "Jednostka",
+    "points": "Punkty",
+    "odd": "nieparzysta",
+    "even": "parzysta",
+    "findSkill": "Wyszukaj umiejętność",
+    "loadingSkills": "Wczytywanie umiejętności…",
+    "retrySkills": "Wczytaj umiejętności ponownie",
+    "noSkills": "Brak pasujących umiejętności",
+    "skillId": "Umiejętność nr {{id}}",
+    "used": "użycie",
+    "unusedSkill": "brak użycia",
+    "resource": "Porównywana wartość",
+    "statuses": {
+      "poison": "Trucizna",
+      "wound": "Głęboka rana",
+      "fire": "Podpalenie",
+      "light": "Obrażenia od błyskawic",
+      "stun": "Ogłuszenie",
+      "curse": "Utrata tury przez klątwę, oślepienie lub rozproszenie",
+      "injure": "Zranienie",
+      "frost": "Spowolnienie od zimna",
+      "anguish": "Krwawa udręka",
+      "immune": "Niewrażliwość"
+    },
+    "resources": {
+      "hp": "Życie",
+      "mana": "Mana",
+      "energy": "Energia",
+      "armor": "Pancerz",
+      "combo": "Combo",
+      "distance": "Dystans",
+      "turn": "Numer tury"
     }
   },
   "requiresLevel": "Wymaga {{level}} poziomu",

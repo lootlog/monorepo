@@ -1,7 +1,7 @@
 {
   "open": "Buildy wzorcowe",
   "title": "Buildy wzorcowe",
-  "description": "Najlepsze buildy, jakie Build finder policzył dla każdej profesji na typowych poziomach, w kilku wariantach broni i obrażeń, bez przedmiotów eventowych i wycofanych. To nie buildy graczy. Wybierz profesję, poziom i wariant, a build zastąpi zestaw tej postaci.",
+  "description": "Wybierz profesję i poziom, aby zastąpić zestaw postaci buildem z symulacji. Wzorce pomijają wycofane przedmioty. Z eventowych dopuszczają tylko sprzęt do obu rąk z serii licytacji od I na 30 lvl do XXVIII na 300 lvl.",
   "load": "Wczytaj build",
   "pickBuild": "Wybierz profesję i poziom, żeby zobaczyć build.",
   "variant": "Wariant",

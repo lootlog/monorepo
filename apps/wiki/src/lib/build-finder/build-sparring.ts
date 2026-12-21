@@ -28,8 +28,7 @@ const improves = (proposed: FightScore, current: FightScore) => {
 
   return (
     gain >= MEANINGFUL_GAIN ||
-    (gain > -MEANINGFUL_GAIN &&
-      proposed.margin - current.margin >= MEANINGFUL_MARGIN_GAIN)
+    (gain >= 0 && proposed.margin - current.margin >= MEANINGFUL_MARGIN_GAIN)
   );
 };
 
@@ -122,7 +121,9 @@ export const sparringOf = (plainFightersOf: FightersOf) => {
       sparring: tough && { boost, ...tough },
       improves:
         improves(plain.proposed, plain.current) ||
-        (tough !== null && improves(tough.proposed, tough.current)),
+        (plain.proposed.winRate >= plain.current.winRate &&
+          tough !== null &&
+          improves(tough.proposed, tough.current)),
     };
   };
 

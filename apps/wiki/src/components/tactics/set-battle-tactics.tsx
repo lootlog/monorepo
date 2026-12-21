@@ -12,6 +12,7 @@ import {
   TACTIC_CONDITION_LIMIT,
   TACTIC_RULE_LIMIT,
   type BattleTactics,
+  type TacticConditionKind,
   type TacticRule,
 } from "@lootlog/domain/battle-tactics";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
@@ -83,6 +84,17 @@ export function SetBattleTactics() {
     (skill) => skill.active && (set.skills[skill.id] ?? 0) > 0,
   );
 
+  const conditionFor = (kind: TacticConditionKind, ruleIndex: number) => {
+    const condition = defaultTacticCondition(kind);
+
+    if (condition.kind !== "previous") return condition;
+
+    const action = rules[ruleIndex]?.action;
+    const skill = learned.find((entry) => entry.id === action) ?? learned[0];
+
+    return skill ? { ...condition, skillId: skill.id } : condition;
+  };
+
   const actions = tacticActionsOf(learned);
   const templates = tacticTemplatesFor(profile?.tactics.actives ?? []);
   const uses = usage && sameTactics(usage.tactics, tactics) ? usage.uses : null;
@@ -101,6 +113,7 @@ export function SetBattleTactics() {
       templates,
       apply,
       addRule,
+      conditionFor,
       select: setSelected,
     });
 
@@ -154,7 +167,7 @@ export function SetBattleTactics() {
                       group: 0,
                       index: rules[selectedIndex]?.groups[0]?.length ?? 0,
                     },
-                    defaultTacticCondition(kind),
+                    conditionFor(kind, selectedIndex),
                   ),
                 );
               }}
@@ -193,6 +206,7 @@ export function SetBattleTactics() {
                     isLast: index === rules.length - 1,
                     canAddRule,
                     apply,
+                    conditionFor,
                     select: setSelected,
                   })}
                 />

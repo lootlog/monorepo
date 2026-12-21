@@ -9,6 +9,10 @@ const CATEGORY_KEYS = ["vitals", "resources", "effects", "turn"] as const;
 type TacticCategoryKey = (typeof CATEGORY_KEYS)[number];
 
 const CATEGORY_OF: Record<TacticConditionKind, TacticCategoryKey> = {
+  previous: "turn",
+  parity: "turn",
+  status: "effects",
+  compare: "resources",
   ownHp: "vitals",
   enemyHp: "vitals",
   combo: "vitals",

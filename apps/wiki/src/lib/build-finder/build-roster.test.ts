@@ -82,6 +82,60 @@ describe("rosterScorer", () => {
     expect(score?.outcomes).toHaveLength(200);
   });
 
+  it("keeps skipped rivals in place when recording sparse candidate samples", async () => {
+    const samples: (number | undefined)[][] = [];
+
+    const roster = rosterScorer(
+      [WEAK, { ...TOUGH, profession: "m" }, TOUGH],
+      {
+        score: scoreByOpponent,
+        settle: settleByOpponent,
+        record: (_build, _seed, scores) =>
+          samples.push(scores.map((score) => score?.winRate)),
+      },
+      { w: 1, m: 0 },
+    );
+
+    await roster.score(fighters(), 4, 1, {
+      ...EMPTY_EQUIPMENT_SET,
+      profession: "w",
+      level: 60,
+    });
+    expect(samples).toEqual([[1, undefined, 0]]);
+  });
+
+  it("returns to equal profession weights when all counts are zero, even with multiple warrior builds", async () => {
+    const roster = rosterScorer(
+      [WEAK, TOUGH, { ...TOUGH, profession: "m" }],
+      { score: scoreByOpponent, settle: settleByOpponent },
+      { w: 0, m: 0 },
+    );
+
+    const score = await roster.score(fighters(), 200, 1);
+
+    expect(score?.winRate).toBe(0.25);
+  });
+
+  it("weights professions before splitting their fights across variants and preserves paired outcomes", async () => {
+    const mage = { ...TOUGH, profession: "m" as const };
+
+    const roster = rosterScorer(
+      [WEAK, TOUGH, mage, { ...TOUGH, profession: "p" }],
+      {
+        score: scoreByOpponent,
+        settle: settleByOpponent,
+      },
+      { w: 3, m: 1 },
+    );
+
+    const short = await roster.score(fighters(), 101, 1);
+    const long = await roster.score(fighters(), 400, 1);
+
+    expect(long?.winRate).toBe(0.375);
+    expect(short?.outcomes).toHaveLength(101);
+    expect(short?.outcomes).toEqual(long?.outcomes.slice(0, 101));
+  });
+
   it("lines up a short score fight by fight with the start of a longer one", async () => {
     const roster = rosterScorer([WEAK, TOUGH], {
       score: scoreByOpponent,

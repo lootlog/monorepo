@@ -2,8 +2,15 @@ import {
   PROFESSION_SHORTNAMES,
   type ProfessionShortname,
 } from "@lootlog/domain/profession";
-import type { TacticCondition } from "@lootlog/domain/battle-tactics";
+import {
+  TACTIC_OPERATORS,
+  TACTIC_RESOURCES,
+  TACTIC_STATUSES,
+  supportsTacticPercent,
+  type TacticCondition,
+} from "@lootlog/domain/battle-tactics";
 import { t } from "@/i18n/messages";
+import { TacticPreviousSkill } from "./tactic-previous-skill";
 import { TacticAmountInput } from "./tactic-amount-input";
 import { TacticSelect } from "./tactic-select";
 
@@ -27,6 +34,38 @@ const PROFESSIONS = PROFESSION_SHORTNAMES.map((value) => ({
   label: t(`filters.professions.${value}`),
 }));
 
+const TARGETS = [
+  { value: "self", label: t("skills.tactics.self") },
+  { value: "enemy", label: t("skills.tactics.enemy") },
+];
+
+const PARITIES = [
+  { value: "even", label: t("skills.tactics.even") },
+  { value: "odd", label: t("skills.tactics.odd") },
+];
+
+const UNITS = [
+  { value: "points", label: t("skills.tactics.points") },
+  { value: "percent", label: t("skills.tactics.percent") },
+];
+
+const USES = [
+  { value: "active", label: t("skills.tactics.used") },
+  { value: "inactive", label: t("skills.tactics.unusedSkill") },
+];
+
+const RESOURCES = TACTIC_RESOURCES.map((value) => ({
+  value,
+  label: t(`skills.tactics.resources.${value}`),
+}));
+
+const STATUSES = TACTIC_STATUSES.map((value) => ({
+  value,
+  label: t(`skills.tactics.statuses.${value}`),
+}));
+
+const OPERATORS = TACTIC_OPERATORS.map((value) => ({ value, label: value }));
+
 const MAX_AMOUNT = 9999;
 
 const PERCENT_MAX = 100;
@@ -39,6 +78,95 @@ export function TacticConditionField({
 
   const editor = () => {
     switch (condition.kind) {
+      case "previous":
+        return (
+          <TacticPreviousSkill
+            skillId={condition.skillId}
+            onChange={(skillId) => onChange({ ...condition, skillId })}
+          />
+        );
+      case "status":
+        return (
+          <TacticSelect
+            options={STATUSES}
+            label={name}
+            value={condition.status}
+            onChange={(value) => {
+              const status = TACTIC_STATUSES.find((entry) => entry === value);
+
+              if (status) onChange({ ...condition, status });
+            }}
+          />
+        );
+      case "parity":
+        return (
+          <TacticSelect
+            options={PARITIES}
+            label={name}
+            value={condition.even ? "even" : "odd"}
+            onChange={(value) =>
+              onChange({ ...condition, even: value === "even" })
+            }
+          />
+        );
+      case "compare":
+        return (
+          <>
+            <TacticSelect
+              options={RESOURCES}
+              label={t("skills.tactics.resource")}
+              value={condition.resource}
+              onChange={(value) => {
+                const resource = TACTIC_RESOURCES.find(
+                  (entry) => entry === value,
+                );
+
+                if (resource)
+                  onChange({
+                    ...condition,
+                    resource,
+                    percent:
+                      condition.percent && supportsTacticPercent(resource),
+                  });
+              }}
+            />
+            <TacticSelect
+              options={OPERATORS}
+              label={t("skills.tactics.comparison", { condition: name })}
+              value={condition.operator}
+              onChange={(value) => {
+                const operator = TACTIC_OPERATORS.find(
+                  (entry) => entry === value,
+                );
+
+                if (operator) onChange({ ...condition, operator });
+              }}
+            />
+            <TacticAmountInput
+              value={condition.amount}
+              max={condition.percent ? PERCENT_MAX : 999999}
+              label={t("skills.tactics.value", { condition: name })}
+              onChange={(amount) => onChange({ ...condition, amount })}
+            />
+            {supportsTacticPercent(condition.resource) ? (
+              <TacticSelect
+                options={UNITS}
+                label={t("skills.tactics.unit")}
+                value={condition.percent ? "percent" : "points"}
+                onChange={(value) => {
+                  const percent = value === "percent";
+                  onChange({
+                    ...condition,
+                    percent,
+                    amount: percent
+                      ? Math.min(condition.amount, PERCENT_MAX)
+                      : condition.amount,
+                  });
+                }}
+              />
+            ) : null}
+          </>
+        );
       case "ownHp":
       case "enemyHp":
         return (
@@ -101,23 +229,34 @@ export function TacticConditionField({
           />
         );
       default:
-        return (
-          <TacticSelect
-            value={condition.active ? "active" : "inactive"}
-            options={STATES}
-            label={t("skills.tactics.state", { condition: name })}
-            onChange={(value) =>
-              onChange({ ...condition, active: value === "active" })
-            }
-          />
-        );
+        return null;
     }
   };
 
   return (
     <div className="flex max-w-72 flex-wrap items-center gap-1.5">
       <span className="text-sm">{name}</span>
+      {"enemy" in condition ? (
+        <TacticSelect
+          options={TARGETS}
+          value={condition.enemy ? "enemy" : "self"}
+          label={t("skills.tactics.target")}
+          onChange={(value) =>
+            onChange({ ...condition, enemy: value === "enemy" })
+          }
+        />
+      ) : null}
       {editor()}
+      {"active" in condition ? (
+        <TacticSelect
+          value={condition.active ? "active" : "inactive"}
+          options={condition.kind === "previous" ? USES : STATES}
+          label={t("skills.tactics.state", { condition: name })}
+          onChange={(value) =>
+            onChange({ ...condition, active: value === "active" })
+          }
+        />
+      ) : null}
     </div>
   );
 }

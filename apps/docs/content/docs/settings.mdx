@@ -153,6 +153,204 @@ umiejętności albo mistrzostwa otwórz okno ponownie. Bez nich wyeksportujesz
 sam ekwipunek. Przekucia przedmiotów nie są przenoszone, ustaw je ręcznie w
 wiki.
 
+Po otwarciu postaci w symulatorze kliknij wpis w przebiegu walki, żeby
+sprawdzić, dlaczego AI wybrało daną akcję. Jeśli chcesz samodzielnie ustalić
+otwarcie, w **Sposobie walki** wybierz **Inteligentne MW**. Dodaj na początku
+regułę z wybraną umiejętnością i warunkiem **Moja tura nie dalej niż** ustawionym
+na 1. W polu **Gdy nic nie pasuje** wybierz **AI**.
+
+Reguły działają od góry. Postać wybiera pierwszą dostępną akcję, której
+warunki są spełnione. Możesz na przykład ustawić **Duszący pocisk** po
+konkretnej umiejętności maga i dodać warunek, że jego efekt już nie działa
+na rywala. W obrębie grupy muszą pasować wszystkie warunki. Wystarczy jedna
+pasująca grupa.
+
+Dla siebie lub rywala możesz sprawdzić ostatnią turę, aktywny efekt, zasoby
+i parzystość tury. Przed pierwszym ruchem wskazanej postaci oba warunki
+dotyczące poprzedniej umiejętności są niespełnione. Numer Twojej tury
+obejmuje bieżący ruch, a numer tury rywala liczy jego zakończone tury.
+Życie, manę, energię i pancerz możesz porównywać w punktach albo jako procent
+wartości początkowej. Dystans wynosi zero w zwarciu.
+
+AI używa bandaża tylko wtedy, gdy zmieści się całe leczenie z kolejnego
+użycia. Zwykle czeka, aż życie spadnie poniżej progu leczenia. W trybie
+dokładnym może nauczyć się reagować wcześniej, jeśli powtórzenie ostatniej
+serii obrażeń grozi porażką. Aby zachować własny próg przez całą symulację,
+wyłącz samostrojenie.
+
+Po włączeniu samostrojenia w **Ustawieniach AI** wybierzesz tryb uczenia
+osobno dla każdej postaci. **Szybki** to tryb domyślny. **Dokładny** testuje
+różne otwarcia oraz decyzje w dalszych turach. Sprawdza, czy opłaca się
+zostawić energię lub manę na konkretną umiejętność, jak reagować na duże
+obrażenia i kiedy zamiast budować combo spróbować dobić przeciwnika.
+Wybrane reakcje zobaczysz w **Ustawieniach AI** po symulacji.
+
+W pojedynkach 1 na 1 dokładne AI obserwuje, ile życia odbierają jego ciosy
+i co ile tur rywal powtarza groźną umiejętność. Po trafieniu fizycznym bez
+bloku, przebicia i innych zakłóceń może skorygować ocenę pancerza rywala.
+Po rozbiciu pancerza przestaje premiować jego dalsze niszczenie
+przy porównywaniu ciosów i uwzględnia premię do szybkości ataku.
+Kliknij turę, żeby zobaczyć szacunki dostępne przed wyborem akcji. Przeciwnik
+może zmienić taktykę w dowolnym momencie. Każda walka zaczyna się bez
+obserwacji z poprzednich pojedynków.
+
+W polu **Znajomość przeciwnika** wybierasz, z kim AI trenuje.
+
+- **Znany archetyp** jest domyślny. AI zna profesję, poziom i rodzaj uzbrojenia,
+  w tym żywioł i tarczę. Dobiera do treningu podobną broń z katalogu.
+- **Profesja i poziom** pomija również uzbrojenie rywala.
+- **Pełny zestaw** pozwala trenować przeciw konkretnej postaci z symulatora.
+
+W dwóch pierwszych wariantach AI korzysta ze wzorcowego buildu z najbliższego
+dostępnego przedziału na poziomie rywala lub niższym. Poniżej 43 poziomu
+brakuje takiego wzorca, więc sparingpartner może mieć tylko broń i przedmiot
+w drugiej ręce albo walczyć bez sprzętu. Wynik symulacji zawsze dotyczy
+wybranych postaci.
+
+Wzorce obejmują wszystkie profesje na 11 poziomach. Gdy dla profesji dostępnych
+jest kilka wariantów, możesz wybrać rodzaj uzbrojenia.
+Pomijają przedmioty wycofane i eventowe z wyjątkiem sprzętu do obu rąk
+z licytacji. Wiki rozpoznaje tę serię po rzymskim numerze w nazwie
+i poziomie przedmiotu, od I na poziomie 30 do XXVIII na poziomie 300.
+Starsze licytacje spoza tej serii są pomijane.
+
+W pojedynku 1 na 1 dokładne AI sprawdza też, jak współgrają ze sobą
+otwarcie, dobór kolejnych ataków, moment leczenia i próba dobicia rywala.
+Dwa najlepsze plany porównuje z dotychczasową taktyką w osobnej serii
+walk próbnych. Dlatego dokładne uczenie trwa dłużej.
+
+Podczas treningu AI walczy też z rywalami, którzy atakują agresywnie,
+bronią się, oszczędzają zasoby albo próbują ograniczyć ruchy przeciwnika.
+Po próbnej porażce może wrócić do wcześniejszej decyzji i sprawdzić inne
+akcje na nowych losowaniach. Testuje też taktyki wypracowane we wcześniejszych
+pojedynkach AI z AI, o ile pasują do umiejętności postaci. Wyłączone przez
+Ciebie umiejętności pozostają wyłączone.
+
+Gdy grozi Ci porażka, AI może porównać do trzech dostępnych akcji. Dla każdej
+sprawdza możliwe odpowiedzi i dalszy przebieg do czterech kolejnych ruchów
+obu stron łącznie. Korzysta z przybliżonego profilu i obserwacji z walki.
+W szczegółach tury zobaczysz, jaki styl przypisuje przeciwnikowi i czy
+przy wyborze akcji pomogła analiza kolejnych ruchów lub wcześniejszej porażki.
+
+AI szuka częstszych zwycięstw. Przy różnicy do 2 punktów procentowych
+porównuje liczbę porażek. W trakcie pojedynku reaguje na to, co już się
+wydarzyło. Przykładowo, gdy przeciwnik uzyska niewrażliwość na obrażenia,
+AI może zachować mocny atak na później. Nie zna wyniku kolejnego losowania.
+W szczegółach tury sprawdzisz, ile many i energii według AI pozostało
+przeciwnikowi oraz kiedy może ponownie użyć zaobserwowanej umiejętności.
+AI szacuje koszt na podstawie typowego poziomu umiejętności. Bez wzorcowego
+rywala pokazuje tylko zmianę zasobów. Rzeczywisty koszt i czas odnowienia
+mogą być inne.
+
+Link do zestawu zachowuje wybór trybu.
+
+W build finderze zacznij od sekcji **Co chcesz osiągnąć?**
+
+- **Build od zera** wymaga tylko profesji i poziomu postaci. Wyszukiwarka
+  dobierze przedmioty, rozda punkty i zaproponuje sposób walki. Pominie blokady
+  slotów i limit wymian, zachowując filtry przedmiotów. Obecny zestaw zmieni
+  się dopiero po zastosowaniu wyniku. Możesz cofnąć tę operację.
+- **Tylko umiejętności** zachowuje ekwipunek i sposób walki. Wybierz
+  **Umiejętności i MW**, jeśli chcesz dopasować też kolejkę i reguły.
+- **Tylko Mistrzostwo walk** pozwala przećwiczyć inną strategię bez zmiany
+  przedmiotów i punktów. W sekcji **Co zmieniam** możesz też wybrać
+  **Taktyka AI**. AI przejmie wybór akcji, gdy żadna reguła nie pasuje.
+- **Ulepsz cały build** zaczyna od Twojego zestawu. Jeśli interesują Cię
+  wyłącznie zamiany przedmiotów, wybierz **Tylko ekwipunek**.
+
+Gdy zmieniasz ekwipunek lub umiejętności, możesz włączyć **Szybkie wyszukiwanie**.
+Wyszukiwarka sprawdzi jedną ścieżkę zamiast trzech. Końcowe porównanie i testy
+zamienników zachowują tę samą liczbę walk. Aby sprawdzić więcej kombinacji,
+wyłącz tę opcję i powtórz wyszukiwanie.
+
+**Przeciwnik z symulatora** pozwala przygotować się na konkretną postać.
+**Build uniwersalny** korzysta z wzorców i pozwala sprawdzić, przeciw komu
+warto użyć zamienników. W tym trybie możesz wpisać liczby spotkań, np. 8 paladynów
+i 2 magów. Wtedy build finder przeznaczy około 80% prób na paladynów i 20%
+na magów, a pozostałe profesje pominie. **Wyczyść liczby** przywraca równe
+wagi wszystkich profesji. Te proporcje opisują Twoje założenia.
+
+Na poziomach 43, 64, 83, 114, 144, 167, 190, 217, 244, 271 i 300 masz do wyboru po 21 wzorców.
+Możesz od razu wskazać jedną profesję. Wybór jednej lub wszystkich profesji
+zastępuje wcześniej wpisane proporcje. Lista wyników zaczyna się od rywali,
+z którymi wygrywasz najrzadziej. To zestawy opracowane w symulatorze.
+Nie znamy częstości ich występowania w grze.
+
+Żeby zachować noszone przedmioty, wyłącz wymianę ekwipunku i zaznacz tylko dobór bonusów za +5 albo symboli z bonusami legendarnymi. Dobór bonusu za +5 dotyczy przedmiotów już ulepszonych do tego poziomu.
+
+W sekcji **Jak szukałem** zobaczysz łączny czas oczekiwania na wynik, czas pobierania przedmiotów i czas pracy wątków symulacji. Równoległe walki liczą się do czasu pracy tylko raz.
+
+Przy szukaniu ekwipunku bez limitu wymian sprawdzamy też zamienniki
+z rozważanych zestawów, nawet gdy najlepszym wyborem ogólnym jest Twój obecny build. Każdy wariant zachowuje rozdanie punktów i plan
+walki. Po wstępnej selekcji sprawdzamy wybrany wariant w 2000 nowych walk
+z danym rywalem. Jeśli przewaga się potwierdzi, możesz otworzyć symulację
+z zamiennikami lub bez nich. Obie opcje wczytują do symulatora także rywala.
+
+W wynikach sekcja **Co zmieniło wynik?**
+pokazuje kolejne porównania na tych samych losowaniach. Najpierw zmienia
+się sprzęt, potem rozkład punktów, na końcu sposób walki. Przykładowo,
+jeżeli nowa kolejka daje 30 wygranych w walkach, w których wcześniej nie
+było zwycięstwa, a poprzednia wygrywa 10 innych walk, zyskujesz 20 wygranych.
+Wynik kolejki dotyczy dokładnie tego sprzętu i tych umiejętności.
+
+Wybierz **Tylko Mistrzostwo walk**, żeby sprawdzić różne otwarcia, progi
+leczenia i akcje na końcówkę walki przy obecnym sprzęcie i umiejętnościach.
+Jeśli masz już gotowy zestaw, możesz od razu porównać go z propozycją.
+
+W sekcji **Jak grać tym buildem?** zobaczysz najczęstszy początek walki
+i przykłady reakcji na zmianę sytuacji. Przy buildzie uniwersalnym wybierz
+rywala z listy. Dla każdego rywala symulator rozgrywa 32 dodatkowe walki
+bez zamienników. Jeśli wyszukiwanie nie zaproponowało zmian, opis dotyczy
+obecnego zestawu. W starszych wynikach ponów wyszukiwanie, aby uzyskać plan.
+
+Kolejne pozycje otwarcia to Twoje ruchy. Rywal może w międzyczasie wykonać
+własne. Sprawdź najpierw, czy działa któraś reguła Mistrzostwa walk i czy
+masz dość energii lub many. Koszt ponownego użycia może się zmienić.
+Licznik przy reakcji pokazuje, w ilu walkach wystąpiła choć raz.
+Częste użycie samo w sobie nie dowodzi, że dany ruch zwiększył szansę
+na wygraną. Wpływ całej strategii sprawdzisz w **Co zmieniło wynik?**.
+
+Sekcja **Co zmienia jeden ruch?** pokazuje przykład z walki o najczęstszym
+otwarciu. Symulator porównuje pierwszą decyzję z dostępną alternatywą
+i, jeśli to możliwe, kolejną po spadku Twojego HP poniżej 65% lub HP rywala
+do 30% lub mniej. To progi wyboru przykładu. Twoje reguły leczenia pozostają
+bez zmian.
+
+W każdej z tych sytuacji sprawdzamy ruch z planu i maksymalnie dwie inne
+akcje. Każdy ruch dostaje 96 prób z tymi samymi losowaniami. Podmieniamy
+tylko tę akcję, a potem obie postacie kontynuują walkę. Sprawdź koszt,
+zmianę HP i pancerza, średnie HP po czterech kolejnych turach obu stron
+oraz końcowy wynik. Jeśli walka zakończy się wcześniej, liczymy końcowe HP.
+
+Jeśli po jednym ruchu wygrywasz 12 walk, których drugi ruch nie wygrywa,
+a po drugim 10 innych, zyskujesz 2 wygrane. Tak mała różnica może wynikać
+z losowości. Porównanie dotyczy jednej sytuacji w walce z wybranym rywalem.
+Możesz zobaczyć przewagę alternatywy, a decyzja o zmianie kolejki należy do Ciebie.
+
+Aby samodzielnie sprawdzić decyzję w symulatorze, otwórz turę w przebiegu
+walki. **Trener walki** pokaże, którą postacią grasz i co zrobiła.
+Wybierz inną dostępną akcję i kliknij **Porównaj ruchy**. Możesz to zrobić
+dla obu stron. Jeśli postać straciła turę lub nie miała innego ruchu,
+trener się nie pojawi. **Anuluj** przerywa obliczenia. Porównanie nie zmienia
+zapisanej kolejki ani wyniku walki.
+
+W wynikach build findera sprawdź, która zmiana najbardziej pomogła,
+a która zmniejszyła liczbę wygranych. Przy wybranym przeciwniku sekcja
+**Co warto poprawić przeciw temu rywalowi?** może wskazać skuteczniejszą
+akcję lub umiejętność, na którą w przegranych walkach brakowało zasobów.
+Jeśli często brakuje energii, porównaj wcześniejszy ruch z tańszym atakiem.
+Sprawdź, czy dzięki temu możesz później użyć potrzebnej umiejętności.
+Sam brak energii lub many nie przesądza o przyczynie porażki.
+
+Wśród wzorców tancerza ostrzy na poziomie 271 znajdziesz też warianty
+z dwiema głębokimi ranami oraz z bronią fizyczną i głęboką raną.
+W tych dwóch zestawach Opatrywanie ran zależy od Twojego zdrowia.
+Ręcznie ustawione kolejki nadal działają zgodnie z Twoim wyborem.
+
+W symulatorze i build finderze przedział przy odsetku wygranych pokazuje
+niepewność wynikającą z liczby walk. Nawet przy samych wygranych kolejna
+walka może skończyć się porażką.
+
 ## Okna Lootlog w grze
 
 - Przy pierwszym uruchomieniu pasek szybkiego dostępu, timery i czat stoją w

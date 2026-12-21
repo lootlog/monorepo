@@ -5,24 +5,44 @@ import {
 } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { ArrowRight } from "lucide-react";
 import { cn } from "cn";
-import { formatShare } from "@/components/fight/fight-stat-rows";
+import {
+  formatShare,
+  formatWinRateInterval,
+} from "@/components/fight/fight-stat-rows";
 import { t } from "@/i18n/messages";
 import { formatWinRateDelta } from "./build-win-rate-delta";
 
 type BuildWinRateBarsProps = {
+  generated: boolean;
+  runs: number;
   before: number;
   after: number | null;
 };
 
-export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
+export function BuildWinRateBars({
+  before,
+  after,
+  generated,
+  runs,
+}: BuildWinRateBarsProps) {
+  const increased = after !== null && after > before;
+
   const bars = [
     {
       id: "current",
       share: before,
-      label: t("buildFinder.results.currentBar", {
-        share: formatShare(before),
-      }),
-      className: "bg-muted-foreground/50",
+      label: t(
+        generated
+          ? "buildFinder.results.generatedBar"
+          : "buildFinder.results.currentBar",
+        {
+          share: formatShare(before),
+          interval: formatWinRateInterval(before, runs),
+        },
+      ),
+      className: generated
+        ? BATTLE_SURFACE_COLORS.team.friendlyFill
+        : "bg-muted-foreground/50",
     },
     ...(after === null
       ? []
@@ -32,11 +52,14 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
             share: after,
             label: t("buildFinder.results.proposedBar", {
               share: formatShare(after),
+              interval: formatWinRateInterval(after, runs),
             }),
-            className: cn(
-              BATTLE_SURFACE_COLORS.team.friendlyFill,
-              "shadow-[0_0_12px_var(--color-green-500)]",
-            ),
+            className: increased
+              ? cn(
+                  BATTLE_SURFACE_COLORS.team.friendlyFill,
+                  "shadow-[0_0_12px_var(--color-green-500)]",
+                )
+              : "bg-muted-foreground/50",
           },
         ]),
   ];
@@ -60,7 +83,7 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
             <span
               className={cn(
                 "text-5xl leading-none font-semibold",
-                BATTLE_TEXT_COLORS.result.won,
+                increased && BATTLE_TEXT_COLORS.result.won,
               )}
             >
               {formatShare(after)}
@@ -68,7 +91,9 @@ export function BuildWinRateBars({ before, after }: BuildWinRateBarsProps) {
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-sm font-semibold",
-                BATTLE_BADGE_COLORS.result.won,
+                increased
+                  ? BATTLE_BADGE_COLORS.result.won
+                  : BATTLE_BADGE_COLORS.result.unfinished,
               )}
             >
               {formatWinRateDelta(after - before)}

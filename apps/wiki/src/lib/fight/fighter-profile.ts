@@ -1,3 +1,4 @@
+import { weaponDamageTypes } from "../build-finder/reference-archetypes";
 import { maxBy } from "es-toolkit";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { upgradedItemLevel } from "@lootlog/domain/item-upgrade";
@@ -15,7 +16,10 @@ import type {
   Profession,
   SkillRanks,
 } from "@lootlog/domain/equipment-set";
-import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
+import {
+  findEquipmentSlot,
+  type EquipmentSlotId,
+} from "@lootlog/domain/equipment-slots";
 import {
   type BattleMastery,
   NORMAL_ATTACK,
@@ -23,6 +27,7 @@ import {
 } from "@lootlog/domain/battle-mastery";
 import {
   activeTacticRules,
+  DEFAULT_AI_KNOWLEDGE,
   battleFallback,
   type BattleTactics,
 } from "@lootlog/domain/battle-tactics";
@@ -59,7 +64,29 @@ import { aiPolicyOf } from "./fight-tactics";
 
 export type FighterItem = { item: { type: string | null; stat: string } };
 
+type HandTypes = Partial<
+  Record<"weapon" | "secondary", { type: string; damage: string[] }>
+>;
+
+const handTypes = (items: readonly FighterItem[]) => {
+  const hands: HandTypes = {};
+
+  for (const { item } of items) {
+    const slot = findEquipmentSlot(item.type)?.id;
+
+    if (!item.type || (slot !== "weapon" && slot !== "secondary")) continue;
+
+    hands[slot] = {
+      type: item.type,
+      damage: weaponDamageTypes(item.stat),
+    };
+  }
+
+  return hands;
+};
+
 export type FighterProfile = {
+  hands?: HandTypes;
   profession: Profession;
   level: number;
   position: BattlePosition;
@@ -274,13 +301,25 @@ const LOGGED_SKILL_FLAGS = new Map([
   ["removedot-allies", "removedot-allies"],
 ]);
 
+const skillTerms = (
+  stats: ReturnType<typeof skillRankStats>,
+  level: number,
+) => {
+  const resource = stats.has("mana") ? "mana" : "energy";
+
+  return {
+    resource,
+    cost: skillValueAt(stats.get(resource) ?? "0", level) ?? 0,
+    cooldown: skillValueAt(stats.get("cooldown") ?? "0", level) ?? 0,
+  } as const;
+};
+
 export const activeSkill = (
   skill: SkillDefinition,
   rank: number,
   level: number,
 ): ActiveSkill => {
   const stats = skillRankStats(skill, rank);
-  const resource = stats.has("mana") ? "mana" : "energy";
   const longest = Math.max(1, ...[...stats.values()].map(durationOf));
 
   const effects = new Map(
@@ -308,9 +347,11 @@ export const activeSkill = (
   return {
     id: skill.id,
     name: skill.name,
-    resource,
-    cost: skillValueAt(stats.get(resource) ?? "0", level) ?? 0,
-    cooldown: skillValueAt(stats.get("cooldown") ?? "0", level) ?? 0,
+    ...skillTerms(stats, level),
+    publicEstimate: skillTerms(
+      skillRankStats(skill, Math.ceil(skill.maxRank / 2)),
+      level,
+    ),
     selfCast: skill.selfCast ?? false,
     melee: skill.melee ?? false,
     attacks: !skill.selfCast && !skill.spell,
@@ -439,12 +480,14 @@ const masteryQueue = (
 const ownAiPolicy = (
   { ai }: BattleTactics,
   actives: readonly ActiveSkill[],
-): Pick<Tactics, "policy" | "startingPolicy"> => {
+): Pick<Tactics, "policy" | "startingPolicy" | "aiDepth"> => {
   if (!ai) return {};
 
   const policy = aiPolicyOf(ai, actives);
 
-  return ai.learns ? { startingPolicy: policy } : { policy };
+  return ai.learns
+    ? { startingPolicy: policy, aiDepth: ai.depth ?? "fast" }
+    : { policy };
 };
 
 const compiledTactics = (
@@ -452,6 +495,7 @@ const compiledTactics = (
   actives: readonly ActiveSkill[],
 ): Tactics => ({
   fallback: battleFallback(tactics),
+  knowledge: tactics.ai?.knowledge ?? DEFAULT_AI_KNOWLEDGE,
   actives,
   rules: activeTacticRules(tactics).flatMap(({ action, groups }, source) => {
     const step = tacticStep(action, actives);
@@ -522,6 +566,7 @@ export const fighterProfile = ({
     profession,
     level,
     position: battlePosition(items),
+    hands: handTypes(items),
     stats,
     extra,
     ignoredActives: learned.ignoredActives,

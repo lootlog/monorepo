@@ -2,7 +2,12 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { configureApiClients } from "@lootlog/client/transport";
-import { loadBuildPool, withoutDominated } from "./build-pool";
+import {
+  buildPool,
+  isSkippedItem,
+  loadBuildPool,
+  withoutDominated,
+} from "./build-pool";
 
 const item = (
   id: number,
@@ -119,6 +124,16 @@ describe("build pool", () => {
     ]);
   });
 
+  it("keeps the same candidates when the catalog reshuffles tied helmets", () => {
+    const candidates = (hits: readonly CatalogItemDto[]) =>
+      buildPool(hits, NO_FILTERS, {}, "helmet", 300).map(({ id }) => id);
+
+    const selected = candidates(HEROIC_HELMETS);
+
+    expect(selected.length).toBeGreaterThan(0);
+    expect(candidates([...HEROIC_HELMETS].reverse())).toEqual(selected);
+  });
+
   it("keeps an older legendary that the top levels of another rarity would crowd out", async () => {
     restore = configureApiClients({
       catalog: { baseUrl: "https://catalog.test" },
@@ -157,6 +172,33 @@ describe("build pool", () => {
     expect((pool.get("helmet") ?? []).map(({ id }) => id)).toEqual([
       OLD_LEGENDARY.id,
     ]);
+  });
+
+  it("allows only current auction weapons through the reference event filter", () => {
+    const filters = { ...NO_FILTERS, referenceOnly: true };
+
+    const bow = {
+      ...item(26737, "DISTANCE_WEAPON", "HEROIC", 300, "dmg=8180,9998"),
+      name: "Łuk wyśpiewany z jesionu XXVIII",
+      event: true,
+    };
+
+    expect(isSkippedItem(bow, filters)).toBe(false);
+    expect(isSkippedItem({ ...bow, type: "HELP_WEAPON" }, filters)).toBe(false);
+    expect(isSkippedItem({ ...bow, type: "HELMET" }, filters)).toBe(true);
+    expect(isSkippedItem({ ...bow, name: "Zatrute ostrze X" }, filters)).toBe(
+      true,
+    );
+    expect(
+      isSkippedItem(
+        { ...bow, event: false, lvl: 244, name: "Łuk bolesnych ran IX" },
+        filters,
+      ),
+    ).toBe(true);
+    expect(isSkippedItem({ ...bow, retired: true }, filters)).toBe(true);
+    expect(isSkippedItem(bow, { ...NO_FILTERS, withoutEvents: true })).toBe(
+      true,
+    );
   });
 
   it("leaves out event and retired items the catalog returns", async () => {

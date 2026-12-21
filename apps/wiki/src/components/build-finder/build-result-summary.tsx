@@ -4,11 +4,12 @@ import { formatNumber, PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
-import { formatShare } from "@/components/fight/fight-stat-rows";
+import { buildResultValues } from "./build-result-values";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import { scoreLead } from "@/lib/fight/fight-run";
-import { CONFIDENCE_Z, winRateMargin } from "@/lib/fight/fight-summary";
+import { CONFIDENCE_Z } from "@/lib/fight/fight-summary";
+import { BuildImpactSummary } from "./build-impact-summary";
 import { BuildOutcomeRow } from "./build-outcome-row";
 import { formatClockTime } from "@/lib/clock-time";
 import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
@@ -35,10 +36,16 @@ export function BuildResultSummary({
   const { proposal } = entry.run;
   const { current, proposed, improves, sparring } = proposal;
 
-  const isWithinNoise =
-    improves && Math.abs(scoreLead(proposed, current)) < CONFIDENCE_Z;
+  const generated = entry.run.generated === true;
+  const showProposal = improves || generated;
 
-  const actions = !improves ? null : isApplied ? (
+  const values = buildResultValues(generated, showProposal);
+  const compare = improves && !generated;
+
+  const isWithinNoise =
+    compare && Math.abs(scoreLead(proposed, current)) < CONFIDENCE_Z;
+
+  const actions = !showProposal ? null : isApplied ? (
     <>
       <span className="flex items-center gap-1.5 text-xs text-signal-ready">
         <Check aria-hidden="true" className="size-3.5" />
@@ -55,7 +62,7 @@ export function BuildResultSummary({
     </>
   ) : (
     <Button type="button" size="sm" onClick={onApply}>
-      {t("buildFinder.apply")}
+      {t(generated ? "buildFinder.replace" : "buildFinder.apply")}
     </Button>
   );
 
@@ -89,38 +96,45 @@ export function BuildResultSummary({
             {t(`buildFinder.outcomes.${side}.winRate`)}
           </p>
           <BuildWinRateBars
-            before={current.winRate}
-            after={improves ? proposed.winRate : null}
+            runs={proposal.runs}
+            before={generated ? proposed.winRate : current.winRate}
+            generated={generated}
+            after={compare ? proposed.winRate : null}
           />
+          {entry.settings.startFromScratch ? (
+            <p className={NOTE}>{t("buildFinder.impact.scratch")}</p>
+          ) : null}
+          {showProposal && proposal.impacts?.length ? (
+            <BuildImpactSummary
+              impacts={proposal.impacts}
+              runs={proposal.runs}
+            />
+          ) : null}
           {improves ? null : (
-            <p className="text-pretty">{t("buildFinder.noBetter")}</p>
+            <p className="text-pretty">
+              {t(
+                entry.run.generated
+                  ? "buildFinder.impact.noAdvantage"
+                  : "buildFinder.noBetter",
+              )}
+            </p>
           )}
         </div>
         <div className="flex flex-col gap-3">
           <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 tabular-nums">
             <BuildOutcomeRow
               label={t(`buildFinder.outcomes.${side}.margin`)}
-              before={formatShare(current.margin)}
-              after={improves ? formatShare(proposed.margin) : null}
-              isBetter={proposed.margin > current.margin}
+              {...values(current.margin, proposed.margin)}
             />
             {sparring ? (
               <BuildOutcomeRow
                 label={t(`buildFinder.outcomes.${side}.sparring`)}
-                before={formatShare(sparring.current.winRate)}
-                after={improves ? formatShare(sparring.proposed.winRate) : null}
-                isBetter={sparring.proposed.winRate > sparring.current.winRate}
+                {...values(sparring.current.winRate, sparring.proposed.winRate)}
               />
             ) : null}
           </dl>
           <p className={NOTE}>
             {t("buildFinder.outcomeMargin", {
-              margin: formatShare(
-                winRateMargin(
-                  Math.max(current.winRate, proposed.winRate),
-                  proposal.runs,
-                ),
-              ),
               runs: formatNumber(proposal.runs),
             })}
             {isWithinNoise ? ` ${t("buildFinder.outcomeWithinNoise")}` : null}

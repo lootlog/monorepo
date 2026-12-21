@@ -1,9 +1,10 @@
-import { orderBy } from "es-toolkit";
+import { maxBy, orderBy } from "es-toolkit";
 import { type EquipmentSet, rankSkill } from "@lootlog/domain/equipment-set";
 import type { wornItemsOf } from "@/hooks/use-worn-items";
 import {
   type SkillDefinition,
   type SkillWeapon,
+  isLearnable,
   skillRankRange,
   skillState,
   wornSkillWeapons,
@@ -79,24 +80,38 @@ const deadPointTransfer = (
 
   if (!dead) return null;
 
-  const [heir] = orderBy(
+  const heirs = orderBy(
     ranked.filter(
-      ({ skill, rank, inactive }) =>
-        !inactive && skill.level <= dead.skill.level && rank < skill.maxRank,
+      ({ skill, rank, inactive }) => !inactive && rank < skill.maxRank,
     ),
-    [({ rank }) => rank > 0, ({ skill }) => skill.level],
-    ["desc", "desc"],
+    [
+      ({ skill }) => skill.level <= dead.skill.level,
+      ({ rank }) => rank > 0,
+      ({ skill }) => skill.level,
+    ],
+    ["desc", "desc", "desc"],
   );
 
-  if (!heir) return null;
+  for (const heir of heirs) {
+    const limit = Math.min(dead.rank, heir.skill.maxRank - heir.rank);
 
-  const moved = Math.min(dead.rank, heir.skill.maxRank - heir.rank);
+    for (let moved = limit; moved > 0; moved--) {
+      const next = rankSkill(
+        rankSkill(set, dead.skill.id, dead.rank - moved),
+        heir.skill.id,
+        heir.rank + moved,
+      );
 
-  return rankSkill(
-    rankSkill(set, dead.skill.id, dead.rank - moved),
-    heir.skill.id,
-    heir.rank + moved,
+      if (isLearnable(tree, next.skills)) return next;
+    }
+  }
+
+  const last = maxBy(
+    ranked.filter(({ rank }) => rank > 0),
+    ({ skill }) => skill.level,
   );
+
+  return last ? rankSkill(set, last.skill.id, 0) : null;
 };
 
 export const withoutDeadSkills = (

@@ -8,15 +8,15 @@ import { t } from "@/i18n/messages";
 import { BUILD_SLOTS } from "@/lib/build-finder/build-pool";
 import type { BuildRival } from "@/lib/build-finder/build-run";
 import {
+  tunesItems,
   withSlotLockToggled,
   withSlotsLocked,
 } from "@/lib/build-finder/build-settings";
 import { useBuildSearchStore } from "@/lib/build-finder/build-search-store";
-import { referenceLevel } from "@/lib/build-finder/reference-builds";
 import type { FightSide } from "@/lib/fight/fight-run";
 import { wikiPageHead } from "@/lib/link-preview";
 
-type BuildFinderSearch = { for?: "opponent"; against?: "references" };
+type BuildFinderSearch = { for?: "opponent"; against?: BuildRival };
 
 export const Route = createFileRoute("/simulator/build-finder/")({
   component: BuildFinderRoute,
@@ -25,7 +25,10 @@ export const Route = createFileRoute("/simulator/build-finder/")({
     against?: unknown;
   }): BuildFinderSearch => ({
     for: search.for === "opponent" ? search.for : undefined,
-    against: search.against === "references" ? search.against : undefined,
+    against:
+      search.against === "references" || search.against === "opponent"
+        ? search.against
+        : undefined,
   }),
   head: () =>
     wikiPageHead({
@@ -40,11 +43,18 @@ function BuildFinderRoute() {
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
   const side: FightSide = search.for ?? "mine";
-  const against: BuildRival = search.against ?? "opponent";
   const cancel = useBuildSearchStore((state) => state.cancel);
 
-  const { settings, changeSettings, searchedSet, active, notice, find } =
-    useBuildFinderSearch(side, against);
+  const {
+    against,
+    availableLevel,
+    settings,
+    changeSettings,
+    searchedSet,
+    active,
+    notice,
+    find,
+  } = useBuildFinderSearch(side, search.against);
 
   const isRunning = active !== undefined;
 
@@ -73,19 +83,26 @@ function BuildFinderRoute() {
       <div className="grid items-start xl:grid-cols-[20rem_minmax(0,1fr)]">
         <div className="min-w-0 xl:sticky xl:top-(--page-column-top) xl:h-[calc(100dvh-var(--page-column-top))] xl:overflow-y-auto xl:border-r xl:border-border xl:[scrollbar-width:thin]">
           <FightFighters
-            slotLocks={{
-              side,
-              locks: {
-                locked: settings.lockedSlots,
-                disabled: isRunning,
-                toggle: (slotId) =>
-                  changeSettings(withSlotLockToggled(settings, slotId)),
-                setAll: (isLocked) =>
-                  changeSettings(
-                    withSlotsLocked(settings, isLocked ? BUILD_SLOTS : []),
-                  ),
-              },
-            }}
+            slotLocks={
+              settings.startFromScratch || !tunesItems(settings)
+                ? undefined
+                : {
+                    side,
+                    locks: {
+                      locked: settings.lockedSlots,
+                      disabled: isRunning,
+                      toggle: (slotId) =>
+                        changeSettings(withSlotLockToggled(settings, slotId)),
+                      setAll: (isLocked) =>
+                        changeSettings(
+                          withSlotsLocked(
+                            settings,
+                            isLocked ? BUILD_SLOTS : [],
+                          ),
+                        ),
+                    },
+                  }
+            }
           />
         </div>
         <div className="flex min-w-0 flex-col">
@@ -105,12 +122,12 @@ function BuildFinderRoute() {
               void navigate({
                 search: {
                   ...search,
-                  against: next === "references" ? next : undefined,
+                  against: next,
                 },
                 replace: true,
               })
             }
-            referenceLevel={referenceLevel(searchedSet.level)}
+            referenceLevel={availableLevel}
             level={searchedSet.level}
             settings={settings}
             onChange={changeSettings}

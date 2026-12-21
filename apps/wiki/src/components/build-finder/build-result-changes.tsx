@@ -1,5 +1,9 @@
 import { encodeBattleMastery } from "@lootlog/domain/battle-mastery";
-import { encodeBattleTactics } from "@lootlog/domain/battle-tactics";
+import {
+  battleFallback,
+  battleAi,
+  encodeBattleTactics,
+} from "@lootlog/domain/battle-tactics";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
@@ -37,9 +41,10 @@ export function BuildResultChanges({
   tree,
   rerun,
 }: BuildResultChangesProps) {
-  const { from, itemsById } = run;
+  const { from, itemsById, generated } = run;
   const to = run.proposal.set;
   const itemChanges = changedSlots(from, to);
+  const usesAi = battleFallback(to.tactics) === "ai";
   const hasNewMastery = masteryKey(from) !== masteryKey(to);
 
   const skillChanges = tree.flatMap((skill) => {
@@ -64,34 +69,46 @@ export function BuildResultChanges({
       <SectionCardHeader
         variant="band"
         id={TITLE_ID}
-        title={t("buildFinder.results.changes")}
+        title={t(
+          generated
+            ? "buildFinder.generatedSet"
+            : "buildFinder.results.changes",
+        )}
       />
       <div className="flex flex-col gap-5 px-3 py-4 sm:px-4">
         {itemChanges.length > 0 ? (
           <div className="grid items-start gap-5 @4xl:grid-cols-[auto_minmax(0,1fr)]">
             <div className="flex flex-wrap justify-center gap-x-8 gap-y-4">
-              <BuildDoll
-                set={from}
-                label={t("buildFinder.before")}
-                changed={new Set()}
-              />
+              {generated ? null : (
+                <BuildDoll
+                  set={from}
+                  label={t("buildFinder.before")}
+                  changed={new Set()}
+                />
+              )}
               <BuildDoll
                 set={to}
-                label={t("buildFinder.after")}
-                changed={new Set(itemChanges)}
+                label={t(
+                  generated ? "buildFinder.generatedSet" : "buildFinder.after",
+                )}
+                changed={new Set(generated ? [] : itemChanges)}
               />
             </div>
             <section className="flex flex-col gap-2">
               <h3 className={SECTION_TITLE}>{t("buildFinder.itemChanges")}</h3>
               <BuildItemChangeList
-                fromLabel={t("buildFinder.before")}
+                fromLabel={generated ? undefined : t("buildFinder.before")}
                 toLabel={t("buildFinder.after")}
               >
                 {itemChanges.map((slotId) => (
                   <BuildItemChange
                     key={slotId}
                     slotId={slotId}
-                    from={buildItemSide(from, slotId, itemsById)}
+                    from={
+                      generated
+                        ? undefined
+                        : buildItemSide(from, slotId, itemsById)
+                    }
                     to={buildItemSide(to, slotId, itemsById)}
                     rerun={rerun}
                   />
@@ -109,11 +126,16 @@ export function BuildResultChanges({
                   key={skill.id}
                   className="rounded-md border border-border px-1.5 py-0.5 tabular-nums"
                 >
-                  {t("buildFinder.skillRank", {
-                    name: skill.name,
-                    from: before,
-                    to: after,
-                  })}
+                  {generated
+                    ? t("buildFinder.generatedRank", {
+                        name: skill.name,
+                        rank: after,
+                      })
+                    : t("buildFinder.skillRank", {
+                        name: skill.name,
+                        from: before,
+                        to: after,
+                      })}
                 </li>
               ))}
             </ul>
@@ -121,22 +143,34 @@ export function BuildResultChanges({
         ) : null}
         {hasNewMastery ? (
           <section className="flex flex-col gap-2">
-            <h3 className={SECTION_TITLE}>{t("buildFinder.masteryChanges")}</h3>
-            {to.tactics.rules.length > 0 ? (
+            <h3 className={SECTION_TITLE}>
+              {t(
+                usesAi
+                  ? battleAi(to.tactics).depth === "deep"
+                    ? "buildFinder.aiChanges"
+                    : "buildFinder.ai"
+                  : "buildFinder.masteryChanges",
+              )}
+            </h3>
+            {to.tactics.mode === "rules" && to.tactics.rules.length > 0 ? (
               <TacticRuleList
                 label={t("buildFinder.tacticRules")}
                 rules={to.tactics.rules}
                 actionName={(action) => masteryActionName(action, skillName)}
               />
             ) : null}
-            <MasteryQueueList
-              label={t("buildFinder.masteryChanges")}
-              actions={to.mastery.actions}
-              skillName={skillName}
-            />
-            <p className="text-xs text-muted-foreground">
-              {t(`buildFinder.fallback.${to.tactics.fallback}`)}
-            </p>
+            {usesAi ? null : (
+              <MasteryQueueList
+                label={t("buildFinder.masteryChanges")}
+                actions={to.mastery.actions}
+                skillName={skillName}
+              />
+            )}
+            {to.tactics.mode === "rules" ? (
+              <p className="text-xs text-muted-foreground">
+                {t(`buildFinder.fallback.${to.tactics.fallback}`)}
+              </p>
+            ) : null}
           </section>
         ) : null}
       </div>

@@ -1,3 +1,4 @@
+import type { PracticeRivals } from "./practice-rivals";
 import {
   fightChunks,
   type FightRangeTallier,
@@ -8,6 +9,8 @@ import {
 } from "./fight-run";
 import type {
   FightCountJob,
+  FightTurnJob,
+  FightGuideJob,
   FightJob,
   FightJobResult,
   FightSettleJob,
@@ -34,12 +37,15 @@ type Pending = {
 export const startFightScorer = (
   signal: AbortSignal,
   onLearning: (isLearning: boolean) => void,
+  prepare?: (fighters: Fighters) => Promise<PracticeRivals>,
   size = clamp(navigator.hardwareConcurrency - 1, 1, MAX_WORKERS),
 ) => {
   const waiting: Pending[] = [];
   const working = new Map<number, Pending>();
   const idle: Worker[] = [];
   const workers: Worker[] = [];
+  let activeSince = 0;
+  let busyMs = 0;
   let nextId = 0;
   let learning = 0;
   let isClosed = signal.aborted;
@@ -64,6 +70,8 @@ export const startFightScorer = (
       ({ data }: MessageEvent<FightJobResult>) => {
         working.get(data.id)?.resolve(data);
         working.delete(data.id);
+
+        if (!working.size) busyMs += performance.now() - activeSince;
         idle.push(worker);
         dispatch();
       },
@@ -90,6 +98,7 @@ export const startFightScorer = (
       const pending = waiting.shift();
 
       if (pending) {
+        if (!working.size) activeSince = performance.now();
         working.set(pending.job.id, pending);
         worker.postMessage(pending.job);
       }
@@ -119,6 +128,8 @@ export const startFightScorer = (
 
   const run = (
     job:
+      | Omit<FightTurnJob, "id">
+      | Omit<FightGuideJob, "id">
       | Omit<FightCountJob, "id">
       | Omit<FightTallyJob, "id">
       | Omit<FightSettleJob, "id">,
@@ -154,11 +165,14 @@ export const startFightScorer = (
 
     learn(1);
 
-    const result = await run({ kind: "settle", fighters }).finally(() =>
-      learn(-1),
-    );
+    try {
+      const practice = prepare ? await prepare(fighters) : undefined;
+      const result = await run({ kind: "settle", fighters, practice });
 
-    return result?.kind === "settle" ? result.fighters : null;
+      return result?.kind === "settle" ? result.fighters : null;
+    } finally {
+      learn(-1);
+    }
   };
 
   const score: FightScorer = async (unsettled, runs, seed) => {
@@ -175,5 +189,32 @@ export const startFightScorer = (
     return counted.length === counts.length ? fightScore(counted, runs) : null;
   };
 
-  return { score, settle, tally, workers: size, close };
+  const guide = async (fighters: Fighters, seed: number) => {
+    const practice =
+      prepare && learnsAi(fighters) ? await prepare(fighters) : undefined;
+
+    const result = await run({ kind: "guide", fighters, practice, seed });
+
+    return result?.kind === "guide" ? result.guide : null;
+  };
+
+  const compareTurn = async (
+    decision: FightTurnJob["decision"],
+    action: number,
+  ) => {
+    const result = await run({ kind: "turn", decision, action });
+
+    return result?.kind === "turn" ? result.comparison : null;
+  };
+
+  return {
+    busySeconds: () => busyMs / 1000,
+    compareTurn,
+    guide,
+    score,
+    settle,
+    tally,
+    workers: size,
+    close,
+  };
 };

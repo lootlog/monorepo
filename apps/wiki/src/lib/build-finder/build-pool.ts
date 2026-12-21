@@ -7,7 +7,10 @@ import {
 } from "@lootlog/client/catalog";
 import { itemForCharacter } from "@lootlog/domain/elastic-level";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
-import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
+import {
+  findEquipmentSlot,
+  type EquipmentSlotId,
+} from "@lootlog/domain/equipment-slots";
 import {
   DisplayItemRarity,
   itemRarityRank,
@@ -52,6 +55,7 @@ export const changedSlots = (from: EquipmentSet, to: EquipmentSet) =>
 export type ExcludedItem = { readonly id: number; readonly name: string };
 
 export type BuildItemFilters = {
+  readonly referenceOnly?: boolean;
   readonly excludedItems: readonly ExcludedItem[];
   readonly withoutEvents: boolean;
   readonly withoutRetired: boolean;
@@ -274,11 +278,54 @@ const sharedByRarity = (items: readonly CatalogItemDto[]) => {
   });
 };
 
+const AUCTION_TIERS = [
+  "I",
+  "II",
+  "III",
+  "IV",
+  "V",
+  "VI",
+  "VII",
+  "VIII",
+  "IX",
+  "X",
+  "XI",
+  "XII",
+  "XIII",
+  "XIV",
+  "XV",
+  "XVI",
+  "XVII",
+  "XVIII",
+  "XIX",
+  "XX",
+  "XXI",
+  "XXII",
+  "XXIII",
+  "XXIV",
+  "XXV",
+  "XXVI",
+  "XXVII",
+  "XXVIII",
+];
+
+export const allowedReferenceItem = (item: CatalogItemDto) => {
+  if (item.retired) return false;
+
+  const slot = findEquipmentSlot(item.type)?.id;
+  const tier = / ([IVX]+)$/.exec(item.name)?.[1];
+
+  if (!tier || (slot !== "weapon" && slot !== "secondary")) return !item.event;
+
+  return tier === AUCTION_TIERS[(item.lvl - 30) / 10];
+};
+
 export const isSkippedItem = (
   item: CatalogItemDto,
   filters: BuildItemFilters,
 ) =>
   filters.excludedItems.some((excluded) => excluded.id === item.id) ||
+  (filters.referenceOnly && !allowedReferenceItem(item)) ||
   (filters.withoutEvents && item.event) ||
   (filters.withoutRetired && item.retired) ||
   (filters.rarities.length > 0 &&
@@ -289,6 +336,9 @@ export const isSkippedItem = (
   );
 
 const isOfKind = (item: CatalogItemDto, kind: BuildItemKind) => {
+  if (kind.types && (!item.type || !kind.types.includes(item.type)))
+    return false;
+
   const keys = new Set(parseItemStatEntries(item.stat).map(({ key }) => key));
 
   return (
@@ -297,7 +347,7 @@ const isOfKind = (item: CatalogItemDto, kind: BuildItemKind) => {
   );
 };
 
-const buildPool = (
+export const buildPool = (
   hits: readonly CatalogItemDto[],
   filters: BuildItemFilters,
   kind: BuildItemKind,
@@ -309,8 +359,12 @@ const buildPool = (
       hits.filter(
         (item) => !isSkippedItem(item, filters) && isOfKind(item, kind),
       ),
-      [(item) => item.lvl, (item) => itemRarityRank(item.rarity)],
-      ["desc", "asc"],
+      [
+        (item) => item.lvl,
+        (item) => itemRarityRank(item.rarity),
+        (item) => item.id,
+      ],
+      ["desc", "asc", "asc"],
     ),
     level,
   );
@@ -340,6 +394,17 @@ const loadTier = async (
 
   return hits;
 };
+
+export const loadTrainingHand = (
+  queryClient: QueryClient,
+  character: Pick<EquipmentSet, "profession" | "level">,
+  slot: "weapon" | "secondary",
+  filters: BuildItemFilters,
+  type: string,
+) =>
+  loadTier(queryClient, character, slot, filters, ANY_RARITY, {
+    types: [type],
+  });
 
 const loadSlotHits = async (
   queryClient: QueryClient,

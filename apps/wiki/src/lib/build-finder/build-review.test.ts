@@ -27,12 +27,17 @@ const SWORD = item(1, "ONE_HAND_WEAPON");
 
 const OTHER_SWORD = item(2, "ONE_HAND_WEAPON");
 
+const AXE = item(5, "TWO_HAND_WEAPON");
+
 const ARMOR = item(3, "ARMOR");
 
 const BETTER_ARMOR = item(4, "ARMOR");
 
 const itemsById = new Map(
-  [SWORD, OTHER_SWORD, ARMOR, BETTER_ARMOR].map((entry) => [entry.id, entry]),
+  [SWORD, OTHER_SWORD, ARMOR, BETTER_ARMOR, AXE].map((entry) => [
+    entry.id,
+    entry,
+  ]),
 );
 
 const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
@@ -98,6 +103,8 @@ describe("final review of a found build", () => {
   it("keeps only the most valuable swaps when the number of changed items is limited", async () => {
     const worn = warrior({ weapon: SWORD.id, armor: ARMOR.id });
 
+    let batches = 0;
+
     const reviewed = await reviewBuild(
       worn,
       warrior({ weapon: OTHER_SWORD.id, armor: BETTER_ARMOR.id }),
@@ -106,18 +113,22 @@ describe("final review of a found build", () => {
         wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
         locked: new Set(),
         maxItemChanges: 1,
-        score: (set) =>
-          Promise.resolve(
+        score: (set) => {
+          batches += 1;
+
+          return Promise.resolve(
             winning(
               5 +
                 (set.items.weapon === OTHER_SWORD.id ? 10 : 0) +
                 (set.items.armor === BETTER_ARMOR.id ? 20 : 0),
             ),
-          ),
+          );
+        },
         onStep: () => {},
       },
     );
 
+    expect(batches).toBe(3);
     expect(reviewed.set.items).toEqual({
       weapon: SWORD.id,
       armor: BETTER_ARMOR.id,
@@ -138,5 +149,22 @@ describe("final review of a found build", () => {
     });
 
     expect(reviewed.set.skills).toEqual(found.skills);
+  });
+  it("keeps the weapon when reverting it would disable a learned skill", async () => {
+    const reviewed = await reviewBuild(
+      warrior({ weapon: SWORD.id }),
+      { ...warrior({ weapon: AXE.id }), skills: { 1: 10 } },
+      {
+        tree: [{ ...TOUGHNESS, weapons: ["2h"] }],
+        wornOf: (set) => wornItemsOf({ set, itemsById, symbols: undefined }),
+        locked: new Set(),
+        maxItemChanges: null,
+        score: () => Promise.resolve(winning(FIGHTS)),
+        onStep: () => {},
+      },
+    );
+
+    expect(reviewed.set.items.weapon).toBe(AXE.id);
+    expect(reviewed.set.skills).toEqual({ 1: 10 });
   });
 });

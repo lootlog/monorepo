@@ -1,3 +1,5 @@
+import { trainingDecision, type TrainingDecision } from "./fight-training";
+import type { PracticeRivals } from "./practice-rivals";
 import { sumBy } from "es-toolkit";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 import type { Battle, RawBattle } from "@lootlog/battle-ui/lib/battle-types";
@@ -8,7 +10,7 @@ import {
   simulateFight,
   startingHealth,
 } from "./fight-ai";
-import { createFightStates } from "./fight-simulator";
+import { createFightStates, fightOnce } from "./fight-simulator";
 import type { Combatant, DamageRange } from "./fight-state";
 import type { FightResult } from "./fight-events";
 import type { FightSettler } from "./fight-scorer";
@@ -115,7 +117,7 @@ const strengthened = (combatant: Combatant, factor: number): Combatant =>
         },
       };
 
-const setupOf = ({
+export const setupOf = ({
   mine,
   opponent,
   names,
@@ -136,19 +138,59 @@ export const learnsAi = ({ mine, opponent }: Fighters) =>
     ({ tactics }) => tactics.fallback === "ai" && !tactics.policy,
   );
 
-export const withSettledAi = (fighters: Fighters): Fighters => {
-  const [mine, opponent] = settleAi(setupOf(fighters)).teams.flat();
+const trainedAgainst = (
+  fighters: Fighters,
+  side: FightSide,
+  practice?: FighterProfile,
+) => {
+  const learner = fighters[side];
+
+  if (!practice || learner.tactics.policy || learner.tactics.fallback !== "ai")
+    return learner;
+
+  const setup = setupOf({
+    ...fighters,
+    [RIVAL_SIDE[side]]: practice,
+    opponentBoost: 1,
+  });
+
+  const index = side === "mine" ? 0 : 1;
+  const result = settleAi({ ...setup, practiceTeam: 1 - index });
+  const policy = result.teams[index]?.[0]?.tactics.policy;
+  const estimate = setup.teams[1 - index]?.[0];
+
+  if (!policy || !estimate) throw new Error("Missing practice fighter");
 
   return {
+    ...learner,
+    tactics: { ...learner.tactics, policy: { ...policy, estimate } },
+  };
+};
+
+export const withSettledAi = (
+  fighters: Fighters,
+  practice?: PracticeRivals,
+): Fighters => {
+  const trained = {
     ...fighters,
+    mine: trainedAgainst(fighters, "mine", practice?.mine),
+    opponent: trainedAgainst(fighters, "opponent", practice?.opponent),
+  };
+
+  if (!learnsAi(trained)) return trained;
+
+  const [mine, opponent] = settleAi(setupOf(trained)).teams.flat();
+
+  return {
+    ...trained,
     mine: {
-      ...fighters.mine,
-      tactics: { ...fighters.mine.tactics, policy: mine?.tactics.policy },
+      ...trained.mine,
+      tactics: { ...trained.mine.tactics, policy: mine?.tactics.policy },
     },
     opponent: {
-      ...fighters.opponent,
+      ...trained.opponent,
       tactics: {
-        ...fighters.opponent.tactics,
+        ...trained.opponent.tactics,
         policy: opponent?.tactics.policy,
       },
     },
@@ -252,13 +294,25 @@ export const sampleFight = (fighters: Fighters, seed: number): FightSample => {
   const setup = setupOf(fighters);
   const recorded: RecordedEvent[] = [];
 
-  const result = simulateFight(
-    setup,
+  let decision: TrainingDecision | undefined;
+
+  const result = fightOnce(
+    settleAi(setup),
     seed,
     (event, states, turn) => {
-      recorded.push({ event, turn, after: states.map(snapshotFighter) });
+      recorded.push({
+        event,
+        turn,
+        after: states.map(snapshotFighter),
+        decision,
+      });
+      decision = undefined;
     },
     true,
+    undefined,
+    (view, plan, _rule, _reason, starter) => {
+      decision = trainingDecision(view, plan, starter, seed);
+    },
   );
 
   const events = recorded.map(({ event }) => event);

@@ -1,3 +1,5 @@
+import type { QueryClient } from "@tanstack/react-query";
+import { practiceRivals } from "./practice-rivals";
 import { DEFAULT_FIGHT_LIST_VIEW } from "./fight-list";
 import { randomSeed } from "./fight-random";
 import { type Fighters, runFight, sampleFight } from "./fight-run";
@@ -11,6 +13,7 @@ import {
 } from "./fight-simulation-store";
 
 type FightSimulationRequest = {
+  readonly queryClient: QueryClient;
   readonly fighters: Fighters;
   readonly runs: number;
   readonly inputs: string;
@@ -79,6 +82,7 @@ const isCurrent = (controller: AbortController) =>
   useFightSimulationStore.getState().running?.controller === controller;
 
 export const startFightSimulation = async ({
+  queryClient,
   fighters,
   runs,
   inputs,
@@ -92,8 +96,10 @@ export const startFightSimulation = async ({
 
   setState({ running: { share: 0, startedAt: Date.now(), controller } });
 
-  const scorer = startFightScorer(controller.signal, (isLearning) =>
-    setState({ isLearning }),
+  const scorer = startFightScorer(
+    controller.signal,
+    (isLearning) => setState({ isLearning }),
+    practiceRivals(queryClient),
   );
 
   const fought = await runFight(fighters, {

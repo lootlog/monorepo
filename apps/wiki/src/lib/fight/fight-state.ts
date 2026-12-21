@@ -1,3 +1,4 @@
+import type { OpponentModel } from "./fight-opponent-model";
 import type { RollKind, Rolls } from "./fight-random";
 import {
   hasBuff,
@@ -254,6 +255,8 @@ export type FighterState = SkillUserState & {
   critSlowValue: number;
   lightAttacks: Map<number, number>;
   moves: number;
+  opponentModel?: OpponentModel;
+  damageSinceDecision: number;
   damageDealt: number;
   healed: number;
 };
@@ -309,6 +312,7 @@ export const createState = (
   critSlowValue: 0,
   lightAttacks: new Map(),
   moves: 0,
+  damageSinceDecision: 0,
   damageDealt: 0,
   healed: 0,
   skillUses: new Map(),
@@ -320,6 +324,7 @@ const copied = <Value extends object>(value: Value | null) =>
 
 export const cloneFighterState = (state: FighterState): FighterState => ({
   ...state,
+  opponentModel: undefined,
   resistanceLost: { ...state.resistanceLost },
   healUses: new Map(state.healUses),
   cooldowns: new Map(state.cooldowns),
@@ -350,14 +355,16 @@ export const canStepForward = (state: FighterState) =>
 
 const MELEE_CONTACT_GAP = 0;
 
-export const inMeleeContact = (left: FighterState, right: FighterState) =>
+export const combatDistance = (left: FighterState, right: FighterState) =>
   left.combatant.position -
-    1 -
-    left.stepsForward +
-    right.combatant.position -
-    1 -
-    right.stepsForward <=
-  MELEE_CONTACT_GAP;
+  1 -
+  left.stepsForward +
+  right.combatant.position -
+  1 -
+  right.stepsForward;
+
+export const inMeleeContact = (left: FighterState, right: FighterState) =>
+  combatDistance(left, right) <= MELEE_CONTACT_GAP;
 
 export const reaches = (attacker: FighterState, target: FighterState) =>
   attacker.combatant.position > 1 ||
@@ -429,6 +436,7 @@ export const isImmune = (state: FighterState) =>
   hasBuff(state, "immunity_to_dmg");
 
 export const takeDamage = (state: FighterState, amount: number) => {
+  state.damageSinceDecision += amount;
   state.hp -= amount;
 
   if (state.hp < 1) {

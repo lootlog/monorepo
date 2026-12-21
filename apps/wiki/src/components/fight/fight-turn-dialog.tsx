@@ -1,3 +1,4 @@
+import { FightTurnTrainer } from "./fight-turn-trainer";
 import { useId, type KeyboardEvent } from "react";
 import { I18nextProvider } from "react-i18next";
 import { X } from "lucide-react";
@@ -22,6 +23,7 @@ import { FightStepButtons } from "./fight-step-buttons";
 import { FightTurnChances } from "./fight-turn-chances";
 import { FightTurnDamage } from "./fight-turn-damage";
 import { FightTurnFighterEffects } from "./fight-turn-fighter-effects";
+import { FightTurnObservation } from "./fight-turn-observation";
 import { FightTurnState } from "./fight-turn-state";
 import { RULED_OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 import { Hint } from "@/components/common/hint";
@@ -137,7 +139,26 @@ export function FightTurnDialog({
               </ul>
             </I18nextProvider>
             <div className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-4 [scrollbar-width:thin] md:grid-cols-2">
+              {turn.decision ? (
+                <FightTurnTrainer
+                  decision={turn.decision}
+                  key={turn.decision.seed}
+                />
+              ) : null}
               <div className="flex min-w-0 flex-col gap-6">
+                {turn.entries.map(({ row, event }) =>
+                  event && "aiReason" in event && event.aiReason ? (
+                    <div
+                      key={row}
+                      className="flex flex-col gap-1 text-sm text-pretty"
+                    >
+                      <p>{t(`battleAi.reason.${event.aiReason}`)}</p>
+                      {event.observation && (
+                        <FightTurnObservation observation={event.observation} />
+                      )}
+                    </div>
+                  ) : null,
+                )}
                 {turn.entries.flatMap(({ row, event }) =>
                   event?.kind === "strike"
                     ? [

@@ -1,3 +1,5 @@
+import { referenceCatalog } from "./reference-refresh";
+import { referenceRoster } from "@/lib/build-finder/reference-builds";
 import { availableParallelism } from "node:os";
 import { QueryClient } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -9,7 +11,11 @@ import {
 } from "@lootlog/domain/equipment-set";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
 import { wornItemsOf } from "@/hooks/use-worn-items";
-import { BUILD_SLOTS, loadBuildPool } from "@/lib/build-finder/build-pool";
+import {
+  BUILD_SLOTS,
+  buildPool,
+  loadBuildPool,
+} from "@/lib/build-finder/build-pool";
 import {
   DEFAULT_BUILD_SETTINGS,
   DEFAULT_ITEM_FILTERS,
@@ -18,13 +24,8 @@ import {
   BUILD_SEARCH_STARTS,
   findBuild,
 } from "@/lib/build-finder/build-search";
-import {
-  countFights,
-  fightScore,
-  learnsAi,
-  withSettledAi,
-} from "@/lib/fight/fight-run";
-import type { FightScorer, FightSettler } from "@/lib/fight/fight-scorer";
+import { localScore, settle } from "./local-fight-scorer";
+import type { FightScorer } from "@/lib/fight/fight-scorer";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
 import {
   loadFighterProfile,
@@ -33,12 +34,12 @@ import {
 import { loadSkillTree } from "@/lib/skills/skill-tree";
 
 const SCENARIOS = [
-  ["43", "h-poison", "b-wound-wound"],
-  ["43", "p-fire", "t-fire"],
-  ["114", "h-poison", "b-wound-wound"],
+  ["43", "h-physical", "b-physical-physical"],
   ["114", "p-fire", "t-fire"],
-  ["114", "t-fire", "p-fire"],
-  ["114", "b-wound-wound", "h-poison"],
+  ["167", "h-poison", "b-wound-wound"],
+  ["217", "p-fire", "t-fire"],
+  ["244", "b-wound-wound", "p-fire"],
+  ["300", "b-wound-wound", "p-fire"],
   ["190", "b-wound-wound", "h-poison"],
   ["190", "p-fire", "t-fire"],
   ["190", "t-fire", "p-fire"],
@@ -53,7 +54,7 @@ const SEEDS = [7, 11];
 
 const VERDICT_RUNS = 5000;
 
-const VERDICT_SEED = 424_242;
+const VERDICT_SEED = 981_673;
 
 const REFERENCE_FILE = new URL(
   "../src/lib/build-finder/reference-builds.json",
@@ -63,8 +64,12 @@ const REFERENCE_FILE = new URL(
 type BenchmarkRow = {
   readonly scenario: string;
   readonly seed: number;
+  readonly verdictSeed: number;
+  readonly poolSeconds: number;
+  readonly quick: boolean;
   readonly seconds: number;
   readonly simulations: number;
+  readonly applied: number;
   readonly start: number;
   readonly found: number;
   readonly set: string;
@@ -72,14 +77,63 @@ type BenchmarkRow = {
 
 const catalogUrl = Bun.env.CATALOG_API_URL;
 
-if (!catalogUrl) {
-  throw new Error(
-    "Usage: CATALOG_API_URL=<catalog url> bun scripts/build-finder-benchmark.ts [--out <file>] [--compare <file>]",
-  );
-}
+const snapshot = Bun.env.BUILD_BENCH_ITEMS;
 
-const settle: FightSettler = (fighters) =>
-  Promise.resolve(learnsAi(fighters) ? withSettledAi(fighters) : fighters);
+const filters = () => DEFAULT_ITEM_FILTERS;
+
+const candidates = async (set: EquipmentSet, rival: EquipmentSet) => {
+  if (snapshot && rival.profession) {
+    const { itemsById, symbols, wornOf } = referenceCatalog(
+      await Bun.file(snapshot).json(),
+    );
+
+    const rivalProfile = setFighterProfile(
+      rival,
+      wornOf(rival),
+      await loadSkillTree(rival.profession),
+    );
+
+    const roster = referenceRoster(set.level);
+
+    const pool = new Map(
+      BUILD_SLOTS.map((slot) => {
+        const ids = new Set(roster.map((entry) => entry.set.items[slot]));
+        const items = [...ids].flatMap((id) => itemsById.get(id ?? -1) ?? []);
+
+        return [
+          slot,
+          buildPool(items, filters(), {}, slot, set.level),
+        ] as const;
+      }),
+    );
+
+    return { pool, itemsById, symbols, rivalProfile };
+  }
+
+  if (!catalogUrl)
+    throw new Error(
+      "Provide BUILD_BENCH_ITEMS for a fixed league pool or CATALOG_API_URL for live search.",
+    );
+  configureApiClients({ catalog: { baseUrl: catalogUrl } });
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: 2 } },
+  });
+
+  const rivalProfile = await loadFighterProfile(queryClient, rival);
+  const pool = await loadBuildPool(queryClient, set, BUILD_SLOTS, filters);
+
+  const { hits: symbols } = await queryClient.fetchQuery(
+    getGetItemsQueryOptions(socketItemsQuery),
+  );
+
+  const itemsById = new Map([
+    ...(await loadSetItems(queryClient, set)),
+    ...[...pool.values()].flat().map((item) => [item.id, item] as const),
+  ]);
+
+  return { pool, itemsById, symbols, rivalProfile };
+};
 
 const runScenario = async (
   level: string,
@@ -87,47 +141,34 @@ const runScenario = async (
   opponent: string,
   seed: number,
 ): Promise<BenchmarkRow> => {
-  configureApiClients({ catalog: { baseUrl: catalogUrl } });
-
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity, retry: 2 } },
-  });
-
   const references: Record<string, Record<string, string>> = await Bun.file(
     REFERENCE_FILE,
   ).json();
 
   const set = decodeEquipmentSet(references[level]?.[mine] ?? "");
   const rival = decodeEquipmentSet(references[level]?.[opponent] ?? "");
-  const rivalProfile = await loadFighterProfile(queryClient, rival);
+
+  const requestAt = performance.now();
+
+  const { pool, itemsById, symbols, rivalProfile } = await candidates(
+    set,
+    rival,
+  );
+
+  const poolSeconds = (performance.now() - requestAt) / 1000;
 
   if (!rivalProfile || !set.profession) {
     throw new Error(`No reference builds for ${level} ${mine} ${opponent}.`);
   }
 
-  const filters = () => DEFAULT_ITEM_FILTERS;
-
-  const [tree, pool, { hits: symbols }] = await Promise.all([
-    loadSkillTree(set.profession),
-    loadBuildPool(queryClient, set, BUILD_SLOTS, filters),
-    queryClient.fetchQuery(getGetItemsQueryOptions(socketItemsQuery)),
-  ]);
-
-  const itemsById = new Map([
-    ...(await loadSetItems(queryClient, set)),
-    ...[...pool.values()].flat().map((item) => [item.id, item] as const),
-  ]);
+  const tree = await loadSkillTree(set.profession);
 
   let simulations = 0;
 
-  const score: FightScorer = async (unsettled, runs, runSeed) => {
-    const fighters = await settle(unsettled);
-
+  const score: FightScorer = (unsettled, runs, runSeed) => {
     simulations += runs;
 
-    return (
-      fighters && fightScore([countFights(fighters, runSeed, 0, runs)], runs)
-    );
+    return localScore(unsettled, runs, runSeed);
   };
 
   const fight = {
@@ -138,6 +179,8 @@ const runScenario = async (
 
   const startedAt = performance.now();
 
+  const quick = Bun.env.BUILD_BENCH_QUICK === "1";
+
   const proposal = await findBuild(
     { set, opponent: rivalProfile, pool, itemsById, symbols, tree, ...fight },
     {
@@ -146,7 +189,7 @@ const runScenario = async (
       mastery: false,
       itemFilters: filters,
       seed,
-      starts: BUILD_SEARCH_STARTS,
+      starts: quick ? 1 : BUILD_SEARCH_STARTS,
       score,
       settle,
       onProgress: () => {},
@@ -162,27 +205,35 @@ const runScenario = async (
       tree,
     );
 
-    const fighters =
+    const result =
       mineProfile &&
-      (await settle({ mine: mineProfile, opponent: rivalProfile, ...fight }));
+      (await localScore(
+        { mine: mineProfile, opponent: rivalProfile, ...fight },
+        VERDICT_RUNS,
+        VERDICT_SEED,
+      ));
 
-    return fighters
-      ? fightScore(
-          [countFights(fighters, VERDICT_SEED, 0, VERDICT_RUNS)],
-          VERDICT_RUNS,
-        ).winRate
-      : 0;
+    if (!result) throw new Error("Unable to validate candidate");
+
+    return result.winRate;
   };
 
-  const found = proposal?.set ?? set;
+  if (!proposal) throw new Error("Search aborted");
+  const found = proposal.set;
+  const start = await winRateOf(set);
+  const winRate = await winRateOf(found);
 
   return {
-    scenario: `${level} ${mine}-${opponent}`,
+    scenario: `${snapshot ? "league " : ""}${level} ${mine}-${opponent}`,
     seed,
-    seconds: Math.round(seconds),
+    quick,
+    verdictSeed: VERDICT_SEED,
+    poolSeconds,
+    seconds: Number(seconds.toFixed(2)),
     simulations,
-    start: await winRateOf(set),
-    found: await winRateOf(found),
+    start,
+    found: winRate,
+    applied: proposal.improves ? winRate : start,
     set: encodeEquipmentSet(found),
   };
 };
@@ -197,8 +248,8 @@ const print = (line: string) => process.stdout.write(`${line}\n`);
 
 const percent = (share: number) => (share * 100).toFixed(1).padStart(5);
 
-const keyOf = (row: Pick<BenchmarkRow, "scenario" | "seed">) =>
-  `${row.scenario} #${row.seed}`;
+const keyOf = (row: Pick<BenchmarkRow, "scenario" | "seed" | "verdictSeed">) =>
+  `${row.scenario} #${row.seed}/${row.verdictSeed}`;
 
 const runAll = async () => {
   const jobs = SCENARIOS.flatMap(([level, mine, opponent]) =>
@@ -249,11 +300,17 @@ const report = (
 
   const gains = rows.flatMap((row) => {
     const previous = before.get(keyOf(row));
-    const gain = previous ? row.found - previous.found : undefined;
+
+    const gain = previous
+      ? row.applied - (previous.applied ?? previous.found)
+      : undefined;
 
     print(
       [
         keyOf(row).padEnd(16),
+        row.quick ? "quick" : "full",
+        `pool ${row.poolSeconds.toFixed(3)}s`,
+        "applied " + percent(row.applied),
         `start ${percent(row.start)}`,
         `found ${percent(row.found)}`,
         `${row.seconds}s`.padStart(6),

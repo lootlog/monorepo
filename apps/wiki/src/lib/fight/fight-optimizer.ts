@@ -1,8 +1,6 @@
 import {
   BATTLE_MASTERY_SLOTS,
   type BattleMastery,
-  NORMAL_ATTACK,
-  STEP_FORWARD,
 } from "@lootlog/domain/battle-mastery";
 import { uniqBy } from "es-toolkit";
 import {
@@ -15,7 +13,12 @@ import {
 import { seededRandom } from "./fight-random";
 import { type Fighters, isClearlyAhead } from "./fight-run";
 import type { FightScorer, FightSettler } from "./fight-scorer";
-import type { TacticRuleStep, TacticStep } from "./fight-skills";
+import {
+  actionOf,
+  type ActiveSkill,
+  type TacticRuleStep,
+  type TacticStep,
+} from "./fight-skills";
 import type { FighterProfile } from "./fighter-profile";
 import { withoutDeadRules } from "./tactic-rule-pruning";
 import { tacticTemplatesFor } from "./tactic-templates";
@@ -79,12 +82,6 @@ const RULE_CONDITIONS: readonly TacticCondition[] = [
   { kind: "enemyAbsorb", active: true },
 ];
 
-const actionOf = (step: TacticStep) => {
-  if (step === "attack") return NORMAL_ATTACK;
-
-  return step === "step" ? STEP_FORWARD : step.id;
-};
-
 const withCandidate = (
   profile: FighterProfile,
   { queue, repeat, rules, fallback }: Candidate,
@@ -102,6 +99,28 @@ const nudged = (
   direction: number,
 ): TacticCondition => {
   switch (condition.kind) {
+    case "previous":
+    case "status":
+      return { ...condition, active: !condition.active };
+    case "parity":
+      return { ...condition, even: !condition.even };
+    case "compare": {
+      const { amount, percent, resource } = condition;
+
+      const step = percent
+        ? PERCENT_STEP
+        : resource === "combo" || resource === "distance" || resource === "turn"
+          ? 1
+          : RESOURCE_STEP;
+
+      const limit = percent ? 100 : resource === "combo" ? 5 : 999_999;
+
+      return {
+        ...condition,
+        amount: Math.min(limit, Math.max(0, amount + direction * step)),
+      };
+    }
+
     case "ownHp":
     case "enemyHp":
       return {
@@ -191,8 +210,42 @@ const renumbered = (rules: readonly RuleDraft[]) =>
 const ruleKey = ({ step, groups }: RuleDraft) =>
   JSON.stringify([actionOf(step), groups]);
 
+const bandageShare = (step: TacticStep) =>
+  step === "attack" || step === "step"
+    ? undefined
+    : step.effects.get("bandage_per")?.value;
+
+const canQueue = (step: TacticStep) => bandageShare(step) === undefined;
+
+const healthGatedRule = (rule: RuleDraft): RuleDraft[] => {
+  const share = bandageShare(rule.step);
+
+  if (share === undefined) return [rule];
+
+  const groups = rule.groups.filter((group) =>
+    group.some(
+      (condition) =>
+        (condition.kind === "ownHp" &&
+          condition.below &&
+          condition.percent <= 100 - share) ||
+        (condition.kind === "compare" &&
+          !condition.enemy &&
+          condition.resource === "hp" &&
+          condition.percent &&
+          (condition.operator === "<" ||
+            condition.operator === "≤" ||
+            condition.operator === "=") &&
+          condition.amount <= 100 - share),
+    ),
+  );
+
+  return groups.length ? [{ ...rule, groups }] : [];
+};
+
 const reachableRules = (rules: readonly RuleDraft[]) =>
-  renumbered(withoutDeadRules(rules, ({ step }) => step));
+  renumbered(
+    withoutDeadRules(rules.flatMap(healthGatedRule), ({ step }) => step),
+  );
 
 const addedRule = (
   rules: readonly TacticRuleStep[],
@@ -294,8 +347,10 @@ const mutateQueue = (
 };
 
 type Moves = {
+  readonly queuePool: readonly TacticStep[];
   readonly pool: readonly TacticStep[];
   readonly templates: readonly RuleDraft[];
+  readonly reactions: readonly RuleDraft[][];
   readonly random: () => number;
 };
 
@@ -309,7 +364,10 @@ const mutate = (candidate: Candidate, moves: Moves): Candidate => {
 
   const next = rules
     ? { ...candidate, rules: reachableRules(rules) }
-    : { ...candidate, queue: mutateQueue(candidate.queue, pool, random) };
+    : {
+        ...candidate,
+        queue: mutateQueue(candidate.queue, moves.queuePool, random),
+      };
 
   return random() < DOUBLE_MOVE_SHARE ? mutate(next, moves) : next;
 };
@@ -318,13 +376,192 @@ const startingQueue = (
   profile: FighterProfile,
   pool: readonly TacticStep[],
 ): readonly TacticStep[] => {
-  const current = profile.mastery.steps.filter((step) => step !== null);
+  const current = profile.mastery.steps
+    .filter((step) => step !== null)
+    .filter(canQueue);
 
-  return current.length > 0 ? current : pool;
+  return current.length > 0 ? current : pool.slice(0, BATTLE_MASTERY_SLOTS);
 };
 
 const candidateKey = ({ queue, rules, fallback }: Candidate) =>
   JSON.stringify([queue.map(actionOf), rules.map(ruleKey), fallback]);
+
+const reactiveStrategies = (actives: readonly ActiveSkill[]): RuleDraft[][] => {
+  const variants: RuleDraft[][] = [];
+
+  for (const step of actives) {
+    const { effects } = step;
+
+    const offer = (condition: TacticCondition) => {
+      variants.push([{ step, groups: [[condition]] }]);
+    };
+
+    if (
+      effects.has("doublecastcost_per") ||
+      (effects.get("lowdmg_enemy")?.turns ?? 0) > 1
+    ) {
+      const previous = {
+        kind: "previous",
+        enemy: false,
+        skillId: step.id,
+        active: true,
+      } as const;
+
+      const follow = actives.find(
+        (skill) =>
+          skill !== step && skill.attacks && !skill.effects.has("combo-max"),
+      );
+
+      variants.push([
+        { step: follow ?? "attack", groups: [[previous]] },
+        { step, groups: [[{ ...previous, active: false }]] },
+      ]);
+      offer({ kind: "parity", enemy: false, even: false });
+    }
+
+    if (
+      effects.has("active_acdmg_per") ||
+      effects.has("active_acdmg_physical-perw")
+    ) {
+      offer({
+        kind: "compare",
+        enemy: true,
+        resource: "armor",
+        operator: ">",
+        amount: 50,
+        percent: true,
+      });
+    }
+
+    if (effects.has("removedot-allies")) {
+      for (const status of [
+        "poison",
+        "wound",
+        "fire",
+        "light",
+        "injure",
+        "anguish",
+      ] as const) {
+        offer({ kind: "status", enemy: false, status, active: true });
+      }
+    }
+
+    if (effects.has("stun") || effects.has("freeze")) {
+      offer({ kind: "status", enemy: true, status: "stun", active: false });
+    }
+
+    if (effects.has("dmg-target_fire-perw")) {
+      offer({ kind: "status", enemy: true, status: "fire", active: false });
+    }
+
+    if (effects.has("slowfreeze_per")) {
+      offer({ kind: "status", enemy: true, status: "frost", active: false });
+    }
+
+    if (effects.has("immunity_to_dmg")) {
+      offer({ kind: "status", enemy: false, status: "immune", active: false });
+    }
+
+    if (effects.has("energyrestore_per") || effects.has("manarestore_per")) {
+      offer({
+        kind: "compare",
+        enemy: false,
+        resource: effects.has("manarestore_per") ? "mana" : "energy",
+        operator: "<",
+        amount: 25,
+        percent: true,
+      });
+    }
+  }
+
+  return variants;
+};
+
+const personalStrategies = (
+  start: Candidate,
+  moves: Moves,
+  fallbacks: readonly TacticFallback[],
+) => {
+  const variants: Candidate[] = [];
+  const rules = start.rules.filter(({ step }) => canQueue(step));
+  const healers = moves.pool.filter((step) => !canQueue(step));
+
+  const offer = (
+    fallback: TacticFallback,
+    priority: readonly RuleDraft[],
+    threshold = 65,
+    offset = 0,
+  ) => {
+    const healing: RuleDraft[] = healers.map((step) => ({
+      step,
+      groups: [
+        [
+          {
+            kind: "ownHp",
+            below: true,
+            percent: Math.min(threshold, 100 - (bandageShare(step) ?? 0)),
+          },
+        ],
+      ],
+    }));
+
+    variants.push({
+      ...start,
+      fallback,
+      rules: reachableRules([...healing, ...priority]).slice(
+        0,
+        TACTIC_RULE_LIMIT,
+      ),
+      queue:
+        fallback === "ai"
+          ? []
+          : [...start.queue.slice(offset), ...start.queue.slice(0, offset)],
+    });
+  };
+
+  for (const fallback of fallbacks) {
+    for (const threshold of healers.length ? [65, 40, 55, 70] : [65]) {
+      offer(fallback, rules, threshold);
+      offer(fallback, [], threshold);
+    }
+
+    offer(fallback, [...rules].reverse());
+
+    if (fallback === "queue") {
+      for (
+        let offset = 1;
+        offset < Math.min(4, start.queue.length);
+        offset += 1
+      ) {
+        offer(fallback, rules, 65, offset);
+      }
+    }
+  }
+
+  for (const priority of moves.reactions) {
+    for (const fallback of fallbacks) offer(fallback, [...priority, ...rules]);
+  }
+
+  for (const step of moves.queuePool) {
+    if (step === "attack" || step === "step") continue;
+
+    for (const fallback of fallbacks) {
+      offer(fallback, [
+        { step, groups: [[{ kind: "ownTurn", atMost: 1 }]] },
+        ...rules,
+      ]);
+    }
+
+    if (!step.selfCast && fallbacks.includes("queue")) {
+      offer("queue", [
+        { step, groups: [[{ kind: "enemyHp", below: true, percent: 30 }]] },
+        ...rules,
+      ]);
+    }
+  }
+
+  return uniqBy(variants, candidateKey);
+};
 
 export const optimizeMastery = async (
   unsettled: Fighters,
@@ -346,8 +583,10 @@ export const optimizeMastery = async (
   const random = seededRandom(seed);
 
   const moves: Moves = {
+    queuePool: pool.filter(canQueue),
     pool,
     random,
+    reactions: reactiveStrategies(profile.tactics.actives),
     templates: tacticTemplatesFor(profile.tactics.actives).flatMap(
       ({ rule: { action, groups } }) => {
         const step = pool.find((entry) => actionOf(entry) === action);
@@ -373,7 +612,8 @@ export const optimizeMastery = async (
 
   const start: Candidate = {
     ...current,
-    queue: startingQueue(profile, pool),
+    queue: startingQueue(profile, moves.queuePool),
+    rules: reachableRules(current.rules),
     repeat: true,
   };
 
@@ -384,6 +624,7 @@ export const optimizeMastery = async (
     ).slice(0, TACTIC_RULE_LIMIT),
   };
 
+  const strategies = personalStrategies(start, moves, options.fallbacks);
   const seen = new Set<string>();
   let best = start;
   let bestScore = Number.NEGATIVE_INFINITY;
@@ -395,7 +636,12 @@ export const optimizeMastery = async (
             { ...start, fallback },
             { ...templated, fallback },
           ])
-        : Array.from({ length: GENERATION_SIZE }, () => mutate(best, moves));
+        : Array.from(
+            { length: GENERATION_SIZE },
+            (_, index) =>
+              strategies[(generation - 1) * GENERATION_SIZE + index] ??
+              mutate(best, moves),
+          );
 
     const fresh = uniqBy(tried, candidateKey).filter(
       (candidate) => !seen.has(candidateKey(candidate)),

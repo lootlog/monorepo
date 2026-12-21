@@ -1,6 +1,5 @@
 import {
   changeTacticAction,
-  defaultTacticCondition,
   duplicateTacticRule,
   insertTacticCondition,
   moveTacticCondition,
@@ -39,6 +38,10 @@ type TacticRuleContext = {
   readonly index: number;
   readonly isLast: boolean;
   readonly canAddRule: boolean;
+  readonly conditionFor: (
+    kind: TacticConditionKind,
+    rule: number,
+  ) => TacticCondition;
   readonly apply: (edit: (current: BattleTactics) => BattleTactics) => void;
   readonly select: (index: number) => void;
 };
@@ -47,6 +50,7 @@ export const tacticRuleHandlers = ({
   rule,
   index,
   isLast,
+  conditionFor,
   canAddRule,
   apply,
   select,
@@ -65,7 +69,7 @@ export const tacticRuleHandlers = ({
               group,
               index: rule.groups[group]?.length ?? 0,
             },
-        defaultTacticCondition(kind),
+        conditionFor(kind, index),
       ),
     ),
   setCondition: (at, condition) =>

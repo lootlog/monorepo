@@ -22,6 +22,35 @@ export function BattleAiLearned({
   );
 
   const lines = [
+    ...(policy.pressure
+      ? [
+          policy.pressure.early === policy.pressure.late
+            ? t("battleAi.learned.repeat", {
+                skill: skillName(policy.pressure.early),
+              })
+            : t("battleAi.learned.pressure", {
+                early: skillName(policy.pressure.early),
+                late: skillName(policy.pressure.late),
+              }),
+        ]
+      : []),
+    ...(policy.opener === undefined
+      ? []
+      : [t("battleAi.learned.opener", { skill: skillName(policy.opener) })]),
+    ...(policy.followUp === undefined
+      ? []
+      : [
+          t("battleAi.learned.followUp", { skill: skillName(policy.followUp) }),
+        ]),
+    ...(policy.reserve === undefined
+      ? []
+      : [t("battleAi.learned.reserve", { skill: skillName(policy.reserve) })]),
+    ...(policy.rescue === undefined
+      ? []
+      : [t("battleAi.learned.rescue", { skill: skillName(policy.rescue) })]),
+    ...(policy.pressBelow === undefined
+      ? []
+      : [t("battleAi.learned.pressBelow", { percent: policy.pressBelow })]),
     ...(policy.healBelow === ai.healBelow
       ? []
       : [t("battleAi.learned.healBelow", { percent: policy.healBelow })]),

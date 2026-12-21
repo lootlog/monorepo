@@ -75,4 +75,46 @@ describe("skills that do not work with the worn weapon", () => {
       [HIGHER_TIER.id]: 1,
     });
   });
+  it("moves blocked ranks above a full first tier without relocking later skills", () => {
+    const later = skill(4, 45, []);
+    const intermediate = skill(5, 35, ["1h"]);
+
+    const set: EquipmentSet = {
+      ...EMPTY_EQUIPMENT_SET,
+      profession: "w",
+      level: 45,
+      items: { weapon: AXE.id },
+      skills: {
+        [ONE_HANDED.id]: 4,
+        [TWO_HANDED.id]: 10,
+        [intermediate.id]: 6,
+        [later.id]: 1,
+      },
+    };
+
+    expect(
+      withoutDeadSkills(
+        { ...context, tree: [...tree, intermediate, later] },
+        set,
+      ).skills,
+    ).toEqual({
+      [TWO_HANDED.id]: 10,
+      [HIGHER_TIER.id]: 10,
+      [later.id]: 1,
+    });
+  });
+  it("releases a locked tier when no compatible prerequisite exists", () => {
+    const set: EquipmentSet = {
+      ...EMPTY_EQUIPMENT_SET,
+      profession: "w",
+      level: 35,
+      items: { weapon: AXE.id },
+      skills: { [ONE_HANDED.id]: 10, [HIGHER_TIER.id]: 1 },
+    };
+
+    expect(
+      withoutDeadSkills({ ...context, tree: [ONE_HANDED, HIGHER_TIER] }, set)
+        .skills,
+    ).toEqual({});
+  });
 });

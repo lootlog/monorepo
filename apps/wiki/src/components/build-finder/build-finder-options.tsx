@@ -7,6 +7,7 @@ import { BUILD_RIVALS, type BuildRival } from "@/lib/build-finder/build-run";
 import type { BuildSettings } from "@/lib/build-finder/build-settings";
 import type { FightSide } from "@/lib/fight/fight-run";
 import { BuildItemOptions } from "./build-item-options";
+import { BuildOpponentCounts } from "./build-opponent-counts";
 import { BuildPresets } from "./build-presets";
 import { SettingGroup } from "@/components/common/setting-group";
 import { SwitchRow } from "@/components/common/switch-row";
@@ -42,6 +43,7 @@ export function BuildFinderOptions({
 }: BuildFinderOptionsProps) {
   const sideId = useId();
   const rivalId = useId();
+  const fromScratch = settings.startFromScratch ?? false;
 
   return (
     <SectionCard
@@ -57,11 +59,18 @@ export function BuildFinderOptions({
       <SettingGroup title={t("buildFinder.presets.title")}>
         <BuildPresets
           settings={settings}
-          rival={rival}
           onChange={onChange}
-          onRivalChange={onRivalChange}
           disabled={isRunning}
         />
+        {settings.equipment || settings.skills ? (
+          <SwitchRow
+            label={t("buildFinder.quickSearch")}
+            description={t("buildFinder.quickSearchHint")}
+            checked={settings.quickSearch ?? false}
+            onChange={(quickSearch) => onChange({ ...settings, quickSearch })}
+            disabled={isRunning}
+          />
+        ) : null}
       </SettingGroup>
       <SettingGroup title={t("buildFinder.sections.who")}>
         <div className="grid gap-x-6 gap-y-4 py-3 @3xl:grid-cols-2">
@@ -92,7 +101,10 @@ export function BuildFinderOptions({
               onChange={onRivalChange}
               options={BUILD_RIVALS.map((value) => ({
                 value,
-                title: t(`buildFinder.rival.${value}`),
+                title:
+                  value === "opponent" && side === "opponent"
+                    ? t("buildFinder.rival.mine")
+                    : t(`buildFinder.rival.${value}`),
                 description:
                   value === "opponent"
                     ? t("buildFinder.rival.hint.opponent")
@@ -107,16 +119,48 @@ export function BuildFinderOptions({
           {rival === "references" ? (
             <p className="max-w-prose text-xs text-pretty text-muted-foreground @3xl:col-span-2">
               {t("buildFinder.rival.referencesNote")}
+              {settings.equipment &&
+              (fromScratch || settings.maxItemChanges === null)
+                ? ` ${t("buildFinder.rival.substitutesNote")}`
+                : null}
             </p>
           ) : null}
         </div>
       </SettingGroup>
+      {rival === "references" && referenceLevel !== undefined ? (
+        <BuildOpponentCounts
+          counts={settings.opponentCounts}
+          onChange={(opponentCounts) =>
+            onChange({ ...settings, opponentCounts })
+          }
+          disabled={isRunning}
+        />
+      ) : null}
       <SettingGroup title={t("buildFinder.sections.scope")}>
         <SwitchRow
           label={t("buildFinder.equipment")}
           description={t("buildFinder.equipmentHint")}
           checked={settings.equipment}
-          onChange={(equipment) => onChange({ ...settings, equipment })}
+          onChange={(equipment) =>
+            onChange({
+              ...settings,
+              equipment,
+              bonuses: settings.bonuses ?? settings.equipment,
+              symbols: settings.symbols ?? settings.equipment,
+            })
+          }
+          disabled={isRunning || fromScratch}
+        />
+        <SwitchRow
+          label={t("buildFinder.bonuses")}
+          checked={settings.bonuses ?? settings.equipment}
+          onChange={(bonuses) => onChange({ ...settings, bonuses })}
+          disabled={isRunning}
+        />
+        <SwitchRow
+          label={t("buildFinder.symbols")}
+          checked={settings.symbols ?? settings.equipment}
+          onChange={(symbols) => onChange({ ...settings, symbols })}
           disabled={isRunning}
         />
         <SwitchRow
@@ -124,14 +168,25 @@ export function BuildFinderOptions({
           description={t("buildFinder.skillsHint")}
           checked={settings.skills}
           onChange={(skills) => onChange({ ...settings, skills })}
-          disabled={isRunning}
+          disabled={isRunning || fromScratch}
         />
         <SwitchRow
           label={t("buildFinder.mastery")}
           description={t("buildFinder.masteryHint")}
           checked={settings.mastery}
-          onChange={(mastery) => onChange({ ...settings, mastery })}
-          disabled={isRunning}
+          onChange={(mastery) =>
+            onChange({ ...settings, mastery, ai: !mastery && settings.ai })
+          }
+          disabled={isRunning || (fromScratch && settings.mastery)}
+        />
+        <SwitchRow
+          label={t("buildFinder.ai")}
+          description={t("buildFinder.aiHint")}
+          checked={settings.ai}
+          onChange={(ai) =>
+            onChange({ ...settings, ai, mastery: !ai && settings.mastery })
+          }
+          disabled={isRunning || (fromScratch && settings.ai)}
         />
       </SettingGroup>
       {settings.equipment ? (

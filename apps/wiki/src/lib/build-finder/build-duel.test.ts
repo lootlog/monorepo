@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_EQUIPMENT_SET } from "@lootlog/domain/equipment-set";
-import { filled, type Scored, settle } from "./build-duel";
+import { filled, type Scored, screenedSets, settle } from "./build-duel";
 
 const scored = (level: number, winRate: number): Scored => ({
   set: { ...EMPTY_EQUIPMENT_SET, level },
@@ -27,6 +27,26 @@ const fought = (level: number, wins: (run: number) => boolean) => {
 };
 
 const unscored = () => Promise.reject(new Error("No rematch expected."));
+
+describe("screening a large pool", () => {
+  it("drops clear losses but retains close contenders, specialists and group winners", () => {
+    const field = Array.from({ length: 28 }, (_, index) => {
+      const wins = [160, 159, 158, 150, 100, 80, 70][index] ?? 20;
+
+      const { set, scoreOf } = fought(index + 1, (run) =>
+        index === 5 ? run >= 200 - wins : run < wins,
+      );
+
+      return { set, score: scoreOf(200) };
+    });
+
+    const survivors = screenedSets(field, ({ level }) =>
+      (level ?? 0) >= 8 ? "bow" : "sword",
+    );
+
+    expect(survivors.map(({ level }) => level)).toEqual([1, 2, 3, 4, 6, 8]);
+  });
+});
 
 describe("filling an empty bonus or socket", () => {
   it("skips a choice that leaves every fight as it was", async () => {

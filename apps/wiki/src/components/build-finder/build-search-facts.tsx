@@ -1,4 +1,4 @@
-import { formatNumber } from "@lootlog/domain/locale";
+import { formatDecimal, formatNumber } from "@lootlog/domain/locale";
 import { t } from "@/i18n/messages";
 import type { BuildRun } from "@/lib/build-finder/build-run";
 
@@ -43,6 +43,18 @@ export function BuildSearchFacts({ run }: BuildSearchFactsProps) {
             workers: run.workers,
           })}
         </dd>
+        {run.timing && (
+          <>
+            <dt className="text-muted-foreground">
+              {t("buildFinder.facts.poolTime")}
+            </dt>
+            <dd>{formatDecimal(run.timing.pool)} s</dd>
+            <dt className="text-muted-foreground">
+              {t("buildFinder.facts.workerTime")}
+            </dt>
+            <dd>{formatDecimal(run.timing.workers)} s</dd>
+          </>
+        )}
       </dl>
       {facts.unwearableItems > 0 ? (
         <p className="text-xs text-pretty text-muted-foreground">

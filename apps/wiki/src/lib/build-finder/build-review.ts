@@ -31,11 +31,19 @@ type ReviewContext = SkillContext & {
 
 type Revert = (set: EquipmentSet) => EquipmentSet;
 
-const slotReverts = (
-  from: EquipmentSet,
-  { locked, wornOf }: ReviewContext,
-): Revert[] =>
+const preservesSkills = (
+  context: ReviewContext,
+  slotId: BuildSlotId,
+  set: EquipmentSet,
+  reverted: EquipmentSet,
+) =>
+  (slotId !== "weapon" && slotId !== "secondary") ||
+  withoutDeadSkills(context, reverted) === reverted ||
+  withoutDeadSkills(context, set) !== set;
+
+const slotReverts = (from: EquipmentSet, context: ReviewContext): Revert[] =>
   BUILD_SLOTS.map((slotId) => (set) => {
+    const { locked, wornOf } = context;
     const itemId = from.items[slotId];
     const before = from.upgrades[slotId] ?? NO_UPGRADE;
     const after = set.upgrades[slotId] ?? NO_UPGRADE;
@@ -60,6 +68,8 @@ const slotReverts = (
       slotId,
       upgrade,
     );
+
+    if (!preservesSkills(context, slotId, set, reverted)) return set;
 
     return [...wornOf(reverted).values()].every(
       ({ issues }) => issues.length === 0,
@@ -122,6 +132,12 @@ const withinItemLimit = async (
           ? unequipSlot(current, slotId)
           : (revert?.(current) ?? current);
 
+      if (
+        from.items[slotId] === undefined &&
+        !preservesSkills(context, slotId, current, reverted)
+      )
+        return [];
+
       return reverted.items[slotId] === from.items[slotId] ? [reverted] : [];
     });
 
@@ -133,7 +149,7 @@ const withinItemLimit = async (
 
     if (!best) {
       return {
-        set: { ...kept, items: from.items, upgrades: from.upgrades },
+        set: from,
         dropped: dropped + swapped.length,
       };
     }
@@ -165,18 +181,35 @@ export const reviewBuild = async (
     ...slotReverts(from, context),
   ];
 
+  const reviewedScores = new Map<string, Promise<FightScore>>();
+
+  const scoreOf = (set: EquipmentSet, key = encodeEquipmentSet(set)) => {
+    const known = reviewedScores.get(key);
+
+    if (known) return known;
+
+    const score = context.score(set);
+
+    reviewedScores.set(key, score);
+
+    return score;
+  };
+
   let kept = found;
-  let keptScore = await context.score(kept);
+  let keptKey = encodeEquipmentSet(kept);
+  let keptScore = await scoreOf(kept, keptKey);
   let dropped = 0;
 
   for (const [index, revert] of reverts.entries()) {
     const reverted = revert(kept);
+    const key = encodeEquipmentSet(reverted);
 
-    if (encodeEquipmentSet(reverted) !== encodeEquipmentSet(kept)) {
-      const score = await context.score(reverted);
+    if (key !== keptKey) {
+      const score = await scoreOf(reverted, key);
 
       if (!isClearlyAhead(keptScore, score)) {
         kept = reverted;
+        keptKey = key;
         keptScore = score;
         dropped += 1;
       }
@@ -187,12 +220,10 @@ export const reviewBuild = async (
 
   if (context.maxItemChanges === null) return { set: kept, dropped };
 
-  const limited = await withinItemLimit(
-    from,
-    kept,
-    context.maxItemChanges,
-    context,
-  );
+  const limited = await withinItemLimit(from, kept, context.maxItemChanges, {
+    ...context,
+    score: scoreOf,
+  });
 
   return { set: limited.set, dropped: dropped + limited.dropped };
 };

@@ -35,6 +35,15 @@ export function BuildSearchHeadline({ entry }: { entry: BuildSearchEntry }) {
 
   const { current, proposed, improves } = entry.run.proposal;
 
+  if (entry.run.generated)
+    return (
+      <span className="tabular-nums">
+        {t("buildFinder.impact.generated", {
+          share: formatShare(proposed.winRate),
+        })}
+      </span>
+    );
+
   return improves ? (
     <>
       <TrendingUp

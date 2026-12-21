@@ -1,81 +1,44 @@
 import { useId } from "react";
-import { formatNumber } from "@lootlog/domain/locale";
 import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
 import { t } from "@/i18n/messages";
-import type { BuildRival } from "@/lib/build-finder/build-run";
-import {
-  type BuildSettings,
-  DEFAULT_BUILD_RUNS,
-} from "@/lib/build-finder/build-settings";
+import type { BuildSettings } from "@/lib/build-finder/build-settings";
 
-const PRESETS = {
-  quick: {
-    rival: null,
-    equipment: true,
-    skills: false,
-    mastery: false,
-    runs: 100,
-  },
-  full: {
-    rival: null,
-    equipment: true,
-    skills: true,
-    mastery: true,
-    runs: DEFAULT_BUILD_RUNS,
-  },
-  masteryOnly: {
-    rival: null,
-    equipment: false,
-    skills: false,
-    mastery: true,
-    runs: 200,
-  },
-  universal: {
-    rival: "references",
-    equipment: true,
-    skills: true,
-    mastery: true,
-    runs: 200,
-  },
-} as const satisfies Record<
-  string,
-  Pick<BuildSettings, "equipment" | "skills" | "mastery" | "runs"> & {
-    rival: BuildRival | null;
-  }
->;
+const PRESETS = [
+  { id: "scratch", equipment: true, skills: true, mastery: true },
+  { id: "full", equipment: true, skills: true, mastery: true },
+  { id: "equipmentOnly", equipment: true, skills: false, mastery: false },
+  { id: "skillsOnly", equipment: false, skills: true, mastery: false },
+  { id: "masteryOnly", equipment: false, skills: false, mastery: true },
+  { id: "skillsAndMastery", equipment: false, skills: true, mastery: true },
+] as const;
 
-const PRESET_IDS = ["quick", "full", "masteryOnly", "universal"] as const;
-
-type PresetId = (typeof PRESET_IDS)[number];
+type PresetId = (typeof PRESETS)[number]["id"];
 
 type BuildPresetsProps = {
   settings: BuildSettings;
-  rival: BuildRival;
   onChange: (settings: BuildSettings) => void;
-  onRivalChange: (rival: BuildRival) => void;
   disabled: boolean;
 };
 
 export function BuildPresets({
   settings,
-  rival,
   onChange,
-  onRivalChange,
   disabled,
 }: BuildPresetsProps) {
   const titleId = useId();
 
-  const chosen = PRESET_IDS.find((id) => {
-    const preset = PRESETS[id];
-
-    return (
-      (preset.rival ?? "opponent") === rival &&
-      preset.equipment === settings.equipment &&
-      preset.skills === settings.skills &&
-      preset.mastery === settings.mastery &&
-      preset.runs === settings.runs
-    );
-  });
+  const chosen = settings.startFromScratch
+    ? "scratch"
+    : PRESETS.find(
+        (preset) =>
+          preset.id !== "scratch" &&
+          !settings.ai &&
+          (settings.bonuses ?? settings.equipment) === settings.equipment &&
+          (settings.symbols ?? settings.equipment) === settings.equipment &&
+          preset.equipment === settings.equipment &&
+          preset.skills === settings.skills &&
+          preset.mastery === settings.mastery,
+      )?.id;
 
   return (
     <div className="flex flex-col gap-2 py-3">
@@ -86,26 +49,36 @@ export function BuildPresets({
         aria-labelledby={titleId}
         disabled={disabled}
         value={chosen ?? "custom"}
-        onChange={(id) => {
-          if (id === "custom") return;
+        onChange={(value) => {
+          const preset = PRESETS.find(({ id }) => id === value);
 
-          const { rival: presetRival, ...preset } = PRESETS[id];
+          if (!preset) return;
 
-          onChange({ ...settings, ...preset });
-          onRivalChange(presetRival ?? "opponent");
+          const { id, ...scope } = preset;
+
+          onChange({
+            ...settings,
+            ...scope,
+            bonuses: undefined,
+            symbols: undefined,
+            startFromScratch: id === "scratch",
+            ai: false,
+          });
         }}
-        options={PRESET_IDS.map((id) => ({
+        options={PRESETS.map(({ id }) => ({
           value: id,
           title: t(`buildFinder.presets.${id}`),
-          description: t(`buildFinder.presets.hint.${id}`, {
-            runs: formatNumber(PRESETS[id].runs),
-          }),
+          description: t(`buildFinder.presets.hint.${id}`),
         }))}
-        className="@6xl:grid-cols-4"
+        className="@3xl:grid-cols-3"
       />
-      {chosen === undefined ? (
+      {chosen === undefined || chosen === "scratch" ? (
         <p className="text-xs text-muted-foreground">
-          {t("buildFinder.presets.custom")}
+          {t(
+            chosen === "scratch"
+              ? "buildFinder.presets.scratchNote"
+              : "buildFinder.presets.custom",
+          )}
         </p>
       ) : null}
     </div>

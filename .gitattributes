@@ -119,3 +119,6 @@ apps/game-client/src/features/character-auras/engine/render.ts size-limit-exempt
 # The map ping controller owns one canvas render loop with its geometry, ring
 # cache and active-ping state, so it stays whole.
 apps/game-client/src/features/pings/map-ping-controller.ts size-limit-exempt
+
+# One reference table maps each level to the complete set of sparring builds.
+apps/wiki/src/lib/build-finder/reference-builds.json size-limit-exempt

@@ -1,21 +1,87 @@
 {
+  "quickSearch": "Szybkie wyszukiwanie",
+  "quickSearchHint": "Sprawdź jedną ścieżkę zamiast trzech. Możesz pominąć lepszy zestaw. Końcowe porównanie i testy zamienników zachowują pełną liczbę walk.",
+  "weaknesses": {
+    "title": "Co warto poprawić przeciw temu rywalowi?",
+    "decision": "W Twojej turze {{turn}} sprawdź „{{better}}” zamiast „{{chosen}}”. W tej sytuacji zmiana dała o {{extra}} więcej zwycięstw na {{runs}} prób. Porównanie ruchów znajdziesz poniżej.",
+    "energy": "W próbce {{runs}} walk zabrakło energii na „{{name}}” w przegranych pojedynkach ({{fights}} z {{losses}}). Sprawdź koszt wcześniejszych ruchów lub regenerację energii.",
+    "mana": "W próbce {{runs}} walk zabrakło many na „{{name}}” w przegranych pojedynkach ({{fights}} z {{losses}}). Sprawdź koszt wcześniejszych ruchów lub regenerację many.",
+    "caution": "Z pełnymi zasobami reguły lub kolejka wybrałyby ten ruch. Sama dostępność umiejętności nie przesądza o wyniku walki."
+  },
+  "comparison": {
+    "title": "Co zmienia jeden ruch?",
+    "method": "Każdą próbę zaczynamy w tej samej sytuacji. Zmieniamy jeden ruch, potem obie postacie grają według swoich strategii. Porównujemy wyniki do końca walki przy tych samych losowaniach.",
+    "state": "Twoja tura {{turn}} · Twoje HP {{own}}% · HP rywala {{enemy}}% · Liczba prób na ruch — {{runs}}",
+    "selected": "{{name}} · ruch z planu",
+    "results": "Wygrane {{wins}} ({{rate}}) · Remisy {{draws}} · Porażki {{losses}}",
+    "effect": "Średnio w tej turze rywal traci {{damage}} HP, a Ty odzyskujesz {{healing}} HP. Koszt — {{cost}}.",
+    "free": "brak",
+    "armor": "Rywal traci też średnio {{amount}} pkt pancerza.",
+    "followUp": "Średnie HP po kolejnych 4 turach obu stron łącznie lub wcześniej, jeśli walka się skończyła — Ty {{own}}%, rywal {{enemy}}%.",
+    "moreHealing": "Po ruchu „{{name}}” odzyskujesz więcej HP i w tych próbach częściej wygrywasz.",
+    "moreArmor": "Ruch „{{name}}” niszczy więcej pancerza i w tych próbach częściej prowadzi do zwycięstwa.",
+    "uncertain": "Próba nie rozstrzyga, który ruch jest lepszy.",
+    "advantage": "W tej sytuacji częściej wygrywasz po ruchu „{{name}}”.",
+    "lessDamage": "Ruch „{{name}}” odbiera rywalowi mniej HP w tej turze, ale częściej prowadzi do zwycięstwa.",
+    "paired": "Wygrane tylko po „{{chosen}}” — {{gained}}, tylko po „{{alternative}}” — {{lost}}."
+  },
+  "guide": {
+    "title": "Jak grać tym buildem?",
+    "current": "Plan dla obecnego zestawu. Sprawdź otwarcie i reaguj na sytuację w walce.",
+    "proposed": "Plan dla proponowanego zestawu bez zamienników. Najpierw sprawdź reguły w kolejności priorytetu. Jeśli żadna nie pasuje, wróć do wybranego sposobu walki.",
+    "opening": "Najczęstsze otwarcie",
+    "frequency": "Tak zaczęło się {{count}} z {{runs}} dodatkowych walk. Koszty i powody ruchów pochodzą z jednego przykładu.",
+    "reactions": "Kiedy zmienić plan?",
+    "trigger": "Warunek użycia — {{condition}}.",
+    "always": "Użyj przy pierwszej okazji zgodnie z kolejnością reguł.",
+    "mana": "{{cost}} pkt many",
+    "energy": "{{cost}} pkt energii",
+    "combo": "Zużyte punkty combo — {{count}}",
+    "seen": "{{count}} z {{runs}} walk",
+    "noTurn": "W tej próbie postać nie wykonała żadnej akcji.",
+    "missing": "Nie udało się odtworzyć planu. Wynik wyszukiwania pozostaje dostępny.",
+    "rival": "Wybierz przeciwnika dla planu walki"
+  },
   "title": "Build finder",
-  "description": "Dobiera ekwipunek, umiejętności oraz kolejkę i reguły Mistrzostwa walk pod konkretnego przeciwnika. Każdy wariant rozgrywa serię symulowanych walk, a zostaje ten z najwyższym odsetkiem wygranych.",
+  "description": "Dobierz build od zera lub popraw wybrane elementy swojego zestawu. Sprawdź wynik przeciw jednej postaci albo buildom wzorcowym z różnych profesji.",
   "optionsTitle": "Ustawienia szukania",
   "controls": "Uruchamianie szukania",
+  "impact": {
+    "title": "Co zmieniło wynik?",
+    "gain": "Największa wyraźna poprawa wśród sprawdzonych zmian — {{part}} ({{delta}}).",
+    "risk": "Ten krok obniżył odsetek zwycięstw — {{part}} ({{delta}}). Sprawdź wariant bez tej zmiany.",
+    "unresolved": "Nie udało się wskazać pojedynczej zmiany, która wyraźnie wpłynęła na odsetek zwycięstw.",
+    "generated": "Build od zera · {{share}} wygranych",
+    "noAdvantage": "W tych walkach nowy zestaw nie uzyskał wyraźnej przewagi nad pustą postacią. Możesz go zastosować i sprawdzić w innych pojedynkach.",
+    "method": "Każdy krok dodaje jedną zmianę do poprzedniego wariantu. Każdy wariant sprawdzamy w {{runs}} walkach z tymi samymi losowaniami. Kolejność zmian ma znaczenie.",
+    "equipment": "Zmiana ekwipunku",
+    "skills": "Rozdanie punktów przy tym samym EQ",
+    "strategy": "Sposób walki przy tym samym EQ i umiejętnościach",
+    "pairs": "{{delta}} · Wygrane tylko po zmianie {{gained}} · Wygrane tylko przed zmianą {{lost}}.",
+    "uncertain": "Różnica mieści się w granicach losowości.",
+    "scratch": "Punktem wyjścia jest postać bez sprzętu, punktów i kolejki. Zastosowanie wyniku zastąpi obecny zestaw."
+  },
   "presets": {
-    "title": "Szybki start",
-    "quick": "Szybki test",
-    "full": "Pełne szukanie",
+    "title": "Co chcesz osiągnąć?",
+    "missingSubject": "Wybierz profesję postaci, dla której szukasz buildu.",
+    "missingOpponent": "Wybierz profesję drugiej postaci w symulatorze.",
+    "scratch": "Build od zera",
+    "full": "Ulepsz cały build",
+    "equipmentOnly": "Tylko ekwipunek",
+    "skillsOnly": "Tylko umiejętności",
     "masteryOnly": "Tylko Mistrzostwo walk",
-    "universal": "Na wszystkie profesje",
+    "skillsAndMastery": "Umiejętności i MW",
     "hint": {
-      "quick": "Sam ekwipunek, {{runs}} walk.",
-      "full": "Ekwipunek, umiejętności i MW, {{runs}} walk.",
-      "masteryOnly": "Sama kolejka i reguły MW.",
-      "universal": "Przeciw buildom wzorcowym."
+      "scratch": "Wystarczą profesja i poziom. Dobiorę też sposób walki.",
+      "full": "Zacznę od obecnego zestawu i sprawdzę zmiany sprzętu, punktów i MW.",
+      "equipmentOnly": "Zostawię rozkład punktów i sposób walki.",
+      "skillsOnly": "Rozdam punkty pod obecny sprzęt i sposób walki.",
+      "masteryOnly": "Dobiorę kolejkę i reguły do obecnego sprzętu i umiejętności.",
+      "skillsAndMastery": "Zachowam sprzęt. Dobiorę punkty, kolejkę i reguły."
     },
-    "custom": "Własne ustawienia."
+    "scratchNote": "Pominę obecny zestaw, blokady slotów i limit wymian. Filtry przedmiotów nadal działają. Wybierz inny cel, żeby wrócić do obecnego zestawu.",
+    "slotHint": "Dla każdego slotu możesz ustawić osobne filtry. Przy tworzeniu buildu od zera wszystkie sloty są dostępne.",
+    "custom": "Własny zakres zmian. Możesz go dostosować w sekcji „Co zmieniam”."
   },
   "sections": {
     "who": "Dla kogo i przeciw komu",
@@ -72,13 +138,16 @@
     "against": {
       "mine": "przeciw przeciwnikowi z symulatora",
       "opponent": "przeciw twojej postaci z symulatora",
-      "references": "przeciw buildom wzorcowym wszystkich profesji"
+      "references": "przeciw buildom wzorcowym"
     },
-    "scope": "Zmieniam: {{scope}}.",
+    "scope": "Zakres zmian — {{scope}}.",
     "scopeParts": {
       "equipment": "ekwipunek",
+      "bonuses": "bonusy za +5",
+      "symbols": "symbole legendarne",
       "skills": "umiejętności",
-      "mastery": "Mistrzostwo walk"
+      "mastery": "Mistrzostwo walk",
+      "ai": "taktyka AI"
     },
     "items": "Przedmioty od {{min}} do {{max}} poziomu{{rules}}.",
     "withoutEvents": ", bez eventowych",
@@ -129,8 +198,9 @@
     "backToSetup": "Wróć do ustawień",
     "changes": "Co zmienić",
     "winRateDelta": "{{delta}} pp",
-    "currentBar": "Teraz: {{share}}",
-    "proposedBar": "Po zmianach: {{share}}"
+    "currentBar": "Punkt wyjścia: {{share}} ({{interval}})",
+    "proposedBar": "Po zmianach: {{share}} ({{interval}})",
+    "generatedBar": "Nowy build · {{share}} wygranych ({{interval}})"
   },
   "tile": {
     "versus": "vs",
@@ -147,14 +217,10 @@
     "review": "Przegląd zmian",
     "confirm": "Potwierdzenie wyniku",
     "availability": "Łatwiej dostępne przedmioty",
+    "guide": "Plan walki",
     "substitutes": "Zamienniki pod profesje",
     "done": "Gotowe",
     "current": "Teraz"
-  },
-  "counts": {
-    "elapsed": "Czas",
-    "variants": "Sprawdzone warianty",
-    "simulations": "Rozegrane walki"
   },
   "before": "Teraz",
   "after": "Po zmianach",
@@ -172,22 +238,41 @@
       "opponent": "Build, którym najczęściej wygrywa przeciwnik."
     }
   },
+  "counts": {
+    "elapsed": "Czas",
+    "variants": "Sprawdzone warianty",
+    "simulations": "Rozegrane walki",
+    "title": "Na jakie profesje szukasz buildu?",
+    "hint": "Aby ustawić własne proporcje, wpisz liczby spotkań poniżej. Jeśli wpiszesz 3 dla wojownika i 1 dla maga, na każde cztery walki przypadną trzy z wojownikiem i jedna z magiem. Przycisk „Wszystkie” przywraca równe wagi.",
+    "weighted": "Pomijam profesje z pustym polem lub zerem.",
+    "equal": "Każda profesja ma taką samą wagę.",
+    "summary": "Liczba spotkań według profesji — {{counts}}.",
+    "focus": "Wybierz jedną profesję lub wszystkie",
+    "all": "Wszystkie"
+  },
   "rival": {
     "title": "Przeciwko komu",
     "opponent": "Przeciwnik z symulatora",
+    "mine": "Twoja postać z symulatora",
     "references": "Buildy wzorcowe",
-    "referencesNote": "Buildy wzorcowe policzył Build finder, nie pochodzą od graczy. W wyniku dostaniesz też zamienniki pod konkretne buildy.",
+    "referencesNote": "Wzorce pochodzą z symulacji. Wybierz wszystkie profesje dla uniwersalnego buildu lub skup się na tych, które spotykasz najczęściej.",
     "hint": {
       "opponent": "Jedna konkretna postać.",
-      "references": "Wszystkie profesje w kilku wariantach, {{level}} poziom.",
+      "references": "Przeciw wzorcom z poziomu {{level}}.",
       "none": "Nie mam buildów wzorcowych dla tego poziomu postaci."
-    }
+    },
+    "substitutesNote": "Jeśli znajdę lepszy zamiennik przeciw konkretnej postaci, pokażę go w wyniku."
   },
   "equipment": "Ekwipunek",
-  "equipmentHint": "Przedmioty, przekucie, bonus +5 i symbole.",
+  "equipmentHint": "Wymieniaj przedmioty i dobieraj przekucie.",
+  "bonuses": "Dobieraj bonusy za +5",
+  "symbols": "Dobieraj symbole z bonusami legendarnymi",
   "skills": "Umiejętności",
   "skillsHint": "Rozkład punktów.",
   "mastery": "Mistrzostwo walk",
+  "ai": "Taktyka AI",
+  "aiHint": "AI dokładniej uczy się walki z przeciwnikiem. Zachowuje aktywne reguły i zastępuje kolejkę. Wyłącza dobór Mistrzostwa walk.",
+  "aiChanges": "Taktyka AI z dokładnym uczeniem",
   "masteryHint": "Kolejka i reguły inteligentnego MW. Zastąpią sposób walki tej postaci.",
   "runsLabel": "Liczba walk na wariant",
   "runsHint": "Więcej walk to pewniejszy wynik i dłuższe szukanie.",
@@ -210,17 +295,18 @@
     "mastery": "Układam kolejkę i reguły Mistrzostwa walk…",
     "review": "Sprawdzam, które zmiany coś dają…",
     "confirm": "Sprawdzam wynik na nowych walkach…",
+    "guide": "Sprawdzam otwarcia i reakcje w walce…",
     "substitutes": "Dobieram zamienniki pod profesje…",
     "availability": "Szukam buildów z łatwiej dostępnych przedmiotów…"
   },
   "noScope": "Zaznacz przynajmniej jedną rzecz do dobrania.",
-  "limits": "Każdy wariant sprawdzam najpierw na krótkiej serii walk, a najlepsze na pełnej. Przedmiotom dobieram przekucie, bonus za +5 i symbol, a przy doborze umiejętności postać walczy w trybie AI. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu.",
+  "limits": "Każdy wariant sprawdzam najpierw na krótkiej serii walk, a najlepsze na pełnej. Dobór bonusów za +5 i symboli możesz włączyć niezależnie od wymiany przedmiotów. Jeśli nie zaznaczysz taktyki AI ani Mistrzostwa walk, postać zachowa swój sposób walki. Mistrzostwo walk układam zawsze jako kolejkę i reguły, które da się wyklikać samemu.",
   "resultTitle": {
     "mine": "Proponowany build",
     "opponent": "Proponowany build przeciwnika"
   },
   "noBetter": "Nie znalazłem buildu wyraźnie lepszego od obecnego.",
-  "outcomeMargin": "Wyniki są dokładne do ±{{margin}} (95% ufności) przy {{runs}} walkach.",
+  "outcomeMargin": "W nawiasach podajemy 95% przedziały ufności dla odsetka wygranych w {{runs}} walkach.",
   "outcomeWithinNoise": "Różnica między buildami mieści się w granicach losowości tych walk.",
   "outcomes": {
     "mine": {
@@ -238,12 +324,15 @@
     "mine": "Ten przeciwnik jest za słaby, żeby odróżnić dobre buildy, więc porównywałem je też w walkach z jego wersją o {{boost}} razy większym życiu i obrażeniach.",
     "opponent": "Twoja postać jest za słaba, żeby odróżnić dobre buildy przeciwnika, więc porównywałem je też w walkach z jej wersją o {{boost}} razy większym życiu i obrażeniach."
   },
-  "universalNote": "Wynik to średnia z walk ze wzorcowymi buildami wszystkich profesji z {{level}} poziomu.",
+  "universalNote": "Wzorce z poziomu {{level}} są ułożone od najniższego odsetka wygranych. Wynik ogólny uwzględnia wybrane proporcje profesji. Symulacja wczyta oba zestawy do symulatora.",
   "matchups": {
     "title": "Wynik na każdy build wzorcowy",
     "opponent": "{{profession}} ({{level}} lvl)",
     "archetypeOpponent": "{{profession}}, {{archetype}} ({{level}} lvl)",
-    "withSubstitutes": "z zamiennikami {{share}}"
+    "withSubstitutes": "z zamiennikami {{share}}",
+    "simulateBase": "Symuluj walkę z postacią {{name}} bez zamienników",
+    "simulateVariant": "Sprawdź zamienniki w walce z postacią {{name}}",
+    "trySubstitute": "Sprawdź zamienniki"
   },
   "alternatives": {
     "title": "Łatwiej dostępne buildy",
@@ -256,13 +345,14 @@
     "versusProposed": "{{delta}} względem proponowanego"
   },
   "changeColumns": {
+    "current": "W obecnym buildzie",
     "proposed": "W proponowanym buildzie",
     "substitute": "Pod tę profesję",
     "replacement": "Zamiennik"
   },
   "substitutes": {
     "title": "Zamienniki pod profesje",
-    "none": "Żadna podmiana przedmiotu nie dała pewnego zysku z konkretną profesją.",
+    "none": "W symulacjach nie potwierdziliśmy przewagi zamienników przeciw wybranym rywalom.",
     "gain": "{{profession}}: {{from}} → {{to}}"
   },
   "liveCounts": "{{variants}} wariantów, {{simulations}} walk",
@@ -278,6 +368,8 @@
     "droppedChanges": "Zmiany odrzucone, bo nic nie dawały",
     "simulations": "Rozegrane walki",
     "time": "Czas szukania",
+    "poolTime": "Pobieranie przedmiotów",
+    "workerTime": "Praca wątków symulacji",
     "timeValue": "{{seconds}} s, {{perSecond}} walk na sekundę na {{workers}} wątkach",
     "confirmed": "Wynik pochodzi z {{runs}} nowych walk, których szukanie wcześniej nie widziało.",
     "unwearable": "Zdjąłem przedmioty, których ta postać nie może nosić ({{count}}), i wynik „przed” liczę już bez nich.",
@@ -290,6 +382,8 @@
   "replacedBy": "zmienia się na",
   "comparedWith": "Zamiast",
   "lostStats": "Tracisz względem poprzedniego",
+  "generatedSet": "Nowy zestaw",
+  "generatedRank": "{{name}} · {{rank}} pkt",
   "skillRank": "{{name}}: {{from}} → {{to}}",
   "fallback": {
     "queue": "Tryb zastępczy: kolejka Mistrzostwa walk.",
@@ -301,5 +395,6 @@
     "mine": "Zastosowano w twoim zestawie.",
     "opponent": "Zastosowano w zestawie przeciwnika."
   },
-  "openFight": "Otwórz symulator walki"
+  "openFight": "Otwórz symulator walki",
+  "replace": "Zastąp zestaw nowym buildem"
 }

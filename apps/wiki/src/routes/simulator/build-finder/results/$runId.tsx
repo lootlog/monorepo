@@ -23,6 +23,7 @@ import {
   withItemExcluded,
   withSlotsLocked,
 } from "@/lib/build-finder/build-settings";
+import { recommendedBuild } from "@/lib/build-finder/build-run";
 import { buildSearchInputs } from "@/lib/build-finder/build-search-inputs";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
 
@@ -49,6 +50,7 @@ function BuildResultRoute() {
   const finder = useBuildFinderSearch(
     selected?.side ?? "mine",
     selected?.against ?? "opponent",
+    selected?.settings,
   );
 
   const sets = { mine: mySet, opponent: opponent.set };
@@ -154,30 +156,35 @@ function BuildResultRoute() {
       isStale={isStale(selected)}
       onApply={() => {
         applySet(selected.side, selected.run.proposal.set);
-        markApplied(selected.id, true);
+        markApplied(selected.id, sets[selected.side]);
       }}
       onUndo={() => {
-        applySet(selected.side, selected.run.from);
-        markApplied(selected.id, false);
+        applySet(selected.side, selected.previousSet ?? selected.run.from);
+        markApplied(selected.id, undefined);
       }}
       rerun={{
         isAvailable: finder.canFind && !selected.isApplied,
-        onKeep: (slotId) => {
-          const settings = completeBuildSettings(selected.settings);
+        onKeep: selected.settings.startFromScratch
+          ? undefined
+          : (slotId) => {
+              const settings = completeBuildSettings(selected.settings);
 
-          searchAgain(
-            withSlotsLocked(settings, [
-              ...new Set([...settings.lockedSlots, slotId]),
-            ]),
-          );
-        },
+              searchAgain(
+                withSlotsLocked(settings, [
+                  ...new Set([...settings.lockedSlots, slotId]),
+                ]),
+              );
+            },
         onExclude: (item) =>
           searchAgain(
             withItemExcluded(completeBuildSettings(selected.settings), item),
           ),
       }}
       onSimulate={({ opponent: rival, substitute }) => {
-        applySet(selected.side, substitute?.set ?? selected.run.proposal.set);
+        applySet(
+          selected.side,
+          substitute?.set ?? recommendedBuild(selected.run),
+        );
         applySet(RIVAL_SIDE[selected.side], rival);
         void navigate({ to: "/simulator" });
       }}

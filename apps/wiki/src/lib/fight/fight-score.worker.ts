@@ -1,3 +1,7 @@
+import { trainTurn, type TrainingDecision } from "./fight-training";
+import type { DecisionComparison } from "./fight-comparison";
+import { fightGuide, type FightGuide } from "./fight-guide";
+import type { PracticeRivals } from "./practice-rivals";
 import {
   countFights,
   type FightCount,
@@ -26,14 +30,41 @@ export type FightTallyJob = {
 };
 
 export type FightSettleJob = {
+  readonly practice?: PracticeRivals;
   readonly kind: "settle";
   readonly id: number;
   readonly fighters: Fighters;
 };
 
-export type FightJob = FightCountJob | FightTallyJob | FightSettleJob;
+export type FightGuideJob = {
+  readonly kind: "guide";
+  readonly id: number;
+  readonly fighters: Fighters;
+  readonly practice?: PracticeRivals;
+  readonly seed: number;
+};
+
+export type FightTurnJob = {
+  readonly kind: "turn";
+  readonly id: number;
+  readonly decision: TrainingDecision;
+  readonly action: number;
+};
+
+export type FightJob =
+  | FightTurnJob
+  | FightGuideJob
+  | FightCountJob
+  | FightTallyJob
+  | FightSettleJob;
 
 export type FightJobResult =
+  | {
+      readonly kind: "turn";
+      readonly id: number;
+      readonly comparison: DecisionComparison | null;
+    }
+  | { readonly kind: "guide"; readonly id: number; readonly guide: FightGuide }
   | { readonly kind: "count"; readonly id: number; readonly count: FightCount }
   | { readonly kind: "tally"; readonly id: number; readonly tally: FightTally }
   | {
@@ -44,11 +75,23 @@ export type FightJobResult =
 
 const resultOf = (job: FightJob): FightJobResult => {
   switch (job.kind) {
+    case "turn":
+      return {
+        kind: "turn",
+        id: job.id,
+        comparison: trainTurn(job.decision, job.action),
+      };
+    case "guide":
+      return {
+        kind: "guide",
+        id: job.id,
+        guide: fightGuide(withSettledAi(job.fighters, job.practice), job.seed),
+      };
     case "settle":
       return {
         kind: "settle",
         id: job.id,
-        fighters: withSettledAi(job.fighters),
+        fighters: withSettledAi(job.fighters, job.practice),
       };
     case "tally":
       return {

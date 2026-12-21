@@ -111,14 +111,17 @@ const mixed = (value: number) => {
 const derived = (base: number, index: number) =>
   mixed(base + Math.imul(index + 1, GOLDEN_STEP));
 
-const KIND_KEYS = new Map<RollKind, number>(
+export const decisionSeed = (move: number, sample: number) =>
+  derived(derived(0x64ca2b97, move), sample);
+
+const KIND_KEYS = Object.fromEntries<number>(
   ROLL_KINDS.map((kind, index) => [kind, derived(0x51ed270b, index)]),
 );
 
 const rollsOf =
   (base: number): Rolls =>
   (kind, nth = 0) =>
-    derived(base ^ (KIND_KEYS.get(kind) ?? 0), nth) / UINT32_RANGE;
+    derived(base ^ (KIND_KEYS[kind] ?? 0), nth) / UINT32_RANGE;
 
 const ONCE_SCOPE = 0;
 

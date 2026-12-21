@@ -1,16 +1,24 @@
+import { NORMAL_ATTACK, STEP_FORWARD } from "@lootlog/domain/battle-mastery";
 import type {
+  AiKnowledge,
   TacticConditionGroup,
   TacticFallback,
 } from "@lootlog/domain/battle-tactics";
 
+import type { Combatant } from "./fight-state";
+
 type ActiveEffect = { readonly value: number; readonly turns: number };
 
-export type ActiveSkill = {
-  readonly id: number;
-  readonly name: string;
+export type SkillTerms = {
   readonly resource: "energy" | "mana";
   readonly cost: number;
   readonly cooldown: number;
+};
+
+export type ActiveSkill = SkillTerms & {
+  readonly publicEstimate?: SkillTerms;
+  readonly id: number;
+  readonly name: string;
   readonly selfCast: boolean;
   readonly melee: boolean;
   readonly attacks: boolean;
@@ -37,6 +45,12 @@ type Buff = {
 
 export type TacticStep = ActiveSkill | "attack" | "step";
 
+export const actionOf = (step: TacticStep) => {
+  if (step === "attack") return NORMAL_ATTACK;
+
+  return step === "step" ? STEP_FORWARD : step.id;
+};
+
 type MasteryStep = TacticStep | null;
 
 export type MasteryQueue = {
@@ -52,7 +66,26 @@ export type TacticRuleStep = {
   readonly source: number;
 };
 
+export type DuelLesson = {
+  readonly action: number | "attack";
+  readonly replacement: number | "attack";
+  readonly healthBand: number;
+  readonly enemyBand: number;
+};
+
 export type AiPolicy = {
+  readonly fromSelfPlay?: string;
+  readonly lesson?: DuelLesson;
+  readonly planAhead?: "danger" | "closing";
+  readonly adaptStyle?: boolean;
+  readonly estimate?: Combatant;
+  readonly fastStrikes?: boolean;
+  readonly pressure?: { early: number; late: number };
+  readonly reserve?: number;
+  readonly rescue?: number;
+  readonly pressBelow?: number;
+  readonly opener?: number;
+  readonly followUp?: number;
   readonly idle: ReadonlySet<number>;
   readonly weights: ReadonlyMap<number, number>;
   readonly finishAt: ReadonlyMap<number, number>;
@@ -60,7 +93,43 @@ export type AiPolicy = {
   readonly restoreBelow: number;
 };
 
+export type PracticePlan = Partial<
+  Pick<
+    AiPolicy,
+    | "opener"
+    | "followUp"
+    | "pressure"
+    | "reserve"
+    | "rescue"
+    | "pressBelow"
+    | "healBelow"
+  >
+>;
+
+export const fitsPlan = (
+  actor: Combatant,
+  plan: PracticePlan,
+  start: AiPolicy,
+) => {
+  const skills = new Set(actor.tactics.actives.map((skill) => skill.id));
+
+  const required = [
+    plan.opener,
+    plan.followUp,
+    plan.pressure?.early,
+    plan.pressure?.late,
+    plan.reserve,
+    plan.rescue,
+  ];
+
+  return !required.some(
+    (id) => id !== undefined && (!skills.has(id) || start.idle.has(id)),
+  );
+};
+
 export type Tactics = {
+  readonly knowledge?: AiKnowledge;
+  readonly aiDepth?: "fast" | "deep";
   readonly rules: readonly TacticRuleStep[];
   readonly fallback: TacticFallback;
   readonly actives: readonly ActiveSkill[];
@@ -262,6 +331,11 @@ export const buffSum = (
   state: Pick<SkillUserState, "buffs">,
   keys: readonly string[],
 ) => {
+  if (state.buffs.length === 0) return 0;
+
+  if (keys.length === 1 && keys[0] !== undefined)
+    return strongestSources(state, keys[0]);
+
   let total = 0;
 
   for (const key of keys) total += strongestSources(state, key);
@@ -316,7 +390,7 @@ export const NO_SKILL: ActionPlan = {
   turns: () => 1,
 };
 
-const skillCost = (state: SkillUserState, skill: ActiveSkill) =>
+export const skillCost = (state: SkillUserState, skill: ActiveSkill) =>
   skill.cost *
   (1 +
     (state.previousSkill === skill
@@ -439,9 +513,14 @@ export const endSkillTurn = (state: SkillUserState) => {
   state.previousSkill = state.castThisTurn;
   state.castThisTurn = null;
 
-  const activated = state.buffs.filter((buff) => buff.pending);
+  if (state.buffs.length === 0) return;
+
+  let activated: Buff[] | undefined;
+  let expired = false;
 
   for (const buff of state.buffs) {
+    if (buff.pending) (activated ??= []).push(buff);
+
     if (buff.pending || buff.fresh) {
       buff.pending = false;
       buff.fresh = false;
@@ -449,12 +528,16 @@ export const endSkillTurn = (state: SkillUserState) => {
       buff.turnsLeft -= 1;
       buff.age += 1;
     }
+
+    if (buff.turnsLeft <= 0) expired = true;
   }
+
+  if (!expired && !activated) return;
 
   state.buffs = state.buffs.filter(
     (buff) =>
       buff.turnsLeft > 0 &&
-      !activated.some(
+      !activated?.some(
         (newer) =>
           newer !== buff &&
           newer.key === buff.key &&
