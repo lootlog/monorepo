@@ -126,9 +126,13 @@ export const getFixedT = (
 
 export const translate = getFixedT();
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 const mergeInto = (target: TranslationTree, source: TranslationTree) => {
   for (const [key, value] of Object.entries(source)) {
-    const existing = target[key];
+    if (UNSAFE_KEYS.has(key)) continue;
+
+    const existing = Object.hasOwn(target, key) ? target[key] : undefined;
 
     if (isTree(value) && isTree(existing)) mergeInto(existing, value);
     else target[key] = value;
