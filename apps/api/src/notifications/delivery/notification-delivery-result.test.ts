@@ -13,6 +13,7 @@ const keepTarget = () => Effect.die("the target must not be removed");
 
 const failedEvent: DiscordNotificationDeliveryResult = {
   notificationJobId: "job-1",
+  attempt: 1,
   success: false,
   retryable: true,
   deliveredAt: "2026-09-02T12:00:00.000Z",
@@ -34,6 +35,8 @@ describe("notification delivery result", () => {
         record: (update) =>
           Effect.sync(() => {
             storedJob = { ...storedJob, ...update.job };
+
+            return true;
           }),
       },
       { enqueue: () => Effect.die("terminal jobs must not be retried") },
@@ -46,6 +49,7 @@ describe("notification delivery result", () => {
 
     const successEvent: DiscordNotificationDeliveryResult = {
       notificationJobId: storedJob.id,
+      attempt: storedJob.attemptCount,
       success: true,
       retryable: false,
       providerMessageId: "discord-message-1",
@@ -93,6 +97,8 @@ describe("notification delivery result", () => {
         record: (options) =>
           Effect.sync(() => {
             records.push(options);
+
+            return true;
           }),
       },
       {
@@ -107,6 +113,7 @@ describe("notification delivery result", () => {
 
     await Effect.runPromise(handle(failedEvent));
 
+    await Effect.runPromise(handle({ ...failedEvent, attempt: 3 }));
     expect(records).toHaveLength(1);
     expect(enqueued).toEqual([["job-1", 90_000]]);
   });
@@ -127,6 +134,8 @@ describe("notification delivery result", () => {
         record: (update) =>
           Effect.sync(() => {
             recorded.push(update);
+
+            return true;
           }),
       },
       { enqueue: () => Effect.die("final failures must not be retried") },
@@ -143,7 +152,7 @@ describe("notification delivery result", () => {
       keepTarget,
     );
 
-    await Effect.runPromise(handle(failedEvent));
+    await Effect.runPromise(handle({ ...failedEvent, attempt: 4 }));
 
     expect(pruned).toBeTrue();
     expect(recorded[0]?.job.status).toBe("FAILED");
@@ -159,7 +168,10 @@ describe("notification delivery result", () => {
     const removed: Array<[string, number]> = [];
 
     const handle = makeNotificationDeliveryResult(
-      { find: () => Effect.succeed(guildJob), record: () => Effect.void },
+      {
+        find: () => Effect.succeed(guildJob),
+        record: () => Effect.succeed(true),
+      },
       { enqueue: () => Effect.die("permanent failures must not be retried") },
       () => Effect.void,
       (guildId, targetId) =>

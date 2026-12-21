@@ -1,46 +1,27 @@
-import type { OperationError } from "@lootlog/instrumentation/operation";
 import { isObjectRecord } from "@lootlog/schema/records";
 import type { NotificationContentModule } from "#src/notifications/content/notification-content.service";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Clock, Effect, Option, Predicate, Result, Schema } from "effect";
-import type {
-  NotificationJobStore,
-  NotificationJobWithRelations,
-} from "#src/notifications/jobs/notification-job.repository";
+import type { NotificationJobStore } from "#src/notifications/jobs/notification-job.repository";
 import type { NotificationJobFinalization } from "#src/notifications/jobs/notification-job-finalization";
 import {
   type DiscordNotificationSendCommand,
   NotificationJobStatus,
   NotificationOwnerType,
-  NotificationProvider,
+  DiscordNotificationSendCommandSchema,
 } from "@lootlog/schema/notifications";
 import { isJsonObject, type JsonValue } from "#src/database/json";
 import { NOTIFICATION_DELIVERY_ATTEMPTS } from "#src/notifications/jobs/dispatch-queue";
 import type { NotificationImages } from "#src/notifications/content/notification-images";
 
-export type NotificationDispatchJob = NotificationJobWithRelations;
+export type NotificationDispatchJob = NonNullable<
+  Effect.Success<ReturnType<NotificationJobStore["findDispatchJob"]>>
+>;
 
-export interface NotificationDispatchStore {
-  readonly find: (
-    jobId: string,
-  ) => Effect.Effect<NotificationDispatchJob | null, unknown, never>;
-  readonly update: (
-    jobId: string,
-    values: Parameters<NotificationJobStore["updateJob"]>[1],
-  ) => Effect.Effect<void, OperationError>;
-  readonly claim: (
-    ...args: Parameters<NotificationJobStore["claimJob"]>
-  ) => Effect.Effect<boolean, unknown, never>;
-  readonly failClaim: (
-    ...args: Parameters<NotificationJobStore["failClaim"]>
-  ) => Effect.Effect<boolean, unknown, never>;
-  readonly cancel: (
-    ...args: Parameters<NotificationJobStore["cancelJob"]>
-  ) => ReturnType<NotificationJobStore["cancelJob"]>;
-  readonly block: (
-    ...args: Parameters<NotificationJobStore["blockJob"]>
-  ) => Effect.Effect<void, OperationError>;
-}
+type NotificationDispatchStore = Pick<
+  NotificationJobStore,
+  "findDispatchJob" | "claimJob" | "failClaim" | "blockJob" | "cancelJob"
+>;
 
 export interface NotificationDispatchAttempt {
   readonly retrying: boolean;
@@ -73,6 +54,20 @@ export class NotificationJobDispatchFailure extends TaggedErrorClass<
   jobId: Schema.String,
   cause: Schema.Defect(),
 }) {}
+
+const matchesRecipient = ({
+  rule,
+  target,
+  ownerType,
+  ownerId,
+}: NotificationDispatchJob) =>
+  rule.ownerType === ownerType &&
+  rule.ownerId === ownerId &&
+  target.ownerType === ownerType &&
+  target.ownerId === ownerId &&
+  (ownerType === "GUILD"
+    ? target.targetType === "CHANNEL" && rule.guildId === ownerId
+    : target.targetType === "DM" && target.externalId === ownerId);
 
 const targetBlockedReason = (target: NotificationDispatchJob["target"]) => {
   if (!target.active) return "Notification target is disabled";
@@ -111,12 +106,7 @@ const parseDispatchPayload = (value: JsonValue) => {
 };
 
 const decodeButtons = Schema.decodeUnknownOption(
-  Schema.Array(
-    Schema.Struct({
-      label: Schema.String,
-      url: Schema.String,
-    }),
-  ),
+  DiscordNotificationSendCommandSchema.fields.buttons,
 );
 
 const buildDiscordSendCommand = (
@@ -135,15 +125,17 @@ const buildDiscordSendCommand = (
       ? true
       : undefined;
 
-  const threadName = Predicate.isString(payload.metadata?.threadName)
-    ? payload.metadata.threadName
-    : createThread
-      ? payload.title
-      : undefined;
-
-  const editMessageId = Predicate.isString(payload.metadata?.editMessageId)
-    ? payload.metadata.editMessageId
+  const threadName = createThread
+    ? (Predicate.isString(payload.metadata?.threadName) &&
+        payload.metadata.threadName.trim()) ||
+      payload.title
     : undefined;
+
+  const content = payload.content?.trim()
+    ? payload.content
+    : payload.title.trim()
+      ? `**${payload.title}**\n${payload.message}`
+      : payload.message;
 
   const buttons = Option.getOrUndefined(
     decodeButtons(payload.metadata?.buttons),
@@ -151,22 +143,18 @@ const buildDiscordSendCommand = (
 
   return {
     notificationJobId: job.id,
-    provider: NotificationProvider.DISCORD,
-    ownerType: job.ownerType,
-    ownerId: job.ownerId,
-    guildId: job.rule.guildId,
-    ...payload,
+    guildId: job.ownerType === NotificationOwnerType.GUILD ? job.ownerId : null,
+    content,
+    attempt: job.attemptCount + 1,
     allowedMentions,
     target: {
-      targetId: String(job.target.id),
       externalId: job.target.externalId,
       targetType: job.target.targetType,
     },
-    files,
+    files: files?.length ? files : undefined,
     buttons,
     createThread,
     threadName,
-    editMessageId,
   };
 };
 
@@ -205,44 +193,31 @@ export const makeNotificationJobDispatch = (
     jobId: string,
     attempt: NotificationDispatchAttempt,
   ) {
-    const job = yield* store.find(jobId);
+    const job = yield* store.findDispatchJob(jobId, attempt.retrying);
 
-    if (
-      !job ||
-      job.status === NotificationJobStatus.SENT ||
-      job.status === NotificationJobStatus.FAILED ||
-      job.status === NotificationJobStatus.CANCELED
-    ) {
-      return;
-    }
+    if (!job) return;
+
+    const block = (reason: string) =>
+      store.blockJob(job.id, reason, attempt.retrying, job.attemptCount);
 
     if (
       job.sourceEntityType === "loot" &&
       !(yield* permissions.canReadLootSource(job.id, job.ownerId))
     ) {
-      yield* store.block(
-        job.id,
-        "Loot source is no longer visible",
-        attempt.retrying,
-      );
-
-      return;
+      return yield* block("Loot source is no longer visible");
     }
 
     const blockedReason = targetBlockedReason(job.target);
 
-    if (blockedReason) {
-      yield* store.block(job.id, blockedReason, attempt.retrying);
-
-      return;
-    }
+    if (blockedReason) return yield* block(blockedReason);
 
     if (job.ownerType === NotificationOwnerType.GUILD) {
       if (!(yield* permissions.isOrganizationOperational(job.ownerId))) {
-        const canceled = yield* store.cancel(
+        const canceled = yield* store.cancelJob(
           job.id,
           "Organization is inactive or suspended",
           attempt.retrying,
+          job.attemptCount,
         );
 
         if (canceled) yield* finalize(job);
@@ -254,18 +229,14 @@ export const makeNotificationJobDispatch = (
         job.ownerId,
       );
 
-      if (!permitted) {
-        yield* store.block(
-          job.id,
-          "Missing Discord bot permissions",
-          attempt.retrying,
-        );
-
-        return;
-      }
+      if (!permitted) return yield* block("Missing Discord bot permissions");
     }
 
-    if (!(yield* store.claim(job.id, attempt.retrying))) return;
+    if (!matchesRecipient(job))
+      return yield* block("Notification recipient does not match the owner");
+
+    if (!(yield* store.claimJob(job.id, attempt.retrying, job.attemptCount)))
+      return;
     const payload = yield* resolvePayload(job);
 
     const files = yield* images.filesFor(payload.metadata);

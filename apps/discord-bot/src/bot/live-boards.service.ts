@@ -9,7 +9,7 @@ import {
   type MessageActionRowComponentBuilder,
 } from "discord.js";
 import { Clock, Effect } from "effect";
-import { getTimerSortTimeLeft, getTimerTimeLeft } from "@lootlog/domain/timers";
+import { readCurrentTimers, spawnWindow } from "#src/commands/timer-commands";
 import { BotConfig } from "#src/config/bot-config";
 import { COMMAND_TEXT } from "#src/commands/command-messages";
 import { CommandFailure, LootlogClient } from "#src/commands/lootlog-client";
@@ -79,90 +79,49 @@ const finish = (
 ) => ({ status, completion: { action, board, digest } });
 
 export const makeLiveBoards = (client: Client) => {
-  const renderBoard = (
-    record: Settings,
-  ): Effect.Effect<
-    {
-      readonly embeds: ReadonlyArray<ReturnType<typeof lootlogEmbed>>;
-      readonly components: ReadonlyArray<
-        ActionRowBuilder<MessageActionRowComponentBuilder>
-      >;
-    },
-    unknown,
-    LootlogClient | BotConfig
-  > =>
-    Effect.gen(function* () {
-      const { webAppUrl } = yield* BotConfig;
-      const lootlog = yield* LootlogClient;
+  const renderBoard = Effect.fnUntraced(function* (record: Settings) {
+    const { webAppUrl } = yield* BotConfig;
+    const lootlog = yield* LootlogClient;
 
-      const session = yield* lootlog.member(
-        record.guildId,
-        record.ownerDiscordId,
+    const session = yield* lootlog.member(
+      record.guildId,
+      record.ownerDiscordId,
+    );
+
+    const refreshRow =
+      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`${LIVE_BOARD_REFRESH_PREFIX}:${record.kind}`)
+          .setLabel(`🔄 ${COMMAND_TEXT.buttons.refresh}`)
+          .setStyle(ButtonStyle.Secondary),
       );
 
-      const now = yield* Clock.currentTimeMillis;
+    if (record.kind !== "event") {
+      const timers = record.kind === "timers";
 
-      const refreshRow =
-        new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-          new ButtonBuilder()
-            .setCustomId(
-              `${LIVE_BOARD_REFRESH_PREFIX}:${record.kind}:${record.world ?? ""}`,
-            )
-            .setLabel(`🔄 ${COMMAND_TEXT.buttons.refresh}`)
-            .setStyle(ButtonStyle.Secondary),
-        );
+      const title = timers
+        ? COMMAND_TEXT.boards.timersTitle(record.world)
+        : COMMAND_TEXT.boards.reservationsTitle;
 
-      if (record.kind === "timers") {
-        const timers = (yield* session.api.listGuildTimers(record.world))
-          .filter(
-            (timer) =>
-              !timer.deletedAt && new Date(timer.maxSpawnTime).getTime() > now,
-          )
-          .sort(
-            (left, right) =>
-              getTimerSortTimeLeft(getTimerTimeLeft(left, now)) -
-              getTimerSortTimeLeft(getTimerTimeLeft(right, now)),
-          )
-          .slice(0, 20);
+      const empty = timers
+        ? COMMAND_TEXT.timers.empty
+        : COMMAND_TEXT.reservations.spotsEmpty;
 
-        const lines = timers.map((timer) => {
-          const minMs = new Date(timer.minSpawnTime).getTime();
+      const lines: string[] = [];
 
-          const state =
-            minMs <= now
-              ? COMMAND_TEXT.timers.windowOpen(discordTime(timer.maxSpawnTime))
-              : COMMAND_TEXT.timers.window(
-                  discordTime(timer.minSpawnTime),
-                  discordTime(timer.maxSpawnTime, "t"),
-                );
+      if (timers) {
+        const active = yield* readCurrentTimers(session, record.world);
+        const now = yield* Clock.currentTimeMillis;
 
-          return `**${escapeMarkdown(timer.npc.name)}** (${timer.npc.lvl}) · ${escapeMarkdown(timer.world)} — ${state}`;
-        });
+        for (const timer of active.slice(0, 20)) {
+          lines.push(
+            `**${escapeMarkdown(timer.npc.name)}** (${timer.npc.lvl}) · ${escapeMarkdown(timer.world)} — ${spawnWindow(timer, now)}`,
+          );
+        }
+      } else {
+        const spots = yield* session.api.listGuildReservationSpots;
 
-        return {
-          embeds: [
-            lootlogEmbed(COMMAND_TEXT.boards.timersTitle(record.world))
-              .setDescription(
-                lines.length === 0
-                  ? COMMAND_TEXT.timers.empty
-                  : lines.join("\n"),
-              )
-              .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter }),
-          ],
-          components: [
-            refreshRow,
-            ...openInLootlog(webAppUrl, record.guildId, "/timers"),
-          ],
-        };
-      }
-
-      if (record.kind === "reservations") {
-        const spots = (yield* session.api.listGuildReservationSpots).slice(
-          0,
-          20,
-        );
-
-        const lines = spots.map((spot) => {
+        for (const spot of spots.slice(0, 20)) {
           const current = spot.currentReservation;
 
           const state = current
@@ -172,84 +131,88 @@ export const makeLiveBoards = (client: Client) => {
               )
             : COMMAND_TEXT.reservations.free;
 
-          return `**${escapeMarkdown(spot.name)}** (${spot.level}) — ${state}`;
-        });
-
-        return {
-          embeds: [
-            lootlogEmbed(COMMAND_TEXT.boards.reservationsTitle)
-              .setDescription(
-                lines.length === 0
-                  ? COMMAND_TEXT.reservations.spotsEmpty
-                  : lines.join("\n"),
-              )
-              .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter }),
-          ],
-          components: [
-            refreshRow,
-            ...openInLootlog(webAppUrl, record.guildId, "/reservations"),
-          ],
-        };
-      }
-
-      const events = yield* session.api.listGuildEvents;
-
-      const activeEvent =
-        events.find((event) => event.active) ?? events[0] ?? null;
-
-      if (!activeEvent) {
-        return {
-          embeds: [
-            lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
-              COMMAND_TEXT.events.none,
-            ),
-          ],
-          components: [refreshRow],
-        };
-      }
-
-      const heroes = yield* session.api.listEventMaps(activeEvent.id);
-
-      const embed = lootlogEmbed(
-        COMMAND_TEXT.boards.eventTitle(activeEvent.name),
-      )
-        .setDescription(`🌍 ${escapeMarkdown(activeEvent.world)}`)
-        .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter });
-
-      for (const hero of heroes.slice(0, 8)) {
-        const lines = hero.maps.slice(0, 8).map((map) => {
-          const members = map.assignedMembers
-            .map((member) => escapeMarkdown(member.name))
-            .join(", ");
-
-          return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${members || COMMAND_TEXT.boards.freeMap}`;
-        });
-
-        if (lines.length > 0) {
-          embed.addFields({
-            name: hero.npcName.slice(0, 256),
-            value: lines.join("\n").slice(0, 1024),
-          });
+          lines.push(
+            `**${escapeMarkdown(spot.name)}** (${spot.level}) — ${state}`,
+          );
         }
       }
 
       return {
-        embeds: [embed],
+        embed: lootlogEmbed(title.slice(0, 256))
+          .setDescription(
+            lines.length === 0 ? empty : lines.join("\n").slice(0, 4096),
+          )
+          .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter }),
         components: [
           refreshRow,
-          ...openInLootlog(
-            webAppUrl,
-            record.guildId,
-            `/events/${encodeURIComponent(activeEvent.id)}`,
-          ),
+          ...openInLootlog(webAppUrl, record.guildId, `/${record.kind}`),
         ],
       };
-    });
+    }
 
-  const channelFor = Effect.fnUntraced(function* (channelId: string) {
+    const events = yield* session.api.listGuildEvents;
+
+    const activeEvent =
+      events.find((event) => event.active) ?? events[0] ?? null;
+
+    if (!activeEvent) {
+      return {
+        embed: lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
+          COMMAND_TEXT.events.none,
+        ),
+        components: [refreshRow],
+      };
+    }
+
+    const heroes = yield* session.api.listEventMaps(activeEvent.id);
+
+    const embed = lootlogEmbed(COMMAND_TEXT.boards.eventTitle(activeEvent.name))
+      .setDescription(`🌍 ${escapeMarkdown(activeEvent.world)}`)
+      .setFooter({ text: COMMAND_TEXT.boards.autoUpdateFooter });
+
+    for (const hero of heroes.slice(0, 8)) {
+      const lines = hero.maps.slice(0, 8).map((map) => {
+        const members = map.assignedMembers
+          .map((member) => escapeMarkdown(member.name))
+          .join(", ");
+
+        return `${map.assignedMembers.length > 0 ? "🟢" : "⚪"} **${escapeMarkdown(map.mapName)}** — ${members || COMMAND_TEXT.boards.freeMap}`;
+      });
+
+      if (lines.length > 0) {
+        const name = hero.npcName.slice(0, 256);
+        const remaining = 6000 - embed.length - name.length;
+
+        if (remaining <= 0) break;
+        embed.addFields({
+          name,
+          value: lines.join("\n").slice(0, Math.min(1024, remaining)),
+        });
+      }
+    }
+
+    return {
+      embed,
+      components: [
+        refreshRow,
+        ...openInLootlog(
+          webAppUrl,
+          record.guildId,
+          `/events/${encodeURIComponent(activeEvent.id)}`,
+        ),
+      ],
+    };
+  });
+
+  const channelFor = Effect.fnUntraced(function* ({ guildId, channelId }: Key) {
     const channel = yield* discordCall(() => client.channels.fetch(channelId));
 
-    if (!channel || !channel.isTextBased() || !("messages" in channel)) {
+    if (
+      !channel ||
+      !("guildId" in channel) ||
+      channel.guildId !== guildId ||
+      !channel.isSendable()
+    ) {
       return yield* new CommandFailure({ reason: "unavailable" });
     }
 
@@ -257,7 +220,7 @@ export const makeLiveBoards = (client: Client) => {
   });
 
   const remove = Effect.fnUntraced(function* (board: Board) {
-    const channel = yield* channelFor(board.channelId);
+    const channel = yield* channelFor(board);
 
     yield* discordCall(() => channel.messages.delete(board.messageId)).pipe(
       Effect.catchIf(
@@ -283,12 +246,15 @@ export const makeLiveBoards = (client: Client) => {
     claim: Claim,
     publishing: boolean,
   ) {
-    const rendered = yield* renderBoard(settings).pipe(
+    const { embed, components } = yield* renderBoard(settings).pipe(
       Effect.timeout("30 seconds"),
     );
 
+    const { timestamp, ...content } = embed.toJSON();
+    const rows = components.map((row) => row.toJSON());
+
     const digest = new Bun.CryptoHasher("sha256")
-      .update(JSON.stringify(rendered))
+      .update(JSON.stringify({ content, rows }))
       .digest("hex");
 
     const existing = claim.board;
@@ -297,11 +263,11 @@ export const makeLiveBoards = (client: Client) => {
     if (identical && !publishing && !claim.verifyMessage)
       return finish("unchanged", "release");
 
-    const channel = yield* channelFor(settings.channelId);
+    const channel = yield* channelFor(settings);
 
     const payload = {
-      embeds: [...rendered.embeds],
-      components: [...rendered.components],
+      embeds: [{ ...content, timestamp }],
+      components: rows,
     };
 
     const message = existing
@@ -324,7 +290,7 @@ export const makeLiveBoards = (client: Client) => {
         )
       : null;
 
-    if (!channel.isSendable() || (!message && !publishing)) {
+    if (!message && !publishing) {
       return yield* new CommandFailure({ reason: "unavailable" });
     }
 

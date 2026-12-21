@@ -125,6 +125,12 @@ describe("Discord board coordination between bot replicas", () => {
     };
 
     expect(await runtime.runPromise(finishLiveBoard(save))).toBe(true);
+    expect(await runtime.runPromise(finishLiveBoard(save))).toBe(true);
+    expect(
+      await runtime.runPromise(
+        finishLiveBoard({ ...save, digest: "different" }),
+      ),
+    ).toBe(false);
 
     const manual = {
       ...key,

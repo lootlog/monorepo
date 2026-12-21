@@ -37,7 +37,96 @@ beforeEach(() => setSystemTime(fixedNow));
 afterEach(() => setSystemTime());
 
 describe("notification job recovery", () => {
-  it("dispatches or closes PENDING jobs whose queue entry was lost", async () => {
+  it("closes only abandoned Discord sends without requeueing or finalizing them twice", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const database = boundary.database;
+      const store = makeNotificationJobStore(database);
+      const old = new Date(fixedNow.getTime() - 16 * 60_000);
+
+      await boundary.run(
+        database
+          .insert(notificationRuleTable)
+          .values(createNotificationRuleFixture({ scheduledAt: old })),
+      );
+      await boundary.run(
+        database
+          .insert(notificationTargetTable)
+          .values(createNotificationTargetFixture()),
+      );
+      await boundary.run(
+        database.insert(notificationJobTable).values([
+          createNotificationJobFixture({
+            id: "abandoned",
+            idempotencyKey: "abandoned",
+            discordSendStartedAt: old,
+            scheduledFor: old,
+            sourceEntityType: "scheduled-message",
+          }),
+          createNotificationJobFixture({
+            id: "active",
+            idempotencyKey: "active",
+            discordSendStartedAt: fixedNow,
+          }),
+          createNotificationJobFixture({
+            id: "unclaimed",
+            idempotencyKey: "unclaimed",
+            updatedAt: fixedNow,
+          }),
+          createNotificationJobFixture({
+            id: "sent",
+            idempotencyKey: "sent",
+            status: "SENT",
+            discordSendStartedAt: old,
+          }),
+        ]),
+      );
+
+      const finalized: number[] = [];
+
+      const recover = makeNotificationJobRecovery(
+        store,
+        () => Effect.die("ambiguous sends must not be requeued"),
+        makeNotificationJobFinalization(
+          () => Effect.void,
+          (ruleId) =>
+            Effect.sync(() => {
+              finalized.push(ruleId);
+            }),
+        ),
+        () => Effect.void,
+      );
+
+      await boundary.run(recover());
+      await boundary.run(recover());
+
+      const [failed] = await boundary.run(
+        database
+          .select()
+          .from(notificationJobTable)
+          .where(eq(notificationJobTable.id, "abandoned")),
+      );
+
+      expect(failed).toMatchObject({
+        status: "FAILED",
+        processedAt: fixedNow,
+        lastError: expect.stringContaining("unknown"),
+      });
+      expect(finalized).toEqual([7]);
+      expect((await boundary.run(store.findJob("active")))?.status).toBe(
+        "PROCESSING",
+      );
+      expect((await boundary.run(store.findJob("unclaimed")))?.status).toBe(
+        "PROCESSING",
+      );
+      expect((await boundary.run(store.findJob("sent")))?.status).toBe("SENT");
+    } finally {
+      await boundary.dispose();
+    }
+  });
+
+  it("dispatches interrupted jobs and closes missed ones without retrying stale commands", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -74,8 +163,9 @@ describe("notification job recovery", () => {
           createNotificationJobFixture({
             id: "lost",
             idempotencyKey: "lost",
-            status: "PENDING",
-            attemptCount: 0,
+            status: "PROCESSING",
+            updatedAt: lostAt,
+            attemptCount: 1,
             scheduledFor: lostAt,
           }),
           createNotificationJobFixture({
@@ -151,6 +241,9 @@ describe("notification job recovery", () => {
         status: "FAILED",
         lastError: NOTIFICATION_MISSED_DELIVERY_REASON,
       });
+      expect(
+        await boundary.run(store.claimDiscordDelivery("lost", 1)),
+      ).toBeFalse();
       expect(jobs.find((job) => job.id === "lost")?.status).toBe("PENDING");
       expect(jobs.find((job) => job.id === "timer")?.status).toBe("PENDING");
       expect(jobs).toHaveLength(4);
@@ -238,14 +331,7 @@ describe("notification job recovery", () => {
       );
 
       const dispatch = makeNotificationJobDispatch(
-        {
-          find: store.findJobWithRelations,
-          update: store.updateJob,
-          claim: store.claimJob,
-          failClaim: store.failClaim,
-          cancel: store.cancelJob,
-          block: store.blockJob,
-        },
+        store,
         {
           hasRequiredGuildPermissions: () => Effect.succeed(true),
           isOrganizationOperational: () => Effect.succeed(false),

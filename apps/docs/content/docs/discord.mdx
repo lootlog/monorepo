@@ -100,8 +100,10 @@ ról.
 ### Historia i błędy
 
 Zakładka **Historia** pokazuje każdą wysyłkę z jej stanem. Po chwilowej
-awarii Lootlog ponawia wysyłkę. Gdy próby się wyczerpią, wpis dostaje status
-błędu z przyczyną.
+awarii Lootlog ponawia próbę, jeśli wiadomo, że Discord nie przyjął wiadomości.
+Gdy brakuje potwierdzenia, bot nie wysyła drugiej kopii. Jeśli w historii
+widzisz błąd z nieznanym wynikiem wysyłki, sprawdź kanał przed ręcznym
+powtórzeniem wiadomości.
 
 Powiadomienie, którego nie dało się wysłać w ciągu 15 minut od terminu, nie
 zostanie wysłane, bo byłoby nieaktualne. Przypomnienie przed spawnem jest

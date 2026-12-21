@@ -125,30 +125,28 @@ export const makeNotificationEventStore = (database: ApiDatabaseValue) => {
       .orderBy(asc(timerTable.minSpawnTime))
       .limit(50);
 
-  const sentJobsBySourceEvent = (sourceEventId: string, jobId?: string) =>
+  const sentJobsBySourceEvent = (
+    guildId: string,
+    sourceEventId: string,
+    jobId?: string,
+  ) =>
     database
       .select({
-        jobId: notificationJobTable.id,
         providerMessageId: notificationJobTable.providerMessageId,
-        targetId: notificationTargetTable.id,
         targetExternalId: notificationTargetTable.externalId,
-        targetType: notificationTargetTable.targetType,
-        ruleId: notificationRuleTable.id,
-        ownerType: notificationRuleTable.ownerType,
-        ownerId: notificationRuleTable.ownerId,
-        guildId: notificationRuleTable.guildId,
       })
       .from(notificationJobTable)
       .innerJoin(
         notificationTargetTable,
         eq(notificationJobTable.targetId, notificationTargetTable.id),
       )
-      .innerJoin(
-        notificationRuleTable,
-        eq(notificationJobTable.ruleId, notificationRuleTable.id),
-      )
       .where(
         and(
+          eq(notificationJobTable.ownerType, "GUILD"),
+          eq(notificationJobTable.ownerId, guildId),
+          eq(notificationTargetTable.ownerType, "GUILD"),
+          eq(notificationTargetTable.targetType, "CHANNEL"),
+          eq(notificationTargetTable.ownerId, guildId),
           eq(notificationJobTable.sourceEventId, sourceEventId),
           jobId ? eq(notificationJobTable.id, jobId) : undefined,
           eq(notificationJobTable.status, "SENT"),

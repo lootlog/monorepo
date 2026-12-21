@@ -298,14 +298,7 @@ test("a recurring rule whose due job is skipped and loses its finalization while
   );
 
   const dispatch = makeNotificationJobDispatch(
-    {
-      find: store.findJobWithRelations,
-      update: store.updateJob,
-      claim: store.claimJob,
-      failClaim: store.failClaim,
-      cancel: store.cancelJob,
-      block: store.blockJob,
-    },
+    store,
     {
       hasRequiredGuildPermissions: () => Effect.succeed(true),
       isOrganizationOperational: (guildId) =>

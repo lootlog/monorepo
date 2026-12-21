@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "40ee8f6a-aaf3-4373-9456-37933f7c82a8",
+  "prevIds": ["fa12a4a1-9fc4-4d79-95e4-7ee441871d3b"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "NotificationJob",
+        "discordSendStartedAt"
+      ],
+      "writes": [
+        "s|col|public.NotificationJob.discordSendStartedAt",
+        "n|col|public.NotificationJob.discordSendStartedAt",
+        "e|col|public.NotificationJob.discordSendStartedAt"
+      ],
+      "reads": ["n|tbl|public.NotificationJob", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "NotificationJob",
+        "name": "discordSendStartedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

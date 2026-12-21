@@ -188,7 +188,7 @@ const finishBoard = Effect.fnUntraced(function* (
     gt(boards.leaseUntil, now),
   );
 
-  const unlock = { leaseToken: null, leaseUntil: null };
+  const unlock = { leaseUntil: null };
 
   if (input.action === "save") {
     const { board } = input;
@@ -217,7 +217,30 @@ const finishBoard = Effect.fnUntraced(function* (
       .where(owned)
       .returning({ id: boards.id });
 
-    return saved.length > 0;
+    if (saved.length) return true;
+
+    const [current] = yield* database
+      .select({
+        messageId: boards.messageId,
+        digest: boards.digest,
+        owner: boards.ownerDiscordId,
+        world: boards.world,
+      })
+      .from(boards)
+      .where(
+        and(
+          boardWhere(input),
+          eq(boards.leaseToken, input.token),
+          isNull(boards.leaseUntil),
+        ),
+      );
+
+    return (
+      current?.messageId === board.messageId &&
+      current.digest === input.digest &&
+      current.owner === board.ownerDiscordId &&
+      current.world === board.world
+    );
   }
 
   if (input.action === "release") {
@@ -240,7 +263,19 @@ const finishBoard = Effect.fnUntraced(function* (
     )
     .returning({ id: boards.id });
 
-  return deleted.length > 0;
+  if (deleted.length) return true;
+
+  const [current] = yield* database
+    .select({ token: boards.leaseToken, until: boards.leaseUntil })
+    .from(boards)
+    .where(boardWhere(input));
+
+  return (
+    !current ||
+    (input.action === "release" &&
+      current.token === input.token &&
+      current.until === null)
+  );
 });
 
 export const makeLiveBoardHandlers = (database: ApiDatabaseValue) => ({

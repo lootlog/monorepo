@@ -1,10 +1,11 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Cause, Clock, type Duration, Effect, Result, Schema } from "effect";
+import { Clock, type Duration, Effect, Result, Schedule, Schema } from "effect";
 import { RabbitRoutingKey as RoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
   NotificationTargetType,
   type DiscordNotificationDeliveryResult,
+  type DiscordNotificationEditCommandSchema,
   type DiscordNotificationSendCommand,
 } from "@lootlog/schema/notifications";
 import {
@@ -25,7 +26,8 @@ const discordMessageLimit = 2000;
 const DeliveryOperation = Schema.Literals([
   "fetch-channel",
   "resolve-channel",
-  "fetch-user",
+  "edit",
+  "thread",
   "create-dm",
   "publish",
   "send",
@@ -47,18 +49,6 @@ const truncateToDiscordLimit = (content: string) =>
   content.length <= discordMessageLimit
     ? content
     : `${content.slice(0, discordMessageLimit - 1)}…`;
-
-const notificationContent = (command: DiscordNotificationSendCommand) => {
-  if (command.content !== undefined && command.content.trim().length > 0) {
-    return command.content;
-  }
-
-  if (command.title.trim().length === 0) {
-    return command.message;
-  }
-
-  return `**${command.title}**\n${command.message}`;
-};
 
 const messageNonce = (notificationJobId: string) =>
   new Bun.CryptoHasher("sha256")
@@ -84,11 +74,11 @@ const messageComponents = (command: DiscordNotificationSendCommand) => {
 };
 
 const messageOptions = (command: DiscordNotificationSendCommand) => ({
-  content: truncateToDiscordLimit(notificationContent(command)),
+  content: truncateToDiscordLimit(command.content),
   allowedMentions:
     command.target.targetType === NotificationTargetType.DM
       ? undefined
-      : command.allowedMentions,
+      : (command.allowedMentions ?? { parse: [] }),
   nonce: messageNonce(command.notificationJobId),
   enforceNonce: true,
   components: messageComponents(command),
@@ -130,8 +120,9 @@ type MessageSender = {
     readonly edit: (
       messageId: string,
       options: {
-        readonly content?: string;
-        readonly components?: ReturnType<typeof messageComponents>;
+        readonly content: string;
+        readonly allowedMentions: { parse: never[] };
+        readonly components: [];
       },
     ) => Promise<DeliveryMessage>;
   };
@@ -139,13 +130,12 @@ type MessageSender = {
 
 export interface DiscordDeliveryClient {
   readonly users: {
-    readonly fetch: (
-      id: string,
-    ) => Promise<{ readonly createDM: () => Promise<MessageSender> }>;
+    readonly createDM: (id: string) => Promise<MessageSender>;
   };
   readonly channels: {
     readonly fetch: (id: string) => Promise<
       | ({
+          readonly guildId?: string;
           readonly type: ChannelType;
           readonly isTextBased: () => boolean;
           readonly isSendable: () => boolean;
@@ -174,10 +164,11 @@ export const makeDiscordDelivery = (
       try: execute,
       catch: (cause) => deliveryFailure(operation, cause),
     }).pipe(
-      Effect.timeout(stepTimeout),
-      Effect.mapError((error) =>
-        Cause.isTimeoutError(error)
-          ? deliveryFailure(
+      Effect.timeoutOrElse({
+        duration: stepTimeout,
+        orElse: () =>
+          Effect.fail(
+            deliveryFailure(
               operation,
               new Error(`Discord ${operation} timed out`),
               {
@@ -185,50 +176,26 @@ export const makeDiscordDelivery = (
                   operation === "send" ? "SEND_TIMEOUT" : "LOOKUP_TIMEOUT",
                 retryable: operation !== "send",
               },
-            )
-          : error,
-      ),
+            ),
+          ),
+      }),
       withAdapterSpan(`DiscordDelivery_${operation}`, "discord-sdk"),
     );
 
   const publishDeliveryResult = (payload: DiscordNotificationDeliveryResult) =>
     publisher.publish(RoutingKey.NOTIFICATIONS_DELIVERY_RESULT, payload).pipe(
-      Effect.mapError((error) => deliveryFailure("publish", error)),
       Effect.timeout(stepTimeout),
-      Effect.mapError((error) =>
-        Cause.isTimeoutError(error)
-          ? deliveryFailure(
-              "publish",
-              new Error("Discord result publish timed out"),
-            )
-          : error,
-      ),
+      Effect.retry({ times: 2, schedule: Schedule.exponential("250 millis") }),
+      Effect.mapError((error) => deliveryFailure("publish", error)),
       withAdapterSpan("DiscordDelivery_publishResult", "rabbitmq"),
     );
 
-  const sendDirectMessage = Effect.fn("DiscordDelivery_sendDirectMessage")(
-    function* (command: DiscordNotificationSendCommand) {
-      const user = yield* step("fetch-user", () =>
-        client.users.fetch(command.target.externalId),
-      );
-
-      const directMessageChannel = yield* step("create-dm", () =>
-        user.createDM(),
-      );
-
-      const message = yield* step("send", () =>
-        directMessageChannel.send(messageOptions(command)),
-      );
-
-      return { id: message.id };
-    },
-  );
-
-  const sendGuildChannelMessage = Effect.fn(
-    "DiscordDelivery_sendGuildChannelMessage",
-  )(function* (command: DiscordNotificationSendCommand) {
+  const guildChannel = Effect.fnUntraced(function* (
+    guildId: string | null,
+    channelId: string,
+  ) {
     const channel = yield* step("fetch-channel", () =>
-      client.channels.fetch(command.target.externalId),
+      client.channels.fetch(channelId),
     );
 
     if (!channel) {
@@ -240,6 +207,8 @@ export const makeDiscordDelivery = (
     }
 
     if (
+      !guildId ||
+      channel.guildId !== guildId ||
       channel.type === ChannelType.DM ||
       !channel.isTextBased() ||
       !channel.isSendable() ||
@@ -247,67 +216,95 @@ export const makeDiscordDelivery = (
     ) {
       return yield* deliveryFailure(
         "resolve-channel",
-        new Error("Discord channel is not text-based"),
+        new Error("Discord channel is not sendable for this organization"),
         { errorCode: "CHANNEL_NOT_SENDABLE", retryable: false },
       );
     }
 
-    const options = messageOptions(command);
+    return { send: channel.send.bind(channel), messages: channel.messages };
+  });
 
-    const editMessageId = command.editMessageId;
-
-    if (editMessageId && channel.messages) {
-      const edit = channel.messages.edit.bind(channel.messages);
-
-      const edited = yield* step("send", () =>
-        edit(editMessageId, {
-          content: options.content,
-          components: options.components,
-        }),
+  const editNotification = (
+    command: typeof DiscordNotificationEditCommandSchema.Type,
+  ) =>
+    Effect.gen(function* () {
+      const { messages } = yield* guildChannel(
+        command.guildId,
+        command.channelId,
       );
 
-      return { id: edited.id };
-    }
+      if (!messages)
+        return yield* deliveryFailure(
+          "resolve-channel",
+          new Error("Cannot edit Discord message"),
+          {
+            errorCode: "MESSAGE_NOT_EDITABLE",
+            retryable: false,
+          },
+        );
 
-    const send = channel.send.bind(channel);
+      yield* step("edit", () =>
+        messages.edit(command.editMessageId, {
+          content: truncateToDiscordLimit(command.content),
+          components: [],
+          allowedMentions: { parse: [] },
+        }),
+      );
+    }).pipe(
+      Effect.retry({
+        times: 2,
+        schedule: Schedule.exponential("500 millis"),
+        while: (error) => error.retryable,
+      }),
+      Effect.catch((error) =>
+        Effect.logError("Discord gathering edit failed", {
+          operation: error.operation,
+          errorCode: error.errorCode,
+        }),
+      ),
+    );
 
-    const message = yield* step("send", () => send(options));
+  const deliver = Effect.fnUntraced(function* (
+    command: DiscordNotificationSendCommand,
+  ) {
+    const { externalId, targetType } = command.target;
+    const direct = targetType === NotificationTargetType.DM;
 
-    if (command.createThread && message.startThread) {
-      const startThread = message.startThread.bind(message);
+    const channel = direct
+      ? yield* step("create-dm", () => client.users.createDM(externalId))
+      : yield* guildChannel(command.guildId, externalId);
 
-      const threadName = (
-        command.threadName?.trim() ||
-        command.title.trim() ||
-        "Dyskusja"
-      ).slice(0, 100);
+    const message = yield* step("send", () =>
+      channel.send(messageOptions(command)),
+    );
 
-      yield* Effect.tryPromise(() =>
-        startThread({ name: threadName, autoArchiveDuration: 1440 }),
+    const startThread = message.startThread?.bind(message);
+
+    if (!direct && command.createThread && startThread) {
+      const name = (command.threadName?.trim() || "Dyskusja").slice(0, 100);
+
+      yield* step("thread", () =>
+        startThread({ name, autoArchiveDuration: 1440 }),
       ).pipe(
-        Effect.catchCause((cause) =>
-          Effect.logWarning(
-            "Discord notification thread creation failed",
-            cause,
-          ),
+        Effect.catch((error) =>
+          Effect.logWarning("Discord notification thread creation failed", {
+            errorCode: error.errorCode,
+          }),
         ),
       );
     }
 
-    return { id: message.id };
+    return message;
   });
 
   const sendNotification = Effect.fn("DiscordDelivery_sendNotification", {
     attributes: { adapter: "discord-sdk", retryCount: 0 },
   })(function* (command: DiscordNotificationSendCommand) {
-    const delivery = yield* (
-      command.target.targetType === NotificationTargetType.DM
-        ? sendDirectMessage(command)
-        : sendGuildChannelMessage(command)
-    ).pipe(Effect.result);
+    const delivery = yield* Effect.result(deliver(command));
 
     if (Result.isSuccess(delivery)) {
       yield* publishDeliveryResult({
+        attempt: command.attempt,
         notificationJobId: command.notificationJobId,
         success: true,
         retryable: false,
@@ -324,11 +321,11 @@ export const makeDiscordDelivery = (
         targetType: command.target.targetType,
         operation: delivery.failure.operation,
         errorCode: delivery.failure.errorCode,
-        reason: delivery.failure.reason,
         retryable: delivery.failure.retryable,
       }),
     );
     yield* publishDeliveryResult({
+      attempt: command.attempt,
       notificationJobId: command.notificationJobId,
       success: false,
       retryable: delivery.failure.retryable,
@@ -338,7 +335,7 @@ export const makeDiscordDelivery = (
     });
   });
 
-  return { sendNotification };
+  return { sendNotification, editNotification };
 };
 
 export type DiscordDelivery = ReturnType<typeof makeDiscordDelivery>;

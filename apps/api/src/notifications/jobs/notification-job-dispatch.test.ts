@@ -35,9 +35,7 @@ import {
   makeNotificationJobDispatch,
   NotificationJobDispatchFailure,
   type NotificationDispatchJob,
-  type NotificationDispatchStore,
 } from "#src/notifications/jobs/notification-job-dispatch";
-import { NotificationJobStatus } from "@lootlog/schema/notifications";
 import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 const job = (active: boolean): NotificationDispatchJob => ({
@@ -122,9 +120,12 @@ describe("notification job dispatch", () => {
         ),
       );
       await run(
-        database
-          .insert(notificationTargetTable)
-          .values(createNotificationTargetFixture({ ownerId: "recipient" })),
+        database.insert(notificationTargetTable).values(
+          createNotificationTargetFixture({
+            ownerId: "recipient",
+            externalId: "recipient",
+          }),
+        ),
       );
 
       for (const id of [1, 2]) {
@@ -173,23 +174,24 @@ describe("notification job dispatch", () => {
       }
 
       const store = makeNotificationJobStore(database);
+
+      const updateJob = (
+        id: string,
+        values: Partial<typeof notificationJobTable.$inferInsert>,
+      ) =>
+        database
+          .update(notificationJobTable)
+          .set(values)
+          .where(eq(notificationJobTable.id, id));
+
       const attempts: string[] = [];
       let brokerUnavailable = false;
-
-      const dispatchStore = {
-        find: store.findJobWithRelations,
-        update: store.updateJob,
-        claim: store.claimJob,
-        failClaim: store.failClaim,
-        block: store.blockJob,
-        cancel: store.cancelJob,
-      };
 
       const firstAttempt = { retrying: false };
       const retry = { retrying: true };
 
       const dispatch = makeNotificationJobDispatch(
-        dispatchStore,
+        store,
         {
           hasRequiredGuildPermissions: () => Effect.succeed(true),
           isOrganizationOperational: () => Effect.succeed(true),
@@ -258,9 +260,7 @@ describe("notification job dispatch", () => {
         "0002",
         "999999999999999999999999",
       ]) {
-        await run(
-          store.updateJob("job-2", { status: "PENDING", sourceEntityId }),
-        );
+        await run(updateJob("job-2", { status: "PENDING", sourceEntityId }));
         await run(dispatch("job-2", firstAttempt));
         expect(await run(store.findJob("job-2"))).toMatchObject({
           status: "BLOCKED",
@@ -268,8 +268,8 @@ describe("notification job dispatch", () => {
         });
       }
 
-      await run(store.updateJob("job-1", { status: "SENT" }));
-      await run(store.updateJob("job-2", { status: "CANCELED" }));
+      await run(updateJob("job-1", { status: "SENT" }));
+      await run(updateJob("job-2", { status: "CANCELED" }));
       await run(
         database
           .update(memberTable)
@@ -288,13 +288,13 @@ describe("notification job dispatch", () => {
 
       for (const status of ["SENT", "CANCELED", "PROCESSING"] as const) {
         await run(
-          store.updateJob("job-2", { status: "PENDING", sourceEntityId: "2" }),
+          updateJob("job-2", { status: "PENDING", sourceEntityId: "2" }),
         );
         const started = Promise.withResolvers<void>();
         const resume = Promise.withResolvers<void>();
 
         const delayedDispatch = makeNotificationJobDispatch(
-          dispatchStore,
+          store,
           {
             hasRequiredGuildPermissions: () => Effect.succeed(true),
             isOrganizationOperational: () => Effect.succeed(true),
@@ -316,11 +316,16 @@ describe("notification job dispatch", () => {
           { filesFor: () => Effect.succeed([]) },
         );
 
-        const dispatching = run(delayedDispatch("job-2", firstAttempt));
+        const dispatching = run(delayedDispatch("job-2", retry));
 
         try {
           await started.promise;
-          await run(store.updateJob("job-2", { status }));
+
+          if (status === "PROCESSING") {
+            expect(await run(store.claimJob("job-2", false, 1))).toBeTrue();
+          } else {
+            await run(updateJob("job-2", { status }));
+          }
         } finally {
           resume.resolve();
         }
@@ -333,65 +338,59 @@ describe("notification job dispatch", () => {
     }
   });
 
-  it("blocks an inactive target before claim and publish", async () => {
-    const updates: Array<Parameters<NotificationDispatchStore["update"]>[1]> =
-      [];
+  it.each([
+    { target: job(false).target, reason: "Notification target is disabled" },
+    {
+      target: { ...job(true).target, externalId: "other" },
+      reason: "Notification recipient does not match the owner",
+    },
+  ])(
+    "blocks unsafe delivery before claim and publish ($reason)",
+    async ({ target, reason }) => {
+      const blocked: string[] = [];
 
-    let claimed = false;
-    let published = false;
+      let claimed = false;
+      let published = false;
 
-    const dispatch = makeNotificationJobDispatch(
-      {
-        find: () => Effect.succeed(job(false)),
-        update: (_jobId, values) =>
-          Effect.sync(() => {
-            updates.push(values);
-          }),
-        cancel: () => Effect.succeed(false),
-        block: (_jobId, reason) =>
-          Effect.sync(() => {
-            updates.push({
-              status: "BLOCKED",
-              blockedReason: reason,
-              lastError: reason,
-            });
-          }),
-        claim: () =>
-          Effect.sync(() => {
-            claimed = true;
+      const dispatch = makeNotificationJobDispatch(
+        {
+          findDispatchJob: () => Effect.succeed({ ...job(true), target }),
+          cancelJob: () => Effect.succeed(false),
+          blockJob: (_jobId, message) =>
+            Effect.sync(() => {
+              blocked.push(message);
+            }),
+          claimJob: () =>
+            Effect.sync(() => {
+              claimed = true;
 
-            return true;
-          }),
-        failClaim: () => Effect.die("blocked jobs cannot fail a claim"),
-      },
-      {
-        hasRequiredGuildPermissions: () => Effect.succeed(true),
-        isOrganizationOperational: () => Effect.succeed(true),
-        canReadLootSource: () => Effect.succeed(true),
-      },
-      {
-        publish: () =>
-          Effect.sync(() => {
-            published = true;
-          }),
-      },
-      () => Effect.void,
-      () => undefined,
-      { filesFor: () => Effect.succeed([]) },
-    );
+              return true;
+            }),
+          failClaim: () => Effect.die("blocked jobs cannot fail a claim"),
+        },
+        {
+          hasRequiredGuildPermissions: () => Effect.succeed(true),
+          isOrganizationOperational: () => Effect.succeed(true),
+          canReadLootSource: () => Effect.succeed(true),
+        },
+        {
+          publish: () =>
+            Effect.sync(() => {
+              published = true;
+            }),
+        },
+        () => Effect.void,
+        () => undefined,
+        { filesFor: () => Effect.succeed([]) },
+      );
 
-    await Effect.runPromise(dispatch("job-1", { retrying: false }));
+      await Effect.runPromise(dispatch("job-1", { retrying: false }));
 
-    expect(updates).toEqual([
-      {
-        status: NotificationJobStatus.BLOCKED,
-        blockedReason: "Notification target is disabled",
-        lastError: "Notification target is disabled",
-      },
-    ]);
-    expect(claimed).toBeFalse();
-    expect(published).toBeFalse();
-  });
+      expect(blocked).toEqual([reason]);
+      expect(claimed).toBeFalse();
+      expect(published).toBeFalse();
+    },
+  );
 
   it("skips an Organization job while the Organization is suspended and lets its schedule move on", async () => {
     const canceled: string[] = [];
@@ -400,21 +399,22 @@ describe("notification job dispatch", () => {
 
     const dispatch = makeNotificationJobDispatch(
       {
-        find: () =>
+        findDispatchJob: () =>
           Effect.succeed({
             ...job(true),
             ownerType: "GUILD",
             ownerId: "guild-1",
           }),
-        update: () => Effect.void,
-        cancel: (_jobId, reason) =>
+        cancelJob: (_jobId, reason) =>
           Effect.sync(() => {
             canceled.push(reason);
 
             return true;
           }),
-        block: () => Effect.die("a suspended Organization job is not blocked"),
-        claim: () => Effect.die("a suspended Organization job is not claimed"),
+        blockJob: () =>
+          Effect.die("a suspended Organization job is not blocked"),
+        claimJob: () =>
+          Effect.die("a suspended Organization job is not claimed"),
         failClaim: () => Effect.die("skipped jobs cannot fail a claim"),
       },
       {
@@ -442,31 +442,5 @@ describe("notification job dispatch", () => {
     expect(canceled).toEqual(["Organization is inactive or suspended"]);
     expect(finalized).toEqual([job(true).ruleId]);
     expect(published).toBeFalse();
-  });
-
-  it("keeps a delivered job final when a queued retry finds its target disabled", async () => {
-    const dispatch = makeNotificationJobDispatch(
-      {
-        find: () => Effect.succeed({ ...job(false), status: "SENT" }),
-        update: () => Effect.die("delivery must remain final"),
-        claim: () => Effect.die("delivered jobs cannot be claimed again"),
-        failClaim: () => Effect.die("delivered jobs cannot fail"),
-        cancel: () => Effect.die("delivered jobs cannot be canceled"),
-        block: () => Effect.die("delivered jobs cannot be blocked"),
-      },
-      {
-        hasRequiredGuildPermissions: () => Effect.succeed(true),
-        isOrganizationOperational: () => Effect.succeed(true),
-        canReadLootSource: () => Effect.die("delivered jobs are not rechecked"),
-      },
-      {
-        publish: () => Effect.die("delivered jobs must not be published again"),
-      },
-      () => Effect.void,
-      () => undefined,
-      { filesFor: () => Effect.succeed([]) },
-    );
-
-    await Effect.runPromise(dispatch("job-1", { retrying: true }));
   });
 });

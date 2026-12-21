@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
 import {
-  NotificationOwnerType,
-  NotificationProvider,
   NotificationTargetType,
   type DiscordNotificationSendCommand,
 } from "@lootlog/schema/notifications";
@@ -17,20 +15,16 @@ import {
   makeDiscordDelivery,
   type DiscordDeliveryClient,
 } from "./discord-delivery.service.js";
-import type { EventPublisher } from "@lootlog/messaging";
+import { MessagingError, type EventPublisher } from "@lootlog/messaging";
 
 const command = (
   targetType: NotificationTargetType,
 ): DiscordNotificationSendCommand => ({
   notificationJobId: "job-123",
-  provider: NotificationProvider.DISCORD,
-  ownerType: NotificationOwnerType.GUILD,
-  ownerId: "guild-123",
   guildId: "guild-123",
-  title: "Boss alert",
-  message: "Tanroth spawned",
+  content: "**Boss alert**\nTanroth spawned",
+  attempt: 1,
   target: {
-    targetId: "target-123",
     externalId:
       targetType === NotificationTargetType.DM ? "user-123" : "channel-123",
     targetType,
@@ -63,6 +57,7 @@ const rateLimitError = () =>
   });
 
 const sendableChannel = (send: () => Promise<{ id: string }>) => ({
+  guildId: "guild-123",
   type: ChannelType.GuildText,
   isTextBased: () => true,
   isSendable: () => true,
@@ -111,7 +106,7 @@ describe("Discord delivery", () => {
 
     const client = {
       users: {
-        fetch: mock(async () => ({ createDM: async () => ({ send }) })),
+        createDM: mock(async () => ({ send })),
       },
       channels: { fetch: mock() },
     } satisfies DiscordDeliveryClient;
@@ -155,14 +150,47 @@ describe("Discord delivery", () => {
     );
   });
 
+  test("retries a lost result confirmation without posting the message twice", async () => {
+    const send = mock(async () => ({ id: "sent" }));
+    let publishes = 0;
+
+    const delivery = makeDiscordDelivery(
+      {
+        publish: () =>
+          Effect.suspend(() =>
+            ++publishes === 1
+              ? Effect.fail(
+                  new MessagingError({
+                    operation: "publish",
+                    message: "offline",
+                    cause: null,
+                  }),
+                )
+              : Effect.void,
+          ),
+      },
+      {
+        users: { createDM: mock() },
+        channels: { fetch: async () => sendableChannel(send) },
+      },
+    );
+
+    await Effect.runPromise(
+      delivery.sendNotification(command(NotificationTargetType.CHANNEL)),
+    );
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(publishes).toBe(2);
+  });
+
   test("keeps allowed mentions for guild channels", async () => {
     const send = mock(async () => ({ id: "message-2" }));
     const publish = mock(() => Effect.void);
 
     const client = {
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => ({
+          guildId: "guild-123",
           type: ChannelType.GuildText,
           isTextBased: () => true,
           isSendable: () => true,
@@ -192,9 +220,10 @@ describe("Discord delivery", () => {
     const send = mock(async () => ({ id: "message-3" }));
 
     const client = {
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => ({
+          guildId: "guild-123",
           type: ChannelType.GuildText,
           isTextBased: () => true,
           isSendable: () => true,
@@ -223,6 +252,7 @@ describe("Discord delivery", () => {
       expect.objectContaining({
         nonce: expect.stringMatching(/^[0-9a-f]{25}$/),
         enforceNonce: true,
+        allowedMentions: { parse: [] },
         files: [{ attachment: Buffer.from("wheel"), name: "lootlog-kolo.png" }],
       }),
     );
@@ -232,7 +262,7 @@ describe("Discord delivery", () => {
     const publish = mock(() => Effect.void);
 
     const client = {
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => ({
           type: ChannelType.DM,
@@ -252,14 +282,80 @@ describe("Discord delivery", () => {
       expect.objectContaining({
         success: false,
         retryable: false,
-        errorMessage: "Discord channel is not text-based",
+        errorMessage: "Discord channel is not sendable for this organization",
       }),
     );
   });
 
+  test("never posts to another guild or substitutes a send for an edit", async () => {
+    const send = mock(async () => ({ id: "unexpected" }));
+    const publish = mock(() => Effect.void);
+    const channel = { ...sendableChannel(send), guildId: "other" };
+
+    const delivery = makeDiscordDelivery(
+      { publish },
+      {
+        users: { createDM: mock() },
+        channels: { fetch: async () => channel },
+      },
+    );
+
+    const input = command(NotificationTargetType.CHANNEL);
+    await Effect.runPromise(delivery.sendNotification(input));
+    channel.guildId = "guild-123";
+    await Effect.runPromise(
+      delivery.editNotification({
+        guildId: "guild-123",
+        channelId: "channel-123",
+        editMessageId: "original",
+        content: "closed",
+      }),
+    );
+    expect(send).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledWith(
+      RabbitRoutingKey.NOTIFICATIONS_DELIVERY_RESULT,
+      expect.objectContaining({
+        errorCode: "CHANNEL_NOT_SENDABLE",
+        retryable: false,
+      }),
+    );
+  });
+
+  test("closing a gathering clears its controls without pinging members", async () => {
+    const edit = mock(async () => ({ id: "original" }));
+
+    const delivery = makeDiscordDelivery(
+      { publish: () => Effect.void },
+      {
+        users: { createDM: mock() },
+        channels: {
+          fetch: async () => ({
+            ...sendableChannel(mock()),
+            messages: { edit },
+          }),
+        },
+      },
+    );
+
+    await Effect.runPromise(
+      delivery.editNotification({
+        guildId: "guild-123",
+        channelId: "channel-123",
+        editMessageId: "original",
+        content: "@everyone",
+      }),
+    );
+    expect(edit).toHaveBeenCalledWith("original", {
+      content: "@everyone",
+      components: [],
+      allowedMentions: { parse: [] },
+    });
+  });
+
   test("reports a permanent send failure with the Discord code and failing step", async () => {
     const { result, log } = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () =>
           sendableChannel(async () => {
@@ -281,7 +377,6 @@ describe("Discord delivery", () => {
       expect.objectContaining({
         operation: "send",
         errorCode: "50013",
-        reason: "Missing Permissions",
         retryable: false,
       }),
     );
@@ -291,7 +386,7 @@ describe("Discord delivery", () => {
 
   test("marks rate limits and Discord outages on lookup as retryable", async () => {
     const rateLimited = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => {
           throw rateLimitError();
@@ -307,7 +402,7 @@ describe("Discord delivery", () => {
     );
 
     const outage = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => {
           throw new HTTPError(
@@ -326,7 +421,7 @@ describe("Discord delivery", () => {
     );
 
     const serverError = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () => {
           throw discordApiError(0, 500, "Internal Server Error");
@@ -341,7 +436,7 @@ describe("Discord delivery", () => {
 
   test("retries a send only when Discord certainly did not apply it", async () => {
     const ambiguous = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () =>
           sendableChannel(async () => {
@@ -359,7 +454,7 @@ describe("Discord delivery", () => {
     );
 
     const rateLimited = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: {
         fetch: mock(async () =>
           sendableChannel(async () => {
@@ -378,7 +473,7 @@ describe("Discord delivery", () => {
     const never = () => new Promise<never>(() => undefined);
 
     const lookupTimeout = await deliverChannelMessage(
-      { users: { fetch: mock() }, channels: { fetch: mock(never) } },
+      { users: { createDM: mock() }, channels: { fetch: mock(never) } },
       { stepTimeout: "20 millis" },
     );
 
@@ -391,7 +486,7 @@ describe("Discord delivery", () => {
 
     const sendTimeout = await deliverChannelMessage(
       {
-        users: { fetch: mock() },
+        users: { createDM: mock() },
         channels: { fetch: mock(async () => sendableChannel(never)) },
       },
       { stepTimeout: "20 millis" },
@@ -407,7 +502,7 @@ describe("Discord delivery", () => {
 
   test("reports a missing channel separately from an unsendable one", async () => {
     const missing = await deliverChannelMessage({
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: { fetch: mock(async () => null) },
     });
 
@@ -434,7 +529,7 @@ describe("Discord delivery", () => {
     });
 
     const client = {
-      users: { fetch: mock() },
+      users: { createDM: mock() },
       channels: { fetch },
     } satisfies DiscordDeliveryClient;
 

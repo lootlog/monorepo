@@ -1,0 +1,1 @@
+ALTER TABLE "NotificationJob" ADD COLUMN "discordSendStartedAt" timestamp(3);

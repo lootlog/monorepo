@@ -2,7 +2,7 @@ import type { OperationError } from "@lootlog/instrumentation/operation";
 import { Effect } from "effect";
 import type {
   NotificationDeliveryUpdate,
-  NotificationStoredJob,
+  NotificationJobStore,
 } from "#src/notifications/jobs/notification-job.repository";
 import type { NotificationJobScheduler } from "#src/notifications/jobs/notification-job-scheduler";
 import { NOTIFICATION_DELIVERY_ATTEMPTS } from "#src/notifications/jobs/dispatch-queue";
@@ -13,7 +13,9 @@ import {
   NotificationOwnerType,
 } from "@lootlog/schema/notifications";
 
-type NotificationDeliveryJob = NotificationStoredJob;
+type NotificationDeliveryJob = NonNullable<
+  Effect.Success<ReturnType<NotificationJobStore["findJob"]>>
+>;
 
 export interface NotificationDeliveryStore {
   readonly find: (
@@ -21,13 +23,21 @@ export interface NotificationDeliveryStore {
   ) => Effect.Effect<NotificationDeliveryJob | null, unknown, never>;
   readonly record: (
     options: NotificationDeliveryUpdate,
-  ) => Effect.Effect<void, OperationError>;
+  ) => Effect.Effect<boolean, OperationError>;
 }
 
 const DELETED_CHANNEL_ERROR_CODES: ReadonlySet<string> = new Set([
   "10003",
   "CHANNEL_NOT_FOUND",
 ]);
+
+const isDeletedChannel = (
+  job: NotificationDeliveryJob,
+  event: DiscordNotificationDeliveryResult,
+) =>
+  !event.success &&
+  job.ownerType === NotificationOwnerType.GUILD &&
+  DELETED_CHANNEL_ERROR_CODES.has(event.errorCode ?? "");
 
 const deliveredGathering = (
   job: NotificationDeliveryJob,
@@ -58,18 +68,18 @@ export const makeNotificationDeliveryResult = (
   ) {
     const job = yield* store.find(event.notificationJobId);
 
-    if (!job || job.status === NotificationJobStatus.CANCELED) return;
+    if (
+      !job ||
+      job.status === NotificationJobStatus.CANCELED ||
+      event.attempt !== job.attemptCount
+    )
+      return;
 
     const gathering = deliveredGathering(job, event);
 
     if (job.status === NotificationJobStatus.SENT) return gathering;
 
-    const channelDeleted =
-      !event.success &&
-      job.ownerType === NotificationOwnerType.GUILD &&
-      event.errorCode !== undefined &&
-      event.errorCode !== null &&
-      DELETED_CHANNEL_ERROR_CODES.has(event.errorCode);
+    const channelDeleted = isDeletedChannel(job, event);
 
     if (job.status === NotificationJobStatus.FAILED && !event.success) {
       if (channelDeleted) yield* removeGuildTarget(job.ownerId, job.targetId);
@@ -77,12 +87,19 @@ export const makeNotificationDeliveryResult = (
       return;
     }
 
+    if (!event.success && job.status !== NotificationJobStatus.PROCESSING)
+      return;
     const deliveredAt = new Date(event.deliveredAt);
 
+    const current = {
+      jobId: job.id,
+      targetId: job.targetId,
+      attempt: job.attemptCount,
+    };
+
     if (event.success) {
-      yield* store.record({
-        jobId: job.id,
-        targetId: job.targetId,
+      const recorded = yield* store.record({
+        ...current,
         job: {
           status: NotificationJobStatus.SENT,
           processedAt: deliveredAt,
@@ -90,8 +107,9 @@ export const makeNotificationDeliveryResult = (
           lastError: null,
         },
         target: { lastDeliveryAt: deliveredAt, lastDeliveryError: null },
-        targetFirst: false,
       });
+
+      if (!recorded) return;
       yield* finalize(job);
 
       return gathering;
@@ -103,18 +121,23 @@ export const makeNotificationDeliveryResult = (
     const shouldRetry =
       event.retryable && job.attemptCount < NOTIFICATION_DELIVERY_ATTEMPTS;
 
-    yield* store.record({
-      jobId: job.id,
-      targetId: job.targetId,
+    const recorded = yield* store.record({
+      ...current,
       target: { lastDeliveryError: failure },
       job: shouldRetry
-        ? { status: NotificationJobStatus.PENDING, lastError: failure }
+        ? {
+            status: NotificationJobStatus.PENDING,
+            discordSendStartedAt: null,
+            lastError: failure,
+          }
         : {
             status: NotificationJobStatus.FAILED,
             processedAt: deliveredAt,
             lastError: failure,
           },
     });
+
+    if (!recorded) return;
 
     if (shouldRetry) {
       yield* scheduler.enqueue(

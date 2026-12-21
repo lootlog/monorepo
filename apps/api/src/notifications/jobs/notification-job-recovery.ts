@@ -22,11 +22,13 @@ const staleAt = (
     : spawnWindowEnd;
 };
 
-export interface NotificationRecoveryStore {
-  readonly findOverdue: NotificationJobStore["findOverdue"];
-  readonly closeMissed: NotificationJobStore["closeMissed"];
-  readonly findStalledRecurringRules: NotificationJobStore["findStalledRecurringRules"];
-}
+type NotificationRecoveryStore = Pick<
+  NotificationJobStore,
+  | "findOverdue"
+  | "closeMissed"
+  | "recoverInterruptedDispatches"
+  | "findStalledRecurringRules"
+>;
 
 export const makeNotificationJobRecovery = (
   store: NotificationRecoveryStore,
@@ -38,6 +40,27 @@ export const makeNotificationJobRecovery = (
 
   return Effect.fn("notifications.jobs.recoverOverdue")(function* () {
     const now = yield* Clock.currentTimeMillis;
+
+    const interrupted = yield* store.recoverInterruptedDispatches(
+      new Date(now - OVERDUE_AFTER_MS),
+      new Date(now - MISSED_AFTER_MS),
+      new Date(now),
+      BATCH_SIZE,
+    );
+
+    yield* Effect.forEach(
+      interrupted.filter((job) => job.status === "FAILED"),
+      (job) =>
+        finalize(job).pipe(
+          Effect.catch((error) =>
+            Effect.logError(
+              "Abandoned Discord delivery finalization failed",
+              error,
+            ).pipe(Effect.annotateLogs({ notificationJobId: job.id })),
+          ),
+        ),
+      { discard: true },
+    );
 
     const overdue = yield* store.findOverdue(
       new Date(now - OVERDUE_AFTER_MS),

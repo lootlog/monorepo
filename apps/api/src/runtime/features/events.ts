@@ -163,9 +163,7 @@ export const eventsServicesLive = Layer.effect(
         ...makeEventsCatalog(wrapped),
         ...catalogRead,
         createEvent: makeEventCreation(database, redis, (event) => {
-          if (!event.endsAt || event.endsAt.getTime() <= Date.now()) {
-            return Effect.void;
-          }
+          if (!event.endsAt) return Effect.void;
 
           const now = Date.now();
 
@@ -177,9 +175,9 @@ export const eventsServicesLive = Layer.effect(
           if (event.endsAt.getTime() <= startMs) return Effect.void;
 
           return discordBot
-            .syncGuildScheduledEvent({
+            .createGuildScheduledEvent({
               guildId: event.guildId,
-              name: event.name.slice(0, 100),
+              name: event.name,
               description: `Event Lootlog · świat ${event.world}`,
               startsAt: new Date(startMs).toISOString(),
               endsAt: event.endsAt.toISOString(),
@@ -188,7 +186,7 @@ export const eventsServicesLive = Layer.effect(
                 config.webAppUrl,
               ).toString(),
             })
-            .pipe(Effect.asVoid, Effect.ignoreCause);
+            .pipe(Effect.ignoreCause);
         }),
         deleteEvent: makeEventDeletion(database, redis),
         recalculatePoints: makeEventPointRecalculation(database, redis, {

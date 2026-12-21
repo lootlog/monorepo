@@ -19,6 +19,7 @@ import {
 } from "@lootlog/schema/discord";
 import {
   DiscordNotificationDeliveryResultSchema,
+  DiscordNotificationEditCommandSchema,
   DiscordNotificationSendCommandSchema,
   LootCreatedNotificationEventV2Schema,
   LootDrawResolvedNotificationEventSchema,
@@ -411,8 +412,10 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2]: ReservationChangedEventV2,
   [RabbitRoutingKey.NOTIFICATIONS_DELIVERY_RESULT]:
     DiscordNotificationDeliveryResultSchema,
-  [RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND]:
+  [RabbitRoutingKey.NOTIFICATIONS_DISCORD_SEND]: Schema.Union([
     DiscordNotificationSendCommandSchema,
+    DiscordNotificationEditCommandSchema,
+  ]),
   [RabbitRoutingKey.NOTIFICATIONS_HERO_SIGHTING_UPDATED]:
     GuildHeroSightingUpdated,
   [RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED]:

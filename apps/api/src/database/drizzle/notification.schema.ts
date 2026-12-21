@@ -208,6 +208,7 @@ export const notificationJobTable = pgTable(
     sourceEventId: text("sourceEventId"),
     payloadSnapshot: jsonb("payloadSnapshot").$type<JsonValue>().notNull(),
     attemptCount: integer("attemptCount").default(0).notNull(),
+    discordSendStartedAt: timestampMs("discordSendStartedAt"),
     lastError: text("lastError"),
     blockedReason: text("blockedReason"),
     providerMessageId: text("providerMessageId"),

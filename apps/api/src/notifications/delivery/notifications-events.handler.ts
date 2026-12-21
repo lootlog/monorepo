@@ -9,6 +9,7 @@ import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { BingoMilestoneNotificationEvent } from "@lootlog/schema/bingo";
 import {
   type DiscordNotificationDeliveryResult,
+  type DiscordNotificationEditCommandSchema,
   type LootCreatedNotificationEventV2,
   type LootDrawResolvedNotificationEvent,
   NotificationJobKind,
@@ -103,18 +104,9 @@ export const makeNotificationsEvents = (options: {
   readonly rebuild: NotificationJobRebuild;
   readonly content: NotificationContentModule;
   readonly webAppUrl?: string;
-  readonly editDiscordMessage?: (payload: {
-    readonly jobId: string;
-    readonly ownerType: "GUILD" | "USER";
-    readonly ownerId: string;
-    readonly guildId: string | null;
-    readonly targetId: number;
-    readonly targetExternalId: string;
-    readonly targetType: "CHANNEL" | "DM";
-    readonly editMessageId: string;
-    readonly title: string;
-    readonly content: string;
-  }) => Effect.Effect<void, unknown>;
+  readonly editDiscordMessage?: (
+    payload: typeof DiscordNotificationEditCommandSchema.Type,
+  ) => Effect.Effect<void, unknown>;
 }) => {
   const handleTimerUpdated = Effect.fn("notifications.events.timerUpdated")(
     function* (event: TimerUpdatedEvent) {
@@ -572,6 +564,7 @@ export const makeNotificationsEvents = (options: {
     if (!options.editDiscordMessage) return;
 
     const sentJobs = yield* options.store.sentJobsBySourceEvent(
+      event.guildId,
       `party-gathering:${event.guildId}:${event.notificationId}`,
       event.jobId,
     );
@@ -581,19 +574,13 @@ export const makeNotificationsEvents = (options: {
       (job) =>
         job.providerMessageId && options.editDiscordMessage
           ? options.editDiscordMessage({
-              jobId: `${job.jobId}:closed`,
-              ownerType: job.ownerType,
-              ownerId: job.ownerId,
-              guildId: job.guildId,
-              targetId: job.targetId,
-              targetExternalId: job.targetExternalId,
-              targetType: job.targetType,
+              guildId: event.guildId,
+              channelId: job.targetExternalId,
               editMessageId: job.providerMessageId,
-              title: PARTY_GATHERING_CREATED_TITLE,
               content: "~~Zbiórka została zakończona.~~",
             })
           : Effect.void,
-      { concurrency: "unbounded", discard: true },
+      { concurrency: 5, discard: true },
     );
   });
 

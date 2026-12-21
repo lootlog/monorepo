@@ -1,8 +1,4 @@
-import {
-  type DiscordGuildChannelsResult,
-  type DiscordScheduledEventSyncResult,
-  DiscordBotRpcGroup,
-} from "@lootlog/rpc/discord-bot";
+import { DiscordBotRpcGroup } from "@lootlog/rpc/discord-bot";
 import type { RpcUpstream } from "@lootlog/rpc/callers";
 import { makeRpcClient, type ServiceRpcClient } from "@lootlog/rpc/client";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -15,19 +11,6 @@ class DiscordBotClientFailure extends TaggedErrorClass<
   reason: Schema.Literals(["status", "timeout", "transport"]),
   message: Schema.String,
 }) {}
-
-type SyncGuildScheduledEventInput = Parameters<
-  ServiceRpcClient<typeof DiscordBotRpcGroup>["syncGuildScheduledEvent"]
->[0];
-
-export interface DiscordBotClient {
-  readonly refreshGuildChannels: (
-    guildId: string,
-  ) => Effect.Effect<DiscordGuildChannelsResult, DiscordBotClientFailure>;
-  readonly syncGuildScheduledEvent: (
-    input: SyncGuildScheduledEventInput,
-  ) => Effect.Effect<DiscordScheduledEventSyncResult, DiscordBotClientFailure>;
-}
 
 type DiscordBotRpcClient = ServiceRpcClient<typeof DiscordBotRpcGroup>;
 
@@ -73,13 +56,12 @@ const mapBotRpcFailure = <A>(
     }),
   );
 
-export const makeDiscordBotClient = (
-  rpc: DiscordBotRpcClient,
-): DiscordBotClient => ({
-  refreshGuildChannels: (guildId) =>
+export const makeDiscordBotClient = (rpc: DiscordBotRpcClient) => ({
+  refreshGuildChannels: (guildId: string) =>
     mapBotRpcFailure(rpc.refreshGuildChannels({ guildId })),
-  syncGuildScheduledEvent: (input) =>
-    mapBotRpcFailure(rpc.syncGuildScheduledEvent(input)),
+  createGuildScheduledEvent: (
+    input: Parameters<DiscordBotRpcClient["createGuildScheduledEvent"]>[0],
+  ) => mapBotRpcFailure(rpc.createGuildScheduledEvent(input)),
 });
 
 export const makeDiscordBotRpcClient = (upstream: RpcUpstream) =>

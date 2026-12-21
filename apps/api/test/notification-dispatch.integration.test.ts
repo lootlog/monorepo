@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { OperationError } from "@lootlog/instrumentation/operation";
 import { acquireBullQueue, acquireBullWorker } from "@lootlog/database/bullmq";
 import { type Job, type JobsOptions, QueueEvents } from "bullmq";
 import { eq } from "drizzle-orm";
@@ -190,23 +191,25 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
     let publishAttempts = 0;
     let resetFailed = false;
     const published: DiscordNotificationSendCommand[] = [];
+    const claims: boolean[] = [];
 
     const dispatch = makeNotificationJobDispatch(
       {
-        find: store.findJobWithRelations,
-        update: store.updateJob,
-        claim: store.claimJob,
+        ...store,
         failClaim: (...args) => {
           if (scenario === "reset-failure" && !resetFailed) {
             resetFailed = true;
 
-            return Effect.fail(new Error("database unavailable"));
+            return Effect.fail(
+              new OperationError({
+                operation: "failClaim",
+                cause: new Error("database unavailable"),
+              }),
+            );
           }
 
           return store.failClaim(...args);
         },
-        block: store.blockJob,
-        cancel: store.cancelJob,
       },
       {
         hasRequiredGuildPermissions: () => Effect.succeed(true),
@@ -220,12 +223,29 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
         ) {
           publishAttempts += 1;
 
+          if (scenario === "delivery-failure-before-confirm-failure") {
+            if (publishAttempts > 1)
+              claims.push(
+                yield* store.claimDiscordDelivery(
+                  notificationJobId,
+                  payload.attempt - 1,
+                ),
+              );
+            claims.push(
+              yield* store.claimDiscordDelivery(
+                notificationJobId,
+                payload.attempt,
+              ),
+            );
+          }
+
           if (
             scenario === "delivery-failure-before-confirm-failure" &&
             publishAttempts === 1
           ) {
             yield* delivery({
               notificationJobId: payload.notificationJobId,
+              attempt: payload.attempt,
               success: false,
               retryable: true,
               errorMessage: "Discord temporarily unavailable",
@@ -240,9 +260,48 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
             return yield* Effect.fail(new Error("broker unavailable"));
           }
 
+          if (scenario === "delivered-before-confirm-failure") {
+            const claim = store.claimDiscordDelivery(
+              notificationJobId,
+              payload.attempt,
+            );
+
+            const concurrent = yield* Effect.all([claim, claim], {
+              concurrency: 2,
+            });
+
+            claims.push(...concurrent);
+            yield* database
+              .update(notificationJobTable)
+              .set({ discordSendStartedAt: new Date(0) })
+              .where(eq(notificationJobTable.id, notificationJobId));
+            claims.push(yield* claim);
+            claims.push(
+              yield* store.claimJob(notificationJobId, true, payload.attempt),
+            );
+            claims.push(
+              yield* store.failClaim(notificationJobId, payload.attempt, {
+                status: "PENDING",
+                lastError: "confirm failed",
+                processedAt: null,
+              }),
+            );
+          }
+
+          if (
+            scenario !== "delivered-before-confirm-failure" &&
+            scenario !== "delivery-failure-before-confirm-failure"
+          ) {
+            yield* store.claimDiscordDelivery(
+              notificationJobId,
+              payload.attempt,
+            );
+          }
+
           published.push(payload);
           yield* delivery({
             notificationJobId: payload.notificationJobId,
+            attempt: payload.attempt,
             success: true,
             retryable: false,
             providerMessageId: "discord-message-1",
@@ -298,8 +357,11 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
       void worker.run();
       const outcome = await completion;
 
-      const notification = await runtime.runPromise(
-        store.findJob(notificationJobId),
+      const [notification] = await runtime.runPromise(
+        database
+          .select()
+          .from(notificationJobTable)
+          .where(eq(notificationJobTable.id, notificationJobId)),
       );
 
       const oldNotification = await runtime.runPromise(
@@ -314,6 +376,7 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
         oldNotification,
         publishAttempts,
         published,
+        claims,
         remaining,
       };
     } finally {
@@ -370,6 +433,8 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
 
   it("preserves confirmed delivery when it arrives before a failed AMQP confirm", async () => {
     const result = await exerciseDispatch("delivered-before-confirm-failure");
+    expect(result.claims.slice(0, 2).sort()).toEqual([false, true]);
+    expect(result.claims.slice(2)).toEqual([false, false, false]);
 
     expect(result.outcome).toBe("completed");
     expect(result.notification).toMatchObject({
@@ -418,6 +483,7 @@ describe("notification dispatch with BullMQ and PostgreSQL", () => {
       "delivery-failure-before-confirm-failure",
     );
 
+    expect(result.claims).toEqual([true, false, true]);
     expect(result.outcome).toBe("completed");
     expect(result.notification).toMatchObject({
       status: "SENT",

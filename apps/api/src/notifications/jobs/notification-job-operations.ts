@@ -1,10 +1,14 @@
 import { OperationError } from "@lootlog/instrumentation/operation";
 import { notificationJobVisibilityFilter } from "../notification-api-key-scope.js";
-import { selectNotificationJobsWithRelations } from "./notification-job-query.js";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { omit } from "es-toolkit";
+import { and, asc, desc, eq, getColumns, inArray } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { notificationJobTable } from "#src/database/drizzle/notification.schema";
+import {
+  notificationJobTable,
+  notificationRuleTable,
+  notificationTargetTable,
+} from "#src/database/drizzle/notification.schema";
 import {
   InvalidRequestError,
   ResourceNotFoundError,
@@ -60,7 +64,21 @@ export const makeNotificationJobOperations = (
         ownerType === NotificationOwnerType.USER ? ownerId : undefined,
       );
 
-      const query = selectNotificationJobsWithRelations(database)
+      const query = database
+        .select({
+          job: omit(getColumns(notificationJobTable), ["discordSendStartedAt"]),
+          rule: notificationRuleTable,
+          target: notificationTargetTable,
+        })
+        .from(notificationJobTable)
+        .innerJoin(
+          notificationRuleTable,
+          eq(notificationJobTable.ruleId, notificationRuleTable.id),
+        )
+        .innerJoin(
+          notificationTargetTable,
+          eq(notificationJobTable.targetId, notificationTargetTable.id),
+        )
         .where(
           and(
             scopeFilter,

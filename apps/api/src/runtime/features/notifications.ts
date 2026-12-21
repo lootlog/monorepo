@@ -130,14 +130,7 @@ export const notificationsServicesLive = Layer.effect(
     );
 
     const dispatch = makeNotificationJobDispatch(
-      {
-        find: jobsStore.findJobWithRelations,
-        update: jobsStore.updateJob,
-        claim: jobsStore.claimJob,
-        failClaim: jobsStore.failClaim,
-        block: jobsStore.blockJob,
-        cancel: jobsStore.cancelJob,
-      },
+      jobsStore,
       {
         hasRequiredGuildPermissions: guildSync.hasRequiredGuildPermissions,
         isOrganizationOperational: (guildId) =>
@@ -172,11 +165,7 @@ export const notificationsServicesLive = Layer.effect(
     );
 
     const recovery = makeNotificationJobRecovery(
-      {
-        findOverdue: jobsStore.findOverdue,
-        closeMissed: jobsStore.closeMissed,
-        findStalledRecurringRules: jobsStore.findStalledRecurringRules,
-      },
+      jobsStore,
       notificationScheduler.enqueue,
       finalize,
       recurrence,

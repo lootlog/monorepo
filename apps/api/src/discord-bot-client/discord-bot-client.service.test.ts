@@ -27,18 +27,11 @@ describe("DiscordBotClientService", () => {
       Effect.succeed({ guildId: "guild-a", ...payload }),
     );
 
-    const syncGuildScheduledEvent = vi.fn(() =>
-      Effect.succeed({
-        scheduledEventId: "ev-1",
-        url: "https://discord.com/events/1/ev-1",
-      }),
-    );
-
     await expect(
       Effect.runPromise(
         makeDiscordBotClient({
           refreshGuildChannels,
-          syncGuildScheduledEvent,
+          createGuildScheduledEvent: () => Effect.void,
         }).refreshGuildChannels("guild-a"),
       ),
     ).resolves.toEqual({ guildId: "guild-a", ...payload });
@@ -52,17 +45,11 @@ describe("DiscordBotClientService", () => {
       ),
     );
 
-    const syncGuildScheduledEvent = vi.fn(() =>
-      Effect.fail(
-        new RpcUnavailableError({ message: "Discord synchronization failed" }),
-      ),
-    );
-
     await expect(
       Effect.runPromise(
         makeDiscordBotClient({
           refreshGuildChannels,
-          syncGuildScheduledEvent,
+          createGuildScheduledEvent: () => Effect.void,
         }).refreshGuildChannels("guild-a"),
       ),
     ).rejects.toThrow("Discord synchronization failed");

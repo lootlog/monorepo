@@ -299,7 +299,7 @@ describe("Discord SDK to RabbitMQ contracts", () => {
       f.guild.banner = image;
       f.guild.owner_id = roleId;
       const updated = await f.fetchGuild();
-      await Effect.runPromise(f.sync.handleGuildUpdate(f.sdkGuild, updated));
+      await Effect.runPromise(f.sync.handleGuildUpdate(updated));
       expect(f.events.at(-1)).toEqual({
         routingKey: RabbitRoutingKey.GUILDS_UPDATE,
         payload: {
@@ -369,7 +369,7 @@ describe("Discord SDK to RabbitMQ contracts", () => {
       const updated = await f.sdkGuild.roles.fetch(roleId, { force: true });
 
       if (!updated) throw new Error("Missing role");
-      await Effect.runPromise(f.sync.handleGuildRoleUpdate(previous, updated));
+      await Effect.runPromise(f.sync.handleGuildRoleUpdate(updated));
       expect(f.events.at(-2)?.payload).toEqual({
         guildId,
         id: roleId,
@@ -596,6 +596,46 @@ describe("Discord SDK to RabbitMQ contracts", () => {
     await expect(follower).resolves.toEqual(
       expect.objectContaining({ channels: [expect.anything()] }),
     );
+  });
+
+  test("marks the projection stale if a role change cannot refresh bot permissions", async () => {
+    const f = await fixture(false);
+    const role = await f.sdkGuild.roles.fetch(roleId);
+
+    if (!role) throw new Error("Missing role");
+    f.failMemberFetch(missingAccessError());
+    await expect(
+      Effect.runPromise(f.sync.handleGuildRoleCreate(role)),
+    ).rejects.toThrow();
+    expect(f.events.at(-1)).toEqual({
+      routingKey: RabbitRoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED,
+      payload: expect.objectContaining({ guildId, status: "STALE" }),
+    });
+  });
+
+  test("publishes guild removal after an in-progress channel update", async () => {
+    const f = await fixture();
+    const channel = await f.fetchChannel();
+    const member = await f.sdkGuild.members.fetchMe();
+    f.sdkGuild.members.cache.clear();
+    const gate = Promise.withResolvers<void>();
+    const started = Promise.withResolvers<void>();
+    spyOn(f.sdkGuild.members, "fetchMe").mockImplementation(async () => {
+      started.resolve();
+      await gate.promise;
+
+      return member;
+    });
+    const upsert = Effect.runPromise(f.sync.handleChannelCreate(channel));
+    await started.promise;
+    const removal = Effect.runPromise(f.sync.handleGuildDelete(f.sdkGuild));
+    gate.resolve();
+    await Promise.all([upsert, removal]);
+    expect(f.events.map((event) => event.routingKey)).toEqual([
+      RabbitRoutingKey.DISCORD_GUILD_CHANNEL_UPSERTED,
+      RabbitRoutingKey.GUILDS_DELETE,
+      RabbitRoutingKey.DISCORD_GUILD_CHANNELS_SYNC_FAILED,
+    ]);
   });
 
   test("reports a failed gateway sync downstream and recovers on the next event", async () => {

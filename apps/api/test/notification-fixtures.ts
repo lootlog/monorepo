@@ -21,6 +21,7 @@ export const createNotificationJobFixture = (
   sourceEventId: null,
   payloadSnapshot: {},
   attemptCount: 1,
+  discordSendStartedAt: null,
   lastError: null,
   blockedReason: null,
   providerMessageId: null,
