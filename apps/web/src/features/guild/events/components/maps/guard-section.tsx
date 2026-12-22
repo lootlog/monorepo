@@ -1,15 +1,20 @@
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
+import { cn } from "cn";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import { DisclosureSection } from "@/components/common/disclosure-section";
+import { getEventStatusAtTimestamp } from "../../utils/event-activity";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
-import type {
-  EventOverviewResponseDto,
-  EventMapsResponseDtoHeroNpcsItem,
+import {
+  useGetActiveGapsForHero,
+  type EventOverviewResponseDto,
+  type EventMapsResponseDtoHeroNpcsItem,
 } from "@lootlog/client/main";
 import type { EventTimer } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
-import { useWindowStatus } from "../../hooks/use-window-status";
+import { isWindowActive, useWindowStatus } from "../../hooks/use-window-status";
 import { EventMapGrid } from "./event-map-grid";
 import { HeroTimerDisplay } from "../heroes/hero-timer-display";
 import type { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
@@ -42,6 +47,11 @@ export function GuardSection({
     timer?.maxSpawnTime ?? null,
   );
 
+  const { data: activeGaps = [] } = useGetActiveGapsForHero(
+    { ...params, heroId: hero.id },
+    { query: { enabled: isWindowActive(status) } },
+  );
+
   const availability = getMapAssignmentAvailability({
     unscoredAfterMax: hero.expiryPolicy === "RESTART",
     timer,
@@ -49,12 +59,31 @@ export function GuardSection({
     signupOpensAt: event.signupOpensAt,
   });
 
+  const eventEnded = getEventStatusAtTimestamp(event) === "ended";
+
   return (
-    <details open className="border-b border-border">
-      <summary className="focus-ring-inset cursor-pointer bg-muted/30 px-3 py-2 wrap-anywhere text-sm font-medium">
-        {hero.npcName} · {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)}
-      </summary>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+    <DisclosureSection
+      title={
+        <>
+          {hero.npcName}
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
+            {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)}
+          </span>
+        </>
+      }
+      count={
+        hero.maps.length +
+        hero.locations.reduce((sum, location) => sum + location.maps.length, 0)
+      }
+      defaultOpen
+      keepMounted
+    >
+      <div
+        className={cn(
+          "flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-sidebar-border py-2 text-sm",
+          LIST_TILE_INSET_CLASS,
+        )}
+      >
         {timer && <HeroTimerDisplay timer={timer} t={t} />}
         {status === "OPEN" ? (
           <span className="text-signal-ready">
@@ -99,7 +128,9 @@ export function GuardSection({
         assignmentDisabled={!availability.allowed}
         assignmentEnabledAt={availability.enabledAt}
         vertical={vertical}
+        activeGapsMap={new Map(activeGaps.map((gap) => [gap.mapId, gap]))}
+        eventEnded={eventEnded}
       />
-    </details>
+    </DisclosureSection>
   );
 }

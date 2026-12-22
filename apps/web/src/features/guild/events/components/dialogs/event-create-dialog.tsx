@@ -10,6 +10,9 @@ import { Textarea } from "@lootlog/ui/components/textarea";
 import { Button } from "@lootlog/ui/components/button";
 import { Trophy } from "lucide-react";
 import { useId } from "react";
+import { DisclosureSection } from "@/components/common/disclosure-section";
+import { EventWizardSummary } from "./event-wizard-summary";
+import { WorldField } from "./world-field";
 import {
   useEventCreateDialog,
   type EventCreateDialogProps,
@@ -22,11 +25,6 @@ import { EventAssignmentFields } from "../../event-assignment-fields";
 import { EventTargetReview } from "./event-target-review";
 import { WizardTargets } from "./wizard-targets";
 import { EventSelect } from "../shared/event-select";
-
-const scoringTitles = {
-  ADVANCED: "events.scoring.modeAdvancedTitle",
-  SIMPLE: "events.scoring.modeSimpleTitle",
-} as const;
 
 export function EventCreateDialog(props: EventCreateDialogProps) {
   const {
@@ -93,23 +91,25 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
                 />
               )}
               <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
-                {(["name", "world"] as const).map((field) => (
-                  <div key={field} className="space-y-2">
-                    <Label htmlFor={prefix + field}>
-                      {t(`events.createDialog.${field}Label`)}
-                    </Label>
-                    <Input
-                      required
-                      id={prefix + field}
-                      disabled={busy || (field === "world" && Boolean(draft))}
-                      value={values[field]}
-                      placeholder={t(`events.createDialog.${field}Placeholder`)}
-                      onChange={(e) =>
-                        set({ ...values, [field]: e.target.value })
-                      }
-                    />
-                  </div>
-                ))}
+                <div className="space-y-2">
+                  <Label htmlFor={prefix + "name"}>
+                    {t("events.createDialog.nameLabel")}
+                  </Label>
+                  <Input
+                    required
+                    id={prefix + "name"}
+                    disabled={busy}
+                    value={values.name}
+                    placeholder={t("events.createDialog.namePlaceholder")}
+                    onChange={(e) => set({ ...values, name: e.target.value })}
+                  />
+                </div>
+                <WorldField
+                  guildId={guildId}
+                  value={values.world}
+                  disabled={busy || Boolean(draft)}
+                  onChange={(world) => set({ ...values, world })}
+                />
               </div>
               <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
                 {(["startsAt", "endsAt", "signupOpensAt"] as const).map(
@@ -169,24 +169,33 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
               />
               {!values.targets.length && <p>{t("events.wizard.noTargets")}</p>}
               {values.targets.map((target, index) => (
-                <details key={target.npcName} open={index === 0}>
-                  <summary className="focus-ring cursor-pointer border-t py-3 font-medium">
-                    {target.npcName}
-                    {!target.npcId && t("events.wizard.unbound")} ·{" "}
-                    {t(`events.guard.${target.policy.guardMode}`)}
-                  </summary>
-                  <TargetFields
-                    value={target.policy}
-                    canScore={canScore}
-                    onChange={(policy) =>
-                      updateTargets(
-                        values.targets.map((item) =>
-                          item === target ? { ...item, policy } : item,
-                        ),
-                      )
-                    }
-                  />
-                </details>
+                <div
+                  key={target.npcName}
+                  className="overflow-hidden rounded-lg border"
+                >
+                  <DisclosureSection
+                    level="group"
+                    defaultOpen={index === 0}
+                    keepMounted
+                    title={`${target.npcName}${
+                      target.npcId ? "" : t("events.wizard.unbound")
+                    } · ${t(`events.guard.${target.policy.guardMode}`)}`}
+                  >
+                    <div className="p-3">
+                      <TargetFields
+                        value={target.policy}
+                        canScore={canScore}
+                        onChange={(policy) =>
+                          updateTargets(
+                            values.targets.map((item) =>
+                              item === target ? { ...item, policy } : item,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+                  </DisclosureSection>
+                </div>
               ))}
             </>
           )}
@@ -231,16 +240,9 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
             ))}
           {step === 5 && (
             <>
-              <h2 className="font-semibold">
-                {values.name} · {values.world}
-              </h2>
-              <p>
-                {values.startsAt.toLocaleString()} –{" "}
-                {values.endsAt?.toLocaleString() ?? t("events.ongoing")} ·{" "}
-                {t(`events.period.${values.rankingPeriod}`)}
-              </p>
-              <p>{t(scoringTitles[values.scoringMode])}</p>
-              <div className="space-y-2 border-y py-3">
+              <EventWizardSummary values={values} canScore={canScore} />
+              <EventTargetReview targets={values.targets} canScore={canScore} />
+              <div className="space-y-2 border-t pt-3">
                 <p className="text-sm text-muted-foreground">
                   {t("events.wizard.templateHint")}
                 </p>
@@ -253,7 +255,6 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
                   {t("events.wizard.templateSave")}
                 </Button>
               </div>
-              <EventTargetReview targets={values.targets} />
             </>
           )}
         </form>

@@ -48,16 +48,35 @@ export const EventRankingPreview = ({
       title={t("events.ranking.title")}
       tiled
       trailing={
-        rankings.length > 0 ? (
-          <ChevronLink
-            render=<Link
-              to="/$guildId/events/$eventId/ranking"
-              params={{ guildId, eventId }}
-            />
-          >
-            {t("events.ranking.viewAll")}
-          </ChevronLink>
-        ) : null
+        <div className="flex items-center gap-3">
+          {currentMemberId !== undefined && (
+            <ChevronLink
+              render={
+                <Link
+                  to="/$guildId/events/$eventId/members/$memberId"
+                  params={{
+                    guildId,
+                    eventId,
+                    memberId: String(currentMemberId),
+                  }}
+                />
+              }
+            >
+              {t("events.myProfile")}
+            </ChevronLink>
+          )}
+          {rankings.length > 0 && (
+            <ChevronLink
+              aria-label={t("events.ranking.viewAll")}
+              render=<Link
+                to="/$guildId/events/$eventId/ranking"
+                params={{ guildId, eventId }}
+              />
+            >
+              {t("events.ranking.viewAllShort")}
+            </ChevronLink>
+          )}
+        </div>
       }
     >
       <EventRankingHeroSelect

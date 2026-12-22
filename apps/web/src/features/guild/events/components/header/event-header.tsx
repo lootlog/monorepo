@@ -64,7 +64,7 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
     <>
       <EventStatusDialogs {...header} event={event} />
       <h1 className="sr-only">{event.name}</h1>
-      <DetailBar meta={meta} actions={actions} />
+      <DetailBar inlineActions meta={meta} actions={actions} />
       {tab && (
         <EventPageTabs
           guildId={header.queryGuildId}

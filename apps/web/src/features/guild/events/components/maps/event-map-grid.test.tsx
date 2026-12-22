@@ -3,7 +3,13 @@ import { createOrganizationTestRouter } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { EventMap, EventMapLocation } from "@/lib/api/event-types";
 import { EventMapGrid } from "./event-map-grid";
@@ -41,10 +47,8 @@ describe("EventMapGrid location sections", () => {
 
     fireEvent.click(locationToggle);
 
-    const collapsedContent = mapRow.closest("[data-map-location-content]");
     expect(mapRow.isConnected).toBe(true);
-    expect(collapsedContent).not.toBeNull();
-    expect(collapsedContent?.hasAttribute("hidden")).toBe(true);
+    await waitFor(() => expect(mapRow.closest("[hidden]")).not.toBeNull());
 
     fireEvent.click(locationToggle);
 

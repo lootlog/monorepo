@@ -232,5 +232,9 @@
     "stats": "Statystyki członka",
     "settings": "Ustawienia członka",
     "eventKills": "Ubicia w tym evencie"
+  },
+  "mapPicker": {
+    "truncated": "Pokazujemy {{visible}} z {{total}} map. Zawęź wyszukiwanie.",
+    "addAll": "Dodaj wszystkie wyniki ({{total}})"
   }
 }

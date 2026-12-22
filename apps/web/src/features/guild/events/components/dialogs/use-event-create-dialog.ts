@@ -33,7 +33,7 @@ export interface EventCreateDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type DraftValues = {
+export type DraftValues = {
   name: string;
   world: string;
   startsAt: Date;
@@ -112,11 +112,18 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
     version: string;
   }>();
 
-  const [failure, setFailure] = useState<string>();
+  const [failedSave, setFailedSave] = useState<{
+    message: string;
+    version: string;
+  }>();
+
   const [copying, setCopying] = useState(false);
   const busy = copying || create.isPending || update.isPending;
   const version = JSON.stringify(values);
   const dirty = draft && draft.version !== version;
+
+  const failure =
+    failedSave?.version === version ? failedSave.message : undefined;
 
   const error = !values.name.trim()
     ? t("events.createDialog.nameRequired")
@@ -158,7 +165,7 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
           });
 
       setDraft({ id: result.id, updatedAt: result.updatedAt, version });
-      setFailure(undefined);
+      setFailedSave(undefined);
 
       if (!draft || mode !== "draft")
         void client.invalidateQueries({
@@ -179,11 +186,12 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
 
       return true;
     } catch (cause) {
-      setFailure(
-        getApiErrorMessage(cause)?.includes("Event changed")
+      setFailedSave({
+        version,
+        message: getApiErrorMessage(cause)?.includes("Event changed")
           ? t("events.wizard.stale")
           : t("events.wizard.failed"),
-      );
+      });
 
       return false;
     }

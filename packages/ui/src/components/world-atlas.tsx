@@ -126,12 +126,11 @@ export function WorldAtlas({ areas, selected, onSelect, gaps, status }: Props) {
   };
 
   return (
-    <section
-      aria-label={atlas.overview}
-      className="min-w-0 space-y-2 p-3 text-sm"
-    >
+    <section aria-label={atlas.overview} className="min-w-0 space-y-2 text-sm">
       <div className="flex flex-wrap items-center gap-1">
-        <span className="mr-auto font-medium">{atlas.overview}</span>
+        <span className="mr-auto text-xs text-muted-foreground">
+          {atlas.overview}
+        </span>
         <Button
           variant="ghost"
           size="sm"

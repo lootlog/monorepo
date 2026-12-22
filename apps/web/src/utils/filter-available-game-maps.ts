@@ -5,14 +5,12 @@ export const filterAvailableGameMaps = <
   addedMapIds: ReadonlySet<number>,
   search: string,
 ): Map[] => {
-  const normalizedSearch = search.toLowerCase();
+  const normalizedSearch = search.trim().toLowerCase();
 
-  return (maps ?? [])
-    .filter(
-      (map) =>
-        !addedMapIds.has(map.id) &&
-        (map.name.toLowerCase().includes(normalizedSearch) ||
-          map.id.toString().includes(search)),
-    )
-    .slice(0, 50);
+  return (maps ?? []).filter(
+    (map) =>
+      !addedMapIds.has(map.id) &&
+      (map.name.toLowerCase().includes(normalizedSearch) ||
+        map.id.toString().includes(normalizedSearch)),
+  );
 };

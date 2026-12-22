@@ -42,7 +42,7 @@ export const EventRankingPoints = ({
 
   if (!ranking.pointsModified) {
     return (
-      <span className="flex items-baseline justify-end gap-1 truncate text-sm">
+      <span className="flex items-center justify-end gap-1 text-sm">
         {pointsValue}
       </span>
     );
@@ -79,7 +79,7 @@ export const EventRankingPoints = ({
               <button
                 type="button"
                 aria-label={t("events.points.history")}
-                className="ml-auto flex min-h-9 items-center justify-end gap-1 rounded-md px-1 text-sm focus-ring transition-colors hover:bg-muted/50"
+                className="-mr-1 ml-auto flex min-h-9 items-center justify-end gap-1 rounded-md px-1 text-sm focus-ring transition-colors hover:bg-muted/50"
               />
             }
           />

@@ -32,10 +32,10 @@ function AccordionTrigger({
         )}
         {...props}
       >
-        <span className="text-sm font-semibold cursor-pointer group-hover:text-primary transition-colors">
+        <span className="min-w-0 text-left text-sm font-semibold cursor-pointer group-hover:text-primary transition-colors">
           {children}
         </span>
-        <ChevronDownIcon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-[color,rotate] duration-200 ease-emphasized group-aria-expanded:rotate-180 motion-reduce:transition-none" />
+        <ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-[color,rotate] duration-200 ease-emphasized group-aria-expanded:rotate-180 motion-reduce:transition-none" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

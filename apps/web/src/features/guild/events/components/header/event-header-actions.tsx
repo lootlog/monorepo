@@ -1,8 +1,8 @@
 import { isEventPublished, isEventTemplate } from "../../utils/event-activity";
 import {
-  DETAIL_BAR_BUTTON,
-  DETAIL_BAR_ICON_BUTTON,
-} from "@/components/common/detail-bar-buttons";
+  TOOLBAR_BUTTON,
+  TOOLBAR_ICON_BUTTON,
+} from "@/components/common/toolbar-button";
 import { Button } from "@lootlog/ui/components/button";
 import {
   DropdownMenu,
@@ -76,16 +76,17 @@ export const EventHeaderActions = ({
   <>
     {pinActionLabel && (
       <Button
-        {...DETAIL_BAR_BUTTON}
+        {...TOOLBAR_BUTTON}
         loading={isPinPending(event.id)}
         aria-pressed={eventIsPinned}
         data-active={eventIsPinned || undefined}
         disabled={!eventId || isPinPending(event.id)}
         title={pinActionLabel}
+        aria-label={pinActionLabel}
         onClick={() => togglePin(event)}
       >
         <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
-        {pinActionLabel}
+        <span className="@max-[36rem]/detail-bar:hidden">{pinActionLabel}</span>
       </Button>
     )}
     {(canManage || canScore || canDeleteEvent) && (
@@ -93,13 +94,10 @@ export const EventHeaderActions = ({
         <DropdownMenuTrigger
           render={
             <Button
-              {...DETAIL_BAR_ICON_BUTTON}
+              {...TOOLBAR_ICON_BUTTON}
               aria-label={t("events.header.manage")}
             >
               <MoreHorizontal className="size-4" />
-              <span className="hidden @max-[36rem]/detail-bar:inline">
-                {t("events.header.manageShort")}
-              </span>
             </Button>
           }
         />

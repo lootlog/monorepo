@@ -1,6 +1,9 @@
 import { EventDateTimePicker } from "../shared/event-date-time-picker";
 import { DialogActionFooter } from "@/components/common/dialog-action-footer";
+import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useWindowStatus } from "../../hooks/use-window-status";
+import { toDateTimeLocalValue } from "../../utils/date-time-local";
 import { useTranslation } from "react-i18next";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Schema } from "effect";
@@ -29,8 +32,11 @@ type CloseRespawnWindowFormProps = {
   onCancel: () => void;
   isLoading: boolean;
   settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
+  window?: SettlementWindow;
   canOpen?: boolean;
 };
+
+export type SettlementWindow = { minSpawnTime: string; maxSpawnTime: string };
 
 const FormFields = Schema.Struct({
   createNewWindow: Schema.Boolean,
@@ -43,16 +49,37 @@ const FormFields = Schema.Struct({
 
 type FormValues = typeof FormFields.Type;
 
-const createFormSchema = (t: (key: string) => string) =>
+const createFormSchema = (
+  t: (key: string) => string,
+  window: SettlementWindow | undefined,
+) =>
   Schema.toStandardSchemaV1(
     FormFields.check(
       Schema.makeFilter((data) => {
         const issues: Array<Schema.FilterIssue> = [];
 
-        if (!data.effortOnly && !data.killedAt)
+        if (!data.effortOnly) {
+          const killedAt = Date.parse(data.killedAt);
+
+          if (Number.isNaN(killedAt))
+            issues.push({
+              path: ["killedAt"],
+              issue: t("events.respawn.killTimeRequired"),
+            });
+          else if (
+            killedAt > Date.now() ||
+            (window && killedAt < Date.parse(window.minSpawnTime))
+          )
+            issues.push({
+              path: ["killedAt"],
+              issue: t("events.respawn.killTimeInvalid"),
+            });
+        }
+
+        if (!data.reason.trim())
           issues.push({
-            path: ["killedAt"],
-            issue: t("events.respawn.killTimeRequired"),
+            path: ["reason"],
+            issue: t("events.respawn.reasonRequired"),
           });
 
         if (!data.createNewWindow) return issues;
@@ -92,19 +119,32 @@ export const CloseRespawnWindowForm = ({
   onCancel,
   isLoading,
   settlementPolicy = "BOTH",
+  window,
   canOpen,
 }: CloseRespawnWindowFormProps) => {
   const { t } = useTranslation();
+  const effortHintId = useId();
+  const [openedAt] = useState(() => toDateTimeLocalValue(new Date()));
 
-  const formSchema = createFormSchema(t);
+  const formSchema = createFormSchema(t, window);
+
+  const windowStatus = useWindowStatus(
+    window?.minSpawnTime ?? null,
+    window?.maxSpawnTime ?? null,
+  );
+
+  const effortAvailable =
+    settlementPolicy !== "KILL" &&
+    windowStatus !== "OPEN" &&
+    windowStatus !== "WAITING";
 
   const form = useForm<FormValues>({
     resolver: standardSchemaResolver(formSchema),
     defaultValues: {
       createNewWindow: false,
       reason: "",
-      effortOnly: settlementPolicy !== "KILL",
-      killedAt: "",
+      effortOnly: settlementPolicy === "EFFORT" || effortAvailable,
+      killedAt: openedAt,
       minTime: "",
       maxTime: "",
     },
@@ -158,15 +198,28 @@ export const CloseRespawnWindowForm = ({
             control={form.control}
             name="effortOnly"
             render={({ field }) => (
-              <FormItem className="flex items-center gap-2">
-                <FormControl
-                  render=<Checkbox
-                    disabled={settlementPolicy !== "BOTH"}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
+              <FormItem className="grid gap-1.5">
+                <div className="flex items-center gap-2">
+                  <FormControl
+                    render=<Checkbox
+                      disabled={settlementPolicy !== "BOTH" || !effortAvailable}
+                      aria-describedby={
+                        effortAvailable ? undefined : effortHintId
+                      }
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
                   />
-                />
-                <FormLabel>{t("events.respawn.effortOnly")}</FormLabel>
+                  <FormLabel>{t("events.respawn.effortOnly")}</FormLabel>
+                </div>
+                {settlementPolicy !== "KILL" && !effortAvailable && (
+                  <p
+                    id={effortHintId}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {t("events.respawn.effortUnavailable")}
+                  </p>
+                )}
               </FormItem>
             )}
           />
@@ -197,12 +250,13 @@ export const CloseRespawnWindowForm = ({
                 <FormLabel>{t("events.respawn.reason")}</FormLabel>
                 <FormControl
                   render=<Input
-                    required
-                    pattern=".*\S.*"
                     maxLength={300}
+                    aria-required
+                    placeholder={t("events.respawn.reasonPlaceholder")}
                     {...field}
                   />
                 />
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -266,8 +320,8 @@ export const CloseRespawnWindowForm = ({
         <DialogActionFooter
           cancelLabel={t("common.cancel")}
           confirmLabel={t("events.respawn.closeWindowButton")}
-          confirmVariant="destructive"
           isPending={isLoading}
+          confirmDisabled={settlementPolicy === "EFFORT" && !effortAvailable}
           onCancel={onCancel}
         />
       </form>

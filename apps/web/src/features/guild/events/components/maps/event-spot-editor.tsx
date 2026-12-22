@@ -69,11 +69,11 @@ export function EventSpotEditor({
   const saving = edit.isPending ? edit.variables : undefined;
 
   return (
-    <details className="border-t p-3 text-sm">
-      <summary className="focus-ring cursor-pointer font-medium">
+    <div className="text-sm">
+      <h4 className="text-xs font-semibold text-muted-foreground">
         {t("events.atlas.override", { map: map.mapName })} ·{" "}
         {t(previous ? "events.atlas.custom" : "events.atlas.catalog")}
-      </summary>
+      </h4>
       <p className="my-2 text-muted-foreground">{t("events.atlas.spotHint")}</p>
       <Textarea
         value={text}
@@ -121,6 +121,6 @@ export function EventSpotEditor({
           {t("events.atlas.spotError")}
         </p>
       )}
-    </details>
+    </div>
   );
 }

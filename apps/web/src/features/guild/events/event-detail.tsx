@@ -1,6 +1,4 @@
 import { EventAtlas } from "./components/maps/event-atlas";
-import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { Link } from "@tanstack/react-router";
 import { EventLoadError } from "./components/event-load-error";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
@@ -12,6 +10,7 @@ import { RecentKillsPreview } from "./components/kills/recent-kills-preview";
 import { EventRankingPreview } from "./components/ranking/event-ranking-preview";
 import { EventHeroLoots } from "./components/stats/event-hero-loots";
 import { EventDetailSkeleton } from "./event-detail-skeleton";
+import { getEventStatusAtTimestamp } from "./utils/event-activity";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
 
 import { useEventDetail } from "./use-event-detail";
@@ -101,6 +100,7 @@ export const EventDetail = () => {
       guildId={queryGuildId}
       eventId={queryEventId}
       canManage={canManage}
+      eventEnded={getEventStatusAtTimestamp(event) === "ended"}
       onAddHero={() => {
         setSelectedHeroId(null);
         setHeroDialogOpen(true);
@@ -165,24 +165,6 @@ export const EventDetail = () => {
             heroes={heroes}
             world={event.world}
           />
-        )}
-        {currentMember.data && (
-          <div className="flex justify-end px-3 py-2">
-            <ChevronLink
-              render={
-                <Link
-                  to="/$guildId/events/$eventId/members/$memberId"
-                  params={{
-                    guildId: queryGuildId,
-                    eventId: queryEventId,
-                    memberId: String(currentMember.data.id),
-                  }}
-                />
-              }
-            >
-              {t("events.myProfile")}
-            </ChevronLink>
-          </div>
         )}
         <div className="min-w-0">
           {mapsError && (

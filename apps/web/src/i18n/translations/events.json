@@ -38,7 +38,12 @@
     "route": "Moja trasa",
     "local": "Wybierz mapę i ustaw strzałkami kolejność map oraz punktów. Przeglądarka zapamięta trasę dla tego potwora. Postacią poruszasz się samodzielnie.",
     "reset": "Przywróć domyślną kolejność",
-    "missing": "bez podglądu"
+    "missing": "bez podglądu",
+    "views": "Widoki mapy świata",
+    "viewMap": "Mapa",
+    "viewLinks": "Połączenia",
+    "viewSpots": "Punkty",
+    "selected": "Wybrana mapa"
   },
   "title": "Eventy",
   "create": "Utwórz event",
@@ -120,7 +125,10 @@
     "cancel": "Anuluj",
     "create": "Utwórz",
     "back": "Wstecz",
-    "next": "Dalej"
+    "next": "Dalej",
+    "otherWorld": "Inny świat…",
+    "chooseWorld": "Wybierz świat",
+    "worldList": "Wybierz z listy"
   },
   "rulebook": {
     "label": "Regulamin eventu",
@@ -171,7 +179,8 @@
     "pointsAdjusted": "korekta punktów",
     "playerCount_one": "{{count}} gracz",
     "playerCount_few": "{{count}} graczy",
-    "playerCount_many": "{{count}} graczy"
+    "playerCount_many": "{{count}} graczy",
+    "viewAllShort": "Pełny ranking"
   },
   "common": {
     "pointsShort": "pkt",
@@ -362,7 +371,7 @@
     "maxTimeRequired": "Maksymalny czas spawnu jest wymagany",
     "invalidTimeRange": "Minimalny czas musi być przed maksymalnym",
     "closeWindow": "Rozlicz okno",
-    "closeWindowDesc": "Zamkniesz okno i naliczysz punkty. Jeśli potwór zginął, odznacz opcję poniżej i podaj czas bicia.",
+    "closeWindowDesc": "Zamkniesz okno i naliczysz punkty. Podaj czas bicia, a po maksymalnym czasie spawnu możesz też rozliczyć samą obstawę.",
     "createNewWindow": "Utwórz nowe okno respawnu",
     "closeWindowButton": "Rozlicz i przyznaj punkty",
     "closeSuccess": "Okno respawnu zostało zamknięte",
@@ -380,7 +389,14 @@
     "resetError": "Nie udało się anulować okna.",
     "review": "Do rozliczenia",
     "additional": "Otwórz też pierwsze okno dla innych potworów",
-    "batchHint": "Wybrane potwory dostaną te same godziny. Przy wielu oknach timery organizacji pozostaną bez zmian."
+    "batchHint": "Wybrane potwory dostaną te same godziny. Przy wielu oknach timery organizacji pozostaną bez zmian.",
+    "killTimeInvalid": "Czas bicia musi mieścić się między minimalnym czasem spawnu a chwilą obecną.",
+    "reasonRequired": "Podaj powód decyzji.",
+    "reasonPlaceholder": "np. bicie bez dodatku",
+    "effortUnavailable": "Samą obstawę rozliczysz dopiero po maksymalnym czasie spawnu.",
+    "settlementTimeError": "Nie można rozliczyć okna z tym czasem. Sprawdź godzinę bicia.",
+    "settlementClosedError": "To okno jest już zamknięte. Odśwież stronę.",
+    "settlementPolicyError": "Zasady tego potwora nie pozwalają na takie rozliczenie."
   },
   "killDetail": {
     "title": "Szczegóły bicia",
@@ -868,7 +884,6 @@
     "dates": "Czas trwania",
     "rulesShort": "Zasady",
     "summaryShort": "Podsumowanie",
-    "manageShort": "Zarządzaj",
     "status": "Status",
     "assignmentTimeout": "Przypisanie",
     "loadError": "Nie udało się wczytać eventu."
@@ -1093,7 +1108,8 @@
     "maps": "Mapy",
     "sourceTime": "Stan na",
     "allPlayers": "Pokaż wszystkich graczy ({{count}})",
-    "fewer": "Pokaż pierwszą piątkę"
+    "fewer": "Pokaż pierwszą piątkę",
+    "players": "Gracze w wybranym okresie"
   },
   "wizard": {
     "step": "{{step}} z 5 · {{title}}",
@@ -1103,8 +1119,8 @@
     "step4": "Punktacja i regulamin",
     "step5": "Sprawdź i opublikuj",
     "draft": "Czas lokalny ({{zone}}). Po przejściu dalej zapiszemy szkic dla zarządzających. Świata nie będzie można zmienić.",
-    "add": "Dodaj bez ID ({{count}})",
-    "names": "Wyszukaj w timerach lub wklej pełne nazwy, po jednej w wierszu",
+    "add": "Dodaj po samej nazwie, bez ID ({{count}})",
+    "names": "Dodaj potwory",
     "duplicates": "Pomijamy powtórzenia ({{count}})",
     "remove": "Usuń {{name}}",
     "maps": "Wyszukaj mapę",
@@ -1128,7 +1144,21 @@
     "templateHint": "Zachowaj ten szkic jako szablon dla organizatorów. Przy tworzeniu kolejnego eventu możesz skopiować ustawienia i wybrać nowy termin.",
     "copyScoring": "Bez uprawnienia do punktacji nowy event dostanie domyślne zasady i pusty regulamin.",
     "unbound": " · bez ID",
-    "binding": "Potwory bez ID rozpoznajemy po pełnej nazwie. Przed publikacją sprawdź pisownię i typ potwora."
+    "binding": "Potwory bez ID rozpoznajemy po pełnej nazwie. Przed publikacją sprawdź pisownię i typ potwora.",
+    "namesPlaceholder": "np. Anielska zabójczyni",
+    "namesHint": "Szukamy w timerach organizacji. Możesz też wkleić pełne nazwy, po jednej w wierszu.",
+    "noNpcs": "Brak nowych wyników w timerach. Możesz dodać potwora po pełnej nazwie.",
+    "npcLimit": "Pokazujemy najwyżej {{count}} wyników. Doprecyzuj nazwę, jeśli nie ma tu potwora.",
+    "mapsFor": "Mapy · {{name}}",
+    "removeTarget": "Usuń",
+    "assigned": "Dodane mapy ({{count}})",
+    "advanced": "Zaawansowane",
+    "levels": "Poziom postaci",
+    "anyLevel": "Bez ograniczeń",
+    "disabled": "Wyłączone",
+    "noLimit": "Bez limitu",
+    "rulebookReady": "Dodany",
+    "rulebookMissing": "Brak"
   },
   "review": {
     "scope": "Wybierz zakres. Puste pola oznaczają cały event. Zobacz, jak zmienią się punkty, zanim zatwierdzisz przeliczenie.",

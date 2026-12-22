@@ -1,18 +1,17 @@
-import { Plus, X } from "lucide-react";
-import { CatalogMaps } from "./catalog-maps";
-import { useState } from "react";
+import { Plus } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  useGetMaps,
-  useGetMapTemplates,
-  useSearchNpcsWithTimerData,
-} from "@lootlog/client/main";
+import { useSearchNpcsWithTimerData } from "@lootlog/client/main";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { Button } from "@lootlog/ui/components/button";
+import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
-import { Input } from "@lootlog/ui/components/input";
-import { getTargetPolicy, targetOptions } from "../../utils/target-policy";
+import { getTargetPolicy } from "../../utils/target-policy";
 import type { DraftTarget } from "./use-event-create-dialog";
+import { WizardNpcResults } from "./wizard-npc-results";
+import { WizardTargetMaps } from "./wizard-target-maps";
+
+const NPC_LIMIT = 10;
 
 export function WizardTargets({
   targets,
@@ -26,8 +25,8 @@ export function WizardTargets({
   world: string;
 }) {
   const { t } = useTranslation();
+  const namesId = useId();
   const [names, setNames] = useState("");
-  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
 
   const active =
@@ -37,12 +36,9 @@ export function WizardTargets({
 
   const npcs = useSearchNpcsWithTimerData(
     { guildId },
-    { search, world, limit: 10 },
+    { search, world, limit: NPC_LIMIT },
     { query: { enabled: search.length > 1 && !search.includes("\n") } },
   );
-
-  const maps = useGetMaps();
-  const templates = useGetMapTemplates({ guildId });
 
   const existing = new Set(
     targets.map((target) => target.npcName.toLocaleLowerCase()),
@@ -68,109 +64,69 @@ export function WizardTargets({
     setSelected(newTargets[0]?.npcName ?? "");
   };
 
-  const updateMaps = (
-    added: { id: number; name: string }[],
-    remove?: number,
-  ) => {
-    if (!active) return;
-    const all = new Map(active.maps.map((map) => [map.mapId, map]));
-
-    if (remove !== undefined) all.delete(remove);
-
-    for (const map of added) {
-      if (!all.has(map.id))
-        all.set(map.id, { mapId: map.id, mapName: map.name });
-    }
-
-    onChange(
-      targets.map((target) =>
-        target === active
-          ? { ...target, maps: Array.from(all.values()) }
-          : target,
-      ),
-    );
-    setQuery("");
-  };
-
   return (
     <>
-      <Textarea
-        aria-label={t("events.wizard.names")}
-        placeholder={t("events.wizard.names")}
-        value={names}
-        onChange={(e) => setNames(e.target.value)}
-      />
-      {lines.length > additions.length && (
-        <p role="status">
-          {t("events.wizard.duplicates", {
-            count: lines.length - additions.length,
-          })}
+      <div className="space-y-2">
+        <Label htmlFor={namesId}>{t("events.wizard.names")}</Label>
+        <Textarea
+          id={namesId}
+          aria-describedby={namesId + "-hint"}
+          placeholder={t("events.wizard.namesPlaceholder")}
+          value={names}
+          onChange={(e) => setNames(e.target.value)}
+        />
+        <p id={namesId + "-hint"} className="text-xs text-muted-foreground">
+          {t("events.wizard.namesHint")}
         </p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          className="max-w-full"
-          variant="outline"
-          disabled={!additions.length}
-          onClick={() =>
-            append(
-              additions.map((npcName) => ({
-                npcName,
-                maps: [],
-                policy: getTargetPolicy(),
-              })),
-            )
-          }
-        >
-          {t("events.wizard.add", { count: additions.length })}
-        </Button>
-        {npcs.isEnabled &&
-          search === names.trim() &&
-          npcs.data?.map((npc) => {
-            const npcType = targetOptions.npcType.find(
-              (type) => type === npc.type,
-            );
-
-            if (
-              !npcType ||
-              targets.some(
-                (target) =>
-                  target.npcName.toLowerCase() === npc.name.toLowerCase() ||
-                  target.npcId === npc.npcId,
+        {lines.length > additions.length && (
+          <p role="status" className="text-xs text-muted-foreground">
+            {t("events.wizard.duplicates", {
+              count: lines.length - additions.length,
+            })}
+          </p>
+        )}
+        {npcs.isEnabled && search === names.trim() && npcs.data && (
+          <WizardNpcResults
+            npcs={npcs.data}
+            targets={targets}
+            limit={NPC_LIMIT}
+            onAdd={(npc, npcType) =>
+              append([
+                {
+                  npcId: npc.npcId,
+                  npcLvl: npc.lvl,
+                  npcName: npc.name,
+                  maps: [],
+                  policy: {
+                    ...getTargetPolicy(),
+                    npcType,
+                    guardMode: npcType === "TITAN" ? "AUTOMATIC" : "ASSIGNED",
+                  },
+                },
+              ])
+            }
+          />
+        )}
+        {additions.length > 0 && (
+          <Button
+            type="button"
+            className="max-w-full text-muted-foreground"
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              append(
+                additions.map((npcName) => ({
+                  npcName,
+                  maps: [],
+                  policy: getTargetPolicy(),
+                })),
               )
-            )
-              return null;
-
-            return (
-              <Button
-                type="button"
-                className="max-w-full"
-                key={npc.timerKey}
-                variant="chip"
-                onClick={() =>
-                  append([
-                    {
-                      npcId: npc.npcId,
-                      npcLvl: npc.lvl,
-                      npcName: npc.name,
-                      maps: [],
-                      policy: {
-                        ...getTargetPolicy(),
-                        npcType,
-                        guardMode:
-                          npcType === "TITAN" ? "AUTOMATIC" : "ASSIGNED",
-                      },
-                    },
-                  ])
-                }
-              >
-                <span className="truncate">
-                  {npc.name} · {npc.lvl} · {t(`events.guard.${npcType}`)}
-                </span>
-              </Button>
-            );
-          })}
+            }
+          >
+            <Plus aria-hidden />
+            {t("events.wizard.add", { count: additions.length })}
+          </Button>
+        )}
       </div>
       {active && (
         <>
@@ -193,84 +149,21 @@ export function WizardTargets({
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              className="max-w-full"
-              variant="ghost-destructive"
-              size="sm"
-              onClick={() =>
-                onChange(targets.filter((target) => target !== active))
-              }
-            >
-              <span className="truncate">
-                {t("events.wizard.remove", { name: active.npcName })}
-              </span>
-            </Button>
-            {templates.data?.map((template) => (
-              <Button
-                type="button"
-                className="max-w-full"
-                variant="outline"
-                size="sm"
-                key={template.id}
-                onClick={() => updateMaps(template.maps)}
-              >
-                <span className="truncate">{template.name}</span>
-              </Button>
-            ))}
-          </div>
-          <CatalogMaps
+          <WizardTargetMaps
             key={active.npcName}
+            guildId={guildId}
             target={active}
-            onAdd={updateMaps}
+            onRemove={() =>
+              onChange(targets.filter((target) => target !== active))
+            }
+            onChange={(maps) =>
+              onChange(
+                targets.map((target) =>
+                  target === active ? { ...target, maps } : target,
+                ),
+              )
+            }
           />
-          <Input
-            type="search"
-            aria-label={t("events.wizard.maps")}
-            placeholder={t("events.wizard.maps")}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query.trim() && (
-            <div className="flex flex-wrap gap-2">
-              {maps.data
-                ?.filter((map) =>
-                  map.name
-                    .toLocaleLowerCase()
-                    .includes(query.trim().toLocaleLowerCase()),
-                )
-                .slice(0, 10)
-                .map((map) => (
-                  <Button
-                    type="button"
-                    className="max-w-full"
-                    variant="chip"
-                    key={map.id}
-                    onClick={() => updateMaps([map])}
-                  >
-                    <Plus aria-hidden />
-                    <span className="truncate">{map.name}</span>
-                  </Button>
-                ))}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {active.maps.map((map) => (
-              <Button
-                type="button"
-                className="max-w-full"
-                variant="outline"
-                size="sm"
-                aria-label={t("events.maps.remove", { name: map.mapName })}
-                key={map.mapId}
-                onClick={() => updateMaps([], map.mapId)}
-              >
-                <span className="truncate">{map.mapName}</span>
-                <X aria-hidden />
-              </Button>
-            ))}
-          </div>
         </>
       )}
     </>

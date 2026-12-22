@@ -31,6 +31,7 @@ interface EventMapGridProps {
   windowStatus?: WindowStatus;
   activeGapsMap?: Map<string, CoverageGap>;
   vertical?: boolean;
+  eventEnded?: boolean;
 }
 
 export const EventMapGrid = ({
@@ -50,16 +51,20 @@ export const EventMapGrid = ({
   windowStatus = "OPEN",
   activeGapsMap,
   vertical = false,
+  eventEnded = false,
 }: EventMapGridProps) => {
   const { t } = useTranslation();
 
   const canManage =
+    !eventEnded &&
     policy?.guardMode !== "AUTOMATIC" &&
     canManageAssignments(accessPolicy) &&
     !!onManageClick;
 
   const canJoin =
-    policy?.guardMode !== "AUTOMATIC" && canJoinEvent(accessPolicy);
+    !eventEnded &&
+    policy?.guardMode !== "AUTOMATIC" &&
+    canJoinEvent(accessPolicy);
 
   const totalMaps =
     locations.reduce((sum, location) => sum + location.maps.length, 0) +
@@ -82,6 +87,7 @@ export const EventMapGrid = ({
     windowStatus,
     activeGapsMap,
     vertical,
+    eventEnded,
     onSelfAssignClick,
     onSelfUnassignClick,
     onManageClick,

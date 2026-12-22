@@ -71,6 +71,7 @@ export const HeroDetail = () => {
     heroTimer,
     reviews,
     windowStatus,
+    eventEnded,
     t,
     canManage,
     manageAssignments,
@@ -282,6 +283,7 @@ export const HeroDetail = () => {
                   assignmentEnabledAt={assignmentEnabledAt}
                   assignmentDisabledMessage={assignmentDisabledMessage}
                   windowStatus={windowStatus}
+                  eventEnded={eventEnded}
                   activeGapsMap={activeGapsMap}
                   vertical
                 />
