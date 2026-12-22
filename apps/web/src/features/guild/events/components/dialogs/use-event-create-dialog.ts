@@ -16,7 +16,9 @@ import {
   createEventDraft,
   getCatalogMaps,
   toEventRequest,
+  withEventKind,
   type DraftTarget,
+  type EventKind,
 } from "../../utils/event-draft";
 
 export interface EventCreateDialogProps {
@@ -46,13 +48,20 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
   const errors = {
     name: !values.name.trim(),
     world: !world.trim(),
-    endsAt: Boolean(values.endsAt && values.endsAt <= values.startsAt),
+    endsAt: Boolean(
+      values.kind === "TIMED" &&
+      values.endsAt &&
+      values.endsAt <= values.startsAt,
+    ),
   };
 
   const addTargets = async (added: DraftTarget[]) => {
     setValues((current) => ({
       ...current,
-      targets: [...current.targets, ...added],
+      targets: [
+        ...current.targets,
+        ...added.map((target) => withEventKind(target, current.kind)),
+      ],
     }));
     setMapLookups((count) => count + 1);
 
@@ -84,6 +93,13 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
     }));
     setMapLookups((count) => count - 1);
   };
+
+  const changeKind = (kind: EventKind) =>
+    setValues((current) => ({
+      ...current,
+      kind,
+      targets: current.targets.map((target) => withEventKind(target, kind)),
+    }));
 
   const save = async (status: "PUBLISHED" | "DRAFT") => {
     if (!guildId || busy) return;
@@ -137,6 +153,7 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
     busy,
     setCopying,
     addTargets,
+    changeKind,
     save,
     close,
     discarding,

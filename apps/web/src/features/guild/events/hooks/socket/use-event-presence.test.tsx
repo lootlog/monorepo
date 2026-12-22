@@ -7,7 +7,7 @@ import {
   createTestAccessPolicy,
   createTestGateway,
 } from "@/lib/testing/gateway";
-import { getMapStatus } from "../../components/maps/map-status";
+import { getMapOccupancy } from "../../components/maps/map-status";
 import { useEventPresence } from "./use-event-presence";
 
 afterEach(() => {
@@ -70,19 +70,18 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
   );
 
   const coverage = () =>
-    getMapStatus(
-      {
-        id: "map",
+    getMapOccupancy({
+      map: {
         mapId: 2354,
         mapName: presence.location.map,
-        locationId: null,
         assignedMembers: [],
       },
-      result.current.presenceData,
-      { npcType: "HERO", npcLvl: 200, guardMode: "AUTOMATIC" },
-    );
+      presenceData: result.current.presenceData,
+      policy: { npcType: "HERO", npcLvl: 200, guardMode: "AUTOMATIC" },
+      now: 0,
+    }).state;
 
-  expect(coverage()).toBe("ASSIGNED_ABSENT");
+  expect(coverage()).toBe("EMPTY");
   act(() =>
     gateway.deliver({
       v: 1,
@@ -122,7 +121,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
       },
     }),
   );
-  expect(coverage()).toBe("ASSIGNED_ABSENT");
+  expect(coverage()).toBe("EMPTY");
   expect(result.current.presenceData?.get("user-1")).toHaveLength(1);
   expect(result.current.accessState).toBe("allowed");
   act(() =>

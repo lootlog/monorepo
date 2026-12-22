@@ -1,4 +1,4 @@
-import { getGuardPresence, type GuardPolicy } from "./map-status";
+import { findMapGuard, type GuardPolicy } from "./map-status";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { cn } from "cn";
@@ -51,16 +51,15 @@ export const MapCardAssignees = ({
         {displayedAssignedMembers.map((member) => {
           const memberPlayers = presenceData?.get(member.userId) ?? [];
 
-          const status = isWindowActive(windowStatus)
-            ? getGuardPresence(map, [memberPlayers], policy)
+          const guard = isWindowActive(windowStatus)
+            ? findMapGuard(map, memberPlayers, policy)
             : undefined;
 
-          const avatarBorderClassName =
-            status === "ASSIGNED_PRESENT"
-              ? "border-signal-ready"
-              : status === "ASSIGNED_AFK"
-                ? "border-signal-timer"
-                : "border-background";
+          const avatarBorderClassName = !guard
+            ? "border-background"
+            : guard.isAfk
+              ? "border-signal-timer"
+              : "border-signal-ready";
 
           return (
             <MemberIdentity

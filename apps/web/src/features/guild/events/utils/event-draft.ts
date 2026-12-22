@@ -19,7 +19,12 @@ export type DraftTarget = Pick<
   "locations" | "npcName" | "npcId" | "npcLvl" | "maps" | "scoringRules"
 > & { npcIcon?: string | null; policy: TargetPolicy };
 
+export const EVENT_KINDS = ["TIMED", "PERMANENT"] as const;
+
+export type EventKind = (typeof EVENT_KINDS)[number];
+
 export type EventDraft = {
+  kind: EventKind;
   name: string;
   world?: string;
   startsAt: Date;
@@ -36,6 +41,7 @@ export type EventDraft = {
 };
 
 export const createEventDraft = (): EventDraft => ({
+  kind: "TIMED",
   name: "",
   startsAt: new Date(),
   rankingPeriod: "LIFETIME",
@@ -46,13 +52,34 @@ export const createEventDraft = (): EventDraft => ({
   targets: [],
 });
 
-export const withNpcType = (
-  policy: TargetPolicy,
+const getDefaultGuardMode = (
+  kind: EventKind,
   npcType: TargetPolicy["npcType"],
-): TargetPolicy => ({
-  ...policy,
-  npcType,
-  guardMode: npcType === "TITAN" ? "AUTOMATIC" : "ASSIGNED",
+) => (kind === "PERMANENT" || npcType === "TITAN" ? "AUTOMATIC" : "ASSIGNED");
+
+export const withNpcType = (
+  target: DraftTarget,
+  npcType: TargetPolicy["npcType"],
+  kind: EventKind,
+): DraftTarget => ({
+  ...target,
+  policy: {
+    ...target.policy,
+    npcType,
+    guardMode: getDefaultGuardMode(kind, npcType),
+  },
+});
+
+export const withEventKind = (
+  target: DraftTarget,
+  kind: EventKind,
+): DraftTarget => ({
+  ...target,
+  policy: {
+    ...target.policy,
+    guardMode: getDefaultGuardMode(kind, target.policy.npcType),
+    rollover: kind === "PERMANENT" ? "KEEP" : "CLEAR",
+  },
 });
 
 export const createDraftTarget = (
@@ -61,7 +88,7 @@ export const createDraftTarget = (
 ): DraftTarget => ({
   ...npc,
   maps: [],
-  policy: withNpcType(getTargetPolicy(), npcType),
+  policy: { ...getTargetPolicy(), npcType },
 });
 
 export const getCatalogMaps = (
@@ -86,7 +113,8 @@ export const toEventRequest = (
   name: values.name.trim(),
   world: values.world.trim(),
   startsAt: values.startsAt.toISOString(),
-  endsAt: values.endsAt?.toISOString(),
+  endsAt:
+    values.kind === "PERMANENT" ? undefined : values.endsAt?.toISOString(),
   rankingPeriod: values.rankingPeriod,
   assignmentTimeoutMinutes: values.assignmentTimeoutMinutes,
   mapAssignmentCap: values.mapAssignmentCap,

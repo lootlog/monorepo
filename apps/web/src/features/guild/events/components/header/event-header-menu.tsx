@@ -11,6 +11,7 @@ import {
   Archive,
   ArchiveRestore,
   Clock,
+  BookOpen,
   Copy,
   MoreHorizontal,
   Pencil,
@@ -30,6 +31,7 @@ export type EventHeaderMenuProps = Pick<
   | "saveAsTemplate"
   | "canDeleteEvent"
   | "navigateToEventEdit"
+  | "navigateToRules"
   | "openEventStatusDialog"
   | "setDeleteDialogOpen"
 > & {
@@ -48,6 +50,7 @@ export const EventHeaderMenu = ({
   saveAsTemplate,
   canDeleteEvent,
   navigateToEventEdit,
+  navigateToRules,
   openEventStatusDialog,
   setDeleteDialogOpen,
   isUpdatePending,
@@ -68,6 +71,10 @@ export const EventHeaderMenu = ({
         }
       />
       <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={navigateToRules}>
+          <BookOpen className="size-4" />
+          {t("events.tabs.rules")}
+        </DropdownMenuItem>
         {(canManage || canScore) && (
           <DropdownMenuItem onClick={navigateToEventEdit}>
             <Pencil className="size-4" />
@@ -108,7 +115,7 @@ export const EventHeaderMenu = ({
         )}
         {canDeleteEvent && (
           <>
-            {(canManage || canScore) && <DropdownMenuSeparator />}
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
               disabled={isDeletePending}

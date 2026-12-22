@@ -10,9 +10,14 @@ import { EventPageTabs, type EventTab } from "./event-page-tabs";
 
 type EventHeaderProps = {
   tab?: EventTab;
+  tabbed?: boolean;
 };
 
-export const EventHeader = ({ tab }: EventHeaderProps) => {
+export const EventHeader = ({
+  tab,
+  tabbed: showsTabs = false,
+}: EventHeaderProps) => {
+  const tabbed = showsTabs || tab !== undefined;
   const header = useEventHeader();
   const { event, t } = header;
 
@@ -27,7 +32,7 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
           isRetrying={header.isEventFetching}
           className={LIST_TILE_RULE_CLASS}
         />
-        {tab && (
+        {tabbed && (
           <EventPageTabs
             guildId={header.queryGuildId}
             eventId={header.queryEventId}
@@ -48,10 +53,7 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
     />
   );
 
-  const actions = (header.pinActionLabel ||
-    header.canManage ||
-    header.canScore ||
-    header.canDeleteEvent) && (
+  const actions = (
     <EventHeaderActions
       {...header}
       event={event}
@@ -65,7 +67,7 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
       <EventStatusDialogs {...header} event={event} />
       <h1 className="sr-only">{event.name}</h1>
       <DetailBar inlineActions meta={meta} actions={actions} />
-      {tab && (
+      {tabbed && (
         <EventPageTabs
           guildId={header.queryGuildId}
           eventId={header.queryEventId}

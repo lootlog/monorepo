@@ -5,7 +5,7 @@ import type { GatewayClientEvents } from "@/lib/gateway-client";
 import { invalidateKillQueries } from "../mutations/invalidate-kill-queries";
 import {
   invalidateMapQueries,
-  invalidateGapQueries,
+  invalidateMapVisitQueries,
 } from "../mutations/invalidate-map-queries";
 import { invalidateRespawnQueries } from "../mutations/invalidate-respawn-queries";
 
@@ -44,19 +44,9 @@ export const useEventSocket = (options?: UseEventSocketOptions) => {
       }
 
       if (payload.reason === "presence") {
-        invalidateGapQueries(
-          queryClient,
-          routeGuildId,
-          payload.eventId,
-          payload.mapId,
-        );
+        invalidateMapVisitQueries(queryClient, routeGuildId, payload.eventId);
       } else {
-        invalidateMapQueries(
-          queryClient,
-          routeGuildId,
-          payload.eventId,
-          payload.mapId,
-        );
+        invalidateMapQueries(queryClient, routeGuildId, payload.eventId);
       }
     },
   );

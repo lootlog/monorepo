@@ -4625,6 +4625,18 @@ export interface AssignMemberDto {
   memberId: number;
 }
 
+export interface EventMapVisitDto {
+  /** Event map id, as in `listEventMaps`. */
+  mapId: string;
+  memberId: number;
+  memberName: string;
+  /**
+     * When the Member was last active on the map. Equals the response time while the Member is still there.
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  at: string;
+}
+
 export type EventMapsResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode];
 
 
@@ -15004,6 +15016,10 @@ export type ListEventMapsParams = {
   heroId?: string;
 };
 
+export type ListEventMapVisitsPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
 export type RecalculateEventPointsPathParameters = {
  guildId: string,
     eventId: string,
@@ -33910,6 +33926,166 @@ export const useGetListEventMapsQueryData = () => {
 
 
 
+export const getListEventMapVisitsUrl = ({ guildId, eventId }: ListEventMapVisitsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/map-visits`
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const listEventMapVisits = async ({ guildId, eventId }: ListEventMapVisitsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapVisitDto[]> => {
+
+  return mainFetch<EventMapVisitDto[]>(getListEventMapVisitsUrl({ guildId, eventId }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is EventMapVisitDto[] => responds_ListEventMapVisits(v)
+);}
+
+
+
+
+
+export const getListEventMapVisitsQueryKey = ({ guildId, eventId }: ListEventMapVisitsPathParameters,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/map-visits`
+    ] as const;
+    }
+
+
+export const getListEventMapVisitsQueryOptions = <TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventMapVisitsQueryKey({ guildId, eventId });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventMapVisits>>> = ({ signal }) => listEventMapVisits({ guildId, eventId }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEventMapVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventMapVisits>>>
+export type ListEventMapVisitsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventMapVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listEventMapVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventMapVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listEventMapVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEventMapVisitsQueryOptions({ guildId, eventId },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const prefetchListEventMapVisitsQuery = async <TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getListEventMapVisitsQueryOptions({ guildId, eventId },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useListEventMapVisits} query
+ */
+export const invalidateListEventMapVisits = async (
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapVisitsPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getListEventMapVisitsQueryKey({ guildId, eventId }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const useSetListEventMapVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventMapVisitsPathParameters,updater: Awaited<ReturnType<typeof listEventMapVisits>> | undefined | ((old: Awaited<ReturnType<typeof listEventMapVisits>> | undefined) => Awaited<ReturnType<typeof listEventMapVisits>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventMapVisits>>>({ exact: $exactMatch, queryKey: getListEventMapVisitsQueryKey({ guildId, eventId }) }, updater);
+  };
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const useGetListEventMapVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventMapVisitsPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventMapVisits>>>(getListEventMapVisitsQueryKey({ guildId, eventId }));
+}
+
+
+
 export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,
     params?: RecalculateEventPointsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -45160,6 +45336,8 @@ const matches_EventActivityReport: ResponseCheck = /*#__PURE__*/ lazy_check(() =
 const matches_EventWindowHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "heroId": is_string, "name": is_string, "openedAt": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "closedAt": is_any_of(is_string, is_null), "outcome": one_of_60}, {"reason": is_string})), "nextCursor": is_any_of(is_string, is_null)}));
 const matches_EventAnalyticsApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
 const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}));
+const matches_EventMapVisitDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "memberId": Number.isFinite, "memberName": is_string, "at": is_string}));
+const responds_ListEventMapVisits: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventMapVisitDto));
 const responds_RecalculateEventPoints: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_61}, {"previewId": is_string, "changes": is_array_of(is_object({"memberId": Number.isFinite, "before": Number.isFinite, "after": Number.isFinite}))}));
 const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}));
 const responds_GetEventLocations: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})));

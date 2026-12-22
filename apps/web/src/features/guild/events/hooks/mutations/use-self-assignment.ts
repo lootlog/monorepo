@@ -3,10 +3,28 @@ import {
   useSelfAssignEventMember,
   useSelfUnassignEventMember,
 } from "@lootlog/client/main";
+import { mapAsync } from "es-toolkit/array";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { invalidateMapQueries } from "./invalidate-map-queries";
+
+const CONCURRENT_CHANGES = 4;
+
+const MESSAGES = {
+  assign: {
+    success: "events.maps.assignSuccess",
+    error: "events.maps.assignError",
+    many: "events.maps.selection.joined",
+    partial: "events.maps.selection.joinedPartially",
+  },
+  leave: {
+    success: "events.maps.unassignSuccess",
+    error: "events.maps.unassignError",
+    many: "events.maps.selection.left",
+    partial: "events.maps.selection.leftPartially",
+  },
+} as const;
 
 export function useSelfAssignment(guildId: string, eventId: string) {
   const { t } = useTranslation();
@@ -15,28 +33,47 @@ export function useSelfAssignment(guildId: string, eventId: string) {
   const assign = useSelfAssignEventMember();
   const leave = useSelfUnassignEventMember();
 
-  const change = async (mapId: string, join: boolean) => {
-    setPending((n) => n + 1);
+  const change = async (
+    mapIds: readonly string[],
+    action: keyof typeof MESSAGES,
+  ) => {
+    const mutation = action === "assign" ? assign : leave;
+    const messages = MESSAGES[action];
 
-    try {
-      const mutation = join ? assign : leave;
-      await mutation.mutateAsync({ pathParams: { guildId, eventId, mapId } });
+    setPending((count) => count + 1);
+
+    const outcomes = await mapAsync(
+      mapIds,
+      (mapId) =>
+        mutation
+          .mutateAsync({ pathParams: { guildId, eventId, mapId } })
+          .then(() => null)
+          .catch(() => mapId),
+      { concurrency: CONCURRENT_CHANGES },
+    );
+
+    const failed = outcomes.filter((mapId) => mapId !== null);
+    const changed = mapIds.length - failed.length;
+
+    if (changed === 0) toast.error(t(messages.error));
+    else if (failed.length > 0)
+      toast.warning(t(messages.partial, { changed, count: mapIds.length }));
+    else
       toast.success(
-        t(join ? "events.maps.assignSuccess" : "events.maps.unassignSuccess"),
+        t(mapIds.length === 1 ? messages.success : messages.many, {
+          count: changed,
+        }),
       );
-    } catch {
-      toast.error(
-        t(join ? "events.maps.assignError" : "events.maps.unassignError"),
-      );
-    }
 
-    setPending((n) => n - 1);
-    invalidateMapQueries(client, guildId, eventId, mapId);
+    setPending((count) => count - 1);
+    invalidateMapQueries(client, guildId, eventId);
+
+    return failed;
   };
 
   return {
-    assign: (id: string) => change(id, true),
-    leave: (id: string) => change(id, false),
+    assign: (mapIds: readonly string[]) => change(mapIds, "assign"),
+    leave: (mapIds: readonly string[]) => change(mapIds, "leave"),
     pending,
   };
 }

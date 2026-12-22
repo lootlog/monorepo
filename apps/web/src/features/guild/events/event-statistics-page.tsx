@@ -16,6 +16,7 @@ import { formatDuration } from "@/utils/date/format-duration";
 import { EventStatisticsSkeleton } from "./event-statistics-skeleton";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
 import { EventPageTabs } from "./components/header/event-page-tabs";
+import { EventHistoryViews } from "./components/header/event-history-views";
 import { EventHeader } from "./components/header/event-header";
 import { EventAudit } from "./components/stats/event-audit";
 import { PeriodActivity } from "./components/stats/period-activity";
@@ -38,7 +39,8 @@ export function EventStatisticsPage() {
   if (!report.data || report.error)
     return (
       <ScrollArea data-under-top-bar className="h-full">
-        <EventPageTabs {...routeParams} activeId="statistics" />
+        <EventPageTabs {...routeParams} activeId="kills" />
+        <EventHistoryViews {...routeParams} value="statistics" />
         <QueryErrorNotice
           isRetrying={report.isFetching}
           message={t("events.summaryDialog.errorTitle")}
@@ -123,7 +125,8 @@ export function EventStatisticsPage() {
 
   return (
     <ScrollArea data-under-top-bar className="h-full">
-      <EventHeader tab="statistics" />
+      <EventHeader tab="kills" />
+      <EventHistoryViews {...routeParams} value="statistics" />
       {event && (
         <PeriodActivity
           event={event}

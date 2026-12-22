@@ -1,5 +1,3 @@
-export type EventRoute = { maps: number[]; points: Record<string, number[]> };
-
 export function sortByEventRoute<T>(
   items: readonly T[],
   route: readonly number[],

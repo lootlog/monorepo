@@ -27,7 +27,7 @@ export function getTargetPolicy(hero?: EventHeroNpc | null): TargetPolicy {
     ...policyChoices(hero),
     minCharacterLevel: inputValue(hero?.minCharacterLevel),
     maxCharacterLevel: inputValue(hero?.maxCharacterLevel),
-    patrolFreshMinutes: String(hero?.patrolFreshMinutes ?? 5),
+    patrolFreshMinutes: String(hero?.patrolFreshMinutes ?? 10),
     lateToleranceMinutes: String(
       hero?.lateToleranceMinutes ?? (hero ? "" : "60"),
     ),
@@ -58,7 +58,7 @@ export function toTargetRequest(policy: TargetPolicy, canScore: boolean) {
     settlementPolicy: policy.settlementPolicy,
     minCharacterLevel: optionalNumber(minCharacterLevel),
     maxCharacterLevel: optionalNumber(maxCharacterLevel),
-    patrolFreshMinutes: Number(policy.patrolFreshMinutes || 5),
+    patrolFreshMinutes: Number(policy.patrolFreshMinutes || 10),
     lateToleranceMinutes: optionalNumber(lateToleranceMinutes),
     ...(canScore && {
       firstSpawnEligibility:

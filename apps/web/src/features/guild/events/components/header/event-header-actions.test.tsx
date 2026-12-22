@@ -20,6 +20,7 @@ const renderActions = ({
   const handlers = {
     togglePin: vi.fn(),
     navigateToEventEdit: vi.fn(),
+    navigateToRules: vi.fn(),
     openEventStatusDialog: vi.fn(),
     setDeleteDialogOpen: vi.fn(),
   };
@@ -63,12 +64,20 @@ describe("EventHeaderActions", () => {
     );
   });
 
-  it("hides event management from a member who cannot manage the event", () => {
-    renderActions({ canManage: false, canDeleteEvent: false });
+  it("offers a regular member only the rules", async () => {
+    const handlers = renderActions({ canManage: false, canDeleteEvent: false });
 
-    expect(
-      screen.queryByRole("button", { name: "events.header.manage" }),
-    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "events.header.manage" }),
+    );
+
+    const rules = await screen.findByRole("menuitem", {
+      name: "events.tabs.rules",
+    });
+
+    expect(screen.getAllByRole("menuitem")).toHaveLength(1);
+    fireEvent.click(rules);
+    expect(handlers.navigateToRules).toHaveBeenCalledOnce();
   });
 
   it("lets a deletion-only role request deletion without editing or resuming", async () => {

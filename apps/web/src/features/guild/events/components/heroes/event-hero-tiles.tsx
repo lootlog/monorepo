@@ -11,10 +11,8 @@ import {
 import type { EventHeroNpc } from "@/lib/api/event-types";
 import { HeroAvatar } from "../shared/hero-avatar";
 import { EventHeroActionsMenu } from "./event-hero-actions-menu";
-import {
-  getTotalMapsCount,
-  type EventHeroTableRow,
-} from "./event-heroes-table-columns";
+import { getHeroMaps } from "../../utils/hero-map-coverage";
+import type { EventHeroTableRow } from "./event-heroes-table-columns";
 import { HeroTimerDisplay } from "./hero-timer-display";
 
 type EventHeroTilesProps = {
@@ -42,13 +40,20 @@ export const EventHeroTiles = ({
 
   return (
     <ul>
-      {rows.map(({ hero, stats, timer, score }) => {
+      {rows.map(({ hero, stats, timer, score, coverage }) => {
+        const mapCount = getHeroMaps(hero).length;
+
         const npcLevel = hero.npcLvl
           ? formatLevel(hero.npcLvl, stats?.npcProf)
           : null;
 
         const details = [
-          t("events.maps.mapCount", { count: getTotalMapsCount(hero) }),
+          coverage?.known && mapCount > 0
+            ? t("events.heroes.coverage", {
+                covered: coverage.covered,
+                count: mapCount,
+              })
+            : t("events.maps.mapCount", { count: mapCount }),
           t("events.heroes.killCount", { count: stats?.killCount ?? 0 }),
           showStandings && score?.place !== undefined
             ? t("events.score.place", { place: score.place })

@@ -28,6 +28,18 @@ export const eventMonitoringHandlers = (
   { monitoring }: Pick<EventDataOperations, "monitoring">,
 ) =>
   ({
+    listEventMapVisits: ({ params }) =>
+      event("listEventMapVisits", read, params, (caller, eventId) =>
+        caller.accessPolicy.allows(Capability.LOOTLOG_ONLINE_PLAYERS_READ) &&
+        caller.accessPolicy.allows(Capability.LOOTLOG_PRESENCE_LOCATION_READ)
+          ? monitoring.listMapVisits(caller, eventId)
+          : Effect.fail(
+              new EventsAccessDenied({
+                status: 403,
+                code: "INSUFFICIENT_PERMISSIONS",
+              }),
+            ),
+      ),
     getHeroCoverageGaps: ({ params }) =>
       event("getHeroCoverageGaps", read, params, (caller, eventId) =>
         monitoring

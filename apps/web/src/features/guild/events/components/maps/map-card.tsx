@@ -1,12 +1,13 @@
 import { MapRelief } from "./map-relief";
 import { MapCardSelfAssignButton } from "./map-card-self-assign-button";
 import { MapCardPlayers } from "./map-card-players";
-import { MapCardAssignees } from "./map-card-assignees";
 import { MapCardStatus } from "./map-card-status";
+import { useMapAssignment } from "../../hooks/use-map-assignment";
 import { MapCardTitle } from "./map-card-title";
 import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
+import { Checkbox } from "@lootlog/ui/components/checkbox";
 import {
   Tooltip,
   TooltipContent,
@@ -21,22 +22,21 @@ import {
   isWindowActive,
   type WindowStatus,
 } from "../../hooks/use-window-status";
-import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
-import { MapCoverageTimer } from "./map-coverage-timer";
-
 import {
   onEventMap,
-  type STATUS_STYLES,
-  WINDOW_CLOSED_STYLE,
-  type MapStatus,
+  OCCUPANCY_BACKGROUND_CLASS,
+  WINDOW_CLOSED_CLASS,
+  type MapOccupancy,
   type GuardPolicy,
 } from "./map-status";
 
-export interface MapCardProps {
+interface MapCardProps {
   map: EventMap;
   policy?: GuardPolicy;
-  status: MapStatus;
-  style: (typeof STATUS_STYLES)[MapStatus];
+  occupancy: MapOccupancy;
+  now: number;
+  selected?: boolean;
+  onSelectedChange?: (mapId: string, selected: boolean) => void;
   canManage: boolean;
   canJoin: boolean;
   currentMemberId?: number;
@@ -45,19 +45,20 @@ export interface MapCardProps {
   assignmentDisabled: boolean;
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
-  onSelfAssignClick?: (mapId: string) => void | Promise<void>;
-  onSelfUnassignClick?: (mapId: string) => void | Promise<void>;
+  onSelfAssignClick?: (mapId: string) => Promise<readonly string[]>;
+  onSelfUnassignClick?: (mapId: string) => Promise<readonly string[]>;
   onManageClick?: (mapId: string) => void;
-  windowStatus?: WindowStatus;
-  activeGap?: CoverageGap | null;
+  windowStatus: WindowStatus;
   eventEnded?: boolean;
 }
 
 export const MapCard = ({
   map,
   policy,
-  status,
-  style,
+  occupancy,
+  now,
+  selected = false,
+  onSelectedChange,
   canManage,
   canJoin,
   currentMemberId,
@@ -69,31 +70,20 @@ export const MapCard = ({
   onSelfAssignClick,
   onSelfUnassignClick,
   onManageClick,
-  windowStatus = "OPEN",
-  activeGap,
+  windowStatus,
   eventEnded,
 }: MapCardProps) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const [pendingAction, setPendingAction] = useState<
-    "assign" | "unassign" | null
-  >(null);
+  const { pendingAction, runAssignment } = useMapAssignment(map.id, {
+    assign: onSelfAssignClick,
+    unassign: onSelfUnassignClick,
+  });
 
-  const changeAssignment = async (action: "assign" | "unassign") => {
-    await (action === "assign"
-      ? onSelfAssignClick?.(map.id)
-      : onSelfUnassignClick?.(map.id));
-  };
-
-  const runAssignment = async (action: "assign" | "unassign") => {
-    if (pendingAction) return;
-    setPendingAction(action);
-    await changeAssignment(action).finally(() => setPendingAction(null));
-  };
-
-  const assignedMembers = map.assignedMembers;
-  const isAssignedToMe = assignedMembers.some((m) => m.id === currentMemberId);
+  const isAssignedToMe = map.assignedMembers.some(
+    (member) => member.id === currentMemberId,
+  );
 
   const playersOnMap = presenceData
     ? Array.from(presenceData.values()).flatMap((players) =>
@@ -107,9 +97,8 @@ export const MapCard = ({
   const isActionDisabled = Boolean(pendingAction || actionsDisabled);
   const isAssignDisabled = !isAssignmentEnabled || isActionDisabled;
 
-  const effectiveStyle = isWindowActive(windowStatus)
-    ? style
-    : WINDOW_CLOSED_STYLE;
+  const windowActive = isWindowActive(windowStatus);
+  const selectable = canJoin && onSelectedChange !== undefined;
 
   const hasPlayersToShow = playersOnMap.length > 0;
   const manageActionLabel = t("events.maps.manageShort");
@@ -152,7 +141,12 @@ export const MapCard = ({
 
   return (
     <div
-      className={cn("transition-colors", effectiveStyle.bg)}
+      className={cn(
+        "transition-colors",
+        windowActive
+          ? OCCUPANCY_BACKGROUND_CLASS[occupancy.state]
+          : WINDOW_CLOSED_CLASS,
+      )}
       role="group"
       aria-label={map.mapName}
       data-map-card={map.id}
@@ -160,7 +154,7 @@ export const MapCard = ({
       {/* oxlint-disable-next-line react-doctor/no-static-element-interactions -- double-click is a pointer shortcut for the assign button in this row, which stays the accessible control */}
       <div
         className={cn(
-          "grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-2",
+          "flex min-h-14 items-center gap-2 px-3 py-2",
           isAssignmentEnabled && canJoin && "cursor-pointer",
         )}
         onMouseDown={(event) => {
@@ -168,40 +162,39 @@ export const MapCard = ({
         }}
         onDoubleClick={handleRowDoubleClick}
       >
-        <div className="col-start-1 row-start-1 flex min-h-5 flex-wrap min-w-0 items-center gap-x-2 gap-y-1">
-          <MapCardTitle
-            map={map}
-            isExpandable={hasPlayersToShow}
-            isExpanded={isExpanded}
-            onToggle={() => setIsExpanded((expanded) => !expanded)}
+        {selectable && (
+          <Checkbox
+            data-map-row-actions
+            aria-label={t("events.maps.selection.map", { name: map.mapName })}
+            checked={selected}
+            disabled={actionsDisabled}
+            onCheckedChange={(checked) => onSelectedChange(map.id, checked)}
           />
-
-          <MapCoverageTimer
-            mapId={map.id}
-            status={status}
-            activeGap={activeGap}
-            windowStatus={windowStatus}
-          />
-        </div>
-
-        <div
-          className="col-start-1 row-start-2 mt-1 flex min-h-5 flex-wrap min-w-0 items-center gap-2"
-          data-map-assignment-row
-        >
-          <MapCardStatus status={status} eventEnded={eventEnded} />
-          {map.assignedMembers.length > 0 && (
-            <MapCardAssignees
-              mine={isAssignedToMe}
-              policy={policy}
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-h-5 min-w-0 items-center gap-2">
+            <MapCardTitle
               map={map}
-              presenceData={presenceData}
-              windowStatus={windowStatus}
+              isExpandable={hasPlayersToShow}
+              isExpanded={isExpanded}
+              onToggle={() => setIsExpanded((expanded) => !expanded)}
             />
-          )}
+          </div>
+
+          <MapCardStatus
+            map={map}
+            mine={isAssignedToMe}
+            policy={policy}
+            occupancy={occupancy}
+            now={now}
+            presenceData={presenceData}
+            windowStatus={windowStatus}
+            eventEnded={eventEnded}
+          />
         </div>
 
         <div
-          className="col-start-2 row-span-2 row-start-1 flex shrink-0 items-center gap-1"
+          className="flex shrink-0 items-center gap-1"
           data-map-row-actions
           onDoubleClick={(event) => event.stopPropagation()}
         >
@@ -253,7 +246,7 @@ export const MapCard = ({
             assigned={isAssignedToMe}
           />
         )}
-      {isExpanded && playersOnMap.length > 0 && (
+      {isExpanded && hasPlayersToShow && (
         <MapCardPlayers players={playersOnMap} />
       )}
     </div>

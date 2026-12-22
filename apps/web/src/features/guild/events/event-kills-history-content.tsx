@@ -12,6 +12,7 @@ import { useShowEvent } from "@lootlog/client/main";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
 import { EventLoadError } from "./components/event-load-error";
 import { HeroTabs } from "./components/shared/hero-tabs";
+import { EventHistoryViews } from "./components/header/event-history-views";
 import { EventHeader } from "./components/header/event-header";
 import { EventKillsSkeleton } from "./event-kills-skeleton";
 import { EventKillsTable } from "./components/kills/event-kills-table";
@@ -128,7 +129,10 @@ export const EventKillsHistoryContent = ({
         {initialHeroId ? (
           <h1 className="sr-only">{t("events.kills.title")}</h1>
         ) : (
-          <EventHeader tab="kills" />
+          <>
+            <EventHeader tab="kills" />
+            <EventHistoryViews {...routeIds} value="kills" />
+          </>
         )}
         <ResultsSurface
           search={

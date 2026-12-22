@@ -21,6 +21,7 @@ import { makeEventAccess } from "#src/events/event-access";
 import { makeEventCatalogMutations } from "#src/events/catalog/event-catalog-mutations";
 import { makeEventCreation } from "#src/events/catalog/event-creation";
 import { makeEventDeletion } from "#src/events/catalog/event-deletion";
+import { makeEventMapVisits } from "#src/events/monitoring/event-map-visits";
 import { makeEventGapReads } from "#src/events/monitoring/event-gap-reads";
 import { makeEventHeroSummary } from "#src/events/kills/event-hero-summary";
 import { makeEventMapAssignments } from "#src/events/coordination/event-map-assignments";
@@ -261,6 +262,7 @@ export const eventsServicesLive = Layer.effect(
               )
               .pipe(Effect.asVoid),
         }),
+        makeEventMapVisits(database, redis, eventAccess.isHeroVisible),
       ),
       pins: makeEventsPins(makePinnedEventsPersistence(database)),
       ranking: makeEventsRanking(

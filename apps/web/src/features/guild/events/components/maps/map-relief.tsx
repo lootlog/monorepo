@@ -102,7 +102,7 @@ export function MapRelief({
     }
 
     void invalidateActivityQueries(client, guildId, eventId);
-    invalidateMapQueries(client, guildId, eventId, map.id);
+    invalidateMapQueries(client, guildId, eventId);
   };
 
   if (!assigned && !offers.length) return null;

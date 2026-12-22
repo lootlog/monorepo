@@ -7,14 +7,13 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
-import {
-  useGetActiveGapsForHero,
-  type EventOverviewResponseDto,
-  type EventMapsResponseDtoHeroNpcsItem,
+import type {
+  EventOverviewResponseDto,
+  EventMapsResponseDtoHeroNpcsItem,
 } from "@lootlog/client/main";
+import type { useMapOccupancy } from "../../hooks/queries/use-map-occupancy";
 import type { EventTimer } from "@/lib/api/event-types";
-import type { PlayerPresence } from "@/lib/gateway-client";
-import { isWindowActive, useWindowStatus } from "../../hooks/use-window-status";
+import { useWindowStatus } from "../../hooks/use-window-status";
 import { EventMapGrid } from "./event-map-grid";
 import { HeroTimerDisplay } from "../heroes/hero-timer-display";
 import type { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
@@ -26,7 +25,7 @@ export function GuardSection({
   params,
   actions,
   currentMemberId,
-  presenceData,
+  occupancy,
   timer,
   vertical,
 }: {
@@ -36,7 +35,7 @@ export function GuardSection({
   params: { guildId: string; eventId: string };
   actions: ReturnType<typeof useSelfAssignment>;
   currentMemberId?: number;
-  presenceData?: Map<string, PlayerPresence[]>;
+  occupancy: ReturnType<typeof useMapOccupancy>;
   timer?: EventTimer;
   vertical: boolean;
 }) {
@@ -45,11 +44,6 @@ export function GuardSection({
   const status = useWindowStatus(
     timer?.minSpawnTime ?? null,
     timer?.maxSpawnTime ?? null,
-  );
-
-  const { data: activeGaps = [] } = useGetActiveGapsForHero(
-    { ...params, heroId: hero.id },
-    { query: { enabled: isWindowActive(status) } },
   );
 
   const availability = getMapAssignmentAvailability({
@@ -122,13 +116,11 @@ export function GuardSection({
         maps={hero.maps}
         currentMemberId={currentMemberId}
         windowStatus={status}
-        presenceData={presenceData}
-        onSelfAssignClick={actions.assign}
-        onSelfUnassignClick={actions.leave}
+        {...occupancy}
+        actions={actions}
         assignmentDisabled={!availability.allowed}
         assignmentEnabledAt={availability.enabledAt}
         vertical={vertical}
-        activeGapsMap={new Map(activeGaps.map((gap) => [gap.mapId, gap]))}
         eventEnded={eventEnded}
       />
     </DisclosureSection>

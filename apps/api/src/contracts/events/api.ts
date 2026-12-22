@@ -57,6 +57,7 @@ import {
   UpdateKillPointRequest,
   EventTimersResponse,
   EventMapsResponse,
+  EventMapVisitsResponse,
   EventRankingResponse,
   EventListResponse,
   EventListQuery,
@@ -210,6 +211,20 @@ export class EventsGroup extends apiGroup("events")
       .annotate(
         OpenApi.Description,
         "Map assignments grouped by target. Supply heroId to fetch one visible target.",
+      ),
+    HttpApiEndpoint.get(
+      "listEventMapVisits",
+      "/guilds/:guildId/events/:eventId/map-visits",
+      {
+        params: EventPath,
+        success: EventMapVisitsResponse,
+        error: httpErrors(403, 404),
+      },
+    )
+      .annotate(OpenApi.Summary, "Get latest event map visits")
+      .annotate(
+        OpenApi.Description,
+        "The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.",
       ),
     HttpApiEndpoint.post(
       "recalculateEventPoints",

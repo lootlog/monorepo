@@ -59,9 +59,7 @@ export const EventHeaderActions = ({
           </span>
         </Button>
       )}
-      {(canManage || menu.canScore || menu.canDeleteEvent) && (
-        <EventHeaderMenu {...menu} />
-      )}
+      <EventHeaderMenu {...menu} />
     </>
   );
 };

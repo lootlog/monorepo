@@ -6,7 +6,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@lootlog/ui/components/collapsible";
-import { withNpcType, type DraftTarget } from "../../utils/event-draft";
+import {
+  withNpcType,
+  type DraftTarget,
+  type EventKind,
+} from "../../utils/event-draft";
 import { targetOptions } from "../../utils/target-policy";
 import { EventSelect } from "../shared/event-select";
 import { HeroAvatar } from "../shared/hero-avatar";
@@ -14,6 +18,7 @@ import { EventTargetMaps } from "./event-target-maps";
 
 type EventTargetRowProps = {
   guildId: string;
+  kind: EventKind;
   target: DraftTarget;
   onChange: (target: DraftTarget) => void;
   onRemove: () => void;
@@ -21,6 +26,7 @@ type EventTargetRowProps = {
 
 export function EventTargetRow({
   guildId,
+  kind,
   target,
   onChange,
   onRemove,
@@ -83,10 +89,7 @@ export function EventTargetRow({
               values={targetOptions.npcType}
               describe={(npcType) => t(`events.guard.${npcType}`)}
               onChange={(npcType) =>
-                onChange({
-                  ...target,
-                  policy: withNpcType(target.policy, npcType),
-                })
+                onChange(withNpcType(target, npcType, kind))
               }
             />
           )}

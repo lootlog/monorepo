@@ -1,35 +1,35 @@
 import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
+import type { EventMapVisitDto } from "@lootlog/client/main";
 import type { EventHeroNpc, EventMap } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
 
-export type MapStatus =
-  | "ASSIGNED_PRESENT"
-  | "ASSIGNED_ABSENT"
-  | "ASSIGNED_AFK"
-  | "ASSIGNED_UNKNOWN"
-  | "UNASSIGNED";
+export type MapOccupancy =
+  | { state: "GUARDED"; name: string }
+  | { state: "CHECKED"; name: string; at: string }
+  | { state: "EMPTY"; at?: string; afk?: string }
+  | { state: "UNKNOWN" };
 
-export const STATUS_STYLES: Record<MapStatus, { bg: string }> = {
-  ASSIGNED_PRESENT: {
-    bg: "bg-signal-ready/10",
-  },
-  ASSIGNED_ABSENT: {
-    bg: "bg-signal-timer/10",
-  },
-  ASSIGNED_AFK: {
-    bg: "bg-signal-timer/10",
-  },
-  ASSIGNED_UNKNOWN: {
-    bg: "bg-signal-timer/10",
-  },
-  UNASSIGNED: {
-    bg: "bg-signal-alert/10",
-  },
-};
+export const OCCUPANCY_BACKGROUND_CLASS: Record<MapOccupancy["state"], string> =
+  {
+    GUARDED: "bg-signal-ready/10",
+    CHECKED: "bg-signal-timer/10",
+    EMPTY: "bg-signal-alert/10",
+    UNKNOWN: "bg-muted/50",
+  };
 
-export const WINDOW_CLOSED_STYLE = {
-  bg: "bg-muted/50",
-};
+export const WINDOW_CLOSED_CLASS = "bg-muted/50";
+
+const DEFAULT_CHECK_MINUTES = 10;
+
+export type GuardPolicy = Pick<
+  EventHeroNpc,
+  | "guardMode"
+  | "npcLvl"
+  | "npcType"
+  | "minCharacterLevel"
+  | "maxCharacterLevel"
+  | "patrolFreshMinutes"
+>;
 
 export const onEventMap = (
   map: Pick<EventMap, "mapId" | "mapName">,
@@ -39,72 +39,67 @@ export const onEventMap = (
     ? player.mapId === map.mapId
     : player.mapName === map.mapName;
 
-export type GuardPolicy = Pick<
-  EventHeroNpc,
-  "guardMode" | "npcLvl" | "npcType" | "minCharacterLevel" | "maxCharacterLevel"
->;
-
-export const getMapStatus = (
-  map: EventMap,
-  presenceData?: Map<string, PlayerPresence[]>,
-  policy?: GuardPolicy,
-): MapStatus => {
-  const automatic = policy?.guardMode === "AUTOMATIC";
-
-  if (!automatic && !map.assignedMembers?.length) return "UNASSIGNED";
-
-  if (!presenceData) {
-    return "ASSIGNED_UNKNOWN";
-  }
-
-  if (presenceData.size === 0) {
-    return "ASSIGNED_ABSENT";
-  }
-
-  const candidates = automatic
-    ? presenceData.values()
-    : map.assignedMembers.map(
-        (member) => presenceData.get(member.userId) ?? [],
-      );
-
-  return getGuardPresence(map, candidates, policy);
-};
-
-export function getGuardPresence(
+export function findMapGuard(
   map: Pick<EventMap, "mapId" | "mapName">,
-  candidates: Iterable<readonly PlayerPresence[]>,
+  players: Iterable<PlayerPresence>,
   policy?: GuardPolicy,
 ) {
   const requiresLevel =
     policy?.guardMode === "AUTOMATIC" ||
     policy?.guardMode === "ACTIVE_ASSIGNED";
 
-  let afk = false;
+  let afk: PlayerPresence | undefined;
 
-  for (const players of candidates) {
-    for (const player of players) {
-      if (!onEventMap(map, player)) continue;
+  for (const player of players) {
+    if (!onEventMap(map, player)) continue;
 
-      if (
-        requiresLevel &&
-        !isGuardLevelEligible(policy, player.lvl, player.dropDestroyLevel)
-      )
-        continue;
+    if (
+      requiresLevel &&
+      !isGuardLevelEligible(policy, player.lvl, player.dropDestroyLevel)
+    )
+      continue;
 
-      if (!player.isAfk) return "ASSIGNED_PRESENT";
-      afk = true;
-    }
+    if (!player.isAfk) return player;
+    afk ??= player;
   }
 
-  if (afk) return "ASSIGNED_AFK";
-
-  return "ASSIGNED_ABSENT";
+  return afk;
 }
 
-export function isCoverageGap(status: MapStatus) {
-  return (
-    status === "UNASSIGNED" ||
-    status === "ASSIGNED_ABSENT" ||
-    status === "ASSIGNED_AFK"
-  );
+type MapOccupancyInput = {
+  map: Pick<EventMap, "mapId" | "mapName" | "assignedMembers">;
+  policy?: GuardPolicy;
+  presenceData?: Map<string, PlayerPresence[]>;
+  visit?: EventMapVisitDto;
+  now: number;
+};
+
+export function getMapOccupancy({
+  map,
+  policy,
+  presenceData,
+  visit,
+  now,
+}: MapOccupancyInput): MapOccupancy {
+  const guard =
+    presenceData &&
+    findMapGuard(map, [...presenceData.values()].flat(), policy);
+
+  if (guard && !guard.isAfk) return { state: "GUARDED", name: guard.name };
+
+  const checkedFor =
+    (policy?.patrolFreshMinutes ?? DEFAULT_CHECK_MINUTES) * 60_000;
+
+  if (visit && now - Date.parse(visit.at) < checkedFor)
+    return { state: "CHECKED", name: visit.memberName, at: visit.at };
+
+  const reservable = policy?.guardMode !== "AUTOMATIC";
+
+  if (!presenceData && !(reservable && map.assignedMembers.length === 0))
+    return { state: "UNKNOWN" };
+
+  return { state: "EMPTY", at: visit?.at, afk: guard?.name };
 }
+
+export const isMapCovered = ({ state }: MapOccupancy) =>
+  state === "GUARDED" || state === "CHECKED";

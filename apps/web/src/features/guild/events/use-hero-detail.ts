@@ -10,7 +10,6 @@ import {
   useUnassignEventMember,
   useCloseRespawnWindow,
   useClearEventHeroAssignments,
-  useGetActiveGapsForHero,
   useOpenRespawnWindow,
   useGetGuildById,
   useListEventHeroTimers,
@@ -26,8 +25,11 @@ import { ClipboardCheck, Timer } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
-import { getMapStatus } from "./components/maps/map-status";
-import { useEventPresence } from "./hooks/socket/use-event-presence";
+import { isMapCovered } from "./components/maps/map-status";
+import {
+  useMapOccupancy,
+  type ReadMapOccupancy,
+} from "./hooks/queries/use-map-occupancy";
 import {
   isWindowActive,
   useWindowStatus,
@@ -71,20 +73,18 @@ const getEventHero = (
 const getHeroMapsView = (
   hero: NonNullable<ReturnType<typeof getEventHero>>,
   windowStatus: WindowStatus,
-  presenceData: Parameters<typeof getMapStatus>[1] | undefined,
+  hasPresence: boolean,
+  occupancyOf: ReadMapOccupancy,
 ) => {
   const allMaps = [
     ...hero.locations.flatMap((location) => location.maps),
     ...hero.maps,
   ];
 
-  const canShowCoverageCount =
-    isWindowActive(windowStatus) && presenceData !== undefined;
+  const canShowCoverageCount = isWindowActive(windowStatus) && hasPresence;
 
   const coveredMapsCount = canShowCoverageCount
-    ? allMaps.filter(
-        (map) => getMapStatus(map, presenceData, hero) === "ASSIGNED_PRESENT",
-      ).length
+    ? allMaps.filter((map) => isMapCovered(occupancyOf(map, hero))).length
     : 0;
 
   const assignedMembers = allMaps.flatMap((map) => map.assignedMembers);
@@ -121,16 +121,6 @@ const getSettlementErrorKey = (message: string) =>
   Object.entries(SETTLEMENT_ERROR_KEYS).find(([reason]) =>
     message.includes(reason),
   )?.[1] ?? "events.respawn.closeError";
-
-const getHeroRouteAvailability = (
-  guildId: string | undefined,
-  eventId: string | undefined,
-  heroId: string | undefined,
-) => ({
-  hasGuildId: Boolean(guildId),
-  hasEventRouteParams: Boolean(guildId && eventId),
-  hasHeroRouteParams: Boolean(guildId && eventId && heroId),
-});
 
 const canLoadHeroTimers = (
   hasEventRouteParams: boolean,
@@ -193,8 +183,8 @@ export const useHeroDetail = () => {
 
   const queryClient = useQueryClient();
 
-  const { hasGuildId, hasEventRouteParams, hasHeroRouteParams } =
-    getHeroRouteAvailability(guildId, eventId, heroId);
+  const hasGuildId = Boolean(guildId);
+  const hasEventRouteParams = Boolean(guildId && eventId);
 
   const { data: guild } = useGetGuildById(
     {
@@ -226,7 +216,6 @@ export const useHeroDetail = () => {
           queryClient,
           variables.pathParams.guildId,
           variables.pathParams.eventId,
-          variables.pathParams.mapId,
         );
       },
     },
@@ -239,7 +228,6 @@ export const useHeroDetail = () => {
           queryClient,
           variables.pathParams.guildId,
           variables.pathParams.eventId,
-          variables.pathParams.mapId,
         );
       },
     },
@@ -295,23 +283,12 @@ export const useHeroDetail = () => {
     },
   );
 
-  const { presenceData } = useEventPresence({
-    guildId: guild?.id,
+  const occupancy = useMapOccupancy({
+    guildId: queryGuildId,
+    eventId: queryEventId,
+    presenceGuildId: guild?.id,
     world: event?.world,
   });
-
-  const { data: activeGaps = [] } = useGetActiveGapsForHero(
-    {
-      guildId: queryGuildId,
-      eventId: queryEventId,
-      heroId: queryHeroId,
-    },
-    {
-      query: {
-        enabled: hasHeroRouteParams,
-      },
-    },
-  );
 
   const { data: rankings = [] } = useListEventRanking(
     {
@@ -363,8 +340,6 @@ export const useHeroDetail = () => {
     eventId: queryEventId,
     heroId: queryHeroId,
   });
-
-  const activeGapsMap = new Map(activeGaps.map((gap) => [gap.mapId, gap]));
 
   const hero = getEventHero(event, eventMaps, heroId);
 
@@ -421,7 +396,12 @@ export const useHeroDetail = () => {
     canShowCoverageCount,
     coveredMapsCount,
     uniqueMembers,
-  } = getHeroMapsView(hero, windowStatus, presenceData);
+  } = getHeroMapsView(
+    hero,
+    windowStatus,
+    occupancy.presenceData !== undefined,
+    occupancy.occupancyOf,
+  );
 
   const respawnAction = getRespawnActionView(Boolean(heroTimer?.windowId), t);
   const RespawnActionIcon = respawnAction.Icon;
@@ -603,16 +583,14 @@ export const useHeroDetail = () => {
     uniqueMembers,
     pendingAssignmentCount: pendingAssignmentCount + selfAssignment.pending,
     setMapManageOpen,
-    handleSelfAssignClick: selfAssignment.assign,
-    handleSelfUnassignClick: selfAssignment.leave,
+    selfAssignment,
     handleManageClick,
     currentMember,
-    presenceData,
+    occupancy,
     presenceGuildId: guild?.id,
     assignmentAllowed,
     assignmentEnabledAt,
     assignmentDisabledMessage,
-    activeGapsMap,
     queryGuildId,
     queryEventId,
     rankings,

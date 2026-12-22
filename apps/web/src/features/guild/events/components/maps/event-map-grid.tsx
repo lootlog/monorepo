@@ -1,3 +1,5 @@
+import { partition } from "es-toolkit/array";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LocationSection } from "./location-section";
 import { MapPin } from "lucide-react";
@@ -7,7 +9,9 @@ import { canJoinEvent, canManageAssignments } from "../../utils/event-access";
 import type { EventMap, EventMapLocation } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
 import type { WindowStatus } from "../../hooks/use-window-status";
-import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
+import type { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
+import type { ReadMapOccupancy } from "../../hooks/queries/use-map-occupancy";
+import { MapSelectionBar } from "./map-selection-bar";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 
@@ -19,8 +23,9 @@ interface EventMapGridProps {
   policy?: GuardPolicy;
   locations?: EventMapLocation[];
   maps: EventMap[];
-  onSelfAssignClick?: (mapId: string) => void | Promise<void>;
-  onSelfUnassignClick?: (mapId: string) => void | Promise<void>;
+  actions: Pick<ReturnType<typeof useSelfAssignment>, "assign" | "leave">;
+  now: number;
+  occupancyOf: ReadMapOccupancy;
   onManageClick?: (mapId: string) => void;
   currentMemberId?: number;
   presenceData?: Map<string, PlayerPresence[]>;
@@ -29,7 +34,6 @@ interface EventMapGridProps {
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
   windowStatus?: WindowStatus;
-  activeGapsMap?: Map<string, CoverageGap>;
   vertical?: boolean;
   eventEnded?: boolean;
 }
@@ -39,8 +43,9 @@ export const EventMapGrid = ({
   locations = [],
   policy,
   maps,
-  onSelfAssignClick,
-  onSelfUnassignClick,
+  actions,
+  now,
+  occupancyOf,
   onManageClick,
   currentMemberId,
   presenceData,
@@ -49,11 +54,15 @@ export const EventMapGrid = ({
   assignmentEnabledAt,
   assignmentDisabledMessage,
   windowStatus = "OPEN",
-  activeGapsMap,
   vertical = false,
   eventEnded = false,
 }: EventMapGridProps) => {
   const { t } = useTranslation();
+  const [selection, setSelection] = useState<ReadonlySet<string>>(new Set());
+
+  const [bulkAction, setBulkAction] = useState<"assign" | "unassign" | null>(
+    null,
+  );
 
   const canManage =
     !eventEnded &&
@@ -66,11 +75,35 @@ export const EventMapGrid = ({
     policy?.guardMode !== "AUTOMATIC" &&
     canJoinEvent(accessPolicy);
 
-  const totalMaps =
-    locations.reduce((sum, location) => sum + location.maps.length, 0) +
-    maps.length;
+  const allMaps = [...locations.flatMap((location) => location.maps), ...maps];
 
-  if (totalMaps === 0) {
+  const selected = canJoin
+    ? allMaps.filter((map) => selection.has(map.id))
+    : [];
+
+  const [mine, others] = partition(selected, (map) =>
+    map.assignedMembers.some((member) => member.id === currentMemberId),
+  );
+
+  const select = (mapIds: readonly string[], isSelected: boolean) =>
+    setSelection((current) =>
+      isSelected
+        ? new Set([...current, ...mapIds])
+        : new Set([...current].filter((id) => !mapIds.includes(id))),
+    );
+
+  const changeSelected = async (action: "assign" | "unassign") => {
+    setBulkAction(action);
+
+    const failed = await (action === "assign"
+      ? actions.assign(others.map((map) => map.id))
+      : actions.leave(mine.map((map) => map.id)));
+
+    setBulkAction(null);
+    setSelection(new Set(failed));
+  };
+
+  if (allMaps.length === 0) {
     return <EmptyState compact icon={MapPin} title={t("events.maps.noMaps")} />;
   }
 
@@ -80,16 +113,19 @@ export const EventMapGrid = ({
     canJoin,
     currentMemberId,
     presenceData,
-    actionsDisabled,
+    actionsDisabled: actionsDisabled || bulkAction !== null,
     assignmentDisabled,
     assignmentEnabledAt,
     assignmentDisabledMessage,
     windowStatus,
-    activeGapsMap,
+    now,
+    occupancyOf,
+    selection,
+    onSelect: select,
     vertical,
     eventEnded,
-    onSelfAssignClick,
-    onSelfUnassignClick,
+    onSelfAssignClick: (mapId: string) => actions.assign([mapId]),
+    onSelfUnassignClick: (mapId: string) => actions.leave([mapId]),
     onManageClick,
   };
 
@@ -113,6 +149,16 @@ export const EventMapGrid = ({
           isUngrouped
         />
       )}
+      <MapSelectionBar
+        selectedCount={selected.length}
+        joinableCount={others.length}
+        leavableCount={mine.length}
+        joinDisabled={assignmentDisabled || actionsDisabled === true}
+        pendingAction={bulkAction}
+        onJoin={() => void changeSelected("assign")}
+        onLeave={() => void changeSelected("unassign")}
+        onClear={() => setSelection(new Set())}
+      />
     </div>
   );
 };

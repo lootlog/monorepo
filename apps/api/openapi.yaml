@@ -10039,6 +10039,69 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Map assignments grouped by target. Supply heroId to fetch one visible target.
       summary: Get event maps
+  /guilds/{guildId}/events/{eventId}/map-visits:
+    get:
+      tags:
+        - events
+      operationId: listEventMapVisits
+      parameters:
+        - name: eventId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: guildId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventMapVisitDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+      summary: Get latest event map visits
   /guilds/{guildId}/events/{eventId}/recalculate-points:
     post:
       tags:
@@ -23942,6 +24005,27 @@ components:
           maximum: 9007199254740991
       required:
         - memberId
+      additionalProperties: false
+    EventMapVisitDto:
+      type: object
+      properties:
+        mapId:
+          type: string
+          description: Event map id, as in `listEventMaps`.
+        memberId:
+          type: number
+        memberName:
+          type: string
+        at:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+          description: When the Member was last active on the map. Equals the response time while the Member is still there.
+      required:
+        - mapId
+        - memberId
+        - memberName
+        - at
       additionalProperties: false
     EventMapsResponseDto:
       type: object

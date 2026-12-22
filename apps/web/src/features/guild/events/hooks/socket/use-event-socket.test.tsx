@@ -9,8 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  getGetActiveGapForMapQueryKey,
-  getGetActiveGapsForHeroQueryKey,
+  getListEventMapVisitsQueryKey,
   getListEventMapsQueryKey,
   getShowEventQueryKey,
 } from "@lootlog/client/main";
@@ -22,14 +21,6 @@ const routeScope = { guildId: "guild-alias", eventId: "event-1" };
 const mapsKey = getListEventMapsQueryKey(routeScope);
 
 const overviewKey = getShowEventQueryKey(routeScope);
-
-type EventScope = { guildId: string; eventId: string };
-
-const mapGapKey = (scope: EventScope) =>
-  getGetActiveGapForMapQueryKey({
-    ...scope,
-    mapId: "map-1",
-  });
 
 function pendingRead<T>() {
   const complete = vi.fn<(response: T) => void>();
@@ -79,8 +70,8 @@ describe("useEventSocket", () => {
   });
 
   it.each([
-    ["event.map-status-updated", undefined, mapGapKey],
-    ["event.map-status-updated", "presence", mapGapKey],
+    ["event.map-status-updated", undefined, getListEventMapVisitsQueryKey],
+    ["event.map-status-updated", "presence", getListEventMapVisitsQueryKey],
     ["event.hero-killed", undefined, getShowEventQueryKey],
     ["event.respawn-window-opened", undefined, getListEventMapsQueryKey],
     ["event.respawn-window-closed", undefined, getListEventMapsQueryKey],
@@ -132,7 +123,9 @@ describe("useEventSocket", () => {
     (payload) => {
       const { gateway, queryClient } = setup();
       queryClient.setQueryData(mapsKey, { heroNpcs: [] });
-      queryClient.setQueryData(mapGapKey(routeScope), { items: [] });
+      queryClient.setQueryData(getListEventMapVisitsQueryKey(routeScope), {
+        items: [],
+      });
 
       act(() =>
         gateway.deliver({
@@ -147,18 +140,16 @@ describe("useEventSocket", () => {
 
       expect(queryClient.getQueryState(mapsKey)?.isInvalidated).toBe(false);
       expect(
-        queryClient.getQueryState(mapGapKey(routeScope))?.isInvalidated,
+        queryClient.getQueryState(getListEventMapVisitsQueryKey(routeScope))
+          ?.isInvalidated,
       ).toBe(false);
     },
   );
 
-  it("does not restore a closed gap from an initial read overtaken by presence", async () => {
+  it("does not restore an old visit from an initial read overtaken by presence", async () => {
     const { gateway, queryClient } = setup();
 
-    const queryKey = getGetActiveGapsForHeroQueryKey({
-      ...routeScope,
-      heroId: "hero-1",
-    });
+    const queryKey = getListEventMapVisitsQueryKey(routeScope);
 
     const initial = pendingRead<string[]>();
 
@@ -186,7 +177,7 @@ describe("useEventSocket", () => {
           },
         },
       });
-      initial.complete(["closed-gap"]);
+      initial.complete(["old-visit"]);
     });
     expect(queryClient.getQueryData(queryKey)).toEqual([]);
   });

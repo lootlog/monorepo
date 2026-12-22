@@ -29,7 +29,6 @@ import {
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { MemberAssignmentModal } from "./components/dialogs/member-assignment-modal";
 import { MapCard } from "./components/maps/map-card";
-import { STATUS_STYLES } from "./components/maps/map-status";
 import { useHeroDetail } from "./use-hero-detail";
 
 await initializeTestTranslations();
@@ -161,13 +160,14 @@ async function renderHero(component?: typeof HeroDetail) {
           <>
             <MapCard
               map={map}
-              status="UNASSIGNED"
-              style={STATUS_STYLES.UNASSIGNED}
+              windowStatus="OPEN"
+              occupancy={{ state: "EMPTY" }}
+              now={0}
               canManage={false}
               canJoin
               assignmentDisabled={!detail.assignmentAllowed}
               assignmentEnabledAt={detail.assignmentEnabledAt}
-              onSelfAssignClick={detail.handleSelfAssignClick}
+              onSelfAssignClick={(id) => detail.selfAssignment.assign([id])}
             />
             <button onClick={() => detail.handleManageClick(map.id)}>
               Select member

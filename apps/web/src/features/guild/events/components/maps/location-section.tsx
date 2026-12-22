@@ -6,10 +6,12 @@ import {
   isWindowActive,
   type WindowStatus,
 } from "../../hooks/use-window-status";
-import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main";
+import { Checkbox } from "@lootlog/ui/components/checkbox";
+import { useTranslation } from "react-i18next";
+import type { ReadMapOccupancy } from "../../hooks/queries/use-map-occupancy";
 import { MapCard } from "./map-card";
 import { getCoveredMapsColorClassName } from "../../utils/get-map-coverage-color-class-name";
-import { type GuardPolicy, getMapStatus, STATUS_STYLES } from "./map-status";
+import { isMapCovered, type GuardPolicy } from "./map-status";
 
 interface LocationSectionProps {
   policy?: GuardPolicy;
@@ -24,11 +26,14 @@ interface LocationSectionProps {
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
   windowStatus: WindowStatus;
-  activeGapsMap?: Map<string, CoverageGap>;
+  now: number;
+  occupancyOf: ReadMapOccupancy;
+  selection: ReadonlySet<string>;
+  onSelect: (mapIds: readonly string[], selected: boolean) => void;
   vertical: boolean;
   eventEnded?: boolean;
-  onSelfAssignClick?: (mapId: string) => void | Promise<void>;
-  onSelfUnassignClick?: (mapId: string) => void | Promise<void>;
+  onSelfAssignClick?: (mapId: string) => Promise<readonly string[]>;
+  onSelfUnassignClick?: (mapId: string) => Promise<readonly string[]>;
   onManageClick?: (mapId: string) => void;
   isUngrouped?: boolean;
 }
@@ -46,7 +51,10 @@ export const LocationSection = ({
   assignmentEnabledAt = null,
   assignmentDisabledMessage,
   windowStatus,
-  activeGapsMap,
+  now,
+  occupancyOf,
+  selection,
+  onSelect,
   vertical,
   eventEnded,
   onSelfAssignClick,
@@ -54,11 +62,13 @@ export const LocationSection = ({
   onManageClick,
   isUngrouped = false,
 }: LocationSectionProps) => {
+  const { t } = useTranslation();
+
   if (maps.length === 0) return null;
 
   const statuses = maps.map((map) => ({
     map,
-    status: getMapStatus(map, presenceData, policy),
+    occupancy: occupancyOf(map, policy),
   }));
 
   const canShowSignup =
@@ -66,33 +76,33 @@ export const LocationSection = ({
     !assignmentDisabled ||
     assignmentEnabledAt !== null;
 
-  const rows = statuses.map(({ map, status }) => {
-    const style = STATUS_STYLES[status];
+  const isJoinable = (map: EventMap) =>
+    canJoin && (canShowSignup || map.assignedMembers.length > 0);
 
-    return (
-      <MapCard
-        policy={policy}
-        key={map.id}
-        map={map}
-        status={status}
-        style={style}
-        canManage={canManage && canShowSignup}
-        canJoin={canJoin && (canShowSignup || map.assignedMembers.length > 0)}
-        currentMemberId={currentMemberId}
-        presenceData={presenceData}
-        actionsDisabled={actionsDisabled}
-        assignmentDisabled={assignmentDisabled}
-        assignmentEnabledAt={assignmentEnabledAt}
-        assignmentDisabledMessage={assignmentDisabledMessage}
-        onSelfAssignClick={onSelfAssignClick}
-        onSelfUnassignClick={onSelfUnassignClick}
-        onManageClick={onManageClick}
-        windowStatus={windowStatus}
-        eventEnded={eventEnded}
-        activeGap={activeGapsMap?.get(map.id)}
-      />
-    );
-  });
+  const rows = statuses.map(({ map, occupancy }) => (
+    <MapCard
+      policy={policy}
+      key={map.id}
+      map={map}
+      occupancy={occupancy}
+      now={now}
+      selected={selection.has(map.id)}
+      onSelectedChange={(mapId, selected) => onSelect([mapId], selected)}
+      canManage={canManage && canShowSignup}
+      canJoin={isJoinable(map)}
+      currentMemberId={currentMemberId}
+      presenceData={presenceData}
+      actionsDisabled={actionsDisabled}
+      assignmentDisabled={assignmentDisabled}
+      assignmentEnabledAt={assignmentEnabledAt}
+      assignmentDisabledMessage={assignmentDisabledMessage}
+      onSelfAssignClick={onSelfAssignClick}
+      onSelfUnassignClick={onSelfUnassignClick}
+      onManageClick={onManageClick}
+      windowStatus={windowStatus}
+      eventEnded={eventEnded}
+    />
+  ));
 
   const layout = cn(
     "divide-y divide-border/70",
@@ -106,13 +116,28 @@ export const LocationSection = ({
   const canShowCoverageCount =
     isWindowActive(windowStatus) && presenceData !== undefined;
 
-  const coveredCount = canShowCoverageCount
-    ? statuses.filter(({ status }) => status === "ASSIGNED_PRESENT").length
-    : 0;
+  const coveredCount = statuses.filter(({ occupancy }) =>
+    isMapCovered(occupancy),
+  ).length;
+
+  const selectableIds = maps.filter(isJoinable).map((map) => map.id);
+  const selectedCount = selectableIds.filter((id) => selection.has(id)).length;
+  const allSelected = selectedCount === selectableIds.length;
 
   return (
     <DisclosureSection
       level="group"
+      leading={
+        selectableIds.length > 0 && (
+          <Checkbox
+            aria-label={t("events.maps.selection.location", { name: title })}
+            checked={allSelected}
+            indeterminate={selectedCount > 0 && !allSelected}
+            disabled={actionsDisabled}
+            onCheckedChange={(checked) => onSelect(selectableIds, checked)}
+          />
+        )
+      }
       title={
         <span className={cn(isUngrouped && "text-muted-foreground")}>
           {title}
