@@ -1,7 +1,5 @@
 {
   "atlas": {
-    "overview": "Obstawa na wszystkich mapach",
-    "gaps": "Luki w obstawie · {{missing}}/{{count}}",
     "livePositions": "Pokaż pozycje uczestników",
     "lastCircuit": "Ostatni pełny obchód · {{minutes}} min temu",
     "oldest": "Najdawniej odwiedzone",
@@ -1013,6 +1011,10 @@
     "active": "Otwarte",
     "openWindow": "Okno otwarte",
     "gaps": "Brak obstawy",
+    "openGaps_one": "{{count}} mapa bez obstawy w otwartych oknach",
+    "openGaps_few": "{{count}} mapy bez obstawy w otwartych oknach",
+    "openGaps_many": "{{count}} map bez obstawy w otwartych oknach",
+    "openGaps_other": "{{count}} mapy bez obstawy w otwartych oknach",
     "afk": "AFK",
     "free": "Wolne",
     "all": "Wszystkie",

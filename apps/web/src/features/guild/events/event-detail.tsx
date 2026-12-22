@@ -1,4 +1,4 @@
-import { EventAtlas } from "./components/maps/event-atlas";
+import { EventGapsLink } from "./components/maps/event-gaps-link";
 import { EventLoadError } from "./components/event-load-error";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
@@ -156,16 +156,12 @@ export const EventDetail = () => {
 
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <EventHeader tab="overview" />
-        {heroes.some(
-          (h) => h.maps.length || h.locations.some((l) => l.maps.length),
-        ) && (
-          <EventAtlas
-            guildId={queryGuildId}
-            eventId={queryEventId}
-            heroes={heroes}
-            world={event.world}
-          />
-        )}
+        <EventGapsLink
+          guildId={queryGuildId}
+          eventId={queryEventId}
+          world={event.world}
+          rows={rows}
+        />
         <div className="min-w-0">
           {mapsError && (
             <QueryErrorNotice
