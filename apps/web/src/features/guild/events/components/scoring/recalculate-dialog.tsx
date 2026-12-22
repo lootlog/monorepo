@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
 import { Dialog } from "@lootlog/ui/components/dialog";
 import { Label } from "@lootlog/ui/components/label";
-import { Input } from "@lootlog/ui/components/input";
+import { EventDateTimePicker } from "../shared/event-date-time-picker";
 import { toast } from "@lootlog/ui/lib/toast";
 import { RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +30,7 @@ export function RecalculateDialog({
   disabled: boolean;
 }) {
   const { t } = useTranslation();
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState({ heroId: "", from: "", to: "" });
   const client = useQueryClient();
@@ -47,6 +48,8 @@ export function RecalculateDialog({
   const targets = new Map(
     event.heroNpcs.map((hero) => [hero.id, hero.npcName]),
   );
+
+  const invalidRange = Boolean(scope.to && scope.from >= scope.to);
 
   const submit = async () => {
     const previewId = result?.previewId;
@@ -113,19 +116,30 @@ export function RecalculateDialog({
                 onChange={(heroId) => change({ ...scope, heroId })}
               />
               {(["from", "to"] as const).map((field) => (
-                <Label key={field}>
-                  {t(`events.review.${field}`)}
-                  <Input
-                    type="datetime-local"
+                <div key={field} className="space-y-2">
+                  <Label htmlFor={id + field}>
+                    {t(`events.review.${field}`)}
+                  </Label>
+                  <EventDateTimePicker
+                    id={id + field}
                     value={scope[field]}
-                    onChange={(e) =>
-                      change({ ...scope, [field]: e.target.value })
-                    }
+                    aria-invalid={invalidRange}
+                    aria-describedby={invalidRange ? id : undefined}
+                    onChange={(value) => change({ ...scope, [field]: value })}
                   />
-                </Label>
+                </div>
               ))}
+              {invalidRange && (
+                <p className="text-sm text-destructive" id={id} role="alert">
+                  {t("events.settings.endDateMustBeAfterStart")}
+                </p>
+              )}
             </fieldset>
-            {mutation.isError && <p role="alert">{t("events.review.stale")}</p>}
+            {mutation.isError && (
+              <p className="text-sm text-destructive" role="alert">
+                {t("events.review.stale")}
+              </p>
+            )}
             {result?.changes && (
               <>
                 <h3 className="text-sm font-semibold">
@@ -137,7 +151,7 @@ export function RecalculateDialog({
                     className="flex justify-between gap-3 text-sm"
                   >
                     <span>{names.get(row.memberId) ?? row.memberId}</span>
-                    <span className="tabular-nums">
+                    <span className="shrink-0 tabular-nums">
                       {formatPoints(row.before)} → {formatPoints(row.after)} (
                       {formatPoints(row.after - row.before)})
                     </span>
@@ -151,7 +165,7 @@ export function RecalculateDialog({
             onCancel={() => setOpen(false)}
             isPending={mutation.isPending}
             confirmDisabled={
-              Boolean(scope.to && scope.from >= scope.to) ||
+              invalidRange ||
               Boolean(result?.previewId && !result.changes?.length)
             }
             onConfirm={submit}

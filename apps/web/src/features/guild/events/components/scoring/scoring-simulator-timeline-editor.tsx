@@ -127,9 +127,8 @@ export const ScoringSimulatorTimelineEditor = ({
               />
               <Button
                 type="button"
-                variant="ghost"
+                variant="ghost-destructive"
                 size="icon"
-                className="text-muted-foreground"
                 onClick={() =>
                   onChange({
                     ...timeline,
@@ -174,9 +173,9 @@ export const ScoringSimulatorTimelineEditor = ({
                 ))}
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="ghost-destructive"
                   size="icon"
-                  className="col-start-2 row-span-2 row-start-1 text-muted-foreground @[19rem]/timeline:col-auto @[19rem]/timeline:row-auto"
+                  className="col-start-2 row-span-2 row-start-1 @[19rem]/timeline:col-auto @[19rem]/timeline:row-auto"
                   onClick={() =>
                     updateParticipant(participant.id, (current) => ({
                       ...current,

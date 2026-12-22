@@ -19,7 +19,9 @@ import { PeriodFilter } from "../shared/period-filter";
 import { useRankingScope } from "../../hooks/use-ranking-scope";
 import { downloadEventCsv } from "../../utils/event-csv";
 import { formatPoints } from "../../utils/format-points";
-import { EventRankingSkeleton } from "../../event-ranking-skeleton";
+import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
+import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { FilterBar } from "@/components/common/filter-bar";
 
 type Props = {
   routeParams: { guildId: string; eventId: string };
@@ -70,7 +72,38 @@ export function PeriodActivity({
     ]);
 
   return (
-    <>
+    <div className="min-w-0">
+      <FilterBar
+        search={
+          event.heroNpcs.length > 1 && (
+            <HeroTabs
+              placement="page"
+              heroes={event.heroNpcs}
+              includeAll
+              value={heroId}
+              onValueChange={setHeroId}
+            />
+          )
+        }
+      >
+        <PeriodFilter event={event} scope={scope} />
+        {scope.previous && (
+          <Button
+            variant="chip"
+            aria-pressed={compare}
+            onClick={() => setCompare(!compare)}
+          >
+            {t("events.statistics.compare")}
+          </Button>
+        )}
+        <Button
+          variant="chip"
+          aria-expanded={heatmap}
+          onClick={() => setHeatmap(!heatmap)}
+        >
+          {t("events.statistics.heatmap")}
+        </Button>
+      </FilterBar>
       <BandSection
         id="statistics-period"
         title={t("events.statistics.period")}
@@ -86,34 +119,8 @@ export function PeriodActivity({
           </Button>
         }
       >
-        <div className="flex flex-wrap gap-3 items-end p-3">
-          <PeriodFilter event={event} scope={scope} />
-          {scope.previous && (
-            <Button
-              variant="chip"
-              aria-pressed={compare}
-              onClick={() => setCompare(!compare)}
-            >
-              {t("events.statistics.compare")}
-            </Button>
-          )}
-          <Button
-            variant="chip"
-            aria-expanded={heatmap}
-            onClick={() => setHeatmap(!heatmap)}
-          >
-            {t("events.statistics.heatmap")}
-          </Button>
-        </div>
-        <HeroTabs
-          placement="page"
-          heroes={event.heroNpcs}
-          includeAll
-          value={heroId}
-          onValueChange={setHeroId}
-        />
         {ranking.isLoading ? (
-          <EventRankingSkeleton />
+          <CardListSkeleton rows={5} card={<ListTileSkeleton media="none" />} />
         ) : ranking.error ? (
           <QueryErrorNotice
             message={t("events.ranking.error")}
@@ -121,7 +128,7 @@ export function PeriodActivity({
           />
         ) : (
           <>
-            <div className="flex flex-wrap gap-4 border-b p-3 text-sm font-medium">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 border-b p-3 text-sm font-medium tabular-nums sm:px-4">
               <span>
                 {t("events.participants.title")} · {rows.length}
               </span>
@@ -154,9 +161,10 @@ export function PeriodActivity({
             {(expanded ? rows : rows.slice(0, 5)).map((row) => (
               <div
                 key={row.id}
-                className="grid items-center gap-2 border-b px-3 py-3 text-sm sm:grid-cols-2 xl:grid-cols-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-4"
               >
                 <ChevronLink
+                  className="min-w-0"
                   render={
                     <Link
                       to="/$guildId/events/$eventId/members/$memberId"
@@ -164,23 +172,26 @@ export function PeriodActivity({
                     />
                   }
                 >
-                  {row.name}
+                  <span className="truncate">{row.name}</span>
                 </ChevronLink>
-                <span>
+                <span className="max-xl:text-right max-xl:font-semibold">
                   {t("events.statistics.points", {
                     points: formatPoints(row.points),
                   })}
                 </span>
-                <span>
+                <span className="max-xl:text-xs max-xl:text-muted-foreground">
                   {t("events.statistics.shifts")} · {row.shifts}
                 </span>
-                <span>{formatDuration(row.seconds, "human")}</span>
+                <span className="max-xl:text-right max-xl:text-xs max-xl:text-muted-foreground">
+                  {formatDuration(row.seconds, "human")}
+                </span>
               </div>
             ))}
             {rows.length > 5 && (
               <Button
+                size="sm"
                 variant="outline"
-                className="m-3"
+                className="m-3 sm:mx-4"
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
               >
@@ -200,6 +211,6 @@ export function PeriodActivity({
         target={selected?.npcName}
         query={{ heroId, ...scope.bounds }}
       />
-    </>
+    </div>
   );
 }

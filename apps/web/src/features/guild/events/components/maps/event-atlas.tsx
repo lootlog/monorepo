@@ -8,7 +8,8 @@ import {
 } from "@lootlog/client/main";
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import { WorldAtlas } from "@lootlog/ui/components/world-atlas";
-import { Button } from "@lootlog/ui/components/button";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
+import { EventSelect } from "../shared/event-select";
 import type { EventHeroNpc } from "@/lib/api/event-types";
 import { useEventPresence } from "../../hooks/socket/use-event-presence";
 import { getMapStatus, isCoverageGap } from "./map-status";
@@ -56,11 +57,7 @@ export function EventAtlas({
       })
     : [];
 
-  const grouped = new Map(
-    Object.values(groupBy(targets, (row) => row.map.mapId)).flatMap((rows) =>
-      rows[0] ? [[rows[0].map.mapId, rows] as const] : [],
-    ),
-  );
+  const grouped = groupBy(targets, (row) => row.map.mapId);
 
   const gaps = new Set(
     targets
@@ -69,8 +66,8 @@ export function EventAtlas({
   );
 
   const status = new Map(
-    Array.from(grouped, ([id, rows]) => [
-      id,
+    Object.entries(grouped).map(([id, rows]) => [
+      Number(id),
       rows.length === 1
         ? t(`events.atlas.${rows[0]?.state}`)
         : t("events.atlas.gaps", {
@@ -81,7 +78,7 @@ export function EventAtlas({
   );
 
   const active =
-    selected !== undefined && grouped.has(selected)
+    selected !== undefined && grouped[selected]
       ? selected
       : (gaps.values().next().value ?? targets[0]?.map.mapId);
 
@@ -96,12 +93,14 @@ export function EventAtlas({
       {open && (
         <>
           {atlas.isError ? (
-            <Button variant="outline" onClick={() => void atlas.refetch()}>
-              {t("events.atlas.retry")}
-            </Button>
+            <QueryErrorNotice
+              message={t("events.maps.error")}
+              onRetry={() => void atlas.refetch()}
+              isRetrying={atlas.isFetching}
+            />
           ) : (
             <WorldAtlas
-              areas={atlas.data?.filter((area) => grouped.has(area.mapId))}
+              areas={atlas.data?.filter((area) => grouped[area.mapId])}
               status={status}
               gaps={gaps}
               onSelect={select}
@@ -109,22 +108,27 @@ export function EventAtlas({
             />
           )}
           <div className="flex flex-wrap items-center gap-2 p-3 text-sm">
-            <select
-              aria-label={t("events.atlas.overview")}
-              value={active}
-              onChange={(e) => select(Number(e.currentTarget.value))}
-              className="focus-ring h-8 max-w-full rounded-md border bg-background px-2"
-            >
-              {Array.from(grouped, ([id, rows]) => (
-                <option key={id} value={id}>
-                  {rows[0]?.map.mapName} · {status.get(id)}
-                </option>
-              ))}
-            </select>
+            {active !== undefined && (
+              <EventSelect
+                hideLabel
+                className="flex-auto basis-64"
+                label={t("events.atlas.overview")}
+                value={String(active)}
+                values={Object.keys(grouped)}
+                onChange={(value) => select(Number(value))}
+                describe={(value) => {
+                  const id = Number(value);
+
+                  return [grouped[id]?.[0]?.map.mapName, status.get(id)].join(
+                    " · ",
+                  );
+                }}
+              />
+            )}
             {active !== undefined &&
-              grouped.get(active)?.map(({ hero, state }) => (
+              grouped[active]?.map(({ hero, state }) => (
                 <Link
-                  className="focus-ring rounded-md underline underline-offset-4"
+                  className="focus-ring wrap-anywhere underline underline-offset-4"
                   key={hero.id}
                   to="/$guildId/events/$eventId/heroes/$heroId"
                   params={{ guildId, eventId, heroId: hero.id }}

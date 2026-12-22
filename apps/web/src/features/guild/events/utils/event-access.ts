@@ -1,8 +1,14 @@
+import { isEventPublished } from "./event-activity";
 import {
   AccessRequirement,
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
+
+export const getEventOperationPolicy = (
+  policy: AccessPolicy | undefined,
+  status: string | undefined,
+) => (isEventPublished(status) ? policy : undefined);
 
 export const canManageEvent = (accessPolicy: AccessPolicy | undefined) =>
   accessPolicy?.allowsAny(AccessRequirement.MANAGE_EVENTS) ?? false;
@@ -34,11 +40,6 @@ export const canUpdateSharedTimer = (policy: AccessPolicy | undefined) =>
     (policy?.allows(Capability.LOOTLOG_TIMERS_WRITE) &&
       policy.allows(Capability.LOOTLOG_TIMERS_RESET)),
   );
-
-export const canOperateWindow = (
-  policy: AccessPolicy | undefined,
-  timer: { windowId?: string | null } | undefined,
-) => (timer?.windowId ? canSettleWindows(policy) : canManageWindows(policy));
 
 export const canReadMemberActivity = (
   policy: AccessPolicy | undefined,

@@ -52,7 +52,7 @@ export const KillMapsTimelineTable = ({
       id: "id",
       header: t("events.killDetail.mapCoverage.columns.id"),
       cell: ({ row }) => (
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           #{row.original.numericMapId}
         </span>
       ),
@@ -74,8 +74,7 @@ export const KillMapsTimelineTable = ({
           <div className="min-w-0">
             <span
               id={`map-${map.mapId}-summary`}
-              className="block truncate text-sm font-medium"
-              title={map.mapName}
+              className="block whitespace-normal wrap-anywhere text-sm font-medium"
             >
               {map.mapName}
             </span>
@@ -192,7 +191,7 @@ export const KillMapsTimelineTable = ({
         ))}
       </colgroup>
       <TableHeader
-        className={cn(PAGE_STICKY_TABLE_HEADER_CLASS, isNarrow && "sr-only")}
+        className={isNarrow ? "sr-only" : PAGE_STICKY_TABLE_HEADER_CLASS}
       >
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow key={headerGroup.id} className="border-b-1! border-border">

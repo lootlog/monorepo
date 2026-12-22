@@ -1,4 +1,4 @@
-import { isEventTemplate } from "../../utils/event-activity";
+import { isEventPublished, isEventTemplate } from "../../utils/event-activity";
 import {
   DETAIL_BAR_BUTTON,
   DETAIL_BAR_ICON_BUTTON,
@@ -74,18 +74,20 @@ export const EventHeaderActions = ({
   isDeletePending,
 }: EventHeaderActionsProps) => (
   <>
-    <Button
-      {...DETAIL_BAR_BUTTON}
-      loading={isPinPending(event.id)}
-      aria-pressed={eventIsPinned}
-      data-active={eventIsPinned || undefined}
-      disabled={!eventId || !isEventActive || isPinPending(event.id)}
-      title={pinActionLabel}
-      onClick={() => togglePin(event)}
-    >
-      <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
-      {t(eventIsPinned ? "events.unpinEvent" : "events.pinEvent")}
-    </Button>
+    {pinActionLabel && (
+      <Button
+        {...DETAIL_BAR_BUTTON}
+        loading={isPinPending(event.id)}
+        aria-pressed={eventIsPinned}
+        data-active={eventIsPinned || undefined}
+        disabled={!eventId || isPinPending(event.id)}
+        title={pinActionLabel}
+        onClick={() => togglePin(event)}
+      >
+        <Star className={cn("size-4", eventIsPinned && PINNED_STAR_CLASS)} />
+        {pinActionLabel}
+      </Button>
+    )}
     {(canManage || canScore || canDeleteEvent) && (
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -108,7 +110,7 @@ export const EventHeaderActions = ({
               {t("events.editButton")}
             </DropdownMenuItem>
           )}
-          {canManage && (!event.status || event.status === "PUBLISHED") && (
+          {canManage && isEventPublished(event.status) && (
             <DropdownMenuItem
               disabled={isUpdatePending}
               onClick={openEventStatusDialog}
@@ -126,9 +128,7 @@ export const EventHeaderActions = ({
               disabled={isUpdatePending}
               onClick={() =>
                 changeStatus(
-                  event.status === "ARCHIVED" || event.status === "DRAFT"
-                    ? "PUBLISHED"
-                    : "ARCHIVED",
+                  !isEventPublished(event.status) ? "PUBLISHED" : "ARCHIVED",
                 )
               }
             >
@@ -137,7 +137,7 @@ export const EventHeaderActions = ({
           )}
           {canDeleteEvent && (
             <>
-              <DropdownMenuSeparator />
+              {(canManage || canScore) && <DropdownMenuSeparator />}
               <DropdownMenuItem
                 variant="destructive"
                 disabled={isDeletePending}

@@ -48,7 +48,10 @@ export const EventHeader = ({ tab }: EventHeaderProps) => {
     />
   );
 
-  const actions = (
+  const actions = (header.pinActionLabel ||
+    header.canManage ||
+    header.canScore ||
+    header.canDeleteEvent) && (
     <EventHeaderActions
       {...header}
       event={event}

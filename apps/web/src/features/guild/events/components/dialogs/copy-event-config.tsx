@@ -73,7 +73,7 @@ export function CopyEventConfig({
   if (!choices.size) return null;
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="grid items-end gap-3 border-b pb-4 sm:grid-cols-[minmax(0,1fr)_auto]">
       <EventSelect
         label={t("events.wizard.source")}
         value={source}
@@ -91,7 +91,7 @@ export function CopyEventConfig({
         {t("events.wizard.copy")}
       </Button>
       {!canScore && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground sm:col-span-2">
           {t("events.wizard.copyScoring")}
         </p>
       )}

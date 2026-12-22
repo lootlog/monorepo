@@ -6,7 +6,6 @@ export function EventTargetReview({ targets }: { targets: DraftTarget[] }) {
 
   return (
     <>
-      {" "}
       {targets.some((target) => !target.npcId) && (
         <p className="text-sm text-muted-foreground">
           {t("events.wizard.binding")}

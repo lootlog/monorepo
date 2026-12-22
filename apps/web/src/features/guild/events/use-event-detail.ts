@@ -18,7 +18,11 @@ import type {
   EventMapLocation,
   EventMapsResponse,
 } from "@/lib/api/event-types";
-import { canManageEvent, canConfigureScoring } from "./utils/event-access";
+import {
+  getEventOperationPolicy,
+  canManageEvent,
+  canConfigureScoring,
+} from "./utils/event-access";
 
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
@@ -178,7 +182,9 @@ export const useEventDetail = () => {
     setMapDialogOpen(false);
   }
 
-  const canManage = canManageEvent(accessPolicy);
+  const canManage = canManageEvent(
+    getEventOperationPolicy(accessPolicy, event?.status),
+  );
 
   const handleEditHero = (hero: EventHeroNpc) => {
     setSelectedHeroId(hero.id);

@@ -1,3 +1,4 @@
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { ScoringEvidenceFields } from "../scoring/scoring-evidence-fields";
 import {
   EVENT_SCORING_EVIDENCE_FACTORS,
@@ -18,6 +19,7 @@ import { Input } from "@lootlog/ui/components/input";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
 import type { KillDetail } from "../../hooks/queries/use-kill-detail";
 import { invalidateKillQueries } from "../../hooks/mutations/invalidate-kill-queries";
+import { EventDateTimePicker } from "../shared/event-date-time-picker";
 import { EventSelect } from "../shared/event-select";
 import { toDateTimeLocalValue } from "../../utils/date-time-local";
 
@@ -46,16 +48,17 @@ export function AttendanceCorrection({
 }) {
   const { t } = useTranslation();
   const replaceId = useId();
+  const rangeErrorId = useId();
   const [expanded, setExpanded] = useState(false);
   const [member, setMember] = useState("");
-  const min = toDateTimeLocalValue(kill.minSpawnTimeAtKill);
+  const earliest = new Date(kill.minSpawnTimeAtKill);
 
-  const max = toDateTimeLocalValue(
-    new Date(
-      Math.min(Date.parse(kill.killedAt), Date.parse(kill.maxSpawnTimeAtKill)),
-    ),
+  const latest = new Date(
+    Math.min(Date.parse(kill.killedAt), Date.parse(kill.maxSpawnTimeAtKill)),
   );
 
+  const min = toDateTimeLocalValue(earliest);
+  const max = toDateTimeLocalValue(latest);
   const [from, setFrom] = useState(min);
   const [to, setTo] = useState(max);
   const [reason, setReason] = useState("");
@@ -123,7 +126,7 @@ export function AttendanceCorrection({
   };
 
   return (
-    <div className="p-3">
+    <div className="border-b p-3 sm:px-4">
       <Button
         size="sm"
         variant="chip"
@@ -133,12 +136,25 @@ export function AttendanceCorrection({
         {t("events.review.attendance")}
       </Button>
       {expanded && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid max-w-3xl items-start gap-4 sm:grid-cols-2">
+          {members.isError && (
+            <div className="sm:col-span-2">
+              <QueryErrorNotice
+                message={t("events.error")}
+                isRetrying={members.isFetching}
+                onRetry={() => void members.refetch()}
+              />
+            </div>
+          )}
           <EventSelect
+            disabled={!names.size}
             label={t("events.ranking.player")}
             value={member}
             values={["", ...names.keys()]}
-            describe={(value) => names.get(value) ?? t("events.review.choose")}
+            describe={(value) =>
+              names.get(value) ??
+              t(members.isLoading ? "common.loading" : "events.review.choose")
+            }
             onChange={(next) => {
               setMember(next);
               setEdited(undefined);
@@ -148,10 +164,11 @@ export function AttendanceCorrection({
               setTo(max);
             }}
           />
-          <Label>
+          <Label className="grid min-w-0 gap-2">
             {t("events.respawn.reason")}
             <Input
               value={reason}
+              required
               maxLength={300}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -171,44 +188,53 @@ export function AttendanceCorrection({
           )}
           {replace && (
             <>
-              <Label>
-                {t("events.review.from")}
-                <Input
-                  type="datetime-local"
-                  min={min}
-                  max={max}
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
-              </Label>
-              <Label>
-                {t("events.review.to")}
-                <Input
-                  type="datetime-local"
-                  min={min}
-                  max={max}
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                />
-              </Label>
+              {(["from", "to"] as const).map((field) => (
+                <div key={field} className="grid min-w-0 gap-2">
+                  <Label htmlFor={rangeErrorId + field}>
+                    {t("events.review." + field)}
+                  </Label>
+                  <EventDateTimePicker
+                    id={rangeErrorId + field}
+                    required
+                    aria-invalid={invalidRange}
+                    aria-describedby={invalidRange ? rangeErrorId : undefined}
+                    min={earliest}
+                    max={latest}
+                    value={field === "from" ? from : to}
+                    onChange={field === "from" ? setFrom : setTo}
+                  />
+                </div>
+              ))}
+              {invalidRange && (
+                <p
+                  role="alert"
+                  id={rangeErrorId}
+                  className="text-sm text-destructive sm:col-span-2"
+                >
+                  {t("events.review.invalidRange")}
+                </p>
+              )}
             </>
           )}
-          <ConfirmDialog
-            title={t("events.review.attendance")}
-            description={t(
-              replace
-                ? "events.review.consequences"
-                : "events.review.evidenceOnly",
-              {
-                name: names.get(member),
-              },
-            )}
-            trigger={<Button>{t("events.review.confirm")}</Button>}
-            confirmButtonLabel={t("events.review.confirm")}
-            cancelButtonLabel={t("common.cancel")}
-            disabled={!member || !reason.trim() || invalid}
-            onConfirm={submit}
-          />
+          <div className="sm:col-span-2 flex justify-end">
+            <ConfirmDialog
+              title={t("events.review.attendance")}
+              description={t(
+                replace
+                  ? "events.review.consequences"
+                  : "events.review.evidenceOnly",
+                {
+                  name: names.get(member),
+                },
+              )}
+              trigger={<Button>{t("events.review.confirm")}</Button>}
+              confirmButtonLabel={t("events.review.confirm")}
+              cancelButtonLabel={t("common.cancel")}
+              disabled={!member || !reason.trim() || invalid}
+              onConfirm={submit}
+              pending={correct.isPending}
+            />
+          </div>
         </div>
       )}
     </div>

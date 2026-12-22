@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
 
+import {
+  getGetGuildPermissionsQueryKey,
+  getShowEventQueryKey,
+} from "@lootlog/client/main";
+import { Capability } from "@lootlog/schema/permissions";
+import { HeroDetail } from "./hero-detail";
 import { createEventOverview } from "@/lib/testing/event";
 import { createTestGateway } from "@/lib/testing/gateway";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -34,116 +40,119 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each(["self", "manager"] as const)(
-  "accepts the first %s assignment when the countdown opens without refreshing hero data",
-  async (mode) => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-09-25T12:54:59Z"));
+async function renderHero(component?: typeof HeroDetail) {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-25T12:54:59Z"));
 
-    const hero = {
-      id: "hero-1",
-      npcId: 1,
-      npcName: "Heros",
-      npcIcon: null,
-      npcLvl: 100,
-    };
+  const hero = {
+    id: "hero-1",
+    npcId: 1,
+    npcName: "Heros",
+    npcIcon: null,
+    npcLvl: 100,
+  };
 
-    const map = {
-      id: "map-1",
-      mapId: 1,
-      mapName: "Las",
-      locationId: null,
-      assignedMembers: [],
-    };
+  const map = {
+    id: "map-1",
+    mapId: 1,
+    mapName: "Las",
+    locationId: null,
+    assignedMembers: [],
+  };
 
-    const event = createEventOverview({
-      heroNpcs: [hero],
-      assignmentTimeoutMinutes: 5,
-    });
+  const event = createEventOverview({
+    heroNpcs: [hero],
+    assignmentTimeoutMinutes: 5,
+  });
 
-    const timer = {
-      world: event.world,
-      npc: { name: hero.npcName, icon: hero.npcIcon },
-      npcId: 1,
-      minSpawnTime: "2026-09-25T13:00:00Z",
-      maxSpawnTime: "2026-09-25T16:00:00Z",
-    };
+  const timer = {
+    world: event.world,
+    npc: { name: hero.npcName, icon: hero.npcIcon },
+    npcId: 1,
+    minSpawnTime: "2026-09-25T13:00:00Z",
+    maxSpawnTime: "2026-09-25T16:00:00Z",
+  };
 
-    const assignments: Request[] = [];
+  const assignments: Request[] = [];
 
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
-    });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
 
-    onTestFinished(() => client.clear());
-    onTestFinished(
-      configureApiClients({
-        main: {
-          baseUrl: "https://api.test",
-          fetch: async (input, init) => {
-            const request = new Request(input, init);
-            const path = new URL(request.url).pathname;
+  client.setQueryData(
+    getGetGuildPermissionsQueryKey({ guildId: event.guildId }),
+    [Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS],
+  );
+  onTestFinished(() => client.clear());
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: async (input, init) => {
+          const request = new Request(input, init);
+          const path = new URL(request.url).pathname;
 
-            if (request.method === "POST" && path.endsWith("assign")) {
-              assignments.push(request);
+          if (request.method === "POST" && path.endsWith("assign")) {
+            assignments.push(request);
 
-              return new Response(null, { status: 204 });
-            }
+            return new Response(null, { status: 204 });
+          }
 
-            if (path.endsWith(`/events/${event.id}`))
-              return Response.json(event);
+          if (path.endsWith(`/events/${event.id}`)) return Response.json(event);
 
-            if (path.endsWith("/maps"))
-              return Response.json({
-                id: event.id,
-                heroNpcs: [{ ...hero, locations: [], maps: [map] }],
-              });
+          if (path.endsWith("/maps"))
+            return Response.json({
+              id: event.id,
+              heroNpcs: [{ ...hero, locations: [], maps: [map] }],
+            });
 
-            if (path.endsWith("/timers")) return Response.json([timer]);
+          if (path.endsWith("/timers")) return Response.json([timer]);
 
-            if (path === `/guilds/${event.guildId}`)
-              return Response.json({
-                id: event.guildId,
-                name: "Grupa",
-                ownerId: "owner",
-                publicStatsCardEnabled: false,
-                reservationMaxDurationMinutes: 120,
-                reservationMinDurationMinutes: 15,
-                reservationTimeGranularityMinutes: 15,
-                reservationMaxAdvanceDays: 7,
-                reservationActiveLimitPerSpot: 1,
-                lootDrawExcludedNpcTypes: [],
-              });
+          if (path === `/guilds/${event.guildId}`)
+            return Response.json({
+              id: event.guildId,
+              name: "Grupa",
+              ownerId: "owner",
+              publicStatsCardEnabled: false,
+              reservationMaxDurationMinutes: 120,
+              reservationMinDurationMinutes: 15,
+              reservationTimeGranularityMinutes: 15,
+              reservationMaxAdvanceDays: 7,
+              reservationActiveLimitPerSpot: 1,
+              lootDrawExcludedNpcTypes: [],
+            });
 
-            if (path.endsWith("/members/@me")) return Response.json(null);
+          if (path.endsWith("/members/@me")) return Response.json(null);
 
-            if (path.endsWith("/members"))
-              return Response.json([
-                {
-                  id: 7,
-                  name: "Gracz",
-                  avatar: null,
-                  userId: "user-7",
-                  guildId: event.guildId,
-                  type: "USER",
-                  active: true,
-                  roles: [],
-                  updatedAt: event.updatedAt,
-                },
-              ]);
+          if (path.endsWith("/members"))
+            return Response.json([
+              {
+                id: 7,
+                name: "Gracz",
+                avatar: null,
+                userId: "user-7",
+                guildId: event.guildId,
+                type: "USER",
+                active: true,
+                roles: [],
+                updatedAt: event.updatedAt,
+              },
+            ]);
 
-            return Response.json([]);
-          },
+          return Response.json([]);
         },
-      }),
-    );
-    const { wrapper: Gateway } = createTestGateway({ connected: false });
-    const root = createRootRoute();
+      },
+    }),
+  );
+  const { wrapper: Gateway } = createTestGateway({ connected: false });
+  const root = createRootRoute();
 
-    const route = createRoute({
-      getParentRoute: () => root,
-      path: "$guildId/events/$eventId/heroes/$heroId",
-      component: function HeroAssignments() {
+  const route = createRoute({
+    getParentRoute: () => root,
+    path: "$guildId/events/$eventId/heroes/$heroId",
+    component:
+      component ??
+      function HeroAssignments() {
         const detail = useHeroDetail();
 
         if (detail.status !== "ready" || !detail.heroTimer) return null;
@@ -178,23 +187,53 @@ it.each(["self", "manager"] as const)(
           </>
         );
       },
-    });
+  });
 
-    const router = createRouter({
-      routeTree: root.addChildren([route]),
-      history: createMemoryHistory({
-        initialEntries: ["/guild-1/events/event-1/heroes/hero-1"],
-      }),
-    });
+  const router = createRouter({
+    routeTree: root.addChildren([route]),
+    history: createMemoryHistory({
+      initialEntries: ["/guild-1/events/event-1/heroes/hero-1"],
+    }),
+  });
 
-    await router.load();
-    render(
-      <QueryClientProvider client={client}>
-        <Gateway>
-          <RouterProvider router={router} />
-        </Gateway>
-      </QueryClientProvider>,
+  await router.load();
+  render(
+    <QueryClientProvider client={client}>
+      <Gateway>
+        <RouterProvider router={router} />
+      </Gateway>
+    </QueryClientProvider>,
+  );
+
+  return { client, event, assignments };
+}
+
+it("only offers window management to a window manager while the event is published", async () => {
+  const { client, event } = await renderHero(HeroDetail);
+
+  const key = getShowEventQueryKey({
+    guildId: event.guildId,
+    eventId: event.id,
+  });
+
+  const action = { name: "events.respawn.openWindow" };
+  await screen.findByRole("button", action);
+
+  for (const status of ["DRAFT", "PUBLISHED", "ARCHIVED"] as const) {
+    client.setQueryData(key, { ...event, status });
+    await waitFor(() =>
+      expect(!!screen.queryByRole("button", action)).toBe(
+        status === "PUBLISHED",
+      ),
     );
+    expect(screen.getByRole("heading", { name: "Heros" })).toBeTruthy();
+  }
+});
+
+it.each(["self", "manager"] as const)(
+  "accepts the first %s assignment when the countdown opens without refreshing hero data",
+  async (mode) => {
+    const { assignments } = await renderHero();
 
     const selfAssign = await screen.findByRole("button", {
       name: "events.maps.assignSelf",

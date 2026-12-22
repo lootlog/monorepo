@@ -148,6 +148,7 @@ export function EventHistoryExport({
   return (
     <Button
       variant="chip"
+      size="lg"
       disabled={disabled && !download.isPending}
       onClick={download.isPending ? () => download.variables.abort() : start}
     >

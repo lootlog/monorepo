@@ -1,6 +1,6 @@
 import { Checkbox } from "@lootlog/ui/components/checkbox";
 
-import { DialogActionFooter } from "@/components/common/dialog-action-footer";
+import { DialogForm } from "@/components/common/dialog-form";
 import { Label } from "@lootlog/ui/components/label";
 import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -107,106 +107,101 @@ export const OpenRespawnWindowForm = ({
 
   return (
     <Form {...form}>
-      <form
-        className="flex min-h-0 flex-col"
+      <DialogForm
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("events.respawn.openWindowButton")}
+        isPending={isLoading}
+        onCancel={onCancel}
         onSubmit={form.handleSubmit(handleConfirm)}
       >
-        <div className="min-h-0 space-y-4 overflow-y-auto p-5">
-          <FormField
-            control={form.control}
-            name="minTime"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("events.respawn.minSpawnTime")}</FormLabel>
-                <FormControl
-                  render=<DateTimePicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("common.dateTimePicker.placeholder")}
-                    timeLabel={t("common.dateTimePicker.time")}
-                    clearLabel={t("common.dateTimePicker.clear")}
-                    className="w-full"
-                  />
+        <FormField
+          control={form.control}
+          name="minTime"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("events.respawn.minSpawnTime")}</FormLabel>
+              <FormControl
+                render=<DateTimePicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder={t("common.dateTimePicker.placeholder")}
+                  timeLabel={t("common.dateTimePicker.time")}
+                  clearLabel={t("common.dateTimePicker.clear")}
+                  className="w-full"
                 />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="maxTime"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("events.respawn.maxSpawnTime")}</FormLabel>
-                <FormControl
-                  render=<DateTimePicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("common.dateTimePicker.placeholder")}
-                    timeLabel={t("common.dateTimePicker.time")}
-                    clearLabel={t("common.dateTimePicker.clear")}
-                    className="w-full"
-                  />
-                />
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {(["isFirst", "updateSharedTimer"] as const).map((name) =>
-            name === "updateSharedTimer" && (!canUpdateTimer || bulk) ? null : (
-              <FormField
-                key={name}
-                control={form.control}
-                name={name}
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-2">
-                    <FormControl
-                      render=<Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    />
-                    <FormLabel>{t(`events.respawn.${name}`)}</FormLabel>
-                  </FormItem>
-                )}
               />
-            ),
+              <FormMessage />
+            </FormItem>
           )}
-          {isFirst && additionalTargets.length > 0 && (
-            <fieldset className="space-y-3">
-              <legend className="text-sm font-medium">
-                {t("events.respawn.additional")}
-              </legend>
-              <p className="text-sm text-muted-foreground">
-                {t("events.respawn.batchHint")}
-              </p>
-              {additionalTargets.map((target) => (
-                <div className="flex items-center gap-2" key={target.id}>
-                  <Checkbox
-                    id={prefix + target.id}
-                    checked={selected.includes(target.id)}
-                    onCheckedChange={(checked) =>
-                      setSelected(
-                        checked
-                          ? [...selected, target.id]
-                          : selected.filter((id) => id !== target.id),
-                      )
-                    }
-                  />
-                  <Label htmlFor={prefix + target.id}>{target.npcName}</Label>
-                </div>
-              ))}
-            </fieldset>
-          )}
-        </div>
-        <DialogActionFooter
-          cancelLabel={t("common.cancel")}
-          confirmLabel={t("events.respawn.openWindowButton")}
-          isPending={isLoading}
-          onCancel={onCancel}
         />
-      </form>
+
+        <FormField
+          control={form.control}
+          name="maxTime"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("events.respawn.maxSpawnTime")}</FormLabel>
+              <FormControl
+                render=<DateTimePicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder={t("common.dateTimePicker.placeholder")}
+                  timeLabel={t("common.dateTimePicker.time")}
+                  clearLabel={t("common.dateTimePicker.clear")}
+                  className="w-full"
+                />
+              />
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {(["isFirst", "updateSharedTimer"] as const).map((name) =>
+          name === "updateSharedTimer" && (!canUpdateTimer || bulk) ? null : (
+            <FormField
+              key={name}
+              control={form.control}
+              name={name}
+              render={({ field }) => (
+                <FormItem className="flex items-center gap-2">
+                  <FormControl
+                    render=<Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  />
+                  <FormLabel>{t(`events.respawn.${name}`)}</FormLabel>
+                </FormItem>
+              )}
+            />
+          ),
+        )}
+        {isFirst && additionalTargets.length > 0 && (
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium">
+              {t("events.respawn.additional")}
+            </legend>
+            <p className="text-sm text-muted-foreground">
+              {t("events.respawn.batchHint")}
+            </p>
+            {additionalTargets.map((target) => (
+              <div className="flex items-center gap-2" key={target.id}>
+                <Checkbox
+                  id={prefix + target.id}
+                  checked={selected.includes(target.id)}
+                  onCheckedChange={(checked) =>
+                    setSelected(
+                      checked
+                        ? [...selected, target.id]
+                        : selected.filter((id) => id !== target.id),
+                    )
+                  }
+                />
+                <Label htmlFor={prefix + target.id}>{target.npcName}</Label>
+              </div>
+            ))}
+          </fieldset>
+        )}
+      </DialogForm>
     </Form>
   );
 };

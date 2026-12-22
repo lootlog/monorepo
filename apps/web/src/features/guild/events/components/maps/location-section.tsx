@@ -44,7 +44,7 @@ export const LocationSection = ({
   presenceData,
   actionsDisabled,
   assignmentDisabled,
-  assignmentEnabledAt,
+  assignmentEnabledAt = null,
   assignmentDisabledMessage,
   windowStatus,
   activeGapsMap,
@@ -64,6 +64,11 @@ export const LocationSection = ({
     status: getMapStatus(map, presenceData, policy),
   }));
 
+  const canShowSignup =
+    windowStatus !== "NONE" ||
+    !assignmentDisabled ||
+    assignmentEnabledAt !== null;
+
   const rows = statuses.map(({ map, status }) => {
     const style = STATUS_STYLES[status];
 
@@ -74,8 +79,8 @@ export const LocationSection = ({
         map={map}
         status={status}
         style={style}
-        canManage={canManage}
-        canJoin={canJoin}
+        canManage={canManage && canShowSignup}
+        canJoin={canJoin && (canShowSignup || map.assignedMembers.length > 0)}
         currentMemberId={currentMemberId}
         presenceData={presenceData}
         actionsDisabled={actionsDisabled}
@@ -95,7 +100,7 @@ export const LocationSection = ({
     "divide-y divide-border/70",
     vertical
       ? "flex flex-col"
-      : "grid grid-cols-1 sm:grid-cols-2 sm:[&>*:nth-child(odd)]:border-r sm:[&>*:nth-child(odd)]:border-border/70",
+      : "grid grid-cols-1 @2xl/map-list:grid-cols-2 @2xl/map-list:[&>*:nth-child(odd)]:border-r @2xl/map-list:[&>*:nth-child(odd)]:border-border/70",
   );
 
   if (title === undefined) return <div className={layout}>{rows}</div>;
@@ -114,10 +119,7 @@ export const LocationSection = ({
   return (
     <div
       data-map-location={title}
-      className={cn(
-        "border-b border-border/70 last:border-b-0",
-        isUngrouped && "text-muted-foreground",
-      )}
+      className="border-b border-border last:border-b-0"
     >
       <button
         type="button"
@@ -136,7 +138,7 @@ export const LocationSection = ({
           )}
         />
         <span className="truncate">{title}</span>
-        <span className="ml-auto text-xs text-muted-foreground shrink-0">
+        <span className="ml-auto tabular-nums text-xs text-muted-foreground shrink-0">
           {canShowCoverageCount ? (
             <span
               className={getCoveredMapsColorClassName(

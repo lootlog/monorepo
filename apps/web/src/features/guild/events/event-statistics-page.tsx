@@ -13,8 +13,9 @@ import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { Clock, Users, Swords, Package } from "lucide-react";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { formatDuration } from "@/utils/date/format-duration";
-import { EventDetailSkeleton } from "./event-detail-skeleton";
+import { EventStatisticsSkeleton } from "./event-statistics-skeleton";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { EventPageTabs } from "./components/header/event-page-tabs";
 import { EventHeader } from "./components/header/event-header";
 import { EventAudit } from "./components/stats/event-audit";
 import { PeriodActivity } from "./components/stats/period-activity";
@@ -32,14 +33,18 @@ export function EventStatisticsPage() {
   const { data: policy } = useGuildPermissions();
   const canReadLoot = policy?.allows(Capability.LOOTLOG_LOOTS_READ);
 
-  if (report.isLoading) return <EventDetailSkeleton />;
+  if (report.isLoading) return <EventStatisticsSkeleton />;
 
   if (!report.data || report.error)
     return (
-      <QueryErrorNotice
-        message={t("events.summaryDialog.errorTitle")}
-        onRetry={() => void report.refetch()}
-      />
+      <ScrollArea data-under-top-bar className="h-full">
+        <EventPageTabs {...routeParams} activeId="statistics" />
+        <QueryErrorNotice
+          isRetrying={report.isFetching}
+          message={t("events.summaryDialog.errorTitle")}
+          onRetry={() => void report.refetch()}
+        />
+      </ScrollArea>
     );
   const { overview, heroes, coverage, loot } = report.data;
   const quality = buildAnalyticsQualityModel(report.data);
@@ -127,54 +132,59 @@ export function EventStatisticsPage() {
           setHeroId={setHeroId}
         />
       )}
-      <h2 className="px-3 py-3 font-semibold">
-        {t("events.statistics.whole")}
-      </h2>
-      <p className="px-3 pb-3 text-sm text-muted-foreground">
-        {t("events.statistics.legacy")}{" "}
-        {(!quality.killSourceConsistent || !quality.coverageValid) &&
-          t("events.statistics.unavailable")}
-      </p>
-      <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
-        <StatsTile
-          icon={Users}
-          label={t("events.participants.title")}
-          value={overview.participantCount}
-          detail={t("events.statistics.points", {
-            points: formatPoints(overview.totalPoints),
-          })}
-        />
-        <StatsTile
-          icon={Swords}
-          label={t("events.kills.kpiKills")}
-          value={
-            quality.killSourceConsistent ? overview.totalKills : EMPTY_VALUE
-          }
-          detail={quality.dominantHero?.npcName}
-        />
-        <StatsTile
-          icon={Clock}
-          label={t("events.statistics.coverage")}
-          value={
-            quality.coverageValid
-              ? Math.round(coverage.coveragePercentage) + "%"
-              : EMPTY_VALUE
-          }
-          detail={t("events.statistics.windows", {
-            count: coverage.totalWindowCount,
-          })}
-        />
-        <StatsTile
-          icon={Package}
-          label={t("events.loots.title")}
-          value={canReadLoot ? loot.totalLoots : EMPTY_VALUE}
-          detail={
-            formatDuration(overview.totalTrackedSeconds, "human") +
-            " · " +
-            t("events.kills.kpiTotalTime")
-          }
-        />
-      </StatsTileGrid>
+      <BandSection
+        id="statistics-whole"
+        tiled
+        title={t("events.statistics.whole")}
+        description={[
+          t("events.statistics.legacy"),
+          (!quality.killSourceConsistent || !quality.coverageValid) &&
+            t("events.statistics.unavailable"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+          <StatsTile
+            icon={Users}
+            label={t("events.participants.title")}
+            value={overview.participantCount}
+            detail={t("events.statistics.points", {
+              points: formatPoints(overview.totalPoints),
+            })}
+          />
+          <StatsTile
+            icon={Swords}
+            label={t("events.kills.kpiKills")}
+            value={
+              quality.killSourceConsistent ? overview.totalKills : EMPTY_VALUE
+            }
+            detail={quality.dominantHero?.npcName}
+          />
+          <StatsTile
+            icon={Clock}
+            label={t("events.statistics.coverage")}
+            value={
+              quality.coverageValid
+                ? Math.round(coverage.coveragePercentage) + "%"
+                : EMPTY_VALUE
+            }
+            detail={t("events.statistics.windows", {
+              count: coverage.totalWindowCount,
+            })}
+          />
+          <StatsTile
+            icon={Package}
+            label={t("events.loots.title")}
+            value={canReadLoot ? loot.totalLoots : EMPTY_VALUE}
+            detail={
+              formatDuration(overview.totalTrackedSeconds, "human") +
+              " · " +
+              t("events.kills.kpiTotalTime")
+            }
+          />
+        </StatsTileGrid>
+      </BandSection>
       <BandSection
         id="statistics-activity"
         title={t("events.statistics.activity")}
@@ -199,6 +209,7 @@ export function EventStatisticsPage() {
               >
                 <span>{t("events.statistics." + field)}</span>
                 <ChevronLink
+                  className="min-w-0 shrink"
                   render=<Link
                     to="/$guildId/events/$eventId/members/$memberId"
                     params={{
@@ -207,7 +218,8 @@ export function EventStatisticsPage() {
                     }}
                   />
                 >
-                  {leader.leader.member.name} ·{" "}
+                  <span className="truncate">{leader.leader.member.name}</span>{" "}
+                  ·{" "}
                   {field === "longestDuty"
                     ? formatDuration(leader.leader.primaryValue, "human")
                     : formatPoints(leader.leader.primaryValue)}
@@ -234,15 +246,16 @@ export function EventStatisticsPage() {
         {selected.map((hero) => (
           <div
             key={hero.heroNpcId}
-            className="grid items-center gap-2 border-b px-3 py-3 text-sm sm:grid-cols-2 xl:grid-cols-4"
+            className="grid items-center gap-2 border-b p-3 text-sm tabular-nums sm:grid-cols-2 sm:px-4 xl:grid-cols-4"
           >
             <ChevronLink
+              className="min-w-0 shrink"
               render=<Link
                 to="/$guildId/events/$eventId/heroes/$heroId/kills"
                 params={{ ...routeParams, heroId: hero.heroNpcId }}
               />
             >
-              {hero.npcName}
+              <span className="truncate">{hero.npcName}</span>
             </ChevronLink>
             <span>
               {t("events.kills.kpiKills")}{" "}

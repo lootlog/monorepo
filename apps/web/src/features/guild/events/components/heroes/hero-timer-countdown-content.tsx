@@ -1,6 +1,7 @@
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
+import { Button } from "@lootlog/ui/components/button";
 import { Clock } from "lucide-react";
 import { cn } from "cn";
 import {
@@ -50,20 +51,20 @@ export const HeroTimerCountdownContent = ({ timer }: { timer: EventTimer }) => {
       <PopoverTrigger
         openOnHover
         render={
-          <button
+          <Button
+            variant="ghost"
             type="button"
             className={cn(
-              "flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium",
               isWaiting
                 ? "bg-signal-timer/10 text-signal-timer"
                 : "bg-signal-ready/10 text-signal-ready",
             )}
           >
             <Clock className="w-4 h-4" />
-            <span className="font-mono">
+            <span className="tabular-nums">
               {parseMsToTime(countdownState.timeLeftMilliseconds)}
             </span>
-          </button>
+          </Button>
         }
       />
       <PopoverContent className="w-auto max-w-72 px-3 py-2">

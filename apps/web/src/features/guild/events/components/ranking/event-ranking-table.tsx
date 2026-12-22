@@ -1,3 +1,5 @@
+import { ClearFiltersButton } from "@/components/common/clear-filters-button";
+import { sortRankings } from "./event-ranking-selection";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -29,6 +31,7 @@ import { formatDuration } from "@/utils/date/format-duration";
 
 type EventRankingTableProps = {
   rankings: EventRanking[];
+  onClearFilters?: () => void;
   metric?: "totalPoints" | "totalKills" | "totalTimeSeconds";
   guildId: string;
   eventId: string;
@@ -70,6 +73,7 @@ const getColumnClassName = (columnId: string) => {
 
 export const EventRankingTable = ({
   rankings,
+  onClearFilters,
   metric = "totalPoints",
   guildId,
   eventId,
@@ -86,9 +90,7 @@ export const EventRankingTable = ({
 
   const { editPoints, isEditPending } = useRankingPointsEdit(guildId, eventId);
 
-  const sortedRankings = [...rankings].sort(
-    (a, b) => b[metric] - a[metric] || b.totalPoints - a.totalPoints,
-  );
+  const sortedRankings = sortRankings(rankings, metric);
 
   const allColumns: ColumnDef<typeof coreTableFeatures, EventRanking>[] = [
     {
@@ -206,6 +208,9 @@ export const EventRankingTable = ({
             fill
             icon={Trophy}
             title={t("events.ranking.noRanking")}
+            action={
+              onClearFilters && <ClearFiltersButton onClear={onClearFilters} />
+            }
           />
         </div>
       );

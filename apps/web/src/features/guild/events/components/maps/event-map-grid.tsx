@@ -12,9 +12,10 @@ import type { CoverageGapResponseDto as CoverageGap } from "@lootlog/client/main
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 
 import type { GuardPolicy } from "./map-status";
-import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
+import type { AccessPolicy } from "@lootlog/domain/access-policy";
 
 interface EventMapGridProps {
+  accessPolicy?: AccessPolicy;
   policy?: GuardPolicy;
   locations?: EventMapLocation[];
   maps: EventMap[];
@@ -33,6 +34,7 @@ interface EventMapGridProps {
 }
 
 export const EventMapGrid = ({
+  accessPolicy,
   locations = [],
   policy,
   maps,
@@ -50,7 +52,6 @@ export const EventMapGrid = ({
   vertical = false,
 }: EventMapGridProps) => {
   const { t } = useTranslation();
-  const { data: accessPolicy } = useGuildPermissions();
 
   const canManage =
     policy?.guardMode !== "AUTOMATIC" &&
@@ -86,10 +87,8 @@ export const EventMapGrid = ({
     onManageClick,
   };
 
-  if (!locations.length) return <LocationSection maps={maps} {...common} />;
-
   return (
-    <div className="flex flex-col">
+    <div className="@container/map-list flex flex-col">
       {locations.map((location) => (
         <LocationSection
           {...common}
@@ -101,7 +100,9 @@ export const EventMapGrid = ({
       {maps.length > 0 && (
         <LocationSection
           {...common}
-          title={t("events.locations.noLocation")}
+          title={
+            locations.length ? t("events.locations.noLocation") : undefined
+          }
           maps={maps}
           isUngrouped
         />

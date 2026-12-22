@@ -44,7 +44,7 @@ export function ActivityMembers({
 
   return (
     <>
-      <div className="flex flex-wrap gap-3 items-end">
+      <div className="flex flex-wrap items-center gap-3">
         <EventSelect
           label={t("events.period.metric")}
           values={memberMeasures}
@@ -52,7 +52,7 @@ export function ActivityMembers({
           onChange={setMetric}
           describe={(measure) => t("events.contributions." + measure)}
         />
-        <p className="text-muted-foreground max-w-2xl">
+        <p className="min-w-48 max-w-2xl flex-1 text-muted-foreground">
           {t("events.contributions.memberHelp")}
         </p>
       </div>
@@ -68,7 +68,7 @@ export function ActivityMembers({
           ({ row, samples, value }) => (
             <li
               key={row.memberId}
-              className="grid gap-2 py-2 tabular-nums sm:grid-cols-3"
+              className="grid items-center gap-2 py-2 tabular-nums sm:grid-cols-3"
             >
               <ChevronLink
                 render={
@@ -78,7 +78,7 @@ export function ActivityMembers({
                   />
                 }
               >
-                {row.name}
+                <span className="truncate">{row.name}</span>
               </ChevronLink>
               <span>
                 {t("events.contributions." + metric)} ·{" "}

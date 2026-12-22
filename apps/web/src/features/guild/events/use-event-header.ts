@@ -18,6 +18,7 @@ import {
 } from "./utils/event-access";
 import {
   EVENT_STATUS_PRESENTATION,
+  eventPinLabel,
   getEventStatusAtTimestamp,
 } from "./utils/event-activity";
 import { formatDateRange } from "./utils/format-date";
@@ -49,19 +50,13 @@ const getEventStatusView = (
   t: Translator,
 ) => {
   const status = event ? getEventStatusAtTimestamp(event, timestamp) : "ended";
-  let pinActionLabel = t("events.pinEvent");
-
-  if (status !== "active") {
-    pinActionLabel = t("events.pinUnavailable");
-  } else if (eventIsPinned) {
-    pinActionLabel = t("events.unpinEvent");
-  }
+  const pinAction = eventPinLabel(status === "active", eventIsPinned);
 
   const { labelKey, badgeVariant } = EVENT_STATUS_PRESENTATION[status];
 
   return {
     isActive: status === "active",
-    pinActionLabel,
+    pinActionLabel: pinAction && t(pinAction),
     statusLabel: t(labelKey),
     statusVariant: badgeVariant,
   };

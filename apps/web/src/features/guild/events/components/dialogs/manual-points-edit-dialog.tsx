@@ -2,8 +2,8 @@ import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-c
 import { useId, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
-import { Button } from "@lootlog/ui/components/button";
-import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
+import { DialogActionFooter } from "@/components/common/dialog-action-footer";
+import { Dialog } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
@@ -38,6 +38,7 @@ export const ManualPointsEditDialog = ({
   const { t } = useTranslation();
   const [pointsDeltaValue, setPointsDeltaValue] = useState("");
   const [commentValue, setCommentValue] = useState("");
+  const formId = useId();
   const pointsInputId = useId();
   const commentInputId = useId();
 
@@ -61,6 +62,12 @@ export const ManualPointsEditDialog = ({
 
   const isSubmitDisabled =
     parsedPointsDelta === null || parsedPointsDelta === 0 || isPending;
+
+  const invalidDelta = Boolean(
+    pointsDeltaValue && isSubmitDisabled && !isPending,
+  );
+
+  const errorId = useId();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -89,6 +96,7 @@ export const ManualPointsEditDialog = ({
           description={description}
         />
         <form
+          id={formId}
           className="min-h-0 space-y-4 overflow-y-auto p-5"
           onSubmit={handleSubmit}
         >
@@ -100,20 +108,29 @@ export const ManualPointsEditDialog = ({
               id={pointsInputId}
               type="text"
               inputMode="decimal"
+              className="tabular-nums"
+              aria-invalid={invalidDelta}
+              aria-describedby={invalidDelta ? errorId : undefined}
+              disabled={isPending}
               value={pointsDeltaValue}
               onChange={(event) => setPointsDeltaValue(event.target.value)}
               placeholder={t("events.points.deltaPlaceholder")}
               autoFocus
             />
+            {invalidDelta && (
+              <p className="text-sm text-destructive" id={errorId} role="alert">
+                {t("events.points.invalidDelta")}
+              </p>
+            )}
           </div>
           <div className="grid gap-2 text-sm tabular-nums sm:grid-cols-3">
-            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
+            <div className="flex items-center justify-between gap-2 sm:block">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.currentValueLabel")}
               </p>
               <p className="font-semibold">{formatPoints(currentPoints)}</p>
             </div>
-            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
+            <div className="flex items-center justify-between gap-2 sm:block">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.deltaPreviewLabel")}
               </p>
@@ -123,7 +140,7 @@ export const ManualPointsEditDialog = ({
                   : formatSignedPoints(parsedPointsDelta)}
               </p>
             </div>
-            <div className="flex items-center justify-between gap-2 sm:block sm:px-3 sm:py-2">
+            <div className="flex items-center justify-between gap-2 sm:block">
               <p className="text-xs text-muted-foreground">
                 {t("events.points.resultValueLabel")}
               </p>
@@ -143,26 +160,18 @@ export const ManualPointsEditDialog = ({
               placeholder={t("events.points.commentPlaceholder")}
               maxLength={500}
               rows={4}
+              disabled={isPending}
             />
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isPending}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              loading={isPending}
-              disabled={isSubmitDisabled}
-            >
-              {t("common.save")}
-            </Button>
-          </DialogFooter>
         </form>
+        <DialogActionFooter
+          confirmForm={formId}
+          confirmDisabled={isSubmitDisabled}
+          confirmLabel={t("common.save")}
+          cancelLabel={t("common.cancel")}
+          isPending={isPending}
+          onCancel={() => onOpenChange(false)}
+        />
       </ScrollableDialogContent>
     </Dialog>
   );

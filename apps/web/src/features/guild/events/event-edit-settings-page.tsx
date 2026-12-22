@@ -5,8 +5,8 @@ import {
 import { EventLoadError } from "./components/event-load-error";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
 import { useQueryClient } from "@tanstack/react-query";
-import { EventSelect } from "./components/shared/event-select";
-import { Controller, useForm } from "react-hook-form";
+
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
@@ -150,22 +150,7 @@ export const EventEditSettingsPage = () => {
       <h1 className="sr-only">{event.name}</h1>
 
       <form className="pb-24" onSubmit={form.handleSubmit(onSubmit)}>
-        <EventSettingsFields register={form.register} />
-        <div className="max-w-md p-4">
-          <Controller
-            control={form.control}
-            name="rankingPeriod"
-            render={({ field }) => (
-              <EventSelect
-                label={t("events.period.label")}
-                values={["LIFETIME", "WEEKLY", "MONTHLY"]}
-                value={field.value}
-                onChange={field.onChange}
-                describe={(value) => t(`events.period.${value}`)}
-              />
-            )}
-          />
-        </div>
+        <EventSettingsFields form={form} />
         <UnsavedChangesBar
           isDirty={form.formState.isDirty}
           isSubmitting={form.formState.isSubmitting}

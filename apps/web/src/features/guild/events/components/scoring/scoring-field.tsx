@@ -17,13 +17,8 @@ export const ScoringField = ({
   className,
   children,
 }: ScoringFieldProps) => (
-  <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
-    <Label
-      htmlFor={htmlFor}
-      className="text-xs font-medium leading-snug text-muted-foreground"
-    >
-      {label}
-    </Label>
+  <div className={cn("grid min-w-0 content-start gap-2", className)}>
+    <Label htmlFor={htmlFor}>{label}</Label>
     {children}
     {hint ? (
       <p className="text-xs leading-snug text-muted-foreground">{hint}</p>

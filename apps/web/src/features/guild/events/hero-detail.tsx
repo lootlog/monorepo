@@ -12,7 +12,8 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import { Eraser, Plus } from "lucide-react";
+import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
+import { Eraser, Settings } from "lucide-react";
 import { EventLoadError } from "./components/event-load-error";
 import { EventHeroSkeleton } from "./event-hero-skeleton";
 import { getCoveredMapsColorClassName } from "./utils/get-map-coverage-color-class-name";
@@ -26,6 +27,8 @@ import { EventParticipantTile } from "./components/shared/event-participant-tile
 import { EventHeroLoots } from "./components/stats/event-hero-loots";
 import { HeroDetailHeader } from "./hero-detail-header";
 
+import { useHeroDetail } from "./use-hero-detail";
+
 const getMapCoverageLabel = (
   canShowCoverageCount: boolean,
   coveredMapsCount: number,
@@ -34,8 +37,6 @@ const getMapCoverageLabel = (
   canShowCoverageCount
     ? `${coveredMapsCount}/${totalMapsCount}`
     : totalMapsCount;
-
-import { useHeroDetail } from "./use-hero-detail";
 
 export const HeroDetail = () => {
   const model = useHeroDetail();
@@ -107,6 +108,11 @@ export const HeroDetail = () => {
 
   const memberId = currentMember?.id;
 
+  const canClearAssignments =
+    manageAssignments &&
+    hero.guardMode !== "AUTOMATIC" &&
+    uniqueMembers.length > 0;
+
   return (
     <div className="flex flex-col h-full min-h-0">
       <EventParticipationConfirmationDialog
@@ -120,7 +126,7 @@ export const HeroDetail = () => {
           heroProf={heroProf}
           heroTimer={heroTimer}
           manageWindows={manageWindows}
-          canManage={model.canOperateWindow}
+          settleWindows={settleWindows}
           respawnAction={respawnAction}
           handleRespawnActionClick={handleRespawnActionClick}
           RespawnActionIcon={RespawnActionIcon}
@@ -131,14 +137,15 @@ export const HeroDetail = () => {
             key={review.id}
             className="flex flex-wrap items-center gap-2 border-b p-3 text-sm"
           >
-            <span>
+            <span className="tabular-nums">
               {t("events.respawn.review")} ·{" "}
               {new Date(review.minSpawnTime).toLocaleString()} –{" "}
               {new Date(review.maxSpawnTime).toLocaleString()}
             </span>
             {settleWindows && (
               <Button
-                variant="chip"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedWindow(review.id)}
               >
                 {t("events.respawn.closeWindow")}
@@ -165,6 +172,7 @@ export const HeroDetail = () => {
                 count={
                   <span
                     className={cn(
+                      "tabular-nums",
                       canShowCoverageCount &&
                         getCoveredMapsColorClassName(
                           coveredMapsCount,
@@ -181,37 +189,36 @@ export const HeroDetail = () => {
                 }
                 tiled
                 trailing={
-                  (canManage || manageAssignments) && (
+                  (canManage || canClearAssignments) && (
                     <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                      {manageAssignments && hero.guardMode !== "AUTOMATIC" && (
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <span className="inline-flex">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="w-8 px-0 @2xl/maps:w-auto @2xl/maps:px-3"
-                                  onClick={handleClearAllAssignments}
-                                  loading={isClearingAssignments}
-                                  icon=<Eraser className="size-4" />
-                                  disabled={
-                                    uniqueMembers.length === 0 ||
-                                    pendingAssignmentCount > 0
-                                  }
-                                  aria-label={t("events.maps.clearAll")}
-                                >
-                                  <span className="hidden @2xl/maps:inline">
-                                    {t("events.maps.clearAll")}
-                                  </span>
-                                </Button>
+                      {canClearAssignments && (
+                        <ConfirmDialog
+                          trigger={
+                            <Button
+                              variant="ghost-destructive"
+                              size="sm"
+                              className="w-8 px-0 @2xl/maps:w-auto @2xl/maps:px-3"
+                              icon={<Eraser />}
+                              aria-label={t("events.maps.clearAll")}
+                            >
+                              <span className="hidden @2xl/maps:inline">
+                                {t("events.maps.clearAll")}
                               </span>
-                            }
-                          />
-                          <TooltipContent>
-                            {t("events.maps.clearAll")}
-                          </TooltipContent>
-                        </Tooltip>
+                            </Button>
+                          }
+                          triggerTooltip={t("events.maps.clearAll")}
+                          title={t("events.maps.clearAll")}
+                          description={t("events.maps.clearAllDescription", {
+                            name: hero.npcName,
+                          })}
+                          confirmButtonLabel={t("events.maps.clearAll")}
+                          cancelButtonLabel={t("common.cancel")}
+                          pending={isClearingAssignments}
+                          disabled={
+                            pendingAssignmentCount > 0 || isClearingAssignments
+                          }
+                          onConfirm={handleClearAllAssignments}
+                        />
                       )}
                       {canManage && (
                         <Tooltip>
@@ -224,7 +231,7 @@ export const HeroDetail = () => {
                                 onClick={() => setMapManageOpen(true)}
                                 aria-label={t("events.maps.manage")}
                               >
-                                <Plus className="size-4" />
+                                <Settings />
                                 <span className="hidden @2xl/maps:inline">
                                   {t("events.maps.manage")}
                                 </span>
@@ -242,6 +249,7 @@ export const HeroDetail = () => {
               >
                 <OrganizationPresenceStatus guildId={presenceGuildId} />
                 <EventWorldMap
+                  operationPolicy={model.operationPolicy}
                   organizationId={event.guildId}
                   eventId={queryEventId}
                   world={event.world}
@@ -260,6 +268,7 @@ export const HeroDetail = () => {
                   unassign={handleSelfUnassignClick}
                 />
                 <EventMapGrid
+                  accessPolicy={model.operationPolicy}
                   policy={hero}
                   locations={hero.locations}
                   maps={hero.maps}

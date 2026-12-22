@@ -35,7 +35,7 @@ import {
 import {
   canManageEvent,
   canUpdateSharedTimer,
-  canOperateWindow,
+  getEventOperationPolicy,
   canManageWindows,
   canSettleWindows,
   canManageAssignments,
@@ -264,8 +264,6 @@ export const useHeroDetail = () => {
     },
   });
 
-  const canManage = canManageEvent(accessPolicy);
-
   const {
     data: event,
     isLoading,
@@ -400,6 +398,8 @@ export const useHeroDetail = () => {
 
   assertDefined(event);
   assertDefined(hero);
+
+  const operationPolicy = getEventOperationPolicy(accessPolicy, event.status);
 
   const {
     allMaps,
@@ -569,12 +569,12 @@ export const useHeroDetail = () => {
     heroTimer,
     windowStatus,
     t,
-    canManage,
-    manageAssignments: canManageAssignments(accessPolicy),
-    manageWindows: canManageWindows(accessPolicy),
-    settleWindows: canSettleWindows(accessPolicy),
+    canManage: canManageEvent(operationPolicy),
+    operationPolicy,
+    manageAssignments: canManageAssignments(operationPolicy),
+    manageWindows: canManageWindows(operationPolicy),
+    settleWindows: canSettleWindows(operationPolicy),
     reviews: record?.reviews,
-    canOperateWindow: canOperateWindow(accessPolicy, heroTimer),
     respawnAction,
     handleRespawnActionClick,
     RespawnActionIcon,

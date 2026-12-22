@@ -1,3 +1,4 @@
+import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { WorldAtlas } from "@lootlog/ui/components/world-atlas";
 import { PatrolSummary } from "./patrol-summary";
 import { useQuery } from "@tanstack/react-query";
@@ -32,6 +33,7 @@ const watchVisibility = (notify: () => void) => {
 const pageVisible = () => document.visibilityState === "visible";
 
 interface Props {
+  operationPolicy?: AccessPolicy;
   organizationId: string;
   world: string;
   eventId: string;
@@ -193,6 +195,7 @@ function useMapPatrol(
 }
 
 export function EventWorldMap({
+  operationPolicy,
   organizationId,
   world,
   eventId,
@@ -205,7 +208,6 @@ export function EventWorldMap({
   unassign,
 }: Props) {
   const { t } = useTranslation();
-  const { data: policy } = useGuildPermissions();
   const [open, setOpen] = useState(false);
   const { inView, observe } = useMapVisibility();
   const [selected, select] = useState<number>();
@@ -239,7 +241,7 @@ export function EventWorldMap({
   const active = route.find((m) => m.mapId === area?.mapId);
 
   const editableMap = editableTargetMap(
-    canManageEvent(policy),
+    canManageEvent(operationPolicy),
     hero,
     route,
     selected,
@@ -349,7 +351,7 @@ export function EventWorldMap({
                       .map((record) => (
                         <span
                           key={record.kind + record.userId}
-                          className="text-xs text-muted-foreground"
+                          className="wrap-anywhere text-xs tabular-nums text-muted-foreground"
                         >
                           {t(`events.atlas.${record.kind}`)} · {record.name} ·{" "}
                           {new Date(record.at).toLocaleTimeString(
@@ -357,25 +359,27 @@ export function EventWorldMap({
                           )}
                         </span>
                       ))}
-                    <span className="text-muted-foreground">
+                    <span className="wrap-anywhere text-muted-foreground">
                       {active.assignedMembers.map((m) => m.name).join(", ")}
                     </span>
-                    {hero.guardMode !== "AUTOMATIC" && canJoinEvent(policy) && (
-                      <Button
-                        className="ml-auto"
-                        size="sm"
-                        disabled={!mine && disabled}
-                        onClick={() =>
-                          mine ? unassign(active.id) : assign(active.id)
-                        }
-                      >
-                        {t(
-                          mine
-                            ? "events.maps.unassignSelf"
-                            : "events.maps.assignSelf",
-                        )}
-                      </Button>
-                    )}
+                    {hero.guardMode !== "AUTOMATIC" &&
+                      canJoinEvent(operationPolicy) && (
+                        <Button
+                          className="ml-auto"
+                          variant={mine ? "outline" : "default"}
+                          size="sm"
+                          disabled={!mine && disabled}
+                          onClick={() =>
+                            mine ? unassign(active.id) : assign(active.id)
+                          }
+                        >
+                          {t(
+                            mine
+                              ? "events.maps.unassignSelf"
+                              : "events.maps.assignSelf",
+                          )}
+                        </Button>
+                      )}
                   </div>
                 </>
               )

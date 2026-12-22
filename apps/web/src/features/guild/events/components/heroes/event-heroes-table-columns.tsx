@@ -78,16 +78,14 @@ export const createEventHeroesTableColumns = ({
             <HeroAvatar hero={hero} />
 
             <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className="min-w-0 truncate text-sm font-semibold leading-tight">
-                  {hero.npcName}
-                  {npcLevel ? (
-                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-                      {npcLevel}
-                    </span>
-                  ) : null}
-                </span>
-              </div>
+              <span className="block whitespace-normal wrap-anywhere text-sm font-semibold leading-tight">
+                {hero.npcName}
+                {npcLevel ? (
+                  <span className="ml-1.5 inline-block whitespace-nowrap text-xs font-normal text-muted-foreground">
+                    {npcLevel}
+                  </span>
+                ) : null}
+              </span>
               {!showStandings && (
                 <div className="mt-1 text-xs leading-none text-muted-foreground">
                   {t("events.heroes.columns.idValue", {
@@ -105,11 +103,7 @@ export const createEventHeroesTableColumns = ({
       header: t("events.heroes.columns.timer"),
       cell: ({ row }) => (
         <div className="flex justify-end">
-          <HeroTimerDisplay
-            timer={row.original.timer}
-            t={t}
-            className="rounded-md bg-muted/50 px-2 py-1 ring-1 ring-inset ring-border/70"
-          />
+          <HeroTimerDisplay timer={row.original.timer} t={t} />
         </div>
       ),
     },

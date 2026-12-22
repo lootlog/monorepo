@@ -38,7 +38,7 @@ export function CoverageGrid({
 
   return (
     <>
-      <div className="flex flex-wrap gap-3 items-end">
+      <div className="flex flex-wrap items-center gap-3">
         <EventSelect
           label={t("events.contributions.range")}
           value={start}
@@ -49,7 +49,7 @@ export function CoverageGrid({
           }}
           describe={(value) => value + "–" + (Number(value) + 5)}
         />
-        <p className="text-muted-foreground">
+        <p className="min-w-48 flex-1 text-muted-foreground">
           {t("events.contributions.hourlyNote")}
         </p>
       </div>
@@ -73,7 +73,8 @@ export function CoverageGrid({
                 const id = day * 24 + hour;
                 const cell = cells.get(id);
 
-                if (!cell) return <td key={id}>{EMPTY_VALUE}</td>;
+                if (!cell || !cell.availableSeconds)
+                  return <td key={id}>{EMPTY_VALUE}</td>;
 
                 const percentage = Math.round(
                   (cell.activeSeconds / cell.availableSeconds) * 100,
@@ -94,7 +95,7 @@ export function CoverageGrid({
                       )}
                       aria-pressed={selected === id}
                       aria-label={describe(cell)}
-                      onClick={() => select(id)}
+                      onClick={() => select(selected === id ? undefined : id)}
                     >
                       {percentage}%
                     </button>

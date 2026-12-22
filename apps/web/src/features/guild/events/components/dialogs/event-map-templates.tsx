@@ -37,7 +37,7 @@ export function EventMapTemplates({
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-2 items-center justify-between">
         <Label>{t("events.maps.loadFromTemplate")}</Label>
         {templates && templates.length > 0 && (
           <TextLink
@@ -59,25 +59,33 @@ export function EventMapTemplates({
             <Popover key={template.id}>
               <PopoverTrigger
                 render={
-                  <Button variant="outline" size="xs" disabled={isAdding}>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    className="max-w-full"
+                    disabled={isAdding}
+                  >
                     <FileText className="size-3" />
-                    {template.name}
+                    <span className="truncate">{template.name}</span>
                     <span className="text-muted-foreground">
                       ({template.maps.length})
                     </span>
-                    <Plus className="size-3 ml-0.5" />
+                    <Plus className="size-3" />
                   </Button>
                 }
               />
-              <PopoverContent className="w-48 p-2" align="start">
+              <PopoverContent
+                className="w-56 max-h-(--available-height) overflow-y-auto overscroll-contain p-1"
+                align="start"
+              >
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">
+                  <p className="px-3 py-1 text-xs font-medium text-muted-foreground">
                     {t("events.locations.addTo")}
                   </p>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="w-full justify-start text-xs"
+                    className="w-full justify-start"
                     loading={
                       pendingTemplate?.templateId === template.id &&
                       pendingTemplate.locationId === null
@@ -92,7 +100,7 @@ export function EventMapTemplates({
                       key={loc.id}
                       variant="ghost"
                       size="sm"
-                      className="w-full justify-start text-xs"
+                      className="w-full justify-start"
                       loading={
                         pendingTemplate?.templateId === template.id &&
                         pendingTemplate.locationId === loc.id
@@ -100,7 +108,7 @@ export function EventMapTemplates({
                       onClick={() => handleLoadTemplate(template, loc.id)}
                       disabled={isAdding}
                     >
-                      {loc.name}
+                      <span className="truncate">{loc.name}</span>
                     </Button>
                   ))}
                 </div>

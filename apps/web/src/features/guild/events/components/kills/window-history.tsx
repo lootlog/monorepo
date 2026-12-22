@@ -1,3 +1,6 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { SearchX } from "lucide-react";
+import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
@@ -17,11 +20,17 @@ type Props = {
   params: ListEventWindowHistoryPathParameters;
   heroId?: string;
   outcome: ListEventWindowHistoryOutcome;
+  onClearFilters: () => void;
 };
 
 const stamp = (time: string) => new Date(time).toLocaleString(PRODUCT_LOCALE);
 
-export function WindowHistory({ params, heroId, outcome }: Props) {
+export function WindowHistory({
+  params,
+  heroId,
+  outcome,
+  onClearFilters,
+}: Props) {
   const { t } = useTranslation();
   const filters = { heroId, outcome, limit: 25 };
 
@@ -50,14 +59,19 @@ export function WindowHistory({ params, heroId, outcome }: Props) {
 
   if (!rows.length)
     return (
-      <p className="p-3 text-sm text-muted-foreground">
-        {t("events.contributions.noWindows")}
-      </p>
+      <div className="p-3">
+        <EmptyState
+          fill
+          icon={SearchX}
+          title={t("events.contributions.noWindows")}
+          action={<ClearFiltersButton onClear={onClearFilters} />}
+        />
+      </div>
     );
 
   return (
-    <section className="grid gap-3 p-3 text-sm">
-      <div className="flex justify-end">
+    <section className="grid min-w-0 text-sm">
+      <div className="flex justify-end p-3 sm:px-4">
         <EventHistoryExport
           key={JSON.stringify([params, heroId, outcome])}
           disabled={false}
@@ -67,7 +81,7 @@ export function WindowHistory({ params, heroId, outcome }: Props) {
       {rows.map((row) => (
         <div
           key={row.id}
-          className="grid gap-2 border-t pt-3 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid items-center gap-2 border-t p-3 tabular-nums sm:grid-cols-2 sm:px-4 xl:grid-cols-4"
         >
           <ChevronLink
             render={
@@ -77,7 +91,7 @@ export function WindowHistory({ params, heroId, outcome }: Props) {
               />
             }
           >
-            {row.name} · {t("events.contributions." + row.outcome)}
+            <span className="truncate">{row.name}</span>
           </ChevronLink>
           <p>
             {t("events.contributions.openedAt")} · {stamp(row.openedAt)}
@@ -91,7 +105,7 @@ export function WindowHistory({ params, heroId, outcome }: Props) {
             </p>
           )}
           {row.reason && (
-            <p className="sm:col-span-2 break-words text-muted-foreground">
+            <p className="sm:col-span-2 wrap-anywhere text-muted-foreground">
               {t("events.contributions.reason")} · {row.reason}
             </p>
           )}
@@ -101,6 +115,7 @@ export function WindowHistory({ params, heroId, outcome }: Props) {
         <Button
           size="sm"
           variant="outline"
+          className="m-3 sm:mx-4"
           loading={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
