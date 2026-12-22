@@ -1,6 +1,9 @@
 import { ResetWindow } from "./components/dialogs/reset-window";
 import { DetailBar } from "@/components/common/detail-bar";
-import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
+import {
+  DETAIL_BAR_BUTTON,
+  DETAIL_BAR_CREATE_BUTTON,
+} from "@/components/common/detail-bar-buttons";
 import { formatLevel } from "@lootlog/domain/profession";
 import { Button } from "@lootlog/ui/components/button";
 import { HeroAvatar } from "./components/shared/hero-avatar";
@@ -62,7 +65,9 @@ export const HeroDetailHeader = ({
               )}
               {canOperateWindow && (
                 <Button
-                  {...DETAIL_BAR_BUTTON}
+                  {...(heroTimer?.windowId
+                    ? DETAIL_BAR_CREATE_BUTTON
+                    : DETAIL_BAR_BUTTON)}
                   onClick={handleRespawnActionClick}
                 >
                   <RespawnActionIcon />

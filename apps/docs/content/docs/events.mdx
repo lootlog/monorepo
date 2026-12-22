@@ -13,13 +13,16 @@ event i potwory, które widzisz. Zapis na kilka map liczy się tu jako jedna oso
 
 ## Przygotuj event
 
-1. W **Eventach** utwórz szkic. Wybierz świat, daty i termin otwarcia zapisów.
+1. W **Eventach** utwórz szkic. Wybierz świat z listy, daty i termin otwarcia
+   zapisów. Jeśli brakuje świata, wybierz **Inny świat** i wpisz nazwę.
    Możesz prowadzić event bez daty zakończenia.
 2. Dodaj potwory i ich mapy. Jeżeli przed przerwą techniczną znasz tylko
    nazwę, wpisz ją w całości tak jak w grze. Zostaw ID puste. Po rozpoznaniu
    potwora przypisanie ID zachowa historię i wynik pierwszego bicia.
+   Mapy dodasz pojedynczo albo przyciskiem **Dodaj wszystkie wyniki**.
 3. Dla każdego potwora wybierz sposób obstawy i zasady pierwszego respu.
-   Sprawdź reguły oraz mnożnik punktów.
+   Sprawdź reguły oraz mnożnik punktów. Rzadziej zmieniane zasady są
+   w sekcji **Zaawansowane**.
 4. Sprawdź podsumowanie i opublikuj event. Szkic jest widoczny dla osób
    zarządzających. Okna możesz otwierać też dla kilku potworów naraz.
 
@@ -131,11 +134,12 @@ w ciągu siedmiu dni.
 
 ### Trasa i poprawianie punktów
 
-W widoku potwora rozwiń **Mapę świata**. Ułóż ręcznie kolejność map
-i punktów. Web i dodatek zapamiętują Twoją trasę osobno na urządzeniu.
+W widoku potwora rozwiń **Mapę świata**. Wybierz mapę z listy, a potem
+zakładkę: **Mapa**, **Połączenia** lub **Moja trasa**. W zakładce
+**Moja trasa** ułóż ręcznie kolejność map i punktów. Web i dodatek zapamiętują Twoją trasę osobno na urządzeniu.
 Możesz przywrócić kolejność domyślną.
 
-Jeżeli zarządzasz eventem, w **Punktach organizacji** wpisz do 64 par
+Jeżeli zarządzasz eventem, w zakładce **Punkty** wpisz do 64 par
 współrzędnych, każdą w osobnym wierszu, np. `12, 31`. Zmiana dotyczy
 tylko tej mapy i tego potwora. **Wyłącz punkty** pozostawia wizyty i ręczne
 sprawdzenia. **Przywróć katalog** usuwa własną listę.
@@ -162,6 +166,8 @@ okno osobno. Sam upływ czasu nie potwierdza bicia.
 - Zresetuj pomyłkowo otwarte okno bez punktów.
 - Jeżeli przeciwnicy zabili potwora i brakuje potwierdzenia, możesz rozliczyć
   samą obstawę. Podaj powód. Taki wpis nie zwiększa liczby bić.
+- Przed maksymalnym czasem respu okno rozliczysz tylko jako bicie. Czas
+  bicia musi mieścić się między początkiem okna a chwilą obecną.
 - Rozliczenie z punktami wymaga oddzielnego uprawnienia. Zmiana wspólnego
   [timera](/timers#timery-i-okna-eventów) wpływa też na osoby poza eventem.
 

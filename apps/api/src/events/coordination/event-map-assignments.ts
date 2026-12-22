@@ -4,6 +4,7 @@ import {
   windowRevision,
   activeGuardHero,
 } from "../kills/event-scoring-revision.js";
+import { transferRelief } from "./event-relief-transfer.js";
 import { makeEventRespawnStore } from "#src/events/respawn/event-respawn.repository";
 import {
   closedGap,
@@ -155,6 +156,21 @@ export const makeEventMapAssignments = (
       "events.assignments.publishStatus",
     );
 
+  const requestPresenceCheck = (
+    guildId: string,
+    world: string,
+    map: { mapId: number; mapName: string },
+  ) =>
+    bestEffort(
+      publisher.publish(RabbitRoutingKey.PRESENCE_CHECK_REQUEST, {
+        guildId,
+        world,
+        mapId: map.mapId,
+        mapName: map.mapName,
+      }),
+      "events.assignments.publishPresenceCheck",
+    );
+
   const lockMap = (transaction: Tx, id: string) =>
     transaction
       .select({ id: eventMapTable.id })
@@ -264,121 +280,26 @@ export const makeEventMapAssignments = (
       const changed = yield* query(
         "events.relief.transfer",
         database.transaction((tx) =>
-          Effect.gen(function* () {
-            yield* lockMap(tx, mapId);
-            const now = new Date(yield* Clock.currentTimeMillis);
-
-            const entries = yield* tx
-              .select()
-              .from(eventMapToMemberTable)
-              .where(eq(eventMapToMemberTable.A, mapId))
-              .for("update");
-
-            const own = entries.find((entry) => entry.B === memberId);
-
-            if (action === "request") {
-              if (!own || memberId === data.toMemberId) return false;
-
-              if (data.toMemberId !== undefined) {
-                const [recipient] = yield* tx
-                  .select({ id: memberTable.id })
-                  .from(memberTable)
-                  .where(
-                    and(
-                      eq(memberTable.id, data.toMemberId),
-                      eq(memberTable.active, true),
-                      eq(memberTable.guildId, guildId),
-                    ),
-                  );
-
-                if (!recipient) return false;
-              }
-
-              yield* tx
-                .update(eventMapToMemberTable)
-                .set({
-                  reliefId: Bun.randomUUIDv7(),
-                  reliefTo: data.toMemberId ?? null,
-                  reliefExpiresAt: new Date(now.getTime() + 15 * 60_000),
-                })
-                .where(
-                  and(
-                    eq(eventMapToMemberTable.A, mapId),
-                    eq(eventMapToMemberTable.B, memberId),
-                  ),
-                );
-
-              return true;
-            }
-
-            const source = entries.find(
-              (entry) => entry.reliefId === data.requestId,
-            );
-
-            if (
-              !source?.reliefId ||
-              !source.reliefExpiresAt ||
-              source.reliefExpiresAt <= now
-            )
-              return false;
-
-            const identity = and(
-              eq(eventMapToMemberTable.A, mapId),
-              eq(eventMapToMemberTable.B, source.B),
-            );
-
-            const cleared = {
-              reliefId: null,
-              reliefTo: null,
-              reliefExpiresAt: null,
-            };
-
-            if (action === "cancel") {
-              if (source.B !== memberId && source.reliefTo !== memberId)
-                return false;
-              yield* tx
-                .update(eventMapToMemberTable)
-                .set(cleared)
-                .where(identity);
-
-              return true;
-            }
-
-            if (
-              own ||
-              (source.reliefTo !== null && source.reliefTo !== memberId)
-            )
-              return false;
-            yield* tx
-              .update(eventMapToMemberTable)
-              .set({ ...cleared, B: memberId, reconfirmBy: null })
-              .where(identity);
-            yield* tx
-              .update(eventMapAssignmentHistoryTable)
-              .set({ unassignedAt: now })
-              .where(
-                and(
-                  eq(eventMapAssignmentHistoryTable.mapId, mapId),
-                  eq(eventMapAssignmentHistoryTable.memberId, source.B),
-                  isNull(eventMapAssignmentHistoryTable.unassignedAt),
-                ),
-              );
-            yield* tx.insert(eventMapAssignmentHistoryTable).values({
-              id: Bun.randomUUIDv7(),
-              mapId,
-              memberId,
-              heroNpcId: scoped.hero.id,
-              acceptedRelief: true,
-              assignedAt: now,
-            });
-
-            return true;
-          }),
+          lockMap(tx, mapId).pipe(
+            Effect.andThen(
+              transferRelief(tx, {
+                ...data,
+                action,
+                guildId,
+                mapId,
+                memberId,
+                hero: scoped.hero,
+              }),
+            ),
+          ),
         ),
       );
 
       if (!changed)
         return yield* new InvalidRequestError("Relief request unavailable");
+
+      if (action === "accept")
+        yield* requestPresenceCheck(guildId, scoped.event.world, scoped.map);
       yield* invalidate(guildId, eventId);
       yield* publishStatus(guildId, eventId, mapId, scoped.hero.npcLvl);
     }),
@@ -528,12 +449,13 @@ export const makeEventMapAssignments = (
 
             yield* recordEventAction(transaction, { heroId: scoped.hero.id });
 
-            if (current.length) return "added";
-            const { closeGap, openGap } = makeEventGapWrites(transaction);
-            yield* closeGap(mapId, "UNASSIGNED", now);
-            yield* openGap(mapId, scoped.hero.id, "UNCOVERED", now);
+            yield* makeEventGapWrites(transaction).reconcileAssignedCoverage(
+              mapId,
+              scoped.hero,
+              now,
+            );
 
-            return "first";
+            return "assigned";
           }),
         ),
       );
@@ -541,17 +463,8 @@ export const makeEventMapAssignments = (
       if (result === "full")
         return yield* new InvalidRequestError("Map assignment limit reached");
 
-      if (result === "first") {
-        yield* bestEffort(
-          publisher.publish(RabbitRoutingKey.PRESENCE_CHECK_REQUEST, {
-            guildId: guild.id,
-            mapName: scoped.map.mapName,
-            world: scoped.event.world,
-            mapId: scoped.map.mapId,
-          }),
-          "events.assignments.publishPresenceCheck",
-        );
-      }
+      if (result === "assigned")
+        yield* requestPresenceCheck(guild.id, scoped.event.world, scoped.map);
 
       yield* invalidate(guild.id, eventId);
       yield* publishStatus(guild.id, eventId, mapId, scoped.hero.npcLvl);
@@ -600,14 +513,11 @@ export const makeEventMapAssignments = (
                 ),
               );
 
-            if (
-              (yield* activeAssignments(transaction, guild.id, mapId).limit(1))
-                .length
-            )
-              return;
-            const { closeGap, openGap } = makeEventGapWrites(transaction);
-            yield* openGap(mapId, scoped.hero.id, "UNASSIGNED", now);
-            yield* closeGap(mapId, "UNCOVERED", now);
+            yield* makeEventGapWrites(transaction).reconcileAssignedCoverage(
+              mapId,
+              scoped.hero,
+              now,
+            );
           }),
         ),
       );

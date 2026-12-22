@@ -29,7 +29,7 @@ export const EventHeaderMeta = ({
   eventStatusLabel,
   eventDateRangeLabel,
 }: EventHeaderMetaProps) => (
-  <DetailBarFacts>
+  <DetailBarFacts className="grid-cols-[auto_minmax(0,1fr)] gap-y-1.5">
     <DetailBarFact label={t("events.header.status")}>
       <span
         className={cn(

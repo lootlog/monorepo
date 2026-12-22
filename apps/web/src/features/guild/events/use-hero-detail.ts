@@ -18,10 +18,11 @@ import {
   useListEventRanking,
   useShowEvent,
 } from "@lootlog/client/main";
+import { getApiErrorMessage } from "@lootlog/client/transport";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEventHeroProfession } from "./hooks/queries/use-event-hero-profession";
 import { useParams } from "@tanstack/react-router";
-import { Timer, X } from "lucide-react";
+import { ClipboardCheck, Timer } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -40,6 +41,7 @@ import {
   canSettleWindows,
   canManageAssignments,
 } from "./utils/event-access";
+import { getEventStatusAtTimestamp } from "./utils/event-activity";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
 
@@ -105,8 +107,20 @@ const getRespawnActionView = (
   label: t(
     hasTimer ? "events.respawn.closeWindow" : "events.respawn.openWindow",
   ),
-  Icon: hasTimer ? X : Timer,
+  Icon: hasTimer ? ClipboardCheck : Timer,
 });
+
+const SETTLEMENT_ERROR_KEYS = {
+  "Invalid settlement time": "events.respawn.settlementTimeError",
+  "Window no longer open": "events.respawn.settlementClosedError",
+  "Manual settlement disabled for this outcome":
+    "events.respawn.settlementPolicyError",
+} as const;
+
+const getSettlementErrorKey = (message: string) =>
+  Object.entries(SETTLEMENT_ERROR_KEYS).find(([reason]) =>
+    message.includes(reason),
+  )?.[1] ?? "events.respawn.closeError";
 
 const getHeroRouteAvailability = (
   guildId: string | undefined,
@@ -531,7 +545,7 @@ export const useHeroDetail = () => {
       toast.success(t("events.respawn.closeSuccess"));
       setSelectedWindow(undefined);
     } catch (error) {
-      toast.error(t("events.respawn.closeError"));
+      toast.error(t(getSettlementErrorKey(getApiErrorMessage(error) ?? "")));
       throw error;
     }
   };
@@ -568,6 +582,7 @@ export const useHeroDetail = () => {
     event,
     heroTimer,
     windowStatus,
+    eventEnded: getEventStatusAtTimestamp(event) === "ended",
     t,
     canManage: canManageEvent(operationPolicy),
     operationPolicy,

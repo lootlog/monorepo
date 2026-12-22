@@ -21,8 +21,9 @@ export const EventHeaderSkeleton = ({ tab }: { tab?: EventTab }) => {
   return (
     <>
       <DetailBar
+        inlineActions
         meta={
-          <DetailBarFacts>
+          <DetailBarFacts className="grid-cols-[auto_minmax(0,1fr)] gap-y-1.5">
             {FACT_LABEL_KEYS.map((key) => (
               <DetailBarFact key={key} label={t(key)}>
                 <SkeletonLine className="h-3.5 w-20" />
@@ -30,7 +31,7 @@ export const EventHeaderSkeleton = ({ tab }: { tab?: EventTab }) => {
             ))}
           </DetailBarFacts>
         }
-        actions={<Skeleton className="h-10 w-96 max-w-full rounded-md" />}
+        actions={<Skeleton className="h-9 w-20 rounded-md" />}
       />
       {tab && guildId && eventId && (
         <EventPageTabs guildId={guildId} eventId={eventId} activeId={tab} />

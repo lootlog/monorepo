@@ -26,7 +26,7 @@ type Props = {
 
 export function ActivityReport({ params, query, target }: Props) {
   const { t } = useTranslation();
-  const [view, setView] = useState<ReportView>("members");
+  const [chosenView, setView] = useState<ReportView>();
   const result = useGetEventActivityReport(params, query);
   const report = result.data;
 
@@ -44,6 +44,8 @@ export function ActivityReport({ params, query, target }: Props) {
         onRetry={() => void result.refetch()}
       />
     );
+
+  const view = chosenView ?? (report.hours.length ? "hours" : "members");
 
   return (
     <BandSection
@@ -68,7 +70,7 @@ export function ActivityReport({ params, query, target }: Props) {
             value={view}
             values={reportViews}
             onChange={setView}
-            describe={(item) => t("events.contributions." + item)}
+            describe={(item) => t(`events.contributions.${item}`)}
           />
           <p className="min-w-48 flex-1 text-muted-foreground tabular-nums">
             {t("events.contributions.incomplete", {

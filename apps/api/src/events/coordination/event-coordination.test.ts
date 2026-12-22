@@ -2,7 +2,7 @@ import { makeEventCatalogMutations } from "../catalog/event-catalog-mutations.js
 import { makeEventAssignmentExpiry } from "../monitoring/event-assignment-expiry.js";
 import { it, expect, afterEach, beforeEach, setSystemTime } from "bun:test";
 import { Effect } from "effect";
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import {
   ResourceConflictError,
   InvalidRequestError,
@@ -25,6 +25,7 @@ import {
   eventMapToMemberTable,
   eventWindowTable,
   eventMapCoverageGapTable,
+  eventPresenceLogTable,
 } from "#src/database/drizzle/event.schema";
 import { makeEventRespawnCommands } from "../respawn/event-respawn-commands.js";
 import { makeEventMapAssignments } from "./event-map-assignments.js";
@@ -251,6 +252,71 @@ it("transfers one occupied slot at one timestamp and clears only the selected ta
         db.select({ map: eventMapToMemberTable.A }).from(eventMapToMemberTable),
       ),
     ).toEqual([{ map: "b" }]);
+  } finally {
+    await boundary.dispose();
+  }
+});
+
+it("keeps coverage gaps in step with who is on the map after each assignment change", async () => {
+  const boundary = await createDatabaseBoundary();
+  const { database: db, run } = boundary;
+
+  try {
+    const { windows, bounds, assignments } = await prepare(boundary);
+    await run(db.update(eventTable).set({ mapAssignmentCap: 0 }));
+    await run(windows.open(guild, "e", "a", bounds, 1, () => true));
+    await run(
+      db.insert(eventPresenceLogTable).values({
+        id: "present",
+        mapId: "a",
+        memberId: 1,
+        isAfk: false,
+        eligible: true,
+        startedAt: new Date(instant),
+      }),
+    );
+
+    const openGaps = async () =>
+      (
+        await run(
+          db
+            .select({ type: eventMapCoverageGapTable.gapType })
+            .from(eventMapCoverageGapTable)
+            .where(isNull(eventMapCoverageGapTable.endedAt)),
+        )
+      ).map(({ type }) => type);
+
+    const handOver = async (from: number, to: number) => {
+      await run(assignments.relief(guild.id, "e", "a", from, "request", {}));
+
+      const [request] = await run(
+        db
+          .select({ id: eventMapToMemberTable.reliefId })
+          .from(eventMapToMemberTable)
+          .where(eq(eventMapToMemberTable.B, from)),
+      );
+
+      if (!request?.id) throw new Error("Missing request");
+      await run(
+        assignments.relief(guild.id, "e", "a", to, "accept", {
+          requestId: request.id,
+        }),
+      );
+    };
+
+    expect(await openGaps()).toEqual(["UNASSIGNED"]);
+    await run(assignments.assignMember(guild, "e", "a", 2));
+    expect(await openGaps()).toEqual(["UNCOVERED"]);
+    await run(assignments.assignMember(guild, "e", "a", 1));
+    expect(await openGaps()).toEqual([]);
+    await handOver(1, 3);
+    expect(await openGaps()).toEqual(["UNCOVERED"]);
+    await handOver(3, 1);
+    expect(await openGaps()).toEqual([]);
+    await run(assignments.unassignMember(guild, "e", "a", 1));
+    expect(await openGaps()).toEqual(["UNCOVERED"]);
+    await run(assignments.unassignMember(guild, "e", "a", 2));
+    expect(await openGaps()).toEqual(["UNASSIGNED"]);
   } finally {
     await boundary.dispose();
   }

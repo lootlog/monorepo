@@ -32,6 +32,7 @@ type EventHeroesTableProps = {
   onManageMaps: (hero: EventHeroNpc) => void;
   rows: EventHeroTableRow[];
   showStandings?: boolean;
+  eventEnded?: boolean;
 };
 
 const getColumnClassName = (columnId: string) => {
@@ -59,6 +60,7 @@ export const EventHeroesTable = ({
   onManageMaps,
   rows,
   showStandings = false,
+  eventEnded = false,
 }: EventHeroesTableProps) => {
   const { t } = useTranslation();
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
@@ -87,7 +89,8 @@ export const EventHeroesTable = ({
       title={t("events.heroes.title")}
       tiled
       trailing={
-        canManage && (
+        canManage &&
+        !eventEnded && (
           <CreateButton size="sm" onClick={onAddHero}>
             {t("events.heroes.addButton")}
           </CreateButton>

@@ -2,6 +2,7 @@ import { MapRelief } from "./map-relief";
 import { MapCardSelfAssignButton } from "./map-card-self-assign-button";
 import { MapCardPlayers } from "./map-card-players";
 import { MapCardAssignees } from "./map-card-assignees";
+import { MapCardStatus } from "./map-card-status";
 import { MapCardTitle } from "./map-card-title";
 import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,7 @@ import {
   type GuardPolicy,
 } from "./map-status";
 
-interface MapCardProps {
+export interface MapCardProps {
   map: EventMap;
   policy?: GuardPolicy;
   status: MapStatus;
@@ -49,6 +50,7 @@ interface MapCardProps {
   onManageClick?: (mapId: string) => void;
   windowStatus?: WindowStatus;
   activeGap?: CoverageGap | null;
+  eventEnded?: boolean;
 }
 
 export const MapCard = ({
@@ -69,6 +71,7 @@ export const MapCard = ({
   onManageClick,
   windowStatus = "OPEN",
   activeGap,
+  eventEnded,
 }: MapCardProps) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -185,7 +188,7 @@ export const MapCard = ({
           className="col-start-1 row-start-2 mt-1 flex min-h-5 flex-wrap min-w-0 items-center gap-2"
           data-map-assignment-row
         >
-          <span className="text-xs">{t(`events.guard.${status}`)}</span>
+          <MapCardStatus status={status} eventEnded={eventEnded} />
           {map.assignedMembers.length > 0 && (
             <MapCardAssignees
               mine={isAssignedToMe}

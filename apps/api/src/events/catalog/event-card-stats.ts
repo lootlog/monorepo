@@ -4,7 +4,6 @@ import {
   countDistinct,
   eq,
   gt,
-  gte,
   inArray,
   isNull,
   lte,
@@ -91,13 +90,7 @@ export const withEventCardStats = Effect.fnUntraced(function* (
               isNull(gaps.endedAt),
             ),
           )
-          .where(
-            and(
-              visible,
-              lte(windows.minSpawnTime, now),
-              gte(windows.maxSpawnTime, now),
-            ),
-          )
+          .where(and(visible, lte(windows.minSpawnTime, now)))
           .groupBy(heroes.eventId),
       ),
       query(

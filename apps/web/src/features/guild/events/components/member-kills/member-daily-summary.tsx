@@ -1,5 +1,5 @@
+import { DisclosureSection } from "@/components/common/disclosure-section";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import type { KillHistoryMemberEntry } from "@lootlog/client/main";
@@ -55,7 +55,6 @@ export function MemberDailySummary({
   discordId,
 }: Props) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const viewer = useIsViewer();
   const { data: policy } = useGuildPermissions();
 
@@ -67,43 +66,39 @@ export function MemberDailySummary({
     return null;
 
   return (
-    <details
-      className="border-b text-sm"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-    >
-      <summary className="cursor-pointer p-3 sm:px-4 font-medium focus-ring-inset">
-        {t("events.statistics.daily")}
-      </summary>
+    <DisclosureSection title={t("events.statistics.daily")}>
       {partial && (
-        <p className="px-3 pb-3 sm:px-4 text-muted-foreground" role="status">
+        <p
+          className="border-b border-sidebar-border px-3 py-3 text-sm text-muted-foreground sm:px-4"
+          role="status"
+        >
           {t("events.statistics.partial", { count: kills.length })}
         </p>
       )}
-      {open &&
-        dailyActivity(kills).map((row) => (
-          <div
-            key={row.day}
-            className="grid gap-2 border-t p-3 sm:px-4 tabular-nums sm:grid-cols-2 xl:grid-cols-4"
-          >
-            <strong>{row.day}</strong>
-            <span>
-              {t("events.statistics.dailyCount", {
-                count: row.count,
-                effort: row.effort,
-              })}
-            </span>
-            <span>
-              {row.seconds === null
-                ? t("events.statistics.timeMissing")
-                : formatDuration(row.seconds, "human")}
-            </span>
-            <span>
-              {t("events.statistics.points", {
-                points: formatPoints(row.points),
-              })}
-            </span>
-          </div>
-        ))}
-    </details>
+      {dailyActivity(kills).map((row) => (
+        <div
+          key={row.day}
+          className="grid gap-2 border-b border-sidebar-border p-3 text-sm tabular-nums sm:px-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          <strong>{row.day}</strong>
+          <span>
+            {t("events.statistics.dailyCount", {
+              count: row.count,
+              effort: row.effort,
+            })}
+          </span>
+          <span>
+            {row.seconds === null
+              ? t("events.statistics.timeMissing")
+              : formatDuration(row.seconds, "human")}
+          </span>
+          <span>
+            {t("events.statistics.points", {
+              points: formatPoints(row.points),
+            })}
+          </span>
+        </div>
+      ))}
+    </DisclosureSection>
   );
 }

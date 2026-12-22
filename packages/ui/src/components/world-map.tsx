@@ -1,7 +1,15 @@
 import { eventSpotId } from "@lootlog/domain/event-route";
+import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { ZoomIn, ZoomOut, Maximize, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "./button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./select";
 import labels from "../i18n/translations/world-map.json";
 
 interface Area {
@@ -26,7 +34,8 @@ interface WorldMapProps {
   checkedMap?: boolean;
   positions?: Array<{ id: string; x: number; y: number; name: string }>;
   details?: ReactNode;
-  status?: Map<number, string>;
+  toolbar?: ReactNode;
+  className?: string;
 }
 
 export function WorldMap({
@@ -41,7 +50,8 @@ export function WorldMap({
   checkedMap,
   positions,
   details,
-  status,
+  toolbar,
+  className,
 }: WorldMapProps) {
   const [zoom, setZoom] = useState(1);
   const [failed, setFailed] = useState<string>();
@@ -84,53 +94,74 @@ export function WorldMap({
     return name ? [{ ...g, name }] : [];
   });
 
+  const hasImage = Boolean(active.file) && failed !== active.file;
+
   return (
     <section
       aria-label={labels.title}
-      className="flex min-w-0 flex-col gap-2 p-3 text-sm"
+      className={cn("flex min-w-0 flex-col gap-2 text-sm", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={labels.map}
-          className="focus-ring h-8 min-w-0 max-w-full flex-1 rounded-md border bg-background px-2"
-          value={active.mapId}
-          onChange={(event) => onSelect(Number(event.target.value))}
-        >
-          {areas.map((area) => (
-            <option key={area.mapId} value={area.mapId}>
-              {[area.name, status?.get(area.mapId)].filter(Boolean).join(" · ")}
-            </option>
-          ))}
-        </select>
-        <Button
-          size="sm"
-          variant="outline"
-          aria-label={labels.zoomOut}
-          disabled={zoom <= 1}
-          onClick={() => setZoom(zoom / 2)}
-        >
-          <ZoomOut />
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          aria-label={labels.fit}
-          onClick={() => setZoom(1)}
-        >
-          <Maximize />
-          {zoom}×
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          aria-label={labels.zoomIn}
-          disabled={zoom >= 8}
-          onClick={() => setZoom(zoom * 2)}
-        >
-          <ZoomIn />
-        </Button>
+        {toolbar ?? (
+          <Select
+            items={areas.map((area) => ({
+              value: area.mapId,
+              label: area.name,
+            }))}
+            value={active.mapId}
+            onValueChange={(mapId) => {
+              if (mapId !== null) onSelect(mapId);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label={labels.map}
+              className="min-w-0 flex-1"
+            >
+              <SelectValue className="min-w-0 truncate" />
+            </SelectTrigger>
+            <SelectContent>
+              {areas.map((area) => (
+                <SelectItem key={area.mapId} value={area.mapId}>
+                  {area.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {hasImage && (
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={labels.zoomOut}
+              disabled={zoom <= 1}
+              onClick={() => setZoom(zoom / 2)}
+            >
+              <ZoomOut />
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={labels.fit}
+              onClick={() => setZoom(1)}
+            >
+              <Maximize />
+              {zoom}×
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label={labels.zoomIn}
+              disabled={zoom >= 8}
+              onClick={() => setZoom(zoom * 2)}
+            >
+              <ZoomIn />
+            </Button>
+          </>
+        )}
       </div>
-      {!active.file || failed === active.file ? (
+      {!hasImage ? (
         <p role="status">{labels.imageMissing}</p>
       ) : (
         <div
@@ -142,7 +173,7 @@ export function WorldMap({
           <div
             className="relative mx-auto"
             style={{
-              width: zoom * 100 + "%",
+              width: `calc(min(100%, 50dvh * ${active.width / active.height}) * ${zoom})`,
               aspectRatio: active.width + "/" + active.height,
             }}
           >

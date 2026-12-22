@@ -1,5 +1,11 @@
 import { NoticeCard } from "@/components/common/notice-card";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@lootlog/ui/components/accordion";
+import {
   Ghost,
   KeyRound,
   ShieldAlert,
@@ -62,14 +68,16 @@ export const RouteErrorState = ({
         </div>
       )}
       {details && (
-        <details className="mt-4 text-left text-sm">
-          <summary className="cursor-pointer rounded-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring">
-            {t("common.routeErrors.details")}
-          </summary>
-          <p className="mt-2 whitespace-pre-wrap break-words text-muted-foreground">
-            {details}
-          </p>
-        </details>
+        <Accordion className="mt-4 text-left">
+          <AccordionItem value="details">
+            <AccordionTrigger className="rounded-sm text-muted-foreground focus-ring">
+              {t("common.routeErrors.details")}
+            </AccordionTrigger>
+            <AccordionContent className="pt-2 text-sm wrap-anywhere whitespace-pre-wrap text-muted-foreground">
+              {details}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       )}
     </NoticeCard>
   );

@@ -40,14 +40,11 @@ export function PatrolRouteEditor({
   );
 
   return (
-    <details className="@container border-t px-3 py-2 text-sm">
-      <summary className="focus-ring cursor-pointer py-1 font-medium">
-        {t("events.atlas.route")}
-      </summary>
-      <p className="py-2 text-xs text-muted-foreground">
+    <div className="@container text-sm">
+      <p className="pb-3 text-xs text-muted-foreground">
         {t("events.atlas.local")}
       </p>
-      <div className="mb-2 grid gap-3 @lg:grid-cols-2">
+      <div className="mb-3 grid gap-4 @lg:grid-cols-2">
         <PatrolRouteList
           items={maps}
           title={t("events.atlas.maps")}
@@ -74,6 +71,6 @@ export function PatrolRouteEditor({
       <Button type="button" variant="outline" size="sm" onClick={reset}>
         {t("events.atlas.reset")}
       </Button>
-    </details>
+    </div>
   );
 }

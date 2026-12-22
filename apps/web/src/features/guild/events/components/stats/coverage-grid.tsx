@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useMediaQuery } from "usehooks-ts";
+import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useTranslation } from "react-i18next";
 import type { EventActivityReport } from "@lootlog/client/main";
 import { cn } from "cn";
@@ -18,6 +20,7 @@ export function CoverageGrid({
   const { t } = useTranslation();
   const [start, setStart] = useState<(typeof periods)[number]>("0");
   const [selected, select] = useState<number>();
+  const wholeDay = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
   if (!hours.length) return <p>{t("events.contributions.emptyHours")}</p>;
 
@@ -25,7 +28,10 @@ export function CoverageGrid({
     hours.map((cell) => [cell.weekday * 24 + cell.hour, cell]),
   );
 
-  const range = Array.from({ length: 6 }, (_, index) => Number(start) + index);
+  const range = wholeDay
+    ? Array.from({ length: 24 }, (_, index) => index)
+    : Array.from({ length: 6 }, (_, index) => Number(start) + index);
+
   const detail = selected === undefined ? undefined : cells.get(selected);
 
   const describe = (cell: (typeof hours)[number]) =>
@@ -39,25 +45,29 @@ export function CoverageGrid({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <EventSelect
-          label={t("events.contributions.range")}
-          value={start}
-          values={periods}
-          onChange={(value) => {
-            setStart(value);
-            select(undefined);
-          }}
-          describe={(value) => value + "–" + (Number(value) + 5)}
-        />
+        {!wholeDay && (
+          <EventSelect
+            label={t("events.contributions.range")}
+            value={start}
+            values={periods}
+            onChange={(value) => {
+              setStart(value);
+              select(undefined);
+            }}
+            describe={(value) => value + "–" + (Number(value) + 5)}
+          />
+        )}
         <p className="min-w-48 flex-1 text-muted-foreground">
           {t("events.contributions.hourlyNote")}
         </p>
       </div>
-      <table className="w-full max-w-2xl table-fixed border-separate text-center text-xs tabular-nums">
+      <table className="w-full table-fixed border-separate text-center text-xs tabular-nums">
         <caption className="sr-only">{t("events.contributions.hours")}</caption>
         <thead>
           <tr>
-            <th scope="col">{t("events.statistics.day")}</th>
+            <th scope="col" className="w-14 text-start">
+              {t("events.statistics.day")}
+            </th>
             {range.map((hour) => (
               <th key={hour} scope="col">
                 {hour}
@@ -68,7 +78,9 @@ export function CoverageGrid({
         <tbody>
           {days.map((day) => (
             <tr key={day}>
-              <th scope="row">{t("events.statistics.day" + day)}</th>
+              <th scope="row" className="text-start">
+                {t("events.statistics.day" + day)}
+              </th>
               {range.map((hour) => {
                 const id = day * 24 + hour;
                 const cell = cells.get(id);
@@ -85,7 +97,7 @@ export function CoverageGrid({
                     <button
                       type="button"
                       className={cn(
-                        "focus-ring w-full rounded-md py-2 font-semibold",
+                        "focus-ring w-full cursor-pointer rounded-md py-2 font-semibold xl:text-2xs",
                         percentage >= 90
                           ? "bg-signal-ready/30"
                           : percentage >= 50

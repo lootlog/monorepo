@@ -46,10 +46,10 @@ export function CatalogMaps({
   return (
     <div className="space-y-2">
       <Button
-        variant="chip"
+        variant="outline"
+        size="sm"
         type="button"
         aria-expanded={open}
-        data-active={open || undefined}
         onClick={() => setOpen(!open)}
       >
         {t("events.wizard.lookup")}

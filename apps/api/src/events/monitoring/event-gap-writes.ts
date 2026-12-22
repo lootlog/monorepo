@@ -2,18 +2,36 @@ import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { eventMapCoverageGapTable } from "#src/database/drizzle/event.schema";
+import {
+  eventMapCoverageGapTable,
+  eventMapToMemberTable,
+  eventPresenceLogTable,
+  type eventHeroNpcTable,
+} from "#src/database/drizzle/event.schema";
+import { memberTable } from "#src/database/drizzle/organization.schema";
 
 type GapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
 
 type Database = typeof ApiDatabase.Service;
 
-type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export const closedGap = (endedAt: Date) => ({
   endedAt,
   durationSeconds: sql`greatest(0,round(extract(epoch from (${endedAt.toISOString()}::timestamp - ${eventMapCoverageGapTable.startedAt}))))`,
 });
+
+type GuardMode = typeof eventHeroNpcTable.$inferSelect.guardMode;
+
+export const coversGuardedMap = (
+  guardMode: GuardMode,
+  assignedIds: ReadonlySet<number>,
+  memberId: number,
+  eligible: boolean,
+) =>
+  guardMode === "AUTOMATIC"
+    ? eligible
+    : assignedIds.has(memberId) && (guardMode === "ASSIGNED" || eligible);
 
 export const makeEventGapWrites = (database: Database | Tx) => {
   const query = adapterOperation("events.gaps.drizzle");
@@ -94,5 +112,62 @@ export const makeEventGapWrites = (database: Database | Tx) => {
     );
   });
 
-  return { openGap, closeGap, closeAllGapsForHero };
+  const reconcileAssignedCoverage = Effect.fnUntraced(function* (
+    mapId: string,
+    hero: { id: string; guardMode: GuardMode },
+    at: Date,
+  ) {
+    const assigned = yield* query(
+      "events.gaps.assigned",
+      database
+        .select({ id: memberTable.id })
+        .from(eventMapToMemberTable)
+        .innerJoin(memberTable, eq(memberTable.id, eventMapToMemberTable.B))
+        .where(
+          and(eq(eventMapToMemberTable.A, mapId), eq(memberTable.active, true)),
+        ),
+    );
+
+    if (!assigned.length) {
+      yield* closeGap(mapId, "UNCOVERED", at);
+      yield* openGap(mapId, hero.id, "UNASSIGNED", at);
+
+      return;
+    }
+
+    const present = yield* query(
+      "events.gaps.present",
+      database
+        .select({
+          memberId: eventPresenceLogTable.memberId,
+          eligible: eventPresenceLogTable.eligible,
+        })
+        .from(eventPresenceLogTable)
+        .where(
+          and(
+            eq(eventPresenceLogTable.mapId, mapId),
+            eq(eventPresenceLogTable.isAfk, false),
+            isNull(eventPresenceLogTable.endedAt),
+          ),
+        ),
+    );
+
+    const assignedIds = new Set(assigned.map(({ id }) => id));
+    yield* closeGap(mapId, "UNASSIGNED", at);
+
+    if (
+      present.some((row) =>
+        coversGuardedMap(
+          hero.guardMode,
+          assignedIds,
+          row.memberId,
+          row.eligible,
+        ),
+      )
+    )
+      yield* closeGap(mapId, "UNCOVERED", at);
+    else yield* openGap(mapId, hero.id, "UNCOVERED", at);
+  });
+
+  return { openGap, closeGap, closeAllGapsForHero, reconcileAssignedCoverage };
 };

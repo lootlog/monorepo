@@ -25,8 +25,10 @@ export function PatrolRouteList({
 
   return (
     <div className="min-w-0">
-      <h3 className="wrap-anywhere pb-2 font-medium">{title}</h3>
-      <ol className="max-h-64 overflow-y-auto overscroll-contain divide-y">
+      <h4 className="wrap-anywhere pb-2 text-xs font-semibold text-muted-foreground">
+        {title}
+      </h4>
+      <ol className="max-h-64 divide-y overflow-y-auto overscroll-contain rounded-lg border">
         {items.map(({ id, label, disabled }, index) => (
           <li
             key={id}

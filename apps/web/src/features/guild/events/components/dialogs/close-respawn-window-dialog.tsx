@@ -3,10 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Dialog } from "@lootlog/ui/components/dialog";
-import { XCircle } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import {
   CloseRespawnWindowForm,
   type CloseRespawnWindowOptions,
+  type SettlementWindow,
 } from "./close-respawn-window-form";
 
 interface CloseRespawnWindowDialogProps {
@@ -16,6 +17,7 @@ interface CloseRespawnWindowDialogProps {
   onConfirm: (options: CloseRespawnWindowOptions) => Promise<void>;
   isLoading?: boolean;
   settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
+  window?: SettlementWindow;
   canOpen?: boolean;
 }
 
@@ -26,6 +28,7 @@ export const CloseRespawnWindowDialog = ({
   onConfirm,
   isLoading = false,
   settlementPolicy = "BOTH",
+  window,
   canOpen,
 }: CloseRespawnWindowDialogProps) => {
   const { t } = useTranslation();
@@ -47,8 +50,7 @@ export const CloseRespawnWindowDialog = ({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <ScrollableDialogContent>
         <IconDialogHeader
-          icon={XCircle}
-          tone="destructive"
+          icon={ClipboardCheck}
           title={t("events.respawn.closeWindow")}
           description={heroName}
         />
@@ -56,6 +58,7 @@ export const CloseRespawnWindowDialog = ({
         <CloseRespawnWindowForm
           settlementPolicy={settlementPolicy}
           key={openedTimes.count}
+          window={window}
           canOpen={canOpen}
           onConfirm={onConfirm}
           onCancel={() => handleOpenChange(false)}
