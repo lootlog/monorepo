@@ -4,18 +4,13 @@ import {
   getTimers,
   type TimerResponseDto,
 } from "@lootlog/client/main";
+import { combineWorldQueries } from "@/hooks/api/combine-world-queries";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
 import { keepOverdueTimers } from "./keep-overdue-timers";
 
 export const useGuildTimers = (removeTimerAfterMs: number) => {
-  const {
-    guildId,
-    world,
-    worlds,
-    hasWorldsError,
-    isFetchingWorlds,
-    refetchWorlds,
-  } = useGuildWorldScope();
+  const scope = useGuildWorldScope();
+  const { guildId, worlds } = scope;
 
   const queryClient = useQueryClient();
   const queryGuildId = guildId ?? "";
@@ -44,26 +39,16 @@ export const useGuildTimers = (removeTimerAfterMs: number) => {
       };
     }),
     combine: (results) => {
-      const loaded = results.filter((result) => result.data !== undefined);
+      const { data, ...state } = combineWorldQueries(scope, results);
 
       return {
-        world,
-        timers:
-          worlds && loaded.length === results.length
-            ? loaded.flatMap((result) => result.data ?? [])
-            : undefined,
-        isPending:
-          (!worlds && !hasWorldsError) ||
-          results.some((result) => result.isPending),
-        isError: hasWorldsError || results.some((result) => result.isError),
-        isFetching:
-          isFetchingWorlds || results.some((result) => result.isFetching),
-        fetchedAt: Math.min(...loaded.map((result) => result.dataUpdatedAt)),
-        refetch: () =>
-          Promise.all([
-            ...(hasWorldsError ? [refetchWorlds()] : []),
-            ...results.map((result) => result.refetch()),
-          ]),
+        ...state,
+        timers: data?.flat(),
+        fetchedAt: Math.min(
+          ...results
+            .filter((result) => result.data !== undefined)
+            .map((result) => result.dataUpdatedAt),
+        ),
       };
     },
   });

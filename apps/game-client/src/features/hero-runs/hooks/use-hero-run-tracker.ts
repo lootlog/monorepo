@@ -5,7 +5,7 @@ import { useSession } from "@/hooks/auth/use-session";
 import { useNow } from "@/hooks/ui/use-now";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
-import { findTrackedHeroRun } from "../hero-run-rows";
+import { findTrackedHeroRun } from "../hero-run-maps";
 import { useHeroRunActions } from "./use-hero-run-actions";
 import { useHeroRunMapCheck } from "./use-hero-run-map-check";
 import { useHeroRunSpotMarkers } from "./use-hero-run-spot-markers";

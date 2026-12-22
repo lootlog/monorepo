@@ -10,7 +10,7 @@ const PickedHero = Schema.Struct({
   lvl: Schema.Finite,
 });
 
-export type PickedHero = typeof PickedHero.Type;
+type PickedHero = typeof PickedHero.Type;
 
 const PersistedState = Schema.Struct({
   heroes: Schema.Array(PickedHero),

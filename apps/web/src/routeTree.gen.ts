@@ -42,6 +42,8 @@ import { Route as AuthenticatedGuildIdBingoBoardIdRouteImport } from './routes/_
 import { Route as AuthenticatedGuildIdDocsIndexRouteImport } from './routes/_authenticated/$guildId/docs/index'
 import { Route as AuthenticatedGuildIdDocsDocIdRouteImport } from './routes/_authenticated/$guildId/docs/$docId'
 import { Route as AuthenticatedGuildIdEventsEventIdRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_'
+import { Route as AuthenticatedGuildIdHeroSightingsIndexRouteImport } from './routes/_authenticated/$guildId/hero-sightings/index'
+import { Route as AuthenticatedGuildIdHeroSightingsRunsRouteImport } from './routes/_authenticated/$guildId/hero-sightings/runs'
 import { Route as AuthenticatedGuildIdNotificationsIndexRouteImport } from './routes/_authenticated/$guildId/notifications/index'
 import { Route as AuthenticatedGuildIdNotificationsRuleIdRouteImport } from './routes/_authenticated/$guildId/notifications/$ruleId'
 import { Route as AuthenticatedGuildIdNotificationsChannelsRouteImport } from './routes/_authenticated/$guildId/notifications/channels'
@@ -291,6 +293,18 @@ const AuthenticatedGuildIdEventsEventIdRoute =
     id: '/events_/$eventId_',
     path: '/events/$eventId',
     getParentRoute: () => AuthenticatedGuildIdRoute,
+  } as any)
+const AuthenticatedGuildIdHeroSightingsIndexRoute =
+  AuthenticatedGuildIdHeroSightingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedGuildIdHeroSightingsRoute,
+  } as any)
+const AuthenticatedGuildIdHeroSightingsRunsRoute =
+  AuthenticatedGuildIdHeroSightingsRunsRouteImport.update({
+    id: '/runs',
+    path: '/runs',
+    getParentRoute: () => AuthenticatedGuildIdHeroSightingsRoute,
   } as any)
 const AuthenticatedGuildIdNotificationsIndexRoute =
   AuthenticatedGuildIdNotificationsIndexRouteImport.update({
@@ -680,7 +694,7 @@ export interface FileRoutesByFullPath {
   '/$guildId/bingo': typeof AuthenticatedGuildIdBingoRoute
   '/$guildId/docs': typeof AuthenticatedGuildIdDocsRouteWithChildren
   '/$guildId/events': typeof AuthenticatedGuildIdEventsRoute
-  '/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRoute
+  '/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRouteWithChildren
   '/$guildId/notifications': typeof AuthenticatedGuildIdNotificationsRouteWithChildren
   '/$guildId/reservations': typeof AuthenticatedGuildIdReservationsRouteWithChildren
   '/$guildId/settings': typeof AuthenticatedGuildIdSettingsRouteWithChildren
@@ -700,6 +714,7 @@ export interface FileRoutesByFullPath {
   '/$guildId/bingo/$boardId': typeof AuthenticatedGuildIdBingoBoardIdRoute
   '/$guildId/docs/$docId': typeof AuthenticatedGuildIdDocsDocIdRoute
   '/$guildId/events/$eventId': typeof AuthenticatedGuildIdEventsEventIdRouteWithChildren
+  '/$guildId/hero-sightings/runs': typeof AuthenticatedGuildIdHeroSightingsRunsRoute
   '/$guildId/notifications/$ruleId': typeof AuthenticatedGuildIdNotificationsRuleIdRoute
   '/$guildId/notifications/channels': typeof AuthenticatedGuildIdNotificationsChannelsRoute
   '/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
@@ -723,6 +738,7 @@ export interface FileRoutesByFullPath {
   '/@me/settings/servers': typeof AuthenticatedAtmeSettingsServersRoute
   '/reservation-sharing/invitations/$token': typeof AuthenticatedReservationSharingInvitationsTokenRoute
   '/$guildId/docs/': typeof AuthenticatedGuildIdDocsIndexRoute
+  '/$guildId/hero-sightings/': typeof AuthenticatedGuildIdHeroSightingsIndexRoute
   '/$guildId/notifications/': typeof AuthenticatedGuildIdNotificationsIndexRoute
   '/$guildId/reservations/': typeof AuthenticatedGuildIdReservationsIndexRoute
   '/$guildId/settings/': typeof AuthenticatedGuildIdSettingsIndexRoute
@@ -774,7 +790,6 @@ export interface FileRoutesByTo {
   '/$guildId/activity-logs': typeof AuthenticatedGuildIdActivityLogsRoute
   '/$guildId/bingo': typeof AuthenticatedGuildIdBingoRoute
   '/$guildId/events': typeof AuthenticatedGuildIdEventsRoute
-  '/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRoute
   '/$guildId/timers': typeof AuthenticatedGuildIdTimersRoute
   '/$guildId/wrapped': typeof AuthenticatedGuildIdWrappedRoute
   '/@me/kills': typeof AuthenticatedAtmeKillsRoute
@@ -787,6 +802,7 @@ export interface FileRoutesByTo {
   '/@me': typeof AuthenticatedAtmeIndexRoute
   '/$guildId/bingo/$boardId': typeof AuthenticatedGuildIdBingoBoardIdRoute
   '/$guildId/docs/$docId': typeof AuthenticatedGuildIdDocsDocIdRoute
+  '/$guildId/hero-sightings/runs': typeof AuthenticatedGuildIdHeroSightingsRunsRoute
   '/$guildId/notifications/$ruleId': typeof AuthenticatedGuildIdNotificationsRuleIdRoute
   '/$guildId/notifications/channels': typeof AuthenticatedGuildIdNotificationsChannelsRoute
   '/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
@@ -810,6 +826,7 @@ export interface FileRoutesByTo {
   '/@me/settings/servers': typeof AuthenticatedAtmeSettingsServersRoute
   '/reservation-sharing/invitations/$token': typeof AuthenticatedReservationSharingInvitationsTokenRoute
   '/$guildId/docs': typeof AuthenticatedGuildIdDocsIndexRoute
+  '/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsIndexRoute
   '/$guildId/notifications': typeof AuthenticatedGuildIdNotificationsIndexRoute
   '/$guildId/reservations': typeof AuthenticatedGuildIdReservationsIndexRoute
   '/$guildId/settings': typeof AuthenticatedGuildIdSettingsIndexRoute
@@ -863,7 +880,7 @@ export interface FileRoutesById {
   '/_authenticated/$guildId/bingo': typeof AuthenticatedGuildIdBingoRoute
   '/_authenticated/$guildId/docs': typeof AuthenticatedGuildIdDocsRouteWithChildren
   '/_authenticated/$guildId/events': typeof AuthenticatedGuildIdEventsRoute
-  '/_authenticated/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRoute
+  '/_authenticated/$guildId/hero-sightings': typeof AuthenticatedGuildIdHeroSightingsRouteWithChildren
   '/_authenticated/$guildId/notifications': typeof AuthenticatedGuildIdNotificationsRouteWithChildren
   '/_authenticated/$guildId/reservations': typeof AuthenticatedGuildIdReservationsRouteWithChildren
   '/_authenticated/$guildId/settings': typeof AuthenticatedGuildIdSettingsRouteWithChildren
@@ -883,6 +900,7 @@ export interface FileRoutesById {
   '/_authenticated/$guildId/bingo_/$boardId': typeof AuthenticatedGuildIdBingoBoardIdRoute
   '/_authenticated/$guildId/docs/$docId': typeof AuthenticatedGuildIdDocsDocIdRoute
   '/_authenticated/$guildId/events_/$eventId_': typeof AuthenticatedGuildIdEventsEventIdRouteWithChildren
+  '/_authenticated/$guildId/hero-sightings/runs': typeof AuthenticatedGuildIdHeroSightingsRunsRoute
   '/_authenticated/$guildId/notifications/$ruleId': typeof AuthenticatedGuildIdNotificationsRuleIdRoute
   '/_authenticated/$guildId/notifications/channels': typeof AuthenticatedGuildIdNotificationsChannelsRoute
   '/_authenticated/$guildId/notifications/create': typeof AuthenticatedGuildIdNotificationsCreateRoute
@@ -906,6 +924,7 @@ export interface FileRoutesById {
   '/_authenticated/@me/settings/servers': typeof AuthenticatedAtmeSettingsServersRoute
   '/_authenticated/reservation-sharing/invitations/$token': typeof AuthenticatedReservationSharingInvitationsTokenRoute
   '/_authenticated/$guildId/docs/': typeof AuthenticatedGuildIdDocsIndexRoute
+  '/_authenticated/$guildId/hero-sightings/': typeof AuthenticatedGuildIdHeroSightingsIndexRoute
   '/_authenticated/$guildId/notifications/': typeof AuthenticatedGuildIdNotificationsIndexRoute
   '/_authenticated/$guildId/reservations/': typeof AuthenticatedGuildIdReservationsIndexRoute
   '/_authenticated/$guildId/settings/': typeof AuthenticatedGuildIdSettingsIndexRoute
@@ -982,6 +1001,7 @@ export interface FileRouteTypes {
     | '/$guildId/bingo/$boardId'
     | '/$guildId/docs/$docId'
     | '/$guildId/events/$eventId'
+    | '/$guildId/hero-sightings/runs'
     | '/$guildId/notifications/$ruleId'
     | '/$guildId/notifications/channels'
     | '/$guildId/notifications/create'
@@ -1005,6 +1025,7 @@ export interface FileRouteTypes {
     | '/@me/settings/servers'
     | '/reservation-sharing/invitations/$token'
     | '/$guildId/docs/'
+    | '/$guildId/hero-sightings/'
     | '/$guildId/notifications/'
     | '/$guildId/reservations/'
     | '/$guildId/settings/'
@@ -1056,7 +1077,6 @@ export interface FileRouteTypes {
     | '/$guildId/activity-logs'
     | '/$guildId/bingo'
     | '/$guildId/events'
-    | '/$guildId/hero-sightings'
     | '/$guildId/timers'
     | '/$guildId/wrapped'
     | '/@me/kills'
@@ -1069,6 +1089,7 @@ export interface FileRouteTypes {
     | '/@me'
     | '/$guildId/bingo/$boardId'
     | '/$guildId/docs/$docId'
+    | '/$guildId/hero-sightings/runs'
     | '/$guildId/notifications/$ruleId'
     | '/$guildId/notifications/channels'
     | '/$guildId/notifications/create'
@@ -1092,6 +1113,7 @@ export interface FileRouteTypes {
     | '/@me/settings/servers'
     | '/reservation-sharing/invitations/$token'
     | '/$guildId/docs'
+    | '/$guildId/hero-sightings'
     | '/$guildId/notifications'
     | '/$guildId/reservations'
     | '/$guildId/settings'
@@ -1164,6 +1186,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$guildId/bingo_/$boardId'
     | '/_authenticated/$guildId/docs/$docId'
     | '/_authenticated/$guildId/events_/$eventId_'
+    | '/_authenticated/$guildId/hero-sightings/runs'
     | '/_authenticated/$guildId/notifications/$ruleId'
     | '/_authenticated/$guildId/notifications/channels'
     | '/_authenticated/$guildId/notifications/create'
@@ -1187,6 +1210,7 @@ export interface FileRouteTypes {
     | '/_authenticated/@me/settings/servers'
     | '/_authenticated/reservation-sharing/invitations/$token'
     | '/_authenticated/$guildId/docs/'
+    | '/_authenticated/$guildId/hero-sightings/'
     | '/_authenticated/$guildId/notifications/'
     | '/_authenticated/$guildId/reservations/'
     | '/_authenticated/$guildId/settings/'
@@ -1470,6 +1494,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$guildId/events/$eventId'
       preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdRouteImport
       parentRoute: typeof AuthenticatedGuildIdRoute
+    }
+    '/_authenticated/$guildId/hero-sightings/': {
+      id: '/_authenticated/$guildId/hero-sightings/'
+      path: '/'
+      fullPath: '/$guildId/hero-sightings/'
+      preLoaderRoute: typeof AuthenticatedGuildIdHeroSightingsIndexRouteImport
+      parentRoute: typeof AuthenticatedGuildIdHeroSightingsRoute
+    }
+    '/_authenticated/$guildId/hero-sightings/runs': {
+      id: '/_authenticated/$guildId/hero-sightings/runs'
+      path: '/runs'
+      fullPath: '/$guildId/hero-sightings/runs'
+      preLoaderRoute: typeof AuthenticatedGuildIdHeroSightingsRunsRouteImport
+      parentRoute: typeof AuthenticatedGuildIdHeroSightingsRoute
     }
     '/_authenticated/$guildId/notifications/': {
       id: '/_authenticated/$guildId/notifications/'
@@ -1924,6 +1962,24 @@ const AuthenticatedGuildIdDocsRouteWithChildren =
     AuthenticatedGuildIdDocsRouteChildren,
   )
 
+interface AuthenticatedGuildIdHeroSightingsRouteChildren {
+  AuthenticatedGuildIdHeroSightingsRunsRoute: typeof AuthenticatedGuildIdHeroSightingsRunsRoute
+  AuthenticatedGuildIdHeroSightingsIndexRoute: typeof AuthenticatedGuildIdHeroSightingsIndexRoute
+}
+
+const AuthenticatedGuildIdHeroSightingsRouteChildren: AuthenticatedGuildIdHeroSightingsRouteChildren =
+  {
+    AuthenticatedGuildIdHeroSightingsRunsRoute:
+      AuthenticatedGuildIdHeroSightingsRunsRoute,
+    AuthenticatedGuildIdHeroSightingsIndexRoute:
+      AuthenticatedGuildIdHeroSightingsIndexRoute,
+  }
+
+const AuthenticatedGuildIdHeroSightingsRouteWithChildren =
+  AuthenticatedGuildIdHeroSightingsRoute._addFileChildren(
+    AuthenticatedGuildIdHeroSightingsRouteChildren,
+  )
+
 interface AuthenticatedGuildIdNotificationsRouteChildren {
   AuthenticatedGuildIdNotificationsRuleIdRoute: typeof AuthenticatedGuildIdNotificationsRuleIdRoute
   AuthenticatedGuildIdNotificationsChannelsRoute: typeof AuthenticatedGuildIdNotificationsChannelsRoute
@@ -2118,7 +2174,7 @@ interface AuthenticatedGuildIdRouteChildren {
   AuthenticatedGuildIdBingoRoute: typeof AuthenticatedGuildIdBingoRoute
   AuthenticatedGuildIdDocsRoute: typeof AuthenticatedGuildIdDocsRouteWithChildren
   AuthenticatedGuildIdEventsRoute: typeof AuthenticatedGuildIdEventsRoute
-  AuthenticatedGuildIdHeroSightingsRoute: typeof AuthenticatedGuildIdHeroSightingsRoute
+  AuthenticatedGuildIdHeroSightingsRoute: typeof AuthenticatedGuildIdHeroSightingsRouteWithChildren
   AuthenticatedGuildIdNotificationsRoute: typeof AuthenticatedGuildIdNotificationsRouteWithChildren
   AuthenticatedGuildIdReservationsRoute: typeof AuthenticatedGuildIdReservationsRouteWithChildren
   AuthenticatedGuildIdSettingsRoute: typeof AuthenticatedGuildIdSettingsRouteWithChildren
@@ -2137,7 +2193,7 @@ const AuthenticatedGuildIdRouteChildren: AuthenticatedGuildIdRouteChildren = {
   AuthenticatedGuildIdDocsRoute: AuthenticatedGuildIdDocsRouteWithChildren,
   AuthenticatedGuildIdEventsRoute: AuthenticatedGuildIdEventsRoute,
   AuthenticatedGuildIdHeroSightingsRoute:
-    AuthenticatedGuildIdHeroSightingsRoute,
+    AuthenticatedGuildIdHeroSightingsRouteWithChildren,
   AuthenticatedGuildIdNotificationsRoute:
     AuthenticatedGuildIdNotificationsRouteWithChildren,
   AuthenticatedGuildIdReservationsRoute:

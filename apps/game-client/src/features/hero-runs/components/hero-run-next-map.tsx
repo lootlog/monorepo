@@ -6,7 +6,7 @@ import { getFixedT } from "@/i18n/translation";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
 import { useGameStore } from "@/store/game.store";
 import { useHeroRunProgressStore } from "../hero-run-progress.store";
-import { getNextHeroRunMap } from "../hero-run-rows";
+import { getNextHeroRunMap } from "../hero-run-maps";
 
 const t = getFixedT("heroRuns");
 

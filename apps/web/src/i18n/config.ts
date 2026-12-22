@@ -20,6 +20,7 @@ import auth from "./translations/auth.json";
 import layout from "./translations/layout.json";
 import ui from "./translations/ui.json";
 import docs from "./translations/docs.json";
+import heroRuns from "./translations/hero-runs.json";
 import heroSightings from "./translations/hero-sightings.json";
 import bingo from "./translations/bingo.json";
 import wrappedTitles from "@lootlog/domain/wrapped-title-names.json";
@@ -47,6 +48,7 @@ i18n.use(initReactI18next).init({
         layout,
         ui,
         docs,
+        heroRuns,
         heroSightings,
         bingo,
         wrappedTitles,

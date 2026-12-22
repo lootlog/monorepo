@@ -9,7 +9,8 @@ import { configureApiClients } from "@lootlog/client/transport";
 import { createElement, type PropsWithChildren } from "react";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createTestGateway } from "@/lib/testing/gateway";
-import { useHeroSightingsSocket } from "./use-hero-sightings-socket";
+import { useGuildRecordSocket } from "@/hooks/utils/use-guild-record-socket";
+import { HERO_SIGHTING_FEED } from "./hero-sighting-feed";
 
 const member = {
   memberId: 1,
@@ -75,7 +76,8 @@ const mount = () => {
 
   const hook = renderHook(
     () => {
-      useHeroSightingsSocket({
+      useGuildRecordSocket({
+        feed: HERO_SIGHTING_FEED,
         socket: gateway.socket,
         guilds: [{ id: "one", vanityUrl: "alias" }],
       });

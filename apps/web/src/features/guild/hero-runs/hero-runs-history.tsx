@@ -1,0 +1,62 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
+import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
+import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import { HeroRunRow } from "./hero-run-row";
+import { getFinishedHeroRunStatus } from "./hero-run-status-appearance";
+import { HeroRunsEmpty } from "./hero-runs-empty";
+import { HeroRunsSurface } from "./hero-runs-surface";
+import { useGuildHeroRunHistory } from "./use-guild-hero-runs";
+
+export const HeroRunsHistory = () => {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const now = useMinuteTimestamp();
+  const query = useGuildHeroRunHistory();
+  const needle = normalizeSearchText(search);
+
+  const runs = (query.data ?? []).filter(({ hero }) =>
+    normalizeSearchText(hero.name).includes(needle),
+  );
+
+  return (
+    <HeroRunsSurface query={query} search={search} onSearch={setSearch}>
+      {runs.length === 0 ? (
+        <HeroRunsEmpty
+          title={t("heroRuns.emptyHistory")}
+          isFiltered={needle !== ""}
+          onClear={() => setSearch("")}
+        />
+      ) : (
+        <ol aria-label={t("heroRuns.historyLabel")}>
+          {runs.map((run) => (
+            <li key={run.id} data-list-tile className={LIST_TILE_RULE_CLASS}>
+              <HeroRunRow
+                hero={run.hero}
+                world={run.world}
+                showWorld={query.world === null}
+                status={getFinishedHeroRunStatus(run)}
+                run={run}
+                now={now}
+              >
+                <span className="flex flex-col gap-0.5 text-xs text-muted-foreground tabular-nums">
+                  {timestampToDate(run.startedAt)}
+                  {run.outcome === "EMPTY" && !run.scored && (
+                    <span title={t("heroRuns.unscoredDescription")}>
+                      {t("heroRuns.unscored")}
+                      <span className="sr-only">
+                        {` ${t("heroRuns.unscoredDescription")}`}
+                      </span>
+                    </span>
+                  )}
+                </span>
+              </HeroRunRow>
+            </li>
+          ))}
+        </ol>
+      )}
+    </HeroRunsSurface>
+  );
+};

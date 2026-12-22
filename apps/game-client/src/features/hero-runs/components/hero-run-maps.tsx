@@ -6,7 +6,7 @@ import { TruncatedText } from "@/components/truncated-text";
 import { IconButton } from "@/components/ui/icon-button";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
-import { orderHeroRunMaps } from "../hero-run-rows";
+import { orderHeroRunMaps } from "../hero-run-maps";
 
 const t = getFixedT("heroRuns");
 

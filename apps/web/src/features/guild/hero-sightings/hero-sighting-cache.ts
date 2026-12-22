@@ -9,10 +9,7 @@ import {
   upsertNewestHeroSighting,
 } from "@lootlog/domain/hero-sightings";
 import { Option, Schema } from "effect";
-
-const decodeBoardParameters = Schema.decodeUnknownOption(
-  Schema.Struct({ world: Schema.String }),
-);
+import { upsertGuildRecord } from "@/lib/guild-record-cache";
 
 const decodeHistoryParameters = Schema.decodeUnknownOption(
   Schema.Struct({ world: Schema.String, hero: Schema.String }),
@@ -34,29 +31,12 @@ export const writeHeroSightingToCache = (
 ) => {
   const paths = getHeroSightingPaths(organizationIds);
 
-  for (const [queryKey] of queryClient.getQueriesData<
-    HeroSightingResponseDto[]
-  >({
-    predicate: (query) =>
-      paths.board.some((path) => path === query.queryKey[0]) &&
-      Option.getOrUndefined(decodeBoardParameters(query.queryKey[1]))?.world ===
-        sighting.world,
-  })) {
-    const query = { queryKey, exact: true };
-    const state = queryClient.getQueryState(queryKey);
-
-    if (state?.data === undefined) continue;
-    const isFetching = state.fetchStatus === "fetching";
-
-    if (isFetching) void queryClient.cancelQueries(query);
-
-    queryClient.setQueryData<readonly HeroSightingResponseDto[]>(
-      queryKey,
-      (old) => old && upsertNewestHeroSighting(old, sighting),
-    );
-
-    if (isFetching) void queryClient.invalidateQueries(query);
-  }
+  upsertGuildRecord(
+    queryClient,
+    paths.board,
+    sighting,
+    upsertNewestHeroSighting,
+  );
 
   void queryClient.invalidateQueries({
     predicate: (query) => {

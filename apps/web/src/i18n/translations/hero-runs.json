@@ -1,0 +1,54 @@
+{
+  "title": "Bieganie za herosami",
+  "filtersLabel": "Filtry biegów",
+  "runners": "Biegnący",
+  "views": {
+    "label": "Widok biegów",
+    "now": "Teraz",
+    "history": "Historia",
+    "ranking": "Ranking"
+  },
+  "groups": {
+    "running": "Biegną teraz",
+    "recent": "Niedawno sprawdzone",
+    "waiting": "Można biec"
+  },
+  "status": {
+    "none": "Nikt jeszcze nie biegł",
+    "running": "W trakcie",
+    "empty": "Pusto",
+    "interrupted": "Przerwane",
+    "found": "Znaleziony",
+    "killed": "Zbity",
+    "stale": "Dawno nikt nie biegł"
+  },
+  "progress": "{{checked}}/{{total}} map",
+  "left": "Zostały: {{maps}}",
+  "sighted": "Wykrywacz: {{map}}",
+  "unscored": "Bez punktu",
+  "unscoredDescription": "Kółko zaraz po innym pustym kółku nie daje punktu.",
+  "historyLabel": "Biegi, od najnowszego",
+  "loadError": "Nie udało się wczytać biegów.",
+  "empty": "Nikt teraz nie biega",
+  "emptyHistory": "Brak zakończonych biegów",
+  "emptyDescription": "Bieg zaczyna się w grze, w okienku „Bieganie”. Dodatek sam liczy sprawdzone mapy, a wynik pojawia się tutaj.",
+  "ranking": {
+    "title": "Ranking tygodnia",
+    "description": "Punkt za pełne kółko i punkt za znalezienie herosa. Ranking zeruje się w poniedziałek.",
+    "weekLabel": "Tydzień",
+    "week": {
+      "CURRENT": "Ten tydzień",
+      "PREVIOUS": "Poprzedni"
+    },
+    "loadError": "Nie udało się wczytać rankingu.",
+    "empty": "W tym tygodniu nikt nie zdobył punktu",
+    "laps_one": "{{count}} kółko",
+    "laps_few": "{{count}} kółka",
+    "laps_many": "{{count}} kółek",
+    "laps_other": "{{count}} kółka",
+    "finds_one": "{{count}} znaleziony",
+    "finds_few": "{{count}} znalezionych",
+    "finds_many": "{{count}} znalezionych",
+    "finds_other": "{{count}} znalezionych"
+  }
+}

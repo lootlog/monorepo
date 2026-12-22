@@ -1225,7 +1225,7 @@
       "updateEventHero": "Zmiana ustawień potwora",
       "addEventMap": "Dodanie mapy",
       "deleteEventMap": "Usunięcie mapy z obstawy",
-      "updateEventSpots": "Zmiana punktów patrolu",
+      "updateEventSpots": "Zmiana miejsc respu",
       "createEventLocation": "Dodanie grupy map",
       "deleteEventLocation": "Usunięcie grupy map",
       "updateEventLocation": "Zmiana grupy map",

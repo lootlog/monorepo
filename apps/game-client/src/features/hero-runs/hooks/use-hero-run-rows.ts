@@ -3,7 +3,7 @@ import { useSession } from "@/hooks/auth/use-session";
 import { useLoadedHeroSightings } from "@/hooks/api/use-hero-sightings";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
 import { useNow } from "@/hooks/ui/use-now";
-import { projectHeroRunRows } from "../hero-run-rows";
+import { projectHeroRunRows } from "@lootlog/domain/hero-run-rows";
 import { useHeroRunsStore } from "../hero-runs.store";
 
 export const useHeroRunRows = (
@@ -19,14 +19,15 @@ export const useHeroRunRows = (
 
   return {
     now,
-    rows: projectHeroRunRows(heroes, {
-      guildId,
-      world,
-      userId,
-      now,
-      runs,
-      timers,
-      sightings,
-    }),
+    rows: projectHeroRunRows(
+      heroes.map((hero) => ({ guildId, world, hero })),
+      {
+        userId,
+        now,
+        runs,
+        timers,
+        sightings,
+      },
+    ),
   };
 };

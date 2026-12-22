@@ -63,7 +63,8 @@ export const HeroSightingRow = ({
       <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-0.5 self-center xl:col-span-1">
         <HeroSightingHero
           id={titleId}
-          sighting={sighting}
+          hero={sighting.hero}
+          world={sighting.world}
           showWorld={showWorld}
         />
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-xs text-muted-foreground">

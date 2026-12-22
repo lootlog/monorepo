@@ -1,7 +1,6 @@
 import { CreateButton } from "@/components/common/create-button";
 
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Button } from "@lootlog/ui/components/button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { AlertCircle, History, Radar, SearchX } from "lucide-react";
@@ -9,7 +8,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { GuildWorldHeaderSwitcher } from "@/components/layout/guild-world-header-switcher";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
@@ -163,49 +161,46 @@ export const HeroSightings = () => {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <>
       <h1 className="sr-only">{t("heroSightings.title")}</h1>
-      <GuildWorldHeaderSwitcher />
-      <ScrollArea data-under-top-bar className="min-h-0 flex-1">
-        <ResultsSurface
-          search={
-            <KillStatsSearch
-              value={search}
-              placeholder={t("heroSightings.searchPlaceholder")}
-              onChange={setSearch}
-            />
-          }
-          filters={
-            <Button
-              type="button"
-              {...TOOLBAR_BUTTON}
-              aria-pressed={showOlder}
-              data-active={showOlder || undefined}
-              onClick={() => setShowOlder(!showOlder)}
-            >
-              <History aria-hidden="true" />
-              {t("heroSightings.showOlder")}
-            </Button>
-          }
-          createAction={
-            canAdd && (
-              <CreateButton toolbar onClick={() => setIsAdding(true)}>
-                {t("heroSightings.add.open")}
-              </CreateButton>
-            )
-          }
-          filtersLabel={t("heroSightings.filtersLabel")}
-        >
-          {isError && sightings !== undefined && (
-            <QueryErrorNotice
-              message={t("heroSightings.refreshError")}
-              onRetry={() => refetch()}
-              isRetrying={isFetching}
-            />
-          )}
-          {renderResults()}
-        </ResultsSurface>
-      </ScrollArea>
+      <ResultsSurface
+        search={
+          <KillStatsSearch
+            value={search}
+            placeholder={t("heroSightings.searchPlaceholder")}
+            onChange={setSearch}
+          />
+        }
+        filters={
+          <Button
+            type="button"
+            {...TOOLBAR_BUTTON}
+            aria-pressed={showOlder}
+            data-active={showOlder || undefined}
+            onClick={() => setShowOlder(!showOlder)}
+          >
+            <History aria-hidden="true" />
+            {t("heroSightings.showOlder")}
+          </Button>
+        }
+        createAction={
+          canAdd && (
+            <CreateButton toolbar onClick={() => setIsAdding(true)}>
+              {t("heroSightings.add.open")}
+            </CreateButton>
+          )
+        }
+        filtersLabel={t("heroSightings.filtersLabel")}
+      >
+        {isError && sightings !== undefined && (
+          <QueryErrorNotice
+            message={t("heroSightings.refreshError")}
+            onRetry={() => refetch()}
+            isRetrying={isFetching}
+          />
+        )}
+        {renderResults()}
+      </ResultsSurface>
       <HeroSightingHistoryDialog
         target={historyTarget}
         timers={timers}
@@ -218,6 +213,6 @@ export const HeroSightings = () => {
           knownHeroes={collectKnownHeroes(sightings ?? [], heroTimers)}
         />
       )}
-    </div>
+    </>
   );
 };

@@ -4,7 +4,7 @@ import { ListRow } from "@/components/list-row";
 import { TruncatedText } from "@/components/truncated-text";
 import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
-import type { HeroRunRow } from "../hero-run-rows";
+import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
 import { useHeroRunActions } from "../hooks/use-hero-run-actions";
 import { HeroRunMaps } from "./hero-run-maps";
 import { HeroRunNextMap } from "./hero-run-next-map";
@@ -14,7 +14,7 @@ import { HeroRunTimer } from "./hero-run-timer";
 const t = getFixedT("heroRuns");
 
 type HeroRunItemProps = {
-  row: HeroRunRow;
+  row: ReturnType<typeof useHeroRunRows>["rows"][number];
   guildId: string;
   world: string;
   now: number;
