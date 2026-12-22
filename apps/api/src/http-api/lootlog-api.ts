@@ -6,6 +6,7 @@ import { MembersGroup } from "#src/contracts/members/api";
 import { GuildsGroup } from "#src/contracts/guilds/api";
 import { RolesGroup } from "#src/contracts/roles/api";
 import { TimersGroup } from "#src/contracts/timers/api";
+import { HeroRunsGroup } from "#src/contracts/hero-runs/api";
 import { HeroSightingsGroup } from "#src/contracts/hero-sightings/api";
 import { UserLootlogConfigGroup } from "#src/contracts/user-lootlog-config/api";
 import { PreferencesGroup } from "#src/contracts/preferences/api";
@@ -46,6 +47,7 @@ export class LootlogApi extends HttpApi.make("LootlogApi")
     GuildsGroup,
     RolesGroup,
     TimersGroup,
+    HeroRunsGroup,
     HeroSightingsGroup,
     UserLootlogConfigGroup,
     PreferencesGroup,

@@ -1,5 +1,3 @@
-import { GatewayRedis } from "#src/platform/redis-store";
-import { createPatrolRoute } from "#src/realtime/event-patrol";
 import { recordRealtimeCommand } from "#src/realtime/connection-metrics";
 import {
   runCommandRoute,
@@ -129,7 +127,6 @@ const invalidPayloadRejection = Function.compose(
 export type FeatureRoutes = Omit<CommandRoutes, SessionCommand>;
 
 export const gatewayFeatureRoutes = (features: {
-  readonly patrol: CommandRoutes["event.patrol"];
   readonly mapPings: Parameters<typeof mapPingRoutes>[0];
   readonly battlePings: Parameters<typeof battlePingRoutes>[0];
   readonly lootSplits: Parameters<typeof lootSplitRoutes>[0];
@@ -137,7 +134,6 @@ export const gatewayFeatureRoutes = (features: {
   readonly airTagObservationAdmission: Parameters<typeof airTagRoutes>[1];
   readonly npcPresence: Parameters<typeof npcPresenceRoutes>[0];
 }): FeatureRoutes => ({
-  "event.patrol": features.patrol,
   ...mapPingRoutes(features.mapPings),
   ...battlePingRoutes(features.battlePings),
   ...lootSplitRoutes(features.lootSplits),
@@ -395,7 +391,6 @@ export class Commands extends Context.Service<Commands, CommandHandler>()(
         yield* Activity,
         { npcPresence, airTags },
         gatewayFeatureRoutes({
-          patrol: createPatrolRoute(yield* GatewayRedis),
           mapPings: yield* MapPings,
           battlePings: yield* BattlePings,
           lootSplits: yield* LootSplits,

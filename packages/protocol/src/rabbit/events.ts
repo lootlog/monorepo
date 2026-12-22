@@ -200,7 +200,7 @@ const OrganizationScopedEvent = Schema.Union([
   Schema.Struct({ organizationId: Schema.NonEmptyString }),
 ]);
 
-const GuildHeroSightingUpdated = Schema.Struct({
+const GuildHeroUpdated = Schema.Struct({
   guildId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
   hero: Schema.Struct({ lvl: NonNegativeInt }),
@@ -408,7 +408,8 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.GUILDS_UPDATE_ROLE]: GuildRoleChanged,
   [RabbitRoutingKey.GUILDS_MEMBERS_REMOVE]: GuildMemberChanged,
   [RabbitRoutingKey.GUILDS_MEMBERS_UPDATE]: GuildMemberChanged,
-  [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: GuildHeroSightingUpdated,
+  [RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE]: GuildHeroUpdated,
+  [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: GuildHeroUpdated,
   [RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1]: LootSettingsChanged,
   [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: BingoRealtimeUpdateSchema,
   [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: OrganizationScopedEvent,
@@ -432,8 +433,7 @@ const canonicalRabbitEventSchemas = {
     DiscordNotificationSendCommandSchema,
     DiscordNotificationEditCommandSchema,
   ]),
-  [RabbitRoutingKey.NOTIFICATIONS_HERO_SIGHTING_UPDATED]:
-    GuildHeroSightingUpdated,
+  [RabbitRoutingKey.NOTIFICATIONS_HERO_SIGHTING_UPDATED]: GuildHeroUpdated,
   [RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED]:
     LootCreatedNotificationEventV2Schema,
   [RabbitRoutingKey.NOTIFICATIONS_LOOT_DRAW_RESOLVED]:

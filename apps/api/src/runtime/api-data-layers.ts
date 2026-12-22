@@ -69,6 +69,7 @@ import {
 import { MemberRefreshJobDataLive } from "#src/members/member-read.data-layer";
 import { MyReservationsData } from "#src/reservations/reservations-data";
 import { timersData } from "#src/runtime/features/timers";
+import { heroRunsData } from "#src/runtime/features/hero-runs";
 import { heroSightingsData } from "#src/runtime/features/hero-sightings";
 import { bingoServicesLive } from "#src/runtime/features/bingo";
 
@@ -102,6 +103,7 @@ const coreDataLayers = Layer.mergeAll(
   MyReservationsData.layerDatabase,
   accountOrganizationData,
   timersData.pipe(Layer.provide(readyRoomData)),
+  heroRunsData,
   heroSightingsData,
   recordsData,
   eventsData,

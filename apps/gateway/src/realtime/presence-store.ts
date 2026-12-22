@@ -1,10 +1,5 @@
-import {
-  coverageScope,
-  publishedCharacter,
-  keepsPatrolPosition,
-} from "./presence-character.js";
+import { coverageScope, publishedCharacter } from "./presence-character.js";
 import { makeInFlight } from "@lootlog/instrumentation/in-flight";
-import { releasePatrolLeases } from "./event-patrol.js";
 import type { GameCharacterOffline } from "@lootlog/protocol/rabbit/events";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
@@ -183,12 +178,6 @@ export class PresenceStore {
         : basic;
 
       this.hub.setPresence(socket, presence);
-
-      if (
-        socket.data.patrolLeases?.size &&
-        !keepsPatrolPosition(previousPresence, presence)
-      )
-        yield* releasePatrolLeases(socket.data);
 
       if (
         previousPresence?.character &&
@@ -496,7 +485,6 @@ export class PresenceStore {
       if (removed.length === 0) return;
 
       const cleanup = [
-        releasePatrolLeases(socket.data),
         this.remove(
           removed,
           socket.data.userId,

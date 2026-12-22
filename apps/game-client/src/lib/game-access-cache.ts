@@ -118,7 +118,8 @@ export const getTimerQueryGuildId = (
 ): string | null | undefined => {
   const [path, params] = query.queryKey;
 
-  if (path === "/timers" || path === "/hero-sightings") return null;
+  if (path === "/timers" || path === "/hero-sightings" || path === "/hero-runs")
+    return null;
 
   if (path === "/timers/history") {
     if (isGuildQueryParams(params)) return params.guildId;
@@ -159,7 +160,8 @@ const reconcileTimers = (
     if (scope === undefined) continue;
 
     const readPermission =
-      query.queryKey[0] === "/hero-sightings"
+      query.queryKey[0] === "/hero-sightings" ||
+      query.queryKey[0] === "/hero-runs"
         ? Capability.LOOTLOG_HERO_SIGHTINGS_READ
         : Capability.LOOTLOG_TIMERS_READ;
 
@@ -335,8 +337,6 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       for (const change of changes) {
         if (
           !change.areas.includes("events") &&
-          !change.areas.includes("presence") &&
-          !change.areas.includes("timers") &&
           !change.areas.includes("organization")
         )
           continue;
@@ -344,12 +344,6 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
 
         const predicate = (query: Query) => {
           const path = query.queryKey[0];
-
-          if (
-            !change.areas.includes("events") &&
-            !change.areas.includes("organization")
-          )
-            return path === prefix + "/patrol";
 
           return (
             isQueryPath(path) &&

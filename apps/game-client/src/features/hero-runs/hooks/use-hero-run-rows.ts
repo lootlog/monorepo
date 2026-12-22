@@ -1,0 +1,32 @@
+import type { HeroRunResponseDto } from "@lootlog/client/main";
+import { useSession } from "@/hooks/auth/use-session";
+import { useLoadedHeroSightings } from "@/hooks/api/use-hero-sightings";
+import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useNow } from "@/hooks/ui/use-now";
+import { projectHeroRunRows } from "../hero-run-rows";
+import { useHeroRunsStore } from "../hero-runs.store";
+
+export const useHeroRunRows = (
+  guildId: string,
+  world: string,
+  runs: readonly HeroRunResponseDto[],
+) => {
+  const heroes = useHeroRunsStore((state) => state.heroes);
+  const userId = useSession().data?.user.id;
+  const timers = useLoadedTimers(world) ?? [];
+  const sightings = useLoadedHeroSightings([world]);
+  const now = useNow(15_000, heroes.length > 0);
+
+  return {
+    now,
+    rows: projectHeroRunRows(heroes, {
+      guildId,
+      world,
+      userId,
+      now,
+      runs,
+      timers,
+      sightings,
+    }),
+  };
+};

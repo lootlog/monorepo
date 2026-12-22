@@ -154,7 +154,6 @@ export const createRealtimeTest = () => {
     organizationIds = ["guild-1"],
     accessPolicy?: AccessPolicySnapshot,
     lootSettingsGuildIds: string[] = [],
-    eventPatrol = false,
   ) => {
     await act(async () => {
       if (realtime.state === "ready") {
@@ -203,7 +202,6 @@ export const createRealtimeTest = () => {
         status: "success",
         data: {
           connectionId: "connection-1",
-          eventPatrol,
           organizationIds,
           subscriptionScopes: [],
           lootSettingsGuildIds,

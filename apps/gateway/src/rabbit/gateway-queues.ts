@@ -25,6 +25,11 @@ export const gatewayRoutes = [
     { failure: "retry" },
   ),
   consumerRoute(
+    "gateway-guilds-hero-runs-update",
+    RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE,
+    { failure: "retry" },
+  ),
+  consumerRoute(
     "gateway-guilds-hero-sightings-update",
     RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE,
     { failure: "retry" },

@@ -1,4 +1,4 @@
-import { eventSpotId } from "@lootlog/domain/event-route";
+import { eventSpotId } from "@lootlog/domain/event-spot";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import { inArray } from "drizzle-orm";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";

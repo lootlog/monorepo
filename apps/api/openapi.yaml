@@ -2618,6 +2618,495 @@ paths:
             schema:
               $ref: "#/components/schemas/CreateManualTimerDto"
         required: true
+  /hero-runs:
+    get:
+      tags:
+        - hero-runs
+      operationId: getAllHeroRuns
+      parameters:
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+      summary: Get hero runs of every Organization
+  /guilds/{guildId}/hero-runs:
+    get:
+      tags:
+        - hero-runs
+      operationId: getHeroRuns
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: The latest run of each hero from the last day.
+      summary: Get hero runs
+    post:
+      tags:
+        - hero-runs
+      operationId: startHeroRun
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: HeroRunResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: HttpErrorResponse | RequestValidationError
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "409":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
+      summary: Start or join a hero run
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartHeroRunDto"
+        required: true
+  /guilds/{guildId}/hero-runs/history:
+    get:
+      tags:
+        - hero-runs
+      operationId: getHeroRunHistory
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+        - name: hero
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            description: Hero key (`hero.key`) or hero name.
+          required: false
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: The latest finished runs in a world, newest first, for one hero or for all of them.
+      summary: Get hero run history
+  /guilds/{guildId}/hero-runs/ranking:
+    get:
+      tags:
+        - hero-runs
+      operationId: getHeroRunRanking
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+        - name: week
+          in: query
+          schema:
+            type: string
+            enum:
+              - CURRENT
+              - PREVIOUS
+          required: false
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: HeroRunRankingResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeroRunRankingResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+      summary: Get the weekly hero run ranking
+  /guilds/{guildId}/hero-runs/{runId}/visits:
+    post:
+      tags:
+        - hero-runs
+      operationId: visitHeroRunMap
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: runId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: HeroRunResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: HttpErrorResponse | RequestValidationError
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "409":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Repeating a map keeps the first visit. The run closes as empty with its last map.
+      summary: Mark a map of a hero run as checked
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitHeroRunMapDto"
+        required: true
+  /guilds/{guildId}/hero-runs/{runId}/finish:
+    post:
+      tags:
+        - hero-runs
+      operationId: finishHeroRun
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: runId
+          in: path
+          schema:
+            type: string
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: HeroRunResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeroRunResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "409":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Report the hero as found, or leave the run. A find is accepted shortly after the last map closed the run as empty.
+      summary: Finish or leave a hero run
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinishHeroRunDto"
+        required: true
   /hero-sightings:
     post:
       tags:
@@ -36917,6 +37406,192 @@ components:
         - mapName
         - observedAt
       additionalProperties: false
+    HeroRunResponseDto:
+      type: object
+      properties:
+        id:
+          type: number
+        revision:
+          type: number
+          description: Grows with every change, so a client can drop a late update.
+        guildId:
+          type: string
+        world:
+          type: string
+        hero:
+          type: object
+          properties:
+            key:
+              type: string
+            name:
+              type: string
+            lvl:
+              type: number
+          required:
+            - key
+            - name
+            - lvl
+          additionalProperties: false
+        maps:
+          type: array
+          items:
+            type: object
+            properties:
+              mapId:
+                type: number
+              name:
+                type: string
+              visitedAt:
+                anyOf:
+                  - type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                  - type: "null"
+              visitedById:
+                anyOf:
+                  - type: number
+                  - type: "null"
+            required:
+              - mapId
+              - name
+              - visitedAt
+              - visitedById
+            additionalProperties: false
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              member:
+                $ref: "#/components/schemas/HeroSightingMemberDto"
+              leftAt:
+                anyOf:
+                  - type: string
+                    format: date-time
+                    pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+                  - type: "null"
+            required:
+              - member
+              - leftAt
+            additionalProperties: false
+        startedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+        lastActivityAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+        endedAt:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+            - type: "null"
+        outcome:
+          anyOf:
+            - type: string
+              enum:
+                - EMPTY
+                - FOUND
+                - INTERRUPTED
+                - KILLED
+            - type: "null"
+          description: EMPTY when every map was checked without the hero; FOUND when a runner met the hero; INTERRUPTED when the runners left or went idle; KILLED when Lootlog recorded the kill first.
+        foundById:
+          anyOf:
+            - type: number
+            - type: "null"
+        scored:
+          type: boolean
+          description: Whether the lap or find counts towards the weekly ranking.
+      required:
+        - id
+        - revision
+        - guildId
+        - world
+        - hero
+        - maps
+        - members
+        - startedAt
+        - lastActivityAt
+        - endedAt
+        - outcome
+        - foundById
+        - scored
+      additionalProperties: false
+    FinishHeroRunDto:
+      type: object
+      properties:
+        outcome:
+          type: string
+          enum:
+            - FOUND
+            - INTERRUPTED
+          description: FOUND closes the run for everybody. INTERRUPTED takes the caller out and closes the run once nobody runs it.
+      required:
+        - outcome
+      additionalProperties: false
+    VisitHeroRunMapDto:
+      type: object
+      properties:
+        mapId:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      required:
+        - mapId
+      additionalProperties: false
+    StartHeroRunDto:
+      type: object
+      properties:
+        world:
+          type: string
+          minLength: 1
+          maxLength: 64
+        heroName:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+        - world
+        - heroName
+      additionalProperties: false
+    HeroRunRankingResponseDto:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+        to:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              member:
+                $ref: "#/components/schemas/HeroSightingMemberDto"
+              laps:
+                type: number
+              finds:
+                type: number
+              points:
+                type: number
+            required:
+              - member
+              - laps
+              - finds
+              - points
+            additionalProperties: false
+      required:
+        - from
+        - to
+        - entries
+      additionalProperties: false
     TimerResponseDto:
       type: object
       properties:
@@ -39333,6 +40008,7 @@ tags:
   - name: guilds
   - name: roles
   - name: timers
+  - name: hero-runs
   - name: hero-sightings
   - name: user-lootlog-config
   - name: preferences

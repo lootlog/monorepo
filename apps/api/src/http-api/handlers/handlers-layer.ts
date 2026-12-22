@@ -22,6 +22,7 @@ import { ReservationSharingHandlers } from "./reservation-sharing/reservation-sh
 import { ReservationsHandlers } from "./reservations/reservations.handlers.js";
 import { RolesHandlers } from "./roles/roles.handlers.js";
 import { TimersHandlers } from "./timers/timers.handlers.js";
+import { HeroRunsHandlers } from "./hero-runs/hero-runs.handlers.js";
 import { HeroSightingsHandlers } from "./hero-sightings/hero-sightings.handlers.js";
 import { UserLootlogConfigHandlers } from "./user-lootlog-config/user-lootlog-config.handlers.js";
 import { UsersHandlers } from "./users/users.handlers.js";
@@ -36,6 +37,7 @@ export const LootlogApiHandlers = Layer.mergeAll(
   GuildsHandlers,
   RolesHandlers,
   TimersHandlers,
+  HeroRunsHandlers,
   HeroSightingsHandlers,
   UserLootlogConfigHandlers,
   PreferencesHandlers,

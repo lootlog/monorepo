@@ -7,6 +7,7 @@ import { CatchingWhitelistWarning } from "@/features/catching-whitelist-warning/
 import { Chat } from "@/features/chat/chat";
 import { CommandWindow } from "@/features/command/command";
 import { GlobalChat } from "@/features/global-chat/global-chat";
+import { HeroRuns } from "@/features/hero-runs/hero-runs";
 import { HeroSightings } from "@/features/hero-sightings/hero-sightings";
 import { Events } from "@/features/events/events";
 import { Bingo } from "@/features/bingo/bingo";
@@ -101,6 +102,7 @@ export const AppContent = () => {
       <OnlinePlayers />
       <NpcDetector />
       <HeroSightings />
+      <HeroRuns />
       <Bingo />
       <Events />
       <Notifications />

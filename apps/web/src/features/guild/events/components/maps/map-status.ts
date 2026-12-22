@@ -1,4 +1,7 @@
-import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
+import {
+  eventMapCheckMs,
+  isGuardLevelEligible,
+} from "@lootlog/domain/event-hero-visibility";
 import type { EventMapVisitDto } from "@lootlog/client/main";
 import type { EventHeroNpc, EventMap } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
@@ -18,8 +21,6 @@ export const OCCUPANCY_BACKGROUND_CLASS: Record<MapOccupancy["state"], string> =
   };
 
 export const WINDOW_CLOSED_CLASS = "bg-muted/50";
-
-const DEFAULT_CHECK_MINUTES = 10;
 
 export type GuardPolicy = Pick<
   EventHeroNpc,
@@ -87,10 +88,10 @@ export function getMapOccupancy({
 
   if (guard && !guard.isAfk) return { state: "GUARDED", name: guard.name };
 
-  const checkedFor =
-    (policy?.patrolFreshMinutes ?? DEFAULT_CHECK_MINUTES) * 60_000;
-
-  if (visit && now - Date.parse(visit.at) < checkedFor)
+  if (
+    visit &&
+    now - Date.parse(visit.at) < eventMapCheckMs(policy?.patrolFreshMinutes)
+  )
     return { state: "CHECKED", name: visit.memberName, at: visit.at };
 
   const reservable = policy?.guardMode !== "AUTOMATIC";

@@ -8,6 +8,7 @@ import command from "./translations/command.json";
 import common from "./translations/common.json";
 import errorBoundary from "./translations/error-boundary.json";
 import globalChat from "./translations/global-chat.json";
+import heroRuns from "./translations/hero-runs.json";
 import heroSightings from "./translations/hero-sightings.json";
 import lootSplit from "./translations/loot-split.json";
 import notifications from "./translations/notifications.json";
@@ -41,6 +42,7 @@ export const TRANSLATIONS = {
   catchingWhitelistWarning,
   errorBoundary,
   globalChat,
+  heroRuns,
   heroSightings,
   pvpMarkers,
   battleSummary,

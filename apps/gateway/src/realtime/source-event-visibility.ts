@@ -7,7 +7,10 @@ import {
   type LootVisibilityNpc,
 } from "@lootlog/domain/loot-visibility";
 import { Capability } from "@lootlog/schema/permissions";
-import type { ServerEvent } from "@lootlog/protocol/realtime";
+import {
+  HERO_RUNS_FEATURE,
+  type ServerEvent,
+} from "@lootlog/protocol/realtime";
 import {
   prepareNpcSourceEvent,
   type PartyGatheringEventSource,
@@ -18,6 +21,9 @@ import type { SessionData } from "#src/realtime/session";
 type Event = ServerEvent;
 
 const isString = Schema.is(Schema.String);
+
+const missesFeature = (session: SessionData, type: ServerEvent["type"]) =>
+  type === "hero-run.updated" && !session.features?.includes(HERO_RUNS_FEATURE);
 
 export const lootEventVisibilityNpcs = (
   npcs: ReadonlyArray<typeof GuildLootEventNpc.Type>,
@@ -147,6 +153,8 @@ export const prepareSourceEventVisibility = (
       return receivesLootSettings(session, event.data.guildId);
 
     if (event.type === "bingo.updated") return session.bingo === true;
+
+    if (missesFeature(session, event.type)) return false;
 
     if (!canReadNpc(session, guild)) return false;
 

@@ -1,12 +1,11 @@
 import { revealEventControl } from "./event-scroll";
-import { Columns2, Footprints, PanelTop } from "lucide-react";
+import { Columns2, PanelTop } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
 import { useWindowsStore } from "@/store/windows.store";
 import { measureWindowViewport } from "@/hooks/ui/window-viewport";
 import { useEventSelection, type Monster } from "./event-selection";
 import { EventSelect } from "./event-select";
-import { useRunningHeroId } from "./patrol-runner";
 
 const t = getFixedT("events");
 
@@ -58,7 +57,6 @@ export function EventTabs({
   onMerge: () => void;
   choice: { id: string; name: string }[];
 }) {
-  const running = useRunningHeroId();
   const peers = available.filter((tar) => tar.eventId === target.eventId);
 
   const next =
@@ -69,9 +67,6 @@ export function EventTabs({
     <div className="ll:flex ll:shrink-0 ll:items-center ll:gap-1 ll:px-1 ll:py-1">
       {available.length === 1 ? (
         <span className="ll:flex ll:flex-1 ll:min-w-0 ll:items-center ll:gap-1 ll:h-6 ll:text-muted-foreground">
-          {running === target.heroId && (
-            <Footprints className="ll:size-3 ll:shrink-0" />
-          )}
           <span className="ll:truncate">
             {other ? target.eventName + " · " + guildName : target.name}
           </span>
@@ -104,7 +99,6 @@ export function EventTabs({
               title={item.name}
               onClick={() => select(item.id)}
             >
-              {running === item.heroId && <Footprints />}
               <span className="ll:truncate">{item.name}</span>
             </Button>
           ))}

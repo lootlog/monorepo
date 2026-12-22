@@ -24,6 +24,7 @@ import { TimersData } from "#src/timers/timers-data";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { EventHeroKillQueue } from "#src/runtime/queues/event-hero-kill";
 import { getTimerListCacheScope } from "#src/shared/cache";
+import { makeHeroRunPublisher } from "#src/runtime/features/hero-runs";
 import { makeHeroSightingPublisher } from "#src/runtime/features/hero-sightings";
 import { ReadyRoomData } from "#src/messaging/ready-room/ready-room-data";
 
@@ -64,6 +65,7 @@ export const timersData = Layer.unwrap(
         signalEventHeroChecks: eventHeroChecks.signal,
         get: redis.get,
         invalidateList,
+        publishHeroRun: makeHeroRunPublisher(rabbit),
         publishHeroSighting: makeHeroSightingPublisher(rabbit),
         publish: (routingKey, payload) =>
           rabbit.publish(eventMessage(routingKey, payload)),

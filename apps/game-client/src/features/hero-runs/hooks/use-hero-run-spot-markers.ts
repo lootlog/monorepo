@@ -1,4 +1,3 @@
-import { eventSpotId } from "@lootlog/domain/event-route";
 import { useEffect } from "react";
 import {
   getMapCanvasCoordinate,
@@ -6,28 +5,32 @@ import {
   rendererRuntimeAdapter as renderer,
   type RuntimeDrawable,
 } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
-import { useEventPreferences } from "./event-preferences";
+import { useHeroRunProgressStore } from "../hero-run-progress.store";
+import { useHeroRunsStore } from "../hero-runs.store";
+import type { SpawnSpot } from "../spot-check";
 
-type Point = readonly [number, number];
+const MARKER_COLOR = "#ffe16b";
 
-function drawSpots(
+const drawSpots = (
   context: CanvasRenderingContext2D,
-  spots: readonly Point[],
-  tile: number,
-  left: number,
-  top: number,
-  mini: boolean,
-) {
+  spots: readonly SpawnSpot[],
+  {
+    tile,
+    left,
+    top,
+    mini,
+  }: { tile: number; left: number; top: number; mini: boolean },
+) => {
   const coordinate = mini ? getMiniMapCanvasCoordinate : getMapCanvasCoordinate;
   const radius = mini ? Math.max(3, tile) : tile * 0.36;
   context.save();
 
   try {
-    context.strokeStyle = "#ffe16b";
+    context.strokeStyle = MARKER_COLOR;
     context.lineWidth = 2;
     context.beginPath();
 
-    for (const [x, y] of spots) {
+    for (const [x = 0, y = 0] of spots) {
       const cx = coordinate(x, tile, left);
       const cy = coordinate(y, tile, top);
 
@@ -46,24 +49,16 @@ function drawSpots(
   } finally {
     context.restore();
   }
-}
+};
 
-export function usePatrolMarkers(
-  enabled: boolean,
-  mapId: number,
-  spots: readonly Point[],
-  checked: ReadonlyMap<number | undefined, object>,
-) {
-  const {
-    values: { inWorld, minimap },
-  } = useEventPreferences();
+export const useHeroRunSpotMarkers = () => {
+  const showSpots = useHeroRunsStore((state) => state.showSpots);
+  const mapId = useHeroRunProgressStore((state) => state.mapId);
+  const unseen = useHeroRunProgressStore((state) => state.unseen);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- draw only unchecked spots through the native game renderer while a patrol is visible
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- draws the unchecked spawn spots through the game's own renderer
   useEffect(() => {
-    if (!enabled || (!inWorld && !minimap) || !spots.length) return;
-    const pending = spots.filter(([x, y]) => !checked.has(eventSpotId(x, y)));
-
-    if (!pending.length) return;
+    if (!showSpots || mapId === undefined || unseen.length === 0) return;
 
     const drawable: RuntimeDrawable = {
       getAlwaysDraw: () => true,
@@ -72,36 +67,29 @@ export function usePatrolMarkers(
         const map = renderer.getMapGeometry();
 
         if (!map?.offset || map.id !== mapId) return;
-        drawSpots(
-          context,
-          pending,
-          map.tileSize,
-          map.offset[0],
-          map.offset[1],
-          false,
-        );
+        drawSpots(context, unseen, {
+          tile: map.tileSize,
+          left: map.offset[0],
+          top: map.offset[1],
+          mini: false,
+        });
       },
     };
 
     return (
       renderer.subscribeDraw(() => {
         if (document.hidden || renderer.getMapGeometry()?.id !== mapId) return;
-
-        if (inWorld) renderer.addDrawable(drawable);
-
-        if (!minimap) return;
+        renderer.addDrawable(drawable);
         const mini = renderer.getHandheldMiniMap();
 
         if (mini?.context && mini.margin && mini.normalSize)
-          drawSpots(
-            mini.context,
-            pending,
-            mini.normalSize,
-            mini.margin.left,
-            mini.margin.top,
-            true,
-          );
+          drawSpots(mini.context, unseen, {
+            tile: mini.normalSize,
+            left: mini.margin.left,
+            top: mini.margin.top,
+            mini: true,
+          });
       }) ?? undefined
     );
-  }, [enabled, inWorld, minimap, mapId, spots, checked]);
-}
+  }, [showSpots, mapId, unseen]);
+};

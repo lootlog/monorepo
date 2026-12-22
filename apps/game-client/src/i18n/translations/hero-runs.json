@@ -1,0 +1,52 @@
+{
+  "window": {
+    "title": "Bieganie"
+  },
+  "actions": {
+    "showSpots": "Pokazuj na mapie miejsca do sprawdzenia",
+    "pickHeroes": "Wybierz herosów",
+    "start": "Biegnę",
+    "join": "Dołącz",
+    "finish": "Zakończ",
+    "checkMap": "Oznacz jako sprawdzoną: {{map}}"
+  },
+  "status": {
+    "none": "nikt jeszcze nie biegł",
+    "running": "{{names}} biegnie · {{checked}}/{{total}} map",
+    "empty": "pusto · {{ago}} · {{names}}",
+    "interrupted": "przerwane {{checked}}/{{total}} map · {{ago}} · {{names}}",
+    "found": "znaleziony · {{ago}} · {{names}}",
+    "stale": "nikt nie biegł od: {{ago}}"
+  },
+  "timer": {
+    "waiting": "Do początku okna respu",
+    "open": "Do końca okna respu"
+  },
+  "sighted": "Wykrywacz: {{map}}",
+  "nextMap": "Następna: {{map}}",
+  "checkHere": "Sprawdź: {{map}}",
+  "spots": "miejsca {{seen}}/{{total}}",
+  "mapsAfterStart": "Listę map zobaczysz po rozpoczęciu biegu.",
+  "map": {
+    "checked": "Sprawdzona",
+    "unchecked": "Do sprawdzenia"
+  },
+  "picker": {
+    "title": "Herosi w okienku",
+    "search": "Szukaj herosa",
+    "empty": "Nie znaleziono herosa.",
+    "done": "Gotowe"
+  },
+  "emptyState": {
+    "title": "Wybierz herosów, za którymi biegasz",
+    "description": "Zobaczysz ich timery oraz to, kto teraz biegnie i kiedy ostatnio było pusto."
+  },
+  "states": {
+    "loading": "Ładowanie biegów",
+    "loadError": "Nie udało się załadować biegów"
+  },
+  "messages": {
+    "failed": "Nie udało się zapisać biegu. Spróbuj ponownie.",
+    "mapsUnknown": "Lootlog nie zna jeszcze map tego herosa."
+  }
+}

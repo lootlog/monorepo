@@ -41,6 +41,7 @@ type NpcEvent = Extract<
     type:
       | "timer.created"
       | "timer.deleted"
+      | "hero-run.updated"
       | "hero-sighting.updated"
       | "chat.created"
       | "chat.updated"
@@ -143,15 +144,12 @@ const eventRouting = (event: NpcEvent): Routing | null => {
 
   if (!Predicate.isObject(payload)) return null;
 
-  if (
-    payload.guildId !== undefined &&
-    payload.guildId !== event.data.organizationId
-  )
-    return null;
+  const namedOrganizations = [payload.guildId, payload.organizationId];
 
   if (
-    payload.organizationId !== undefined &&
-    payload.organizationId !== event.data.organizationId
+    namedOrganizations.some(
+      (id) => id !== undefined && id !== event.data.organizationId,
+    )
   )
     return null;
 
@@ -160,6 +158,7 @@ const eventRouting = (event: NpcEvent): Routing | null => {
       return readyRoomRouting(event);
     case "timer.created":
       return npcRouting(payload.npc);
+    case "hero-run.updated":
     case "hero-sighting.updated":
       return Predicate.isObject(payload.hero)
         ? npcRouting({ type: "HERO", lvl: payload.hero.lvl })
@@ -193,7 +192,10 @@ const canReadFeatureEvent = (
   event: NpcEvent,
   routing: Routing,
 ): boolean => {
-  if (event.type === "hero-sighting.updated")
+  if (
+    event.type === "hero-run.updated" ||
+    event.type === "hero-sighting.updated"
+  )
     return (
       routing.npcLevel !== undefined &&
       canReadHeroSighting(guild.roles, routing.npcLevel)
@@ -331,6 +333,7 @@ export const prepareNpcSourceEvent = (
     case "party-ready-room.updated":
     case "timer.created":
     case "timer.deleted":
+    case "hero-run.updated":
     case "hero-sighting.updated":
     case "chat.created":
     case "chat.updated":

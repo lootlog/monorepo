@@ -2,6 +2,7 @@ import type { NpcRoutingData } from "@lootlog/schema/npc-routing";
 import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import {
+  HERO_RUNS_FEATURE,
   LOOT_SETTINGS_FEATURE,
   type ServerEvent,
 } from "@lootlog/protocol/realtime";
@@ -268,6 +269,30 @@ describe("source visibility at delivery", () => {
     ).toBe(false);
     session.guilds = [];
     expect(canReadSourceEvent(session, timer({ type: "HERO", lvl: 250 }))).toBe(
+      false,
+    );
+  });
+  test("sends hero runs only to clients that understand them", () => {
+    const features = [HERO_RUNS_FEATURE];
+
+    const heroReader = reader([
+      role([Capability.LOOTLOG_HERO_SIGHTINGS_READ], 200, 300),
+    ]);
+
+    const run = (lvl: number): Event => ({
+      v: 1,
+      type: "hero-run.updated",
+      data: {
+        organizationId: "organization",
+        payload: { guildId: "organization", world: "jaruna", hero: { lvl } },
+      },
+    });
+
+    expect(canReadSourceEvent({ ...heroReader, features }, run(258))).toBe(
+      true,
+    );
+    expect(canReadSourceEvent(heroReader, run(258))).toBe(false);
+    expect(canReadSourceEvent({ ...heroReader, features }, run(350))).toBe(
       false,
     );
   });

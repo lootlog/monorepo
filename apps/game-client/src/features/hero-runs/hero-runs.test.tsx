@@ -1,0 +1,179 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { beforeEach, expect, it, onTestFinished } from "vitest";
+import {
+  getGetGuildPermissionsQueryKey,
+  type HeroRunResponseDto,
+} from "@lootlog/client/main";
+import { configureApiClients } from "@lootlog/client/transport";
+import { Capability } from "@lootlog/schema/permissions";
+import { queryKeys } from "@/lib/query-keys";
+import { useNpcsStore } from "@/store/npcs.store";
+import { useSettingsStore } from "@/store/settings.store";
+import { useWindowsStore } from "@/store/windows.store";
+import { createHeroRun } from "@/test/hero-run-fixtures";
+import { createHeroSightingMember } from "@/test/hero-sighting-fixtures";
+import { createRealtimeTest } from "@/test/realtime-test";
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
+import { HeroRuns } from "./hero-runs";
+import { useHeroRunsStore } from "./hero-runs.store";
+
+const zoons = { key: "zoons", name: "Zoons", lvl: 230 };
+
+const standAt = (x: number, y: number) =>
+  act(() =>
+    setTestRuntimeGame({ hero: { accountId: "1", characterId: "1", x, y } }),
+  );
+
+beforeEach(() => {
+  useHeroRunsStore.setState({ heroes: [zoons], focusedKey: null });
+  useNpcsStore.getState().replaceNpcs([], true);
+  useSettingsStore.setState({ guildIdByCharId: { "1": "guild-1" } });
+});
+
+async function openRuns(run: HeroRunResponseDto) {
+  const test = createRealtimeTest();
+  test.setSessionDiscordId("discord");
+  const posted: { path: string; body: unknown }[] = [];
+  let current = run;
+
+  const restore = configureApiClients({
+    main: {
+      baseUrl: "https://api.example.test",
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        const { pathname } = new URL(request.url);
+
+        if (pathname === "/maps/world")
+          return Response.json([
+            {
+              mapId: 42,
+              name: "Ithan",
+              file: "ithan.png",
+              width: 64,
+              height: 64,
+              gateways: [],
+              revision: "1",
+              spawns: [
+                {
+                  name: "Zoons",
+                  lvl: 230,
+                  kind: "HERO",
+                  pos: [
+                    [5, 5],
+                    [50, 50],
+                  ],
+                },
+              ],
+            },
+          ]);
+
+        if (request.method === "POST") {
+          posted.push({ path: pathname, body: await request.json() });
+          current = { ...current, revision: current.revision + 1 };
+
+          if (pathname.endsWith("/visits"))
+            current = {
+              ...current,
+              maps: current.maps.map((map) =>
+                map.mapId === 42
+                  ? { ...map, visitedAt: current.startedAt, visitedById: 1 }
+                  : map,
+              ),
+            };
+
+          return Response.json(current);
+        }
+
+        return Response.json([current]);
+      },
+    },
+  });
+
+  onTestFinished(restore);
+  test.queryClient.setQueryData(
+    getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
+    [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
+  );
+  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [run]);
+  useWindowsStore.getState().setOpen("hero-runs", true);
+  standAt(5, 5);
+  render(<HeroRuns />, { wrapper: test.wrapper });
+  test.open();
+  await test.join();
+
+  return { ...test, posted };
+}
+
+it("checks a map off only after every spawn spot was in sight, then reports the hero it meets", async () => {
+  const test = await openRuns(createHeroRun());
+
+  expect(await screen.findByText("miejsca 1/2")).toBeVisible();
+  expect(test.posted).toEqual([]);
+
+  standAt(50, 50);
+  await waitFor(() =>
+    expect(test.posted).toEqual([
+      { path: "/guilds/guild-1/hero-runs/1/visits", body: { mapId: 42 } },
+    ]),
+  );
+  expect(await screen.findByText("Następna: Torneg")).toBeVisible();
+
+  act(() =>
+    useNpcsStore.getState().applyNpcBatch({
+      upserts: [
+        {
+          id: 7,
+          templateId: 7,
+          x: 48,
+          y: 50,
+          icon: "zoons.gif",
+          name: "Zoons",
+          profession: "w",
+          type: 2,
+          weight: 80,
+          level: 230,
+        },
+      ],
+    }),
+  );
+  await waitFor(() =>
+    expect(test.posted.at(-1)).toEqual({
+      path: "/guilds/guild-1/hero-runs/1/finish",
+      body: { outcome: "FOUND" },
+    }),
+  );
+});
+
+it("shows who already runs a hero and joins that run without counting maps for a bystander", async () => {
+  const test = await openRuns(
+    createHeroRun({
+      members: [
+        {
+          member: createHeroSightingMember({
+            userId: "other",
+            displayName: "smj",
+          }),
+          leftAt: null,
+        },
+      ],
+    }),
+  );
+
+  expect(await screen.findByText("smj biegnie · 0/2 map")).toBeVisible();
+  standAt(50, 50);
+  fireEvent.click(await screen.findByRole("button", { name: "Dołącz" }));
+  await waitFor(() =>
+    expect(test.posted).toEqual([
+      {
+        path: "/guilds/guild-1/hero-runs",
+        body: { world: "luvia", heroName: "Zoons" },
+      },
+    ]),
+  );
+});

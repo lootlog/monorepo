@@ -14,7 +14,7 @@ import {
 } from "@lootlog/schema/http-scalars";
 import { TimerActorCharacterInput } from "#src/contracts/timers/schemas";
 
-const HeroSightingMember = Schema.Struct({
+export const HeroSightingMember = Schema.Struct({
   memberId: FiniteNumber,
   userId: Schema.NullOr(Schema.String).annotate({
     description:
