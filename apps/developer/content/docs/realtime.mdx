@@ -77,21 +77,24 @@ the integration.
 Subscribe to a topic for one Organization with `subscribeScope`. Each topic
 needs the matching read permission in that Organization.
 
-| Topic                        | Needs permission to read | Events                                                                                            |
-| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `organization.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`        |
-| `organization.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                               |
-| `organization.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                    |
-| `organization.reservations`  | Reservations             | `reservation.changed`                                                                             |
-| `organization.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled` |
-| `organization.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                             |
-| `organization.members`       | Administration           | `member-refresh.updated`                                                                          |
+| Topic                        | Needs permission to read | Events                                                                                                         |
+| ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `organization.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`, `hero-run.updated` |
+| `organization.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                                            |
+| `organization.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                                 |
+| `organization.reservations`  | Reservations             | `reservation.changed`                                                                                          |
+| `organization.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled`              |
+| `organization.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                                          |
+| `organization.members`       | Administration           | `member-refresh.updated`                                                                                       |
 
 Timer events need the timer permissions and `hero-sighting.updated` needs
 `LOOTLOG_HERO_SIGHTINGS_READ` for the hero's level, so a subscriber with only
 one of them receives only its events. The access policy names
 `LOOTLOG_HERO_SIGHTINGS_READ` and `LOOTLOG_HERO_SIGHTINGS_WRITE` only for a
 session that joins with the `hero-sighting-capabilities` feature.
+
+`hero-run.updated` follows the same rules as `hero-sighting.updated` and reaches
+only a session that joins with the `hero-runs` feature.
 
 `ServerEvent` in `@lootlog/sdk/realtime` types every event and its payload.
 

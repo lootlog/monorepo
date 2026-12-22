@@ -113,6 +113,14 @@ must not reveal more than the Organization's policy allows.
 - **`HeroSightings`** (`apps/game-client/src/features/hero-sightings/hero-sightings.tsx`): loads sightings for the timers' world even while its window is closed.
 - **`useAddHeroSightingForm`** (`apps/game-client/src/features/hero-sightings/hooks/use-add-hero-sighting-form.ts`): profession and state come only from a suggestion or pasted answer and are sent only while the name matches (`knownHeroRef`); otherwise a manual hero is sent as spawning.
 
+### Hero runs
+
+- **`HeroRun`** (`apps/api/src/database/drizzle/hero-run.schema.ts`): one run is a shared lap over every catalogued spawn map of a hero, and an Organization world has at most one open run per hero, so a second runner joins instead of repeating the lap. The maps are fixed at the start, because a later catalog change must not alter the progress of a lap under way.
+- **`settleHeroRun`** (`packages/domain/src/hero-runs.ts`): a run without activity for 15 minutes reads as interrupted at its last activity, so an abandoned run needs no scheduled job.
+- **`HERO_RUN_LATE_FIND_MS`** (`packages/domain/src/hero-runs.ts`): a find is accepted for five minutes after the last map closed the lap as empty, because the hero can appear just behind the runner.
+- **`HERO_RUN_REPEAT_MS`** (`packages/domain/src/hero-runs.ts`): a lap started within ten minutes of another empty lap of that hero gives no ranking point, so repeating a lap does not pay.
+- **`getHeroRunState`** (`packages/domain/src/hero-runs.ts`): a newer respawn timer hides the previous run, because the run says nothing about the next spawn.
+
 ## Consequences
 
 - Every Dragonfly script works on one Organization's keys and compares captured values, so new presence features follow the same single-slot, compare-and-set shape.

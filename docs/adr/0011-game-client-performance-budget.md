@@ -117,12 +117,12 @@ exceptions, or invariants that the compiler's memoization depends on.
 
 - **`createDiagnosticsReport`** (`apps/game-client/src/lib/diagnostics-report.ts`): the report players paste into public bug reports includes build, installation and connection state plus local counts of rejected and adjusted packet sections. Only known section names can enter those counters. The decoder records no values and formats counts only when the report is requested. `describeEndpoint` and `redactPath` reduce endpoints to host and route template, replacing every segment with a digit by `:id`, and identities, tokens, cookies, query strings and bodies are left out.
 
-### Event maps and patrols
+### Event maps and hero runs
 
-- Share the clock and data cache between the two event windows. Request a single target when possible and share the event map request across multiple targets. Limit each map list to 50 mounted rows. Closing the windows unmounts patrols and keeps only explicitly enabled background alerts. Route snapshots carry visit and full-check timestamps separately, using the existing expiring records.
+- Share the clock and data cache between the two event windows. Request a single target when possible and share the event map request across multiple targets. Limit each map list to 50 mounted rows. Closing the windows keeps only explicitly enabled background alerts.
 - Coalesce map packets for 350 ms. Compare geometry and spawn content separately so a packet without spawns can reuse a previous observation. Retain up to 128 acknowledgements in memory and index up to 512 maps in browser storage. Record acknowledgement only after the upload succeeds.
-- Renew a live patrol from existing authorized messages on its owning game session. Redis refreshes the runner timestamp only in the second half of its five-minute lifetime. The response identifies ownership without exposing the runner session ID. A new session may explicitly take over.
-- Precise patrol positions require an active runner, sharing enabled and demand from authorized viewers. Viewer leases expire after 5.5 seconds and position samples expire after 3.2 seconds. Keep no trail. Normal presence and local patrol progress remain independent of this stream.
+- **`useHeroRunMapCheck`** (`apps/game-client/src/features/hero-runs/hooks/use-hero-run-map-check.ts`): the check runs on the hero's own steps and only on an unchecked map of a run the player joined. It keeps the unseen spots, so each step tests fewer of them, and sends one request per finished map instead of a position stream.
+- **`useHeroRunSpotMarkers`** (`apps/game-client/src/features/hero-runs/hooks/use-hero-run-spot-markers.ts`): subscribes to the game's renderer only while unseen spots exist on the current map.
 
 ## Consequences
 

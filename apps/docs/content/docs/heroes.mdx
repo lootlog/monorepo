@@ -1,6 +1,6 @@
 ---
 title: Wykrywacz NPC i herosi
-description: Wykrywanie potworów na mapie, autowysyłka do Lootloga, tropiciele herosów, zapisywanie wyników zwoju wykrywającego herosa i ręczne dodawanie wykryć.
+description: Wykrywanie potworów na mapie, autowysyłka do Lootloga, wyniki zwoju wykrywającego herosa i wspólne bieganie za herosami.
 ---
 
 Lootlog wykrywa śledzone potwory na Twojej mapie i może wysłać je do
@@ -140,7 +140,7 @@ Lootlog przechowuje 20 ostatnich wykryć każdego herosa.
 
 ## Wykryci herosi w panelu webowym
 
-Strona **Wykryci herosi** w Lootlogu na [lootlog.pl](https://lootlog.pl/@me)
+Zakładka **Wykryci** na stronie **Herosi** w Lootlogu na [lootlog.pl](https://lootlog.pl/@me)
 pokazuje ostatnie wykrycia na wybranym świecie. Herosi są
 pogrupowani według stanu: **Pojawi się**, **Grasuje**, **Niepotwierdzony**,
 **Prawdopodobnie zbity**, **Zbity**.
@@ -167,10 +167,55 @@ ręcznym wpisie go usuwa.
 Wiadomość na Discordzie o nowym wykryciu ustawisz regułą **Wykrycie herosa**
 ([Discord](/discord#reguły-powiadomień)).
 
+## Bieganie za herosami
+
+Okienko **Bieganie** w grze pokazuje, kto teraz biegnie za herosem i kiedy
+ostatnio było pusto, więc dwie osoby nie robią tego samego kółka. Kółko to
+wszystkie mapy, na których heros może się pojawić.
+
+Otworzysz je z paska szybkiego dostępu albo z menu timera herosa. Przyciskiem
+z listą i plusem wybierz herosów, których chcesz widzieć. Przy każdym jest timer i stan, np.
+„smj biegnie · 4/9 map”, „pusto · 2 min temu · smj” albo „ostatni bieg
+25 min temu”. Okienko dotyczy wybranego Lootloga i świata, na którym grasz.
+
+1. Kliknij **Biegnę**. Jeśli ktoś już biegnie, zobaczysz to przed startem
+   i możesz wybrać **Dołącz**. Wspólny bieg ma jedną listę map.
+2. Chodź po mapach. Dodatek sam zalicza mapę, gdy w zasięgu wzroku były
+   wszystkie znane miejsca respu. Miejsca, których jeszcze nie widziałeś, są
+   zaznaczone na mapie. Znaczniki wyłączysz ikoną pinezki.
+3. **Następna** podpowiada kolejną mapę. Gdy wykrywacz wskazał mapę herosa,
+   to ona jest pierwsza.
+
+Rozwiń herosa, żeby zobaczyć całą listę map i ręcznie oznaczyć sprawdzoną.
+Mapy zaliczają się także przy zamkniętym okienku.
+
+Bieg kończy się sam:
+
+- po ostatniej mapie jako **pusto**;
+- gdy ktoś z biegnących zobaczy herosa jako **znaleziony**;
+- gdy Lootlog zapisze zabicie herosa. Nowy timer czyści też stan przy herosie;
+- po 15 minutach bez sprawdzonej mapy jako **przerwany**.
+
+**Zakończ** wypisuje Cię z biegu. Gdy nie biegnie już nikt, bieg zostaje
+w historii jako przerwany, np. 4/9 map.
+
+### Bieganie w panelu webowym
+
+Na stronie **Herosi** wybierz zakładkę **Bieganie**:
+
+- **Teraz** pokazuje biegnących, niedawno sprawdzonych herosów i tych, za
+  którymi nikt ostatnio nie biegł. Zmiany pojawiają się na żywo.
+- **Historia** zawiera 50 ostatnich zakończonych biegów.
+- **Ranking** liczy punkt za pełne kółko i punkt za znalezienie herosa.
+  Kółko dostaje każdy, kto sprawdził w nim choć jedną mapę. Kółko zaczęte
+  w ciągu 10 minut po innym pustym kółku tego samego herosa nie daje punktu.
+  Ranking zeruje się w poniedziałek, a poprzedni tydzień nadal obejrzysz.
+
 ## Uprawnienia
 
 Wykrycia mają własne uprawnienia, niezależne od timerów. Widzisz je z
 `LOOTLOG_HERO_SIGHTINGS_READ`, gdy poziom herosa mieści się w zakresie roli z
 tym uprawnieniem. Zapisywanie wykryć z wykrywacza, obstawianie, ręczne
 dodawanie i usuwanie własnego ręcznego wpisu wymagają
-`LOOTLOG_HERO_SIGHTINGS_WRITE`.
+`LOOTLOG_HERO_SIGHTINGS_WRITE`. Te same uprawnienia dotyczą biegów: pierwsze
+pozwala je oglądać, drugie biegać.

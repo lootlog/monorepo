@@ -6,6 +6,6 @@ export default {
   surfaces: ["web"],
   title: "Szybciej znajdziesz mapę do obstawienia",
   summary:
-    "Mapa świata, połączenia i Twoja trasa są teraz w osobnych zakładkach. Obstawa od razu pokazuje, jak długo mapa pozostaje bez opieki. Przy rozliczaniu okna podpowiadamy czas bicia i wyjaśniamy, co trzeba poprawić.",
+    "Zaznaczysz kilka map albo całą lokację i zapiszesz się na nie jednym kliknięciem. Każda mapa pokazuje, czy ktoś na niej stoi, był tam niedawno, czy jest pusta. Na górze eventu masz listę swoich map. Przy rozliczaniu okna podpowiadamy czas bicia i wyjaśniamy, co trzeba poprawić.",
   docs: "events",
 } satisfies ChangelogEntry;
