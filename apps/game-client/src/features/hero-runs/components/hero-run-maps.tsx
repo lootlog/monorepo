@@ -36,7 +36,7 @@ export const HeroRunMaps: FC<{
             <li
               key={mapId}
               className={cn(
-                "ll:flex ll:min-h-5 ll:min-w-0 ll:items-center ll:gap-1 ll:font-normal",
+                "ll:flex ll:min-h-6 ll:min-w-0 ll:items-center ll:gap-1 ll:font-normal",
                 checked && "ll:text-muted-foreground",
                 name === sightedMap && "ll:text-amber-300",
                 mapId === currentMapId && "ll:font-semibold",
@@ -54,7 +54,7 @@ export const HeroRunMaps: FC<{
                 <Icon
                   role="img"
                   aria-label={t(checked ? "map.checked" : "map.unchecked")}
-                  className="ll:mx-1 ll:size-3 ll:shrink-0"
+                  className="ll:mx-1.5 ll:size-3 ll:shrink-0"
                 />
               )}
               <TruncatedText>{name}</TruncatedText>

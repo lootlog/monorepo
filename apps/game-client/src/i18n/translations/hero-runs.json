@@ -12,7 +12,10 @@
   },
   "status": {
     "none": "nikt jeszcze nie biegł",
-    "running": "{{names}} biegnie · {{checked}}/{{total}} map",
+    "running_one": "{{names}} biegnie · {{checked}}/{{total}} map",
+    "running_few": "{{names}} biegną · {{checked}}/{{total}} map",
+    "running_many": "{{names}} biegną · {{checked}}/{{total}} map",
+    "running_other": "{{names}} biegną · {{checked}}/{{total}} map",
     "empty": "pusto · {{ago}} · {{names}}",
     "interrupted": "przerwane {{checked}}/{{total}} map · {{ago}} · {{names}}",
     "found": "znaleziony · {{ago}} · {{names}}",

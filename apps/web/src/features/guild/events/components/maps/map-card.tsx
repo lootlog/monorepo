@@ -240,6 +240,7 @@ export const MapCard = ({
         currentMemberId !== undefined &&
         (isAssignedToMe || Boolean(map.reliefRequests?.length)) && (
           <MapRelief
+            indented={selectable}
             onConfirm={() => void runAssignment("assign")}
             map={map}
             memberId={currentMemberId}
@@ -247,7 +248,7 @@ export const MapCard = ({
           />
         )}
       {isExpanded && hasPlayersToShow && (
-        <MapCardPlayers players={playersOnMap} />
+        <MapCardPlayers indented={selectable} players={playersOnMap} />
       )}
     </div>
   );

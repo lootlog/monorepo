@@ -26,11 +26,11 @@ const describeState = (
 ) => {
   if (state.kind === "none") return t("status.none");
   const { run } = state;
+  const runners = getActiveHeroRunners(run);
 
   return t(`status.${state.kind}`, {
-    names: getActiveHeroRunners(run)
-      .map(({ member }) => member.displayName)
-      .join(", "),
+    count: runners.length,
+    names: runners.map(({ member }) => member.displayName).join(", "),
     checked: countVisitedMaps(run),
     total: run.maps.length,
     ago: formatSeenAgo(
