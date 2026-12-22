@@ -31,6 +31,7 @@ const renderActions = ({
       eventId="event-1"
       canScore={false}
       changeStatus={vi.fn()}
+      saveAsTemplate={vi.fn()}
       isPinPending={() => false}
       eventIsPinned={pinnedAfterEnd}
       pinActionLabel={pinnedAfterEnd ? "events.unpinEvent" : "events.pinEvent"}

@@ -10,17 +10,17 @@ import type { LocationData } from "./map-manage-dialog.types";
 import { useTranslation } from "react-i18next";
 
 interface MapChipProps {
-  map: { id: string; mapId: number; mapName: string };
-  locations: LocationData[];
+  map: { mapName: string };
+  locations?: LocationData[];
   onDelete: () => void;
-  onLocationChange: (locationId: string | null) => void;
-  isDeleting: boolean;
-  deletionDisabled: boolean;
+  onLocationChange?: (locationId: string | null) => void;
+  isDeleting?: boolean;
+  deletionDisabled?: boolean;
 }
 
 export const MapChip = ({
   map,
-  locations,
+  locations = [],
   onDelete,
   onLocationChange,
   isDeleting,
@@ -52,13 +52,13 @@ export const MapChip = ({
             align="start"
             className="max-w-(--available-width) wrap-anywhere"
           >
-            <DropdownMenuItem onClick={() => onLocationChange(null)}>
+            <DropdownMenuItem onClick={() => onLocationChange?.(null)}>
               {t("events.locations.noLocation")}
             </DropdownMenuItem>
             {locations.map((location) => (
               <DropdownMenuItem
                 key={location.id}
-                onClick={() => onLocationChange(location.id)}
+                onClick={() => onLocationChange?.(location.id)}
               >
                 {location.name}
               </DropdownMenuItem>

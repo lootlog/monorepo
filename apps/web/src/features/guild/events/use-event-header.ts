@@ -2,6 +2,7 @@ import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import {
   type EventOverviewResponseDto,
   getListEventsQueryKey,
+  useCreateEvent,
   useDeleteEvent,
   useShowEvent,
   useUpdateEvent,
@@ -20,7 +21,10 @@ import {
   EVENT_STATUS_PRESENTATION,
   eventPinLabel,
   getEventStatusAtTimestamp,
+  templatePrefix,
 } from "./utils/event-activity";
+import { fetchEventConfiguration } from "./utils/event-configuration";
+import { createEventDraft, toEventRequest } from "./utils/event-draft";
 import { formatDateRange } from "./utils/format-date";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
@@ -117,6 +121,42 @@ export const useEventHeader = () => {
     },
   });
 
+  const createEvent = useCreateEvent();
+  const canScore = canConfigureScoring(accessPolicy);
+
+  const saveAsTemplate = async () => {
+    if (createEvent.isPending) return;
+
+    try {
+      const configuration = await fetchEventConfiguration(
+        queryClient,
+        { guildId: queryGuildId, eventId: queryEventId },
+        canScore,
+      );
+
+      await createEvent.mutateAsync({
+        pathParams: { guildId: queryGuildId },
+        data: {
+          ...toEventRequest(
+            {
+              ...createEventDraft(),
+              ...configuration,
+              name: templatePrefix + configuration.name,
+            },
+            canScore,
+          ),
+          status: "DRAFT",
+        },
+      });
+      void queryClient.invalidateQueries({
+        queryKey: getListEventsQueryKey({ guildId: queryGuildId }),
+      });
+      toast.success(t("events.templateSaved"));
+    } catch {
+      toast.error(t("events.templateError"));
+    }
+  };
+
   const [endDialogOpen, setEndDialogOpen] = useState(false);
   const [resumeDialogOpen, setResumeDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -160,7 +200,8 @@ export const useEventHeader = () => {
     updateEvent,
     deleteEvent,
     canManage: canManageEvent(accessPolicy),
-    canScore: canConfigureScoring(accessPolicy),
+    canScore,
+    saveAsTemplate,
     changeStatus: async (status: "PUBLISHED" | "ARCHIVED") => {
       try {
         await updateEvent.mutateAsync({

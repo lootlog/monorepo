@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useGetWorldsByGuildId } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
@@ -10,21 +9,24 @@ import { EventSelect } from "../shared/event-select";
 const OTHER_WORLD = "__other";
 
 type WorldFieldProps = {
-  guildId: string;
+  worlds: string[];
   value: string;
   onChange: (world: string) => void;
   disabled: boolean;
+  invalid: boolean;
+  errorId: string;
 };
 
 export function WorldField({
-  guildId,
+  worlds,
   value,
   onChange,
   disabled,
+  invalid,
+  errorId,
 }: WorldFieldProps) {
   const { t } = useTranslation();
   const id = useId();
-  const { data: worlds = [] } = useGetWorldsByGuildId({ guildId });
   const [typing, setTyping] = useState(false);
 
   if (worlds.length && !typing) {
@@ -34,6 +36,7 @@ export function WorldField({
       <EventSelect
         label={t("events.createDialog.worldLabel")}
         disabled={disabled}
+        errorId={invalid ? errorId : undefined}
         value={value}
         values={[...options, OTHER_WORLD]}
         onChange={(world) => {
@@ -56,9 +59,10 @@ export function WorldField({
       <Label htmlFor={id}>{t("events.createDialog.worldLabel")}</Label>
       <div className="flex gap-2">
         <Input
-          required
           id={id}
           disabled={disabled}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? errorId : undefined}
           value={value}
           placeholder={t("events.createDialog.worldPlaceholder")}
           onChange={(event) => onChange(event.target.value)}
