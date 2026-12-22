@@ -9,7 +9,10 @@ import {
   activeGuardHero,
 } from "../kills/event-scoring-revision.js";
 import { makeEventAssignmentExpiry } from "#src/events/monitoring/event-assignment-expiry";
-import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
+import {
+  coversGuardedMap,
+  makeEventGapWrites,
+} from "#src/events/monitoring/event-gap-writes";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { activeEventCondition } from "#src/events/event-scope-query";
 import { alias } from "drizzle-orm/pg-core";
@@ -482,10 +485,7 @@ export const makeEventPresenceTracking = (
             if (!automatic && !mapAssignments.length) return;
 
             const covers = (id: number, eligible: boolean) =>
-              automatic
-                ? eligible
-                : assignedIds.has(id) &&
-                  (hero.guardMode === "ASSIGNED" || eligible);
+              coversGuardedMap(hero.guardMode, assignedIds, id, eligible);
 
             const covered =
               Boolean(present && !isAfk && covers(member.id, eligible)) ||

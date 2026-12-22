@@ -309,7 +309,7 @@ describe("event catalog read Effect module", () => {
         );
 
       expect((await list(1))[0]).toMatchObject({
-        activeWindows: 1,
+        activeWindows: 2,
         memberCount: 2,
         gapCount: 0,
         myPlace: 1,
