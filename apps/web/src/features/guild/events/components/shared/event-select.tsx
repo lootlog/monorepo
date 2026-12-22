@@ -26,6 +26,7 @@ export function EventSelect<T extends string>({
   hideLabel,
   className,
   disabled,
+  errorId,
   value,
   values,
   onChange,
@@ -37,6 +38,7 @@ export function EventSelect<T extends string>({
   hideLabel?: boolean;
   className?: string;
   disabled?: boolean;
+  errorId?: string;
   value: T;
   values: readonly T[];
   onChange: (value: T) => void;
@@ -101,7 +103,12 @@ export function EventSelect<T extends string>({
           if (next !== null) onChange(next);
         }}
       >
-        <SelectTrigger className="w-full" id={id}>
+        <SelectTrigger
+          className="w-full"
+          id={id}
+          aria-invalid={Boolean(errorId)}
+          aria-describedby={errorId}
+        >
           <SelectValue className="min-w-0 truncate" />
         </SelectTrigger>
         <SelectContent>

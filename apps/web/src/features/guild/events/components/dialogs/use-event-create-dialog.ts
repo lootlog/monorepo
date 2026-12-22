@@ -1,98 +1,28 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import {
+  getGetWorldMapQueryOptions,
   getListEventsQueryKey,
   useCreateEvent,
-  useUpdateEvent,
-  type CreateEventDto,
-  type CreateEventDtoHeroNpcsItem,
+  useGetWorldsByGuildId,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
-import {
-  DEFAULT_ADVANCED_EVENT_SCORING_RULES,
-  type EventScoringMode,
-} from "@lootlog/domain/scoring";
-import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
-import { getApiErrorMessage } from "@lootlog/client/transport";
-import { templatePrefix } from "../../utils/event-activity";
 import { canConfigureScoring } from "../../utils/event-access";
-import { toTargetRequest, type TargetPolicy } from "../../utils/target-policy";
-import { hasValidScoringNumbers } from "../../utils/scoring-number-validation";
-
-export type DraftTarget = Pick<
-  CreateEventDtoHeroNpcsItem,
-  "locations" | "npcName" | "npcId" | "npcLvl" | "maps" | "scoringRules"
-> & { policy: TargetPolicy };
+import {
+  createEventDraft,
+  getCatalogMaps,
+  toEventRequest,
+  type DraftTarget,
+} from "../../utils/event-draft";
 
 export interface EventCreateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-export type DraftValues = {
-  name: string;
-  world: string;
-  startsAt: Date;
-  endsAt?: Date;
-  signupOpensAt?: Date;
-  rankingPeriod: NonNullable<CreateEventDto["rankingPeriod"]>;
-  assignmentTimeoutMinutes: number;
-  mapAssignmentCap: number;
-  participationConfirmationMinutes: number;
-  rulebookMarkdown: string;
-  basePointsPerKill?: number;
-  scoringMode: EventScoringMode;
-  scoringRules: ReturnType<typeof normalizeEventScoringRules>;
-  targets: DraftTarget[];
-};
-
-const defaults = (): DraftValues => ({
-  name: "",
-  world: "",
-  startsAt: new Date(),
-  endsAt: undefined,
-  signupOpensAt: undefined,
-  rankingPeriod: "LIFETIME",
-  assignmentTimeoutMinutes: 5,
-  mapAssignmentCap: 0,
-  participationConfirmationMinutes: 0,
-  rulebookMarkdown: "",
-  scoringMode: "SIMPLE",
-  scoringRules: normalizeEventScoringRules(
-    DEFAULT_ADVANCED_EVENT_SCORING_RULES,
-  ),
-  targets: [],
-});
-
-const eventDraftRequest = (
-  values: DraftValues,
-  canScore: boolean,
-  asTemplate: boolean,
-) => ({
-  name: (asTemplate ? templatePrefix : "") + values.name.trim(),
-  startsAt: values.startsAt.toISOString(),
-  signupOpensAt: values.signupOpensAt?.toISOString() ?? null,
-  rankingPeriod: values.rankingPeriod,
-  assignmentTimeoutMinutes: values.assignmentTimeoutMinutes,
-  mapAssignmentCap: values.mapAssignmentCap,
-  participationConfirmationMinutes: values.participationConfirmationMinutes,
-  heroNpcs: values.targets.map(({ policy, scoringRules, ...target }) => ({
-    ...target,
-    ...(canScore && { scoringRules }),
-    ...toTargetRequest(policy, canScore),
-  })),
-  ...(canScore && {
-    basePointsPerKill: values.basePointsPerKill,
-    rulebookMarkdown: values.rulebookMarkdown,
-    scoringMode: values.scoringMode,
-    scoringRules:
-      values.scoringMode === "ADVANCED" ? values.scoringRules : undefined,
-  }),
-});
 
 export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
   const { t } = useTranslation();
@@ -102,160 +32,114 @@ export function useEventCreateDialog({ onOpenChange }: EventCreateDialogProps) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const create = useCreateEvent();
-  const update = useUpdateEvent();
-  const [values, set] = useState(defaults);
-  const [step, setStep] = useState(1);
-
-  const [draft, setDraft] = useState<{
-    id: string;
-    updatedAt: string;
-    version: string;
-  }>();
-
-  const [failedSave, setFailedSave] = useState<{
-    message: string;
-    version: string;
-  }>();
-
+  const { data: worlds = [] } = useGetWorldsByGuildId({ guildId });
+  const [values, setValues] = useState(createEventDraft);
+  const [submitted, setSubmitted] = useState(false);
   const [copying, setCopying] = useState(false);
-  const busy = copying || create.isPending || update.isPending;
-  const version = JSON.stringify(values);
-  const dirty = draft && draft.version !== version;
+  const [mapLookups, setMapLookups] = useState(0);
+  const [discarding, setDiscarding] = useState(false);
 
-  const failure =
-    failedSave?.version === version ? failedSave.message : undefined;
+  const world = values.world ?? (worlds.length === 1 ? (worlds[0] ?? "") : "");
 
-  const error = !values.name.trim()
-    ? t("events.createDialog.nameRequired")
-    : !values.world.trim()
-      ? t("events.createDialog.worldRequired")
-      : values.endsAt && values.endsAt <= values.startsAt
-        ? t("events.createDialog.endDateMustBeAfterStart")
-        : values.scoringMode === "ADVANCED" &&
-            !hasValidScoringNumbers(values.scoringRules)
-          ? t("events.scoring.validation.invalidRules")
-          : null;
+  const busy = copying || mapLookups > 0 || create.isPending;
 
-  const save = async (mode: "draft" | "template" | "publish" = "draft") => {
-    const publish = mode === "publish";
+  const errors = {
+    name: !values.name.trim(),
+    world: !world.trim(),
+    endsAt: Boolean(values.endsAt && values.endsAt <= values.startsAt),
+  };
 
-    if (!guildId || busy || error) return false;
+  const addTargets = async (added: DraftTarget[]) => {
+    setValues((current) => ({
+      ...current,
+      targets: [...current.targets, ...added],
+    }));
+    setMapLookups((count) => count + 1);
 
-    const data = eventDraftRequest(values, canScore, mode === "template");
+    const found = new Map(
+      await Promise.all(
+        added.map(async (target) => {
+          const areas = await client
+            .fetchQuery(getGetWorldMapQueryOptions({ npcName: target.npcName }))
+            .catch(() => []);
+
+          return [
+            target.npcName,
+            getCatalogMaps(target, areas).map((map) => ({
+              mapId: map.id,
+              mapName: map.name,
+            })),
+          ] as const;
+        }),
+      ),
+    );
+
+    setValues((current) => ({
+      ...current,
+      targets: current.targets.map((target) =>
+        target.maps.length
+          ? target
+          : { ...target, maps: found.get(target.npcName) ?? target.maps },
+      ),
+    }));
+    setMapLookups((count) => count - 1);
+  };
+
+  const save = async (status: "PUBLISHED" | "DRAFT") => {
+    if (!guildId || busy) return;
+    setSubmitted(true);
+
+    if (errors.name || errors.world || errors.endsAt) return;
 
     try {
-      const result = draft
-        ? await update.mutateAsync({
-            pathParams: { guildId, eventId: draft.id },
-            data: {
-              ...data,
-              endsAt: values.endsAt?.toISOString() ?? null,
-              expectedUpdatedAt: draft.updatedAt,
-              status: publish ? "PUBLISHED" : "DRAFT",
-            },
-          })
-        : await create.mutateAsync({
-            pathParams: { guildId },
-            data: {
-              ...data,
-              world: values.world.trim(),
-              endsAt: values.endsAt?.toISOString(),
-              status: "DRAFT",
-            },
-          });
-
-      setDraft({ id: result.id, updatedAt: result.updatedAt, version });
-      setFailedSave(undefined);
-
-      if (!draft || mode !== "draft")
-        void client.invalidateQueries({
-          queryKey: getListEventsQueryKey({ guildId }),
-        });
-
-      if (mode === "template") {
-        toast.success(t("events.wizard.templateSaved"));
-        onOpenChange(false);
-      } else if (publish) {
-        toast.success(t("events.createDialog.success"));
-        onOpenChange(false);
-        void navigate({
-          to: "/$guildId/events/$eventId",
-          params: { guildId, eventId: result.id },
-        });
-      }
-
-      return true;
-    } catch (cause) {
-      setFailedSave({
-        version,
-        message: getApiErrorMessage(cause)?.includes("Event changed")
-          ? t("events.wizard.stale")
-          : t("events.wizard.failed"),
+      const event = await create.mutateAsync({
+        pathParams: { guildId },
+        data: { ...toEventRequest({ ...values, world }, canScore), status },
       });
 
-      return false;
+      void client.invalidateQueries({
+        queryKey: getListEventsQueryKey({ guildId }),
+      });
+      toast.success(
+        t(
+          status === "DRAFT"
+            ? "events.createDialog.draftSaved"
+            : "events.createDialog.success",
+        ),
+      );
+      onOpenChange(false);
+      void navigate({
+        to: "/$guildId/events/$eventId",
+        params: { guildId, eventId: event.id },
+      });
+    } catch {
+      toast.error(t("events.createDialog.error"));
     }
   };
 
-  const persist = useEffectEvent(() => {
-    if (!busy && dirty && !failure) void save();
-  });
+  const close = () => {
+    if (create.isPending) return;
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- debounce valid edits to the server-side event draft
-  useEffect(() => {
-    if (!dirty || busy || failure || error) return;
-    const timer = window.setTimeout(persist, 750);
-
-    return () => window.clearTimeout(timer);
-  }, [version, busy, dirty, failure, error]);
-
-  const close = async () => {
-    if (busy) return;
-
-    if (dirty && !failure && !error && !(await save())) return;
-
-    if (dirty && (error || failure)) toast.error(t("events.wizard.unsaved"));
-    void client.invalidateQueries({
-      queryKey: getListEventsQueryKey({ guildId }),
-    });
-    onOpenChange(false);
-  };
-
-  const next = async () => {
-    if (busy) return;
-
-    if (error) {
-      toast.error(error);
-
-      return;
-    }
-
-    if (step === 5) {
-      await save("publish");
-
-      return;
-    }
-
-    if (!draft && !(await save())) return;
-    setStep(step + 1);
+    if (values.name.trim() || values.targets.length) setDiscarding(true);
+    else onOpenChange(false);
   };
 
   return {
-    values,
-    setCopying,
-    set,
-    step,
-    setStep,
-    canScore,
-    close,
-    next,
-    busy,
     t,
-    draft,
-    dirty,
-    failure,
-    save,
-    error,
     guildId,
+    canScore,
+    values,
+    setValues,
+    world,
+    worlds,
+    submitted,
+    errors,
+    busy,
+    setCopying,
+    addTargets,
+    save,
+    close,
+    discarding,
+    setDiscarding,
   };
 }

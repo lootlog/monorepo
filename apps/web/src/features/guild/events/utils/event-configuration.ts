@@ -1,7 +1,10 @@
-import type {
-  EventOverviewResponseDto,
-  EventMapsResponseDto,
+import {
+  getListEventMapsQueryOptions,
+  getShowEventQueryOptions,
+  type EventOverviewResponseDto,
+  type EventMapsResponseDto,
 } from "@lootlog/client/main";
+import type { QueryClient } from "@tanstack/react-query";
 import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
 import { templatePrefix, isEventTemplate } from "./event-activity";
 import { getTargetPolicy } from "./target-policy";
@@ -35,6 +38,7 @@ export function eventConfiguration(
       npcName: hero.npcName,
       npcId: hero.npcId ?? undefined,
       npcLvl: hero.npcLvl,
+      npcIcon: hero.npcIcon,
       ...(layoutHero.locations.length > 0 && {
         locations: layoutHero.locations.map(({ name, order }) => ({
           name,
@@ -73,4 +77,20 @@ export function eventConfiguration(
       rulebookMarkdown: event.rulebookMarkdown ?? "",
     }),
   };
+}
+
+export async function fetchEventConfiguration(
+  client: QueryClient,
+  params: { guildId: string; eventId: string },
+  canScore: boolean,
+) {
+  const [event, maps] = await Promise.all([
+    client.fetchQuery({ ...getShowEventQueryOptions(params), staleTime: 0 }),
+    client.fetchQuery({
+      ...getListEventMapsQueryOptions(params),
+      staleTime: 0,
+    }),
+  ]);
+
+  return eventConfiguration(event, maps, canScore);
 }
