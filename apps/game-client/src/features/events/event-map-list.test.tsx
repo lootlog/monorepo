@@ -135,4 +135,12 @@ it("leaves recently visited maps out of the gaps and only counts an unassigned p
     );
   });
   expect(await screen.findByText(/Brak potwierdzonych luk/)).toBeVisible();
+  rerender(
+    <EventMapList
+      {...props}
+      hero={{ ...props.hero, guardMode: "AUTOMATIC" }}
+      submit={submit}
+    />,
+  );
+  expect(screen.getByRole("button", { name: "Wizyta" })).toBeDisabled();
 });

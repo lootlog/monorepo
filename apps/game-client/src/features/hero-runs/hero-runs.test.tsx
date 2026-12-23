@@ -36,7 +36,10 @@ beforeEach(() => {
   useSettingsStore.setState({ guildIdByCharId: { "1": "guild-1" } });
 });
 
-async function openRuns(run: HeroRunResponseDto) {
+async function openRuns(
+  run: HeroRunResponseDto,
+  otherRuns: readonly HeroRunResponseDto[] = [],
+) {
   const test = createRealtimeTest();
   test.setSessionDiscordId("discord");
   const posted: { path: string; body: unknown }[] = [];
@@ -90,7 +93,7 @@ async function openRuns(run: HeroRunResponseDto) {
           return Response.json(current);
         }
 
-        return Response.json([current]);
+        return Response.json([...otherRuns, current]);
       },
     },
   });
@@ -100,12 +103,15 @@ async function openRuns(run: HeroRunResponseDto) {
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
   );
-  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [run]);
+  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [
+    ...otherRuns,
+    run,
+  ]);
   useWindowsStore.getState().setOpen("hero-runs", true);
   standAt(5, 5);
   render(<HeroRuns />, { wrapper: test.wrapper });
   test.open();
-  await test.join();
+  await test.join([run.guildId, ...otherRuns.map(({ guildId }) => guildId)]);
 
   return { ...test, posted };
 }
@@ -147,6 +153,19 @@ it("checks a map off only after every spawn spot was in sight, then reports the 
       path: "/guilds/guild-1/hero-runs/1/finish",
       body: { outcome: "FOUND" },
     }),
+  );
+});
+
+it("checks maps off in the selected Organization while a run in another one is still open", async () => {
+  const test = await openRuns(createHeroRun(), [
+    createHeroRun({ id: 2, guildId: "guild-2" }),
+  ]);
+
+  standAt(50, 50);
+  await waitFor(() =>
+    expect(test.posted).toEqual([
+      { path: "/guilds/guild-1/hero-runs/1/visits", body: { mapId: 42 } },
+    ]),
   );
 });
 

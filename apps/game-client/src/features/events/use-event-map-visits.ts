@@ -10,7 +10,7 @@ export function useEventMapVisits(
     { query: { enabled, refetchInterval: 60_000 } },
   );
 
-  return (
-    data && new Map(data.map((visit) => [visit.mapId, Date.parse(visit.at)]))
-  );
+  return enabled && data
+    ? new Map(data.map((visit) => [visit.mapId, Date.parse(visit.at)]))
+    : undefined;
 }

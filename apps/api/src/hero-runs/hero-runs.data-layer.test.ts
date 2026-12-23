@@ -219,7 +219,12 @@ it("treats an abandoned run as interrupted and lets the next one start fresh", a
   const { access, boundary, reads, writes } = await setup();
 
   const abandoned = await boundary.run(writes.start(access(1), run));
+  minutesLater(14);
+  expect(await boundary.run(reads.getHistory(access(2), world))).toEqual([]);
   minutesLater(15);
+  expect(await boundary.run(reads.getHistory(access(2), world))).toMatchObject([
+    { id: abandoned.id, outcome: "INTERRUPTED" },
+  ]);
   expect(
     await boundary.run(reads.getGuildRuns(access(2), world)),
   ).toMatchObject([

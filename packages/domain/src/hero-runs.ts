@@ -3,7 +3,7 @@ import {
   type HeroRunOutcome as HeroRunOutcomeValue,
 } from "@lootlog/schema/hero-runs";
 
-const HERO_RUN_IDLE_MS = 15 * 60_000;
+export const HERO_RUN_IDLE_MS = 15 * 60_000;
 
 export const HERO_RUN_REPEAT_MS = 10 * 60_000;
 

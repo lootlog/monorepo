@@ -3,6 +3,7 @@ import type { HeroRunResponseDto } from "@lootlog/client/main";
 import { isHeroRunActive } from "@lootlog/domain/hero-runs";
 import { useSession } from "@/hooks/auth/use-session";
 import { useNow } from "@/hooks/ui/use-now";
+import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { findTrackedHeroRun } from "../hero-run-maps";
@@ -13,10 +14,11 @@ import { useHeroRunSpots } from "./use-hero-run-spots";
 
 export const useHeroRunTracker = (runs: readonly HeroRunResponseDto[]) => {
   const userId = useSession().data?.user.id;
+  const selectedGuildId = useSelectedLootlogGuildId();
   const now = useNow(15_000, runs.length > 0);
   const mapId = useGameStore((state) => state.game?.map.id);
   const { reportCheckedMap, reportFound } = useHeroRunActions();
-  const run = findTrackedHeroRun(runs, userId, now);
+  const run = findTrackedHeroRun(runs, { userId, selectedGuildId, now });
 
   const checking =
     run &&

@@ -7,12 +7,16 @@ import {
   isNotNull,
   isNull,
   lt,
+  lte,
   or,
   sql,
 } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { eventRankingPeriod } from "@lootlog/domain/event-ranking-period";
-import { HERO_RUN_HISTORY_LIMIT } from "@lootlog/domain/hero-runs";
+import {
+  HERO_RUN_HISTORY_LIMIT,
+  HERO_RUN_IDLE_MS,
+} from "@lootlog/domain/hero-runs";
 import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
 import { comparePolish } from "@lootlog/domain/locale";
 import { HeroRunOutcome } from "@lootlog/schema/hero-runs";
@@ -104,13 +108,18 @@ export const makeHeroRunReads = (database: Database) => {
     world: string,
     hero?: string,
   ) {
+    const now = yield* Clock.currentTimeMillis;
+
     const scope = and(
       eq(heroRunTable.guildId, access.guild.id),
       eq(heroRunTable.world, world),
       hero === undefined
         ? undefined
         : eq(heroRunTable.heroKey, getHeroSightingKey(hero)),
-      isNotNull(heroRunTable.endedAt),
+      or(
+        isNotNull(heroRunTable.endedAt),
+        lte(heroRunTable.lastActivityAt, new Date(now - HERO_RUN_IDLE_MS)),
+      ),
     );
 
     const reader = guildReader(access);

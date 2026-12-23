@@ -335,11 +335,11 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       reconcilePermissions(queryClient, policy, changes, initial);
 
       for (const change of changes) {
-        if (
-          !change.areas.includes("events") &&
-          !change.areas.includes("organization")
-        )
-          continue;
+        const wholeEvents =
+          change.areas.includes("events") ||
+          change.areas.includes("organization");
+
+        if (!wholeEvents && !change.areas.includes("presence")) continue;
         const prefix = `/guilds/${change.organizationId}/events`;
 
         const predicate = (query: Query) => {
@@ -347,7 +347,8 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
 
           return (
             isQueryPath(path) &&
-            (path === prefix || path.startsWith(prefix + "/"))
+            (path === prefix || path.startsWith(prefix + "/")) &&
+            (wholeEvents || path.endsWith("/map-visits"))
           );
         };
 

@@ -50,7 +50,9 @@ export function useMapOccupancy({
     },
   );
 
-  const visitsByMap = new Map(visits?.map((visit) => [visit.mapId, visit]));
+  const visitsByMap = new Map(
+    canSeeVisits ? visits?.map((visit) => [visit.mapId, visit]) : undefined,
+  );
 
   const occupancyOf: ReadMapOccupancy = (map, policy) =>
     getMapOccupancy({

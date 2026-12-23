@@ -258,3 +258,44 @@ it("does not retry a cancelled history request for a removed organization", asyn
   off();
   manager.dispose();
 });
+
+it("drops cached map visits only of the Organization that revoked presence access", () => {
+  const client = new QueryClient();
+  const manager = createGameAccessCache(client);
+
+  const presencePolicy = (readers: readonly string[]) =>
+    createAccessPolicySnapshot(
+      ["a", "b"].map((id) => ({
+        guild: { id, ownerId: "owner" },
+        roles: [
+          {
+            permissions: [
+              Capability.LOOTLOG_ACCESS,
+              ...(readers.includes(id)
+                ? [Capability.LOOTLOG_PRESENCE_LOCATION_READ]
+                : []),
+            ],
+            lvlRangeFrom: 0,
+            lvlRangeTo: 500,
+          },
+        ],
+      })),
+      "reader",
+    );
+
+  const revoked = ["/guilds/a/events/event/map-visits"];
+  const kept = ["/guilds/b/events/event/map-visits"];
+  const maps = ["/guilds/a/events/event/maps"];
+
+  manager.apply(presencePolicy(["a", "b"]));
+
+  for (const key of [revoked, kept, maps]) client.setQueryData(key, []);
+
+  manager.apply(presencePolicy(["b"]));
+
+  expect(client.getQueryData(revoked)).toBeUndefined();
+  expect(client.getQueryData(kept)).toEqual([]);
+  expect(client.getQueryData(maps)).toEqual([]);
+  manager.dispose();
+  client.clear();
+});

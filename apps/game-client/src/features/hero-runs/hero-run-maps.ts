@@ -38,17 +38,33 @@ export const getNextHeroRunMap = (
 
 export const findTrackedHeroRun = (
   runs: readonly HeroRunResponseDto[],
-  userId: string | undefined,
-  now: number,
-): HeroRunResponseDto | undefined =>
-  runs.find((run) => isRunningHero(run, userId, now)) ??
-  runs.find(
-    (run) =>
-      run.outcome === "EMPTY" &&
-      run.endedAt !== null &&
-      now - Date.parse(run.endedAt) < HERO_RUN_LATE_FIND_MS &&
-      userId !== undefined &&
-      run.members.some(
-        ({ member, leftAt }) => leftAt === null && member.userId === userId,
-      ),
+  {
+    userId,
+    selectedGuildId,
+    now,
+  }: {
+    readonly userId: string | undefined;
+    readonly selectedGuildId: string | undefined;
+    readonly now: number;
+  },
+): HeroRunResponseDto | undefined => {
+  const candidates = runs.toSorted(
+    (a, b) =>
+      Number(b.guildId === selectedGuildId) -
+      Number(a.guildId === selectedGuildId),
   );
+
+  return (
+    candidates.find((run) => isRunningHero(run, userId, now)) ??
+    candidates.find(
+      (run) =>
+        run.outcome === "EMPTY" &&
+        run.endedAt !== null &&
+        now - Date.parse(run.endedAt) < HERO_RUN_LATE_FIND_MS &&
+        userId !== undefined &&
+        run.members.some(
+          ({ member, leftAt }) => leftAt === null && member.userId === userId,
+        ),
+    )
+  );
+};
