@@ -7,6 +7,7 @@ import { useGlobalChatStore } from "@/store/global-chat.store";
 import {
   Trophy,
   CalendarRange,
+  Footprints,
   Globe,
   Grid3x3,
   MessageSquareText,
@@ -64,6 +65,11 @@ export const useQuickAccessItems = () => {
               }),
             }
           : undefined,
+    },
+    {
+      windowId: "hero-runs",
+      label: t("buttons.heroRuns"),
+      icon: <Footprints aria-hidden="true" className={ICON_CLASS_NAME} />,
     },
     {
       windowId: "events",

@@ -1,0 +1,160 @@
+// @vitest-environment happy-dom
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  useGetHeroRunHistory,
+  useGetHeroRuns,
+  type HeroRunResponseDto,
+} from "@lootlog/client/main";
+import { configureApiClients } from "@lootlog/client/transport";
+import { createElement, type PropsWithChildren } from "react";
+import { afterEach, expect, it, onTestFinished } from "vitest";
+import { useGuildRecordSocket } from "@/hooks/utils/use-guild-record-socket";
+import {
+  createTestAccessPolicy,
+  createTestGateway,
+} from "@/lib/testing/gateway";
+import { HERO_RUN_FEED } from "./hero-run-feed";
+
+const run: HeroRunResponseDto = {
+  id: 3,
+  revision: 1,
+  guildId: "one",
+  world: "tempest",
+  hero: { key: "zoons", name: "Zoons", lvl: 230 },
+  maps: [{ mapId: 1, name: "Ithan", visitedAt: null, visitedById: null }],
+  members: [
+    {
+      member: {
+        memberId: 1,
+        userId: "user-1",
+        displayName: "smj",
+        avatarUrl: null,
+      },
+      leftAt: null,
+    },
+  ],
+  startedAt: "2026-12-21T10:00:00.000Z",
+  lastActivityAt: "2026-12-21T10:00:00.000Z",
+  endedAt: null,
+  outcome: null,
+  foundById: null,
+  scored: false,
+};
+
+const finished: HeroRunResponseDto = {
+  ...run,
+  revision: 2,
+  endedAt: "2026-12-21T10:05:00.000Z",
+  outcome: "EMPTY",
+  scored: true,
+};
+
+afterEach(cleanup);
+
+const mount = () => {
+  const gateway = createTestGateway();
+  gateway.request.mockResolvedValue(undefined);
+
+  const responses: Record<"board" | "history", HeroRunResponseDto[]> = {
+    board: [run],
+    history: [],
+  };
+
+  let gate: Promise<void> | undefined;
+
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+
+  onTestFinished(() => client.clear());
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: async (input, init) => {
+          const { pathname } = new URL(new Request(input, init).url);
+          await gate;
+
+          return Response.json(
+            pathname.endsWith("/history") ? responses.history : responses.board,
+          );
+        },
+      },
+    }),
+  );
+
+  const { result } = renderHook(
+    () => {
+      useGuildRecordSocket({
+        feed: HERO_RUN_FEED,
+        socket: gateway.socket,
+        guilds: [{ id: "one", vanityUrl: "alias" }],
+      });
+
+      const path = { guildId: "alias" };
+      const params = { world: "tempest" };
+
+      return {
+        board: useGetHeroRuns(path, params).data,
+        history: useGetHeroRunHistory(path, params).data,
+      };
+    },
+    {
+      wrapper: ({ children }: PropsWithChildren) =>
+        createElement(QueryClientProvider, { client }, children),
+    },
+  );
+
+  return {
+    result,
+    gateway,
+    responses,
+    holdRequests: () => {
+      gate = new Promise(() => undefined);
+    },
+  };
+};
+
+it("moves a lap from the board to the history as soon as it ends", async () => {
+  const { result, gateway, responses } = mount();
+  await waitFor(() =>
+    expect(result.current).toEqual({ board: [run], history: [] }),
+  );
+  responses.history = [finished];
+
+  act(() =>
+    gateway.deliver({
+      v: 1,
+      type: "hero-run.updated",
+      data: { organizationId: "one", payload: finished },
+    }),
+  );
+
+  await waitFor(() =>
+    expect(result.current).toEqual({ board: [finished], history: [finished] }),
+  );
+});
+
+it("drops runs from the screen when access changes, before the API answers again", async () => {
+  const { result, gateway, holdRequests } = mount();
+  await waitFor(() => expect(result.current.board).toEqual([run]));
+  holdRequests();
+
+  act(() =>
+    gateway.deliver({
+      v: 1,
+      type: "permissions.updated",
+      data: {
+        changes: [],
+        organizationIds: ["one"],
+        subscriptionScopes: [],
+        accessPolicy: createTestAccessPolicy(["one"]),
+      },
+    }),
+  );
+
+  await waitFor(() =>
+    expect(result.current).toEqual({ board: undefined, history: undefined }),
+  );
+});

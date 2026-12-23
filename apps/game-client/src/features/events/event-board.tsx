@@ -1,14 +1,11 @@
 import type { ReactNode } from "react";
-import { sortByEventRoute } from "@lootlog/domain/event-route";
 import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
 import { Capability } from "@lootlog/schema/permissions";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { EventAdministration } from "./event-administration";
-import { EventPatrol, type PatrolView } from "./event-patrol";
 import { canReadGuardPresence } from "./event-guard-presence";
 import { EventMapList } from "./event-map-list";
-import { useEventRoute } from "./event-preferences";
 import type { EventTargetRef } from "./event-selection";
 import { mapsForTarget } from "./use-event-updates";
 import type { useEventTarget } from "./use-event-target";
@@ -36,12 +33,6 @@ export function EventBoard({
 }) {
   const { session, memberId, access, timer, now, mutation } = data;
 
-  const route = useEventRoute(
-    targetRef.guildId,
-    targetRef.heroId,
-    targetRef.eventId,
-  );
-
   const here = useGameStore((s) => s.game?.map.id);
   const level = useGameStore((s) => s.game?.hero.level ?? 0);
   const dropDestroyLevel = useGameStore((s) => s.game?.hero.dropDestroyLevel);
@@ -50,36 +41,8 @@ export function EventBoard({
   const editable = connected && access.allows(Capability.LOOTLOG_EVENTS_WRITE);
   const eligible = isGuardLevelEligible(hero, level, dropDestroyLevel);
 
-  const locations = sortByEventRoute(
-    mapsForTarget(hero),
-    route.maps,
-    (map) => map.mapId,
-  );
-
-  const currentMap = locations.find((map) => map.mapId === here);
+  const locations = mapsForTarget(hero);
   const automatic = hero.guardMode === "AUTOMATIC";
-
-  const list = (patrol?: PatrolView) => (
-    <EventMapList
-      key={patrol?.running ? "running" : "idle"}
-      targetRef={targetRef}
-      hero={hero}
-      locations={locations}
-      timer={timer}
-      here={here}
-      user={session?.user.discordId}
-      memberId={memberId}
-      editable={editable}
-      presenceEnabled={connected && canReadGuardPresence(access)}
-      manage={
-        connected && access.allows(Capability.LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS)
-      }
-      pending={mutation.isPending}
-      submit={mutation.mutate}
-      now={now}
-      patrol={patrol}
-    />
-  );
 
   return (
     <>
@@ -124,26 +87,25 @@ export function EventBoard({
         {mutation.isError && <div role="alert">{t("failed")}</div>}
         {!locations.length ? (
           <div>{t("noMaps")}</div>
-        ) : timer ? (
-          <EventPatrol
-            key={timer.maxSpawnTime}
-            guildId={targetRef.guildId}
-            name={hero.npcName}
-            level={hero.npcLvl ?? 0}
-            type={hero.npcType ?? "EVENT_HERO"}
-            cycle={timer.maxSpawnTime}
-            target={targetRef}
-            areas={locations}
-            freshness={hero.patrolFreshMinutes}
-            spotOverrides={currentMap?.spotOverrides}
-            eligible={eligible}
-            readable={canReadGuardPresence(access)}
-            writable={editable}
-          >
-            {list}
-          </EventPatrol>
         ) : (
-          list()
+          <EventMapList
+            targetRef={targetRef}
+            hero={hero}
+            locations={locations}
+            timer={timer}
+            here={here}
+            user={session?.user.discordId}
+            memberId={memberId}
+            editable={editable}
+            presenceEnabled={connected && canReadGuardPresence(access)}
+            manage={
+              connected &&
+              access.allows(Capability.LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS)
+            }
+            pending={mutation.isPending}
+            submit={mutation.mutate}
+            now={now}
+          />
         )}
       </div>
     </>

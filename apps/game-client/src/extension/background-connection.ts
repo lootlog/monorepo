@@ -151,7 +151,6 @@ function executeGameCommand(realtime: RealtimeClient, command: unknown) {
     case "air-tag.observation":
     case "air-tag.map-threats.fetch":
     case "npc-presence.report":
-    case "event.patrol":
     case "npc-presence.fetch":
       return realtime.request(frame.type, frame.data);
     case "subscription.subscribe":

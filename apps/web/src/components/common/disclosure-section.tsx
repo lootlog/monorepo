@@ -25,6 +25,7 @@ type DisclosureSectionProps = {
   level?: keyof typeof TRIGGER_CLASS;
   defaultOpen?: boolean;
   keepMounted?: boolean;
+  leading?: ReactNode;
   children: ReactNode;
 };
 
@@ -34,6 +35,7 @@ export const DisclosureSection = ({
   level = "section",
   defaultOpen = false,
   keepMounted = false,
+  leading,
   children,
 }: DisclosureSectionProps) => {
   const [open, setOpen] = useState<string[]>(defaultOpen ? [SECTION] : []);
@@ -44,12 +46,18 @@ export const DisclosureSection = ({
       onValueChange={setOpen}
       onInvalidCapture={() => setOpen([SECTION])}
     >
-      <AccordionItem value={SECTION}>
+      <AccordionItem value={SECTION} className="relative">
+        {leading && (
+          <span className="absolute left-3 top-0 z-1 flex h-10 items-center">
+            {leading}
+          </span>
+        )}
         <AccordionTrigger
           className={cn(
             "min-w-0 cursor-pointer gap-3 focus-ring-inset",
             TRIGGER_CLASS[level],
             LIST_TILE_INSET_CLASS,
+            leading && "pl-9 sm:pl-9",
           )}
         >
           <span className="flex min-w-0 items-center gap-2">

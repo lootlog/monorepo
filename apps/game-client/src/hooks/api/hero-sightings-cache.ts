@@ -5,6 +5,7 @@ import {
 } from "@lootlog/client/main";
 import { upsertNewestHeroSighting } from "@lootlog/domain/hero-sightings";
 import { queryKeys } from "@/lib/query-keys";
+import { upsertQueryRows } from "@/lib/upsert-query-rows";
 
 export const upsertHeroSightings = (
   queryClient: QueryClient,
@@ -19,20 +20,10 @@ export const upsertHeroSightings = (
       exact: true,
     });
 
-    const queryKey = queryKeys.heroSightings(sighting.world);
-    const state = queryClient.getQueryState(queryKey);
-
-    if (!state) continue;
-    const wasFetching = state.fetchStatus === "fetching";
-
-    if (wasFetching) void queryClient.cancelQueries({ queryKey, exact: true });
-
-    queryClient.setQueryData<readonly HeroSightingResponseDto[]>(
-      queryKey,
-      (current) => upsertNewestHeroSighting(current ?? [], sighting),
+    upsertQueryRows<HeroSightingResponseDto>(
+      queryClient,
+      queryKeys.heroSightings(sighting.world),
+      (current) => upsertNewestHeroSighting(current, sighting),
     );
-
-    if (wasFetching || state.data === undefined)
-      void queryClient.invalidateQueries({ queryKey, exact: true });
   }
 };

@@ -4625,6 +4625,18 @@ export interface AssignMemberDto {
   memberId: number;
 }
 
+export interface EventMapVisitDto {
+  /** Event map id, as in `listEventMaps`. */
+  mapId: string;
+  memberId: number;
+  memberName: string;
+  /**
+     * When the Member was last active on the map. Equals the response time while the Member is still there.
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+     */
+  at: string;
+}
+
 export type EventMapsResponseDtoHeroNpcsItemActiveGuardMode = typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode[keyof typeof EventMapsResponseDtoHeroNpcsItemActiveGuardMode];
 
 
@@ -12706,6 +12718,110 @@ export interface CreateHeroSightingDto {
   observedAt: string;
 }
 
+export type HeroRunResponseDtoHero = {
+  key: string;
+  name: string;
+  lvl: number;
+};
+
+export type HeroRunResponseDtoMapsItem = {
+  mapId: number;
+  name: string;
+  visitedAt: string | null;
+  visitedById: number | null;
+};
+
+export type HeroRunResponseDtoMembersItem = {
+  member: HeroSightingMemberDto;
+  leftAt: string | null;
+};
+
+/**
+ * EMPTY when every map was checked without the hero; FOUND when a runner met the hero; INTERRUPTED when the runners left or went idle; KILLED when Lootlog recorded the kill first.
+ */
+export type HeroRunResponseDtoOutcome = typeof HeroRunResponseDtoOutcome[keyof typeof HeroRunResponseDtoOutcome] | null;
+
+
+export const HeroRunResponseDtoOutcome = {
+  EMPTY: 'EMPTY',
+  FOUND: 'FOUND',
+  INTERRUPTED: 'INTERRUPTED',
+  KILLED: 'KILLED',
+} as const;
+
+export interface HeroRunResponseDto {
+  id: number;
+  /** Grows with every change, so a client can drop a late update. */
+  revision: number;
+  guildId: string;
+  world: string;
+  hero: HeroRunResponseDtoHero;
+  maps: HeroRunResponseDtoMapsItem[];
+  members: HeroRunResponseDtoMembersItem[];
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  startedAt: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  lastActivityAt: string;
+  endedAt: string | null;
+  /** EMPTY when every map was checked without the hero; FOUND when a runner met the hero; INTERRUPTED when the runners left or went idle; KILLED when Lootlog recorded the kill first. */
+  outcome: HeroRunResponseDtoOutcome;
+  foundById: number | null;
+  /** Whether the lap or find counts towards the weekly ranking. */
+  scored: boolean;
+}
+
+/**
+ * FOUND closes the run for everybody. INTERRUPTED takes the caller out and closes the run once nobody runs it.
+ */
+export type FinishHeroRunDtoOutcome = typeof FinishHeroRunDtoOutcome[keyof typeof FinishHeroRunDtoOutcome];
+
+
+export const FinishHeroRunDtoOutcome = {
+  FOUND: 'FOUND',
+  INTERRUPTED: 'INTERRUPTED',
+} as const;
+
+export interface FinishHeroRunDto {
+  /** FOUND closes the run for everybody. INTERRUPTED takes the caller out and closes the run once nobody runs it. */
+  outcome: FinishHeroRunDtoOutcome;
+}
+
+export interface VisitHeroRunMapDto {
+  /**
+     * @minimum 1
+     * @maximum 9007199254740991
+     */
+  mapId: number;
+}
+
+export interface StartHeroRunDto {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  world: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  heroName: string;
+}
+
+export type HeroRunRankingResponseDtoEntriesItem = {
+  member: HeroSightingMemberDto;
+  laps: number;
+  finds: number;
+  points: number;
+};
+
+export interface HeroRunRankingResponseDto {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  from: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  to: string;
+  entries: HeroRunRankingResponseDtoEntriesItem[];
+}
+
 export type TimerResponseDtoNpcType = typeof TimerResponseDtoNpcType[keyof typeof TimerResponseDtoNpcType];
 
 
@@ -14347,6 +14463,72 @@ export type RestoreTimerFromHistoryPathParameters = {
 export type CreateManualTimerPathParameters = {
  guildId: string,
  }
+export type GetAllHeroRunsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+};
+
+export type GetHeroRunsPathParameters = {
+ guildId: string,
+ }
+export type GetHeroRunsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+};
+
+export type StartHeroRunPathParameters = {
+ guildId: string,
+ }
+export type GetHeroRunHistoryPathParameters = {
+ guildId: string,
+ }
+export type GetHeroRunHistoryParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  /**
+   * Hero key (`hero.key`) or hero name.
+   * @minLength 1
+   */
+  hero?: string;
+};
+
+export type GetHeroRunRankingPathParameters = {
+ guildId: string,
+ }
+export type GetHeroRunRankingParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  week?: GetHeroRunRankingWeek;
+};
+
+export type GetHeroRunRankingWeek = typeof GetHeroRunRankingWeek[keyof typeof GetHeroRunRankingWeek];
+
+
+export const GetHeroRunRankingWeek = {
+  CURRENT: 'CURRENT',
+  PREVIOUS: 'PREVIOUS',
+} as const;
+
+export type VisitHeroRunMapPathParameters = {
+ guildId: string,
+    runId: string,
+ }
+export type FinishHeroRunPathParameters = {
+ guildId: string,
+    runId: string,
+ }
 export type GetAllHeroSightingsParams = {
   /**
    * @minLength 1
@@ -15004,6 +15186,10 @@ export type ListEventMapsParams = {
   heroId?: string;
 };
 
+export type ListEventMapVisitsPathParameters = {
+ guildId: string,
+    eventId: string,
+ }
 export type RecalculateEventPointsPathParameters = {
  guildId: string,
     eventId: string,
@@ -21269,6 +21455,944 @@ export const useCreateManualTimer = <TError = ErrorType<HttpErrorResponse | Requ
         TContext
       > => {
       return useMutation(getCreateManualTimerMutationOptions(options), queryClient);
+    }
+
+export const getGetAllHeroRunsUrl = (params: GetAllHeroRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/hero-runs?${stringifiedParams}` : `/hero-runs`
+}
+
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export const getAllHeroRuns = async (params: GetAllHeroRunsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto[]> => {
+
+  return mainFetch<HeroRunResponseDto[]>(getGetAllHeroRunsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroRunResponseDto[] => responds_GetAllHeroRuns(v)
+);}
+
+
+
+
+
+export const getGetAllHeroRunsQueryKey = (params?: GetAllHeroRunsParams,) => {
+    return [
+    `/hero-runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAllHeroRunsQueryOptions = <TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAllHeroRunsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllHeroRuns>>> = ({ signal }) => getAllHeroRuns(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAllHeroRunsQueryResult = NonNullable<Awaited<ReturnType<typeof getAllHeroRuns>>>
+export type GetAllHeroRunsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ params: GetAllHeroRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllHeroRuns>>,
+          TError,
+          Awaited<ReturnType<typeof getAllHeroRuns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllHeroRuns>>,
+          TError,
+          Awaited<ReturnType<typeof getAllHeroRuns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAllHeroRunsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export const prefetchGetAllHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetAllHeroRunsQueryOptions(params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetAllHeroRuns} query
+ */
+export const invalidateGetAllHeroRuns = async (
+ queryClient: QueryClient, params: GetAllHeroRunsParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetAllHeroRunsQueryKey(params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export const useSetGetAllHeroRunsQueryData = () => {
+  const queryClient = useQueryClient();
+  return (params: GetAllHeroRunsParams | undefined,updater: Awaited<ReturnType<typeof getAllHeroRuns>> | undefined | ((old: Awaited<ReturnType<typeof getAllHeroRuns>> | undefined) => Awaited<ReturnType<typeof getAllHeroRuns>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getAllHeroRuns>>>({ exact: $exactMatch, queryKey: getGetAllHeroRunsQueryKey(params) }, updater);
+  };
+}
+
+/**
+ * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * @summary Get hero runs of every Organization
+ */
+export const useGetGetAllHeroRunsQueryData = () => {
+  const queryClient = useQueryClient();
+  return (params: GetAllHeroRunsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getAllHeroRuns>>>(getGetAllHeroRunsQueryKey(params));
+}
+
+
+
+export const getGetHeroRunsUrl = ({ guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/hero-runs?${stringifiedParams}` : `/guilds/${guildId}/hero-runs`
+}
+
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export const getHeroRuns = async ({ guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto[]> => {
+
+  return mainFetch<HeroRunResponseDto[]>(getGetHeroRunsUrl({ guildId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroRunResponseDto[] => responds_GetHeroRuns(v)
+);}
+
+
+
+
+
+export const getGetHeroRunsQueryKey = ({ guildId }: GetHeroRunsPathParameters,
+    params?: GetHeroRunsParams,) => {
+    return [
+    `/guilds/${guildId}/hero-runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHeroRunsQueryOptions = <TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHeroRunsQueryKey({ guildId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeroRuns>>> = ({ signal }) => getHeroRuns({ guildId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHeroRunsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRuns>>>
+export type GetHeroRunsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRuns>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRuns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRuns>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRuns>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHeroRunsQueryOptions({ guildId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export const prefetchGetHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetHeroRunsQueryOptions({ guildId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetHeroRuns} query
+ */
+export const invalidateGetHeroRuns = async (
+ queryClient: QueryClient, { guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetHeroRunsQueryKey({ guildId },params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export const useSetGetHeroRunsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams | undefined,updater: Awaited<ReturnType<typeof getHeroRuns>> | undefined | ((old: Awaited<ReturnType<typeof getHeroRuns>> | undefined) => Awaited<ReturnType<typeof getHeroRuns>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeroRuns>>>({ exact: $exactMatch, queryKey: getGetHeroRunsQueryKey({ guildId },params) }, updater);
+  };
+}
+
+/**
+ * The latest run of each hero from the last day.
+ * @summary Get hero runs
+ */
+export const useGetGetHeroRunsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunsPathParameters,
+    params: GetHeroRunsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeroRuns>>>(getGetHeroRunsQueryKey({ guildId },params));
+}
+
+
+
+export const getStartHeroRunUrl = ({ guildId }: StartHeroRunPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/hero-runs`
+}
+
+/**
+ * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
+ * @summary Start or join a hero run
+ */
+export const startHeroRun = async ({ guildId }: StartHeroRunPathParameters,
+    startHeroRunDto: StartHeroRunDto, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto> => {
+
+  return mainFetch<HeroRunResponseDto>(getStartHeroRunUrl({ guildId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(startHeroRunDto)
+  },
+  (v): v is HeroRunResponseDto => matches_HeroRunResponseDto(v)
+);}
+
+
+
+
+
+export const getStartHeroRunMutationKey = () => ['startHeroRun'] as const;
+
+export const getStartHeroRunMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startHeroRun>>, TError,StartHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startHeroRun>>, TError,StartHeroRunMutationVariables, TContext> => {
+
+const mutationKey = getStartHeroRunMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startHeroRun>>, StartHeroRunMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  startHeroRun(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartHeroRunMutationResult = NonNullable<Awaited<ReturnType<typeof startHeroRun>>>
+    export type StartHeroRunMutationBody = BodyType<StartHeroRunDto>
+    export type StartHeroRunMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type StartHeroRunMutationVariables = {pathParams: StartHeroRunPathParameters;data: BodyType<StartHeroRunDto>}
+
+    /**
+ * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
+ * @summary Start or join a hero run
+ */
+export const useStartHeroRun = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startHeroRun>>, TError,StartHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startHeroRun>>,
+        TError,
+        StartHeroRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartHeroRunMutationOptions(options), queryClient);
+    }
+
+export const getGetHeroRunHistoryUrl = ({ guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/hero-runs/history?${stringifiedParams}` : `/guilds/${guildId}/hero-runs/history`
+}
+
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export const getHeroRunHistory = async ({ guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto[]> => {
+
+  return mainFetch<HeroRunResponseDto[]>(getGetHeroRunHistoryUrl({ guildId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroRunResponseDto[] => responds_GetHeroRunHistory(v)
+);}
+
+
+
+
+
+export const getGetHeroRunHistoryQueryKey = ({ guildId }: GetHeroRunHistoryPathParameters,
+    params?: GetHeroRunHistoryParams,) => {
+    return [
+    `/guilds/${guildId}/hero-runs/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHeroRunHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHeroRunHistoryQueryKey({ guildId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeroRunHistory>>> = ({ signal }) => getHeroRunHistory({ guildId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHeroRunHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRunHistory>>>
+export type GetHeroRunHistoryQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRunHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRunHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRunHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRunHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHeroRunHistoryQueryOptions({ guildId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export const prefetchGetHeroRunHistoryQuery = async <TData = Awaited<ReturnType<typeof getHeroRunHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetHeroRunHistoryQueryOptions({ guildId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetHeroRunHistory} query
+ */
+export const invalidateGetHeroRunHistory = async (
+ queryClient: QueryClient, { guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetHeroRunHistoryQueryKey({ guildId },params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export const useSetGetHeroRunHistoryQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams | undefined,updater: Awaited<ReturnType<typeof getHeroRunHistory>> | undefined | ((old: Awaited<ReturnType<typeof getHeroRunHistory>> | undefined) => Awaited<ReturnType<typeof getHeroRunHistory>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeroRunHistory>>>({ exact: $exactMatch, queryKey: getGetHeroRunHistoryQueryKey({ guildId },params) }, updater);
+  };
+}
+
+/**
+ * The latest finished runs in a world, newest first, for one hero or for all of them.
+ * @summary Get hero run history
+ */
+export const useGetGetHeroRunHistoryQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunHistoryPathParameters,
+    params: GetHeroRunHistoryParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeroRunHistory>>>(getGetHeroRunHistoryQueryKey({ guildId },params));
+}
+
+
+
+export const getGetHeroRunRankingUrl = ({ guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/hero-runs/ranking?${stringifiedParams}` : `/guilds/${guildId}/hero-runs/ranking`
+}
+
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export const getHeroRunRanking = async ({ guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunRankingResponseDto> => {
+
+  return mainFetch<HeroRunRankingResponseDto>(getGetHeroRunRankingUrl({ guildId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroRunRankingResponseDto => matches_HeroRunRankingResponseDto(v)
+);}
+
+
+
+
+
+export const getGetHeroRunRankingQueryKey = ({ guildId }: GetHeroRunRankingPathParameters,
+    params?: GetHeroRunRankingParams,) => {
+    return [
+    `/guilds/${guildId}/hero-runs/ranking`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHeroRunRankingQueryOptions = <TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHeroRunRankingQueryKey({ guildId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeroRunRanking>>> = ({ signal }) => getHeroRunRanking({ guildId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHeroRunRankingQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRunRanking>>>
+export type GetHeroRunRankingQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRunRanking>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRunRanking>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroRunRanking>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroRunRanking>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHeroRunRankingQueryOptions({ guildId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export const prefetchGetHeroRunRankingQuery = async <TData = Awaited<ReturnType<typeof getHeroRunRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetHeroRunRankingQueryOptions({ guildId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetHeroRunRanking} query
+ */
+export const invalidateGetHeroRunRanking = async (
+ queryClient: QueryClient, { guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetHeroRunRankingQueryKey({ guildId },params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export const useSetGetHeroRunRankingQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams | undefined,updater: Awaited<ReturnType<typeof getHeroRunRanking>> | undefined | ((old: Awaited<ReturnType<typeof getHeroRunRanking>> | undefined) => Awaited<ReturnType<typeof getHeroRunRanking>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeroRunRanking>>>({ exact: $exactMatch, queryKey: getGetHeroRunRankingQueryKey({ guildId },params) }, updater);
+  };
+}
+
+/**
+ * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
+ * @summary Get the weekly hero run ranking
+ */
+export const useGetGetHeroRunRankingQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroRunRankingPathParameters,
+    params: GetHeroRunRankingParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeroRunRanking>>>(getGetHeroRunRankingQueryKey({ guildId },params));
+}
+
+
+
+export const getVisitHeroRunMapUrl = ({ guildId, runId }: VisitHeroRunMapPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/hero-runs/${runId}/visits`
+}
+
+/**
+ * Repeating a map keeps the first visit. The run closes as empty with its last map.
+ * @summary Mark a map of a hero run as checked
+ */
+export const visitHeroRunMap = async ({ guildId, runId }: VisitHeroRunMapPathParameters,
+    visitHeroRunMapDto: VisitHeroRunMapDto, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto> => {
+
+  return mainFetch<HeroRunResponseDto>(getVisitHeroRunMapUrl({ guildId, runId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(visitHeroRunMapDto)
+  },
+  (v): v is HeroRunResponseDto => matches_HeroRunResponseDto(v)
+);}
+
+
+
+
+
+export const getVisitHeroRunMapMutationKey = () => ['visitHeroRunMap'] as const;
+
+export const getVisitHeroRunMapMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof visitHeroRunMap>>, TError,VisitHeroRunMapMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof visitHeroRunMap>>, TError,VisitHeroRunMapMutationVariables, TContext> => {
+
+const mutationKey = getVisitHeroRunMapMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof visitHeroRunMap>>, VisitHeroRunMapMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  visitHeroRunMap(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VisitHeroRunMapMutationResult = NonNullable<Awaited<ReturnType<typeof visitHeroRunMap>>>
+    export type VisitHeroRunMapMutationBody = BodyType<VisitHeroRunMapDto>
+    export type VisitHeroRunMapMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
+    export type VisitHeroRunMapMutationVariables = {pathParams: VisitHeroRunMapPathParameters;data: BodyType<VisitHeroRunMapDto>}
+
+    /**
+ * Repeating a map keeps the first visit. The run closes as empty with its last map.
+ * @summary Mark a map of a hero run as checked
+ */
+export const useVisitHeroRunMap = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof visitHeroRunMap>>, TError,VisitHeroRunMapMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof visitHeroRunMap>>,
+        TError,
+        VisitHeroRunMapMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVisitHeroRunMapMutationOptions(options), queryClient);
+    }
+
+export const getFinishHeroRunUrl = ({ guildId, runId }: FinishHeroRunPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/hero-runs/${runId}/finish`
+}
+
+/**
+ * Report the hero as found, or leave the run. A find is accepted shortly after the last map closed the run as empty.
+ * @summary Finish or leave a hero run
+ */
+export const finishHeroRun = async ({ guildId, runId }: FinishHeroRunPathParameters,
+    finishHeroRunDto: FinishHeroRunDto, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto> => {
+
+  return mainFetch<HeroRunResponseDto>(getFinishHeroRunUrl({ guildId, runId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(finishHeroRunDto)
+  },
+  (v): v is HeroRunResponseDto => matches_HeroRunResponseDto(v)
+);}
+
+
+
+
+
+export const getFinishHeroRunMutationKey = () => ['finishHeroRun'] as const;
+
+export const getFinishHeroRunMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishHeroRun>>, TError,FinishHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof finishHeroRun>>, TError,FinishHeroRunMutationVariables, TContext> => {
+
+const mutationKey = getFinishHeroRunMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof finishHeroRun>>, FinishHeroRunMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  finishHeroRun(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FinishHeroRunMutationResult = NonNullable<Awaited<ReturnType<typeof finishHeroRun>>>
+    export type FinishHeroRunMutationBody = BodyType<FinishHeroRunDto>
+    export type FinishHeroRunMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type FinishHeroRunMutationVariables = {pathParams: FinishHeroRunPathParameters;data: BodyType<FinishHeroRunDto>}
+
+    /**
+ * Report the hero as found, or leave the run. A find is accepted shortly after the last map closed the run as empty.
+ * @summary Finish or leave a hero run
+ */
+export const useFinishHeroRun = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishHeroRun>>, TError,FinishHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof finishHeroRun>>,
+        TError,
+        FinishHeroRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFinishHeroRunMutationOptions(options), queryClient);
     }
 
 export const getCreateHeroSightingUrl = () => {
@@ -33910,6 +35034,166 @@ export const useGetListEventMapsQueryData = () => {
 
 
 
+export const getListEventMapVisitsUrl = ({ guildId, eventId }: ListEventMapVisitsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/events/${eventId}/map-visits`
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const listEventMapVisits = async ({ guildId, eventId }: ListEventMapVisitsPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<EventMapVisitDto[]> => {
+
+  return mainFetch<EventMapVisitDto[]>(getListEventMapVisitsUrl({ guildId, eventId }),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is EventMapVisitDto[] => responds_ListEventMapVisits(v)
+);}
+
+
+
+
+
+export const getListEventMapVisitsQueryKey = ({ guildId, eventId }: ListEventMapVisitsPathParameters,) => {
+    return [
+    `/guilds/${guildId}/events/${eventId}/map-visits`
+    ] as const;
+    }
+
+
+export const getListEventMapVisitsQueryOptions = <TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventMapVisitsQueryKey({ guildId, eventId });
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEventMapVisits>>> = ({ signal }) => listEventMapVisits({ guildId, eventId }, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEventMapVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventMapVisits>>>
+export type ListEventMapVisitsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventMapVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listEventMapVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEventMapVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listEventMapVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEventMapVisitsQueryOptions({ guildId, eventId },options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const prefetchListEventMapVisitsQuery = async <TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getListEventMapVisitsQueryOptions({ guildId, eventId },options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useListEventMapVisits} query
+ */
+export const invalidateListEventMapVisits = async (
+ queryClient: QueryClient, { guildId, eventId }: ListEventMapVisitsPathParameters, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getListEventMapVisitsQueryKey({ guildId, eventId }) }, options);
+
+  return queryClient;
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const useSetListEventMapVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventMapVisitsPathParameters,updater: Awaited<ReturnType<typeof listEventMapVisits>> | undefined | ((old: Awaited<ReturnType<typeof listEventMapVisits>> | undefined) => Awaited<ReturnType<typeof listEventMapVisits>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof listEventMapVisits>>>({ exact: $exactMatch, queryKey: getListEventMapVisitsQueryKey({ guildId, eventId }) }, updater);
+  };
+}
+
+/**
+ * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
+ * @summary Get latest event map visits
+ */
+export const useGetListEventMapVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId, eventId }: ListEventMapVisitsPathParameters,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof listEventMapVisits>>>(getListEventMapVisitsQueryKey({ guildId, eventId }));
+}
+
+
+
 export const getRecalculateEventPointsUrl = ({ guildId, eventId }: RecalculateEventPointsPathParameters,
     params?: RecalculateEventPointsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -44965,71 +46249,72 @@ const one_of_18: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING"
 const one_of_19: ResponseCheck = /*#__PURE__*/ is_one_of("SYNCED", "SYNCING", "FAILED", "STALE", "NOT_FOUND");
 const one_of_20: ResponseCheck = /*#__PURE__*/ is_one_of("CREATE", "RESET", "DELETE", "RESTORE");
 const one_of_21: ResponseCheck = /*#__PURE__*/ is_one_of("NOT_ON_CATCHING_WHITELIST", "TIMER_CREATE_FAILED");
-const one_of_22: ResponseCheck = /*#__PURE__*/ is_one_of("ROAMING", "SPAWNING");
-const one_of_23: ResponseCheck = /*#__PURE__*/ is_one_of("KILLED", "PROBABLY_KILLED", "WITHDRAWN");
-const one_of_24: ResponseCheck = /*#__PURE__*/ is_one_of("NOT_ON_CATCHING_WHITELIST", "SIGHTING_SUBMIT_FAILED");
-const one_of_25: ResponseCheck = /*#__PURE__*/ is_one_of("LOOTBOX", "DIALOG", "FIGHT");
-const one_of_26: ResponseCheck = /*#__PURE__*/ is_one_of("verycrit", "curse", "lastheal", "holytouch", "glare", "cleanse", "anguish");
-const one_of_27: ResponseCheck = /*#__PURE__*/ is_one_of("forge", "card", "poster", "item", "glass", "casino", "stars", "circle");
-const one_of_28: ResponseCheck = /*#__PURE__*/ is_one_of("uniqueCollector", "loneWolf", "almostLegend", "privateSponsor", "afterMidnight", "closedCircle", "sponsor", "balanced", "legendVault", "oneSitting", "resident", "stickyFingers", "inseparable", "globetrotter", "witness", "earlyBird", "punchingBag", "pvpTerror", "untouchable", "regular", "unstoppable", "shieldWall", "nineLives", "oneLegend", "collector", "heroicWardrobe", "legendMagnet", "dayOfGlory", "weekendShift", "nightmare", "favouriteTarget", "calendarChosen", "drought", "artillery", "mower", "giantSlayer", "nightShift", "brawler", "attendance", "oneManArmy", "marathon", "thirdDegree", "bestiary", "volunteer", "strawFire", "harvester", "titanTerror", "secondJob", "seasonalHunter", "noDayOff", "everybodyKnows", "noWitnesses", "sisyphus", "colossusBane", "heroShadow", "passingThrough", "onHolidays", "slowLearner", "longFast", "troubleSeeker", "fullWardrobe", "unlucky", "workhorse", "partySoul", "curiousOfWorld", "likeClockwork", "oneMoreRound", "everyParty", "wanderer");
-const one_of_29: ResponseCheck = /*#__PURE__*/ is_one_of("NOT_ON_CHARACTER_WHITELIST", "MISSING_LOOTLOG_CONFIG", "LOOT_NOT_ACCEPTED_BY_CONFIG", "MISSING_MEMBER");
-const one_of_30: ResponseCheck = /*#__PURE__*/ is_one_of("WINNER", "PARTY", "MAP", "MANUAL");
-const one_of_31: ResponseCheck = /*#__PURE__*/ is_one_of("NORMAL", "NOTIFICATION", "NPC", "PARTY_GATHERING");
-const one_of_32: ResponseCheck = /*#__PURE__*/ is_one_of("NORMAL", "NOTIFICATION");
-const one_of_33: ResponseCheck = /*#__PURE__*/ is_one_of(0, 5, 15, 30);
-const one_of_34: ResponseCheck = /*#__PURE__*/ is_one_of("GUILD", "USER");
-const one_of_35: ResponseCheck = /*#__PURE__*/ is_one_of("DISCORD");
-const one_of_36: ResponseCheck = /*#__PURE__*/ is_one_of("CHANNEL", "DM");
-const one_of_37: ResponseCheck = /*#__PURE__*/ is_one_of("TIMER_BEFORE_SPAWN", "NPC_SPAWNED", "WATCHED_ITEM_DROPPED", "SCHEDULED_MESSAGE", "HERO_SIGHTED", "LOOT_DRAW_RESOLVED", "BINGO_MILESTONE", "GUILD_LOOT_DROPPED", "PARTY_GATHERING_CREATED", "PERIODIC_DIGEST");
-const one_of_38: ResponseCheck = /*#__PURE__*/ is_one_of("SPAWN_WINDOW_RELATIVE", "FIXED_DATETIME");
-const one_of_39: ResponseCheck = /*#__PURE__*/ is_one_of("MIN_SPAWN", "MAX_SPAWN");
-const one_of_40: ResponseCheck = /*#__PURE__*/ is_one_of("ONCE", "HOURLY", "DAILY", "WEEKLY");
-const one_of_41: ResponseCheck = /*#__PURE__*/ is_one_of("SCHEDULED", "INSTANT", "TEST");
-const one_of_42: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "SENT", "FAILED", "BLOCKED", "CANCELED");
-const one_of_43: ResponseCheck = /*#__PURE__*/ is_one_of("roles", "users", "everyone");
-const one_of_44: ResponseCheck = /*#__PURE__*/ is_one_of("OUTSIDE", "IN_PARTY");
-const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("UNKNOWN");
-const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of("OBSERVED");
-const one_of_47: ResponseCheck = /*#__PURE__*/ is_one_of(3);
-const one_of_48: ResponseCheck = /*#__PURE__*/ is_one_of("ACTIVE");
-const one_of_49: ResponseCheck = /*#__PURE__*/ is_one_of("ORGANIZER", "PARTICIPANT");
-const one_of_50: ResponseCheck = /*#__PURE__*/ is_one_of("UPSERT", "REMOVE");
-const one_of_51: ResponseCheck = /*#__PURE__*/ is_one_of("PUBLISHED", "DRAFT", "ARCHIVED");
-const one_of_52: ResponseCheck = /*#__PURE__*/ is_one_of("LIFETIME", "WEEKLY", "MONTHLY");
-const one_of_53: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC");
-const one_of_54: ResponseCheck = /*#__PURE__*/ is_one_of("CLEAR", "KEEP", "CONFIRM");
-const one_of_55: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD");
-const one_of_56: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "ELITE2");
-const one_of_57: ResponseCheck = /*#__PURE__*/ is_one_of("HOLD", "RESTART", "REVIEW");
-const one_of_58: ResponseCheck = /*#__PURE__*/ is_one_of("BOTH", "KILL", "EFFORT");
-const one_of_59: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
-const one_of_60: ResponseCheck = /*#__PURE__*/ is_one_of("CANCELLED", "REVIEW");
-const one_of_61: ResponseCheck = /*#__PURE__*/ is_one_of(true);
-const one_of_62: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
-const one_of_63: ResponseCheck = /*#__PURE__*/ is_one_of("event");
-const one_of_64: ResponseCheck = /*#__PURE__*/ is_one_of("KILL", "EFFORT");
-const one_of_65: ResponseCheck = /*#__PURE__*/ is_one_of("member");
-const one_of_66: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
-const one_of_67: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
-const one_of_68: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "COLOSSUS", "ELITE2");
-const one_of_69: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
-const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
-const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
-const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
-const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
-const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
-const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
-const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
-const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
-const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
-const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
-const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
-const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
-const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
-const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
-const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
-const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
-const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
+const one_of_22: ResponseCheck = /*#__PURE__*/ is_one_of("EMPTY", "FOUND", "INTERRUPTED", "KILLED");
+const one_of_23: ResponseCheck = /*#__PURE__*/ is_one_of("ROAMING", "SPAWNING");
+const one_of_24: ResponseCheck = /*#__PURE__*/ is_one_of("KILLED", "PROBABLY_KILLED", "WITHDRAWN");
+const one_of_25: ResponseCheck = /*#__PURE__*/ is_one_of("NOT_ON_CATCHING_WHITELIST", "SIGHTING_SUBMIT_FAILED");
+const one_of_26: ResponseCheck = /*#__PURE__*/ is_one_of("LOOTBOX", "DIALOG", "FIGHT");
+const one_of_27: ResponseCheck = /*#__PURE__*/ is_one_of("verycrit", "curse", "lastheal", "holytouch", "glare", "cleanse", "anguish");
+const one_of_28: ResponseCheck = /*#__PURE__*/ is_one_of("forge", "card", "poster", "item", "glass", "casino", "stars", "circle");
+const one_of_29: ResponseCheck = /*#__PURE__*/ is_one_of("uniqueCollector", "loneWolf", "almostLegend", "privateSponsor", "afterMidnight", "closedCircle", "sponsor", "balanced", "legendVault", "oneSitting", "resident", "stickyFingers", "inseparable", "globetrotter", "witness", "earlyBird", "punchingBag", "pvpTerror", "untouchable", "regular", "unstoppable", "shieldWall", "nineLives", "oneLegend", "collector", "heroicWardrobe", "legendMagnet", "dayOfGlory", "weekendShift", "nightmare", "favouriteTarget", "calendarChosen", "drought", "artillery", "mower", "giantSlayer", "nightShift", "brawler", "attendance", "oneManArmy", "marathon", "thirdDegree", "bestiary", "volunteer", "strawFire", "harvester", "titanTerror", "secondJob", "seasonalHunter", "noDayOff", "everybodyKnows", "noWitnesses", "sisyphus", "colossusBane", "heroShadow", "passingThrough", "onHolidays", "slowLearner", "longFast", "troubleSeeker", "fullWardrobe", "unlucky", "workhorse", "partySoul", "curiousOfWorld", "likeClockwork", "oneMoreRound", "everyParty", "wanderer");
+const one_of_30: ResponseCheck = /*#__PURE__*/ is_one_of("NOT_ON_CHARACTER_WHITELIST", "MISSING_LOOTLOG_CONFIG", "LOOT_NOT_ACCEPTED_BY_CONFIG", "MISSING_MEMBER");
+const one_of_31: ResponseCheck = /*#__PURE__*/ is_one_of("WINNER", "PARTY", "MAP", "MANUAL");
+const one_of_32: ResponseCheck = /*#__PURE__*/ is_one_of("NORMAL", "NOTIFICATION", "NPC", "PARTY_GATHERING");
+const one_of_33: ResponseCheck = /*#__PURE__*/ is_one_of("NORMAL", "NOTIFICATION");
+const one_of_34: ResponseCheck = /*#__PURE__*/ is_one_of(0, 5, 15, 30);
+const one_of_35: ResponseCheck = /*#__PURE__*/ is_one_of("GUILD", "USER");
+const one_of_36: ResponseCheck = /*#__PURE__*/ is_one_of("DISCORD");
+const one_of_37: ResponseCheck = /*#__PURE__*/ is_one_of("CHANNEL", "DM");
+const one_of_38: ResponseCheck = /*#__PURE__*/ is_one_of("TIMER_BEFORE_SPAWN", "NPC_SPAWNED", "WATCHED_ITEM_DROPPED", "SCHEDULED_MESSAGE", "HERO_SIGHTED", "LOOT_DRAW_RESOLVED", "BINGO_MILESTONE", "GUILD_LOOT_DROPPED", "PARTY_GATHERING_CREATED", "PERIODIC_DIGEST");
+const one_of_39: ResponseCheck = /*#__PURE__*/ is_one_of("SPAWN_WINDOW_RELATIVE", "FIXED_DATETIME");
+const one_of_40: ResponseCheck = /*#__PURE__*/ is_one_of("MIN_SPAWN", "MAX_SPAWN");
+const one_of_41: ResponseCheck = /*#__PURE__*/ is_one_of("ONCE", "HOURLY", "DAILY", "WEEKLY");
+const one_of_42: ResponseCheck = /*#__PURE__*/ is_one_of("SCHEDULED", "INSTANT", "TEST");
+const one_of_43: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "SENT", "FAILED", "BLOCKED", "CANCELED");
+const one_of_44: ResponseCheck = /*#__PURE__*/ is_one_of("roles", "users", "everyone");
+const one_of_45: ResponseCheck = /*#__PURE__*/ is_one_of("OUTSIDE", "IN_PARTY");
+const one_of_46: ResponseCheck = /*#__PURE__*/ is_one_of("UNKNOWN");
+const one_of_47: ResponseCheck = /*#__PURE__*/ is_one_of("OBSERVED");
+const one_of_48: ResponseCheck = /*#__PURE__*/ is_one_of(3);
+const one_of_49: ResponseCheck = /*#__PURE__*/ is_one_of("ACTIVE");
+const one_of_50: ResponseCheck = /*#__PURE__*/ is_one_of("ORGANIZER", "PARTICIPANT");
+const one_of_51: ResponseCheck = /*#__PURE__*/ is_one_of("UPSERT", "REMOVE");
+const one_of_52: ResponseCheck = /*#__PURE__*/ is_one_of("PUBLISHED", "DRAFT", "ARCHIVED");
+const one_of_53: ResponseCheck = /*#__PURE__*/ is_one_of("LIFETIME", "WEEKLY", "MONTHLY");
+const one_of_54: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ACTIVE_ASSIGNED", "AUTOMATIC");
+const one_of_55: ResponseCheck = /*#__PURE__*/ is_one_of("CLEAR", "KEEP", "CONFIRM");
+const one_of_56: ResponseCheck = /*#__PURE__*/ is_one_of("ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD");
+const one_of_57: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "ELITE2");
+const one_of_58: ResponseCheck = /*#__PURE__*/ is_one_of("HOLD", "RESTART", "REVIEW");
+const one_of_59: ResponseCheck = /*#__PURE__*/ is_one_of("BOTH", "KILL", "EFFORT");
+const one_of_60: ResponseCheck = /*#__PURE__*/ is_one_of("SIMPLE", "ADVANCED");
+const one_of_61: ResponseCheck = /*#__PURE__*/ is_one_of("CANCELLED", "REVIEW");
+const one_of_62: ResponseCheck = /*#__PURE__*/ is_one_of(true);
+const one_of_63: ResponseCheck = /*#__PURE__*/ is_one_of("KILL_POINT", "RANKING");
+const one_of_64: ResponseCheck = /*#__PURE__*/ is_one_of("event");
+const one_of_65: ResponseCheck = /*#__PURE__*/ is_one_of("KILL", "EFFORT");
+const one_of_66: ResponseCheck = /*#__PURE__*/ is_one_of("member");
+const one_of_67: ResponseCheck = /*#__PURE__*/ is_one_of("UNASSIGNED", "UNCOVERED");
+const one_of_68: ResponseCheck = /*#__PURE__*/ is_one_of("OPEN", "WAITING", "OVERDUE", "NONE");
+const one_of_69: ResponseCheck = /*#__PURE__*/ is_one_of("HERO", "EVENT_HERO", "TITAN", "COLOSSUS", "ELITE2");
+const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
+const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
+const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
+const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
+const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
+const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
+const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
+const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
+const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
+const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
+const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
+const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
+const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
+const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
+const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
+const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
+const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
+const one_of_87: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -45078,9 +46363,14 @@ const matches_SearchTimersNpcResponseDto: ResponseCheck = /*#__PURE__*/ lazy_che
 const responds_SearchNpcsWithTimerData: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_SearchTimersNpcResponseDto));
 const matches_CreateAutoTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_21}))}));
 const responds_GetTimerHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_TimerHistoryResponseDto));
-const matches_CreateHeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string}, {"sighting": matches_HeroSightingResponseDto})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_24}))}));
-const matches_HeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "world": is_string, "hero": is_object({"key": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_any_of(one_of_4, is_null)}), "state": one_of_22, "mapName": is_string, "manual": is_boolean, "firstSeenAt": is_string, "lastSeenAt": is_string, "spawnedAt": is_any_of(is_string, is_null), "closedAt": is_any_of(is_string, is_null), "closeReason": is_any_of(one_of_23, is_null), "detectedBy": matches_HeroSightingMemberDto, "detectorCharacter": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "lastSeenBy": matches_HeroSightingMemberDto, "claims": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "character": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "createdAt": is_string}))}));
+const matches_HeroRunResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "revision": Number.isFinite, "guildId": is_string, "world": is_string, "hero": is_object({"key": is_string, "name": is_string, "lvl": Number.isFinite}), "maps": is_array_of(is_object({"mapId": Number.isFinite, "name": is_string, "visitedAt": is_any_of(is_string, is_null), "visitedById": is_any_of(Number.isFinite, is_null)})), "members": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "leftAt": is_any_of(is_string, is_null)})), "startedAt": is_string, "lastActivityAt": is_string, "endedAt": is_any_of(is_string, is_null), "outcome": is_any_of(one_of_22, is_null), "foundById": is_any_of(Number.isFinite, is_null), "scored": is_boolean}));
 const matches_HeroSightingMemberDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"memberId": Number.isFinite, "userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}));
+const responds_GetAllHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
+const responds_GetHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
+const responds_GetHeroRunHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
+const matches_HeroRunRankingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"from": is_string, "to": is_string, "entries": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "laps": Number.isFinite, "finds": Number.isFinite, "points": Number.isFinite}))}));
+const matches_CreateHeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string}, {"sighting": matches_HeroSightingResponseDto})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_25}))}));
+const matches_HeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "world": is_string, "hero": is_object({"key": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_any_of(one_of_4, is_null)}), "state": one_of_23, "mapName": is_string, "manual": is_boolean, "firstSeenAt": is_string, "lastSeenAt": is_string, "spawnedAt": is_any_of(is_string, is_null), "closedAt": is_any_of(is_string, is_null), "closeReason": is_any_of(one_of_24, is_null), "detectedBy": matches_HeroSightingMemberDto, "detectorCharacter": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "lastSeenBy": matches_HeroSightingMemberDto, "claims": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "character": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "createdAt": is_string}))}));
 const responds_GetAllHeroSightings: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSightingResponseDto));
 const responds_GetHeroSightings: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSightingResponseDto));
 const responds_GetHeroSightingHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSightingResponseDto));
@@ -45088,31 +46378,31 @@ const matches_UserLootlogConfigAccountResponseDto: ResponseCheck = /*#__PURE__*/
 const matches_UserLootlogConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"userId": is_string, "accountId": is_string, "characterId": is_string, "catchingGuildIds": is_array_of(is_string)}));
 const matches_UserLootlogPlayersCatchingGuildsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"players": is_array_of(is_object({"userId": is_string, "accountId": is_string, "characterId": is_string, "guilds": is_array_of(is_object({"id": is_string, "name": is_string}))}))}));
 const matches_LootPageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(matches_LootResponseDto), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_LootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "uniqueId": is_string, "world": is_string, "source": one_of_25, "location": is_string, "items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "mapPlayersSnapshot": is_any_of(is_array_of(is_object({"accountId": Number.isInteger, "characterId": Number.isInteger, "name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}, {"lvl": is_any_of(Number.isInteger, is_null)})), is_null), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "createdAt": is_string, "updatedAt": is_string, "commentsCount": Number.isFinite, "likes": is_array_of(matches_MemberSummary), "standingDraws": is_array_of(matches_LootStandingDrawDto)}, {"submissions": is_array_of(is_object({"guildId": is_string, "memberId": Number.isFinite, "lootId": Number.isFinite, "member": matches_MemberSummary}))}));
+const matches_LootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "uniqueId": is_string, "world": is_string, "source": one_of_26, "location": is_string, "items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "mapPlayersSnapshot": is_any_of(is_array_of(is_object({"accountId": Number.isInteger, "characterId": Number.isInteger, "name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}, {"lvl": is_any_of(Number.isInteger, is_null)})), is_null), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "createdAt": is_string, "updatedAt": is_string, "commentsCount": Number.isFinite, "likes": is_array_of(matches_MemberSummary), "standingDraws": is_array_of(matches_LootStandingDrawDto)}, {"submissions": is_array_of(is_object({"guildId": is_string, "memberId": Number.isFinite, "lootId": Number.isFinite, "member": matches_MemberSummary}))}));
 const matches_MemberSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string}));
 const matches_LootStandingDrawDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"drawId": Number.isFinite, "itemHid": is_string, "winner": is_object({"name": is_string, "prof": is_any_of(one_of_4, is_null), "lvl": is_any_of(Number.isFinite, is_null)})}));
 const matches_LootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite}), "byRarity": is_object({}, {}, is_object({"count": Number.isFinite, "percentage": Number.isFinite})), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topContributors": is_array_of(is_object({"memberId": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topItems": is_array_of(is_object({"itemId": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "rarity": one_of_3, "lvl": Number.isFinite, "count": Number.isFinite})), "computedAt": is_string}));
 const matches_UserLootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite, "caughtLegendaryItems": Number.isFinite}), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "legends": is_array_of(is_object({"itemId": Number.isFinite, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "count": Number.isFinite, "caught": Number.isFinite, "caughtBy": is_array_of(is_object({"characterId": is_string, "name": is_string, "caught": Number.isFinite})), "npcKills": Number.isFinite})), "monsters": is_array_of(is_object({"world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "kills": Number.isFinite, "legends": Number.isFinite, "caught": Number.isFinite}))}));
-const matches_UserWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"organization": is_string, "members": Number.isInteger, "place": Number.isInteger, "legends": Number.isInteger, "leaders": is_array_of(is_object({"name": is_string, "legends": Number.isInteger}))}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_WrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "style": is_any_of(one_of_27, is_null), "shareToken": is_any_of(is_string, is_null), "title": one_of_28, "titleShownInGame": is_boolean, "computedAt": is_string}));
-const matches_WrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"name": is_string, "losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"name": is_string, "wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"name": is_string, "levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_26, "count": Number.isInteger}))}));
+const matches_UserWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"organization": is_string, "members": Number.isInteger, "place": Number.isInteger, "legends": Number.isInteger, "leaders": is_array_of(is_object({"name": is_string, "legends": Number.isInteger}))}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_WrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null), "title": one_of_29, "titleShownInGame": is_boolean, "computedAt": is_string}));
+const matches_WrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"name": is_string, "losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"name": is_string, "wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"name": is_string, "levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_27, "count": Number.isInteger}))}));
 const matches_WrappedOnlineDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"trackedSince": is_any_of(is_string, is_null), "minutes": Number.isInteger, "activeDays": Number.isInteger, "longestDayStreak": Number.isInteger, "longestSessionMinutes": Number.isInteger, "latestLogout": is_any_of(is_string, is_null), "minutesByHour": is_array_of(Number.isInteger), "minutesByWeekday": is_array_of(Number.isInteger), "worlds": is_array_of(is_object({"world": is_string, "minutes": Number.isInteger}))}));
-const matches_UserWrappedTitleResponseDto_Output: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"title": is_any_of(one_of_28, is_null)}));
-const matches_UserWrappedShareResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"style": is_any_of(one_of_27, is_null), "shareToken": is_any_of(is_string, is_null)}));
+const matches_UserWrappedTitleResponseDto_Output: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"title": is_any_of(one_of_29, is_null)}));
+const matches_UserWrappedShareResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null)}));
 const matches_UserWrappedGameTitleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"titleShownInGame": is_boolean}));
-const matches_WrappedTitlesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"titles": is_array_of(is_object({"gameVersion": one_of_13, "gameAccountId": is_string, "title": one_of_28}))}));
+const matches_WrappedTitlesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"titles": is_array_of(is_object({"gameVersion": one_of_13, "gameAccountId": is_string, "title": one_of_29}))}));
 const matches_GuildWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "ownerName": is_any_of(is_string, is_null)}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null)}), "awards": is_object({"luckiest": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "unluckiest": is_any_of(is_object({"name": is_string, "missed": Number.isInteger, "caught": Number.isInteger}), is_null), "hardestWorker": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "nightOwl": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "socialite": is_any_of(is_object({"name": is_string, "teammates": Number.isInteger}), is_null), "bestDuo": is_any_of(is_object({"names": is_array_of(is_string), "legends": Number.isInteger}), is_null)}), "standing": is_any_of(is_object({"percentile": Number.isInteger, "organizations": Number.isInteger}), is_null), "computedAt": is_string}));
 const matches_NullableLootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_LootItemResponseDto, is_null));
-const matches_NullableLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": Number.isFinite, "uniqueId": is_string, "world": is_string, "source": one_of_25, "location": is_string, "items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "mapPlayersSnapshot": is_any_of(is_array_of(is_object({"accountId": Number.isInteger, "characterId": Number.isInteger, "name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}, {"lvl": is_any_of(Number.isInteger, is_null)})), is_null), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "createdAt": is_string, "updatedAt": is_string, "commentsCount": Number.isFinite, "likes": is_array_of(matches_MemberSummary), "standingDraws": is_array_of(matches_LootStandingDrawDto)}, {"submissions": is_array_of(is_object({"guildId": is_string, "memberId": Number.isFinite, "lootId": Number.isFinite, "member": matches_MemberSummary}))}), is_null));
-const matches_CreateLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_29}))}));
+const matches_NullableLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": Number.isFinite, "uniqueId": is_string, "world": is_string, "source": one_of_26, "location": is_string, "items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "mapPlayersSnapshot": is_any_of(is_array_of(is_object({"accountId": Number.isInteger, "characterId": Number.isInteger, "name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}, {"lvl": is_any_of(Number.isInteger, is_null)})), is_null), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "createdAt": is_string, "updatedAt": is_string, "commentsCount": Number.isFinite, "likes": is_array_of(matches_MemberSummary), "standingDraws": is_array_of(matches_LootStandingDrawDto)}, {"submissions": is_array_of(is_object({"guildId": is_string, "memberId": Number.isFinite, "lootId": Number.isFinite, "member": matches_MemberSummary}))}), is_null));
+const matches_CreateLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_30}))}));
 const matches_LootCommentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "lootId": Number.isFinite, "guildId": is_string, "content": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"color": is_any_of(Number.isFinite, is_null)}))}), "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetLootComments: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_LootCommentResponseDto));
-const matches_LootDrawResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "lootId": Number.isFinite, "itemHid": is_string, "entrants": is_array_of(is_object({"name": is_string, "accountId": is_any_of(Number.isInteger, is_null), "characterId": is_any_of(Number.isInteger, is_null), "prof": is_any_of(one_of_4, is_null), "lvl": is_any_of(Number.isInteger, is_null), "icon": is_any_of(is_string, is_null), "source": one_of_30, "tickets": Number.isInteger})), "ticketOrder": is_array_of(Number.isFinite), "roll": Number.isFinite, "winnerIndex": Number.isFinite, "createdBy": matches_MemberSummary, "createdAt": is_string, "voided": is_any_of(is_object({"at": is_string, "by": matches_MemberSummary, "reason": is_string}), is_null)}));
+const matches_LootDrawResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "lootId": Number.isFinite, "itemHid": is_string, "entrants": is_array_of(is_object({"name": is_string, "accountId": is_any_of(Number.isInteger, is_null), "characterId": is_any_of(Number.isInteger, is_null), "prof": is_any_of(one_of_4, is_null), "lvl": is_any_of(Number.isInteger, is_null), "icon": is_any_of(is_string, is_null), "source": one_of_31, "tickets": Number.isInteger})), "ticketOrder": is_array_of(Number.isFinite), "roll": Number.isFinite, "winnerIndex": Number.isFinite, "createdBy": matches_MemberSummary, "createdAt": is_string, "voided": is_any_of(is_object({"at": is_string, "by": matches_MemberSummary, "reason": is_string}), is_null)}));
 const responds_GetLootDraws: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_LootDrawResponseDto));
 const matches_LootLikesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"likes": is_array_of(matches_MemberSummary)}));
 const matches_LootShareResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({}, {}, is_array_of(is_string)));
 const matches_NullableLootlogConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "npcs": is_array_of(is_object({"id": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}))}), is_null));
 const matches_LootlogConfigNpcResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}));
-const matches_ChatMessageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "message": is_string, "senderId": is_string, "timestamp": is_string, "type": one_of_31, "characterData": is_object({"nick": is_string, "id": Number.isFinite, "acc": Number.isFinite, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}), "canDelete": is_boolean}, {"npc": is_object({"id": Number.isFinite, "name": is_string, "location": is_string, "lvl": Number.isFinite, "wt": Number.isFinite, "icon": is_string, "type": Number.isFinite}, {"world": is_string, "prof": is_string, "hpp": Number.isFinite, "isHeroFromEvent": is_boolean, "x": Number.isFinite, "y": Number.isFinite}), "partyGathering": is_object({"notificationId": is_string, "discordId": is_string, "world": is_string}, {"description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite}), "replyTo": is_object({"messageId": is_string, "senderNick": is_string, "message": is_string, "type": one_of_32})}));
+const matches_ChatMessageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "message": is_string, "senderId": is_string, "timestamp": is_string, "type": one_of_32, "characterData": is_object({"nick": is_string, "id": Number.isFinite, "acc": Number.isFinite, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}), "canDelete": is_boolean}, {"npc": is_object({"id": Number.isFinite, "name": is_string, "location": is_string, "lvl": Number.isFinite, "wt": Number.isFinite, "icon": is_string, "type": Number.isFinite}, {"world": is_string, "prof": is_string, "hpp": Number.isFinite, "isHeroFromEvent": is_boolean, "x": Number.isFinite, "y": Number.isFinite}), "partyGathering": is_object({"notificationId": is_string, "discordId": is_string, "world": is_string}, {"description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite}), "replyTo": is_object({"messageId": is_string, "senderNick": is_string, "message": is_string, "type": one_of_33})}));
 const responds_GetChatMessages: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ChatMessageResponseDto));
 const matches_ChatMessageActionResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
 const matches_GlobalChatWorldsResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"worlds": is_array_of(is_string)}));
@@ -45121,89 +46411,91 @@ const matches_GlobalChatMessageResponse: ResponseCheck = /*#__PURE__*/ lazy_chec
 const matches_GlobalChatViewer: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"isAdmin": is_boolean, "muted": is_boolean, "mutedUntil": is_any_of(is_string, is_null)}));
 const matches_GlobalChatMutesResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mutes": is_array_of(matches_GlobalChatMuteResponse)}));
 const matches_GlobalChatMuteResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "displayName": is_string, "mutedUntil": is_any_of(is_string, is_null), "createdAt": is_string}));
-const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_33, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_33, is_null)}), is_null)})));
-const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_33, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
-const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_33, is_null)}));
-const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_33, is_null)}))}));
+const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null)})));
+const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
+const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}));
+const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}))}));
 const matches_ReservationSharesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"shares": is_array_of(is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string})), "pendingInvitations": is_array_of(is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string}))}));
 const matches_CreateReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string, "invitePath": is_string}));
 const matches_ReservationShareInvitationPreviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "expiresAt": is_string, "eligibleTargetOrganizations": is_array_of(is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "id": is_string}))}));
 const matches_AcceptReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string}));
-const matches_NotificationTargetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
+const matches_NotificationTargetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const matches_JsonValue: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_string, Number.isFinite, is_boolean, is_null, is_array_of(matches_JsonValue), is_object({}, {}, matches_JsonValue)));
 const responds_GetGuildTargets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_NotificationTargetResponseDto));
 const matches_GuildAvailableNotificationTargetsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"channels": is_array_of(is_object({"id": Number.isInteger, "guildId": is_string, "channelId": is_string, "name": is_string, "channelType": is_string, "parentId": is_any_of(is_string, is_null), "position": Number.isInteger, "active": is_boolean, "canView": is_boolean, "canSend": is_boolean, "hasRequiredPermissions": is_boolean, "requiredPermissions": is_array_of(is_string), "grantedPermissions": is_array_of(is_string), "missingPermissions": is_array_of(is_string), "lastSyncedAt": is_string, "createdAt": is_string, "updatedAt": is_string})), "syncState": is_any_of(matches_DiscordGuildSyncStateResponseDto, is_null)}));
 const matches_SuccessResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_GuildNotificationRulesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "triggerType": one_of_37, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_40, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})})), "testTrigger": is_object({"limit": Number.isInteger, "used": Number.isInteger, "remaining": Number.isInteger, "windowSeconds": Number.isInteger, "nextAvailableAt": is_any_of(is_string, is_null)})})), "limits": is_object({"ruleLimit": Number.isInteger, "ruleCount": Number.isInteger, "maxNpcsPerRule": Number.isInteger, "testTriggerLimit": Number.isInteger, "testTriggerWindowSeconds": Number.isInteger})}));
-const matches_NotificationRuleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "triggerType": one_of_37, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_40, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}));
-const matches_NotificationJobsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pending": is_array_of(is_object({"id": is_string, "ruleId": Number.isInteger, "targetId": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "jobKind": one_of_41, "scheduledFor": is_string, "status": one_of_42, "idempotencyKey": is_string, "sourceEntityType": is_any_of(is_string, is_null), "sourceEntityId": is_any_of(is_string, is_null), "sourceEventId": is_any_of(is_string, is_null), "payloadSnapshot": is_any_of(is_object({}, {"title": is_any_of(is_string, is_null), "message": is_any_of(is_string, is_null), "content": is_any_of(is_string, is_null), "allowedMentions": is_object({}, {"parse": is_array_of(one_of_43), "roles": is_array_of(is_string), "users": is_array_of(is_string), "repliedUser": is_boolean}), "ruleId": is_any_of(Number.isInteger, is_null), "ruleName": is_any_of(is_string, is_null), "triggerType": is_any_of(one_of_37, is_null), "world": is_any_of(is_string, is_null), "npcId": is_any_of(Number.isInteger, is_null), "npcName": is_any_of(is_string, is_null), "timerKey": is_any_of(is_string, is_null), "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "scheduledFor": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "contentTemplate": is_any_of(is_string, is_null), "testTriggeredAt": is_any_of(is_string, is_null)}), is_null), "attemptCount": Number.isInteger, "lastError": is_any_of(is_string, is_null), "blockedReason": is_any_of(is_string, is_null), "providerMessageId": is_any_of(is_string, is_null), "processedAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "rule": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "triggerType": one_of_37, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_40, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string}), "target": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})})), "history": is_array_of(is_object({"id": is_string, "ruleId": Number.isInteger, "targetId": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "jobKind": one_of_41, "scheduledFor": is_string, "status": one_of_42, "idempotencyKey": is_string, "sourceEntityType": is_any_of(is_string, is_null), "sourceEntityId": is_any_of(is_string, is_null), "sourceEventId": is_any_of(is_string, is_null), "payloadSnapshot": is_any_of(is_object({}, {"title": is_any_of(is_string, is_null), "message": is_any_of(is_string, is_null), "content": is_any_of(is_string, is_null), "allowedMentions": is_object({}, {"parse": is_array_of(one_of_43), "roles": is_array_of(is_string), "users": is_array_of(is_string), "repliedUser": is_boolean}), "ruleId": is_any_of(Number.isInteger, is_null), "ruleName": is_any_of(is_string, is_null), "triggerType": is_any_of(one_of_37, is_null), "world": is_any_of(is_string, is_null), "npcId": is_any_of(Number.isInteger, is_null), "npcName": is_any_of(is_string, is_null), "timerKey": is_any_of(is_string, is_null), "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "scheduledFor": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "contentTemplate": is_any_of(is_string, is_null), "testTriggeredAt": is_any_of(is_string, is_null)}), is_null), "attemptCount": Number.isInteger, "lastError": is_any_of(is_string, is_null), "blockedReason": is_any_of(is_string, is_null), "providerMessageId": is_any_of(is_string, is_null), "processedAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "rule": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "triggerType": one_of_37, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_40, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string}), "target": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}));
-const matches_NotificationTargetWithTestTriggerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "testTrigger": is_object({"limit": Number.isInteger, "used": Number.isInteger, "remaining": Number.isInteger, "windowSeconds": Number.isInteger, "nextAvailableAt": is_any_of(is_string, is_null)})}));
+const matches_GuildNotificationRulesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "triggerType": one_of_38, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_41, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})})), "testTrigger": is_object({"limit": Number.isInteger, "used": Number.isInteger, "remaining": Number.isInteger, "windowSeconds": Number.isInteger, "nextAvailableAt": is_any_of(is_string, is_null)})})), "limits": is_object({"ruleLimit": Number.isInteger, "ruleCount": Number.isInteger, "maxNpcsPerRule": Number.isInteger, "testTriggerLimit": Number.isInteger, "testTriggerWindowSeconds": Number.isInteger})}));
+const matches_NotificationRuleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "triggerType": one_of_38, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_41, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}));
+const matches_NotificationJobsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pending": is_array_of(is_object({"id": is_string, "ruleId": Number.isInteger, "targetId": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "jobKind": one_of_42, "scheduledFor": is_string, "status": one_of_43, "idempotencyKey": is_string, "sourceEntityType": is_any_of(is_string, is_null), "sourceEntityId": is_any_of(is_string, is_null), "sourceEventId": is_any_of(is_string, is_null), "payloadSnapshot": is_any_of(is_object({}, {"title": is_any_of(is_string, is_null), "message": is_any_of(is_string, is_null), "content": is_any_of(is_string, is_null), "allowedMentions": is_object({}, {"parse": is_array_of(one_of_44), "roles": is_array_of(is_string), "users": is_array_of(is_string), "repliedUser": is_boolean}), "ruleId": is_any_of(Number.isInteger, is_null), "ruleName": is_any_of(is_string, is_null), "triggerType": is_any_of(one_of_38, is_null), "world": is_any_of(is_string, is_null), "npcId": is_any_of(Number.isInteger, is_null), "npcName": is_any_of(is_string, is_null), "timerKey": is_any_of(is_string, is_null), "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "scheduledFor": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "contentTemplate": is_any_of(is_string, is_null), "testTriggeredAt": is_any_of(is_string, is_null)}), is_null), "attemptCount": Number.isInteger, "lastError": is_any_of(is_string, is_null), "blockedReason": is_any_of(is_string, is_null), "providerMessageId": is_any_of(is_string, is_null), "processedAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "rule": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "triggerType": one_of_38, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_41, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string}), "target": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})})), "history": is_array_of(is_object({"id": is_string, "ruleId": Number.isInteger, "targetId": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "jobKind": one_of_42, "scheduledFor": is_string, "status": one_of_43, "idempotencyKey": is_string, "sourceEntityType": is_any_of(is_string, is_null), "sourceEntityId": is_any_of(is_string, is_null), "sourceEventId": is_any_of(is_string, is_null), "payloadSnapshot": is_any_of(is_object({}, {"title": is_any_of(is_string, is_null), "message": is_any_of(is_string, is_null), "content": is_any_of(is_string, is_null), "allowedMentions": is_object({}, {"parse": is_array_of(one_of_44), "roles": is_array_of(is_string), "users": is_array_of(is_string), "repliedUser": is_boolean}), "ruleId": is_any_of(Number.isInteger, is_null), "ruleName": is_any_of(is_string, is_null), "triggerType": is_any_of(one_of_38, is_null), "world": is_any_of(is_string, is_null), "npcId": is_any_of(Number.isInteger, is_null), "npcName": is_any_of(is_string, is_null), "timerKey": is_any_of(is_string, is_null), "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "scheduledFor": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "contentTemplate": is_any_of(is_string, is_null), "testTriggeredAt": is_any_of(is_string, is_null)}), is_null), "attemptCount": Number.isInteger, "lastError": is_any_of(is_string, is_null), "blockedReason": is_any_of(is_string, is_null), "providerMessageId": is_any_of(is_string, is_null), "processedAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "rule": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "triggerType": one_of_38, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_41, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string}), "target": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}));
+const matches_NotificationTargetWithTestTriggerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "testTrigger": is_object({"limit": Number.isInteger, "used": Number.isInteger, "remaining": Number.isInteger, "windowSeconds": Number.isInteger, "nextAvailableAt": is_any_of(is_string, is_null)})}));
 const responds_GetUserTargets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_NotificationTargetWithTestTriggerResponseDto));
 const responds_GetUserRules: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_NotificationRuleResponseDto));
-const matches_WatchedItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "userId": is_string, "itemId": Number.isInteger, "itemName": is_string, "world": is_string, "enabled": is_boolean, "notificationRuleId": is_any_of(Number.isInteger, is_null), "createdAt": is_string, "updatedAt": is_string, "itemSnapshot": is_any_of(is_object({"name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isInteger, is_null), "type": is_any_of(is_string, is_null), "stat": is_string}), is_null), "notificationRule": is_any_of(is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "triggerType": one_of_37, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_38, is_null), "scheduleAnchor": is_any_of(one_of_39, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_40, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_34, "ownerId": is_string, "provider": one_of_35, "targetType": one_of_36, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}), is_null)}));
+const matches_WatchedItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "userId": is_string, "itemId": Number.isInteger, "itemName": is_string, "world": is_string, "enabled": is_boolean, "notificationRuleId": is_any_of(Number.isInteger, is_null), "createdAt": is_string, "updatedAt": is_string, "itemSnapshot": is_any_of(is_object({"name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isInteger, is_null), "type": is_any_of(is_string, is_null), "stat": is_string}), is_null), "notificationRule": is_any_of(is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "triggerType": one_of_38, "guildId": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "name": is_any_of(is_string, is_null), "filters": is_any_of(is_object({}, {"guildIds": is_array_of(is_string), "world": is_string, "npcId": is_any_of(Number.isInteger, is_null), "npcIds": is_array_of(Number.isInteger), "npcTemplateIds": is_array_of(Number.isInteger), "itemId": is_any_of(Number.isInteger, is_null), "itemIds": is_array_of(Number.isInteger), "npcLevelMin": Number.isInteger, "npcLevelMax": Number.isInteger, "rarities": is_array_of(is_string), "npcTypes": is_array_of(is_string), "createThread": is_boolean}), is_null), "contentTemplate": is_any_of(is_string, is_null), "scheduleStrategy": is_any_of(one_of_39, is_null), "scheduleAnchor": is_any_of(one_of_40, is_null), "scheduleOffsetMinutes": is_any_of(Number.isInteger, is_null), "scheduledAt": is_any_of(is_string, is_null), "scheduleIntervalType": is_any_of(one_of_41, is_null), "scheduleIntervalValue": is_any_of(Number.isInteger, is_null), "scheduleWeekday": is_any_of(Number.isInteger, is_null), "scheduleTimeOfDay": is_any_of(is_string, is_null), "scheduledUntil": is_any_of(is_string, is_null), "scheduleTimezone": is_any_of(is_string, is_null), "enabled": is_boolean, "dedupeWindowSeconds": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "targets": is_array_of(is_object({"ruleId": Number.isInteger, "targetId": Number.isInteger, "createdAt": is_string, "target": is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string})}))}), is_null)}));
 const responds_GetWatchedItems: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_WatchedItemResponseDto));
 const matches_NotificationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"notificationId": is_string, "guildIds": is_array_of(is_string)}));
 const matches_NotificationGoingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"notificationId": is_string, "guilds": is_array_of(is_object({"guildId": is_string, "going": is_array_of(is_object({"userId": is_string, "characterId": is_string, "nick": is_string, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}))}))}));
-const matches_ActivePartyGatheringSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"notificationId": is_string, "organizerName": is_string, "applicantCount": Number.isInteger, "inPartyCount": Number.isInteger, "guildIds": is_array_of(is_string), "world": is_string, "createdAt": is_string, "expiresAt": is_string}, {"organizerDiscordId": is_string, "organizerLvl": Number.isFinite, "organizerProf": is_string, "organizerClan": is_object({}, {"id": Number.isFinite, "name": is_string}), "organizerMapName": is_string, "partyMemberCount": Number.isInteger, "revision": Number.isInteger, "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_44}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "partyState": is_any_of(is_object({"status": one_of_45}), is_object({"status": one_of_46, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "type": is_string, "x": Number.isFinite, "y": Number.isFinite})}));
+const matches_ActivePartyGatheringSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"notificationId": is_string, "organizerName": is_string, "applicantCount": Number.isInteger, "inPartyCount": Number.isInteger, "guildIds": is_array_of(is_string), "world": is_string, "createdAt": is_string, "expiresAt": is_string}, {"organizerDiscordId": is_string, "organizerLvl": Number.isFinite, "organizerProf": is_string, "organizerClan": is_object({}, {"id": Number.isFinite, "name": is_string}), "organizerMapName": is_string, "partyMemberCount": Number.isInteger, "revision": Number.isInteger, "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_45}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "partyState": is_any_of(is_object({"status": one_of_46}), is_object({"status": one_of_47, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "type": is_string, "x": Number.isFinite, "y": Number.isFinite})}));
 const responds_GetActiveReadyRoom: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ActivePartyGatheringSummary));
-const matches_PartyReadyRoomProjectionDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_47, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_48, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_49, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_44, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_45}), is_object({"status": one_of_46, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_44}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}));
+const matches_PartyReadyRoomProjectionDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_48, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_49, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_50, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_45, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_46}), is_object({"status": one_of_47, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_45}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}));
 const responds_ListReadyRooms: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PartyReadyRoomProjectionDto));
-const matches_PartyReadyRoomClientUpdateDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_47, "type": one_of_50}, {"projection": is_object({"schemaVersion": one_of_47, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_48, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_49, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_44, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_45}), is_object({"status": one_of_46, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_44}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}), "notificationId": is_string, "revision": Number.isInteger}));
+const matches_PartyReadyRoomClientUpdateDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"schemaVersion": one_of_48, "type": one_of_51}, {"projection": is_object({"schemaVersion": one_of_48, "notificationId": is_string, "organizerDiscordId": is_string, "organizerCharacter": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "guildIds": is_array_of(is_string), "world": is_string, "status": one_of_49, "revision": Number.isInteger, "createdAt": is_string, "updatedAt": is_string, "expiresAt": is_string, "viewer": one_of_50, "participants": is_object({}, {}, is_object({"participantId": is_string, "discordId": is_string, "character": is_object({"lvl": Number.isFinite, "nick": is_string, "accountId": is_string, "characterId": is_string, "prof": is_string, "icon": is_string}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})}), "partyPresence": one_of_45, "createdAt": is_string, "updatedAt": is_string}))}, {"npc": is_object({"name": is_string, "location": is_string, "lvl": Number.isFinite, "type": is_string}, {"id": Number.isFinite, "prof": is_string, "icon": is_string, "x": Number.isFinite, "y": Number.isFinite}), "organizerMapName": is_string, "description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite, "partyMemberCount": Number.isInteger, "partyState": is_any_of(is_object({"status": one_of_46}), is_object({"status": one_of_47, "observedAt": is_string, "members": is_array_of(is_object({"characterId": is_string}, {"nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string}))})), "volunteers": is_array_of(is_object({"characterId": is_string, "nick": is_string, "icon": is_string, "lvl": Number.isFinite, "prof": is_string, "partyPresence": one_of_45}, {"clan": is_object({}, {"id": Number.isFinite, "name": is_string})})), "ownedParticipantIds": is_array_of(is_string)}), "notificationId": is_string, "revision": Number.isInteger}));
 const matches_PartyReadyRoomInvitationTargetsDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"targets": is_array_of(is_object({"participantId": is_string, "characterId": is_string}))}));
-const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "activeWindows": Number.isInteger, "gapCount": Number.isInteger, "memberCount": Number.isInteger, "myPlace": is_any_of(Number.isInteger, is_null)}));
+const matches_EventListItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_52, "rankingPeriod": one_of_53, "signupOpensAt": is_any_of(is_string, is_null), "activeWindows": Number.isInteger, "gapCount": Number.isInteger, "memberCount": Number.isInteger, "myPlace": is_any_of(Number.isInteger, is_null)}));
 const responds_ListEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventListItemResponseDto));
-const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_59, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
-const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_59, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_60, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_52, "rankingPeriod": one_of_53, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
+const matches_EventOverviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "scoringMode": one_of_60, "scoringRules": matches_JsonValue, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_52, "rankingPeriod": one_of_53, "signupOpensAt": is_any_of(is_string, is_null), "basePointsPerKill": is_any_of(Number.isFinite, is_null), "assignmentTimeoutMinutes": is_any_of(Number.isFinite, is_null), "participationConfirmationMinutes": is_any_of(Number.isFinite, is_null), "mapAssignmentCap": is_any_of(Number.isFinite, is_null), "rulebookMarkdown": is_any_of(is_string, is_null)}));
 const matches_EventAuditEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "action": is_string, "at": is_string, "actor": is_any_of(is_string, is_null), "heroName": is_any_of(is_string, is_null)}));
 const responds_ListEventAudit: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventAuditEntry));
 const matches_EventActivityReport: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"members": is_array_of(is_object({"memberId": Number.isInteger, "name": is_string, "windows": Number.isInteger, "creditedSeconds": Number.isInteger, "creditedSamples": Number.isInteger, "activeSeconds": Number.isInteger, "activeSamples": Number.isInteger, "nightShifts": Number.isInteger, "intervalSamples": Number.isInteger, "fights": Number.isInteger, "fightSamples": Number.isInteger, "finds": Number.isInteger, "findSamples": Number.isInteger, "reliefs": Number.isInteger, "longestStreak": Number.isInteger, "mostMaps": Number.isInteger, "mostCharacters": Number.isInteger, "peakSamples": Number.isInteger})), "maps": is_array_of(is_object({"mapId": is_string, "name": is_string, "heroId": is_string, "target": is_string, "windows": Number.isInteger, "availableSeconds": Number.isInteger, "activeSeconds": Number.isInteger, "unassignedSeconds": Number.isInteger, "uncoveredSeconds": Number.isInteger, "gaps": Number.isInteger, "worstKillId": is_any_of(is_string, is_null)})), "hours": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "availableSeconds": Number.isInteger, "activeSeconds": Number.isInteger})), "targets": is_array_of(is_object({"heroId": is_string, "name": is_string, "kills": Number.isInteger, "effort": Number.isInteger, "cancelled": Number.isInteger, "unresolved": Number.isInteger, "peakMaps": Number.isInteger, "peakSamples": Number.isInteger})), "settlements": Number.isInteger, "summaries": Number.isInteger, "hourlySamples": Number.isInteger, "unknownReliefs": Number.isInteger}));
-const matches_EventWindowHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "heroId": is_string, "name": is_string, "openedAt": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "closedAt": is_any_of(is_string, is_null), "outcome": one_of_60}, {"reason": is_string})), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_EventWindowHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "heroId": is_string, "name": is_string, "openedAt": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "closedAt": is_any_of(is_string, is_null), "outcome": one_of_61}, {"reason": is_string})), "nextCursor": is_any_of(is_string, is_null)}));
 const matches_EventAnalyticsApiResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "event": is_object({"id": is_string, "name": is_string, "world": is_string, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "heroCount": Number.isFinite, "mapCount": Number.isFinite, "spawnCount": Number.isFinite}), "overview": is_object({"totalKills": Number.isFinite, "participantCount": Number.isFinite, "totalPoints": Number.isFinite, "totalTrackedSeconds": Number.isFinite, "totalAfkSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "busiestHour": is_any_of(Number.isFinite, is_null), "busiestHourKills": Number.isFinite, "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}), "leaders": is_object({"topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topScorer": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "longestDuty": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topAfk": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "mostFlexible": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite}), "topEfficiency": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})}), "coverage": is_object({"totalWindowCount": Number.isFinite, "totalWindowSeconds": Number.isFinite, "totalCoverageSeconds": Number.isFinite, "totalUncoveredSeconds": Number.isFinite, "totalUnassignedSeconds": Number.isFinite, "coveragePercentage": Number.isFinite, "avgMapsPerSpawnWindow": Number.isFinite, "bestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null), "roughestHeroCoverage": is_any_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "coveragePercentage": Number.isFinite}), is_null)}), "heroes": is_array_of(is_object({"heroNpcId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "mapCount": Number.isFinite, "totalKills": Number.isFinite, "totalPoints": Number.isFinite, "coveragePercentage": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "topHunter": is_object({"winner": is_any_of(is_object({"member": matches_MemberSummary, "primaryValue": Number.isFinite}, {"secondaryValue": is_any_of(Number.isFinite, is_null)}), is_null), "candidateCount": Number.isFinite, "tiedWinnerCount": Number.isFinite})})), "loot": is_object({"totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite}), "heroBreakdown": is_array_of(is_object({"heroNpcId": is_string, "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "totalLoots": Number.isFinite, "rarityTotals": is_object({"unique": Number.isFinite, "heroic": Number.isFinite, "legendary": Number.isFinite})}))})}));
-const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}));
-const responds_RecalculateEventPoints: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_61}, {"previewId": is_string, "changes": is_array_of(is_object({"memberId": Number.isFinite, "before": Number.isFinite, "after": Number.isFinite}))}));
+const matches_EventMapsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "locations": is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})), "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}));
+const matches_EventMapVisitDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "memberId": Number.isFinite, "memberName": is_string, "at": is_string}));
+const responds_ListEventMapVisits: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventMapVisitDto));
+const responds_RecalculateEventPoints: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_62}, {"previewId": is_string, "changes": is_array_of(is_object({"memberId": Number.isFinite, "before": Number.isFinite, "after": Number.isFinite}))}));
 const matches_EventMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}));
 const responds_GetEventLocations: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "order": Number.isFinite, "maps": is_array_of(is_object({"id": is_string, "mapId": Number.isFinite, "mapName": is_string, "locationId": is_any_of(is_string, is_null), "assignedMembers": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}, {"reconfirmBy": is_any_of(is_string, is_null)}))}, {"spotOverrides": is_any_of(is_array_of(is_array_of(Number.isInteger)), is_null), "reliefRequests": is_array_of(is_object({"id": is_string, "memberId": Number.isInteger, "toMemberId": is_any_of(Number.isInteger, is_null), "expiresAt": is_string}))}))})));
-const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})}))}));
+const matches_PendingParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})})), "expiredItems": is_array_of(is_object({"killId": is_string, "killedAt": is_string, "confirmationDeadlineAt": is_string, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue})}))}));
 const matches_AcknowledgeExpiredParticipationConfirmationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"acknowledgedCount": Number.isInteger}));
 const matches_ConfirmParticipationForKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean, "confirmedNow": is_boolean}));
-const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_62, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
+const matches_EventRankingEntryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "eventId": is_string, "memberId": Number.isFinite, "heroNpcName": is_string, "totalPoints": Number.isFinite, "totalKills": Number.isFinite, "totalTimeSeconds": Number.isFinite, "avgAfkPercentage": Number.isFinite, "pointsModified": is_boolean, "updatedAt": is_string, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": Number.isFinite, "color": is_any_of(Number.isFinite, is_null)}))}), "editHistory": is_array_of(is_object({"id": is_string, "rankingId": is_string, "previousPoints": Number.isFinite, "newPoints": Number.isFinite, "deltaPoints": Number.isFinite, "editType": one_of_63, "editedByUserId": is_string, "editedByName": is_any_of(is_string, is_null), "comment": is_any_of(is_string, is_null), "editedAt": is_string}))}));
 const responds_ListEventRanking: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventRankingEntryResponseDto));
 const matches_EventTimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcId": Number.isFinite, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"name": is_string, "icon": is_any_of(is_string, is_null)})}, {"reviewOnly": is_boolean, "heroId": is_string, "windowId": is_any_of(is_string, is_null), "reviews": is_array_of(is_object({"id": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string}))}));
 const responds_ListEventHeroTimers: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventTimerResponseDto));
 const matches_EventHeroStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"heroId": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcLvl": is_any_of(Number.isFinite, is_null), "npcProf": is_any_of(is_string, is_null), "killCount": Number.isFinite}));
 const responds_GetEventHeroStats: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_EventHeroStatsResponseDto));
 const matches_KillHistoryResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_KillHistoryEventResponse, matches_KillHistoryMemberResponse));
-const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_63, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}, {"outcome": one_of_64}));
-const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_65, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
-const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}, {"outcome": one_of_64}));
+const matches_KillHistoryEventResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_64, "items": is_array_of(matches_KillHistoryEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger}, {"outcome": one_of_65}));
+const matches_KillHistoryMemberResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kind": one_of_66, "member": matches_MemberSummary, "items": is_array_of(matches_KillHistoryMemberEntry), "nextCursor": is_any_of(is_string, is_null)}));
+const matches_KillHistoryMemberEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "isManualClose": is_boolean, "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}), "participantCount": Number.isInteger, "killNumber": Number.isInteger, "memberPoint": matches_KillHistoryMemberPoint}, {"outcome": one_of_65}));
 const matches_KillHistoryMemberPoint: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"points": Number.isFinite, "basePoints": Number.isFinite, "manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "bonusBreakdown": matches_JsonValue, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null)}));
-const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "evidence": is_object({}, {"confirmedFinder": is_any_of(is_boolean, is_null), "winningFight": is_any_of(is_boolean, is_null), "guardedWithoutFight": is_any_of(is_boolean, is_null), "presentAtDetection": is_any_of(is_boolean, is_null)}), "guardIntervals": is_array_of(is_object({"from": Number.isFinite, "to": Number.isFinite})), "concurrentMaps": Number.isInteger, "concurrentCharacters": Number.isInteger, "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}, {"pendingVerification": is_boolean, "outcome": one_of_64}), "eventConfig": is_object({"scoringMode": one_of_59, "scoringRules": matches_JsonValue}, {"firstSpawnPoints": is_any_of(Number.isFinite, is_null), "pointsMultiplier": is_any_of(Number.isFinite, is_null)})}));
-const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
+const matches_KillDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"kill": is_object({"id": is_string, "heroNpcId": is_string, "killedAt": is_string, "minSpawnTimeAtKill": is_string, "maxSpawnTimeAtKill": is_string, "timerCreatedById": is_any_of(Number.isFinite, is_null), "isManualClose": is_boolean, "respawnDurationSeconds": is_any_of(Number.isFinite, is_null), "windowDurationSeconds": is_any_of(Number.isFinite, is_null), "resolvedAfterMaxSpawnTimeMs": is_any_of(Number.isFinite, is_null), "heroNpc": is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null), "event": is_object({"id": is_string, "name": is_string, "world": is_string})}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}), "timerCreatedBy": is_any_of(matches_MemberSummary, is_null), "points": is_array_of(is_object({"id": is_string, "memberId": Number.isFinite, "points": Number.isFinite, "basePoints": Number.isFinite, "trackingDurationSeconds": is_any_of(Number.isFinite, is_null), "trackingDurationPercentage": is_any_of(Number.isFinite, is_null), "timeOnMapSeconds": Number.isFinite, "afkPercentage": Number.isFinite, "wasPresent": is_boolean, "member": is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "roles": is_array_of(is_object({"position": is_any_of(Number.isFinite, is_null), "color": is_any_of(Number.isFinite, is_null)}))})}, {"manualAdjustmentPoints": is_any_of(Number.isFinite, is_null), "evidence": is_object({}, {"confirmedFinder": is_any_of(is_boolean, is_null), "winningFight": is_any_of(is_boolean, is_null), "guardedWithoutFight": is_any_of(is_boolean, is_null), "presentAtDetection": is_any_of(is_boolean, is_null)}), "guardIntervals": is_array_of(is_object({"from": Number.isFinite, "to": Number.isFinite})), "concurrentMaps": Number.isInteger, "concurrentCharacters": Number.isInteger, "bonusBreakdown": matches_JsonValue, "mapData": is_array_of(is_object({"mapId": is_string, "mapName": is_string, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null), "assignmentDurationSeconds": Number.isFinite, "presenceTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite}))}))}, {"pendingVerification": is_boolean, "outcome": one_of_65}), "eventConfig": is_object({"scoringMode": one_of_60, "scoringRules": matches_JsonValue}, {"firstSpawnPoints": is_any_of(Number.isFinite, is_null), "pointsMultiplier": is_any_of(Number.isFinite, is_null)})}));
+const matches_KillTimelineMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": is_string, "mapName": is_string, "numericMapId": Number.isFinite, "assignments": is_array_of(is_object({"member": matches_MemberSummary, "assignedAt": is_string, "unassignedAt": is_any_of(is_string, is_null)})), "gaps": is_array_of(is_object({"id": is_string, "gapType": one_of_67, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}))}));
 const responds_GetEventKillTimeline: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_KillTimelineMapResponseDto));
-const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
+const matches_HeroCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_67, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null), "map": is_object({"mapName": is_string, "mapId": Number.isFinite})}));
 const responds_GetHeroCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroCoverageGapResponseDto));
-const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
+const matches_CoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_67, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}));
 const responds_GetMapCoverageGaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
-const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_66, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
+const matches_NullableCoverageGapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": is_string, "mapId": is_string, "heroNpcId": is_string, "gapType": one_of_67, "startedAt": is_string, "endedAt": is_any_of(is_string, is_null), "durationSeconds": is_any_of(Number.isFinite, is_null)}), is_null));
 const responds_GetActiveGapsForHero: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_CoverageGapResponseDto));
 const matches_HeroPresenceStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalCoverageSeconds": Number.isFinite, "totalEventSeconds": Number.isFinite, "presencePercentage": Number.isFinite, "memberStats": is_array_of(is_object({"member": matches_MemberSummary, "totalTimeSeconds": Number.isFinite, "afkTimeSeconds": Number.isFinite, "afkPercentage": Number.isFinite}))}));
-const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_67, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
-const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_53, "activeRollover": one_of_54, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_55, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_55, "guardMode": one_of_53, "npcType": one_of_56, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_57, "settlementPolicy": one_of_58, "rollover": one_of_54, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_51, "rankingPeriod": one_of_52, "signupOpensAt": is_any_of(is_string, is_null)})}));
+const matches_HeroRespawnConfigResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"hasTimer": is_boolean, "windowStatus": one_of_68, "minSpawnTime": is_any_of(is_string, is_null), "maxSpawnTime": is_any_of(is_string, is_null), "overdueMs": is_any_of(Number.isFinite, is_null)}));
+const matches_PinnedEventResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"pinnedAt": is_string, "event": is_object({"id": is_string, "guildId": is_string, "name": is_string, "world": is_string, "active": is_boolean, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "heroNpcs": is_array_of(is_object({"id": is_string, "npcId": is_any_of(Number.isFinite, is_null), "npcName": is_string, "npcIcon": is_any_of(is_string, is_null), "npcLvl": is_any_of(Number.isFinite, is_null)}, {"activeGuardMode": one_of_54, "activeRollover": one_of_55, "activeMinCharacterLevel": is_any_of(Number.isInteger, is_null), "activeMaxCharacterLevel": is_any_of(Number.isInteger, is_null), "activeFirstSpawnEligibility": one_of_56, "activeFirstSpawnPoints": is_any_of(Number.isFinite, is_null), "activePointsMultiplier": Number.isFinite, "patrolFreshMinutes": Number.isInteger, "firstSpawnEligibility": one_of_56, "guardMode": one_of_54, "npcType": one_of_57, "pointsMultiplier": Number.isFinite, "firstSpawnPoints": is_any_of(Number.isFinite, is_null), "expiryPolicy": one_of_58, "settlementPolicy": one_of_59, "rollover": one_of_55, "minCharacterLevel": is_any_of(Number.isInteger, is_null), "maxCharacterLevel": is_any_of(Number.isInteger, is_null), "lateToleranceMinutes": is_any_of(Number.isInteger, is_null), "scoringRules": matches_JsonValue}))}, {"status": one_of_52, "rankingPeriod": one_of_53, "signupOpensAt": is_any_of(is_string, is_null)})}));
 const responds_ListPinnedEvents: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_PinnedEventResponseDto));
 const matches_WorldAtlasArea: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": Number.isInteger, "name": is_string, "width": Number.isInteger, "height": Number.isInteger, "gateways": is_array_of(is_object({"id": Number.isInteger, "x": Number.isInteger, "y": Number.isInteger}))}));
 const responds_GetWorldAtlas: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_WorldAtlasArea));
-const matches_WorldMapSnapshot: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": Number.isInteger, "name": is_string, "file": is_string, "width": Number.isInteger, "height": Number.isInteger, "gateways": is_array_of(is_object({"id": Number.isInteger, "x": Number.isInteger, "y": Number.isInteger})), "spawns": is_array_of(is_object({"name": is_string, "lvl": Number.isInteger, "kind": one_of_68, "pos": is_array_of(is_array_of(Number.isInteger))})), "revision": is_string}));
+const matches_WorldMapSnapshot: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mapId": Number.isInteger, "name": is_string, "file": is_string, "width": Number.isInteger, "height": Number.isInteger, "gateways": is_array_of(is_object({"id": Number.isInteger, "x": Number.isInteger, "y": Number.isInteger})), "spawns": is_array_of(is_object({"name": is_string, "lvl": Number.isInteger, "kind": one_of_69, "pos": is_array_of(is_array_of(Number.isInteger))})), "revision": is_string}));
 const responds_GetWorldMap: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_WorldMapSnapshot));
 const matches_GameMapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "name": is_string}));
 const responds_GetMaps: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_GameMapResponseDto));
 const matches_MapTemplateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "maps": is_array_of(is_object({"id": Number.isInteger, "name": is_string})), "createdAt": is_string}));
 const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MapTemplateResponseDto));
-const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_69}));
+const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_70}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
-const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_70, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
+const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_71, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
 const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
-const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_71}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
+const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_72}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
 const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));
 const matches_UserKillCharactersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"characters": is_array_of(is_object({"characterId": is_string, "world": is_string, "name": is_any_of(is_string, is_null), "level": is_any_of(Number.isFinite, is_null), "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null)}))}));
 const matches_UserNpcKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "nextCursor": is_any_of(is_string, is_null), "total": Number.isFinite}));
@@ -45211,21 +46503,21 @@ const matches_GuildTopNpcsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(
 const matches_NpcKillersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npc": is_any_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "uniqueGuildKills": Number.isFinite, "totalMemberParticipations": Number.isFinite}), is_null), "killers": is_array_of(is_object({"member": matches_MemberSummary, "participationCount": Number.isFinite}))}));
 const matches_MemberKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"member": is_any_of(matches_MemberSummary, is_null), "overview": is_any_of(is_object({"totalParticipations": Number.isFinite, "participationsByType": is_object({}, {}, Number.isFinite)}), is_null), "npcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "total": Number.isFinite, "nextCursor": is_any_of(is_string, is_null)}));
 const matches_RefreshStatsCardResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"nextRefreshAt": is_string}));
-const matches_PublicWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"members": Number.isInteger, "place": Number.isInteger}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_PublicWrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "title": one_of_28, "style": is_any_of(one_of_27, is_null)}));
-const matches_PublicWrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_26, "count": Number.isInteger}))}));
+const matches_PublicWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"members": Number.isInteger, "place": Number.isInteger}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_PublicWrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "title": one_of_29, "style": is_any_of(one_of_28, is_null)}));
+const matches_PublicWrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_27, "count": Number.isInteger}))}));
 const matches_GuildDocumentListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string})), "limit": is_object({"canCreate": is_boolean, "max": Number.isFinite, "trashed": Number.isFinite, "used": Number.isFinite})}));
 const matches_GuildDocumentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "content": matches_JsonValue}));
 const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "deletedAt": is_string, "deletedByMemberId": is_string, "deletedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)})}))}));
-const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_72, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
-const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_72, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
+const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
+const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_73, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_74, "radius": one_of_75}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
+const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetThemes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserThemeResponseDto));
-const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_73, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_74, "radius": one_of_75}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
+const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
 const matches_UserEquipmentSetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "description": is_string, "code": is_string, "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetEquipmentSets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserEquipmentSetResponseDto));
 const matches_BingoBoardListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(matches_BingoBoardSummaryResponseDto)}));
-const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_76, "size": Number.isInteger, "status": one_of_77, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
-const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_78, "condition": is_any_of(is_object({"kind": one_of_79, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_80), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_81, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_82, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_83, "targetCount": Number.isInteger, "metric": one_of_84, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_85, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_86)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_78, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
+const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_77, "size": Number.isInteger, "status": one_of_78, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
+const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_79, "condition": is_any_of(is_object({"kind": one_of_80, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_81), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_82, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_83, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_84, "targetCount": Number.isInteger, "metric": one_of_85, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_86, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_87)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_79, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
 const matches_BingoLootCollectionEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcConfigId": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}));
 const matches_BingoMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"ok": is_boolean}));

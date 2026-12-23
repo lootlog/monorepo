@@ -12,7 +12,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import type { EventMap } from "@/lib/api/event-types";
 import { MapCard } from "./map-card";
-import { STATUS_STYLES } from "./map-status";
 
 await initializeTestTranslations();
 
@@ -36,44 +35,25 @@ const createMap = (assignedToCurrentMember: boolean): EventMap => ({
 });
 
 const renderMapCard = ({
-  gapStartedAt,
   assignedToCurrentMember = false,
   assignmentDisabled = false,
   canJoin = true,
-  onSelfAssignClick = vi.fn(),
-  onSelfUnassignClick = vi.fn(),
+  onSelfAssignClick = vi.fn(async () => []),
+  onSelfUnassignClick = vi.fn(async () => []),
 }: {
-  gapStartedAt?: string;
   assignedToCurrentMember?: boolean;
   assignmentDisabled?: boolean;
   canJoin?: boolean;
-  onSelfAssignClick?: (mapId: string) => void;
-  onSelfUnassignClick?: (mapId: string) => void;
+  onSelfAssignClick?: (mapId: string) => Promise<readonly string[]>;
+  onSelfUnassignClick?: (mapId: string) => Promise<readonly string[]>;
 } = {}) => {
   const map = createMap(assignedToCurrentMember);
 
   render(
     <MapCard
       map={map}
-      activeGap={
-        gapStartedAt
-          ? {
-              id: "gap-1",
-              heroNpcId: "hero-1",
-              mapId: map.id,
-              startedAt: gapStartedAt,
-              endedAt: null,
-              durationSeconds: null,
-              gapType: "UNCOVERED",
-            }
-          : null
-      }
-      status={assignedToCurrentMember ? "ASSIGNED_ABSENT" : "UNASSIGNED"}
-      style={
-        STATUS_STYLES[
-          assignedToCurrentMember ? "ASSIGNED_ABSENT" : "UNASSIGNED"
-        ]
-      }
+      occupancy={{ state: "EMPTY" }}
+      now={0}
       canManage={false}
       canJoin={canJoin}
       currentMemberId={8112}
@@ -91,9 +71,9 @@ const renderMapCard = ({
 
 describe("MapCard interactions", () => {
   it("keeps the assignment action busy and blocks row activation until completion", async () => {
-    let finish = () => {};
+    let finish = (_failed: string[]) => {};
 
-    const pending = new Promise<void>((resolve) => {
+    const pending = new Promise<string[]>((resolve) => {
       finish = resolve;
     });
 
@@ -110,19 +90,16 @@ describe("MapCard interactions", () => {
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
     expect(onSelfAssignClick).toHaveBeenCalledOnce();
     await act(async () => {
-      finish();
+      finish([]);
       await pending;
     });
     expect(button.hasAttribute("disabled")).toBe(false);
   });
 
-  afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-  });
+  afterEach(cleanup);
 
   it("offers no self-assignment to a member who cannot join events", () => {
-    const onSelfAssignClick = vi.fn();
+    const onSelfAssignClick = vi.fn(async () => []);
     renderMapCard({ canJoin: false, onSelfAssignClick });
 
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
@@ -134,7 +111,7 @@ describe("MapCard interactions", () => {
   });
 
   it("assigns the current member by double-clicking the map row", () => {
-    const onSelfAssignClick = vi.fn();
+    const onSelfAssignClick = vi.fn(async () => []);
     renderMapCard({ onSelfAssignClick });
 
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
@@ -144,7 +121,7 @@ describe("MapCard interactions", () => {
   });
 
   it("unassigns the current member by double-clicking the map row", () => {
-    const onSelfUnassignClick = vi.fn();
+    const onSelfUnassignClick = vi.fn(async () => []);
     renderMapCard({ assignedToCurrentMember: true, onSelfUnassignClick });
 
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
@@ -154,7 +131,7 @@ describe("MapCard interactions", () => {
   });
 
   it("does not change assignment by double-click when assignments are disabled", () => {
-    const onSelfAssignClick = vi.fn();
+    const onSelfAssignClick = vi.fn(async () => []);
     renderMapCard({ assignmentDisabled: true, onSelfAssignClick });
 
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
@@ -163,7 +140,7 @@ describe("MapCard interactions", () => {
   });
 
   it("does not trigger the row action by double-clicking an action icon", () => {
-    const onSelfAssignClick = vi.fn();
+    const onSelfAssignClick = vi.fn(async () => []);
     renderMapCard({ onSelfAssignClick });
 
     fireEvent.doubleClick(
@@ -171,20 +148,5 @@ describe("MapCard interactions", () => {
     );
 
     expect(onSelfAssignClick).not.toHaveBeenCalled();
-  });
-
-  it("updates the timer while retaining the assigned member row", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime("2026-08-12T12:10:00.000Z");
-    renderMapCard({
-      assignedToCurrentMember: true,
-      gapStartedAt: "2026-08-12T12:09:00.000Z",
-    });
-    const member = screen.getByText("Wild");
-
-    act(() => vi.advanceTimersByTime(2_000));
-
-    expect(screen.getByText("Wild")).toBe(member);
-    expect(screen.getByText("00:01:02")).toBeTruthy();
   });
 });

@@ -5,7 +5,7 @@ import { SkeletonFilterBar } from "./components/skeleton-filter-bar";
 
 export const EventStatisticsSkeleton = () => (
   <div aria-busy="true" className="min-h-0 flex-1 overflow-clip">
-    <EventHeaderSkeleton tab="statistics" />
+    <EventHeaderSkeleton tab="kills" />
     <SkeletonFilterBar />
     <CardListSkeleton rows={8} card={<ListTileSkeleton media="none" />} />
   </div>

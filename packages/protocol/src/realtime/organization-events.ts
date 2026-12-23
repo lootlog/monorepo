@@ -3,6 +3,7 @@ import {
   HeroSightingCloseReasonSchema,
   HeroSightingStateSchema,
 } from "@lootlog/schema/hero-sightings";
+import { HeroRunOutcomeSchema } from "@lootlog/schema/hero-runs";
 import {
   DateTimeString,
   FiniteNumber,
@@ -232,6 +233,44 @@ export const HeroSightingUpdated = Schema.Struct({
 });
 
 export type HeroSightingUpdated = typeof HeroSightingUpdated.Encoded;
+
+export const HeroRunUpdated = Schema.Struct({
+  id: FiniteNumber,
+  revision: FiniteNumber,
+  guildId: Schema.String,
+  world: Schema.String,
+  hero: Schema.Struct({
+    key: Schema.String,
+    name: Schema.String,
+    lvl: FiniteNumber,
+  }),
+  maps: Schema.mutable(
+    Schema.Array(
+      Schema.Struct({
+        mapId: FiniteNumber,
+        name: Schema.String,
+        visitedAt: Schema.NullOr(DateTimeString),
+        visitedById: Schema.NullOr(FiniteNumber),
+      }),
+    ),
+  ),
+  members: Schema.mutable(
+    Schema.Array(
+      Schema.Struct({
+        member: HeroSightingMember,
+        leftAt: Schema.NullOr(DateTimeString),
+      }),
+    ),
+  ),
+  startedAt: DateTimeString,
+  lastActivityAt: DateTimeString,
+  endedAt: Schema.NullOr(DateTimeString),
+  outcome: Schema.NullOr(HeroRunOutcomeSchema),
+  foundById: Schema.NullOr(FiniteNumber),
+  scored: Schema.Boolean,
+});
+
+export type HeroRunUpdated = typeof HeroRunUpdated.Encoded;
 
 const GameCharacter = Schema.Struct({
   lvl: FiniteNumber,

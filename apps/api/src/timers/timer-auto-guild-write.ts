@@ -4,6 +4,8 @@ import { publishTimerEvents } from "./timer-update-publication.js";
 import { Effect, Predicate, Schema } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
 import { loadHeroSightings } from "#src/hero-sightings/hero-sighting-query";
+import { loadHeroRuns } from "#src/hero-runs/hero-run-query";
+import type { HeroRunPorts } from "#src/hero-runs/hero-runs.data-layer";
 import type { HeroSightingResponse } from "#src/contracts/hero-sightings/schemas";
 import { getNpcRoutingTier } from "@lootlog/domain/npc-routing";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
@@ -31,6 +33,7 @@ import {
 export interface AutoTimerGuildWritePorts extends AutoTimerPersistencePorts {
   readonly get: (key: string) => Effect.Effect<string | null, unknown>;
   readonly invalidateList: (guildId: string) => Effect.Effect<void, RedisError>;
+  readonly publishHeroRun: HeroRunPorts["publish"];
   readonly publishHeroSighting: (
     sighting: HeroSightingResponse,
   ) => Effect.Effect<void, MessagingError>;
@@ -147,6 +150,12 @@ export const writeGuildTimer = (
           ignorePublicationFailure,
         );
       }
+
+      const closedRuns = yield* loadHeroRuns(database, result.closedHeroRunIds);
+
+      yield* Effect.forEach(closedRuns, ports.publishHeroRun).pipe(
+        ignorePublicationFailure,
+      );
 
       return response;
     }),

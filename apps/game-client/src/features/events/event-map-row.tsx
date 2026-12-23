@@ -6,7 +6,6 @@ import {
   MapPin,
   MapPinOff,
   Moon,
-  Navigation,
 } from "lucide-react";
 import { cn } from "cn";
 import {
@@ -21,7 +20,6 @@ import {
   type AssignmentProps,
 } from "./event-assignment-actions";
 import { revealEventControl } from "./event-scroll";
-import { RouteControls } from "./route-controls";
 
 const t = getFixedT("events");
 
@@ -31,7 +29,6 @@ type Props = AssignmentProps & {
   visited: number | undefined;
   confirmed: boolean;
   current: boolean;
-  next: boolean;
   expanded: boolean;
   toggle: () => void;
   automatic: boolean;
@@ -39,7 +36,6 @@ type Props = AssignmentProps & {
   showCount: boolean;
   asOf: number;
   freshMs: number;
-  route?: { ids: number[]; save: (order: number[]) => void } | undefined;
 };
 
 const statuses = {
@@ -124,12 +120,10 @@ export function EventMapRow(props: Props) {
     asOf,
     visited,
     freshMs,
-    next,
     current,
     confirmed,
     expanded,
     toggle,
-    route,
   } = props;
 
   const {
@@ -251,7 +245,7 @@ export function EventMapRow(props: Props) {
     <div
       className={cn(
         "ll:border-b ll:border-border/60 ll:last:border-b-0",
-        next ? "ll:bg-emerald-400/10" : current && "ll:bg-selected/10",
+        current && "ll:bg-selected/10",
         expanded && "ll:bg-accent/50",
       )}
     >
@@ -269,16 +263,10 @@ export function EventMapRow(props: Props) {
           <span
             className={cn(
               "ll:flex ll:min-w-0 ll:items-center ll:gap-1",
-              next
-                ? "ll:text-emerald-300 ll:font-semibold"
-                : current && "ll:text-selected ll:font-semibold",
+              current && "ll:text-selected ll:font-semibold",
             )}
           >
-            {next ? (
-              <Navigation aria-label={t("nextMap")} className="ll:size-3" />
-            ) : (
-              current && <MapPin aria-label={t("here")} className="ll:size-3" />
-            )}
+            {current && <MapPin aria-label={t("here")} className="ll:size-3" />}
             <span className="ll:truncate">{name}</span>
           </span>
           {guardCell()}
@@ -311,16 +299,7 @@ export function EventMapRow(props: Props) {
               })}
             </div>
           )}
-          {route ? (
-            <RouteControls
-              id={map.mapId}
-              label={name}
-              ids={route.ids}
-              save={route.save}
-            />
-          ) : (
-            <EventAssignmentActions {...props} />
-          )}
+          <EventAssignmentActions {...props} />
         </div>
       )}
     </div>

@@ -1,6 +1,7 @@
 import type { EventAccess } from "#src/events/event-access";
 import type { EventRespawn } from "#src/events/respawn/event-respawn.service";
 import type { EventPresenceStats } from "#src/events/monitoring/event-presence-stats";
+import type { EventMapVisits } from "#src/events/monitoring/event-map-visits";
 import type { EventGapReads } from "#src/events/monitoring/event-gap-reads";
 import type { EventRespawnCommands } from "#src/events/respawn/event-respawn-commands";
 
@@ -10,7 +11,9 @@ export const makeEventsMonitoring = (
   { forHero, forMap }: EventAccess,
   gapReads: EventGapReads,
   respawnCommands: EventRespawnCommands,
+  mapVisits: EventMapVisits,
 ) => ({
+  listMapVisits: mapVisits.list,
   getHeroCoverageGaps: forHero(
     gapReads.getHeroCoverageGaps,
     "EventsMonitoring.getHeroCoverageGaps",

@@ -10,6 +10,11 @@ type EventHeroVisibilityRole = {
   lvlRangeTo: number | null;
 };
 
+const DEFAULT_MAP_CHECK_MINUTES = 10;
+
+export const eventMapCheckMs = (minutes = DEFAULT_MAP_CHECK_MINUTES): number =>
+  minutes * 60_000;
+
 export function canViewEventHero(
   hero: EventHeroWithLevel,
   roles: readonly EventHeroVisibilityRole[],

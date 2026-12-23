@@ -7,8 +7,7 @@ import { and, eq, gte, inArray, desc, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { DEFAULT_RESPAWN_RANDOMNESS } from "@lootlog/domain/timers";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
-import { getNpcTypeRoutingTier } from "@lootlog/schema/npc-routing";
-import { closeKilledHeroSighting } from "#src/hero-sightings/hero-sightings.data-layer";
+import { closeKilledHeroHunt } from "./timer-hero-hunt.js";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
@@ -350,15 +349,12 @@ export const persistAutoTimer = (
           previousTimer,
         });
 
-        const closedHeroSightingId =
-          getNpcTypeRoutingTier(npc.type) === "heroes"
-            ? yield* closeKilledHeroSighting(transaction, {
-                guildId,
-                world: payload.world,
-                heroName: payload.npc.name,
-                killedAt: now,
-              })
-            : null;
+        const closedHunt = yield* closeKilledHeroHunt(transaction, npc.type, {
+          guildId,
+          world: payload.world,
+          heroName: payload.npc.name,
+          killedAt: now,
+        });
 
         return {
           _tag: "Created" as const,
@@ -368,7 +364,7 @@ export const persistAutoTimer = (
             npcId,
             timerKey,
           })),
-          closedHeroSightingId,
+          ...closedHunt,
         };
       }),
     ),

@@ -6,6 +6,6 @@ export default {
   surfaces: ["web", "game-client", "wiki", "discord"],
   title: "Obstawiaj potwory i sprawdzaj miejsca respu w grze",
   summary:
-    "Dla każdego potwora wybierzesz zapisy lub automatyczne liczenie obecności. W grze widzisz zapisy i ostatnie wizyty na jednej liście. Patrol podpowiada kolejną mapę, a dwa okna pozwalają śledzić oba potwory naraz.",
+    "Dla każdego potwora wybierzesz zapisy lub automatyczne liczenie obecności. W grze widzisz zapisy i ostatnie wizyty na jednej liście. Dwa okna pozwalają śledzić oba potwory naraz.",
   docs: "events",
 } satisfies ChangelogEntry;

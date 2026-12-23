@@ -177,6 +177,13 @@ export const useEventHeader = () => {
     });
   };
 
+  const navigateToRules = () => {
+    void navigate({
+      to: "/$guildId/events/$eventId/rules",
+      params: { guildId: queryGuildId, eventId: queryEventId },
+    });
+  };
+
   const openEventStatusDialog = () => {
     if (isEventActive) {
       setEndDialogOpen(true);
@@ -229,6 +236,7 @@ export const useEventHeader = () => {
     isEventActive,
     togglePin,
     navigateToEventEdit,
+    navigateToRules,
     openEventStatusDialog,
   };
 };

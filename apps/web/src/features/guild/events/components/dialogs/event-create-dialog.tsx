@@ -9,7 +9,8 @@ import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Trophy } from "lucide-react";
 import { useId } from "react";
-import { createEventDraft } from "../../utils/event-draft";
+import { PillToggleGroup } from "@/components/common/pill-toggle-group";
+import { createEventDraft, EVENT_KINDS } from "../../utils/event-draft";
 import { EventSourceField } from "./event-source-field";
 import { EventTargetRow } from "./event-target-row";
 import { EventTargetSearch } from "./event-target-search";
@@ -33,6 +34,7 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
     busy,
     setCopying,
     addTargets,
+    changeKind,
     save,
     close,
     discarding,
@@ -72,6 +74,20 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
             void save("PUBLISHED");
           }}
         >
+          <div className="space-y-2">
+            <PillToggleGroup
+              label={t("events.kind.label")}
+              value={values.kind}
+              options={EVENT_KINDS.map((kind) => ({
+                value: kind,
+                label: t(`events.kind.${kind}`),
+              }))}
+              onValueChange={changeKind}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t(`events.kind.hint.${values.kind}`)}
+            </p>
+          </div>
           <EventSourceField
             guildId={guildId}
             canScore={canScore}
@@ -80,6 +96,7 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
             onSelect={(configuration) =>
               setValues((current) => ({
                 ...createEventDraft(),
+                kind: current.kind,
                 name: current.name,
                 world: current.world,
                 ...configuration,
@@ -142,29 +159,31 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
                 clearLabel={t("common.dateTimePicker.clear")}
               />
             </div>
-            <div className="min-w-0 space-y-2">
-              <Label htmlFor={`${prefix}-endsAt`}>
-                {t("events.createDialog.endsAtLabel")}
-              </Label>
-              <DateTimePicker
-                id={`${prefix}-endsAt`}
-                value={values.endsAt}
-                min={values.startsAt}
-                aria-invalid={errors.endsAt}
-                aria-describedby={
-                  errors.endsAt ? `${prefix}-endsAt-error` : undefined
-                }
-                onChange={(endsAt) => setValues({ ...values, endsAt })}
-                placeholder={t("events.createDialog.noEnd")}
-                timeLabel={t("common.dateTimePicker.time")}
-                clearLabel={t("common.dateTimePicker.clear")}
-              />
-              {errors.endsAt && (
-                <FieldError id={`${prefix}-endsAt-error`}>
-                  {t("events.createDialog.endDateMustBeAfterStart")}
-                </FieldError>
-              )}
-            </div>
+            {values.kind === "TIMED" && (
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor={`${prefix}-endsAt`}>
+                  {t("events.createDialog.endsAtLabel")}
+                </Label>
+                <DateTimePicker
+                  id={`${prefix}-endsAt`}
+                  value={values.endsAt}
+                  min={values.startsAt}
+                  aria-invalid={errors.endsAt}
+                  aria-describedby={
+                    errors.endsAt ? `${prefix}-endsAt-error` : undefined
+                  }
+                  onChange={(endsAt) => setValues({ ...values, endsAt })}
+                  placeholder={t("events.createDialog.noEnd")}
+                  timeLabel={t("common.dateTimePicker.time")}
+                  clearLabel={t("common.dateTimePicker.clear")}
+                />
+                {errors.endsAt && (
+                  <FieldError id={`${prefix}-endsAt-error`}>
+                    {t("events.createDialog.endDateMustBeAfterStart")}
+                  </FieldError>
+                )}
+              </div>
+            )}
           </div>
           <EventTargetSearch
             guildId={guildId}
@@ -178,6 +197,7 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
                 <EventTargetRow
                   key={target.npcName}
                   guildId={guildId}
+                  kind={values.kind}
                   target={target}
                   onChange={(changed) =>
                     setValues((current) => ({

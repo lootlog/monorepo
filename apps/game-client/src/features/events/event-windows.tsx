@@ -17,7 +17,6 @@ import { useEventSelection, type EventTargetRef } from "./event-selection";
 import { EventSelect } from "./event-select";
 import { EventTarget } from "./event-target";
 import { EventPanel } from "./event-panel";
-import { TimerPatrol } from "./timer-patrol";
 import { useEventUpdates } from "./use-event-updates";
 
 const t = getFixedT("events");
@@ -35,7 +34,6 @@ export function EventWindows({ open }: { open: boolean }) {
     permissions,
     events,
     read,
-    requested,
     targets,
     world,
   } = useEventOptions(open);
@@ -81,7 +79,6 @@ export function EventWindows({ open }: { open: boolean }) {
           guildId: id,
           targetId: undefined,
           secondaryId: undefined,
-          timer: undefined,
         })
       }
     />
@@ -96,20 +93,6 @@ export function EventWindows({ open }: { open: boolean }) {
         : undefined;
 
   function status() {
-    if (requested)
-      return (
-        <>
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => useEventSelection.setState({ timer: undefined })}
-          >
-            {t("backToEvents")}
-          </Button>
-          <TimerPatrol timer={requested} />
-        </>
-      );
-
     if (failure)
       return (
         <Button size="xs" onClick={() => void failure.refetch()}>
@@ -158,7 +141,7 @@ export function EventWindows({ open }: { open: boolean }) {
                 else useWindowsStore.getState().setOpen("events", false);
               }}
               onMerge={() => merge(target?.id)}
-              guildPicker={!requested && guildPicker}
+              guildPicker={guildPicker}
             >
               {!target && status()}
             </EventPanel>
@@ -179,12 +162,10 @@ export function EventWindows({ open }: { open: boolean }) {
 }
 
 function useEventGuild() {
-  const { guildId: chosen, timer } = useEventSelection();
+  const { guildId: chosen } = useEventSelection();
   const currentGuild = useSelectedLootlogGuildId();
   const world = useGameStore((state) => state.game?.world ?? "");
 
-  const timerForWorld = timer?.world === world ? timer : undefined;
-  const timerGuild = timerForWorld?.guildId;
   const guilds = useAccessibleGuilds();
 
   const options = (guilds.data ?? []).filter(
@@ -196,16 +177,13 @@ function useEventGuild() {
 
   const guildId = guild?.id ?? "";
 
-  const requested =
-    timerGuild === guildId && !guilds.isError ? timerForWorld : undefined;
-
-  return { guilds, guild, options, guildId, world, requested };
+  return { guilds, guild, options, guildId, world };
 }
 
 function useEventOptions(open: boolean) {
   const context = useEventGuild();
-  const { guildId, world, guilds, requested } = context;
-  const enabled = open && !requested && !!guildId && !guilds.isError;
+  const { guildId, world, guilds } = context;
+  const enabled = open && !!guildId && !guilds.isError;
 
   const permissions = useQuery(
     getGuildPermissionsQueryOptions(guildId, {

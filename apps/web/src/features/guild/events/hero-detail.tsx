@@ -1,4 +1,3 @@
-import { EventWorldMap } from "./components/maps/event-world-map";
 import { HeroDialogs } from "./hero-dialogs";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -67,7 +66,6 @@ export const HeroDetail = () => {
     refetchMaps,
     hero,
     heroProf,
-    event,
     heroTimer,
     reviews,
     windowStatus,
@@ -90,16 +88,14 @@ export const HeroDetail = () => {
     uniqueMembers,
     pendingAssignmentCount,
     setMapManageOpen,
-    handleSelfAssignClick,
-    handleSelfUnassignClick,
+    selfAssignment,
     handleManageClick,
     currentMember,
-    presenceData,
+    occupancy,
     presenceGuildId,
     assignmentAllowed,
     assignmentEnabledAt,
     assignmentDisabledMessage,
-    activeGapsMap,
     queryGuildId,
     queryEventId,
     rankings,
@@ -249,42 +245,21 @@ export const HeroDetail = () => {
                 }
               >
                 <OrganizationPresenceStatus guildId={presenceGuildId} />
-                <EventWorldMap
-                  operationPolicy={model.operationPolicy}
-                  organizationId={event.guildId}
-                  eventId={queryEventId}
-                  world={event.world}
-                  maxSpawnTime={heroTimer?.maxSpawnTime}
-                  key={JSON.stringify([
-                    event.guildId,
-                    event.id,
-                    hero.id,
-                    memberId,
-                  ])}
-                  hero={hero}
-                  presence={presenceData}
-                  memberId={memberId}
-                  disabled={!assignmentAllowed || isClearingAssignments}
-                  assign={handleSelfAssignClick}
-                  unassign={handleSelfUnassignClick}
-                />
                 <EventMapGrid
                   accessPolicy={model.operationPolicy}
                   policy={hero}
                   locations={hero.locations}
                   maps={hero.maps}
                   actionsDisabled={isClearingAssignments}
-                  onSelfAssignClick={handleSelfAssignClick}
-                  onSelfUnassignClick={handleSelfUnassignClick}
+                  actions={selfAssignment}
                   onManageClick={handleManageClick}
                   currentMemberId={memberId}
-                  presenceData={presenceData}
+                  {...occupancy}
                   assignmentDisabled={!assignmentAllowed}
                   assignmentEnabledAt={assignmentEnabledAt}
                   assignmentDisabledMessage={assignmentDisabledMessage}
                   windowStatus={windowStatus}
                   eventEnded={eventEnded}
-                  activeGapsMap={activeGapsMap}
                   vertical
                 />
               </BandSection>

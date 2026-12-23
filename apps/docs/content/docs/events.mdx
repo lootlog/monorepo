@@ -11,7 +11,26 @@ Na liście aktywnych eventów sprawdzisz liczbę otwartych okien, map z luką
 w obstawie i zapisanych graczy. Twoje miejsce w rankingu obejmuje cały
 event i potwory, które widzisz. Zapis na kilka map liczy się tu jako jedna osoba.
 
+Event ma cztery zakładki: **Przegląd**, **Obstawa**, **Ranking** i
+**Historia**. Na górze **Przeglądu** widzisz **Moje mapy** z końcem okna
+i przyciskiem **Wypisz ze wszystkich**. Gdy w otwartym oknie są puste mapy,
+zobaczysz też ich liczbę. Kliknij ją, żeby przejść do **Obstawy** z włączonym
+filtrem **Puste**.
+
+Każda mapa ma jeden z trzech stanów:
+
+- **Obstawiona**: ktoś teraz na niej stoi.
+- **Sprawdzana**: nikt na niej nie stoi, ale ktoś był tam niedawno.
+- **Pusta**: nikt jej nie pilnuje i nikt ostatnio nie zajrzał.
+
 ## Przygotuj event
+
+Najpierw wybierz rodzaj:
+
+- **Event czasowy** to potwór dostępny przez ograniczony czas. Gracze zapisują
+  się na mapy, a po każdym biciu zapisy zaczynają się od nowa.
+- **Stała obstawa** jest dla tytanów, elit II i innych stałych potworów. Nie ma
+  daty końca ani zapisów. Liczy się aktywna obecność na mapie.
 
 1. W **Eventach** wybierz **Utwórz event**. Wpisz nazwę i wybierz świat.
    Jeśli brakuje go na liście, wybierz **Inny świat** i wpisz nazwę.
@@ -47,8 +66,7 @@ potrzebujesz też dostępu do timerów tego typu potwora.
 ### Użyj ustawień ponownie
 
 Przy tworzeniu eventu wybierz w polu **Zacznij od** szablon lub wcześniejszy
-event. Kopia zachowuje widoczne potwory, mapy, kolejność grup i własne punkty
-respu. Zaczynasz bez zapisów graczy i wyników. Do skopiowania punktacji
+event. Kopia zachowuje widoczne potwory, mapy i kolejność grup. Zaczynasz bez zapisów graczy i wyników. Do skopiowania punktacji
 i regulaminu potrzebujesz uprawnienia do edycji punktacji.
 
 Żeby przygotować szablon, otwórz event i w jego menu wybierz **Zapisz jako
@@ -75,6 +93,11 @@ Otwórz potwora i wybierz wolną mapę. Możesz zapisać się przed początkiem
 respu, jeśli organizator otworzył zapisy. Czas przed początkiem okna nie
 wchodzi do zwykłej punktacji.
 
+W **Obstawie** zaznaczysz kilka map albo całą lokację i zapiszesz się na nie
+jednym przyciskiem **Zapisz się**. Tak samo wypiszesz się z wielu map naraz.
+Gdy ktoś zajmie mapę przed Tobą, zostanie ona zaznaczona, a pozostałe zapisy
+się udadzą.
+
 Gdy potrzebujesz zmiany, poproś o zastępstwo lub wskaż osobę. Do przyjęcia
 prośby mapa zostaje u Ciebie. Możesz anulować prośbę. Po rozliczeniu zapisy
 znikają, przechodzą na kolejne okno albo wymagają ponownego potwierdzenia,
@@ -85,7 +108,7 @@ zależnie od ustawień potwora.
 Otwórz **Eventy** z menu dodatku i wybierz potwora. Na komputerze
 **Obok siebie** otwiera drugie okno. W obu oknach możesz zmienić potwora.
 Wybierz **Połącz okna** w tym, które chcesz zostawić. Na telefonie
-przełączaj potwory w jednym panelu. Możesz też zacząć patrol z timera.
+przełączaj potwory w jednym panelu.
 
 Wiersz mapy pokazuje obstawę i czas od ostatniej wizyty. Kliknij **Zapisz**,
 żeby objąć dyżur. W **Opcjach** możesz poprosić o zmianę, wskazać osobę
@@ -93,71 +116,28 @@ lub się wypisać. W trybie automatycznym nie trzeba się zapisywać.
 
 - **Moje** pokazuje Twoje zapisy na wybranego potwora.
 - **Bez obstawy** pokazuje wolne mapy i potwierdzone luki, np. gdy jedyny
-  zapisany gracz jest AFK. Brak danych o obecności nie oznacza wolnej mapy.
+  zapisany gracz jest AFK. Pomija mapy, na których ktoś był niedawno.
+  Brak danych o obecności nie oznacza wolnej mapy.
 - Kliknij **Wizyta**, żeby zacząć od najdawniej odwiedzonych map.
   Ponowne kliknięcie przywraca domyślną kolejność.
 - Wizyta mówi, że ktoś był na mapie. Zapis mówi, kto podjął się obstawy.
-- Herosa eventowego widać na całej mapie. Przy zwykłym herosie podejdź do
-  poszczególnych miejsc respu. Samo wejście na mapę może nie wystarczyć.
-- Brak współrzędnych nie oznacza sprawdzenia mapy. Sprawdzenie opisuje
-  stan w danej chwili. Potwór może pojawić się później.
 - Herosi eventowi nie mają limitu poziomu w grze. Postać na 300. poziomie
   może obstawiać herosa eventowego na 40. poziomie i odwrotnie.
   Organizator może ustawić własny zakres poziomów obstawy.
 - Gdy postać jest poza wymaganym zakresem poziomów, wizyta może być widoczna,
-  choć sprawdzenie i aktywna obecność nie zostaną zaliczone. Gdy obowiązują
-  zapisy z aktywną obecnością, liczą się tylko osoby zapisane na tę mapę.
+  choć aktywna obecność nie zostanie zaliczona. Gdy obowiązują zapisy
+  z aktywną obecnością, liczą się tylko osoby zapisane na tę mapę.
 
-Na dole okna **Patrol** pokazuje, ile map grupa sprawdziła w czasie
-ustalonym dla potwora. Wybierz **Rozpocznij**, żeby dołączyć do patrolu.
-Na górze listy pojawi się kolejna mapa wymagająca sprawdzenia. Dodatek
-najpierw podpowiada mapy bez potwierdzenia, potem te z najstarszym
-sprawdzeniem. Patrol sam w sobie nie zapisuje na obstawę.
+Zwykłych herosów szukaj w osobnym okienku
+[Bieganie](/heroes#bieganie-za-herosami).
 
-Kliknij pasek patrolu, żeby zobaczyć uczestników i postęp na bieżącej mapie.
-Ręczne potwierdzenie jest widoczne osobno. Podczas patrolu możesz włączyć
-udostępnianie dokładnej pozycji osobom z dostępem do mapy. Wybierz
-**Zakończ**, żeby od razu zejść z listy. Bez odświeżenia zgłoszenie
-wygasa po pięciu minutach.
-
-W **Ustawieniach i zarządzaniu** wybierzesz organizację, włączysz znaczniki
-miejsc respu i znajdziesz dostępne dla Ciebie czynności dotyczące okna.
+W **Ustawieniach i zarządzaniu** wybierzesz organizację i znajdziesz dostępne dla Ciebie czynności dotyczące okna.
 Pod dzwonkiem wybierz rodzaj powiadomień. Opcja **Powiadamiaj także po
 zamknięciu okna** działa dla maksymalnie czterech potworów na danym świecie.
 Wyłącz ją w tym samym miejscu.
 
-### Połączenia między mapami
-
-W **Przeglądzie** rozwiń **Obstawa na wszystkich mapach**. Wybierz lokację
-na schemacie lub z listy. Gdy przypisano do niej kilka potworów, kliknij nazwę
-tego, którego chcesz obstawić. Kolor ostrzegawczy wskazuje luki w obstawie.
-
-Schemat pokazuje orientacyjny układ według położenia przejść. Przerywane
-linie oznaczają wyjścia w głębi mapy. Przyciski nad schematem pozwalają
-zobaczyć całość lub wrócić do wybranej lokacji. Schemat jest dostępny
-tylko w eventach. Brakujące połączenia mogą się pojawić po kolejnych
-wizytach graczy. Gra podaje wyjścia przy wejściu do lokacji, więc nie
-trzeba przechodzić przez każdą bramę.
-
-W grze od razu korzystasz z punktów podanych przez silnik. Do publicznego
-katalogu zmiana trafia po zgodnych zgłoszeniach z dwóch różnych kont
-w ciągu siedmiu dni.
-
-### Trasa i poprawianie punktów
-
-W widoku potwora rozwiń **Mapę świata**. Wybierz mapę z listy, a potem
-zakładkę: **Mapa**, **Połączenia** lub **Moja trasa**. W zakładce
-**Moja trasa** ułóż ręcznie kolejność map i punktów. Web i dodatek zapamiętują Twoją trasę osobno na urządzeniu.
-Możesz przywrócić kolejność domyślną.
-
-Jeżeli zarządzasz eventem, w zakładce **Punkty** wpisz do 64 par
-współrzędnych, każdą w osobnym wierszu, np. `12, 31`. Zmiana dotyczy
-tylko tej mapy i tego potwora. **Wyłącz punkty** pozostawia wizyty i ręczne
-sprawdzenia. **Przywróć katalog** usuwa własną listę.
-
 W Wiki na karcie potwora rozwiń **Mapy respów**, żeby zobaczyć potwierdzone
-punkty w poszczególnych lokacjach. Zmiany organizacji i pozycje graczy
-pozostają prywatne.
+punkty w poszczególnych lokacjach.
 
 ## Pierwszy resp po przerwie
 
@@ -190,7 +170,8 @@ rozliczenia do samej obstawy lub potwierdzonych bić.
 ## Punkty i ranking
 
 W rankingu wybierz potwora i okres. Sprawdź też liczbę bić i czas obstawy.
-W **Statystykach** wybierz potwora i okres. **Rozkład bić** pokazuje
+W zakładce **Historia** przełącz widok na **Statystyki**, wybierz potwora
+i okres. **Rozkład bić** pokazuje
 potwierdzone bicia według czasu w Polsce. Wczytuj starsze rozliczenia,
 dopóki widzisz komunikat o niepełnej próbie. Odstępy między biciami
 dotyczą kolejnych potwierdzonych bić tego samego potwora. Dyżur bez
@@ -275,7 +256,7 @@ liczbowe blokuje zapis reguł.
 
 ## Historia bić
 
-W zakładce **Historia bić** wybierz **Rozliczone**, **Do weryfikacji** lub
+W zakładce **Historia**, w widoku **Bicia**, wybierz **Rozliczone**, **Do weryfikacji** lub
 **Anulowane**. Przejdź do potwora, by rozstrzygnąć niepewne okno.
 Historia pokazuje najnowsze wpisy jako pierwsze. Zawęzisz
 ją do herosa albo do jednego członka. Szczegóły wpisu pokazują punkty, czas

@@ -12,16 +12,6 @@ const preferences = Schema.Struct({
   subscriptions: Schema.Array(
     Schema.Struct({ guildId: id, eventId: id, heroId: id, world: id }),
   ).check(Schema.isMaxLength(4)),
-  routes: Schema.optionalKey(
-    Schema.Record(
-      Schema.String,
-      Schema.Struct({
-        maps: Schema.Array(Schema.Int),
-        points: Schema.Record(Schema.String, Schema.Array(Schema.Int)),
-      }),
-    ),
-  ),
-  editRoute: Schema.optionalKey(Schema.Boolean),
   alerts: Schema.Boolean,
   notifications: Schema.optionalKey(
     Schema.Record(Schema.String, Schema.Literals(["muted", "guard", "all"])),
@@ -29,10 +19,6 @@ const preferences = Schema.Struct({
   showNames: Schema.Boolean,
   showCount: Schema.Boolean,
   showTime: Schema.Boolean,
-  showSpots: Schema.Boolean,
-  showProgress: Schema.Boolean,
-  minimap: Schema.Boolean,
-  inWorld: Schema.Boolean,
 });
 
 type Preferences = typeof preferences.Type;
@@ -43,10 +29,6 @@ const defaults: Preferences = {
   showNames: true,
   showCount: true,
   showTime: true,
-  showSpots: true,
-  showProgress: true,
-  minimap: false,
-  inWorld: false,
 };
 
 const decode = Schema.decodeUnknownOption(
@@ -91,32 +73,6 @@ export function useEventPreferences() {
   };
 
   return { values, update };
-}
-
-export function useEventRoute(
-  guildId: string,
-  heroId: string,
-  eventId?: string,
-) {
-  const { values, update } = useEventPreferences();
-  const key = JSON.stringify([guildId, eventId, heroId]);
-  const routes = values.routes ?? {};
-  const selected = routes[key];
-  const maps = selected?.maps ?? [];
-  const points = selected?.points ?? {};
-
-  const saveMaps = (order: number[]) =>
-    update({ routes: { ...routes, [key]: { maps: order, points } } });
-
-  const savePoints = (mapId: number, order: number[]) =>
-    update({
-      routes: {
-        ...routes,
-        [key]: { maps, points: { ...points, [mapId]: order } },
-      },
-    });
-
-  return { maps, points, saveMaps, savePoints };
 }
 
 export function alertMode(

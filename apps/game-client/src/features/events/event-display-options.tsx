@@ -3,16 +3,7 @@ import { useEventPreferences } from "./event-preferences";
 
 const t = getFixedT("events");
 
-const fields = [
-  "editRoute",
-  "showNames",
-  "showCount",
-  "showTime",
-  "showSpots",
-  "showProgress",
-  "minimap",
-  "inWorld",
-] as const;
+const fields = ["showNames", "showCount", "showTime"] as const;
 
 export function EventDisplayOptions() {
   const { values, update } = useEventPreferences();
@@ -25,7 +16,7 @@ export function EventDisplayOptions() {
           <label key={field} className="ll:flex ll:gap-1 ll:items-center">
             <input
               type="checkbox"
-              checked={Boolean(values[field])}
+              checked={values[field]}
               onChange={(event) =>
                 update({ [field]: event.currentTarget.checked })
               }

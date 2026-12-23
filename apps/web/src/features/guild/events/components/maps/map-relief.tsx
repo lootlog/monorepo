@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { useState } from "react";
@@ -41,7 +42,9 @@ export function MapRelief({
   memberId,
   assigned,
   onConfirm,
+  indented,
 }: {
+  indented: boolean;
   onConfirm: () => void;
   map: EventMap;
   memberId: number;
@@ -102,7 +105,7 @@ export function MapRelief({
     }
 
     void invalidateActivityQueries(client, guildId, eventId);
-    invalidateMapQueries(client, guildId, eventId, map.id);
+    invalidateMapQueries(client, guildId, eventId);
   };
 
   if (!assigned && !offers.length) return null;
@@ -119,7 +122,12 @@ export function MapRelief({
   )?.reconfirmBy;
 
   return (
-    <div className="flex flex-wrap items-end gap-2 px-3 pb-2">
+    <div
+      className={cn(
+        "flex flex-wrap items-end gap-2 px-3 pb-2",
+        indented && "pl-9",
+      )}
+    >
       {deadline && (
         <Button size="sm" onClick={onConfirm}>
           {t("events.relief.confirm", {

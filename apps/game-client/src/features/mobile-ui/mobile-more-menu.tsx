@@ -34,6 +34,7 @@ const tPartyFinder = getFixedT("partyFinder");
 const SECONDARY_ORDER: readonly WindowId[] = [
   "online-players",
   "hero-sightings",
+  "hero-runs",
   "events",
   "create-party-gathering",
   "global-chat",

@@ -1,4 +1,10 @@
 {
+  "sectionTitle": "Herosi",
+  "tabs": {
+    "label": "Sekcje herosów",
+    "detected": "Wykryci",
+    "runs": "Bieganie"
+  },
   "title": "Wykryci herosi",
   "searchPlaceholder": "Szukaj herosa…",
   "noRecent": "Brak najnowszych wykryć",

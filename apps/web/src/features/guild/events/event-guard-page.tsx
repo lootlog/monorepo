@@ -16,20 +16,22 @@ import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
-import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { EventHeader } from "./components/header/event-header";
 import { EventSelect } from "./components/shared/event-select";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
-import { useEventPresence } from "./hooks/socket/use-event-presence";
+import { useMapOccupancy } from "./hooks/queries/use-map-occupancy";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import { useSelfAssignment } from "./hooks/mutations/use-self-assignment";
 import { EventGuardSkeleton } from "./event-guard-skeleton";
-import { getMapStatus } from "./components/maps/map-status";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
+import { isSpawnWindowOpen } from "./utils/is-spawn-window-open";
+import {
+  EVENT_GUARD_FILTERS,
+  eventGuardSearchParams,
+} from "./event-guard-search";
+import { useSearchParamsState } from "@/lib/router/search-params";
 import { GuardSection } from "./components/maps/guard-section";
 import type { EventMap } from "@/lib/api/event-types";
-
-const filters = ["all", "active", "gaps", "free", "afk", "mine"] as const;
 
 const layouts = ["list", "tiles"] as const;
 
@@ -44,15 +46,19 @@ export function EventGuardPage() {
     { query: { enabled: Boolean(event) } },
   );
 
-  const { presenceData } = useEventPresence({
-    guildId: event?.guildId,
+  const occupancy = useMapOccupancy({
+    ...routeParams,
+    presenceGuildId: event?.guildId,
     world: event?.world,
   });
 
   const { data: member } = useCurrentMember(routeParams.guildId);
   const { data: accessPolicy } = useGuildPermissions();
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<(typeof filters)[number]>("all");
+
+  const [{ filter }, setGuardSearch] = useSearchParamsState(
+    eventGuardSearchParams,
+  );
 
   const [layout, setLayout] = useLocalStorage<(typeof layouts)[number]>(
     "events.guard.layout",
@@ -61,7 +67,6 @@ export function EventGuardPage() {
   );
 
   const wide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
-  const now = useMinuteTimestamp();
   const actions = useSelfAssignment(routeParams.guildId, routeParams.eventId);
 
   if (isLoading || maps.isLoading || timers.isLoading)
@@ -88,10 +93,8 @@ export function EventGuardPage() {
     });
 
     if (
-      filter === "active" &&
-      (!timer ||
-        Date.parse(timer.minSpawnTime) > now ||
-        Date.parse(timer.maxSpawnTime) <= now)
+      (filter === "active" || filter === "gaps") &&
+      !isSpawnWindowOpen(timer, occupancy.now)
     )
       return [];
     const matchesHero = hero.npcName.toLocaleLowerCase().includes(query);
@@ -107,11 +110,11 @@ export function EventGuardPage() {
         return hero.guardMode !== "AUTOMATIC" && !map.assignedMembers.length;
 
       if (filter === "all" || filter === "active") return true;
-      const status = getMapStatus(map, presenceData, hero);
+      const found = occupancy.occupancyOf(map, hero);
 
-      return filter === "afk"
-        ? status === "ASSIGNED_AFK"
-        : status !== "ASSIGNED_UNKNOWN" && status !== "ASSIGNED_PRESENT";
+      return (
+        found.state === "EMPTY" && (filter === "gaps" || Boolean(found.afk))
+      );
     };
 
     const visible = hero.maps.filter(include);
@@ -136,7 +139,7 @@ export function EventGuardPage() {
         params={routeParams}
         actions={actions}
         currentMemberId={member?.id}
-        presenceData={presenceData}
+        occupancy={occupancy}
         timer={timer}
         vertical={wide && layout === "list"}
       />,
@@ -145,7 +148,7 @@ export function EventGuardPage() {
 
   const clearFilters = () => {
     setSearch("");
-    setFilter("all");
+    setGuardSearch(null);
   };
 
   const controls = (
@@ -155,8 +158,8 @@ export function EventGuardPage() {
         label={t("events.guard.filter")}
         defaultValue="all"
         value={filter}
-        values={filters}
-        onChange={setFilter}
+        values={EVENT_GUARD_FILTERS}
+        onChange={(value) => setGuardSearch({ filter: value })}
         describe={(item) => t(`events.guard.${item}`)}
       />
       {wide && (
@@ -195,7 +198,7 @@ export function EventGuardPage() {
                 {
                   id: "map",
                   label: t(`events.guard.${filter}`),
-                  onRemove: () => setFilter("all"),
+                  onRemove: () => setGuardSearch(null),
                 },
               ]
         }

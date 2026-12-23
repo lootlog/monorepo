@@ -411,6 +411,10 @@ export const gatewayBridgeRoutes = ({
       "organization.timers",
       "timer.deleted",
     ),
+    [RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE]: organizationRoute(
+      "organization.timers",
+      "hero-run.updated",
+    ),
     [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: organizationRoute(
       "organization.timers",
       "hero-sighting.updated",

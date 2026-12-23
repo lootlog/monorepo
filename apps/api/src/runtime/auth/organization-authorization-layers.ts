@@ -59,7 +59,7 @@ import { TimersNotFound } from "#src/timers/timer-errors";
 import {
   HeroSightingsAccessDenied,
   HeroSightingsAuthorization,
-} from "#src/http-api/handlers/hero-sightings/hero-sightings.handlers";
+} from "#src/http-api/handlers/hero-sightings/hero-sightings-access";
 import { HeroSightingsNotFound } from "#src/hero-sightings/hero-sighting-errors";
 import {
   AccountOrganizationAccessDenied,

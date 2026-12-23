@@ -59,18 +59,3 @@ export function publishedCharacter(
 
   return lvl === joined.lvl ? joined : { ...joined, lvl };
 }
-
-export function keepsPatrolPosition(
-  previous: Basic | Precise | undefined,
-  current: Basic | Precise,
-) {
-  return (
-    previous &&
-    !current.isAfk &&
-    "location" in previous &&
-    "location" in current &&
-    previous.location?.mapId === current.location?.mapId &&
-    previous.character?.world === current.character?.world &&
-    previous.character?.characterId === current.character?.characterId
-  );
-}

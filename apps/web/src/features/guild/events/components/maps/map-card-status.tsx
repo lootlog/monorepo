@@ -1,13 +1,63 @@
 import { useTranslation } from "react-i18next";
-import type { MapCardProps } from "./map-card";
+import type { EventMap } from "@/lib/api/event-types";
+import type { PlayerPresence } from "@/lib/gateway-client";
+import {
+  isWindowActive,
+  type WindowStatus,
+} from "../../hooks/use-window-status";
+import { MapCardAssignees } from "./map-card-assignees";
+import { MapOccupancyLabel } from "./map-occupancy-label";
+import type { GuardPolicy, MapOccupancy } from "./map-status";
+
+type MapCardStatusProps = {
+  map: EventMap;
+  mine: boolean;
+  policy?: GuardPolicy;
+  occupancy: MapOccupancy;
+  now: number;
+  presenceData?: Map<string, PlayerPresence[]>;
+  windowStatus: WindowStatus;
+  eventEnded?: boolean;
+};
 
 export function MapCardStatus({
-  status,
+  map,
+  mine,
+  policy,
+  occupancy,
+  now,
+  presenceData,
+  windowStatus,
   eventEnded,
-}: Pick<MapCardProps, "status" | "eventEnded">) {
+}: MapCardStatusProps) {
   const { t } = useTranslation();
+  const windowActive = isWindowActive(windowStatus);
+  const signedUp = map.assignedMembers.length > 0;
+  const missesSignups = !signedUp && policy?.guardMode !== "AUTOMATIC";
 
-  return eventEnded ? null : (
-    <span className="text-xs">{t(`events.guard.${status}`)}</span>
+  return (
+    <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-2">
+      {windowActive && !eventEnded && (
+        <MapOccupancyLabel
+          occupancy={occupancy}
+          now={now}
+          signedUp={signedUp}
+        />
+      )}
+      {!windowActive && !eventEnded && missesSignups && (
+        <span className="text-xs text-muted-foreground">
+          {t("events.occupancy.noSignups")}
+        </span>
+      )}
+      {signedUp && (
+        <MapCardAssignees
+          mine={mine}
+          policy={policy}
+          map={map}
+          presenceData={presenceData}
+          windowStatus={windowStatus}
+        />
+      )}
+    </div>
   );
 }

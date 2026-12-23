@@ -175,6 +175,36 @@ it("creates a published event with deduplicated targets, their known maps and se
   expect(body.heroNpcs[0]).not.toHaveProperty("pointsMultiplier");
 });
 
+it("creates a permanent guard without an end date or signups", async () => {
+  const requests = await renderEvents("/guild-1/events", [
+    "LOOTLOG_EVENTS_MANAGE",
+  ]);
+
+  fireEvent.change(screen.getByLabelText("events.createDialog.nameLabel"), {
+    target: { value: "Tytani" },
+  });
+  fireEvent.change(screen.getByLabelText("events.createDialog.worldLabel"), {
+    target: { value: "Fobos" },
+  });
+  fireEvent.paste(screen.getByLabelText("events.createDialog.targets"), {
+    clipboardData: { getData: () => "Boss\nInny" },
+  });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "events.kind.PERMANENT" }),
+  );
+  expect(screen.queryByLabelText("events.createDialog.endsAtLabel")).toBeNull();
+  await waitFor(() => expect(createButton()).toHaveProperty("disabled", false));
+  fireEvent.click(createButton());
+  await waitFor(() => expect(requests).toHaveLength(1));
+
+  const body = await requests[0]?.json();
+  expect(body).not.toHaveProperty("endsAt");
+  expect(body.heroNpcs).toMatchObject([
+    { guardMode: "AUTOMATIC", rollover: "KEEP" },
+    { guardMode: "AUTOMATIC", rollover: "KEEP" },
+  ]);
+});
+
 it("saves a draft that reuses an earlier event without its schedule", async () => {
   const requests = await renderEvents("/guild-1/events", [
     "LOOTLOG_EVENTS_MANAGE",

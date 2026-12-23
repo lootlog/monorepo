@@ -110,6 +110,7 @@ it("limits independent Organization writes to three, settles delivery pairs, and
           set: (key, value) => Effect.sync(() => cache.set(key, value)),
           locks: singleFlightLocks(),
           invalidateList: () => Effect.void,
+          publishHeroRun: () => Effect.void,
           publishHeroSighting: () => Effect.void,
           signalEventHeroChecks: Effect.void,
           withLock: (key, operation) =>
@@ -310,6 +311,7 @@ it.each([false, true])(
               dedupReleased = true;
             }),
             invalidateList: () => Effect.void,
+            publishHeroRun: () => Effect.void,
             publishHeroSighting: () => Effect.void,
             signalEventHeroChecks: Effect.void,
             publish: (routingKey) =>

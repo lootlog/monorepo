@@ -10,8 +10,11 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createAccessPolicy } from "@lootlog/domain/access-policy";
+import { Capability } from "@lootlog/schema/permissions";
 import type { EventMap, EventMapLocation } from "@/lib/api/event-types";
+import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import { EventMapGrid } from "./event-map-grid";
 
 await initializeTestTranslations();
@@ -31,12 +34,23 @@ const location: EventMapLocation = {
   maps: [eventMap],
 };
 
+const occupancy = {
+  now: 0,
+  occupancyOf: () => ({ state: "EMPTY" as const }),
+};
+
 describe("EventMapGrid location sections", () => {
   afterEach(cleanup);
 
   it("hides collapsed map rows without unmounting them", async () => {
     const router = createOrganizationTestRouter(
-      <EventMapGrid locations={[location]} maps={[]} vertical />,
+      <EventMapGrid
+        {...occupancy}
+        actions={{ assign: vi.fn(), leave: vi.fn() }}
+        locations={[location]}
+        maps={[]}
+        vertical
+      />,
     );
 
     await router.load();
@@ -54,5 +68,52 @@ describe("EventMapGrid location sections", () => {
 
     expect(screen.getByText("Moczary Rybiego Oka")).toBe(mapRow);
     expect(mapRow.closest("[hidden]")).toBeNull();
+  });
+
+  it("signs up for a whole location at once and keeps the maps that failed selected", async () => {
+    const taken = { ...eventMap, id: "map-2", mapName: "Zajęta" };
+
+    const mine = {
+      ...eventMap,
+      id: "map-3",
+      mapName: "Moja",
+      assignedMembers: [{ id: 7, userId: "user-7", name: "Ja", avatar: null }],
+    };
+
+    const assign = vi.fn(async () => [taken.id]);
+
+    const router = createOrganizationTestRouter(
+      <EventMapGrid
+        {...occupancy}
+        accessPolicy={createAccessPolicy({
+          capabilities: [Capability.LOOTLOG_EVENTS_WRITE],
+        })}
+        actions={{ assign, leave: vi.fn() }}
+        currentMemberId={7}
+        locations={[{ ...location, maps: [eventMap, taken, mine] }]}
+        maps={[]}
+      />,
+    );
+
+    await router.load();
+    render(<RouterProvider router={router} />, {
+      wrapper: await createMemberDirectoryTestWrapper(),
+    });
+
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "events.maps.selection.location" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "events.maps.selection.join" }),
+    );
+
+    expect(assign).toHaveBeenCalledWith([eventMap.id, taken.id]);
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("checkbox", { name: "events.maps.selection.map" })
+          .map((checkbox) => checkbox.getAttribute("aria-checked")),
+      ).toEqual(["false", "true", "false"]),
+    );
   });
 });

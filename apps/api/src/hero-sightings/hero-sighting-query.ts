@@ -21,7 +21,7 @@ const detector = alias(memberTable, "detector");
 
 const lastSeenBy = alias(memberTable, "lastSeenBy");
 
-const presentMember = (member: Member) => ({
+export const presentMember = (member: Member) => ({
   memberId: member.id,
   userId: member.globalUserId,
   displayName: member.name,

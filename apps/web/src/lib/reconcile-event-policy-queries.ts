@@ -29,7 +29,21 @@ export function reconcileEventPolicyQueries(
         ),
     );
 
-  if (!restricted) return queryClient.invalidateQueries(filters);
+  if (!restricted) {
+    const presenceRestricted = changes.some(
+      (change) => change.restricted && change.areas.includes("presence"),
+    );
+
+    if (presenceRestricted)
+      void queryClient.resetQueries({
+        predicate: ({ queryKey }) =>
+          /^\/guilds\/[^/]+\/events\/[^/]+\/map-visits$/.test(
+            getQueryKeyPath(queryKey) ?? "",
+          ),
+      });
+
+    return queryClient.invalidateQueries(filters);
+  }
 
   void queryClient.cancelQueries(filters);
   queryClient.removeQueries({ ...filters, type: "inactive" });

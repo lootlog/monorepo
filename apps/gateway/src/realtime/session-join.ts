@@ -1,7 +1,6 @@
 import { diffAccessPolicies } from "@lootlog/protocol/realtime/access-policy";
 import {
   BINGO_FEATURE,
-  EVENT_PATROL_FEATURE,
   CHARACTER_AURAS_FEATURE,
   KILL_STATS_FEATURE,
   type ClientCommand,
@@ -225,7 +224,6 @@ export const joinSession = (
         accessPolicy: sessionAccessPolicy(socket.data),
         organizationIds: organizationIds(socket.data),
         subscriptionScopes: scopes,
-        ...patrolFeatures(socket.data.features),
         ...lootSettingsSubscription(socket.data),
       },
     } satisfies Event;
@@ -247,7 +245,3 @@ export const joinSession = (
         : new RealtimeDependencyError({ operation: "session.join", cause }),
     ),
   );
-
-function patrolFeatures(features?: readonly string[]) {
-  return features?.includes(EVENT_PATROL_FEATURE) ? { eventPatrol: true } : {};
-}

@@ -1,0 +1,112 @@
+import { cn } from "cn";
+import { ChevronRight, Footprints, Radar } from "lucide-react";
+import { ListRow } from "@/components/list-row";
+import { TruncatedText } from "@/components/truncated-text";
+import { Button } from "@/components/ui/button";
+import { getFixedT } from "@/i18n/translation";
+import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
+import { useHeroRunActions } from "../hooks/use-hero-run-actions";
+import { HeroRunMaps } from "./hero-run-maps";
+import { HeroRunNextMap } from "./hero-run-next-map";
+import { HeroRunStatus } from "./hero-run-status";
+import { HeroRunTimer } from "./hero-run-timer";
+
+const t = getFixedT("heroRuns");
+
+type HeroRunItemProps = {
+  row: ReturnType<typeof useHeroRunRows>["rows"][number];
+  guildId: string;
+  world: string;
+  now: number;
+  canRun: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+};
+
+export const HeroRunItem = ({
+  row,
+  guildId,
+  world,
+  now,
+  canRun,
+  expanded,
+  onToggle,
+}: HeroRunItemProps) => {
+  const { hero, timer, state, mine, sightedMap } = row;
+  const { start, leave, checkMap, isPending } = useHeroRunActions();
+  const running = state.kind === "running";
+  const run = state.kind === "none" ? undefined : state.run;
+
+  return (
+    <ListRow
+      className={cn(
+        "ll:flex-col ll:items-stretch ll:gap-0.5 ll:px-2 ll:py-1.5 ll:text-[11px]",
+        mine && "ll:bg-selected/10",
+      )}
+    >
+      <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          aria-expanded={expanded}
+          className="ll:h-5 ll:min-w-0 ll:flex-1 ll:justify-start ll:gap-0.5 ll:px-0 ll:text-[11px]"
+          onClick={onToggle}
+        >
+          <ChevronRight
+            aria-hidden="true"
+            className={cn("ll:size-3 ll:shrink-0", expanded && "ll:rotate-90")}
+          />
+          <TruncatedText>
+            {hero.name}
+            <span className="ll:ml-1 ll:font-normal ll:text-muted-foreground">
+              ({hero.lvl})
+            </span>
+          </TruncatedText>
+        </Button>
+        {timer ? <HeroRunTimer timer={timer} /> : null}
+      </span>
+      <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
+        <HeroRunStatus state={state} now={now} />
+        {canRun ? (
+          <Button
+            type="button"
+            variant={mine ? "quiet-destructive" : "outline"}
+            size="xs"
+            className="ll:h-5 ll:shrink-0 ll:text-[11px]"
+            disabled={isPending}
+            onClick={() =>
+              mine && run ? leave(run) : start(guildId, world, hero.name)
+            }
+          >
+            {mine ? null : <Footprints aria-hidden="true" />}
+            {t(
+              mine
+                ? "actions.finish"
+                : running
+                  ? "actions.join"
+                  : "actions.start",
+            )}
+          </Button>
+        ) : null}
+      </span>
+      {sightedMap ? (
+        <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1 ll:text-amber-300">
+          <Radar aria-hidden="true" className="ll:size-3 ll:shrink-0" />
+          <TruncatedText>{t("sighted", { map: sightedMap })}</TruncatedText>
+        </span>
+      ) : null}
+      {mine && run ? (
+        <HeroRunNextMap run={run} sightedMap={sightedMap} />
+      ) : null}
+      {expanded ? (
+        <HeroRunMaps
+          run={run}
+          sightedMap={sightedMap}
+          disabled={isPending}
+          onCheck={mine && run ? (mapId) => checkMap(run, mapId) : undefined}
+        />
+      ) : null}
+    </ListRow>
+  );
+};

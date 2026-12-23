@@ -193,37 +193,6 @@ describe("background connection", () => {
     bridge.socket.respond(snapshot);
     await presence;
 
-    const patrol = bridge.receive({
-      type: "command",
-      id: "patrol",
-      command: {
-        v: 1,
-        requestId: "guard",
-        type: "event.patrol",
-        data: {
-          organizationId: "organization",
-          world: "jaruna",
-          mapId: 7,
-          npcLevel: 100,
-          npcType: "HERO",
-          npcName: "Młody Smok",
-          cycle: 123,
-          action: "observe",
-          points: [11],
-          required: [11, 12],
-        },
-      },
-    });
-
-    const checked = { at: 123, records: [] };
-    bridge.socket.respond(checked);
-    await patrol;
-    expect(bridge.messages).toContainEqual({
-      type: "result",
-      id: "patrol",
-      data: checked,
-    });
-
     const follow = bridge.receive({
       type: "command",
       id: "follow",
@@ -266,7 +235,6 @@ describe("background connection", () => {
           delivery: "response",
         },
       }),
-      expect.objectContaining({ type: "event.patrol" }),
       expect.objectContaining({
         type: "subscription.subscribe",
         data: { topic: "global.chat.world", world: "jaruna" },

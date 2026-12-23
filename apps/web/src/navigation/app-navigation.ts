@@ -196,8 +196,7 @@ function buildOrganizationSidebarRegistry(
     },
     {
       id: "organization-hero-sightings",
-      labelKey: "heroSightings.title",
-      shortLabelKey: "layout.navigation.short.heroSightings",
+      labelKey: "heroSightings.sectionTitle",
       path: ROUTES.guild.heroSightings(organizationId),
       visible: canViewHeroSightings,
     },

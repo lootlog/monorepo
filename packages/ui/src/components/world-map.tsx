@@ -1,4 +1,4 @@
-import { eventSpotId } from "@lootlog/domain/event-route";
+import { eventSpotId } from "@lootlog/domain/event-spot";
 import { cn } from "cn";
 import { useState, type ReactNode } from "react";
 import { ZoomIn, ZoomOut, Maximize, MapPin, ArrowRight } from "lucide-react";

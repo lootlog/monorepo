@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import {
+  getGetAllHeroRunsQueryKey,
   getGetAllHeroSightingsQueryKey,
   getListReadyRoomsQueryKey,
   getGetAllTimersQueryKey,
@@ -20,5 +21,7 @@ export const queryKeys = {
   allTimers: () => getGetAllTimersQueryKey(),
   heroSightings: (world: string) => getGetAllHeroSightingsQueryKey({ world }),
   allHeroSightings: () => getGetAllHeroSightingsQueryKey(),
+  heroRuns: (world: string) => getGetAllHeroRunsQueryKey({ world }),
+  allHeroRuns: () => getGetAllHeroRunsQueryKey(),
   readyRooms: () => getListReadyRoomsQueryKey(),
 };

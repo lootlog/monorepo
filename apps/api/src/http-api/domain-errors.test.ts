@@ -96,6 +96,7 @@ const unusedEvents = {
     updateEvent: unexpected,
   },
   monitoring: {
+    listMapVisits: unexpected,
     getHeroCoverageGaps: unexpected,
     getMapCoverageGaps: unexpected,
     getActiveGapForMap: unexpected,

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { getListEventMapVisitsQueryKey } from "@lootlog/client/main";
 import { expect, it, vi } from "vitest";
 import {
   createOnlinePlayersTest,
@@ -65,12 +66,6 @@ const props = {
   presenceEnabled: false,
   now,
   memberId: 3,
-  patrol: {
-    running: false,
-    at: now,
-    visits: new Map([[8, now]]),
-    checks: new Map<number, number>(),
-  },
 };
 
 it("offers a directed handover only to its recipient while valid and waits for explicit acceptance", () => {
@@ -91,7 +86,7 @@ it("offers a directed handover only to its recipient while valid and waits for e
   expect(submit).toHaveBeenCalledTimes(1);
 });
 
-it("separates visits from coverage and only counts an unassigned player in automatic mode", async () => {
+it("leaves recently visited maps out of the gaps and only counts an unassigned player in automatic mode", async () => {
   const test = createOnlinePlayersTest();
   test.fetchPresence.mockResolvedValue(
     createPresenceSnapshot([
@@ -126,35 +121,26 @@ it("separates visits from coverage and only counts an unassigned player in autom
   expect(screen.queryByText("Las")).toBeNull();
   expect(screen.getByText("Gaj")).toBeVisible();
   expect(screen.queryByRole("button", { name: /Zastąp/ })).toBeNull();
-});
-
-it("keeps a long route bounded while making the next patrol map visible across pages", () => {
-  const test = createOnlinePlayersTest();
-  const submit = vi.fn();
-
-  const locations = Array.from({ length: 128 }, (_, index) => ({
-    ...grove,
-    mapId: index + 1,
-    mapName: "Gaj " + (index + 1),
-    id: String(index + 1),
-    assignedMembers: [],
-    reliefRequests: [],
-  }));
-
-  const route = (running: boolean) => (
+  act(() => {
+    test.queryClient.setQueryData(
+      getListEventMapVisitsQueryKey(props.targetRef),
+      [
+        {
+          mapId: grove.id,
+          memberId: 2,
+          memberName: "Kora",
+          at: new Date(now - 60_000).toISOString(),
+        },
+      ],
+    );
+  });
+  expect(await screen.findByText(/Brak potwierdzonych luk/)).toBeVisible();
+  rerender(
     <EventMapList
       {...props}
+      hero={{ ...props.hero, guardMode: "AUTOMATIC" }}
       submit={submit}
-      locations={locations}
-      patrol={{ ...props.patrol, running, ...(running && { nextMapId: 128 }) }}
-    />
+    />,
   );
-
-  const { rerender } = render(route(false), { wrapper: test.wrapper });
-  expect(screen.queryByText("Gaj 128")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Następne mapy" }));
-  expect(screen.getByText("Gaj 80")).toBeVisible();
-
-  rerender(route(true));
-  expect(screen.getByText("Gaj 128")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Wizyta" })).toBeDisabled();
 });

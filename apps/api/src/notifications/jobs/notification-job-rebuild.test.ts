@@ -745,6 +745,7 @@ describe("notification job rebuild", () => {
             ),
         },
         invalidateList: () => Effect.void,
+        publishHeroRun: () => Effect.void,
         publishHeroSighting: () => Effect.void,
         signalEventHeroChecks: Effect.void,
         withLock: (_key, operation) => operation,

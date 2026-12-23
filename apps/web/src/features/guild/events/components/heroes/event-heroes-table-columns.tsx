@@ -1,5 +1,6 @@
 import { formatLevel } from "@lootlog/domain/profession";
 import { TextLink } from "@lootlog/ui/components/text-link";
+import { cn } from "cn";
 import type { TFunction } from "i18next";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Link } from "@tanstack/react-router";
@@ -12,6 +13,11 @@ import type { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { EMPTY_VALUE } from "@/constants/empty-value";
 import type { MyHeroScore } from "../../utils/my-hero-scores";
 import { formatPoints } from "../../utils/format-points";
+import {
+  getHeroMaps,
+  type getHeroMapCoverage,
+} from "../../utils/hero-map-coverage";
+import { getCoveredMapsColorClassName } from "../../utils/get-map-coverage-color-class-name";
 
 type EventHeroStats = {
   npcId: number | null;
@@ -24,6 +30,7 @@ export type EventHeroTableRow = {
   stats?: EventHeroStats;
   timer?: EventTimer;
   score?: MyHeroScore;
+  coverage?: ReturnType<typeof getHeroMapCoverage>;
 };
 
 type CreateEventHeroesTableColumnsOptions = {
@@ -36,12 +43,6 @@ type CreateEventHeroesTableColumnsOptions = {
   showStandings?: boolean;
   t: TFunction;
 };
-
-export const getTotalMapsCount = (hero: EventHeroNpc) =>
-  (hero.locations ?? []).reduce(
-    (sum, location) => sum + location.maps.length,
-    0,
-  ) + (hero.maps?.length ?? 0);
 
 export const createEventHeroesTableColumns = ({
   canManage,
@@ -110,11 +111,27 @@ export const createEventHeroesTableColumns = ({
     {
       id: "maps",
       header: t("events.heroes.columns.maps"),
-      cell: ({ row }) => (
-        <span className="font-medium tabular-nums">
-          {getTotalMapsCount(row.original.hero)}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const { hero, coverage } = row.original;
+        const total = getHeroMaps(hero).length;
+
+        return coverage?.known && total > 0 ? (
+          <span
+            className={cn(
+              "font-medium tabular-nums",
+              getCoveredMapsColorClassName(coverage.covered, total),
+            )}
+            title={t("events.heroes.coverage", {
+              covered: coverage.covered,
+              count: total,
+            })}
+          >
+            {coverage.covered}/{total}
+          </span>
+        ) : (
+          <span className="font-medium tabular-nums">{total}</span>
+        );
+      },
     },
     {
       id: "kills",

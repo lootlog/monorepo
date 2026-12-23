@@ -9,8 +9,7 @@ import {
 } from "@lootlog/client/realtime/event-listeners";
 import {
   BINGO_FEATURE,
-  EVENT_PATROL_FEATURE,
-  type PatrolRequest,
+  HERO_RUNS_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
   LOOT_DRAW_CAPABILITY_FEATURE,
   KILL_STATS_FEATURE,
@@ -207,19 +206,12 @@ export class GatewayClient {
           HERO_SIGHTING_CAPABILITIES_FEATURE,
           LOOT_DRAW_CAPABILITY_FEATURE,
           BINGO_FEATURE,
-          EVENT_PATROL_FEATURE,
+          HERO_RUNS_FEATURE,
         ],
       })
       .catch(() => undefined);
   }
 
-  patrolSnapshot(input: Omit<typeof PatrolRequest.Type, "action" | "points">) {
-    return this.realtime.request("event.patrol", {
-      ...input,
-      action: "snapshot",
-      points: [],
-    });
-  }
   async fetchPresence(guildId: string): Promise<OrganizationPresenceResponse> {
     try {
       const { presences } = await this.realtime.request("presence.fetch", {

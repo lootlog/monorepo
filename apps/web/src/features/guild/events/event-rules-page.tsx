@@ -17,7 +17,7 @@ export function EventRulesPage() {
 
   return (
     <ScrollArea data-under-top-bar className="h-full">
-      <EventHeader tab="rules" />
+      <EventHeader tabbed />
       {event && (
         <>
           <div className="p-5 space-y-5">

@@ -1,50 +1,4 @@
 {
-  "atlas": {
-    "overview": "Obstawa na wszystkich mapach",
-    "gaps": "Luki w obstawie · {{missing}}/{{count}}",
-    "livePositions": "Pokaż pozycje uczestników",
-    "lastCircuit": "Ostatni pełny obchód · {{minutes}} min temu",
-    "oldest": "Najdawniej odwiedzone",
-    "visitAge": "{{minutes}} min temu",
-    "noVisit": "Brak wizyty",
-    "expires": "Sprawdzenia ważne przez {{minutes}} min",
-    "override": "Punkty organizacji · {{map}}",
-    "custom": "Własne",
-    "catalog": "Z katalogu",
-    "spotHint": "Wpisz każdą parę X, Y w osobnym wierszu. Ustawienia dotyczą tego potwora i mapy w tym evencie. Wyłączenie punktów pozostawia wizyty i ręczne sprawdzenia.",
-    "spotList": "Współrzędne punktów",
-    "spotSave": "Zapisz punkty",
-    "spotExclude": "Wyłącz punkty",
-    "spotRestore": "Przywróć katalog",
-    "spotInvalid": "Wpisz do 64 różnych par w granicach mapy, np. 12, 31.",
-    "spotError": "Nie udało się zapisać punktów. Odśwież mapę i sprawdź, czy ktoś zmienił listę.",
-    "stale": "Brak aktualnych danych patrolu",
-    "visit": "Wizyta",
-    "manual": "Sprawdzone ręcznie",
-    "map": "Sprawdzona mapa",
-    "runner": "W trasie",
-    "point": "Sprawdzony punkt",
-    "title": "Mapa świata",
-    "ASSIGNED_PRESENT": "Obstawiona",
-    "ASSIGNED_ABSENT": "Brak aktywnej obstawy",
-    "ASSIGNED_AFK": "AFK",
-    "ASSIGNED_UNKNOWN": "Brak danych",
-    "UNASSIGNED": "Brak zapisów",
-    "complete": "Ukończono obchód",
-    "up": "Przesuń wyżej · {{name}}",
-    "down": "Przesuń niżej · {{name}}",
-    "maps": "Kolejność map",
-    "checkpoints": "Punkty · {{map}}",
-    "route": "Moja trasa",
-    "local": "Wybierz mapę i ustaw strzałkami kolejność map oraz punktów. Przeglądarka zapamięta trasę dla tego potwora. Postacią poruszasz się samodzielnie.",
-    "reset": "Przywróć domyślną kolejność",
-    "missing": "bez podglądu",
-    "views": "Widoki mapy świata",
-    "viewMap": "Mapa",
-    "viewLinks": "Połączenia",
-    "viewSpots": "Punkty",
-    "selected": "Wybrana mapa"
-  },
   "title": "Eventy",
   "create": "Utwórz event",
   "editButton": "Edytuj",
@@ -266,12 +220,26 @@
     "assignmentDisabledOverdue": "Nie można dodać nowych przypisań po maksymalnym czasie respawnu.",
     "unassignSelf": "Wypisz się",
     "assignSelf": "Przypisz się",
-    "gap": {
-      "unassigned": "nieprzypisana",
-      "uncovered": "nieobstawiona",
-      "unassignedTooltip": "Czas od kiedy nikt nie jest przypisany do tej mapy",
-      "estimatedTooltip": "Przybliżony czas od wykrycia braku aktywnego gracza na mapie. Serwer jeszcze nie potwierdził początku przerwy.",
-      "uncoveredTooltip": "Czas od kiedy mapa nie jest aktywnie obserwowana"
+    "selection": {
+      "map": "Zaznacz mapę: {{name}}",
+      "location": "Zaznacz całą lokację: {{name}}",
+      "count_one": "Zaznaczono {{count}} mapę",
+      "count_few": "Zaznaczono {{count}} mapy",
+      "count_many": "Zaznaczono {{count}} map",
+      "count_other": "Zaznaczono {{count}} mapy",
+      "join": "Zapisz się ({{count}})",
+      "leave": "Wypisz się ({{count}})",
+      "clear": "Odznacz wszystkie mapy",
+      "joined_one": "Zapisano na {{count}} mapę",
+      "joined_few": "Zapisano na {{count}} mapy",
+      "joined_many": "Zapisano na {{count}} map",
+      "joined_other": "Zapisano na {{count}} mapy",
+      "left_one": "Wypisano z {{count}} mapy",
+      "left_few": "Wypisano z {{count}} map",
+      "left_many": "Wypisano z {{count}} map",
+      "left_other": "Wypisano z {{count}} map",
+      "joinedPartially": "Zapisano na {{changed}} z {{count}} map. Pozostałe są nadal zaznaczone: mogą być już zajęte.",
+      "leftPartially": "Wypisano z {{changed}} z {{count}} map. Pozostałe są nadal zaznaczone, spróbuj ponownie."
     }
   },
   "heroes": {
@@ -313,7 +281,8 @@
     "deleteDescription": "Czy na pewno chcesz usunąć potwora {{name}}? Spowoduje to również usunięcie wszystkich powiązanych map.",
     "deleteAction": "Usuń",
     "deleteError": "Nie udało się usunąć potwora",
-    "empty": "Brak potworów"
+    "empty": "Brak potworów",
+    "coverage": "{{covered}}/{{count}} pilnowanych"
   },
   "loots": {
     "title": "Ostatnie łupy",
@@ -958,7 +927,7 @@
     "overview": "Przegląd",
     "ranking": "Ranking",
     "kills": "Historia",
-    "rules": "Zasady",
+    "rules": "Zasady i punktacja",
     "statistics": "Statystyki",
     "guard": "Obstawa"
   },
@@ -968,11 +937,6 @@
     "memberError": "Nie udało się sprawdzić Twojego miejsca w rankingu."
   },
   "guard": {
-    "ASSIGNED_PRESENT": "Obecny",
-    "ASSIGNED_AFK": "AFK",
-    "ASSIGNED_UNKNOWN": "Brak danych",
-    "ASSIGNED_ABSENT": "Nieobecny",
-    "UNASSIGNED": "Wolna",
     "ASSIGNED": "Czas zapisu",
     "ACTIVE_ASSIGNED": "Aktywność po zapisie",
     "AUTOMATIC": "Aktywność bez zapisów",
@@ -1003,7 +967,7 @@
     "maxCharacterLevel": "Maks. poziom postaci",
     "pointsMultiplier": "Mnożnik punktów",
     "firstSpawnPoints": "Stałe punkty za pierwszy resp",
-    "patrolFreshMinutes": "Ważność sprawdzenia punktu (1–60 min)",
+    "patrolFreshMinutes": "Jak długo mapa jest „sprawdzana” po wyjściu (1–60 min)",
     "lateToleranceMinutes": "Tolerancja spóźnienia (min)",
     "hint": "Pozostaw puste pole punktów za pierwszy resp, aby użyć zwykłych zasad. Puste poziomy nie ograniczają postaci. Domyślnie zmiany sposobu liczenia czasu, punktacji, poziomów i przenoszenia zapisów obowiązują od następnego okna.",
     "inherit": "Obowiązują zasady eventu",
@@ -1012,7 +976,11 @@
     "mine": "Moje",
     "active": "Otwarte",
     "openWindow": "Okno otwarte",
-    "gaps": "Brak obstawy",
+    "gaps": "Puste",
+    "openGaps_one": "{{count}} pusta mapa w otwartych oknach",
+    "openGaps_few": "{{count}} puste mapy w otwartych oknach",
+    "openGaps_many": "{{count}} pustych map w otwartych oknach",
+    "openGaps_other": "{{count}} pustej mapy w otwartych oknach",
     "afk": "AFK",
     "free": "Wolne",
     "all": "Wszystkie",
@@ -1257,7 +1225,7 @@
       "updateEventHero": "Zmiana ustawień potwora",
       "addEventMap": "Dodanie mapy",
       "deleteEventMap": "Usunięcie mapy z obstawy",
-      "updateEventSpots": "Zmiana punktów patrolu",
+      "updateEventSpots": "Zmiana miejsc respu",
       "createEventLocation": "Dodanie grupy map",
       "deleteEventLocation": "Usunięcie grupy map",
       "updateEventLocation": "Zmiana grupy map",
@@ -1273,5 +1241,40 @@
   },
   "saveAsTemplate": "Zapisz jako szablon",
   "templateSaved": "Zapisano szablon. Wybierzesz go przy tworzeniu eventu.",
-  "templateError": "Nie udało się zapisać szablonu"
+  "templateError": "Nie udało się zapisać szablonu",
+  "occupancy": {
+    "GUARDED": "Obstawiona",
+    "CHECKED": "Sprawdzana",
+    "EMPTY": "Pusta",
+    "UNKNOWN": "Brak danych",
+    "present": "{{name}} stoi teraz",
+    "visited": "{{name}}, {{time}}",
+    "afk": "{{name}} jest AFK",
+    "lastVisit": "ostatnio ktoś był {{time}}",
+    "noSignups": "brak zapisów",
+    "justNow": "przed chwilą"
+  },
+  "myMaps": {
+    "title": "Moje mapy",
+    "leaveAll": "Wypisz ze wszystkich",
+    "leaveAllDescription_one": "Zwolnisz {{count}} mapę w tym evencie. Inni gracze będą mogli ją zająć.",
+    "leaveAllDescription_few": "Zwolnisz {{count}} mapy w tym evencie. Inni gracze będą mogli je zająć.",
+    "leaveAllDescription_many": "Zwolnisz {{count}} map w tym evencie. Inni gracze będą mogli je zająć.",
+    "leaveAllDescription_other": "Zwolnisz {{count}} mapy w tym evencie. Inni gracze będą mogli je zająć.",
+    "until": "okno do {{time}}"
+  },
+  "historyViews": {
+    "label": "Widok historii",
+    "kills": "Bicia",
+    "statistics": "Statystyki"
+  },
+  "kind": {
+    "label": "Rodzaj eventu",
+    "TIMED": "Event czasowy",
+    "PERMANENT": "Stała obstawa",
+    "hint": {
+      "TIMED": "Potwór pojawia się przez ograniczony czas. Gracze zapisują się na mapy, a po każdym biciu zapisy zaczynają się od nowa.",
+      "PERMANENT": "Dla tytanów, elit II i innych stałych potworów. Bez daty końca i bez zapisów: liczy się aktywna obecność na mapie."
+    }
+  }
 }

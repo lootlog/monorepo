@@ -1,16 +1,19 @@
-import type { HeroSightingResponseDto } from "@lootlog/client/main";
+import type { HeroSightingResponseDtoHero } from "@lootlog/client/main";
 import { formatLevel } from "@lootlog/domain/profession";
 import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
 
 type HeroSightingHeroProps = {
-  sighting: HeroSightingResponseDto;
+  hero: Pick<HeroSightingResponseDtoHero, "name" | "lvl"> &
+    Partial<HeroSightingResponseDtoHero>;
+  world: string;
   showWorld: boolean;
   id?: string;
 };
 
 export const HeroSightingHero = ({
-  sighting,
+  hero,
+  world,
   showWorld,
   id,
 }: HeroSightingHeroProps) => {
@@ -19,15 +22,15 @@ export const HeroSightingHero = ({
   return (
     <h3 id={id} className="flex min-w-0 items-baseline gap-1.5">
       <span className="min-w-0 truncate text-sm font-semibold">
-        {sighting.hero.name}
+        {hero.name}
       </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-        {formatLevel(sighting.hero.lvl, sighting.hero.prof)}
+        {formatLevel(hero.lvl, hero.prof)}
         {showWorld && (
           <>
             <span className="sr-only">{`, ${t("loots.list.worldLabel")} `}</span>
             <span aria-hidden="true"> · </span>
-            {upperFirst(sighting.world)}
+            {upperFirst(world)}
           </>
         )}
       </span>

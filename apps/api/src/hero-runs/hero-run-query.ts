@@ -1,0 +1,112 @@
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { Clock, Effect } from "effect";
+import { settleHeroRun } from "@lootlog/domain/hero-runs";
+import type { HeroRunResponse } from "#src/contracts/hero-runs/schemas";
+import type { ApiDatabase } from "#src/database/drizzle/database";
+import {
+  heroRunMemberTable,
+  heroRunTable,
+  heroRunVisitTable,
+} from "#src/database/drizzle/hero-run.schema";
+import { memberTable } from "#src/database/drizzle/organization.schema";
+import { presentMember } from "#src/hero-sightings/hero-sighting-query";
+
+type QueryDatabase = Pick<typeof ApiDatabase.Service, "select">;
+
+export type HeroRunScope = {
+  readonly guildId: string;
+  readonly world: string;
+  readonly heroKey: string;
+};
+
+export const heroRunScopeCondition = (scope: HeroRunScope) =>
+  and(
+    eq(heroRunTable.guildId, scope.guildId),
+    eq(heroRunTable.world, scope.world),
+    eq(heroRunTable.heroKey, scope.heroKey),
+  );
+
+export const openHeroRunCondition = (scope: HeroRunScope) =>
+  and(heroRunScopeCondition(scope), isNull(heroRunTable.endedAt));
+
+export const loadHeroRuns = Effect.fnUntraced(function* (
+  database: QueryDatabase,
+  ids: ReadonlyArray<number>,
+) {
+  if (ids.length === 0) return [];
+
+  const [runs, memberRows, visitRows] = yield* Effect.all(
+    [
+      database
+        .select()
+        .from(heroRunTable)
+        .where(inArray(heroRunTable.id, [...ids])),
+      database
+        .select({ participation: heroRunMemberTable, member: memberTable })
+        .from(heroRunMemberTable)
+        .innerJoin(memberTable, eq(memberTable.id, heroRunMemberTable.memberId))
+        .where(inArray(heroRunMemberTable.runId, [...ids]))
+        .orderBy(asc(heroRunMemberTable.joinedAt), asc(memberTable.id)),
+      database
+        .select()
+        .from(heroRunVisitTable)
+        .where(inArray(heroRunVisitTable.runId, [...ids])),
+    ],
+    { concurrency: "unbounded" },
+  );
+
+  const now = yield* Clock.currentTimeMillis;
+
+  const membersByRun = Map.groupBy(
+    memberRows,
+    ({ participation }) => participation.runId,
+  );
+
+  const visitsByRun = Map.groupBy(visitRows, ({ runId }) => runId);
+
+  const byId = new Map(
+    runs.map((run) => {
+      const visits = new Map(
+        visitsByRun.get(run.id)?.map((visit) => [visit.mapId, visit]),
+      );
+
+      const response: HeroRunResponse = {
+        id: run.id,
+        revision: run.revision,
+        guildId: run.guildId,
+        world: run.world,
+        hero: { key: run.heroKey, name: run.heroName, lvl: run.heroLvl },
+        maps: run.maps.map(({ mapId, name }) => {
+          const visit = visits.get(mapId);
+
+          return {
+            mapId,
+            name,
+            visitedAt: visit?.visitedAt.toISOString() ?? null,
+            visitedById: visit?.memberId ?? null,
+          };
+        }),
+        members: (membersByRun.get(run.id) ?? []).map(
+          ({ participation, member }) => ({
+            member: presentMember(member),
+            leftAt: participation.leftAt?.toISOString() ?? null,
+          }),
+        ),
+        startedAt: run.startedAt.toISOString(),
+        lastActivityAt: run.lastActivityAt.toISOString(),
+        endedAt: run.endedAt?.toISOString() ?? null,
+        outcome: run.outcome,
+        foundById: run.foundById,
+        scored: run.scored,
+      };
+
+      return [run.id, settleHeroRun(response, now)];
+    }),
+  );
+
+  return ids.flatMap((id) => {
+    const run = byId.get(id);
+
+    return run ? [run] : [];
+  });
+});

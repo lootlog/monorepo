@@ -1063,6 +1063,20 @@ export type CoverageGapsResponse = typeof CoverageGapsResponse.Type;
 
 export const CoverageGapsResponse = Schema.Array(CoverageGapResponse);
 
+export const EventMapVisitsResponse = Schema.Array(
+  Schema.Struct({
+    mapId: Schema.String.annotate({
+      description: "Event map id, as in `listEventMaps`.",
+    }),
+    memberId: FiniteNumber,
+    memberName: Schema.String,
+    at: DateTimeString.annotate({
+      description:
+        "When the Member was last active on the map. Equals the response time while the Member is still there.",
+    }),
+  }).annotate({ identifier: "EventMapVisitDto" }),
+);
+
 export type PinnedEventsResponse = typeof PinnedEventsResponse.Type;
 
 export const PinnedEventsResponse = Schema.Array(PinnedEventResponse);

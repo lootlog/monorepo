@@ -7,13 +7,13 @@ import type {
   EventTimerResponseDto,
 } from "@lootlog/client/main";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
-import { patrolFreshMs } from "@lootlog/protocol/realtime";
+import { eventMapCheckMs } from "@lootlog/domain/event-hero-visibility";
 import { Button } from "@/components/ui/button";
 import { EventMapPages } from "./event-map-pages";
 import { getFixedT } from "@/i18n/translation";
-import { useEventPreferences, useEventRoute } from "./event-preferences";
+import { useEventPreferences } from "./event-preferences";
 import type { EventTargetRef } from "./event-selection";
-import type { PatrolView } from "./event-patrol";
+import { useEventMapVisits } from "./use-event-map-visits";
 import { lacksGuard, useGuardPresence } from "./event-guard-presence";
 import { EventMapRow } from "./event-map-row";
 
@@ -40,12 +40,11 @@ type Props = {
   submit: (act: () => Promise<void>) => void;
   now: number;
   presenceEnabled: boolean;
-  patrol?: PatrolView | undefined;
 };
 
 type Filter = "all" | "onlyGaps" | "onlyMine";
 
-type Order = "route" | "map" | "visitColumn";
+type Order = "urgency" | "map" | "visitColumn";
 
 export function EventMapList({
   targetRef,
@@ -61,18 +60,11 @@ export function EventMapList({
   submit,
   now,
   presenceEnabled,
-  patrol,
 }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [sort, setSort] = useState<Order>("route");
+  const [sort, setSort] = useState<Order>("urgency");
   const [expanded, setExpanded] = useState<string>();
   const { values } = useEventPreferences();
-
-  const route = useEventRoute(
-    targetRef.guildId,
-    targetRef.heroId,
-    targetRef.eventId,
-  );
 
   const automatic = hero.guardMode === "AUTOMATIC";
 
@@ -83,15 +75,10 @@ export function EventMapList({
     presenceEnabled,
   );
 
-  const freshMs = patrolFreshMs(hero.patrolFreshMinutes);
-  const asOf = patrol?.at ?? 0;
-  const ids = locations.map((map) => map.mapId);
-  const editing = Boolean(values.editRoute && locations.length > 1);
-
-  const selectedFilter =
-    editing || (automatic && filter === "onlyMine") ? "all" : filter;
-
-  const order = editing ? "route" : sort;
+  const visits = useEventMapVisits(targetRef, presenceEnabled);
+  const freshMs = eventMapCheckMs(hero.patrolFreshMinutes);
+  const asOf = visits ? now : 0;
+  const selectedFilter = automatic && filter === "onlyMine" ? "all" : filter;
 
   const maps = locations.map((map) => {
     const current = here === map.mapId;
@@ -105,8 +92,6 @@ export function EventMapList({
         ? ("vacant" as const)
         : (presence?.get(map.mapId) ?? ("unknown" as const));
 
-    const gap = lacksGuard(guard);
-
     const requests = automatic
       ? []
       : (map.reliefRequests?.filter(
@@ -117,14 +102,11 @@ export function EventMapList({
               : !item.toMemberId || item.toMemberId === memberId),
         ) ?? []);
 
-    const visited = asOf ? patrol?.visits.get(map.mapId) : undefined;
-    const checked = asOf ? patrol?.checks.get(map.mapId) : undefined;
-    const confirmed = checked !== undefined && asOf - checked < freshMs;
-    const next = map.mapId === patrol?.nextMapId;
+    const visited = visits?.get(map.id);
+    const confirmed = visited !== undefined && now - visited < freshMs;
+    const gap = lacksGuard(guard) && !confirmed;
 
     function priority() {
-      if (patrol?.running) return next ? 0 : confirmed ? 2 : 1;
-
       if (current) return 0;
 
       if (requests.length) return 1;
@@ -147,7 +129,6 @@ export function EventMapList({
       requests,
       visited,
       confirmed,
-      next,
       rank: priority(),
       deadline,
     };
@@ -162,15 +143,13 @@ export function EventMapList({
       (selectedFilter === "onlyMine" ? row.mine : row.gap),
   );
 
-  if (!editing)
-    rows.sort((a, b) => {
-      if (order === "map")
-        return alphabet.compare(a.map.mapName, b.map.mapName);
+  rows.sort((a, b) => {
+    if (sort === "map") return alphabet.compare(a.map.mapName, b.map.mapName);
 
-      if (order === "visitColumn") return (a.visited ?? 0) - (b.visited ?? 0);
+    if (sort === "visitColumn") return (a.visited ?? 0) - (b.visited ?? 0);
 
-      return a.rank - b.rank;
-    });
+    return a.rank - b.rank;
+  });
 
   if (!maps.length) return <span>{t("noMaps")}</span>;
 
@@ -202,19 +181,18 @@ export function EventMapList({
     <Button
       size="xs"
       variant="quiet"
-      aria-pressed={order === key}
-      disabled={editing || (key === "visitColumn" && !asOf)}
+      aria-pressed={sort === key}
+      disabled={key === "visitColumn" && !asOf}
       title={t(key === "map" ? "sortMaps" : "sortByAge")}
       className="ll:h-full ll:gap-0.5 ll:px-0 ll:justify-start ll:text-[11px]"
       onClick={() => {
-        setSort(order === key ? "route" : key);
+        setSort(sort === key ? "urgency" : key);
         setExpanded(undefined);
       }}
     >
       {t(key)}
-      {!editing &&
-        (key === "map" || Boolean(asOf)) &&
-        (order === key ? (
+      {(key === "map" || Boolean(asOf)) &&
+        (sort === key ? (
           <ArrowUp className="ll:size-2.5" />
         ) : (
           <ChevronsUpDown className="ll:size-2.5" />
@@ -222,7 +200,7 @@ export function EventMapList({
     </Button>
   );
 
-  const canJoin = Boolean(editable && !automatic && !editing);
+  const canJoin = Boolean(editable && !automatic);
 
   const grid = cn(
     "ll:grid ll:items-center ll:gap-x-0.5 ll:px-1.5",
@@ -256,14 +234,8 @@ export function EventMapList({
     <>
       <div className="ll:flex ll:shrink-0 ll:h-[31px] ll:items-center ll:gap-1 ll:px-1">
         {values.showTime && spawnWindow()} <span className="ll:grow" />
-        {editing ? (
-          <strong>{t("editRoute")}</strong>
-        ) : (
-          <>
-            {filterButton("onlyGaps", gaps)}
-            {!automatic && filterButton("onlyMine", personal)}
-          </>
-        )}
+        {filterButton("onlyGaps", gaps)}
+        {!automatic && filterButton("onlyMine", personal)}
       </div>
       <div
         className={cn(
@@ -288,11 +260,7 @@ export function EventMapList({
           </Button>
         </div>
       )}
-      <EventMapPages
-        rows={rows}
-        key={selectedFilter + order}
-        next={patrol?.nextMapId}
-      >
+      <EventMapPages rows={rows} key={selectedFilter + sort}>
         {(row) => (
           <EventMapRow
             key={row.map.id}
@@ -313,7 +281,6 @@ export function EventMapList({
             toggle={() =>
               setExpanded(expanded === row.map.id ? undefined : row.map.id)
             }
-            route={editing ? { ids, save: route.saveMaps } : undefined}
           />
         )}
       </EventMapPages>

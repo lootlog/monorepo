@@ -1,4 +1,8 @@
-import { EventAtlas } from "./components/maps/event-atlas";
+import { EventGapsLink } from "./components/maps/event-gaps-link";
+import { MyEventMaps } from "./components/maps/my-event-maps";
+import { useMapOccupancy } from "./hooks/queries/use-map-occupancy";
+import { getHeroMapCoverage } from "./utils/hero-map-coverage";
+import { isSpawnWindowOpen } from "./utils/is-spawn-window-open";
 import { EventLoadError } from "./components/event-load-error";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
@@ -61,6 +65,13 @@ export const EventDetail = () => {
   const currentMember = useCurrentMember(queryGuildId);
   const isRail = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
+  const { now, occupancyOf } = useMapOccupancy({
+    guildId: queryGuildId,
+    eventId: queryEventId,
+    presenceGuildId: event?.guildId,
+    world: event?.world,
+  });
+
   if (isLoading || isMapsLoading) {
     return <EventDetailSkeleton />;
   }
@@ -80,16 +91,23 @@ export const EventDetail = () => {
     ? getMyHeroScores(heroes, rankings, currentMember.data?.id)
     : undefined;
 
-  const rows = heroes.map((hero, index) => ({
-    hero,
-    score: scores?.[index],
-    timer: findEventHeroTimer(heroTimers, {
+  const rows = heroes.map((hero, index) => {
+    const timer = findEventHeroTimer(heroTimers, {
       heroId: hero.id,
       heroNpcId: hero.npcId,
       heroName: hero.npcName,
-    }),
-    stats: heroStats?.find((statistic) => statistic.heroId === hero.id),
-  }));
+    });
+
+    return {
+      hero,
+      score: scores?.[index],
+      timer,
+      coverage: isSpawnWindowOpen(timer, now)
+        ? getHeroMapCoverage(hero, occupancyOf)
+        : undefined,
+      stats: heroStats?.find((statistic) => statistic.heroId === hero.id),
+    };
+  });
 
   const selectedWindowId = () =>
     rows.find((row) => row.hero.id === selectedHero?.id)?.timer?.windowId;
@@ -156,16 +174,17 @@ export const EventDetail = () => {
 
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <EventHeader tab="overview" />
-        {heroes.some(
-          (h) => h.maps.length || h.locations.some((l) => l.maps.length),
-        ) && (
-          <EventAtlas
-            guildId={queryGuildId}
-            eventId={queryEventId}
-            heroes={heroes}
-            world={event.world}
-          />
-        )}
+        <EventGapsLink
+          guildId={queryGuildId}
+          eventId={queryEventId}
+          rows={rows}
+        />
+        <MyEventMaps
+          guildId={queryGuildId}
+          eventId={queryEventId}
+          rows={rows}
+          memberId={currentMember.data?.id}
+        />
         <div className="min-w-0">
           {mapsError && (
             <QueryErrorNotice
