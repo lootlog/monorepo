@@ -243,7 +243,7 @@ export function EventMapList({
 
   return (
     <>
-      <div className="ll:flex ll:shrink-0 ll:h-[31px] ll:items-center ll:gap-1 ll:px-1">
+      <div className="ll:flex ll:shrink-0 ll:h-[31px] ll:mobile:h-11 ll:items-center ll:gap-1 ll:px-1">
         {values.showTime && spawnWindow()} <span className="ll:grow" />
         {filterButton("onlyGaps", gaps)}
         {!automatic && filterButton("onlyMine", personal)}
@@ -256,7 +256,7 @@ export function EventMapList({
       <div
         className={cn(
           grid,
-          "ll:h-[23px] ll:shrink-0 ll:border-y ll:border-border ll:bg-white/5 ll:text-muted-foreground ll:text-[11px]",
+          "ll:h-[23px] ll:mobile:h-10 ll:shrink-0 ll:border-y ll:border-border ll:bg-white/5 ll:text-muted-foreground ll:text-[11px]",
         )}
       >
         {sortButton("map")}

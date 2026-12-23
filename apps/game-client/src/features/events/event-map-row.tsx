@@ -19,7 +19,7 @@ import {
   EventAssignmentActions,
   type AssignmentProps,
 } from "./event-assignment-actions";
-import { revealEventControl } from "./event-scroll";
+import { revealControl } from "@/utils/reveal-control";
 
 const t = getFixedT("events");
 
@@ -288,7 +288,7 @@ export function EventMapRow(props: Props) {
       </div>
       {expanded && (
         <div
-          ref={revealEventControl}
+          ref={revealControl}
           className="ll:space-y-1 ll:px-2 ll:py-1.5 ll:bg-white/5 ll:break-words"
         >
           <strong>

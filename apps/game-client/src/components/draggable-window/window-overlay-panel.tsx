@@ -34,7 +34,7 @@ export const WindowOverlayPanel = ({
       aria-labelledby={titleId}
       onKeyDown={handleKeyDown}
       className={cn(
-        "ll:absolute ll:inset-0 ll:z-20 ll:flex ll:flex-col ll:overflow-hidden ll:bg-black/90",
+        "ll:absolute ll:inset-0 ll:z-20 ll:flex ll:flex-col ll:overflow-hidden ll:bg-black",
         className,
       )}
     >

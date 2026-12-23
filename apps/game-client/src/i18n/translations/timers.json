@@ -132,7 +132,7 @@
     "globalTitle": "Historia timerów",
     "loading": "Ładowanie historii…",
     "loadFailed": "Nie udało się pobrać historii timerów.",
-    "empty": "Ten timer nie ma jeszcze historii.",
+    "empty": "Brak historii timerów.",
     "restore": "Przywróć timer",
     "restoreSuccess": "Przywrócono timer.",
     "restoreFailed": "Nie udało się przywrócić timera.",

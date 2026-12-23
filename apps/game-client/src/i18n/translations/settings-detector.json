@@ -36,7 +36,7 @@
     "characterTitle": "Ta postać",
     "characterAutoSend": {
       "label": "Autowysyłka na tej postaci",
-      "description": "Gdy wyłączysz, ta postać nie wysyła wykrytych potworów do Lootlogów, niezależnie od kolumny „Autowysyłka” poniżej. Działa tylko na postaci, którą teraz grasz. Możesz to też przełączać skrótem z zakładki Skróty klawiszowe."
+      "description": "Gdy wyłączysz, ta postać nie wysyła wykrytych potworów do Lootlogów, niezależnie od kolumny „Autowysyłka” poniżej. Działa tylko na postaci, którą teraz grasz. Możesz to też przełączać skrótem z zakładki Sterowanie."
     },
     "typesTitle": "Które potwory wykrywać",
     "categoryHeader": "Typ",

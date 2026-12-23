@@ -76,7 +76,7 @@ export const ChatTranscriptViewport = ({
             role="list"
             aria-live="off"
             className="ll-chat-message-list ll:flex ll:h-max ll:min-h-full ll:w-full ll:min-w-0 ll:flex-col"
-            style={getChatDensityStyle(fontScalePercent)}
+            style={{ ...getChatDensityStyle(fontScalePercent), minWidth: 0 }}
           >
             {children}
           </ScrollAreaContent>

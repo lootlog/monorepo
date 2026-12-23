@@ -1,4 +1,5 @@
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { revealControl } from "@/utils/reveal-control";
 import { cn } from "cn";
 import { Search, type LucideIcon } from "lucide-react";
 import type { FC, KeyboardEvent } from "react";
@@ -66,6 +67,7 @@ export const SettingsNav: FC<SettingsNavProps> = ({
         {domains.map((domain) => (
           <button
             key={domain.id}
+            ref={domain.id === activeDomainId ? revealControl : undefined}
             type="button"
             aria-label={domain.label}
             title={domain.label}
@@ -92,6 +94,7 @@ export const SettingsNav: FC<SettingsNavProps> = ({
       {domains.map((domain) => (
         <TabsTrigger
           key={domain.id}
+          ref={domain.id === activeDomainId ? revealControl : undefined}
           value={domain.id}
           className="ll:h-auto ll:min-h-8 ll:w-full ll:justify-start ll:gap-2 ll:rounded-sm ll:px-2 ll:py-1 ll:text-start ll:text-[13px]"
         >

@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { useSearchNpcsWithTimerData } from "@lootlog/client/main";
@@ -79,8 +80,7 @@ export const HeroPicker = ({ guildId, world, onClose }: HeroPickerProps) => {
               key={hero.key}
               className="ll:flex ll:min-h-6 ll:items-center ll:gap-1.5"
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={picked.some(({ key }) => key === hero.key)}
                 onChange={(event) =>
                   event.currentTarget.checked

@@ -72,7 +72,7 @@ export function EventPanel({
   const settings =
     sheet === "settings" ? (
       <>
-        <strong>
+        <strong className="ll:block">
           {t("locationContext", { guild: guildName, world: target?.world })}
         </strong>
         {guildPicker}
@@ -153,7 +153,14 @@ export function EventPanel({
           }
         }}
       >
-        {!connected && <div role="status">{t("offline")}</div>}
+        {!connected && (
+          <div
+            role="status"
+            className="ll:shrink-0 ll:px-2 ll:py-1 ll:text-warning"
+          >
+            {t("offline")}
+          </div>
+        )}
         {target ? (
           <>
             {sheet ? (

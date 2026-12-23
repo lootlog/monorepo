@@ -6,7 +6,8 @@ import {
   AccessRequirement,
   createAccessPolicy,
 } from "@lootlog/domain/access-policy";
-import { Button } from "@/components/ui/button";
+import { AsyncContent } from "@/components/async-content";
+import { EmptyState } from "@/components/empty-state";
 import { useAccessibleGuilds } from "@/hooks/api/use-accessible-guilds";
 import { getGuildPermissionsQueryOptions } from "@/hooks/api/guild-permissions-query";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
@@ -92,24 +93,26 @@ export function EventWindows({ open }: { open: boolean }) {
         ? events
         : undefined;
 
-  function status() {
-    if (failure)
-      return (
-        <Button size="xs" onClick={() => void failure.refetch()}>
-          {t("error")} {t("retry")}
-        </Button>
-      );
+  const isLoading =
+    !failure &&
+    (guilds.isPending ||
+      (guild !== undefined &&
+        (permissions.isPending || (read && events.isPending))));
 
-    if (guilds.isPending) return t("loading");
+  const emptyMessage = !guild ? t("noGuild") : t(read ? "noEvent" : "noAccess");
 
-    if (!guild) return t("noGuild");
-
-    if (permissions.isPending) return t("loading");
-
-    if (!read) return t("noAccess");
-
-    return t(events.isPending ? "loading" : "noEvent");
-  }
+  const status = (
+    <AsyncContent
+      error={failure}
+      errorLabel={t("error")}
+      isLoading={isLoading}
+      loadingLabel={t("loading")}
+      onRetry={() => void failure?.refetch()}
+      retryLabel={t("retry")}
+    >
+      <EmptyState description={emptyMessage} />
+    </AsyncContent>
+  );
 
   return (
     <>
@@ -143,7 +146,7 @@ export function EventWindows({ open }: { open: boolean }) {
               onMerge={() => merge(target?.id)}
               guildPicker={guildPicker}
             >
-              {!target && status()}
+              {!target && status}
             </EventPanel>
           );
         })}

@@ -25,6 +25,7 @@ export const WhatsNewSettingsTab = () => {
       <SettingsSection
         controlId="whats-new"
         title={t("settings.whatsNew.title")}
+        contentClassName="ll:px-2"
       >
         {hasFailed ? (
           <>

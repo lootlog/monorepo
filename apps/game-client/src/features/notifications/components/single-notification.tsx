@@ -412,7 +412,7 @@ export const SingleNotification = memo(function SingleNotification({
         <div className="ll:relative ll:flex ll:min-w-0 ll:flex-1 ll:flex-col ll:leading-tight">
           <div className="ll:flex ll:items-baseline ll:gap-1 ll:overflow-hidden">
             <span
-              className="ll:shrink-0 ll:text-[11px] ll:font-semibold"
+              className="ll:max-w-full ll:shrink-0 ll:truncate ll:text-[11px] ll:font-semibold"
               style={{ color: `#${memberColor}` }}
             >
               {senderName}

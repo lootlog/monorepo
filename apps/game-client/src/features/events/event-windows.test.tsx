@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetGuildPermissionsQueryKey,
@@ -19,6 +19,10 @@ import {
   createOnlinePresence,
 } from "@/test/online-players-fixtures";
 import { captureRuntimeMessages } from "@/test/test-runtime-window";
+import { useMobileUiStore } from "@/store/mobile-ui.store";
+import { useSettingsStore } from "@/store/settings.store";
+import { useWindowsStore } from "@/store/windows.store";
+import { Events } from "./events";
 import { EventWindows } from "./event-windows";
 
 const targetRef = {
@@ -117,6 +121,21 @@ it("lets a delegated window manager open a target without a separate event reade
     await screen.findByRole("button", { name: "Otwórz okno respu" }),
   );
   expect(screen.getByRole("button", { name: "Potwierdź" })).toBeDisabled();
+});
+
+it("opens the map list from the mobile menu", async () => {
+  const test = await openEvents([Capability.LOOTLOG_EVENTS_READ]);
+  onTestFinished(() => {
+    useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+    useMobileUiStore.setState(useMobileUiStore.getInitialState(), true);
+  });
+  useSettingsStore.setState({ mobileUiMode: "on" });
+  test.rerender(<Events />);
+  expect(screen.queryByText("Grota")).toBeNull();
+
+  act(() => useWindowsStore.getState().openAndFocus("events"));
+
+  expect(await screen.findByText("Grota")).toBeVisible();
 });
 
 it("keeps the chosen monster on merge without duplicating a second assignment list", async () => {

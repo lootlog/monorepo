@@ -25,8 +25,6 @@ interface SoundFieldInputProps {
   };
 }
 
-const NON_NPC_FIELD_KEYS = new Set(["message"]);
-
 export const SoundFieldInput: FC<SoundFieldInputProps> = ({
   category,
   fieldKey,
@@ -43,13 +41,7 @@ export const SoundFieldInput: FC<SoundFieldInputProps> = ({
   return (
     <SettingsRow
       htmlFor={inputId}
-      label={
-        NON_NPC_FIELD_KEYS.has(fieldKey) ? (
-          label
-        ) : (
-          <NpcTypeChip npcType={fieldKey}>{label}</NpcTypeChip>
-        )
-      }
+      label={<NpcTypeChip npcType={fieldKey}>{label}</NpcTypeChip>}
       description={
         error ? <span className="ll:text-destructive">{error}</span> : undefined
       }

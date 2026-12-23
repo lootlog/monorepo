@@ -29,7 +29,7 @@ export function HeroSightingRefresher({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="ll:inline-flex ll:shrink-0 ll:items-center ll:gap-0.5">
+        <span className="ll:inline-flex ll:shrink-0 ll:items-center ll:gap-1">
           <RefreshCw aria-hidden="true" className="ll:size-2.5 ll:shrink-0" />
           <span className="ll:sr-only">
             {t("refreshedBy", { name: member.displayName })}
