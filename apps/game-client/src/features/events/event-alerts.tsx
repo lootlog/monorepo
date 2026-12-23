@@ -189,9 +189,12 @@ function reportChanges(
     );
 }
 
+const FRESH_MS = 30000;
+
 function reportTime(
   timer: EventTimerResponseDto,
   now: number,
+  lastSeen: number,
   scope: string,
   label: string,
 ) {
@@ -199,13 +202,19 @@ function reportTime(
   const until = Date.parse(timer.maxSpawnTime);
   const id = scope + ":" + (timer.windowId ?? timer.maxSpawnTime);
 
-  for (const [kind, time] of [
-    ["maximum", until],
-    ["opening", from],
-    ["advance", from - 300000],
+  const freshFrom = now - FRESH_MS;
+  const missedFrom = Math.min(lastSeen, freshFrom);
+
+  for (const [kind, time, reportableFrom, missed] of [
+    ["maximum", until, missedFrom, "maximum"],
+    ["opening", from, missedFrom, "openingMissed"],
+    ["advance", from - 300000, freshFrom, "advance"],
   ] as const) {
-    if (now >= time && now - time < 30000) {
-      announce(id + ":" + kind, label + " · " + t(kind));
+    if (now >= time && time > reportableFrom) {
+      announce(
+        id + ":" + kind,
+        label + " · " + t(time > freshFrom ? kind : missed),
+      );
 
       return;
     }
@@ -262,10 +271,12 @@ export function EventAlerts(props: Props) {
 
     previous.current = current;
 
-    if (!prior || now - prior.stamp > 45000) return;
-    reportChanges(scope, label, prior, current);
+    if (!prior) return;
 
-    if (mode === "all" && timer) reportTime(timer, now, scope, label);
+    if (now - prior.stamp <= 45000) reportChanges(scope, label, prior, current);
+
+    if (mode === "all" && timer)
+      reportTime(timer, now, prior.stamp, scope, label);
   }, [
     props,
     maps,
