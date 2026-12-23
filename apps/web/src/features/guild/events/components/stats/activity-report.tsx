@@ -6,14 +6,9 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { Button } from "@lootlog/ui/components/button";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventSelect } from "../shared/event-select";
-import {
-  exportActivity,
-  reportViews,
-  type ReportView,
-} from "../../utils/activity-projection";
+import { reportViews, type ReportView } from "../../utils/activity-projection";
 import { ActivityMembers } from "./activity-members";
 import { ActivityLocations } from "./activity-locations";
 import { CoverageGrid } from "./coverage-grid";
@@ -21,10 +16,9 @@ import { CoverageGrid } from "./coverage-grid";
 type Props = {
   params: GetEventActivityReportPathParameters;
   query: GetEventActivityReportParams;
-  target?: string;
 };
 
-export function ActivityReport({ params, query, target }: Props) {
+export function ActivityReport({ params, query }: Props) {
   const { t } = useTranslation();
   const [chosenView, setView] = useState<ReportView>();
   const result = useGetEventActivityReport(params, query);
@@ -52,16 +46,6 @@ export function ActivityReport({ params, query, target }: Props) {
       id="statistics-activity-report"
       title={t("events.contributions.title")}
       tiled
-      trailing={
-        <Button
-          variant="chip"
-          size="sm"
-          disabled={!report[view].length}
-          onClick={() => exportActivity(report, view, t, { ...query, target })}
-        >
-          {t("events.contributions.periodCsv")}
-        </Button>
-      }
     >
       <div className="grid min-w-0 gap-3 p-3 text-sm sm:px-4">
         <div className="flex items-center gap-3 flex-wrap">

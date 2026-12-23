@@ -3,14 +3,9 @@ import { EventRankingRowsSkeleton } from "./components/ranking/event-ranking-row
 import { ResultsSurface } from "@/components/common/results-surface";
 import { PeriodFilter } from "./components/shared/period-filter";
 import { useRankingScope } from "./hooks/use-ranking-scope";
-import { Button } from "@lootlog/ui/components/button";
 import { EventSelect } from "./components/shared/event-select";
-import { downloadEventCsv } from "./utils/event-csv";
 import { getEventOperationPolicy, canAdjustPoints } from "./utils/event-access";
-import {
-  getRankingSelection,
-  sortRankings,
-} from "./components/ranking/event-ranking-selection";
+import { getRankingSelection } from "./components/ranking/event-ranking-selection";
 import { EventLoadError } from "./components/event-load-error";
 import { EventRankingSkeleton } from "./event-ranking-skeleton";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -109,28 +104,6 @@ export const EventRankingPage = () => {
     selectedHeroName,
   );
 
-  const exportRows = () =>
-    downloadEventCsv("ranking", [
-      [
-        t("events.ranking.player"),
-        t("events.kills.monster"),
-        ...metrics.map((key) => t(`events.period.${key}`)),
-        t("events.period.label"),
-        t("events.statistics.rangeFrom"),
-        t("events.statistics.rangeTo"),
-      ],
-      ...sortRankings(filteredRankings, metric).map((row) => [
-        row.member.name,
-        row.heroNpcName,
-        row.totalPoints,
-        row.totalKills,
-        row.totalTimeSeconds,
-        t("events.period." + scope.period),
-        bounds?.from,
-        bounds?.to,
-      ]),
-    ]);
-
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EventParticipationConfirmationDialog
@@ -165,14 +138,6 @@ export const EventRankingPage = () => {
                 describe={(value) => t(`events.period.${value}`)}
                 onChange={setMetric}
               />
-              <Button
-                variant="chip"
-                size="lg"
-                disabled={!filteredRankings.length || Boolean(rankingError)}
-                onClick={exportRows}
-              >
-                {t("events.statistics.csv")}
-              </Button>
             </>
           }
           scrollResetKey={JSON.stringify([

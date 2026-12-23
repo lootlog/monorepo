@@ -20,7 +20,6 @@ import { formatDuration } from "@/utils/date/format-duration";
 import { HeroTabs } from "../shared/hero-tabs";
 import { PeriodFilter } from "../shared/period-filter";
 import { useRankingScope } from "../../hooks/use-ranking-scope";
-import { downloadEventCsv } from "../../utils/event-csv";
 import { formatPoints } from "../../utils/format-points";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
@@ -49,30 +48,6 @@ export function PeriodActivity({
 
   const current = periodResults(ranking.data ?? [], selected?.npcName);
   const { rows } = current;
-
-  const exportRows = () =>
-    downloadEventCsv("activity", [
-      [
-        t("events.ranking.player"),
-        t("events.period.totalPoints"),
-        t("events.statistics.seconds"),
-        t("events.statistics.shifts"),
-        t("events.kills.monster"),
-        t("events.period.label"),
-        t("events.statistics.rangeFrom"),
-        t("events.statistics.rangeTo"),
-      ],
-      ...rows.map((row) => [
-        row.name,
-        row.points,
-        row.seconds,
-        row.shifts,
-        selected?.npcName ?? t("events.statistics.allHeroes"),
-        t("events.period." + scope.period),
-        scope.bounds?.from,
-        scope.bounds?.to,
-      ]),
-    ]);
 
   return (
     <div className="min-w-0">
@@ -164,7 +139,6 @@ export function PeriodActivity({
       </BandSection>
       <ActivityReport
         params={routeParams}
-        target={selected?.npcName}
         query={{ heroId, ...scope.bounds }}
       />
       {rows.length > 0 && !ranking.error && (
@@ -172,11 +146,6 @@ export function PeriodActivity({
           id="statistics-players"
           title={t("events.statistics.players")}
           tiled
-          trailing={
-            <Button variant="chip" size="sm" onClick={exportRows}>
-              {t("events.statistics.csv")}
-            </Button>
-          }
         >
           {(expanded ? rows : rows.slice(0, 5)).map((row) => (
             <div
