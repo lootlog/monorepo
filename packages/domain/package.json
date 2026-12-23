@@ -15,6 +15,7 @@
     "./discord-avatar": "./src/discord-avatar.ts",
     "./elastic-level": "./src/elastic-level.ts",
     "./event-ranking-period": "./src/event-ranking-period.ts",
+    "./event-errors": "./src/event-errors.ts",
     "./event-map-assignment": "./src/event-map-assignment.ts",
     "./event-hero-visibility": "./src/event-hero-visibility.ts",
     "./hero-run-rows": "./src/hero-run-rows.ts",

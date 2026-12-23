@@ -25,6 +25,7 @@ interface LocationSectionProps {
   assignmentDisabled: boolean;
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
+  assignmentCap?: number;
   windowStatus: WindowStatus;
   now: number;
   occupancyOf: ReadMapOccupancy;
@@ -50,6 +51,7 @@ export const LocationSection = ({
   assignmentDisabled,
   assignmentEnabledAt = null,
   assignmentDisabledMessage,
+  assignmentCap,
   windowStatus,
   now,
   occupancyOf,
@@ -96,6 +98,7 @@ export const LocationSection = ({
       assignmentDisabled={assignmentDisabled}
       assignmentEnabledAt={assignmentEnabledAt}
       assignmentDisabledMessage={assignmentDisabledMessage}
+      assignmentCap={assignmentCap}
       onSelfAssignClick={onSelfAssignClick}
       onSelfUnassignClick={onSelfUnassignClick}
       onManageClick={onManageClick}

@@ -6,7 +6,9 @@ import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { ScoringRulesEditor } from "../scoring/scoring-rules-editor";
 
 import type { EventHeroNpc } from "@/lib/api/event-types";
+import { hasValidScoringNumbers } from "../../utils/scoring-number-validation";
 import { getTargetPolicy, toTargetRequest } from "../../utils/target-policy";
+import { HeroIdentityFields, type HeroIdentity } from "./hero-identity-fields";
 import { TargetFields } from "./target-fields";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -14,7 +16,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Dialog } from "@lootlog/ui/components/dialog";
-import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Swords, Plus, Pencil, Info } from "lucide-react";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -32,10 +33,12 @@ interface HeroManageDialogProps {
   windowId?: string | null | undefined;
 }
 
-interface FormData {
-  npcId: string;
-  npcName: string;
-}
+const toHeroIdentity = (
+  hero: EventHeroNpc | null | undefined,
+): HeroIdentity => ({
+  npcId: hero?.npcId?.toString() ?? "",
+  npcName: hero?.npcName ?? "",
+});
 
 export const HeroManageDialog = ({
   open,
@@ -55,8 +58,6 @@ export const HeroManageDialog = ({
 
   const [policy, setPolicy] = useState(() => getTargetPolicy(hero));
   const queryClient = useQueryClient();
-  const npcIdInputId = useId();
-  const npcNameInputId = useId();
   const overrideId = useId();
 
   const [approvedWindow, setApprovedWindow] = useState<string | null>(null);
@@ -82,14 +83,15 @@ export const HeroManageDialog = ({
   const isEditing = !!hero;
   const isPending = addHero.isPending || updateHero.isPending;
 
-  const { register, handleSubmit } = useForm<FormData>({
-    defaultValues: {
-      npcId: hero?.npcId?.toString() ?? "",
-      npcName: hero?.npcName ?? "",
-    },
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<HeroIdentity>({
+    defaultValues: toHeroIdentity(hero),
   });
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: HeroIdentity) => {
     const configuration = {
       ...toTargetRequest(policy, canScore),
       ...(canScore && { scoringRules: override ? rules : null }),
@@ -98,7 +100,7 @@ export const HeroManageDialog = ({
     };
 
     try {
-      if (isEditing && hero) {
+      if (hero) {
         await updateHero.mutateAsync({
           pathParams: {
             guildId,
@@ -150,7 +152,7 @@ export const HeroManageDialog = ({
         <IconDialogHeader
           icon={Swords}
           title={isEditing ? t("events.heroes.edit") : t("events.heroes.add")}
-          description={isEditing ? hero?.npcName : undefined}
+          description={hero?.npcName}
         />
 
         <form
@@ -158,30 +160,11 @@ export const HeroManageDialog = ({
           onSubmit={handleSubmit(onSubmit)}
           className="min-h-0 overflow-y-auto p-5 space-y-4"
         >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor={npcIdInputId}>
-                {t("events.createDialog.heroIdLabel")}
-              </Label>
-              <Input
-                id={npcIdInputId}
-                type="number"
-                placeholder={t("events.createDialog.heroIdPlaceholder")}
-                {...register("npcId")}
-                className="font-mono"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={npcNameInputId}>
-                {t("events.createDialog.heroNameLabel")}
-              </Label>
-              <Input
-                id={npcNameInputId}
-                placeholder={t("events.createDialog.heroNamePlaceholder")}
-                {...register("npcName", { required: true })}
-              />
-            </div>
-          </div>
+          <HeroIdentityFields
+            register={register}
+            errors={errors}
+            idRequired={Boolean(hero?.npcId)}
+          />
 
           <TargetFields
             value={policy}
@@ -248,6 +231,9 @@ export const HeroManageDialog = ({
             isEditing ? t("common.save") : t("events.createDialog.addHero")
           }
           isPending={isPending}
+          confirmDisabled={
+            canScore && override && !hasValidScoringNumbers(rules)
+          }
           onCancel={() => onOpenChange(false)}
         />
       </ScrollableDialogContent>

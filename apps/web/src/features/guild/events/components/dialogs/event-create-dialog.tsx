@@ -97,9 +97,11 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
               setValues((current) => ({
                 ...createEventDraft(),
                 kind: current.kind,
-                name: current.name,
-                world: current.world,
                 ...configuration,
+                name: current.name.trim()
+                  ? current.name
+                  : (configuration?.name ?? ""),
+                world: current.world ?? configuration?.world,
                 startsAt: current.startsAt,
                 endsAt: current.endsAt,
               }))

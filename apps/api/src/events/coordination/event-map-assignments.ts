@@ -39,19 +39,8 @@ import {
 } from "@lootlog/protocol/http/errors";
 import type { EventTimersPort } from "#src/events/respawn/event-timers.port";
 import { getEventHeroNpcId } from "@lootlog/domain/npc-identity";
-import {
-  getMapAssignmentAvailability,
-  type MapAssignmentAvailability,
-} from "@lootlog/domain/event-map-assignment";
-
-const assignmentErrors: Record<
-  Extract<MapAssignmentAvailability, { allowed: false }>["reason"],
-  string
-> = {
-  NO_TIMER: "Cannot assign members without an active respawn window",
-  OVERDUE: "Cannot assign members after the respawn window is overdue",
-  TOO_EARLY: "Cannot assign members before the assignment window opens",
-};
+import { EVENT_ERRORS } from "@lootlog/domain/event-errors";
+import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
 
 interface EventAssignmentPublisher {
   readonly publish: <
@@ -401,7 +390,7 @@ export const makeEventMapAssignments = (
 
       if (!availability.allowed)
         return yield* new InvalidRequestError(
-          assignmentErrors[availability.reason],
+          EVENT_ERRORS[availability.reason],
         );
       const cap = scoped.event.mapAssignmentCap;
 
@@ -461,7 +450,7 @@ export const makeEventMapAssignments = (
       );
 
       if (result === "full")
-        return yield* new InvalidRequestError("Map assignment limit reached");
+        return yield* new InvalidRequestError(EVENT_ERRORS.MAP_FULL);
 
       if (result === "assigned")
         yield* requestPresenceCheck(guild.id, scoped.event.world, scoped.map);

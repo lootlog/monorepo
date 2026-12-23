@@ -12,10 +12,12 @@ const renderActions = ({
   canManage,
   canDeleteEvent,
   pinnedAfterEnd = false,
+  upcoming = false,
 }: {
   canManage: boolean;
   canDeleteEvent: boolean;
   pinnedAfterEnd?: boolean;
+  upcoming?: boolean;
 }) => {
   const handlers = {
     togglePin: vi.fn(),
@@ -36,7 +38,8 @@ const renderActions = ({
       isPinPending={() => false}
       eventIsPinned={pinnedAfterEnd}
       pinActionLabel={pinnedAfterEnd ? "events.unpinEvent" : "events.pinEvent"}
-      isEventActive={!pinnedAfterEnd}
+      isEventActive={!pinnedAfterEnd && !upcoming}
+      isEventEnded={pinnedAfterEnd}
       canManage={canManage}
       canDeleteEvent={canDeleteEvent}
       isUpdatePending={false}
@@ -89,6 +92,18 @@ describe("EventHeaderActions", () => {
       await screen.findByRole("menuitem", { name: "events.delete" }),
     );
     expect(handlers.setDeleteDialogOpen).toHaveBeenCalledWith(true);
+  });
+
+  it("offers neither ending nor resuming an event that has not started", async () => {
+    renderActions({ canManage: true, canDeleteEvent: false, upcoming: true });
+    fireEvent.click(
+      screen.getByRole("button", { name: "events.header.manage" }),
+    );
+    await screen.findByRole("menuitem", { name: "events.editButton" });
+    expect(screen.queryByRole("menuitem", { name: "events.end" })).toBeNull();
+    expect(
+      screen.queryByRole("menuitem", { name: "events.resume" }),
+    ).toBeNull();
   });
 
   it("lets a manager edit and end without granting deletion", async () => {

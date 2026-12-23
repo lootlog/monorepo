@@ -36,18 +36,25 @@ const createMap = (assignedToCurrentMember: boolean): EventMap => ({
 
 const renderMapCard = ({
   assignedToCurrentMember = false,
+  assignedMembers,
   assignmentDisabled = false,
+  assignmentCap,
   canJoin = true,
   onSelfAssignClick = vi.fn(async () => []),
   onSelfUnassignClick = vi.fn(async () => []),
 }: {
   assignedToCurrentMember?: boolean;
+  assignedMembers?: EventMap["assignedMembers"];
   assignmentDisabled?: boolean;
+  assignmentCap?: number;
   canJoin?: boolean;
   onSelfAssignClick?: (mapId: string) => Promise<readonly string[]>;
   onSelfUnassignClick?: (mapId: string) => Promise<readonly string[]>;
 } = {}) => {
-  const map = createMap(assignedToCurrentMember);
+  const map = {
+    ...createMap(assignedToCurrentMember),
+    ...(assignedMembers && { assignedMembers }),
+  };
 
   render(
     <MapCard
@@ -59,6 +66,7 @@ const renderMapCard = ({
       currentMemberId={8112}
       presenceData={new Map()}
       assignmentDisabled={assignmentDisabled}
+      assignmentCap={assignmentCap}
       onSelfAssignClick={onSelfAssignClick}
       onSelfUnassignClick={onSelfUnassignClick}
       windowStatus="OPEN"
@@ -137,6 +145,29 @@ describe("MapCard interactions", () => {
     fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
 
     expect(onSelfAssignClick).not.toHaveBeenCalled();
+  });
+
+  it("blocks signing up for a full map but still lets its guard leave after signups close", () => {
+    const guard = { id: 1, userId: "other", name: "Kora", avatar: null };
+    const onSelfAssignClick = vi.fn(async () => []);
+    renderMapCard({
+      assignedMembers: [guard],
+      assignmentCap: 1,
+      onSelfAssignClick,
+    });
+    fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
+    expect(onSelfAssignClick).not.toHaveBeenCalled();
+    cleanup();
+
+    const onSelfUnassignClick = vi.fn(async () => []);
+    renderMapCard({
+      assignedToCurrentMember: true,
+      assignmentCap: 1,
+      assignmentDisabled: true,
+      onSelfUnassignClick,
+    });
+    fireEvent.doubleClick(screen.getByText("Sala Mroźnych Szeptów"));
+    expect(onSelfUnassignClick).toHaveBeenCalledWith("map-1");
   });
 
   it("does not trigger the row action by double-clicking an action icon", () => {

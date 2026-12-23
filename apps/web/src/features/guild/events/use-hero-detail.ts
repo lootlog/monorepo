@@ -43,6 +43,7 @@ import {
   canSettleWindows,
   canManageAssignments,
 } from "./utils/event-access";
+import { EVENT_ERROR_KEYS, getEventErrorKey } from "./utils/event-error";
 import { getEventStatusAtTimestamp } from "./utils/event-activity";
 import { findEventHeroTimer } from "./utils/find-event-hero-timer";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
@@ -110,18 +111,6 @@ const getRespawnActionView = (
   Icon: hasTimer ? ClipboardCheck : Timer,
 });
 
-const SETTLEMENT_ERROR_KEYS = {
-  "Invalid settlement time": "events.respawn.settlementTimeError",
-  "Window no longer open": "events.respawn.settlementClosedError",
-  "Manual settlement disabled for this outcome":
-    "events.respawn.settlementPolicyError",
-} as const;
-
-const getSettlementErrorKey = (message: string) =>
-  Object.entries(SETTLEMENT_ERROR_KEYS).find(([reason]) =>
-    message.includes(reason),
-  )?.[1] ?? "events.respawn.closeError";
-
 const canLoadHeroTimers = (
   hasEventRouteParams: boolean,
   world: string | null | undefined,
@@ -147,7 +136,7 @@ function assertDefined<Value>(
 const getAssignmentDisabledMessage = (
   reason: ReturnType<typeof getMapAssignmentAvailability>["reason"],
   t: ReturnType<typeof useTranslation>["t"],
-) => (reason === "OVERDUE" ? t("events.maps.assignmentDisabledOverdue") : null);
+) => reason && t(EVENT_ERROR_KEYS[reason]);
 
 const getHeroDetailRouteQuery = (
   guildId: string | undefined,
@@ -431,13 +420,7 @@ export const useHeroDetail = () => {
     );
 
     if (!availability.allowed) {
-      const assignmentErrorCandidate = getAssignmentDisabledMessage(
-        availability.reason,
-        t,
-      );
-
-      const assignmentErrorFallback = t("events.maps.assignError");
-      toast.error(assignmentErrorCandidate ?? assignmentErrorFallback);
+      toast.error(t(EVENT_ERROR_KEYS[availability.reason]));
 
       return;
     }
@@ -456,8 +439,15 @@ export const useHeroDetail = () => {
         },
       });
       toast.success(t("events.maps.assignSuccess"));
-    } catch {
-      toast.error(t("events.maps.assignError"));
+    } catch (error) {
+      toast.error(
+        t(
+          getEventErrorKey(
+            getApiErrorMessage(error),
+            "events.maps.assignError",
+          ),
+        ),
+      );
     }
 
     setPendingAssignmentCount((count) => count - 1);
@@ -525,7 +515,14 @@ export const useHeroDetail = () => {
       toast.success(t("events.respawn.closeSuccess"));
       setSelectedWindow(undefined);
     } catch (error) {
-      toast.error(t(getSettlementErrorKey(getApiErrorMessage(error) ?? "")));
+      toast.error(
+        t(
+          getEventErrorKey(
+            getApiErrorMessage(error),
+            "events.respawn.closeError",
+          ),
+        ),
+      );
       throw error;
     }
   };
@@ -547,7 +544,14 @@ export const useHeroDetail = () => {
       toast.success(t("events.respawn.openSuccess"));
       setOpenWindowOpen(false);
     } catch (error) {
-      toast.error(t("events.respawn.openError"));
+      toast.error(
+        t(
+          getEventErrorKey(
+            getApiErrorMessage(error),
+            "events.respawn.openError",
+          ),
+        ),
+      );
       throw error;
     }
   };

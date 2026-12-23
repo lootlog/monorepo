@@ -1,12 +1,54 @@
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
+import type { TFunction } from "i18next";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
+import type { EventHeroNpc } from "@/lib/api/event-types";
+import { formatPoints } from "./utils/format-points";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { BookOpen, Scale } from "lucide-react";
 import { ScoringRulesOverview } from "./components/stats/scoring-rules-overview";
 import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
 import { EventHeader } from "./components/header/event-header";
 import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+
+const getHeroRules = (
+  hero: EventHeroNpc,
+  t: TFunction,
+): Array<[label: string, value: string]> => {
+  const automatic = hero.guardMode === "AUTOMATIC";
+
+  return [
+    [
+      t("events.guard.guardMode"),
+      t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`),
+    ],
+    [
+      t("events.guard.pointsMultiplier"),
+      `×${formatPoints(hero.pointsMultiplier ?? 1)}`,
+    ],
+    [
+      t("events.guard.firstSpawnPoints"),
+      hero.firstSpawnPoints === null || hero.firstSpawnPoints === undefined
+        ? t("events.guard.standard")
+        : formatPoints(hero.firstSpawnPoints),
+    ],
+    [
+      t("events.guard.firstSpawnEligibility"),
+      t(
+        `events.guard.eligible.${automatic ? "ON_MAP" : (hero.firstSpawnEligibility ?? "ASSIGNED")}`,
+      ),
+    ],
+    ...(automatic
+      ? []
+      : [
+          [
+            t("events.guard.rollover"),
+            t(`events.guard.${hero.rollover ?? "CLEAR"}`),
+          ] satisfies [string, string],
+        ]),
+  ];
+};
 
 export function EventRulesPage() {
   const { t } = useTranslation();
@@ -57,24 +99,14 @@ export function EventRulesPage() {
             {event.heroNpcs.map(activeEventTarget).map((hero) => (
               <div key={hero.id} className="space-y-2 py-4">
                 <h2 className="font-semibold">{hero.npcName}</h2>
-                <p className="text-sm">
-                  {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)} ·{" "}
-                  {t("events.guard.pointsMultiplier")} ×
-                  {hero.pointsMultiplier ?? 1} ·{" "}
-                  {t("events.guard.firstSpawnPoints")}{" "}
-                  {hero.firstSpawnPoints ?? t("events.guard.standard")} ·{" "}
-                  {t("events.guard.firstSpawnEligibility")} ·{" "}
-                  {t(
-                    "events.guard.eligible." +
-                      (hero.guardMode === "AUTOMATIC"
-                        ? "ON_MAP"
-                        : (hero.firstSpawnEligibility ?? "ASSIGNED")),
-                  )}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t("events.guard.rollover")} ·{" "}
-                  {t("events.guard." + (hero.rollover ?? "CLEAR"))}
-                </p>
+                <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+                  {getHeroRules(hero, t).map(([label, value]) => (
+                    <Fragment key={label}>
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd>{value}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
                 {hero.scoringRules ? (
                   <ScoringRulesOverview
                     scoringRules={normalizeEventScoringRules(hero.scoringRules)}

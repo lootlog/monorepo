@@ -7,20 +7,24 @@ W jednym evencie możesz obstawić herosów eventowych, zwykłych herosów,
 tytanów i elity II. Dla każdego potwora wybierasz mapy i sposób liczenia
 czasu. Ten sam potwór może mieć osobne obstawy w kilku eventach.
 
-Na liście aktywnych eventów sprawdzisz liczbę otwartych okien, map z luką
-w obstawie i zapisanych graczy. Twoje miejsce w rankingu obejmuje cały
+Na liście aktywnych eventów sprawdzisz, ile okien respu właśnie trwa, ile map
+jest pustych i ilu graczy się zapisało. Twoje miejsce w rankingu obejmuje cały
 event i potwory, które widzisz. Zapis na kilka map liczy się tu jako jedna osoba.
 
 Event ma cztery zakładki: **Przegląd**, **Obstawa**, **Ranking** i
-**Historia**. Na górze **Przeglądu** widzisz **Moje mapy** z końcem okna
-i przyciskiem **Wypisz ze wszystkich**. Gdy w otwartym oknie są puste mapy,
+**Historia**. Na górze **Przeglądu** widzisz **Moje mapy** z odliczaniem
+i przyciskiem **Wypisz ze wszystkich**. Gdy w trakcie respu są puste mapy,
 zobaczysz też ich liczbę. Kliknij ją, żeby przejść do **Obstawy** z włączonym
 filtrem **Puste**.
+
+Odliczanie przy potworze mówi wprost, do czego odlicza: **min za** do
+minimalnego respu, **max za** do maksymalnego, a **po max** pokazuje, ile minęło
+od maksymalnego respu.
 
 Każda mapa ma jeden z trzech stanów:
 
 - **Obstawiona**: ktoś teraz na niej stoi.
-- **Sprawdzana**: nikt na niej nie stoi, ale ktoś był tam niedawno.
+- **Sprawdzona**: nikt na niej nie stoi, ale ktoś był tam niedawno.
 - **Pusta**: nikt jej nie pilnuje i nikt ostatnio nie zajrzał.
 
 ## Przygotuj event
@@ -66,7 +70,7 @@ potrzebujesz też dostępu do timerów tego typu potwora.
 ### Użyj ustawień ponownie
 
 Przy tworzeniu eventu wybierz w polu **Zacznij od** szablon lub wcześniejszy
-event. Kopia zachowuje widoczne potwory, mapy i kolejność grup. Zaczynasz bez zapisów graczy i wyników. Do skopiowania punktacji
+event. Kopia zachowuje widoczne potwory, mapy i kolejność lokacji. Nazwa i świat, które już wpiszesz, zostają bez zmian. Zaczynasz bez zapisów graczy i wyników. Do skopiowania punktacji
 i regulaminu potrzebujesz uprawnienia do edycji punktacji.
 
 Żeby przygotować szablon, otwórz event i w jego menu wybierz **Zapisz jako
@@ -76,11 +80,11 @@ Usunięcie oznaczenia `[Szablon]` z nazwy zmienia szablon w zwykły szkic.
 
 ## Wybierz sposób obstawy
 
-| Sposób           | Co daje czas do punktacji                           |
-| ---------------- | --------------------------------------------------- |
-| Zapis            | Czas przypisania do mapy                            |
-| Zapis i obecność | Część zapisu spędzona aktywnie na właściwej mapie   |
-| Automatyczny     | Aktywna obecność na mapie w oknie respu, bez zapisu |
+| Za co liczy się czas              | Co daje czas do punktacji                         |
+| --------------------------------- | ------------------------------------------------- |
+| Za sam zapis na mapę              | Cały czas, gdy jesteś zapisany na mapę            |
+| Za zapis i obecność na mapie      | Część zapisu spędzona aktywnie na właściwej mapie |
+| Za obecność na mapie, bez zapisów | Aktywna obecność na mapie w oknie respu           |
 
 W trybach wymagających obecności włącz jej udostępnianie właściwej
 organizacji. AFK przerywa naliczanie. Krótkie rozłączenie można zaliczyć po
@@ -98,8 +102,11 @@ jednym przyciskiem **Zapisz się**. Tak samo wypiszesz się z wielu map naraz.
 Gdy ktoś zajmie mapę przed Tobą, zostanie ona zaznaczona, a pozostałe zapisy
 się udadzą.
 
-Gdy potrzebujesz zmiany, poproś o zastępstwo lub wskaż osobę. Do przyjęcia
-prośby mapa zostaje u Ciebie. Możesz anulować prośbę. Po rozliczeniu zapisy
+Gdy nie możesz się zapisać, najedź na przycisk zapisu. Zobaczysz, czy zapisy
+jeszcze nie ruszyły, na mapie jest komplet, czy minął już maksymalny resp.
+
+Gdy potrzebujesz zmiany, poproś o zmianę lub wskaż osobę. Do przyjęcia
+prośby mapa zostaje u Ciebie. Możesz wycofać prośbę. Po rozliczeniu zapisy
 znikają, przechodzą na kolejne okno albo wymagają ponownego potwierdzenia,
 zależnie od ustawień potwora.
 
@@ -111,12 +118,13 @@ Wybierz **Połącz okna** w tym, które chcesz zostawić. Na telefonie
 przełączaj potwory w jednym panelu.
 
 Wiersz mapy pokazuje obstawę i czas od ostatniej wizyty. Kliknij **Zapisz**,
-żeby objąć dyżur. W **Opcjach** możesz poprosić o zmianę, wskazać osobę
+żeby obstawić mapę. Gdy zapisy jeszcze nie ruszyły, nad listą zobaczysz, od
+kiedy będą otwarte. W **Opcjach** możesz poprosić o zmianę, wskazać osobę
 lub się wypisać. W trybie automatycznym nie trzeba się zapisywać.
 
 - **Moje** pokazuje Twoje zapisy na wybranego potwora.
 - **Bez obstawy** pokazuje wolne mapy i potwierdzone luki, np. gdy jedyny
-  zapisany gracz jest AFK. Pomija mapy, na których ktoś był niedawno.
+  zapisany gracz jest AFK. Przed minimalnym respem pokazuje tylko mapy bez zapisu. Pomija mapy, na których ktoś był niedawno.
   Brak danych o obecności nie oznacza wolnej mapy.
 - Kliknij **Wizyta**, żeby zacząć od najdawniej odwiedzonych map.
   Ponowne kliknięcie przywraca domyślną kolejność.
@@ -148,23 +156,24 @@ nagrodzie za zapis osoba zapisana o 11.23 dostaje tyle samo co osoba
 zapisana poprzedniego dnia. Zapis po biciu nie daje tej nagrody.
 Kolejne respy rozliczają się według zwykłych reguł.
 
-## Gdy minął maksymalny czas respu
+## Gdy minął maksymalny resp
 
 Dla okna 13.00–16.00 nawet przy późniejszym wykryciu bicia czas liczy się
 najwyżej do 16.00. Po przekroczeniu ustawionej tolerancji sprawdź poprzednie
 okno osobno. Sam upływ czasu nie potwierdza bicia.
 
-- Zresetuj pomyłkowo otwarte okno bez punktów.
+- Pomyłkowo otwarte okno anuluj przyciskiem **Anuluj okno respu**. Nikt nie
+  dostanie punktów.
 - Jeżeli przeciwnicy zabili potwora i brakuje potwierdzenia, możesz rozliczyć
   samą obstawę. Podaj powód. Taki wpis nie zwiększa liczby bić.
-- Przed maksymalnym czasem respu okno rozliczysz tylko jako bicie. Czas
+- Przed maksymalnym respem okno rozliczysz tylko jako bicie. Czas
   bicia musi mieścić się między początkiem okna a chwilą obecną.
 - Rozliczenie z punktami wymaga oddzielnego uprawnienia. Zmiana wspólnego
   [timera](/timers#timery-i-okna-eventów) wpływa też na osoby poza eventem.
 
-W ustawieniach potwora wybierasz, czy po maksymalnym czasie zachować
-obstawę, wyczyścić zapisy i umożliwić dalsze zapisy bez punktów czy
-kierować każde spóźnione bicie do weryfikacji. Możesz ograniczyć ręczne
+W ustawieniach potwora wybierasz, czy po maksymalnym respie zostawić
+zapisy, wypisać wszystkich i pozwolić na dalsze zapisy bez punktów, czy
+zostawić każde spóźnione bicie organizatorowi do rozliczenia. Możesz ograniczyć ręczne
 rozliczenia do samej obstawy lub potwierdzonych bić.
 
 ## Punkty i ranking
@@ -174,7 +183,7 @@ W zakładce **Historia** przełącz widok na **Statystyki**, wybierz potwora
 i okres. **Rozkład bić** pokazuje
 potwierdzone bicia według czasu w Polsce. Wczytuj starsze rozliczenia,
 dopóki widzisz komunikat o niepełnej próbie. Odstępy między biciami
-dotyczą kolejnych potwierdzonych bić tego samego potwora. Dyżur bez
+dotyczą kolejnych potwierdzonych bić tego samego potwora. Obstawa bez
 bicia przerywa serię. Podsumowanie poniżej obejmuje cały event.
 
 Jeśli masz dostęp do łupów, na stronie eventu i potwora zobaczysz łupy
@@ -187,14 +196,14 @@ a w podsumowaniu eventu tylko raz.
 
 W sekcji **Obstawa w wybranym okresie** zmień zestawienie, żeby sprawdzić:
 
-- **Udział graczy** pokazuje m.in. zaliczony czas, nocne dyżury,
-  potwierdzone walki, znalezienia i przyjęte zastępstwa. Noc obejmuje
+- **Udział graczy** pokazuje m.in. zaliczony czas, nocną obstawę,
+  potwierdzone walki, znalezienia i przejęte mapy. Noc obejmuje
   godziny od 22 do 6 w Polsce. Seria oznacza kolejne dni z rozliczeniem.
-- **Wyniki okien** rozdzielają bicia, dyżury bez bicia, anulowane okna
-  i okna do weryfikacji. Dla ostatnich dwóch obowiązuje data otwarcia.
+- **Wyniki okien** rozdzielają bicia, obstawy bez bicia, anulowane okna
+  i okna do rozliczenia. Dla ostatnich dwóch obowiązuje data otwarcia.
 - **Przerwy na mapach** rozróżniają brak zapisów i brak obecności
   zapisanych graczy. Kliknij mapę, by przejść do najdłuższej przerwy.
-- **Pokrycie godzinowe** pokazuje, przez jaką część czasu na mapach
+- **Obstawa według godzin** pokazuje, przez jaką część czasu na mapach
   były aktywne postacie. Wybierz godzinę, żeby sprawdzić czas obserwacji.
 
 Starsze rozliczenia mogą zawierać tylko sumy. Sprawdź liczbę okien
@@ -220,46 +229,46 @@ lub korektami punktów. Na Discordzie użyj
   Korekta zmienia ranking. Najpierw sprawdź historię bicia i reguły eventu.
 </Callout>
 
-## Reguły obstawki
+## Reguły obstawy
 
 Reguły punktacji ustawiasz w edycji eventu.
 
 - Reguły są sprawdzane od góry do dołu. **Podstawę** ustawia ostatnia
   spełniona reguła, a **bonusy** się sumują. Wyższą podstawę umieść niżej niż
   niższą. Kolejność zmienisz strzałkami.
-- Okno obstawki zaczyna się w minimalnym czasie respawnu i kończy w chwili
-  bicia, najpóźniej w maksymalnym czasie respu. Ta sama osoba na kilku mapach to jeden uczestnik, a jej czas nie
+- Okno respu zaczyna się w minimalnym respie i kończy w chwili
+  bicia, najpóźniej w maksymalnym respie. Ta sama osoba na kilku mapach to jeden uczestnik, a jej czas nie
   liczy się podwójnie.
 - Nakładające się części kolejnych okien liczą się raz. Przedział godzin może
-  przechodzić przez północ. Dla 22:00–06:00 respawn od 01:00 do 03:00 ma
+  przechodzić przez północ. Dla 22:00–06:00 resp od 01:00 do 03:00 ma
   pokrycie 100%. Godziny są w strefie czasowej z reguł.
 
 Najczęstsze warunki:
 
-- **Dołączył od początku respawnu** sprawdza moment pierwszego dołączenia w
+- **Dołączył od początku respu** sprawdza moment pierwszego dołączenia w
   oknie. Dopuszczalne spóźnienie wpisujesz w minutach i sekundach, 0 to brak
-  tolerancji. Długość obstawki sprawdź osobnym warunkiem, np. „% respawnu
+  tolerancji. Długość obstawy sprawdź osobnym warunkiem, np. „% respu
   obstawionego co najmniej 90%”.
 - **Wielkość grupy** liczy osoby razem z ocenianym graczem. Może uwzględniać wszystkich w
   oknie, obecnych przy biciu, z wymaganym udziałem w całym oknie albo
   liczebność zmieniającą się w czasie. Ostatni sposób sprawdza, jaki procent
-  obstawki gracz spędził solo lub w grupie danej wielkości.
+  obstawy gracz spędził solo lub w grupie danej wielkości.
 
 Gotowy zestaw **Solo, mała grupa i zwykła podstawa** z menu szablonów ustawia
 reguły 0,5 / 1 / 2 / 3 pkt we właściwej kolejności. **Symulator** pozwala
 ułożyć obecność kilku osób na osi czasu i sprawdzić wynik każdej.
 
-Gdy brakuje danych, np. obecności części uczestników albo początku respawnu,
+Gdy brakuje danych, np. obecności części uczestników albo początku respu,
 warunek nie może być oceniony i reguła nie przyznaje punktów. Puste pole
 liczbowe blokuje zapis reguł.
 
 ## Historia bić
 
-W zakładce **Historia**, w widoku **Bicia**, wybierz **Rozliczone**, **Do weryfikacji** lub
+W zakładce **Historia**, w widoku **Bicia**, wybierz **Rozliczone**, **Do rozliczenia** lub
 **Anulowane**. Przejdź do potwora, by rozstrzygnąć niepewne okno.
 Historia pokazuje najnowsze wpisy jako pierwsze. Zawęzisz
-ją do herosa albo do jednego członka. Szczegóły wpisu pokazują punkty, czas
-obstawki i oś czasu obejmującą okno, pierwsze dołączenie, zaliczony czas, liczebność i
+ją do herosa albo do jednego gracza. Szczegóły wpisu pokazują punkty, czas
+obstawy i oś czasu obejmującą okno, pierwsze dołączenie, zaliczony czas, liczebność i
 ocenę każdego warunku.
 
 Liczba uczestników obejmuje osoby z naliczonymi punktami, także nieobecne

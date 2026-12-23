@@ -134,7 +134,7 @@ it("leaves recently visited maps out of the gaps and only counts an unassigned p
       ],
     );
   });
-  expect(await screen.findByText(/Brak potwierdzonych luk/)).toBeVisible();
+  expect(await screen.findByText(/Wszystkie mapy są obstawione/)).toBeVisible();
   rerender(
     <EventMapList
       {...props}
@@ -143,4 +143,45 @@ it("leaves recently visited maps out of the gaps and only counts an unassigned p
     />,
   );
   expect(screen.getByRole("button", { name: "Wizyta" })).toBeDisabled();
+});
+
+it("does not report signed-up guards as missing before min and locks signups that have not opened", async () => {
+  const test = createOnlinePlayersTest();
+  test.fetchPresence.mockResolvedValue(createPresenceSnapshot([]));
+
+  const timer = (min: number) => ({
+    minSpawnTime: new Date(now + min).toISOString(),
+    maxSpawnTime: new Date(now + 7_200_000).toISOString(),
+    npcId: 1,
+    world: "alpha",
+    npc: { name: "Hipotermia", icon: null },
+  });
+
+  const list = (min: number, signupNotice?: string) => (
+    <EventMapList
+      {...props}
+      memberId={4}
+      timer={timer(min)}
+      signupNotice={signupNotice}
+      submit={vi.fn()}
+      presenceEnabled
+    />
+  );
+
+  const { rerender } = render(list(3_600_000, "Zapisy od 12:55"), {
+    wrapper: test.wrapper,
+  });
+
+  test.open();
+  await test.join();
+  expect(await screen.findByLabelText("Poza mapą")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Bez obstawy 1" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Zapisz się · Las" }),
+  ).toBeDisabled();
+  rerender(list(-60_000));
+  expect(screen.getByRole("button", { name: "Bez obstawy 2" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Zapisz się · Las" }),
+  ).toBeEnabled();
 });

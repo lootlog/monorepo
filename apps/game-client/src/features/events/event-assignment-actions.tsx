@@ -21,6 +21,7 @@ export type AssignmentProps = {
   deadline: string | undefined;
   now: number;
   canJoin: boolean;
+  signupBlocked: boolean;
   manage: boolean;
   pending: boolean;
   submit: (act: () => Promise<void>) => void;
@@ -34,6 +35,7 @@ export function EventAssignmentActions({
   deadline,
   now,
   canJoin,
+  signupBlocked,
   manage,
   pending,
   submit,
@@ -109,7 +111,7 @@ export function EventAssignmentActions({
           <Button
             variant={mine ? "quiet-destructive" : "outline"}
             size="xs"
-            disabled={pending}
+            disabled={pending || (!mine && signupBlocked)}
             onClick={() =>
               submit(() =>
                 mine

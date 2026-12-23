@@ -30,6 +30,6 @@ export const getHeroTimerCountdownState = (
 
   return {
     phase: "expired",
-    timeLeftMilliseconds: 0,
+    timeLeftMilliseconds: maxSpawnTimestamp - currentTimestamp,
   };
 };

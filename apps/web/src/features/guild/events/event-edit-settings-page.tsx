@@ -62,12 +62,6 @@ export const EventEditSettingsPage = () => {
       return;
     }
 
-    if (data.endsAt && data.startsAt && data.endsAt <= data.startsAt) {
-      toast.error(t("events.settings.endDateMustBeAfterStart"));
-
-      return;
-    }
-
     try {
       const startsAt = fromDateTimeLocalValueToIso(data.startsAt);
       const endsAtIso = fromDateTimeLocalValueToIso(data.endsAt);

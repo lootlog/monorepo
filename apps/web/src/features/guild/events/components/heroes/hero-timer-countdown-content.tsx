@@ -62,7 +62,10 @@ export const HeroTimerCountdownContent = ({ timer }: { timer: EventTimer }) => {
           >
             <Clock className="w-4 h-4" />
             <span className="tabular-nums">
-              {parseMsToTime(countdownState.timeLeftMilliseconds)}
+              {t(
+                isWaiting ? "events.heroes.untilMin" : "events.heroes.untilMax",
+                { time: parseMsToTime(countdownState.timeLeftMilliseconds) },
+              )}
             </span>
           </Button>
         }

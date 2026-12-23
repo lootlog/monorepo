@@ -34,6 +34,7 @@ type CloseRespawnWindowFormProps = {
   settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
   window?: SettlementWindow;
   canOpen?: boolean;
+  isReview?: boolean;
 };
 
 export type SettlementWindow = { minSpawnTime: string; maxSpawnTime: string };
@@ -49,6 +50,15 @@ const FormFields = Schema.Struct({
 
 type FormValues = typeof FormFields.Type;
 
+const MINUTE_MS = 60_000;
+
+const parseKilledAt = (value: string, window: SettlementWindow | undefined) => {
+  const killedAt = Date.parse(value);
+  const min = window ? Date.parse(window.minSpawnTime) : Number.NaN;
+
+  return killedAt < min && min - killedAt < MINUTE_MS ? min : killedAt;
+};
+
 const createFormSchema = (
   t: (key: string) => string,
   window: SettlementWindow | undefined,
@@ -59,7 +69,7 @@ const createFormSchema = (
         const issues: Array<Schema.FilterIssue> = [];
 
         if (!data.effortOnly) {
-          const killedAt = Date.parse(data.killedAt);
+          const killedAt = parseKilledAt(data.killedAt, window);
 
           if (Number.isNaN(killedAt))
             issues.push({
@@ -121,10 +131,14 @@ export const CloseRespawnWindowForm = ({
   settlementPolicy = "BOTH",
   window,
   canOpen,
+  isReview = false,
 }: CloseRespawnWindowFormProps) => {
   const { t } = useTranslation();
   const effortHintId = useId();
-  const [openedAt] = useState(() => toDateTimeLocalValue(new Date()));
+
+  const [initialKilledAt] = useState(() =>
+    toDateTimeLocalValue(isReview && window ? window.maxSpawnTime : new Date()),
+  );
 
   const formSchema = createFormSchema(t, window);
 
@@ -144,7 +158,7 @@ export const CloseRespawnWindowForm = ({
       createNewWindow: false,
       reason: "",
       effortOnly: settlementPolicy === "EFFORT" || effortAvailable,
-      killedAt: openedAt,
+      killedAt: initialKilledAt,
       minTime: "",
       maxTime: "",
     },
@@ -174,7 +188,7 @@ export const CloseRespawnWindowForm = ({
         effortOnly: values.effortOnly,
         killedAt: values.effortOnly
           ? undefined
-          : new Date(values.killedAt).toISOString(),
+          : new Date(parseKilledAt(values.killedAt, window)).toISOString(),
         createNewWindow: values.createNewWindow,
         newMinSpawnTime,
         newMaxSpawnTime,

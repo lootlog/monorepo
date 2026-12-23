@@ -19,6 +19,7 @@ interface CloseRespawnWindowDialogProps {
   settlementPolicy?: "KILL" | "EFFORT" | "BOTH";
   window?: SettlementWindow;
   canOpen?: boolean;
+  isReview?: boolean;
 }
 
 export const CloseRespawnWindowDialog = ({
@@ -30,6 +31,7 @@ export const CloseRespawnWindowDialog = ({
   settlementPolicy = "BOTH",
   window,
   canOpen,
+  isReview,
 }: CloseRespawnWindowDialogProps) => {
   const { t } = useTranslation();
   const [openedTimes, setOpenedTimes] = useState({ open, count: 0 });
@@ -60,6 +62,7 @@ export const CloseRespawnWindowDialog = ({
           key={openedTimes.count}
           window={window}
           canOpen={canOpen}
+          isReview={isReview}
           onConfirm={onConfirm}
           onCancel={() => handleOpenChange(false)}
           isLoading={isLoading}

@@ -327,6 +327,8 @@ const EventCoverageGap = Schema.Struct({
 const EventSummary = Schema.Struct({
   ...eventStateFields,
   signupOpensAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
+  assignmentTimeoutMinutes: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
+  mapAssignmentCap: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,

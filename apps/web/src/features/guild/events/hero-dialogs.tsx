@@ -40,6 +40,10 @@ export function HeroDialogs({
     setSelectedWindow,
   } = model;
 
+  const selectedReview = reviews?.find(
+    (review) => review.id === selectedWindow,
+  );
+
   return (
     <>
       {mapManageOpen && canManage && (
@@ -67,9 +71,8 @@ export function HeroDialogs({
       )}
       <CloseRespawnWindowDialog
         settlementPolicy={hero.settlementPolicy}
-        window={
-          reviews?.find((review) => review.id === selectedWindow) ?? heroTimer
-        }
+        window={selectedReview ?? heroTimer}
+        isReview={selectedReview !== undefined}
         open={!!selectedWindow && settleWindows}
         canOpen={manageWindows && selectedWindow === heroTimer?.windowId}
         onOpenChange={(open) => {

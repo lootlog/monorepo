@@ -35,6 +35,8 @@ type Props = {
   user: string | undefined;
   memberId: number | undefined;
   editable: boolean;
+  signupNotice?: string;
+  assignmentCap?: number;
   manage: boolean;
   pending: boolean;
   submit: (act: () => Promise<void>) => void;
@@ -55,6 +57,8 @@ export function EventMapList({
   user,
   memberId,
   editable,
+  signupNotice,
+  assignmentCap = 0,
   manage,
   pending,
   submit,
@@ -80,6 +84,11 @@ export function EventMapList({
   const asOf = visits ? now : 0;
   const selectedFilter = automatic && filter === "onlyMine" ? "all" : filter;
 
+  const isFull = (map: EventMapResponseDto) =>
+    assignmentCap > 0 && map.assignedMembers.length >= assignmentCap;
+
+  const beforeMin = timer !== undefined && now < Date.parse(timer.minSpawnTime);
+
   const maps = locations.map((map) => {
     const current = here === map.mapId;
 
@@ -104,7 +113,9 @@ export function EventMapList({
 
     const visited = visits?.get(map.id);
     const confirmed = visited !== undefined && now - visited < freshMs;
-    const gap = lacksGuard(guard) && !confirmed;
+
+    const gap =
+      lacksGuard(guard) && !confirmed && (guard === "vacant" || !beforeMin);
 
     function priority() {
       if (current) return 0;
@@ -237,6 +248,11 @@ export function EventMapList({
         {filterButton("onlyGaps", gaps)}
         {!automatic && filterButton("onlyMine", personal)}
       </div>
+      {canJoin && signupNotice && (
+        <div className="ll:shrink-0 ll:px-1.5 ll:pb-1 ll:text-[11px] ll:text-muted-foreground">
+          {signupNotice}
+        </div>
+      )}
       <div
         className={cn(
           grid,
@@ -253,7 +269,9 @@ export function EventMapList({
           {t(
             selectedFilter === "onlyMine"
               ? "withoutAssignments"
-              : "guardedMaps",
+              : beforeMin
+                ? "gapsBeforeMin"
+                : "guardedMaps",
           )}
           <Button size="xs" variant="outline" onClick={() => setFilter("all")}>
             {t("allMaps")}
@@ -268,6 +286,9 @@ export function EventMapList({
             targetRef={targetRef}
             grid={grid}
             canJoin={canJoin}
+            full={isFull(row.map)}
+            signupBlocked={signupNotice !== undefined || isFull(row.map)}
+            beforeMin={beforeMin}
             showNames={values.showNames}
             showCount={values.showCount}
             automatic={automatic}

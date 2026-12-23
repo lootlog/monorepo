@@ -35,6 +35,8 @@ export const EventListItemResponse = Schema.Struct({
   ...eventCardFields,
   ...eventStateFields,
   signupOpensAt: Schema.optionalKey(nullableIsoDatetimeCodec),
+  assignmentTimeoutMinutes: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
+  mapAssignmentCap: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
   id: Schema.String,
   guildId: Schema.String,
   name: Schema.String,
@@ -50,11 +52,9 @@ export const EventListItemResponse = Schema.Struct({
 export const EventOverviewResponse = Schema.Struct({
   ...EventListItemResponse.fields,
   basePointsPerKill: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
-  assignmentTimeoutMinutes: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
   participationConfirmationMinutes: Schema.optionalKey(
     Schema.NullOr(Schema.Finite),
   ),
-  mapAssignmentCap: Schema.optionalKey(Schema.NullOr(Schema.Finite)),
   rulebookMarkdown: Schema.optionalKey(Schema.NullOr(Schema.String)),
   scoringMode: Schema.Literals(EVENT_SCORING_MODES),
   scoringRules: Schema.NullOr(jsonValueSchema),

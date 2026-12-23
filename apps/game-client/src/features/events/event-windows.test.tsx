@@ -113,7 +113,9 @@ it("lets a delegated window manager open a target without a separate event reade
   fireEvent.click(
     await screen.findByRole("button", { name: "Ustawienia i zarządzanie" }),
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Otwórz okno" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Otwórz okno respu" }),
+  );
   expect(screen.getByRole("button", { name: "Potwierdź" })).toBeDisabled();
 });
 

@@ -1,3 +1,4 @@
+import { EVENT_ERRORS } from "@lootlog/domain/event-errors";
 import { makeEventGapWrites } from "#src/events/monitoring/event-gap-writes";
 import { recordEventAction } from "#src/events/event-audit";
 import {
@@ -72,9 +73,7 @@ function validateSettlement(
   policy: "BOTH" | "KILL" | "EFFORT",
 ) {
   if (policy !== "BOTH" && policy !== (data.effortOnly ? "EFFORT" : "KILL"))
-    return new InvalidRequestError(
-      "Manual settlement disabled for this outcome",
-    );
+    return new InvalidRequestError(EVENT_ERRORS.SETTLEMENT_POLICY);
 
   if (data.effortOnly && data.killedAt)
     return new InvalidRequestError("Effort must cover the full window");
@@ -114,7 +113,7 @@ const settlementTime = Effect.fnUntraced(function* (
     killedAt < window.minSpawnTime ||
     (data.effortOnly && now < window.maxSpawnTime)
   )
-    return yield* new InvalidRequestError("Invalid settlement time");
+    return yield* new InvalidRequestError(EVENT_ERRORS.SETTLEMENT_TIME);
 
   return killedAt;
 });
@@ -361,9 +360,7 @@ export const makeEventRespawnCommands = (
     );
 
     if (!maps)
-      return yield* new InvalidRequestError(
-        "An active, pending or settled window overlaps this period",
-      );
+      return yield* new InvalidRequestError(EVENT_ERRORS.WINDOW_OVERLAP);
 
     if (data.updateSharedTimer)
       yield* timers.openEventRespawnTimer({
@@ -475,7 +472,7 @@ export const makeEventRespawnCommands = (
           );
 
           if (!window)
-            return yield* new InvalidRequestError("Window no longer open");
+            return yield* new InvalidRequestError(EVENT_ERRORS.WINDOW_CLOSED);
           const closedAt = new Date(yield* Clock.currentTimeMillis);
           yield* query(
             "events.reset.cancel",
@@ -560,7 +557,7 @@ export const makeEventRespawnCommands = (
           );
 
           if (!window)
-            return yield* new InvalidRequestError("Window no longer open");
+            return yield* new InvalidRequestError(EVENT_ERRORS.WINDOW_CLOSED);
 
           const killedAt = yield* settlementTime(
             data,

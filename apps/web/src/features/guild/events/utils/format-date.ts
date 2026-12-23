@@ -9,6 +9,9 @@ export const formatTime = (date: Date): string =>
 export const formatTimeShort = (date: Date): string =>
   timestampToDate(date, "time");
 
+export const formatDateTimeShort = (date: Date): string =>
+  timestampToDate(date, "dayMonthTime");
+
 const formatDate = (date: Date): string => timestampToDate(date, DATE_FORMAT);
 
 export const formatDateRange = (
