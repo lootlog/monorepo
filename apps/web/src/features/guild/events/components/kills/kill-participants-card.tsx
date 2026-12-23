@@ -1,4 +1,3 @@
-import { Button } from "@lootlog/ui/components/button";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,7 +19,6 @@ interface KillParticipantsCardProps {
   eventId?: string;
   killId?: string;
   canEdit?: boolean;
-  onExport?: () => void;
 }
 
 export const KillParticipantsCard = ({
@@ -30,7 +28,6 @@ export const KillParticipantsCard = ({
   eventId,
   killId,
   canEdit = false,
-  onExport,
 }: KillParticipantsCardProps) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -107,18 +104,6 @@ export const KillParticipantsCard = ({
       id="kill-participants"
       title={t("events.killDetail.participants")}
       count={sortedParticipants.length}
-      trailing={
-        sortedParticipants.length > 0 && (
-          <Button
-            size="sm"
-            variant="chip"
-            disabled={!onExport}
-            onClick={onExport}
-          >
-            {t("events.statistics.csv")}
-          </Button>
-        )
-      }
       tiled
     >
       {sortedParticipants.length === 0 ? (

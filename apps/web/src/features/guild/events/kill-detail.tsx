@@ -1,7 +1,5 @@
 import { AttendanceCorrection } from "./components/kills/attendance-correction";
-import { downloadEventCsv } from "./utils/event-csv";
-import { EVENT_SCORING_EVIDENCE_FACTORS } from "@lootlog/domain/scoring";
-import { canAdjustPoints, canReadMemberActivity } from "./utils/event-access";
+import { canAdjustPoints } from "./utils/event-access";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -110,47 +108,6 @@ export const KillDetail = () => {
 
   const highlightedRuleIds = getHighlightedRuleIds();
 
-  const exportParticipants = () =>
-    downloadEventCsv("settlement", [
-      [
-        t("events.kills.monster"),
-        t("events.kills.date"),
-        t("events.statistics.outcome"),
-        t("events.ranking.player"),
-        t("events.kills.kpiPoints"),
-        t("events.period.totalTimeSeconds"),
-        t("events.kills.pointsTooltip.basePoints"),
-        t("events.kills.pointsTooltip.manualAdjustment"),
-        ...EVENT_SCORING_EVIDENCE_FACTORS.map((factor) =>
-          t("events.scoring.factor." + factor),
-        ),
-      ],
-      ...participants.map((row) => {
-        const personal = canReadMemberActivity(
-          accessPolicy,
-          isViewer(row.member.userId),
-        );
-
-        return [
-          kill.heroNpc.npcName,
-          kill.killedAt,
-          kill.outcome ? t("events.statistics." + kill.outcome) : null,
-          row.member.name,
-          row.points,
-          row.trackingDurationSeconds,
-          personal ? row.basePoints : null,
-          personal ? row.manualAdjustmentPoints : null,
-          ...EVENT_SCORING_EVIDENCE_FACTORS.map((factor) => {
-            const value = row.evidence?.[factor];
-
-            return personal && value !== null && value !== undefined
-              ? t("events.scoring.booleanValue." + String(value))
-              : null;
-          }),
-        ];
-      }),
-    ]);
-
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EventParticipationConfirmationDialog
@@ -183,7 +140,6 @@ export const KillDetail = () => {
           participants={
             <KillParticipantsCard
               participants={participants}
-              onExport={error ? undefined : exportParticipants}
               scoring={scoring}
               guildId={guildId}
               eventId={eventId}

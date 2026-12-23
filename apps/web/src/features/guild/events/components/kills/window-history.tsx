@@ -14,7 +14,6 @@ import {
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { useCursorInfiniteQuery } from "../../hooks/queries/use-cursor-infinite-query";
-import { EventHistoryExport } from "./event-history-export";
 
 type Props = {
   params: ListEventWindowHistoryPathParameters;
@@ -71,17 +70,10 @@ export function WindowHistory({
 
   return (
     <section className="grid min-w-0 text-sm">
-      <div className="flex justify-end p-3 sm:px-4">
-        <EventHistoryExport
-          key={JSON.stringify([params, heroId, outcome])}
-          disabled={false}
-          params={{ ...params, heroId, outcome }}
-        />
-      </div>
       {rows.map((row) => (
         <div
           key={row.id}
-          className="grid items-center gap-2 border-t p-3 tabular-nums sm:grid-cols-2 sm:px-4 xl:grid-cols-4"
+          className="grid items-center gap-2 border-b p-3 tabular-nums sm:grid-cols-2 sm:px-4 xl:grid-cols-4"
         >
           <ChevronLink
             render={

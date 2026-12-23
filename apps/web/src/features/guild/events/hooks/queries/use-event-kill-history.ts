@@ -33,7 +33,7 @@ export const useEventKillHistory = ({
   });
 };
 
-export async function eventHistoryPage(
+async function eventHistoryPage(
   params: Parameters<typeof listEventKillHistory>[0],
   query: Parameters<typeof listEventKillHistory>[1],
   signal: AbortSignal,

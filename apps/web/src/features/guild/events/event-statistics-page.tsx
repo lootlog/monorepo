@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { Button } from "@lootlog/ui/components/button";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -23,7 +22,6 @@ import { PeriodActivity } from "./components/stats/period-activity";
 
 import { buildAnalyticsQualityModel } from "./utils/event-statistics";
 import { formatPoints } from "./utils/format-points";
-import { downloadEventCsv } from "./utils/event-csv";
 import { EMPTY_VALUE } from "@/constants/empty-value";
 
 export function EventStatisticsPage() {
@@ -54,32 +52,6 @@ export function EventStatisticsPage() {
   const selected = heroes.filter(
     (hero) => !heroId || hero.heroNpcId === heroId,
   );
-
-  const exportReport = () =>
-    downloadEventCsv("statistics", [
-      [
-        t("events.kills.monster"),
-        t("events.kills.kpiKills"),
-        t("events.kills.kpiPoints"),
-        t("events.statistics.ratio"),
-        t("events.statistics.maps"),
-        t("events.statistics.sourceTime"),
-        t("events.statistics.unique"),
-        t("events.statistics.heroic"),
-        t("events.statistics.legendary"),
-      ],
-      ...selected.map((hero) => [
-        hero.npcName,
-        quality.killSourceConsistent ? hero.totalKills : null,
-        hero.totalPoints,
-        quality.coverageValid && hero.mapCount ? hero.coveragePercentage : null,
-        hero.mapCount,
-        report.data.generatedAt,
-        canReadLoot ? hero.rarityTotals.unique : null,
-        canReadLoot ? hero.rarityTotals.heroic : null,
-        canReadLoot ? hero.rarityTotals.legendary : null,
-      ]),
-    ]);
 
   const facts = [
     [
@@ -235,16 +207,6 @@ export function EventStatisticsPage() {
         id="statistics-targets"
         title={t("events.statistics.target")}
         tiled
-        trailing={
-          <Button
-            variant="chip"
-            size="sm"
-            disabled={!selected.length}
-            onClick={exportReport}
-          >
-            {t("events.statistics.csv")}
-          </Button>
-        }
       >
         {selected.map((hero) => (
           <div

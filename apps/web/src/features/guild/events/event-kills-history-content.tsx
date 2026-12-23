@@ -2,7 +2,6 @@ import { History } from "lucide-react";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { EventSelect } from "./components/shared/event-select";
 import { WindowHistory } from "./components/kills/window-history";
-import { EventHistoryExport } from "./components/kills/event-history-export";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -147,24 +146,15 @@ export const EventKillsHistoryContent = ({
             )
           }
           filters={
-            <>
-              <EventSelect
-                icon={History}
-                label={t("events.contributions.windowList")}
-                value={mode}
-                defaultValue="closed"
-                onChange={setMode}
-                values={["closed", "REVIEW", "CANCELLED"] as const}
-                describe={(value) => t("events.contributions." + value)}
-              />
-              {mode === "closed" && (
-                <EventHistoryExport
-                  key={JSON.stringify([guildId, eventId, selectedHeroId])}
-                  params={{ ...routeIds, heroId: selectedHeroId }}
-                  disabled={!allKills.length || killsQuery.isError}
-                />
-              )}
-            </>
+            <EventSelect
+              icon={History}
+              label={t("events.contributions.windowList")}
+              value={mode}
+              defaultValue="closed"
+              onChange={setMode}
+              values={["closed", "REVIEW", "CANCELLED"] as const}
+              describe={(value) => t("events.contributions." + value)}
+            />
           }
           scrollResetKey={mode}
         >
