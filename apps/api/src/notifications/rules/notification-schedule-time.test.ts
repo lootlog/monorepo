@@ -3,21 +3,10 @@ import { NotificationScheduleIntervalType } from "@lootlog/schema/notifications"
 import {
   calculateFirstOccurrenceInTimeZone,
   calculateNextOccurrenceInTimeZone,
-  isValidTimeZone,
 } from "./notification-schedule-time.js";
 
 describe("notification-schedule-time.util", () => {
   const timeZone = "Europe/Warsaw";
-
-  describe("isValidTimeZone", () => {
-    it("recognizes supported IANA time zones", () => {
-      expect(isValidTimeZone(timeZone)).toBe(true);
-    });
-
-    it("rejects invalid time zones", () => {
-      expect(isValidTimeZone("Lootlog/Invalid")).toBe(false);
-    });
-  });
 
   describe("calculateFirstOccurrenceInTimeZone", () => {
     it("uses today's local date when a daily time is still upcoming", () => {

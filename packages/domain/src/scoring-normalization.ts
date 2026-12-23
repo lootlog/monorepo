@@ -1,5 +1,5 @@
 import { Predicate } from "effect";
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
+import { MARGONEM_TIME_ZONE, isValidTimeZone } from "@lootlog/datetime";
 import { GROUP_COUNTINGS, GROUP_SIZE_COMPARISONS } from "./scoring-presence.js";
 import {
   DEFAULT_ADVANCED_EVENT_SCORING_RULES,
@@ -218,6 +218,12 @@ function parseRule(rule: unknown, index: number): EventScoringRule | null {
   return normalizedRule;
 }
 
+export function resolveScoringTimeZone(value: string): string {
+  const timeZone = value.trim();
+
+  return isValidTimeZone(timeZone) ? timeZone : MARGONEM_TIME_ZONE;
+}
+
 export function normalizeEventScoringRules(value: unknown): EventScoringRules {
   if (!Predicate.isObject(value)) {
     return cloneDefaultRules();
@@ -229,10 +235,9 @@ export function normalizeEventScoringRules(value: unknown): EventScoringRules {
 
   return {
     version: 1,
-    timezone:
-      Predicate.isString(value.timezone) && value.timezone.trim()
-        ? value.timezone.trim()
-        : MARGONEM_TIME_ZONE,
+    timezone: resolveScoringTimeZone(
+      Predicate.isString(value.timezone) ? value.timezone : "",
+    ),
     hardCapPoints: scoringNumber(
       value.hardCapPoints,
       DEFAULT_ADVANCED_EVENT_SCORING_RULES.hardCapPoints,

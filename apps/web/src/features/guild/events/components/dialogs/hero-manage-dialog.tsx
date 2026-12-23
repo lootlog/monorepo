@@ -6,7 +6,7 @@ import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { ScoringRulesEditor } from "../scoring/scoring-rules-editor";
 
 import type { EventHeroNpc } from "@/lib/api/event-types";
-import { hasValidScoringNumbers } from "../../utils/scoring-number-validation";
+import { hasValidScoringRules } from "../../utils/scoring-rules-validation";
 import { getTargetPolicy, toTargetRequest } from "../../utils/target-policy";
 import { HeroIdentityFields, type HeroIdentity } from "./hero-identity-fields";
 import { TargetFields } from "./target-fields";
@@ -231,9 +231,7 @@ export const HeroManageDialog = ({
             isEditing ? t("common.save") : t("events.createDialog.addHero")
           }
           isPending={isPending}
-          confirmDisabled={
-            canScore && override && !hasValidScoringNumbers(rules)
-          }
+          confirmDisabled={canScore && override && !hasValidScoringRules(rules)}
           onCancel={() => onOpenChange(false)}
         />
       </ScrollableDialogContent>

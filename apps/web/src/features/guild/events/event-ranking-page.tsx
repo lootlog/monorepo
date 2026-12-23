@@ -4,7 +4,11 @@ import { ResultsSurface } from "@/components/common/results-surface";
 import { PeriodFilter } from "./components/shared/period-filter";
 import { useRankingScope } from "./hooks/use-ranking-scope";
 import { EventSelect } from "./components/shared/event-select";
-import { getEventOperationPolicy, canAdjustPoints } from "./utils/event-access";
+import {
+  getEventOperationPolicy,
+  canAdjustPoints,
+  canReadPointHistory,
+} from "./utils/event-access";
 import { getRankingSelection } from "./components/ranking/event-ranking-selection";
 import { EventLoadError } from "./components/event-load-error";
 import { EventRankingSkeleton } from "./event-ranking-skeleton";
@@ -174,6 +178,7 @@ export const EventRankingPage = () => {
               guildId={queryGuildId}
               eventId={queryEventId}
               canEdit={canEditPoints && !bounds}
+              canViewHistory={canReadPointHistory(accessPolicy) && !bounds}
               currentMemberId={currentMember?.id}
             />
           )}

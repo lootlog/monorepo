@@ -87,6 +87,37 @@ export const makeEventPointEdits = (
       { concurrency: "unbounded", discard: true },
     );
 
+  const hasCountedKillAdjustment = (
+    eventId: string,
+    memberId: number,
+    heroNpcName: string,
+  ) =>
+    query(
+      "events.points.manualKillPoints",
+      database
+        .select({
+          confirmationDeadlineAt: eventKillPointTable.confirmationDeadlineAt,
+          confirmedAt: eventKillPointTable.confirmedAt,
+        })
+        .from(eventKillPointTable)
+        .innerJoin(
+          eventHeroKillTable,
+          eq(eventHeroKillTable.id, eventKillPointTable.killId),
+        )
+        .innerJoin(
+          eventHeroNpcTable,
+          eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
+        )
+        .where(
+          and(
+            eq(eventKillPointTable.memberId, memberId),
+            ne(eventKillPointTable.manualAdjustmentPoints, 0),
+            eq(eventHeroNpcTable.eventId, eventId),
+            eq(eventHeroNpcTable.npcName, heroNpcName),
+          ),
+        ),
+    ).pipe(Effect.map((points) => points.some(isKillPointCountedInRanking)));
+
   return {
     updateRanking: Effect.fn("updateRankingPoints")(function* (
       guild: { id: string },
@@ -149,31 +180,10 @@ export const makeEventPointEdits = (
             ranking.manualAdjustmentPoints + delta,
           );
 
-          const manualPoints = yield* query(
-            "events.points.updateRanking.manualKillPoints",
-            database
-              .select({
-                confirmationDeadlineAt:
-                  eventKillPointTable.confirmationDeadlineAt,
-                confirmedAt: eventKillPointTable.confirmedAt,
-              })
-              .from(eventKillPointTable)
-              .innerJoin(
-                eventHeroKillTable,
-                eq(eventHeroKillTable.id, eventKillPointTable.killId),
-              )
-              .innerJoin(
-                eventHeroNpcTable,
-                eq(eventHeroNpcTable.id, eventHeroKillTable.heroNpcId),
-              )
-              .where(
-                and(
-                  eq(eventKillPointTable.memberId, ranking.memberId),
-                  ne(eventKillPointTable.manualAdjustmentPoints, 0),
-                  eq(eventHeroNpcTable.eventId, eventId),
-                  eq(eventHeroNpcTable.npcName, ranking.heroNpcName),
-                ),
-              ),
+          const killAdjusted = yield* hasCountedKillAdjustment(
+            eventId,
+            ranking.memberId,
+            ranking.heroNpcName,
           );
 
           const updated = yield* query(
@@ -194,9 +204,7 @@ export const makeEventPointEdits = (
                 .set({
                   totalPoints,
                   manualAdjustmentPoints,
-                  pointsModified:
-                    manualAdjustmentPoints !== 0 ||
-                    manualPoints.some(isKillPointCountedInRanking),
+                  pointsModified: manualAdjustmentPoints !== 0 || killAdjusted,
                   updatedAt: new Date(yield* Clock.currentTimeMillis),
                 })
                 .where(eq(eventRankingTable.id, rankingId))
@@ -299,11 +307,19 @@ export const makeEventPointEdits = (
 
               if (ranking) {
                 const rankingPoints = roundPoints(ranking.totalPoints + delta);
+
+                const killAdjusted = yield* hasCountedKillAdjustment(
+                  eventId,
+                  ranking.memberId,
+                  ranking.heroNpcName,
+                );
+
                 yield* database
                   .update(eventRankingTable)
                   .set({
                     totalPoints: rankingPoints,
-                    pointsModified: true,
+                    pointsModified:
+                      ranking.manualAdjustmentPoints !== 0 || killAdjusted,
                     updatedAt: new Date(yield* Clock.currentTimeMillis),
                   })
                   .where(eq(eventRankingTable.id, ranking.id));

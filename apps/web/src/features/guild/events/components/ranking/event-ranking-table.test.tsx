@@ -386,7 +386,7 @@ describe("EventRankingTable", () => {
   it("marks manually modified points next to their value", () => {
     renderRankingTable(
       [createRanking({ id: "ranking-1", memberId: 1, pointsModified: true })],
-      { canEdit: false },
+      { canViewHistory: false },
     );
 
     expect(screen.getByLabelText("events.points.modified")).toBeTruthy();
@@ -443,9 +443,9 @@ describe("EventRankingTable", () => {
     ).toBeNull();
   });
 
-  it("does not expose history without edit access", () => {
+  it("does not offer history to a points editor who cannot read it", () => {
     renderRankingTable([createRanking({ id: "ranking-1", memberId: 1 })], {
-      canEdit: false,
+      canViewHistory: false,
     });
 
     expect(
@@ -468,6 +468,7 @@ describe("EventRankingTable", () => {
 
 type RankingTableOptions = {
   canEdit?: boolean;
+  canViewHistory?: boolean;
   currentMemberId?: number;
   eventId?: string;
   guildId?: string;
@@ -493,6 +494,7 @@ function renderRankingTable(
         guildId={options.guildId ?? "guild-1"}
         eventId={options.eventId ?? "event-1"}
         canEdit={options.canEdit ?? true}
+        canViewHistory={options.canViewHistory ?? true}
         currentMemberId={options.currentMemberId}
       />
     </QueryClientProvider>

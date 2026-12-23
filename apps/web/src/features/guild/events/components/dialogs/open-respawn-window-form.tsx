@@ -3,7 +3,7 @@ import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { DialogForm } from "@/components/common/dialog-form";
 import { Label } from "@lootlog/ui/components/label";
 import { useId, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Schema } from "effect";
@@ -20,7 +20,6 @@ import {
 export type OpenRespawnWindowOptions = {
   minSpawnTime: string;
   maxSpawnTime: string;
-  isFirst: boolean;
   updateSharedTimer: boolean;
   additionalHeroIds?: string[];
 };
@@ -39,7 +38,6 @@ const requiredDate = (message: string) =>
 const createFormSchema = (t: (key: string) => string) =>
   Schema.toStandardSchemaV1(
     Schema.Struct({
-      isFirst: Schema.Boolean,
       updateSharedTimer: Schema.Boolean,
       minTime: requiredDate(t("events.respawn.minTimeRequired")),
       maxTime: requiredDate(t("events.respawn.maxTimeRequired")),
@@ -61,7 +59,6 @@ const getDefaultValues = () => {
 
   return {
     minTime: now,
-    isFirst: false,
     updateSharedTimer: false,
     maxTime: later,
   };
@@ -84,9 +81,7 @@ export const OpenRespawnWindowForm = ({
     defaultValues: getDefaultValues(),
   });
 
-  const isFirst = useWatch({ control: form.control, name: "isFirst" });
-  const [selected, setSelected] = useState<string[]>([]);
-  const additionalHeroIds = isFirst ? selected : [];
+  const [additionalHeroIds, setAdditionalHeroIds] = useState<string[]>([]);
   const bulk = additionalHeroIds.length > 0;
 
   const handleConfirm = async (values: FormValues) => {
@@ -94,7 +89,6 @@ export const OpenRespawnWindowForm = ({
 
     try {
       await onConfirm({
-        isFirst: values.isFirst,
         updateSharedTimer:
           !bulk && Boolean(canUpdateTimer) && values.updateSharedTimer,
         ...(bulk && { additionalHeroIds }),
@@ -155,27 +149,24 @@ export const OpenRespawnWindowForm = ({
             </FormItem>
           )}
         />
-        {(["isFirst", "updateSharedTimer"] as const).map((name) =>
-          name === "updateSharedTimer" && (!canUpdateTimer || bulk) ? null : (
-            <FormField
-              key={name}
-              control={form.control}
-              name={name}
-              render={({ field }) => (
-                <FormItem className="flex items-center gap-2">
-                  <FormControl
-                    render=<Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+        {canUpdateTimer && !bulk && (
+          <FormField
+            control={form.control}
+            name="updateSharedTimer"
+            render={({ field }) => (
+              <FormItem className="flex items-center gap-2">
+                <FormControl
+                  render=<Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
                   />
-                  <FormLabel>{t(`events.respawn.${name}`)}</FormLabel>
-                </FormItem>
-              )}
-            />
-          ),
+                />
+                <FormLabel>{t("events.respawn.updateSharedTimer")}</FormLabel>
+              </FormItem>
+            )}
+          />
         )}
-        {isFirst && additionalTargets.length > 0 && (
+        {additionalTargets.length > 0 && (
           <fieldset className="space-y-3">
             <legend className="text-sm font-medium">
               {t("events.respawn.additional")}
@@ -187,12 +178,12 @@ export const OpenRespawnWindowForm = ({
               <div className="flex items-center gap-2" key={target.id}>
                 <Checkbox
                   id={prefix + target.id}
-                  checked={selected.includes(target.id)}
+                  checked={additionalHeroIds.includes(target.id)}
                   onCheckedChange={(checked) =>
-                    setSelected(
+                    setAdditionalHeroIds(
                       checked
-                        ? [...selected, target.id]
-                        : selected.filter((id) => id !== target.id),
+                        ? [...additionalHeroIds, target.id]
+                        : additionalHeroIds.filter((id) => id !== target.id),
                     )
                   }
                 />

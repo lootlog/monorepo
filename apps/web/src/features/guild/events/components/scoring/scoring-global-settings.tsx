@@ -1,9 +1,12 @@
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { useId } from "react";
-import type { Control, UseFormRegister } from "react-hook-form";
+import { useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Input } from "@lootlog/ui/components/input";
-import { PERCENTAGE_BOUNDS } from "../../utils/scoring-number-validation";
+import {
+  getTimeZoneError,
+  PERCENTAGE_BOUNDS,
+} from "../../utils/scoring-rules-validation";
 import { ScoringField } from "./scoring-field";
 import { ScoringNumberInput } from "./scoring-number-input";
 import type { ScoringRulesFormValues } from "./scoring-rules-editor";
@@ -19,6 +22,10 @@ export const ScoringGlobalSettings = ({
 }: ScoringGlobalSettingsProps) => {
   const { t } = useTranslation();
   const idPrefix = useId();
+
+  const timeZoneError = getTimeZoneError(
+    useWatch({ control, name: "scoringRules.timezone" }) ?? "",
+  );
 
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:*:row-span-3 md:*:grid-rows-subgrid">
@@ -57,11 +64,25 @@ export const ScoringGlobalSettings = ({
         htmlFor={`${idPrefix}-timezone`}
         hint={t("events.scoring.hint.timezone")}
       >
-        <Input
-          id={`${idPrefix}-timezone`}
-          {...register("scoringRules.timezone")}
-          placeholder={MARGONEM_TIME_ZONE}
-        />
+        <div>
+          <Input
+            id={`${idPrefix}-timezone`}
+            {...register("scoringRules.timezone")}
+            placeholder={MARGONEM_TIME_ZONE}
+            aria-invalid={!!timeZoneError}
+            aria-describedby={
+              timeZoneError ? `${idPrefix}-timezone-error` : undefined
+            }
+          />
+          {timeZoneError && (
+            <p
+              id={`${idPrefix}-timezone-error`}
+              className="mt-1 text-xs text-destructive"
+            >
+              {t(timeZoneError)}
+            </p>
+          )}
+        </div>
       </ScoringField>
     </div>
   );

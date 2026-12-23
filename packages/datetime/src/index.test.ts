@@ -2,10 +2,17 @@ import { describe, expect, it } from "bun:test";
 import {
   calculateLocalWindowOverlapMs,
   isLocalTimeInRange,
+  isValidTimeZone,
   toUtcDateFromLocal,
 } from "./index.js";
 
 describe("@lootlog/datetime", () => {
+  it("tells supported IANA time zones from unknown and blank ones", () => {
+    expect(isValidTimeZone("Europe/Warsaw")).toBe(true);
+    expect(isValidTimeZone("Lootlog/Invalid")).toBe(false);
+    expect(isValidTimeZone("")).toBe(false);
+  });
+
   it("converts a Warsaw local clock to UTC across winter and summer offsets", () => {
     expect(
       toUtcDateFromLocal(

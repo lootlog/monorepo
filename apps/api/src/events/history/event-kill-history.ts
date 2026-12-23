@@ -15,6 +15,7 @@ import {
 } from "#src/database/drizzle/organization.schema";
 import type { EventAccess } from "#src/events/event-access";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
+import { isKillPointCountedInRanking } from "#src/events/kills/event-ranking-policy";
 import type { EventPoints } from "#src/events/kills/event-points.service";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import {
@@ -188,7 +189,7 @@ export const makeEventKillHistory = ({
       readCache.getEventEntry(
         context.guildId,
         context.eventId,
-        "kill-history:v4",
+        "kill-history:v5",
         {
           inspect,
           ...authorized.scope,
@@ -225,12 +226,20 @@ export const makeEventKillHistory = ({
               items: result.rows.map((row) => ({
                 ...toHistorySummary(row),
                 memberPoint: inspect
-                  ? normalizeKillPointTracking(
-                      row.memberPoint,
-                      row.kill.killedAt,
-                      row.kill.minSpawnTimeAtKill,
-                    )
+                  ? {
+                      ...normalizeKillPointTracking(
+                        row.memberPoint,
+                        row.kill.killedAt,
+                        row.kill.minSpawnTimeAtKill,
+                      ),
+                      countsInRanking: isKillPointCountedInRanking(
+                        row.memberPoint,
+                      ),
+                    }
                   : {
+                      countsInRanking: isKillPointCountedInRanking(
+                        row.memberPoint,
+                      ),
                       points: row.memberPoint.points,
                       basePoints: row.memberPoint.points,
                       manualAdjustmentPoints: null,

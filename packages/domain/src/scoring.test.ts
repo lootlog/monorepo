@@ -122,6 +122,32 @@ describe("domain scoring", () => {
     },
   );
 
+  it("scores stored rules with an unknown time zone in Margonem time", () => {
+    const stored = normalizeEventScoringRules({
+      ...rules,
+      timezone: "Polska",
+    });
+
+    expect(
+      evaluateEventScoring({
+        mode: "ADVANCED",
+        rules: stored,
+        context: {
+          eligible: true,
+          trackingDurationPercentage: 80,
+          trackingDurationSeconds: 4800,
+          assignedMembersCount: 1,
+          killTime: new Date("2026-01-15T21:30:00.000Z"),
+          respawnStartTime: new Date("2026-01-15T20:30:00.000Z"),
+          memberPresentAtKill: true,
+          timeOnMapSeconds: 4800,
+          afkPercentage: 0,
+          wasPresent: true,
+        },
+      }).totalPoints,
+    ).toBe(1.5);
+  });
+
   it("normalizes invalid input to independent default rules", () => {
     const first = normalizeEventScoringRules(null);
     const firstRule = first.rules[0];

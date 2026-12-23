@@ -1,12 +1,24 @@
-import type { EventRanking } from "@/lib/api/event-types";
+export type RankingMetric = "totalPoints" | "totalKills" | "totalTimeSeconds";
 
-export function sortRankings(
-  rankings: EventRanking[],
-  metric: "totalPoints" | "totalKills" | "totalTimeSeconds",
+type MetricValues = { totalPoints: number } & Partial<
+  Record<RankingMetric, number>
+>;
+
+export function placeRankings<Ranking extends MetricValues>(
+  rankings: Ranking[],
+  metric: RankingMetric = "totalPoints",
 ) {
-  return [...rankings].sort(
-    (a, b) => b[metric] - a[metric] || b.totalPoints - a.totalPoints,
+  const valueOf = (ranking: Ranking) => ranking[metric] ?? 0;
+
+  const sorted = [...rankings].sort(
+    (left, right) =>
+      valueOf(right) - valueOf(left) || right.totalPoints - left.totalPoints,
   );
+
+  return sorted.map((ranking) => ({
+    ranking,
+    place: sorted.findIndex((other) => valueOf(other) === valueOf(ranking)) + 1,
+  }));
 }
 
 export const getRankingSelection = <
@@ -48,9 +60,7 @@ export const getRankingLeaders = <
   limit: number,
   currentMemberId: number | undefined,
 ) => {
-  const placed = [...rankings]
-    .sort((left, right) => right.totalPoints - left.totalPoints)
-    .map((ranking, index) => ({ ranking, place: index + 1 }));
+  const placed = placeRankings(rankings);
 
   return {
     leaders: placed.slice(0, limit),

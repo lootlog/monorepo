@@ -36,6 +36,16 @@ export const getDateFormatter = createCachedFormatter("en-CA", {
   day: "2-digit",
 });
 
+export function isValidTimeZone(timeZone: string): boolean {
+  try {
+    getDateFormatter(timeZone);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const getTimeFormatter = createCachedFormatter("en-GB", {
   hour: "2-digit",
   minute: "2-digit",

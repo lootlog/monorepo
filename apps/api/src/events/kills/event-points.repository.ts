@@ -2,6 +2,7 @@ import {
   selectedKills,
   confirmedPoint,
   pointTotals,
+  roundedPoints,
   type ScoreFilter,
 } from "./event-ranking-query.js";
 import { recordEventAction } from "#src/events/event-audit";
@@ -81,7 +82,7 @@ const excluded = (column: PgColumn) =>
 const increment = (column: PgColumn) => sql`${column} + ${excluded(column)}`;
 
 const addKillToCurrentRanking = {
-  totalPoints: increment(eventRankingTable.totalPoints),
+  totalPoints: roundedPoints(increment(eventRankingTable.totalPoints)),
   totalKills: increment(eventRankingTable.totalKills),
   totalTimeSeconds: increment(eventRankingTable.totalTimeSeconds),
   avgAfkPercentage: sql`case when ${eventRankingTable.totalKills} + ${excluded(eventRankingTable.totalKills)} = 0 then 0 else floor(((${eventRankingTable.avgAfkPercentage} * ${eventRankingTable.totalKills} + ${excluded(eventRankingTable.avgAfkPercentage)} * ${excluded(eventRankingTable.totalKills)}) / (${eventRankingTable.totalKills} + ${excluded(eventRankingTable.totalKills)})) * 100 + 0.5) / 100 end`,

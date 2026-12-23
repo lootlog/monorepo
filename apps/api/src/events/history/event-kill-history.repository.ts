@@ -222,6 +222,8 @@ export const makeEventKillHistoryStore = (
           bonusBreakdown: memberPoint.bonusBreakdown,
           trackingDurationSeconds: memberPoint.trackingDurationSeconds,
           trackingDurationPercentage: memberPoint.trackingDurationPercentage,
+          confirmationDeadlineAt: memberPoint.confirmationDeadlineAt,
+          confirmedAt: memberPoint.confirmedAt,
         },
       })
       .from(page)

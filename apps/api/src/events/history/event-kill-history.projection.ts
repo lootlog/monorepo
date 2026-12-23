@@ -13,6 +13,7 @@ import {
   getTrackingWindowStartTime,
   getEffectiveWindowEndAt,
 } from "#src/events/monitoring/tracking-window";
+import { isKillPointCountedInRanking } from "#src/events/kills/event-ranking-policy";
 import type { EventPoints } from "#src/events/kills/event-points.service";
 import type { EventKillHistoryStore } from "#src/events/history/event-kill-history.repository";
 
@@ -239,9 +240,12 @@ export const makeEventKillHistoryProjection = (
         ...publicKill,
         pendingVerification: !!verificationDueAt,
         points: pointsWithMapData.map((point) => {
+          const countsInRanking = isKillPointCountedInRanking(point);
+
           if (!canReadEvidence(point.memberId))
             return {
               ...point,
+              countsInRanking,
               mapData: [],
               basePoints: point.points,
               timeOnMapSeconds: 0,
@@ -253,11 +257,12 @@ export const makeEventKillHistoryProjection = (
               trackingDurationSeconds: null,
             };
 
-          if (!evidence) return point;
+          if (!evidence) return { ...point, countsInRanking };
           const peak = evidence.peaks?.[point.memberId];
 
           return {
             ...point,
+            countsInRanking,
             guardIntervals: (intervals.get(point.memberId) ?? []).map(
               ([, from, to]) => ({ from, to }),
             ),

@@ -28,6 +28,7 @@ export type KillHistoryQuery = typeof KillHistoryQuery.Type;
 
 const KillHistoryMemberPoint = Schema.Struct({
   points: FiniteNumber,
+  countsInRanking: Schema.optionalKey(Schema.Boolean),
   basePoints: FiniteNumber,
   manualAdjustmentPoints: Schema.NullOr(FiniteNumber),
   bonusBreakdown: JsonValue,

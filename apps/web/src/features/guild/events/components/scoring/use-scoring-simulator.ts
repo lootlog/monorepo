@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { getLocalDate, toUtcDateFromLocal } from "@lootlog/datetime";
+import { resolveScoringTimeZone } from "@lootlog/domain/scoring-normalization";
 import type {
   EventScoringRules,
   EventScoringEvidence,
@@ -42,16 +44,11 @@ function buildContext(params: {
   const derivedTimeOnMap = trackingSeconds * (1 - params.afkPercent / 100);
   const timeOnMapSeconds = params.timeOnMapSeconds ?? derivedTimeOnMap;
 
-  const now = new Date();
-
-  const killTime = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
+  const killTime = toUtcDateFromLocal(
+    getLocalDate(new Date(), params.timezone),
     params.killTimeHour,
     params.killTimeMinute,
-    0,
-    0,
+    params.timezone,
   );
 
   const respawnStartTime = new Date(
@@ -127,6 +124,7 @@ export function useScoringSimulator(scoringRules: EventScoringRules) {
 
   const rulesWithOverrides: EventScoringRules = {
     ...scoringRules,
+    timezone: resolveScoringTimeZone(scoringRules.timezone),
     rules: scoringRules.rules.map((rule) => ({
       ...rule,
       enabled: ruleOverrides[rule.id] ?? rule.enabled !== false,
@@ -150,7 +148,7 @@ export function useScoringSimulator(scoringRules: EventScoringRules) {
     timeOnMapSeconds:
       timeOnMapSecondsOverride !== "" ? Number(timeOnMapSecondsOverride) : null,
     wasPresent,
-    timezone: scoringRules.timezone,
+    timezone: rulesWithOverrides.timezone,
   });
 
   const result = evaluateEventScoring(rulesWithOverrides, {

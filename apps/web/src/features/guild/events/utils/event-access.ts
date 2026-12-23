@@ -19,6 +19,9 @@ export const canJoinEvent = (accessPolicy: AccessPolicy | undefined) =>
 export const canAdjustPoints = (policy: AccessPolicy | undefined) =>
   policy?.allowsAny(AccessRequirement.MANAGE_EVENT_POINTS) ?? false;
 
+export const canReadPointHistory = (policy: AccessPolicy | undefined) =>
+  policy?.allowsAny(AccessRequirement.ADMINISTER) ?? false;
+
 export const canConfigureScoring = (policy: AccessPolicy | undefined) =>
   policy?.allowsAny(AccessRequirement.MANAGE_EVENT_SCORING) ?? false;
 

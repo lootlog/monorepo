@@ -3,6 +3,7 @@ import {
   confirmedPoint,
   pointTotals,
 } from "../kills/event-ranking-query.js";
+import { roundPoints } from "../kills/event-ranking-policy.js";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
@@ -164,6 +165,7 @@ export const makeEventRankingRead = (
 
       return rows.map(({ ranking, member }) => ({
         ...ranking,
+        totalPoints: roundPoints(ranking.totalPoints),
         member: {
           id: member.id,
           name: member.name,

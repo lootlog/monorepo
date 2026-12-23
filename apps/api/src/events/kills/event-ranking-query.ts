@@ -1,4 +1,4 @@
-import { and, eq, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lt, lte, or, sql, type SQL } from "drizzle-orm";
 import {
   eventHeroKillTable,
   eventKillPointTable,
@@ -25,8 +25,11 @@ export const confirmedPoint = or(
   ),
 );
 
+export const roundedPoints = (points: SQL) =>
+  sql<number>`round((${points})::numeric, 4)::double precision`.mapWith(Number);
+
 export const pointTotals = {
-  totalPoints: sql<number>`sum(${eventKillPointTable.points})`.mapWith(Number),
+  totalPoints: roundedPoints(sql`sum(${eventKillPointTable.points})`),
   totalTimeSeconds:
     sql<number>`coalesce(sum(greatest(0,${eventKillPointTable.trackingDurationSeconds})),0)`.mapWith(
       Number,

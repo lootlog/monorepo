@@ -1,4 +1,4 @@
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
+import { MARGONEM_TIME_ZONE, isValidTimeZone } from "@lootlog/datetime";
 import type {
   CreateNotificationRuleRequest,
   UpdateNotificationRuleRequest,
@@ -19,7 +19,6 @@ import {
 import {
   calculateFirstOccurrenceInTimeZone,
   isRecurringScheduleInterval,
-  isValidTimeZone,
 } from "#src/notifications/rules/notification-schedule-time";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 

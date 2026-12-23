@@ -1,5 +1,5 @@
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-import { sortRankings } from "./event-ranking-selection";
+import { placeRankings, type RankingMetric } from "./event-ranking-selection";
 import {
   FILTERED_TABLE_HEADER_CLASS,
   RESULTS_TABLE_MEDIA_QUERY,
@@ -32,10 +32,11 @@ import { formatDuration } from "@/utils/date/format-duration";
 type EventRankingTableProps = {
   rankings: EventRanking[];
   onClearFilters?: () => void;
-  metric?: "totalPoints" | "totalKills" | "totalTimeSeconds";
+  metric?: RankingMetric;
   guildId: string;
   eventId: string;
   canEdit?: boolean;
+  canViewHistory?: boolean;
   currentMemberId?: number;
 };
 
@@ -78,6 +79,7 @@ export const EventRankingTable = ({
   guildId,
   eventId,
   canEdit = false,
+  canViewHistory = false,
   currentMemberId,
 }: EventRankingTableProps) => {
   const { t } = useTranslation();
@@ -90,7 +92,11 @@ export const EventRankingTable = ({
 
   const { editPoints, isEditPending } = useRankingPointsEdit(guildId, eventId);
 
-  const sortedRankings = sortRankings(rankings, metric);
+  const placedRankings = placeRankings(rankings, metric);
+
+  const places = new Map(
+    placedRankings.map(({ ranking, place }) => [ranking.id, place]),
+  );
 
   const allColumns: ColumnDef<typeof coreTableFeatures, EventRanking>[] = [
     {
@@ -103,7 +109,9 @@ export const EventRankingTable = ({
           #
         </span>
       ),
-      cell: ({ row }) => <RankBadge rank={row.index + 1} />,
+      cell: ({ row }) => (
+        <RankBadge rank={places.get(row.original.id) ?? row.index + 1} />
+      ),
       enableSorting: false,
     },
     {
@@ -173,7 +181,10 @@ export const EventRankingTable = ({
         <span className="block text-right">{t("events.ranking.points")}</span>
       ),
       cell: ({ row }) => (
-        <EventRankingPoints ranking={row.original} canViewHistory={canEdit} />
+        <EventRankingPoints
+          ranking={row.original}
+          canViewHistory={canViewHistory}
+        />
       ),
       enableSorting: false,
     },
@@ -195,7 +206,7 @@ export const EventRankingTable = ({
 
   const table = useTable({
     features: coreTableFeatures,
-    data: sortedRankings,
+    data: placedRankings.map(({ ranking }) => ranking),
     columns: allColumns,
     getRowId: (ranking) => ranking.id,
   });
@@ -219,10 +230,11 @@ export const EventRankingTable = ({
     if (!usesTable) {
       return (
         <EventRankingTiles
-          rankings={sortedRankings}
+          rankings={placedRankings}
           guildId={guildId}
           eventId={eventId}
           canEdit={canEdit}
+          canViewHistory={canViewHistory}
           currentMemberId={currentMemberId}
           onEditPoints={setEditingRankingId}
           isEditPending={isEditPending}

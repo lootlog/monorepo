@@ -3,7 +3,7 @@ import {
   DEFAULT_ADVANCED_EVENT_SCORING_RULES,
   type EventScoringCondition,
 } from "@lootlog/domain/scoring";
-import { hasValidScoringNumbers } from "./scoring-number-validation";
+import { hasValidScoringRules } from "./scoring-rules-validation";
 
 const withCondition = (condition: EventScoringCondition) => ({
   ...DEFAULT_ADVANCED_EVENT_SCORING_RULES,
@@ -45,18 +45,18 @@ it.each([
 ] satisfies Array<[string, EventScoringCondition]>)(
   "rejects %s",
   (_name, condition) => {
-    expect(hasValidScoringNumbers(withCondition(condition))).toBe(false);
+    expect(hasValidScoringRules(withCondition(condition))).toBe(false);
   },
 );
 
 it("accepts the solo condition and a zero tolerance", () => {
   expect(
-    hasValidScoringNumbers(
+    hasValidScoringRules(
       withCondition(groupSize({ comparison: "BETWEEN", value: 1, to: 4 })),
     ),
   ).toBe(true);
   expect(
-    hasValidScoringNumbers(
+    hasValidScoringRules(
       withCondition({ type: "RESPAWN_JOIN", toleranceSeconds: 0 }),
     ),
   ).toBe(true);
