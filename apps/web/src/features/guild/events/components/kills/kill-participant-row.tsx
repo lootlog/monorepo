@@ -1,7 +1,7 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { TOptions } from "i18next";
 import { useState } from "react";
-import { PointsModifiedMark } from "../shared/points-modified-mark";
+import { KillPointValue } from "../shared/kill-point-value";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
 import {
@@ -15,7 +15,6 @@ import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import type { KillDetailParticipant } from "../../hooks/queries/use-kill-detail";
 import { aggregateMapData } from "../../utils/aggregate-map-data";
-import { formatPoints } from "../../utils/format-points";
 import {
   canInspectEventPoint,
   getScoringBreakdown,
@@ -206,12 +205,7 @@ export const KillParticipantRow = ({
           )}
         </span>
 
-        <div className="flex items-center justify-end gap-1">
-          {hasManualAdjustment ? <PointsModifiedMark /> : null}
-          <span className="font-bold tabular-nums text-primary">
-            {formatPoints(participant.points)}
-          </span>
-        </div>
+        <KillPointValue point={participant} modified={hasManualAdjustment} />
 
         <div className="flex items-center justify-end gap-0 lg:gap-0.5">
           {canEdit ? (

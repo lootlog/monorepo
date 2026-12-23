@@ -17,10 +17,11 @@ import { RankingMemberName } from "./ranking-member-name";
 import { formatDuration } from "@/utils/date/format-duration";
 
 type EventRankingTilesProps = {
-  rankings: EventRanking[];
+  rankings: { ranking: EventRanking; place: number }[];
   guildId: string;
   eventId: string;
   canEdit: boolean;
+  canViewHistory: boolean;
   currentMemberId?: number;
   onEditPoints: (rankingId: string) => void;
   isEditPending: boolean;
@@ -31,6 +32,7 @@ export const EventRankingTiles = ({
   guildId,
   eventId,
   canEdit,
+  canViewHistory,
   currentMemberId,
   onEditPoints,
   isEditPending,
@@ -39,7 +41,7 @@ export const EventRankingTiles = ({
 
   return (
     <ul className="@container/ranking">
-      {rankings.map((ranking, index) => {
+      {rankings.map(({ ranking, place }) => {
         const isCurrentMember = ranking.memberId === currentMemberId;
         const afkPercentage = Math.round(ranking.avgAfkPercentage);
 
@@ -75,7 +77,7 @@ export const EventRankingTiles = ({
                   "pointer-events-none relative",
                 )}
               >
-                <RankBadge rank={index + 1} />
+                <RankBadge rank={place} />
                 <span className="min-w-0 flex-1">
                   <span className="pointer-events-auto flex w-fit max-w-full min-w-0">
                     <RankingMemberName
@@ -96,7 +98,10 @@ export const EventRankingTiles = ({
               </div>
             </div>
             <div data-ranking-actions className={LIST_TILE_ACTIONS_CLASS}>
-              <EventRankingPoints ranking={ranking} canViewHistory={canEdit} />
+              <EventRankingPoints
+                ranking={ranking}
+                canViewHistory={canViewHistory}
+              />
               <EventRankingActions
                 canEdit={canEdit}
                 onEditPoints={() => onEditPoints(ranking.id)}

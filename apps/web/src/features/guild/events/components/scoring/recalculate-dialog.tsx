@@ -18,7 +18,7 @@ import { DialogActionFooter } from "@/components/common/dialog-action-footer";
 import { invalidateKillQueries } from "../../hooks/mutations/invalidate-kill-queries";
 import { EventSelect } from "../shared/event-select";
 import { fromDateTimeLocalValueToIso } from "../../utils/date-time-local";
-import { formatPoints } from "../../utils/format-points";
+import { formatPoints, formatSignedPoints } from "../../utils/format-points";
 
 export function RecalculateDialog({
   event,
@@ -153,7 +153,7 @@ export function RecalculateDialog({
                     <span>{names.get(row.memberId) ?? row.memberId}</span>
                     <span className="shrink-0 tabular-nums">
                       {formatPoints(row.before)} → {formatPoints(row.after)} (
-                      {formatPoints(row.after - row.before)})
+                      {formatSignedPoints(row.after - row.before)})
                     </span>
                   </p>
                 ))}

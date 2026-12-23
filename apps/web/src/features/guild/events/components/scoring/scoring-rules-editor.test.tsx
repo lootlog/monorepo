@@ -14,7 +14,7 @@ import {
 } from "@lootlog/domain/scoring";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { ScoringRulesEditor } from "./scoring-rules-editor";
-import { hasValidScoringNumbers } from "../../utils/scoring-number-validation";
+import { hasValidScoringRules } from "../../utils/scoring-rules-validation";
 
 await initializeTestTranslations();
 
@@ -40,7 +40,7 @@ function ParentForm({
       <Controller
         control={form.control}
         name="scoringRules"
-        rules={{ validate: hasValidScoringNumbers }}
+        rules={{ validate: hasValidScoringRules }}
         render={({ field }) => (
           <ScoringRulesEditor
             value={field.value}
@@ -283,4 +283,17 @@ it("stores the join tolerance typed as minutes and seconds in whole seconds", as
   expect(onSave.mock.calls[0]?.[0].scoringRules.rules[0]?.conditions).toEqual([
     { type: "RESPAWN_JOIN", toleranceSeconds: 270 },
   ]);
+});
+
+it("keeps the editor usable and blocks saving while the time zone is unknown", async () => {
+  const onSave = vi.fn<(values: ParentValues) => void>();
+  render(<ParentForm onSave={onSave} />);
+  const zone = screen.getByLabelText("events.scoring.timezoneLabel");
+  fireEvent.change(zone, { target: { value: "Europe/War" } });
+  fireEvent.submit(screen.getByRole("form"));
+  await waitFor(() => expect(zone.getAttribute("aria-invalid")).toBe("true"));
+  expect(onSave).not.toHaveBeenCalled();
+  fireEvent.change(zone, { target: { value: "Europe/Warsaw" } });
+  fireEvent.submit(screen.getByRole("form"));
+  await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
 });

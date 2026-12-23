@@ -37471,6 +37471,9 @@
           "points": {
             "type": "number"
           },
+          "countsInRanking": {
+            "type": "boolean"
+          },
           "basePoints": {
             "type": "number"
           },
@@ -37823,6 +37826,9 @@
                     },
                     "basePoints": {
                       "type": "number"
+                    },
+                    "countsInRanking": {
+                      "type": "boolean"
                     },
                     "manualAdjustmentPoints": {
                       "anyOf": [

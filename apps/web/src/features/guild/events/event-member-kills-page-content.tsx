@@ -19,6 +19,7 @@ import {
 } from "@lootlog/domain/member-display-role";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
 import { HeroTabs } from "./components/shared/hero-tabs";
+import { placeRankings } from "./components/ranking/event-ranking-selection";
 import { MemberDailySummary } from "./components/member-kills/member-daily-summary";
 import { MemberKillsList } from "./components/member-kills/member-kills-list";
 import { MemberEventMeta } from "./components/member-kills/member-event-meta";
@@ -92,17 +93,13 @@ const getRankingPlace = (
   memberId: number,
   heroName: string,
 ) => {
-  const heroRankings = rankings
-    .filter((ranking) => ranking.heroNpcName === heroName)
-    .sort((left, right) => right.totalPoints - left.totalPoints);
-
-  const index = heroRankings.findIndex(
-    (ranking) => ranking.memberId === memberId,
+  const placed = placeRankings(
+    rankings.filter((ranking) => ranking.heroNpcName === heroName),
   );
 
-  return index < 0
-    ? undefined
-    : { position: index + 1, playerCount: heroRankings.length };
+  const own = placed.find(({ ranking }) => ranking.memberId === memberId);
+
+  return own && { position: own.place, playerCount: placed.length };
 };
 
 const getMemberEventContext = ({

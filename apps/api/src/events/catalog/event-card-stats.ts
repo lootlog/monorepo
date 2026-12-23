@@ -22,6 +22,7 @@ import {
 } from "#src/database/drizzle/event.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import { activeTargetWindow } from "../kills/event-scoring-revision.js";
+import { roundedPoints } from "../kills/event-ranking-query.js";
 import type { EventListItemResponse } from "./event-response.schema.js";
 
 const query = adapterOperation("events.catalog.drizzle");
@@ -50,7 +51,7 @@ export const withEventCardStats = Effect.fnUntraced(function* (
       eventId: heroes.eventId,
       memberId: ranking.memberId,
       place:
-        sql<number>`rank() over (partition by ${heroes.eventId} order by sum(${ranking.totalPoints}) desc)`
+        sql<number>`rank() over (partition by ${heroes.eventId} order by ${roundedPoints(sql`sum(${ranking.totalPoints})`)} desc)`
           .mapWith(Number)
           .as("place"),
     })

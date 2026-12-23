@@ -7,7 +7,7 @@ import {
   type UseFormRegister,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { PERCENTAGE_BOUNDS } from "../../utils/scoring-number-validation";
+import { PERCENTAGE_BOUNDS } from "../../utils/scoring-rules-validation";
 import { ScoringField } from "./scoring-field";
 import { ScoringNumberInput } from "./scoring-number-input";
 import type { ScoringRulesFormValues } from "./scoring-rules-editor";

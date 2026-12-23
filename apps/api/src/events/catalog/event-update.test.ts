@@ -595,12 +595,12 @@ describe("event hero list history", () => {
 
       const store = makeEventPointsStore(boundary.database);
 
-      const addKill = (killId: string) =>
+      const addKill = (killId: string, points = 10) =>
         boundary.run(
           store.addKillToRankings("event-1", killId, [
             {
               memberId: 1,
-              points: 10,
+              points,
               trackingSeconds: 60,
               afkPercentage: 0,
               pointsModified: false,
@@ -614,6 +614,12 @@ describe("event hero list history", () => {
         ...previous,
         { heroNpcName: "Mietek", totalPoints: 20 },
       ]);
+      await addKill("kill-b", 0.1);
+      await addKill("kill-b", 0.1);
+      expect((await readHistory(boundary)).rankings.at(-1)).toEqual({
+        heroNpcName: "Mietek",
+        totalPoints: 20.2,
+      });
     }));
 
   it("applies points only to the selected open window and preserves evidence, reviews and settled scores", () =>

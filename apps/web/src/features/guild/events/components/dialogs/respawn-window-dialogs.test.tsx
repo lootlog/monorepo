@@ -43,7 +43,6 @@ describe("respawn window dialogs", () => {
     });
 
     expect(onConfirm).toHaveBeenLastCalledWith({
-      isFirst: false,
       updateSharedTimer: false,
       minSpawnTime: "2026-09-25T16:00:00.000Z",
       maxSpawnTime: "2026-09-25T19:00:00.000Z",
@@ -58,14 +57,13 @@ describe("respawn window dialogs", () => {
       );
     });
     expect(onConfirm).toHaveBeenLastCalledWith({
-      isFirst: false,
       updateSharedTimer: false,
       minSpawnTime: "2026-09-26T16:00:00.000Z",
       maxSpawnTime: "2026-09-26T19:00:00.000Z",
     });
   });
 
-  it("opens multiple first windows without touching the shared timer even after checking it", async () => {
+  it("opens windows for several monsters without touching the shared timer even after checking it", async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     render(
       <OpenRespawnWindowDialog
@@ -82,9 +80,6 @@ describe("respawn window dialogs", () => {
         name: "events.respawn.updateSharedTimer",
       }),
     );
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "events.respawn.isFirst" }),
-    );
     fireEvent.click(screen.getByRole("checkbox", { name: "Second" }));
     await act(async () => {
       fireEvent.click(
@@ -93,7 +88,6 @@ describe("respawn window dialogs", () => {
     });
     expect(onConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
-        isFirst: true,
         additionalHeroIds: ["extra"],
         updateSharedTimer: false,
       }),

@@ -120,7 +120,12 @@ describe("kill history points and presence", () => {
 
       expect(before).toMatchObject({
         kind: "member",
-        items: [{ id: orderedIds[0], memberPoint: { points: 7.25 } }],
+        items: [
+          {
+            id: orderedIds[0],
+            memberPoint: { points: 7.25, countsInRanking: false },
+          },
+        ],
       });
 
       const published: {
@@ -218,6 +223,53 @@ describe("kill history points and presence", () => {
       ).toMatchObject([
         { id: "ranking-2", totalPoints: 100, pointsModified: false },
       ]);
+    } finally {
+      await f.dispose();
+    }
+  });
+
+  it("marks the ranking as edited only while a counted correction remains", async () => {
+    const f = await fixture();
+
+    try {
+      await f.run(
+        f.database
+          .update(eventKillPointTable)
+          .set({ points: 5.25, manualAdjustmentPoints: 0 }),
+      );
+      await f.run(
+        f.database.insert(eventRankingTable).values({
+          id: "ranking-2",
+          eventId: "event-1",
+          memberId: 2,
+          heroNpcName: "Low",
+          totalPoints: 26.25,
+          updatedAt: time("00:00"),
+        }),
+      );
+
+      const edits = makeEventPointEdits(f.database, f.redis, {
+        publish: () => Effect.void,
+      });
+
+      for (const [pointsDelta, totalPoints, pointsModified] of [
+        [3, 29.25, true],
+        [-3, 26.25, false],
+      ] as const) {
+        await f.run(
+          edits.updateKillPoint(
+            { id: "guild-1" },
+            "event-1",
+            orderedIds[0],
+            "point-0",
+            { pointsDelta },
+            { ...context(), userId: "user-1" },
+          ),
+        );
+        expect(
+          await f.run(f.database.select().from(eventRankingTable)),
+        ).toMatchObject([{ totalPoints, pointsModified }]);
+      }
     } finally {
       await f.dispose();
     }

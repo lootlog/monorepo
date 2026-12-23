@@ -29,7 +29,13 @@ function dailyActivity(kills: KillHistoryMemberEntry[]) {
       day,
       count: entries.length,
       effort: entries.filter((kill) => kill.outcome === "EFFORT").length,
-      points: entries.reduce((sum, kill) => sum + kill.memberPoint.points, 0),
+      points: entries.reduce(
+        (sum, { memberPoint }) =>
+          memberPoint.countsInRanking === false
+            ? sum
+            : sum + memberPoint.points,
+        0,
+      ),
       seconds: complete
         ? entries.reduce(
             (sum, kill) =>

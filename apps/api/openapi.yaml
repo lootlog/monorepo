@@ -22676,6 +22676,8 @@ components:
                     type: number
                   basePoints:
                     type: number
+                  countsInRanking:
+                    type: boolean
                   manualAdjustmentPoints:
                     anyOf:
                       - type: number
@@ -22969,6 +22971,8 @@ components:
       properties:
         points:
           type: number
+        countsInRanking:
+          type: boolean
         basePoints:
           type: number
         manualAdjustmentPoints:

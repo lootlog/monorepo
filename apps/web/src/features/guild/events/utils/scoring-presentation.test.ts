@@ -25,6 +25,24 @@ describe("scoring presentation", () => {
       "+0.5",
     ]);
   });
+  it("shows no cap reduction when fractional bonuses add up to the total", () => {
+    expect(
+      getScoringBreakdown({
+        points: 1.6667,
+        basePoints: 1,
+        bonusBreakdown: [
+          { ruleId: "bonus", ruleName: "Bonus", points: 0.6667 },
+        ],
+      }).capReduction,
+    ).toBe(0);
+    expect(
+      getScoringBreakdown({
+        points: 0.3,
+        basePoints: 0.1,
+        bonusBreakdown: [{ ruleId: "bonus", ruleName: "Bonus", points: 0.2 }],
+      }).capReduction,
+    ).toBe(0);
+  });
   it("uses the legacy bonus fallback when no explicit breakdown is available", () => {
     expect(
       getScoringBreakdown({

@@ -38,7 +38,6 @@ export function EventAdministration({
   const [reason, setReason] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [first, setFirst] = useState(false);
   const now = useNow(15000);
   const { guildId, eventId, heroId } = targetRef;
   const path = { guildId, eventId, heroId };
@@ -54,7 +53,6 @@ export function EventAdministration({
 
       if (current === "open")
         return openRespawnWindow(path, {
-          isFirst: first,
           minSpawnTime: new Date(from).toISOString(),
           maxSpawnTime: new Date(to).toISOString(),
         });
@@ -98,14 +96,6 @@ export function EventAdministration({
           <strong>{t(action)}</strong>
           {action === "open" ? (
             <>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={first}
-                  onChange={(event) => setFirst(event.target.checked)}
-                />
-                {t("first")}
-              </label>
               <label>
                 {t("from")}
                 <Input

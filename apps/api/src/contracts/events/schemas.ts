@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { isValidTimeZone } from "@lootlog/datetime";
 import {
   EVENT_SCORING_ACTION_TYPES,
   EVENT_SCORING_BOOLEAN_FACTORS,
@@ -184,7 +185,13 @@ const EventScoringRules = Schema.Struct({
   version: FiniteNumber.check(Schema.isGreaterThanOrEqualTo(1)).check(
     Schema.isLessThanOrEqualTo(1),
   ),
-  timezone: Schema.String,
+  timezone: Schema.String.check(
+    Schema.makeFilter((value) =>
+      !value.trim() || isValidTimeZone(value.trim())
+        ? undefined
+        : "timezone must be a supported IANA time zone",
+    ),
+  ),
   hardCapPoints: FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)),
   minTrackingPercentForBonuses: Schema.optionalKey(
     FiniteNumber.check(Schema.isGreaterThanOrEqualTo(0)).check(
@@ -763,6 +770,7 @@ export const EventKillDetailResponse = Schema.Struct({
         memberId: FiniteNumber,
         points: FiniteNumber,
         basePoints: FiniteNumber,
+        countsInRanking: Schema.optionalKey(Schema.Boolean),
         manualAdjustmentPoints: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
         trackingDurationSeconds: Schema.NullOr(FiniteNumber),
         trackingDurationPercentage: Schema.NullOr(FiniteNumber),

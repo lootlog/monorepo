@@ -30,7 +30,7 @@ import {
 
 import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
 
-import { hasValidScoringNumbers } from "./utils/scoring-number-validation";
+import { hasValidScoringRules } from "./utils/scoring-rules-validation";
 
 interface EventScoringFormData {
   scoringMode: EventScoringMode;
@@ -180,7 +180,7 @@ export const EventEditScoringForm = ({
               name="scoringRules"
               rules={{
                 validate: (value) =>
-                  hasValidScoringNumbers(value) ||
+                  hasValidScoringRules(value) ||
                   t("events.scoring.validation.invalidRules"),
               }}
               render={({ field, fieldState }) => (

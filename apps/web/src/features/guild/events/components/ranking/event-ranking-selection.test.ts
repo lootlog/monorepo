@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getRankingLeaders,
   getRankingSelection,
+  placeRankings,
 } from "./event-ranking-selection";
 
 describe("getRankingSelection", () => {
@@ -37,6 +38,34 @@ describe("getRankingSelection", () => {
       filteredRankings: [],
     });
   });
+});
+
+it("gives equal results the same place and skips the places they take", () => {
+  const rankings = [
+    { memberId: 1, totalPoints: 5, totalKills: 9 },
+    { memberId: 2, totalPoints: 8, totalKills: 3 },
+    { memberId: 3, totalPoints: 8, totalKills: 9 },
+    { memberId: 4, totalPoints: 1, totalKills: 3 },
+  ];
+
+  const places = (metric: "totalPoints" | "totalKills") =>
+    placeRankings(rankings, metric).map(({ ranking, place }) => [
+      ranking.memberId,
+      place,
+    ]);
+
+  expect(places("totalPoints")).toEqual([
+    [2, 1],
+    [3, 1],
+    [1, 3],
+    [4, 4],
+  ]);
+  expect(places("totalKills")).toEqual([
+    [3, 1],
+    [1, 1],
+    [2, 3],
+    [4, 3],
+  ]);
 });
 
 describe("getRankingLeaders", () => {

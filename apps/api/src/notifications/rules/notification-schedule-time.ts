@@ -5,7 +5,6 @@ import {
 import {
   type LocalDate,
   addDays,
-  getDateFormatter,
   getLocalDate,
   toUtcDateFromLocal,
 } from "@lootlog/datetime";
@@ -14,16 +13,6 @@ type TimeOfDayParts = {
   hours: number;
   minutes: number;
 };
-
-export function isValidTimeZone(timeZone: string): boolean {
-  try {
-    getDateFormatter(timeZone).format(new Date());
-
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function isRecurringScheduleInterval(
   intervalType: NotificationScheduleIntervalTypeValue,

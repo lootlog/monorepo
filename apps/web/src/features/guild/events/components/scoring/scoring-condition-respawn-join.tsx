@@ -5,7 +5,7 @@ import { Input } from "@lootlog/ui/components/input";
 import {
   SECONDS_BOUNDS,
   getScoringNumberError,
-} from "../../utils/scoring-number-validation";
+} from "../../utils/scoring-rules-validation";
 import { ScoringField } from "./scoring-field";
 import type { ScoringRulesFormValues } from "./scoring-rules-editor";
 

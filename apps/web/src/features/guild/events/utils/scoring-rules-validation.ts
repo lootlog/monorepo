@@ -3,6 +3,7 @@ import type {
   EventScoringRules,
 } from "@lootlog/domain/scoring";
 import type { GroupSizeRange } from "@lootlog/domain/scoring-presence";
+import { isValidTimeZone } from "@lootlog/datetime";
 import { Schema } from "effect";
 
 export type ScoringNumberBounds = {
@@ -91,8 +92,14 @@ const isValidCondition = (condition: EventScoringCondition) => {
   }
 };
 
-export function hasValidScoringNumbers(scoringRules: EventScoringRules) {
+export const getTimeZoneError = (timeZone: string) =>
+  !timeZone.trim() || isValidTimeZone(timeZone.trim())
+    ? undefined
+    : "events.scoring.validation.timezone";
+
+export function hasValidScoringRules(scoringRules: EventScoringRules) {
   if (
+    getTimeZoneError(scoringRules.timezone) !== undefined ||
     !isValidScoringNumber(scoringRules.hardCapPoints) ||
     !isValidScoringNumber(
       scoringRules.minTrackingPercentForBonuses,

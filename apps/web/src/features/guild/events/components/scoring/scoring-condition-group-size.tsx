@@ -24,7 +24,7 @@ import {
   GROUP_SIZE_BOUNDS,
   PERCENTAGE_BOUNDS,
   getGroupSizeRangeError,
-} from "../../utils/scoring-number-validation";
+} from "../../utils/scoring-rules-validation";
 import { ScoringField } from "./scoring-field";
 import { ScoringNumberInput } from "./scoring-number-input";
 import type { ScoringRulesFormValues } from "./scoring-rules-editor";

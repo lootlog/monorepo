@@ -3,7 +3,7 @@ import { makeActivityReport } from "./event-activity.service.js";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { eq } from "drizzle-orm";
 import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
@@ -47,6 +47,10 @@ const minute = (value: number) =>
 
 const millisecond = (value: Date, offset: number) =>
   new Date(value.getTime() + offset);
+
+afterEach(() => {
+  setSystemTime();
+});
 
 describe("event analytics summary", () => {
   it("attributes visible loots and counts maps assigned during spawn windows at their exact bounds", async () => {
@@ -481,6 +485,18 @@ describe("event analytics summary", () => {
       expect(
         owner.heroes.find((hero) => hero.heroNpcId === "patryk")?.totalKills,
       ).toBe(2);
+
+      setSystemTime(minute(100));
+
+      const running = await run(
+        analytics.getAnalytics(guild, "event", [Capability.OWNER], []),
+      );
+
+      setSystemTime();
+      expect(running.leaders.longestDuty?.winner).toMatchObject({
+        member: { id: 2 },
+        primaryValue: 106 * 60,
+      });
 
       await run(
         database

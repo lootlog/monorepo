@@ -82,8 +82,11 @@ export const makeEventAnalytics = (
 
       const eventWindowStart = event.startsAt ?? event.createdAt;
 
-      const eventWindowEnd =
-        event.endsAt ?? new Date(yield* Clock.currentTimeMillis);
+      const now = yield* Clock.currentTimeMillis;
+
+      const eventWindowEnd = new Date(
+        Math.min(now, event.endsAt?.getTime() ?? now),
+      );
 
       const heroIds = event.heroNpcs.map((hero) => hero.id);
 

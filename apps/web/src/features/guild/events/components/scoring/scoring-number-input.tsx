@@ -10,7 +10,7 @@ import { Input } from "@lootlog/ui/components/input";
 import {
   getScoringNumberError,
   type ScoringNumberBounds,
-} from "../../utils/scoring-number-validation";
+} from "../../utils/scoring-rules-validation";
 import type { ScoringRulesFormValues } from "./scoring-rules-editor";
 
 interface ScoringNumberInputProps {

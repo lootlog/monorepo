@@ -33,12 +33,13 @@ export const getScoringBreakdown = ({
       : fallbackBonusPoints;
 
   const capReduction = Math.max(0, basePoints + bonusPoints - autoTotalPoints);
+  const isRoundingResidue = formatPoints(capReduction) === "0";
 
   return {
     basePoints,
     bonusBreakdown,
     bonusPoints,
-    capReduction,
+    capReduction: isRoundingResidue ? 0 : capReduction,
     manualAdjustmentPoints,
   };
 };
