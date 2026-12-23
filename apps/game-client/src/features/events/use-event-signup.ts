@@ -5,6 +5,7 @@ import {
 } from "@lootlog/client/main";
 import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { useNowSelector } from "@/hooks/ui/use-now";
 import { getFixedT } from "@/i18n/translation";
 import { EVENT_ERROR_LABELS } from "./event-error-label";
 import type { EventTargetRef } from "./event-selection";
@@ -43,22 +44,31 @@ export function useEventSignup(
 
   const event = events?.find((item) => item.id === targetRef.eventId);
 
-  const signup =
+  const availabilityAt = (epoch: number) =>
     event?.assignmentTimeoutMinutes !== undefined
       ? getMapAssignmentAvailability({
           assignmentTimeoutMinutes: event.assignmentTimeoutMinutes ?? 5,
           signupOpensAt: event.signupOpensAt,
           unscoredAfterMax: hero.expiryPolicy === "RESTART",
-          now: new Date(now),
+          now: new Date(epoch),
           timer,
         })
       : undefined;
 
-  const signupNotice = !signup?.reason
-    ? undefined
-    : signup.enabledAt
-      ? t("signupOpensAt", { at: formatSignupTime(signup.enabledAt, now) })
-      : t(EVENT_ERROR_LABELS[signup.reason]);
+  const status = useNowSelector(
+    1000,
+    (epoch) => availabilityAt(epoch)?.reason ?? "OPEN",
+  );
+
+  const enabledAt =
+    status === "TOO_EARLY" ? availabilityAt(now)?.enabledAt : undefined;
+
+  const signupNotice =
+    status === "OPEN"
+      ? undefined
+      : enabledAt
+        ? t("signupOpensAt", { at: formatSignupTime(enabledAt, now) })
+        : t(EVENT_ERROR_LABELS[status]);
 
   return { signupNotice, assignmentCap: event?.mapAssignmentCap ?? 0 };
 }

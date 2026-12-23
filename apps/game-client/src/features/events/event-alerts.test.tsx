@@ -6,30 +6,34 @@ import { captureRuntimeMessages } from "@/test/test-runtime-window";
 import { useEventPreferences } from "./event-preferences";
 import { EventAlerts } from "./event-alerts";
 
-it("delivers a fresh targeted relief request only once, without re-announcing after reconnect or mute", async () => {
+const targetRef = {
+  eventId: "event",
+  heroId: "ice",
+  guildId: "guild-1",
+  world: "luvia",
+};
+
+const access = createAccessPolicy({ capabilities: [] });
+
+async function watchTarget(mode: "guard" | "all") {
   const test = createRealtimeTest();
   test.setSessionDiscordId("mine");
   const messages = captureRuntimeMessages();
-
-  const targetRef = {
-    eventId: "event",
-    heroId: "ice",
-    guildId: "guild-1",
-    world: "luvia",
-  };
-
-  const now = Date.parse("2026-03-21T12:00:00Z");
   const options = { wrapper: test.wrapper };
   const prefs = renderHook(useEventPreferences, options);
   await waitFor(() => {
     act(() =>
-      prefs.result.current.update({ notifications: { "guild-1": "guard" } }),
+      prefs.result.current.update({ notifications: { "guild-1": mode } }),
     );
-    expect(prefs.result.current.values.notifications?.["guild-1"]).toBe(
-      "guard",
-    );
+    expect(prefs.result.current.values.notifications?.["guild-1"]).toBe(mode);
   });
-  const access = createAccessPolicy({ capabilities: [] });
+
+  return { messages, options, prefs };
+}
+
+it("delivers a fresh targeted relief request only once, without re-announcing after reconnect or mute", async () => {
+  const { messages, options, prefs } = await watchTarget("guard");
+  const now = Date.parse("2026-03-21T12:00:00Z");
 
   const panel = (
     id: string,
@@ -106,4 +110,46 @@ it("delivers a fresh targeted relief request only once, without re-announcing af
   );
   rerender(panel("muted", 1));
   expect(messages).toHaveLength(3);
+});
+
+it("announces a respawn window that opened while the game tab was in the background", async () => {
+  const { messages, options } = await watchTarget("all");
+  const opensAt = Date.parse("2026-03-21T12:00:00Z");
+
+  const at = (now: number) => (
+    <EventAlerts
+      targetRef={targetRef}
+      guild="Clan"
+      connected
+      hidden
+      hero={{
+        id: "ice",
+        npcName: "Hipotermia",
+        npcLvl: 120,
+        npcId: 1,
+        npcIcon: null,
+        locations: [],
+        maps: [],
+      }}
+      timer={{
+        npcId: 1,
+        npc: { name: "Hipotermia", icon: null },
+        world: targetRef.world,
+        minSpawnTime: new Date(opensAt).toISOString(),
+        maxSpawnTime: new Date(opensAt + 3_600_000).toISOString(),
+      }}
+      reviews={undefined}
+      access={access}
+      now={now}
+      recipientId={1}
+    />
+  );
+
+  const { rerender } = render(at(opensAt - 600_000), options);
+  expect(messages).toEqual([]);
+  rerender(at(opensAt + 600_000));
+  rerender(at(opensAt + 615_000));
+
+  expect(messages).toHaveLength(1);
+  expect(messages[0]).toContain("okno respu trwa");
 });

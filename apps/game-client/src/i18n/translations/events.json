@@ -31,6 +31,7 @@
   "personalResult": "Rozliczenie · {{points}} pkt",
   "settled": "Rozliczono okno respu",
   "opening": "Min resp! Zaczyna się okno respu",
+  "openingMissed": "Min resp minął, okno respu trwa",
   "maximum": "Minął max resp",
   "advance": "Za 5 min min resp",
   "liveCoverage": "Obserwujesz obstawę",
