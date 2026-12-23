@@ -14,13 +14,15 @@ export const SingleNotificationPartyGathering: FC<
 > = ({ notification, meetsLevelReq }) => {
   return (
     <>
-      <div className="ll:flex ll:items-baseline ll:gap-1 ll:overflow-hidden ll:text-xs">
-        <span className="ll:min-w-0 ll:truncate ll:font-semibold">
-          {notification.character.nick}
-        </span>
-        <span className="ll:shrink-0">
-          ({notification.character.lvl}
-          {notification.character.prof})
+      <div className="ll:flex ll:flex-wrap ll:items-baseline ll:gap-x-1 ll:overflow-hidden ll:text-xs">
+        <span className="ll:flex ll:max-w-full ll:min-w-0 ll:gap-1">
+          <span className="ll:min-w-0 ll:truncate ll:font-semibold">
+            {notification.character.nick}
+          </span>
+          <span className="ll:shrink-0">
+            ({notification.character.lvl}
+            {notification.character.prof})
+          </span>
         </span>
         {(notification.minLvl !== null || notification.maxLvl !== null) && (
           <span

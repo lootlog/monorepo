@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { getFixedT } from "@/i18n/translation";
 import { alertMode, useEventPreferences } from "./event-preferences";
 import type { EventTargetRef } from "./event-selection";
@@ -32,10 +33,9 @@ export function EventAlertOptions({
 
   return (
     <div className="ll:space-y-2">
-      <strong>{name}</strong>
-      <label className="ll:flex ll:items-center ll:gap-1">
-        <input
-          type="checkbox"
+      <strong className="ll:block">{name}</strong>
+      <label className="ll:flex ll:items-center ll:gap-1.5">
+        <Checkbox
           checked={subscribed}
           disabled={full}
           onChange={() =>
@@ -89,17 +89,16 @@ export function EventAlertOptions({
           </div>
         );
       })}
-      <label className="ll:flex ll:gap-1 ll:items-center">
-        <input
-          type="checkbox"
+      <label className="ll:flex ll:items-center ll:gap-1.5">
+        <Checkbox
           checked={values.alerts}
           onChange={(event) => update({ alerts: event.currentTarget.checked })}
         />
         {t("alerts")}
       </label>
       {subscriptions.some((item) => !isCurrent(item)) && (
-        <div>
-          <p>{t("otherAlerts")}</p>
+        <div className="ll:flex ll:flex-col ll:items-start ll:gap-1">
+          <p className="ll:m-0">{t("otherAlerts")}</p>
           {subscriptions
             .filter((item) => !isCurrent(item))
             .map((item, index) => (

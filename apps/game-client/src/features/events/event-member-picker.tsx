@@ -8,7 +8,7 @@ import {
 } from "@lootlog/client/main";
 import { Button } from "@/components/ui/button";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
-import { revealEventControl } from "./event-scroll";
+import { revealControl } from "@/utils/reveal-control";
 import { EventSelect } from "./event-select";
 import type { EventTargetRef } from "./event-selection";
 
@@ -62,10 +62,7 @@ export function EventMemberPicker({
         ) : members.isPending ? (
           t("loading")
         ) : (
-          <div
-            ref={revealEventControl}
-            className="ll:flex ll:flex-wrap ll:gap-1"
-          >
+          <div ref={revealControl} className="ll:flex ll:flex-wrap ll:gap-1">
             <EventSelect
               label={t("person")}
               items={items}

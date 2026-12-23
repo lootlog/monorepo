@@ -6,6 +6,10 @@
     "noGuild": "Wybierz Lootlog, aby zobaczyć plansze Bingo.",
     "noBoards": "Brak aktywnych plansz Bingo dla tego Lootloga."
   },
+  "states": {
+    "loading": "Ładowanie planszy Bingo",
+    "loadError": "Nie udało się załadować planszy Bingo"
+  },
   "status": {
     "DRAFT": "Szkic",
     "ACTIVE": "Aktywne",

@@ -87,7 +87,7 @@ export const InformationSettingsTab = () => {
         title={t("settings.information.diagnosticsTitle")}
         description={t("settings.information.diagnosticsDescription")}
       >
-        <div>
+        <div className="ll:px-2">
           <CopyDiagnosticsButton
             getReport={() =>
               createDiagnosticsReport({

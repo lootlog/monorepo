@@ -113,7 +113,7 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
             "ll:shrink-0 ll:text-xs ll:text-muted-foreground",
             variant === "cell"
               ? "ll:pointer-events-none ll:absolute ll:top-1/2 ll:left-[calc(50%+0.8em)] ll:-translate-y-1/2"
-              : "ll:w-5",
+              : "ll:min-w-5 ll:text-right",
           )}
         >
           {unit}

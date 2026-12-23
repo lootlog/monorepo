@@ -94,7 +94,7 @@ export function BattleSummaryStats({
       )}
       {expanded && (
         <>
-          <table className="ll:w-full ll:text-right ll:text-xs">
+          <table className="ll:-mx-px ll:w-[calc(100%+2px)] ll:border-collapse ll:text-right ll:text-xs">
             <thead className="ll:text-muted-foreground">
               <tr>
                 <th className="ll:text-left">{t("stat")}</th>

@@ -1,10 +1,10 @@
 import { useEventPreferences, alertMode } from "./event-preferences";
-import { useWindowsStore } from "@/store/windows.store";
+import { useWindowOpen } from "@/hooks/ui/use-window-open";
 
 import { EventWindows } from "./event-windows";
 
 export const Events = () => {
-  const open = useWindowsStore((state) => state.events.open);
+  const open = useWindowOpen("events");
 
   const { values } = useEventPreferences();
 

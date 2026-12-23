@@ -79,7 +79,7 @@ export function EventAdministration({
   if (actions.length === 0) return null;
 
   return (
-    <div className="ll:flex ll:flex-wrap ll:gap-1 ll:border-t ll:border-border ll:pt-1">
+    <div className="ll:flex ll:flex-wrap ll:items-center ll:gap-1.5 ll:border-t ll:border-border ll:pt-1">
       {!action ? (
         actions.map((item) => (
           <Button
@@ -93,10 +93,10 @@ export function EventAdministration({
         ))
       ) : (
         <>
-          <strong>{t(action)}</strong>
+          <strong className="ll:w-full">{t(action)}</strong>
           {action === "open" ? (
             <>
-              <label>
+              <label className="ll:flex ll:w-full ll:flex-col ll:gap-1">
                 {t("from")}
                 <Input
                   type="datetime-local"
@@ -104,7 +104,7 @@ export function EventAdministration({
                   onChange={(event) => setFrom(event.target.value)}
                 />
               </label>
-              <label>
+              <label className="ll:flex ll:w-full ll:flex-col ll:gap-1">
                 {t("to")}
                 <Input
                   type="datetime-local"
@@ -147,7 +147,7 @@ export function EventAdministration({
             {t("confirm")}
           </Button>
           {mutation.isError && (
-            <div role="alert">
+            <div role="alert" className="ll:w-full ll:text-destructive">
               {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
             </div>
           )}

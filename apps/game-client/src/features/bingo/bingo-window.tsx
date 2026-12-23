@@ -4,6 +4,7 @@ import {
   type BingoBoardSummaryResponseDto,
 } from "@lootlog/client/main";
 import { EmptyState } from "@/components/empty-state";
+import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
@@ -72,28 +73,46 @@ export const BingoWindow = ({ isOpen }: BingoWindowProps) => {
       minWidth={320}
       minHeight={260}
     >
-      {emptyMessage ? (
-        <EmptyState description={emptyMessage} />
-      ) : (
-        <ScrollArea className="ll:h-full ll:pr-1">
-          <div className="ll:space-y-2 ll:p-1">
-            {boards.length > 1 ? (
-              <BingoBoardTabs
-                boards={boards}
-                activeBoardId={activeBoard?.id}
-                onSelect={setSelectedBoardId}
-              />
-            ) : null}
+      <AsyncContent
+        error={listQuery.data ? null : listQuery.error}
+        errorLabel={t("states.loadError")}
+        isLoading={Boolean(guildId) && listQuery.isPending}
+        loadingLabel={t("states.loading")}
+        onRetry={() => void listQuery.refetch()}
+        retryLabel={t("actions.retry", { ns: "common" })}
+      >
+        {emptyMessage ? (
+          <EmptyState description={emptyMessage} />
+        ) : (
+          <ScrollArea className="ll:h-full ll:pr-1">
+            <div className="ll:space-y-2 ll:p-1">
+              {boards.length > 1 ? (
+                <BingoBoardTabs
+                  boards={boards}
+                  activeBoardId={activeBoard?.id}
+                  onSelect={setSelectedBoardId}
+                />
+              ) : null}
 
-            {detail ? (
-              <>
-                <BingoBoardSummary detail={detail} />
-                <BingoCompactGrid detail={detail} />
-              </>
-            ) : null}
-          </div>
-        </ScrollArea>
-      )}
+              <AsyncContent
+                error={detail ? null : detailQuery.error}
+                errorLabel={t("states.loadError")}
+                isLoading={detailQuery.isPending}
+                loadingLabel={t("states.loading")}
+                onRetry={() => void detailQuery.refetch()}
+                retryLabel={t("actions.retry", { ns: "common" })}
+              >
+                {detail ? (
+                  <>
+                    <BingoBoardSummary detail={detail} />
+                    <BingoCompactGrid detail={detail} />
+                  </>
+                ) : null}
+              </AsyncContent>
+            </div>
+          </ScrollArea>
+        )}
+      </AsyncContent>
     </DraggableWindow>
   );
 };

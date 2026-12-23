@@ -36,6 +36,7 @@ const SECONDARY_ORDER: readonly WindowId[] = [
   "hero-sightings",
   "hero-runs",
   "events",
+  "bingo",
   "create-party-gathering",
   "global-chat",
   "battle-summary",
@@ -107,7 +108,12 @@ export const MobileMoreMenu = ({
               : "ll:relative ll:h-10 ll:w-10 ll:rounded-r-lg ll:rounded-l-none ll:px-0"
           }
         >
-          <span className="ll:relative ll:flex ll:items-center">
+          <span
+            className={cn(
+              "ll:relative ll:flex ll:items-center",
+              triggerVariant === "bar" && totalBadgeCount > 0 && "ll:mr-1.5",
+            )}
+          >
             <Ellipsis aria-hidden="true" className="ll:size-5" />
             <span
               aria-hidden="true"
@@ -136,7 +142,7 @@ export const MobileMoreMenu = ({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="ll-action-menu ll:w-56 ll:overflow-hidden ll:p-0"
+        className="ll-action-menu ll:max-h-(--available-height) ll:w-56 ll:overflow-x-hidden ll:overflow-y-auto ll:overscroll-contain ll:p-0"
         align="end"
         side="top"
         sideOffset={8}

@@ -1,4 +1,4 @@
-import { revealEventControl } from "./event-scroll";
+import { revealControl } from "@/utils/reveal-control";
 import { Columns2, PanelTop } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
@@ -91,9 +91,7 @@ export function EventTabs({
               size="xs"
               className="ll:min-w-[44%] ll:flex-1 ll:px-1 ll:aria-pressed:bg-selected/20"
               ref={
-                item === target && peers.length > 2
-                  ? revealEventControl
-                  : undefined
+                item === target && peers.length > 2 ? revealControl : undefined
               }
               aria-pressed={item === target}
               title={item.name}

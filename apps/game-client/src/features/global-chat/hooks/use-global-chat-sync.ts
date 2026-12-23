@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { GlobalChatMessage, GlobalChatStats } from "@lootlog/schema/chat";
 import { useSocket } from "@/contexts/socket-context";
@@ -8,7 +8,7 @@ import {
   useGlobalChatStore,
   type GlobalChatChannel,
 } from "@/store/global-chat.store";
-import { useWindowsStore } from "@/store/windows.store";
+import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import {
   appendGlobalChatMessage,
   fromDeliveredGlobalChatMessage,
@@ -24,8 +24,12 @@ export const useGlobalChatSync = () => {
   const queryClient = useQueryClient();
   const isMember = (useAccessibleGuilds().data?.length ?? 0) > 0;
   const { channel } = useGlobalChatChannel({ loadWorlds: false });
-  const windowOpen = useWindowsStore((state) => state["global-chat"].open);
+  const windowOpen = useWindowOpen("global-chat");
   const clearUnread = useGlobalChatStore((state) => state.clearUnread);
+
+  const countUnread = useEffectEvent(() => {
+    if (!windowOpen) useGlobalChatStore.getState().addUnread();
+  });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the unread counter in its store while the chat window is open
   useEffect(() => {
@@ -52,11 +56,7 @@ export const useGlobalChatSync = () => {
         appendGlobalChatMessage(data, fromDeliveredGlobalChatMessage(message)),
       );
 
-      if (
-        getGlobalChatChannel(message.world) === channel &&
-        !useWindowsStore.getState()["global-chat"].open
-      )
-        useGlobalChatStore.getState().addUnread();
+      if (getGlobalChatChannel(message.world) === channel) countUnread();
     };
 
     const onDeleted = ({ world, id }: { world?: string; id: string }) => {

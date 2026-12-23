@@ -1,9 +1,9 @@
 import { BingoWindow } from "@/features/bingo/bingo-window";
 import { useWindowPresence } from "@/hooks/ui/use-window-presence";
-import { useWindowsStore } from "@/store/windows.store";
+import { useWindowOpen } from "@/hooks/ui/use-window-open";
 
 export const Bingo = () => {
-  const open = useWindowsStore((state) => state.bingo.open);
+  const open = useWindowOpen("bingo");
   const { shouldRender } = useWindowPresence(open);
 
   return shouldRender ? <BingoWindow isOpen={open} /> : null;

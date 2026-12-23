@@ -7,6 +7,7 @@ export const MOBILE_PANEL_WINDOW_IDS = [
   "hero-sightings",
   "hero-runs",
   "events",
+  "bingo",
   "party-finder",
   "create-party-gathering",
   "global-chat",

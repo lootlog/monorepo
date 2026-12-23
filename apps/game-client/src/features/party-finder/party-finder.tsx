@@ -65,7 +65,7 @@ export const PartyFinder = () => {
       onClose={() => setOpen("party-finder", false)}
       variant="default"
       contentClassName="ll:-mx-1 ll:-mb-1"
-      minHeight={108}
+      minHeight={136}
       minWidth={242}
     >
       <div className="ll:flex ll:flex-col ll:h-full">
@@ -102,11 +102,11 @@ export const PartyFinder = () => {
           <ReadyRoomExpiry expiresAt={readyRoom.expiresAt} />
         </div>
         <ReadyRoomParticipantsList room={readyRoom} />
-        <WindowFooter>
+        <WindowFooter rowClassName="ll:h-auto ll:flex-wrap ll:py-1 ll:mobile:h-auto">
           {isOrganizerCharacter ? (
             <Button
               size="xs"
-              className="ll:min-w-0 ll:flex-1"
+              className="ll:w-full"
               onClick={() => {
                 void inviteParticipants().catch(() => {
                   showRuntimeMessage(
@@ -122,6 +122,7 @@ export const PartyFinder = () => {
           <Button
             variant="secondary"
             size="xs"
+            className="ll:flex-1"
             title={t("actions.extendHint")}
             disabled={isExtending}
             onClick={() => extendPartyGathering()}
@@ -131,7 +132,7 @@ export const PartyFinder = () => {
           <Button
             variant="destructive"
             size="xs"
-            className={isOrganizerCharacter ? undefined : "ll:flex-1"}
+            className="ll:flex-1"
             disabled={isCancelling}
             onClick={() => cancelPartyGathering()}
           >

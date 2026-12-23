@@ -90,17 +90,26 @@ export function EventBoard({
           options ? "ll:hidden" : "ll:flex ll:min-h-0 ll:flex-1 ll:flex-col"
         }
       >
-        {!eligible && <div role="status">{t("low")}</div>}
+        {!eligible && (
+          <div role="status" className="ll:shrink-0 ll:px-2 ll:py-1">
+            {t("low")}
+          </div>
+        )}
         {afk && hero.guardMode !== "ASSIGNED" && (
-          <div role="status">{t("afk")}</div>
+          <div role="status" className="ll:shrink-0 ll:px-2 ll:py-1">
+            {t("afk")}
+          </div>
         )}
         {mutation.isError && (
-          <div role="alert">
+          <div
+            role="alert"
+            className="ll:shrink-0 ll:px-2 ll:py-1 ll:text-destructive"
+          >
             {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
           </div>
         )}
         {!locations.length ? (
-          <div>{t("noMaps")}</div>
+          <div className="ll:p-2">{t("noMaps")}</div>
         ) : (
           <EventMapList
             targetRef={targetRef}
