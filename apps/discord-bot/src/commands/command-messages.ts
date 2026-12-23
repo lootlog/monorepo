@@ -119,10 +119,10 @@ export const COMMAND_TEXT = {
     more: (count: number) => `…i ${count} więcej na stronie Lootloga.`,
   },
   timer: {
-    description: "Okno respawnu jednego potwora",
+    description: "Okno respu jednego potwora",
     npcOption: "Potwór z timerów Lootloga",
     notFound: "Ten timer już nie istnieje. Wybierz potwora z podpowiedzi.",
-    window: "⏱️ Okno respawnu",
+    window: "⏱️ Okno respu",
     world: "🌍 Świat",
     location: "🗺️ Mapa",
     reportedBy: "📣 Zgłosił",
@@ -144,7 +144,7 @@ export const COMMAND_TEXT = {
   events: {
     description: "Eventy Lootloga",
     rankingDescription: "Ranking punktów eventu",
-    statusDescription: "Potwory w evencie i ich okna respawnu",
+    statusDescription: "Potwory w evencie i ich okna respu",
     periodOption:
       "Okres rankingu według czasu polskiego. Domyślnie ustawienie eventu.",
     periods: { LIFETIME: "Cały event", MONTHLY: "Miesiąc", WEEKLY: "Tydzień" },
@@ -164,7 +164,7 @@ export const COMMAND_TEXT = {
     },
     boardActions: {
       alerty: "Alerty",
-      status: "Okna respawnu",
+      status: "Okna respu",
       mapy: "Obstawa",
       ranking: "Ranking",
       podsumowanie: "Statystyki",
@@ -204,12 +204,12 @@ export const COMMAND_TEXT = {
       kills: "⚔️ Bicia",
       participants: "👥 Uczestnicy",
       points: "⭐ Punkty",
-      coverage: "🛡️ Pokrycie okien",
+      coverage: "🛡️ Obstawa map",
       loots: "💰 Łupy",
       leaders: "🏅 Wyróżnienia",
       topHunter: "🏹 Najwięcej bić",
       topScorer: "⭐ Najwięcej punktów",
-      longestDuty: "⏱️ Najdłuższy dyżur",
+      longestDuty: "⏱️ Najdłuższa obstawa",
       own: "🙋 Twój wynik",
       ownResult: (
         position: number,
@@ -350,7 +350,7 @@ export const COMMAND_TEXT = {
     kindReservations: "Rezerwacje",
     alerts: "Event · alerty obstawy",
     audit: "Event · decyzje organizatorów",
-    kindEvent: "Event (obstawka map)",
+    kindEvent: "Event (obstawa map)",
     timersTitle: (world?: string) =>
       world ? `📌 Timery na żywo · ${world}` : "📌 Timery na żywo",
     reservationsTitle: "📌 Rezerwacje na żywo",
@@ -394,10 +394,10 @@ export const COMMAND_TEXT = {
     reservationCreated: (spot: string, from: string, to: string) =>
       `✅ Zarezerwowano **${spot}** (${from} – ${to}).`,
     reservationCancelled: "✅ Rezerwacja została anulowana.",
-    eventMapsDescription: "Mapy eventu i szybkie przypisywanie się z Discorda",
-    eventMapsTitle: (name: string) => `🗺️ Obstawka map: ${name}`,
+    eventMapsDescription: "Mapy eventu i zapisy na obstawę z Discorda",
+    eventMapsTitle: (name: string) => `🗺️ Obstawa map: ${name}`,
     eventMapsEmpty: "Ten event nie ma jeszcze skonfigurowanych map.",
-    eventMapAssigned: "✅ Przypisano Cię do wybranej mapy.",
+    eventMapAssigned: "✅ Zapisano Cię na wybraną mapę.",
     eventMapUnassigned: "✅ Wypisano Cię z wybranej mapy.",
     userContextStats: "Statystyki Lootlog",
   },

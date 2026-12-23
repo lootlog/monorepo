@@ -1,21 +1,15 @@
 import { MapRelief } from "./map-relief";
 import { MapCardSelfAssignButton } from "./map-card-self-assign-button";
+import { MapCardManageButton } from "./map-card-manage-button";
 import { MapCardPlayers } from "./map-card-players";
 import { MapCardStatus } from "./map-card-status";
 import { useMapAssignment } from "../../hooks/use-map-assignment";
 import { MapCardTitle } from "./map-card-title";
 import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@lootlog/ui/components/button";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
-import { Users } from "lucide-react";
 import { cn } from "cn";
-import { useAssignmentCountdown } from "../../hooks/utils/use-assignment-countdown";
+import { useMapSignup } from "../../hooks/use-map-signup";
 import type { EventMap } from "@/lib/api/event-types";
 import type { PlayerPresence } from "@/lib/gateway-client";
 import {
@@ -45,6 +39,7 @@ interface MapCardProps {
   assignmentDisabled: boolean;
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
+  assignmentCap?: number;
   onSelfAssignClick?: (mapId: string) => Promise<readonly string[]>;
   onSelfUnassignClick?: (mapId: string) => Promise<readonly string[]>;
   onManageClick?: (mapId: string) => void;
@@ -67,6 +62,7 @@ export const MapCard = ({
   assignmentDisabled,
   assignmentEnabledAt,
   assignmentDisabledMessage,
+  assignmentCap,
   onSelfAssignClick,
   onSelfUnassignClick,
   onManageClick,
@@ -81,9 +77,22 @@ export const MapCard = ({
     unassign: onSelfUnassignClick,
   });
 
-  const isAssignedToMe = map.assignedMembers.some(
-    (member) => member.id === currentMemberId,
-  );
+  const {
+    isAssignedToMe,
+    isAssignmentEnabled,
+    canToggleAssignment,
+    assignmentTooltipContent,
+  } = useMapSignup({
+    map,
+    currentMemberId,
+    canJoin,
+    assignmentCap,
+    assignmentDisabled,
+    assignmentEnabledAt,
+    assignmentDisabledMessage,
+  });
+
+  const isActionDisabled = Boolean(pendingAction || actionsDisabled);
 
   const playersOnMap = presenceData
     ? Array.from(presenceData.values()).flatMap((players) =>
@@ -91,35 +100,13 @@ export const MapCard = ({
       )
     : [];
 
-  const { isEnabled: isAssignmentEnabled, formattedTime: countdownTime } =
-    useAssignmentCountdown(assignmentDisabled, assignmentEnabledAt);
-
-  const isActionDisabled = Boolean(pendingAction || actionsDisabled);
-  const isAssignDisabled = !isAssignmentEnabled || isActionDisabled;
-
   const windowActive = isWindowActive(windowStatus);
   const selectable = canJoin && onSelectedChange !== undefined;
 
   const hasPlayersToShow = playersOnMap.length > 0;
-  const manageActionLabel = t("events.maps.manageShort");
-  const assignmentTooltipContent = getAssignmentTooltipContent();
-
-  function getAssignmentTooltipContent() {
-    if (isAssignmentEnabled) return t("events.maps.assignSelf");
-
-    if (assignmentDisabledMessage) return assignmentDisabledMessage;
-
-    if (countdownTime)
-      return t("events.maps.assignmentDisabledWithTime", {
-        time: countdownTime,
-      });
-
-    return t("events.maps.assignmentDisabled");
-  }
 
   const handleRowDoubleClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (!canJoin || !isAssignmentEnabled || pendingAction || actionsDisabled)
-      return;
+    if (!canToggleAssignment || isActionDisabled) return;
 
     const target = event.target;
 
@@ -155,7 +142,7 @@ export const MapCard = ({
       <div
         className={cn(
           "flex min-h-14 items-center gap-2 px-3 py-2",
-          isAssignmentEnabled && canJoin && "cursor-pointer",
+          canToggleAssignment && "cursor-pointer",
         )}
         onMouseDown={(event) => {
           if (event.detail > 1) event.preventDefault();
@@ -199,28 +186,15 @@ export const MapCard = ({
           onDoubleClick={(event) => event.stopPropagation()}
         >
           {canManage && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span className="inline-flex">
-                    <Button
-                      variant="outline"
-                      size="icon-sm"
-                      onClick={() => onManageClick?.(map.id)}
-                      disabled={isAssignDisabled}
-                      aria-label={manageActionLabel}
-                    >
-                      <Users className="size-4" />
-                    </Button>
-                  </span>
-                }
-              />
-              <TooltipContent>
-                {isAssignmentEnabled
-                  ? manageActionLabel
-                  : assignmentTooltipContent}
-              </TooltipContent>
-            </Tooltip>
+            <MapCardManageButton
+              onManage={() => onManageClick?.(map.id)}
+              isActionDisabled={isActionDisabled}
+              blockedReason={
+                isAssignmentEnabled || map.assignedMembers.length > 0
+                  ? undefined
+                  : assignmentTooltipContent
+              }
+            />
           )}
 
           {canJoin && (
@@ -228,7 +202,7 @@ export const MapCard = ({
               isAssignedToMe={isAssignedToMe}
               pendingAction={pendingAction}
               isActionDisabled={isActionDisabled}
-              isAssignDisabled={isAssignDisabled}
+              isAssignDisabled={!canToggleAssignment || isActionDisabled}
               assignmentTooltipContent={assignmentTooltipContent}
               runAssignment={runAssignment}
             />

@@ -3,10 +3,12 @@ import {
   useSelfAssignEventMember,
   useSelfUnassignEventMember,
 } from "@lootlog/client/main";
+import { getApiErrorMessage } from "@lootlog/client/transport";
 import { mapAsync } from "es-toolkit/array";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
+import { getEventErrorKey } from "../../utils/event-error";
 import { invalidateMapQueries } from "./invalidate-map-queries";
 
 const CONCURRENT_CHANGES = 4;
@@ -14,13 +16,11 @@ const CONCURRENT_CHANGES = 4;
 const MESSAGES = {
   assign: {
     success: "events.maps.assignSuccess",
-    error: "events.maps.assignError",
     many: "events.maps.selection.joined",
     partial: "events.maps.selection.joinedPartially",
   },
   leave: {
     success: "events.maps.unassignSuccess",
-    error: "events.maps.unassignError",
     many: "events.maps.selection.left",
     partial: "events.maps.selection.leftPartially",
   },
@@ -42,20 +42,40 @@ export function useSelfAssignment(guildId: string, eventId: string) {
 
     setPending((count) => count + 1);
 
+    let failure: string | undefined;
+
     const outcomes = await mapAsync(
       mapIds,
-      (mapId) =>
-        mutation
-          .mutateAsync({ pathParams: { guildId, eventId, mapId } })
-          .then(() => null)
-          .catch(() => mapId),
+      async (mapId) => {
+        try {
+          await mutation.mutateAsync({
+            pathParams: { guildId, eventId, mapId },
+          });
+
+          return null;
+        } catch (error) {
+          failure = getApiErrorMessage(error);
+
+          return mapId;
+        }
+      },
       { concurrency: CONCURRENT_CHANGES },
     );
 
     const failed = outcomes.filter((mapId) => mapId !== null);
     const changed = mapIds.length - failed.length;
 
-    if (changed === 0) toast.error(t(messages.error));
+    if (changed === 0)
+      toast.error(
+        t(
+          getEventErrorKey(
+            failure,
+            action === "assign"
+              ? "events.maps.assignError"
+              : "events.maps.unassignError",
+          ),
+        ),
+      );
     else if (failed.length > 0)
       toast.warning(t(messages.partial, { changed, count: mapIds.length }));
     else

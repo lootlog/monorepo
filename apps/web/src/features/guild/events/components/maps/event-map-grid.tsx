@@ -11,6 +11,7 @@ import type { PlayerPresence } from "@/lib/gateway-client";
 import type { WindowStatus } from "../../hooks/use-window-status";
 import type { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
 import type { ReadMapOccupancy } from "../../hooks/queries/use-map-occupancy";
+import { useAssignmentCountdown } from "../../hooks/utils/use-assignment-countdown";
 import { MapSelectionBar } from "./map-selection-bar";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -33,6 +34,7 @@ interface EventMapGridProps {
   assignmentDisabled?: boolean;
   assignmentEnabledAt?: number | null;
   assignmentDisabledMessage?: string | null;
+  assignmentCap?: number;
   windowStatus?: WindowStatus;
   vertical?: boolean;
   eventEnded?: boolean;
@@ -53,6 +55,7 @@ export const EventMapGrid = ({
   assignmentDisabled = false,
   assignmentEnabledAt,
   assignmentDisabledMessage,
+  assignmentCap,
   windowStatus = "OPEN",
   vertical = false,
   eventEnded = false,
@@ -62,6 +65,11 @@ export const EventMapGrid = ({
 
   const [bulkAction, setBulkAction] = useState<"assign" | "unassign" | null>(
     null,
+  );
+
+  const { isEnabled: canAssign } = useAssignmentCountdown(
+    assignmentDisabled,
+    assignmentEnabledAt,
   );
 
   const canManage =
@@ -117,6 +125,7 @@ export const EventMapGrid = ({
     assignmentDisabled,
     assignmentEnabledAt,
     assignmentDisabledMessage,
+    assignmentCap,
     windowStatus,
     now,
     occupancyOf,
@@ -153,7 +162,7 @@ export const EventMapGrid = ({
         selectedCount={selected.length}
         joinableCount={others.length}
         leavableCount={mine.length}
-        joinDisabled={assignmentDisabled || actionsDisabled === true}
+        joinDisabled={!canAssign || actionsDisabled === true}
         pendingAction={bulkAction}
         onJoin={() => void changeSelected("assign")}
         onLeave={() => void changeSelected("unassign")}

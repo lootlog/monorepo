@@ -211,6 +211,9 @@ it("saves a draft that reuses an earlier event without its schedule", async () =
     "LOOTLOG_EVENTS_MANAGE_SCORING",
   ]);
 
+  fireEvent.change(screen.getByLabelText("events.createDialog.nameLabel"), {
+    target: { value: "Zima 2026" },
+  });
   fireEvent.click(await screen.findByLabelText("events.createDialog.source"));
 
   const earlier = await screen.findByRole("option", { name: /Wakacje 2026/ });
@@ -225,7 +228,7 @@ it("saves a draft that reuses an earlier event without its schedule", async () =
   const body = await requests[0]?.json();
   expect(body).toMatchObject({
     status: "DRAFT",
-    name: "Wakacje 2026",
+    name: "Zima 2026",
     basePointsPerKill: 4,
     rulebookMarkdown: "Regulamin",
     heroNpcs: [{ npcId: 70, maps: [westMap] }],

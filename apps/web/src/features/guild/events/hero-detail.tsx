@@ -122,6 +122,7 @@ export const HeroDetail = () => {
           hero={hero}
           heroProf={heroProf}
           heroTimer={heroTimer}
+          windowStatus={windowStatus}
           manageWindows={manageWindows}
           settleWindows={settleWindows}
           respawnAction={respawnAction}
@@ -258,6 +259,7 @@ export const HeroDetail = () => {
                   assignmentDisabled={!assignmentAllowed}
                   assignmentEnabledAt={assignmentEnabledAt}
                   assignmentDisabledMessage={assignmentDisabledMessage}
+                  assignmentCap={model.event.mapAssignmentCap ?? 0}
                   windowStatus={windowStatus}
                   eventEnded={eventEnded}
                   vertical

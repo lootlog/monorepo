@@ -25,6 +25,7 @@ export type EventHeaderMenuProps = Pick<
   ReturnType<typeof useEventHeader>,
   | "t"
   | "isEventActive"
+  | "isEventEnded"
   | "canManage"
   | "canScore"
   | "changeStatus"
@@ -44,6 +45,7 @@ export const EventHeaderMenu = ({
   t,
   event,
   isEventActive,
+  isEventEnded,
   canManage,
   canScore,
   changeStatus,
@@ -81,7 +83,7 @@ export const EventHeaderMenu = ({
             {t("events.editButton")}
           </DropdownMenuItem>
         )}
-        {canManage && published && (
+        {canManage && (isEventActive || isEventEnded) && (
           <DropdownMenuItem
             disabled={isUpdatePending}
             onClick={openEventStatusDialog}

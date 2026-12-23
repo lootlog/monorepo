@@ -16,7 +16,15 @@ import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import type { EventMap } from "@/lib/api/event-types";
 import { invalidateActivityQueries } from "../../hooks/mutations/invalidate-event-queries";
 import { invalidateMapQueries } from "../../hooks/mutations/invalidate-map-queries";
+import { formatTimeShort } from "../../utils/format-date";
 import { EventSelect } from "../shared/event-select";
+
+const SUCCESS_KEYS = {
+  ask: "events.relief.sent",
+  cancel: "events.relief.cancelled",
+  decline: "events.relief.declined",
+  accept: "events.relief.accepted",
+} as const;
 
 function recipientOptions(
   members: { id: number; name: string }[] | undefined,
@@ -81,7 +89,7 @@ export function MapRelief({
   );
 
   const change = async (
-    action: "ask" | "cancel" | "accept",
+    action: keyof typeof SUCCESS_KEYS,
     requestId: string,
   ) => {
     try {
@@ -97,9 +105,7 @@ export function MapRelief({
         });
       setChoosing(false);
       setRecipient("");
-      toast.success(
-        t(action === "ask" ? "events.relief.sent" : "events.relief.done"),
-      );
+      toast.success(t(SUCCESS_KEYS[action]));
     } catch {
       toast.error(t("events.relief.error"));
     }
@@ -131,7 +137,7 @@ export function MapRelief({
       {deadline && (
         <Button size="sm" onClick={onConfirm}>
           {t("events.relief.confirm", {
-            time: new Date(deadline).toLocaleTimeString(),
+            time: formatTimeShort(new Date(deadline)),
           })}
         </Button>
       )}
@@ -213,7 +219,7 @@ export function MapRelief({
               variant="ghost"
               size="sm"
               disabled={busy}
-              onClick={() => change("cancel", request.id)}
+              onClick={() => change("decline", request.id)}
             >
               {t("events.relief.decline")}
             </Button>

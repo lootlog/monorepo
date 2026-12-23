@@ -37,6 +37,7 @@ type ConfirmDialogBaseProps = {
   cancelButtonLabel: string;
   variant?: "destructive" | "default";
   disabled?: boolean;
+  confirmDisabled?: boolean;
   pending?: boolean;
   confirmText?: string;
   confirmLabel?: string;
@@ -70,6 +71,7 @@ export function ConfirmDialog({
   cancelButtonLabel,
   variant = "destructive",
   disabled,
+  confirmDisabled = false,
   pending = false,
   confirmText,
   confirmLabel,
@@ -90,6 +92,7 @@ export function ConfirmDialog({
 
   const isConfirmDisabled =
     Boolean(disabled) ||
+    confirmDisabled ||
     isBusy ||
     (confirmText !== undefined && inputValue.trim() !== confirmText.trim());
 

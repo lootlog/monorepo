@@ -36,6 +36,8 @@ type Props = AssignmentProps & {
   showCount: boolean;
   asOf: number;
   freshMs: number;
+  beforeMin: boolean;
+  full: boolean;
 };
 
 const statuses = {
@@ -124,13 +126,21 @@ export function EventMapRow(props: Props) {
     confirmed,
     expanded,
     toggle,
+    signupBlocked,
+    full,
+    beforeMin,
   } = props;
 
   const {
     icon: Icon,
     label: status,
-    color,
+    color: statusColor,
   } = statuses[Predicate.isString(guard) ? guard : "active"];
+
+  const color =
+    beforeMin && Predicate.isString(guard)
+      ? "ll:text-muted-foreground"
+      : statusColor;
 
   const count = map.assignedMembers.length;
   const name = map.mapName;
@@ -155,7 +165,9 @@ export function EventMapRow(props: Props) {
           : "assignmentOptions"
       : needsChange
         ? "urgentChange"
-        : "smallJoin";
+        : full
+          ? "smallFull"
+          : "smallJoin";
 
     return (
       <Button
@@ -166,7 +178,7 @@ export function EventMapRow(props: Props) {
           mine && "ll:bg-selected/10 ll:text-selected",
           (needsChange || renewal) && "ll:text-amber-300",
         )}
-        disabled={pending}
+        disabled={pending || (!mine && !needsChange && signupBlocked)}
         aria-expanded={mine || needsChange ? expanded : undefined}
         aria-label={t(
           mine ? "myAssignment" : needsChange ? "takeMap" : "joinMap",

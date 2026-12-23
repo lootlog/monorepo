@@ -60,6 +60,7 @@ const getEventStatusView = (
 
   return {
     isActive: status === "active",
+    isEnded: status === "ended",
     pinActionLabel: pinAction && t(pinAction),
     statusLabel: t(labelKey),
     statusVariant: badgeVariant,
@@ -163,6 +164,7 @@ export const useEventHeader = () => {
 
   const {
     isActive: isEventActive,
+    isEnded: isEventEnded,
     pinActionLabel,
     statusLabel: eventStatusLabel,
     statusVariant: eventStatusVariant,
@@ -234,6 +236,7 @@ export const useEventHeader = () => {
     eventIsPinned,
     pinActionLabel,
     isEventActive,
+    isEventEnded,
     togglePin,
     navigateToEventEdit,
     navigateToRules,

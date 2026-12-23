@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
+import { getApiErrorMessage } from "@lootlog/client/transport";
 import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
 import { Capability } from "@lootlog/schema/permissions";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { EventAdministration } from "./event-administration";
+import { getEventErrorLabel } from "./event-error-label";
 import { canReadGuardPresence } from "./event-guard-presence";
 import { EventMapList } from "./event-map-list";
 import type { EventTargetRef } from "./event-selection";
 import { mapsForTarget } from "./use-event-updates";
+import { useEventSignup } from "./use-event-signup";
 import type { useEventTarget } from "./use-event-target";
 
 const t = getFixedT("events");
@@ -43,6 +46,13 @@ export function EventBoard({
 
   const locations = mapsForTarget(hero);
   const automatic = hero.guardMode === "AUTOMATIC";
+
+  const { signupNotice, assignmentCap } = useEventSignup(
+    targetRef,
+    hero,
+    timer,
+    now,
+  );
 
   return (
     <>
@@ -84,7 +94,11 @@ export function EventBoard({
         {afk && hero.guardMode !== "ASSIGNED" && (
           <div role="status">{t("afk")}</div>
         )}
-        {mutation.isError && <div role="alert">{t("failed")}</div>}
+        {mutation.isError && (
+          <div role="alert">
+            {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
+          </div>
+        )}
         {!locations.length ? (
           <div>{t("noMaps")}</div>
         ) : (
@@ -97,6 +111,8 @@ export function EventBoard({
             user={session?.user.discordId}
             memberId={memberId}
             editable={editable}
+            signupNotice={signupNotice}
+            assignmentCap={assignmentCap}
             presenceEnabled={connected && canReadGuardPresence(access)}
             manage={
               connected &&

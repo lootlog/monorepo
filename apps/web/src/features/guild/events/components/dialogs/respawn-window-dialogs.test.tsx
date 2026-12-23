@@ -133,6 +133,39 @@ describe("respawn window dialogs", () => {
     expect(settlement.effortOnly).not.toBe(true);
   });
 
+  it("settles a kill from the same minute the window opened", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-25T11:00:50"));
+    const minSpawnTime = new Date("2026-09-25T11:00:30").toISOString();
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    render(
+      <CloseRespawnWindowDialog
+        open
+        heroName="Heros"
+        window={{
+          minSpawnTime,
+          maxSpawnTime: new Date("2026-09-25T14:00").toISOString(),
+        }}
+        onOpenChange={vi.fn()}
+        onConfirm={onConfirm}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("events.respawn.reason"), {
+      target: { value: "Seen on the map" },
+    });
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "events.respawn.closeWindowButton",
+        }),
+      );
+    });
+
+    expect(onConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ killedAt: minSpawnTime }),
+    );
+  });
+
   it("preserves failed close input for retry but does not reuse it for the next window", async () => {
     const onConfirm = vi
       .fn()

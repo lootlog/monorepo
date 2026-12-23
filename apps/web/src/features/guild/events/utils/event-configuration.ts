@@ -7,7 +7,20 @@ import {
 import type { QueryClient } from "@tanstack/react-query";
 import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
 import { templatePrefix, isEventTemplate } from "./event-activity";
+import type { EventKind } from "./event-draft";
 import { getTargetPolicy } from "./target-policy";
+
+const getEventKind = ({
+  endsAt,
+  heroNpcs,
+}: Pick<EventOverviewResponseDto, "endsAt" | "heroNpcs">): EventKind =>
+  !endsAt &&
+  heroNpcs.length > 0 &&
+  heroNpcs.every(
+    (hero) => hero.guardMode === "AUTOMATIC" && hero.rollover === "KEEP",
+  )
+    ? "PERMANENT"
+    : "TIMED";
 
 export function eventConfiguration(
   event: EventOverviewResponseDto,
@@ -60,6 +73,7 @@ export function eventConfiguration(
   });
 
   return {
+    kind: getEventKind(event),
     name: isEventTemplate(event)
       ? event.name.slice(templatePrefix.length)
       : event.name,

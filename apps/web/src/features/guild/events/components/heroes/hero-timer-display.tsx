@@ -10,6 +10,7 @@ import { parseMsToTime } from "@lootlog/datetime";
 import { cn } from "cn";
 import type { EventTimer } from "@/lib/api/event-types";
 import { formatTime } from "../../utils/format-date";
+import { getHeroTimerCountdownState } from "./hero-timer-countdown-state";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 
@@ -18,8 +19,23 @@ interface HeroTimerDisplayProps {
   t: TFunction;
 }
 
-const getHeroTimerTimeLeft = (timer: EventTimer) =>
-  new Date(timer.maxSpawnTime).getTime() - Date.now();
+const PHASE_PRESENTATION = {
+  waiting: {
+    Icon: Hourglass,
+    className: "text-signal-timer",
+    labelKey: "events.heroes.untilMin",
+  },
+  open: {
+    Icon: Clock,
+    className: "text-signal-ready",
+    labelKey: "events.heroes.untilMax",
+  },
+  expired: {
+    Icon: AlarmClock,
+    className: "text-signal-alert",
+    labelKey: "events.heroes.afterMax",
+  },
+} as const;
 
 export const HeroTimerDisplay = ({ timer, t }: HeroTimerDisplayProps) => {
   if (!timer) {
@@ -32,7 +48,11 @@ export const HeroTimerDisplay = ({ timer, t }: HeroTimerDisplayProps) => {
   }
 
   return (
-    <HeroTimerDisplayContent key={timer.maxSpawnTime} timer={timer} t={t} />
+    <HeroTimerDisplayContent
+      key={timer.minSpawnTime + timer.maxSpawnTime}
+      timer={timer}
+      t={t}
+    />
   );
 };
 
@@ -43,27 +63,28 @@ const HeroTimerDisplayContent = ({
   timer: EventTimer;
   t: TFunction;
 }) => {
-  const windowDuration =
-    Date.parse(timer.maxSpawnTime) - Date.parse(timer.minSpawnTime);
-
-  const [timeLeft, setTimeLeft] = useState(() => getHeroTimerTimeLeft(timer));
+  const [{ phase, timeLeftMilliseconds }, setCountdown] = useState(() =>
+    getHeroTimerCountdownState(timer, Date.now()),
+  );
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- second clock subscription that ticks the time left
-  useEffect(() => {
-    const maxSpawnTime = new Date(timer.maxSpawnTime).getTime();
+  useEffect(
+    () =>
+      subscribeToSecondClock(() =>
+        setCountdown(getHeroTimerCountdownState(timer, Date.now())),
+      ),
+    [timer],
+  );
 
-    return subscribeToSecondClock(() => {
-      setTimeLeft(maxSpawnTime - Date.now());
-    });
-  }, [timer.maxSpawnTime]);
+  const { Icon, className, labelKey } = PHASE_PRESENTATION[phase];
 
-  const isOverdue = timeLeft <= 0;
-  const waiting = timeLeft > windowDuration;
-  const TimerIcon = isOverdue ? AlarmClock : waiting ? Hourglass : Clock;
-
-  const displayTime = isOverdue
-    ? `-${formatDuration(Math.floor(Math.abs(timeLeft) / 1000), "clock")}`
-    : parseMsToTime(timeLeft);
+  const displayTime =
+    phase === "expired"
+      ? formatDuration(
+          Math.floor(Math.abs(timeLeftMilliseconds) / 1000),
+          "clock",
+        )
+      : parseMsToTime(timeLeftMilliseconds);
 
   return (
     <Tooltip>
@@ -72,15 +93,11 @@ const HeroTimerDisplayContent = ({
           <span
             className={cn(
               "inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap tabular-nums",
-              isOverdue
-                ? "text-signal-alert"
-                : waiting
-                  ? "text-signal-timer"
-                  : "text-signal-ready",
+              className,
             )}
           >
-            <TimerIcon className="size-3" />
-            {displayTime}
+            <Icon aria-hidden className="size-3" />
+            {t(labelKey, { time: displayTime })}
           </span>
         }
       />

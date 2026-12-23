@@ -2,6 +2,7 @@ import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { cn } from "cn";
 import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { DisclosureSection } from "@/components/common/disclosure-section";
+import { EVENT_ERROR_KEYS } from "../../utils/event-error";
 import { getEventStatusAtTimestamp } from "../../utils/event-activity";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
@@ -120,6 +121,10 @@ export function GuardSection({
         actions={actions}
         assignmentDisabled={!availability.allowed}
         assignmentEnabledAt={availability.enabledAt}
+        assignmentDisabledMessage={
+          availability.reason && t(EVENT_ERROR_KEYS[availability.reason])
+        }
+        assignmentCap={event.mapAssignmentCap ?? 0}
         vertical={vertical}
         eventEnded={eventEnded}
       />

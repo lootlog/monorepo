@@ -15,6 +15,7 @@ type Props = Pick<
   | "hero"
   | "heroProf"
   | "heroTimer"
+  | "windowStatus"
   | "settleWindows"
   | "manageWindows"
   | "respawnAction"
@@ -26,13 +27,16 @@ export const HeroDetailHeader = ({
   hero,
   heroProf,
   heroTimer,
+  windowStatus,
   settleWindows,
   manageWindows,
   respawnAction,
   handleRespawnActionClick,
   RespawnActionIcon,
 }: Props) => {
-  const canOperateWindow = heroTimer?.windowId ? settleWindows : manageWindows;
+  const canOperateWindow = heroTimer?.windowId
+    ? settleWindows && windowStatus !== "WAITING"
+    : manageWindows;
 
   return (
     <>

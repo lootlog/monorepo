@@ -11,7 +11,6 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { useSelfAssignment } from "../../hooks/mutations/use-self-assignment";
-import { formatTimeShort } from "../../utils/format-date";
 import { getHeroMaps } from "../../utils/hero-map-coverage";
 import type { EventHeroTableRow } from "../heroes/event-heroes-table-columns";
 import { HeroTimerDisplay } from "../heroes/hero-timer-display";
@@ -98,13 +97,6 @@ export function MyEventMaps({
               </span>
             </Link>
             <div className={LIST_TILE_ACTIONS_CLASS}>
-              {timer && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {t("events.myMaps.until", {
-                    time: formatTimeShort(new Date(timer.maxSpawnTime)),
-                  })}
-                </span>
-              )}
               <HeroTimerDisplay timer={timer} t={t} />
             </div>
           </li>

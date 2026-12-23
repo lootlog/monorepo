@@ -36,7 +36,7 @@ export function ResetWindow({ windowId }: { windowId: string }) {
             className="mt-3"
             disabled={reset.isPending}
             aria-label={t("events.respawn.reason")}
-            placeholder={t("events.respawn.reason")}
+            placeholder={t("events.respawn.reasonPlaceholder")}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             maxLength={300}
@@ -45,15 +45,11 @@ export function ResetWindow({ windowId }: { windowId: string }) {
       }
       confirmButtonLabel={t("events.respawn.reset")}
       cancelButtonLabel={t("common.cancel")}
+      confirmDisabled={!reason.trim()}
       onOpenChange={(open) => {
         if (!open) setReason("");
       }}
       onConfirm={async () => {
-        if (!reason.trim()) {
-          toast.error(t("events.respawn.reason"));
-          throw new Error("Missing reason");
-        }
-
         try {
           await reset.mutateAsync({
             pathParams: { guildId, eventId, heroId },

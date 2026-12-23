@@ -13,16 +13,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EventTimer } from "@/lib/api/event-types";
 import { useAssignmentCountdown } from "../../hooks/utils/use-assignment-countdown";
 import { HeroTimerCountdown } from "./hero-timer-countdown";
+import { HeroTimerDisplay } from "./hero-timer-display";
 
 const translations = {
+  "events.heroes.untilMin": "min za {{time}}",
+  "events.heroes.untilMax": "max za {{time}}",
   "events.heroes.timerExpired": "Timer wygasł",
-  "events.heroes.countdownUntilSpawnWindow": "Do początku okna respawnu",
-  "events.heroes.countdownUntilSpawnWindowEnd": "Do końca okna respawnu",
-  "events.respawn.maxSpawnTime": "Maksymalny czas spawnu",
-  "events.respawn.minSpawnTime": "Minimalny czas spawnu",
+  "events.heroes.countdownUntilSpawnWindow": "Odliczanie do min respu",
+  "events.heroes.countdownUntilSpawnWindowEnd": "Odliczanie do max respu",
+  "events.respawn.maxSpawnTime": "Max resp",
+  "events.respawn.minSpawnTime": "Min resp",
 };
 
-await initializeTestTranslations(translations);
+const i18n = await initializeTestTranslations(translations);
 
 const timer: EventTimer = {
   npcId: 123,
@@ -54,8 +57,16 @@ describe("HeroTimerCountdown", () => {
       fireEvent.click(screen.getByRole("button", { name: /01:00:00/ })),
     );
 
-    expect(screen.getByText("Do początku okna respawnu")).toBeTruthy();
-    expect(screen.queryByText("Do końca okna respawnu")).toBeNull();
+    expect(screen.getByText("Odliczanie do min respu")).toBeTruthy();
+    expect(screen.queryByText("Odliczanie do max respu")).toBeNull();
+  });
+
+  it("counts to the same moment in the list and on the monster page before min", () => {
+    vi.setSystemTime("2026-07-30T11:00:00.000Z");
+    render(<HeroTimerCountdown timer={timer} />);
+    render(<HeroTimerDisplay timer={timer} t={i18n.t} />);
+
+    expect(screen.getAllByText("min za 01:00:00")).toHaveLength(2);
   });
 
   it("shows a countdown to the end of an open spawn window", () => {
@@ -67,7 +78,7 @@ describe("HeroTimerCountdown", () => {
       fireEvent.click(screen.getByRole("button", { name: /02:00:00/ })),
     );
 
-    expect(screen.getByText("Do końca okna respawnu")).toBeTruthy();
+    expect(screen.getByText("Odliczanie do max respu")).toBeTruthy();
   });
 
   it("keeps other countdowns advancing after one timer expires and unmounts", () => {
@@ -82,11 +93,11 @@ describe("HeroTimerCountdown", () => {
 
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("Timer wygasł")).toBeTruthy();
-    expect(screen.getByText("00:00:03")).toBeTruthy();
+    expect(screen.getByText("max za 00:00:03")).toBeTruthy();
 
     first.unmount();
     act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getByText("00:00:02")).toBeTruthy();
+    expect(screen.getByText("max za 00:00:02")).toBeTruthy();
 
     act(() => vi.advanceTimersByTime(2000));
     expect(screen.getByText("Timer wygasł")).toBeTruthy();

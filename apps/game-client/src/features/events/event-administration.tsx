@@ -2,6 +2,7 @@ import { useNow } from "@/hooks/ui/use-now";
 import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@lootlog/client/transport";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@lootlog/client/main";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { getEventErrorLabel } from "./event-error-label";
 import type { EventTargetRef } from "./event-selection";
 import { refreshEvent } from "./use-event-updates";
 
@@ -147,14 +149,18 @@ export function EventAdministration({
             loading={mutation.isPending}
             disabled={
               action === "open"
-                ? !(Date.parse(to) >= Date.parse(from))
-                : action === "reset" && !reason.trim()
+                ? !(Date.parse(to) > Date.parse(from))
+                : (action === "reset" || action === "effort") && !reason.trim()
             }
             onClick={() => mutation.mutate(action)}
           >
             {t("confirm")}
           </Button>
-          {mutation.isError && <div role="alert">{t("failed")}</div>}
+          {mutation.isError && (
+            <div role="alert">
+              {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
+            </div>
+          )}
         </>
       )}
     </div>

@@ -2,6 +2,7 @@ import { EventSelect } from "./components/shared/event-select";
 import { EventDateTimePicker } from "./components/shared/event-date-time-picker";
 import { EventAssignmentFields } from "./event-assignment-fields";
 import { BandSection } from "@lootlog/ui/components/band-section";
+import { FieldError } from "@lootlog/ui/components/field";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
@@ -42,10 +43,23 @@ export function EventSettingsFields({
             {form ? (
               <Input
                 id={`${prefix}-name`}
-                {...form.register("name", { required: true })}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                aria-describedby={
+                  form.formState.errors.name
+                    ? `${prefix}-name-error`
+                    : undefined
+                }
+                {...form.register("name", {
+                  validate: (name) => Boolean(name.trim()),
+                })}
               />
             ) : (
               <Skeleton className="h-9 w-full" />
+            )}
+            {form?.formState.errors.name && (
+              <FieldError id={`${prefix}-name-error`}>
+                {t("events.createDialog.nameRequired")}
+              </FieldError>
             )}
           </div>
           <div className="grid gap-3 @[36rem]/settings:grid-cols-2">
@@ -58,12 +72,31 @@ export function EventSettingsFields({
                   <Controller
                     name={field}
                     control={form.control}
-                    render={({ field: input }) => (
-                      <EventDateTimePicker
-                        id={`${prefix}-${field}`}
-                        value={input.value}
-                        onChange={input.onChange}
-                      />
+                    rules={{
+                      validate: (value, { startsAt }) =>
+                        field !== "endsAt" ||
+                        !value ||
+                        value > startsAt ||
+                        t("events.settings.endDateMustBeAfterStart"),
+                    }}
+                    render={({ field: input, fieldState: { error } }) => (
+                      <>
+                        <EventDateTimePicker
+                          id={`${prefix}-${field}`}
+                          value={input.value}
+                          onChange={input.onChange}
+                          required={field === "startsAt"}
+                          aria-invalid={Boolean(error)}
+                          aria-describedby={
+                            error ? `${prefix}-${field}-error` : undefined
+                          }
+                        />
+                        {error && (
+                          <FieldError id={`${prefix}-${field}-error`}>
+                            {error.message}
+                          </FieldError>
+                        )}
+                      </>
                     )}
                   />
                 ) : (

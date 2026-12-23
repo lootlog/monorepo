@@ -40,7 +40,7 @@ const getColumnClassName = (columnId: string) => {
 
   if (columnId === "maps" || columnId === "kills") return "w-16 text-right";
 
-  if (columnId === "timer") return "w-24 text-right";
+  if (columnId === "timer") return "w-40 text-right";
 
   if (columnId === "mine") return "w-24 text-right";
 
