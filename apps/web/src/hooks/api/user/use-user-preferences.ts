@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getGetUserPreferencesQueryKey,
+  getGetInteractiveThemeQueryKey,
   useGetUserPreferences,
   updateUserPreferences,
   type UpdateUserPreferencesDto,
@@ -64,8 +65,14 @@ export const useUpdateUserPreferences = () => {
     onSuccess: (data) => {
       queryClient.setQueryData(queryKey, data);
     },
-    onSettled: () => {
+    onSettled: async (_data, _error, payload) => {
       void queryClient.invalidateQueries({ queryKey });
+
+      if (payload.theme !== undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: getGetInteractiveThemeQueryKey(),
+        });
+      }
     },
   });
 

@@ -1,0 +1,169 @@
+.garden-slot {
+  pointer-events: none;
+  overflow: clip;
+  user-select: none;
+  position: relative;
+  isolation: isolate;
+}
+.garden-art {
+  position: absolute;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: none;
+}
+:root[data-theme="sakura"]
+  [data-slot="sidebar-navigation"]
+  [data-slot="scroll-area-viewport"]
+  > div:has(> .garden-navigation) {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+.garden-navigation {
+  flex: 1 0 0;
+  container-type: size;
+}
+.garden-navigation .garden-art {
+  inset: auto 0 0;
+  height: 200cqw;
+  bottom: min(0px, calc((100cqh - 200cqw) * 0.46));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent max(0px, calc((200cqw - 100cqh) * 0.54)),
+    black max(15%, calc((200cqw - 100cqh) * 0.54 + 44px)),
+    black 95%,
+    #0009
+  );
+}
+@container (height > 13rem) {
+  .garden-navigation .garden-art {
+    display: block;
+    background-image: url("./fox.webp");
+  }
+}
+.garden-heading {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 0;
+  overflow: visible;
+  container-type: inline-size;
+}
+.garden-heading .garden-art {
+  right: 14%;
+  top: -1.75rem;
+  width: min(80%, 26rem);
+  height: 3.25rem;
+  background-position: center top;
+  background-size: contain;
+}
+@container (width > 5rem) {
+  .garden-heading .garden-art {
+    display: block;
+    background-image: url("./twig.svg");
+  }
+}
+:root[data-theme="sakura"] [data-slot="dashboard-feed"] {
+  isolation: isolate;
+  position: relative;
+}
+.garden-feed {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, calc(100dvh - 14rem));
+  mask-image: linear-gradient(black 88%, transparent);
+  z-index: -1;
+}
+.garden-feed .garden-art {
+  top: 6%;
+  right: 1%;
+  width: min(60%, 32rem);
+  aspect-ratio: 4/5;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      black 39%,
+      black 74%,
+      transparent 99%
+    ),
+    linear-gradient(transparent, black 9%, black 82%, transparent);
+  mask-composite: intersect;
+}
+.garden-feed[data-view="immersive"] .garden-art {
+  width: min(72%, 39rem);
+}
+@container (width >= 35rem) {
+  .garden-feed .garden-art {
+    display: block;
+    background-image: url("./bridge.webp");
+  }
+  :root[data-theme="sakura"] [data-slot="dashboard-feed"] li > .grid {
+    --feed-surface: var(--background);
+    &[data-legendary] {
+      --feed-surface: color-mix(
+        in srgb,
+        var(--color-orange-600) 10%,
+        var(--background)
+      );
+    }
+    &:hover {
+      --feed-surface: color-mix(in srgb, var(--muted) 40%, var(--background));
+    }
+    > div {
+      width: fit-content;
+      max-width: 100%;
+      position: relative;
+      isolation: isolate;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -0.75rem -1rem;
+        background: var(--feed-surface);
+        mask-image:
+          linear-gradient(
+            to right,
+            transparent,
+            black 1rem,
+            black calc(100% - 1rem),
+            transparent
+          ),
+          linear-gradient(
+            transparent,
+            black 0.75rem,
+            black calc(100% - 0.75rem),
+            transparent
+          );
+        mask-composite: intersect;
+        z-index: -1;
+        pointer-events: none;
+      }
+    }
+  }
+}
+.garden-preview {
+  position: absolute;
+  inset: 0;
+  background: #100e19;
+  container-type: size;
+}
+.garden-preview .garden-art {
+  display: block;
+  background-image: url("./lake.webp");
+  width: max(100cqw, 177.778cqh);
+  aspect-ratio: 16/9;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@container (aspect-ratio < 1) {
+  .garden-preview .garden-art {
+    display: block;
+    background-image: url("./bridge.webp");
+    width: max(100cqw, 80cqh);
+    aspect-ratio: 4/5;
+  }
+}
+.garden-art canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

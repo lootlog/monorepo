@@ -1,6 +1,12 @@
+import type { sakuraDecorations } from "./sakura/icons";
+import { IconOverrides } from "@lootlog/ui/themes/icon-overrides";
 import { SpinnerOverrideProvider } from "@lootlog/ui/components/spinner";
 import type { ResolvedThemeId, ThemeFamily } from "@lootlog/ui/themes/catalog";
 import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
   lazy,
   Suspense,
   type ComponentType,
@@ -116,6 +122,7 @@ type OverlayProps = { subtle: boolean; rounded: string };
 type ThemeFamilyDecorations = {
   keySuffix: string;
   greetingSuffix: string;
+  LoadingArt?: ComponentType;
   Spinner?: FC<{ className?: string }>;
   RootEffects?: ComponentType;
   SidebarBackground?: ComponentType;
@@ -160,15 +167,60 @@ const THEME_FAMILIES: Record<ThemeFamily, ThemeFamilyDecorations> = {
   },
 };
 
-const useThemeFamily = () => THEME_FAMILIES[useThemeMeta().family];
+type InteractiveDecorations = typeof sakuraDecorations;
 
-export const ThemeSpinnerProvider: FC<{ children: ReactNode }> = ({
-  children,
-}) => (
-  <SpinnerOverrideProvider spinner={useThemeFamily().Spinner ?? null}>
-    {children}
-  </SpinnerOverrideProvider>
+const Decorations = createContext<ThemeFamilyDecorations>(
+  THEME_FAMILIES.standard,
 );
+
+const useThemeFamily = () => useContext(Decorations);
+
+function loadDecorations(
+  accept: (decorations: InteractiveDecorations) => void,
+) {
+  let active = true;
+  void import("./sakura/icons")
+    .then(({ sakuraDecorations }) => {
+      if (active) accept(sakuraDecorations);
+    })
+    .catch(() => undefined);
+
+  return () => {
+    active = false;
+  };
+}
+
+export const ThemeDecorationsProvider: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const { family, garden } = useThemeMeta();
+  const enabled = garden !== undefined;
+  const [loaded, setLoaded] = useState<InteractiveDecorations>();
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- loads optional artwork only for a confirmed theme without suspending the router
+  useEffect(() => {
+    if (enabled) return loadDecorations(setLoaded);
+  }, [enabled]);
+
+  const overrides = enabled ? loaded : undefined;
+  const decorations = overrides ?? THEME_FAMILIES[family];
+
+  return (
+    <Decorations value={decorations}>
+      <IconOverrides value={overrides?.icons ?? null}>
+        <SpinnerOverrideProvider spinner={decorations.Spinner ?? null}>
+          {children}
+        </SpinnerOverrideProvider>
+      </IconOverrides>
+    </Decorations>
+  );
+};
+
+export function ThemeLoadingArt({ children }: { children?: ReactNode }) {
+  const LoadingArt = useThemeFamily().LoadingArt;
+
+  return LoadingArt ? <LoadingArt /> : children;
+}
 
 export const ThemeRootEffects = () => {
   const { RootEffects } = useThemeFamily();

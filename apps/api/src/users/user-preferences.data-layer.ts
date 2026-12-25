@@ -90,7 +90,11 @@ const readPreferences = (
   Effect.all(
     {
       settings: database
-        .select()
+        .select({
+          guildsOrder: userSettingsTable.guildsOrder,
+          hiddenGuildIds: userSettingsTable.hiddenGuildIds,
+          theme: userSettingsTable.theme,
+        })
         .from(userSettingsTable)
         .where(eq(userSettingsTable.userId, userId))
         .limit(1)
@@ -196,7 +200,13 @@ export const makeUserPreferencesData = (
           })
           .onConflictDoUpdate({
             target: userSettingsTable.userId,
-            set: { ...settingsUpdate, updatedAt: now },
+            set: {
+              ...settingsUpdate,
+              ...(payload.theme !== undefined && {
+                interactiveThemeActive: false,
+              }),
+              updatedAt: now,
+            },
           }),
       );
     }

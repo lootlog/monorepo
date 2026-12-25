@@ -1,6 +1,6 @@
 import { type UserAction, banExpiry } from "@/lib/user-action";
 import { grantPersonalAura, revokePersonalAuras } from "./character-auras.js";
-import { setUserEntitlement } from "./user-plans.js";
+import { setUserEntitlement, setUserPremium } from "./user-plans.js";
 import { asOperator } from "./rpc.js";
 
 export const runUserAction = async (userId: string, action: UserAction) => {
@@ -43,6 +43,9 @@ export const runUserAction = async (userId: string, action: UserAction) => {
       await asOperator(({ auth }, session) =>
         auth.revokeUserApiKey({ ...session, userId, keyId: action.keyId }),
       );
+      break;
+    case "premium":
+      await setUserPremium(userId, action.granted);
       break;
     case "plan":
       await setUserEntitlement(userId, action.change);

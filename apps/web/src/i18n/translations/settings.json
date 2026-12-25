@@ -1167,6 +1167,36 @@
   },
   "appearance": {
     "title": "Wygląd",
+    "garden": {
+      "collection": "Motywy interaktywne",
+      "title": "Sakura · Moonlight",
+      "description": "Garden of Eternal Spring",
+      "preview": "Obejrzyj ogród",
+      "failed": "Nie udało się otworzyć ogrodu.",
+      "saved": "Zapisano motyw.",
+      "apply": "Zapisz i włącz",
+      "variant": "Kompozycja",
+      "variantHint": "Wariant Immersive odsłania więcej ogrodu na dashboardzie.",
+      "animated": "Animowane tło",
+      "reduced": "Ruch jest ograniczony w ustawieniach systemu.",
+      "interactions": "Animacje przy akcjach",
+      "cursor": "Reakcje na kursor",
+      "rare": "Rzadkie zdarzenia",
+      "intensity": "Intensywność efektów",
+      "opacity": "Krycie ilustracji",
+      "dimming": "Przyciemnienie",
+      "petals": "Liczba płatków",
+      "quality": "Jakość animacji",
+      "fps": "Limit klatek",
+      "rate": "{{value}} kl./s",
+      "options": {
+        "classic": "Classic",
+        "immersive": "Immersive",
+        "auto": "Automatyczna",
+        "eco": "Oszczędna",
+        "full": "Pełna"
+      }
+    },
     "customSection": {
       "title": "Twoje motywy",
       "create": "Stwórz motyw",

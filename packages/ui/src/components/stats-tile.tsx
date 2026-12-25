@@ -1,3 +1,4 @@
+import { ThemedIcon } from "./themed-icon";
 import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,7 +17,7 @@ type StatsTileProps = {
 };
 
 export const StatsTile = ({
-  icon: Icon,
+  icon,
   media,
   label,
   value,
@@ -29,9 +30,13 @@ export const StatsTile = ({
   >
     <div className="flex flex-1 flex-col items-start gap-3 p-4 @[16rem]:flex-row @[16rem]:items-center">
       {media ??
-        (Icon && (
+        (icon && (
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Icon className="size-5 text-primary" aria-hidden="true" />
+            <ThemedIcon
+              icon={icon}
+              className="size-5 text-primary"
+              aria-hidden="true"
+            />
           </div>
         ))}
       <div className="flex min-w-0 max-w-full flex-col gap-0.5">

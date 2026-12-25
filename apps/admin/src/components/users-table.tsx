@@ -1,4 +1,5 @@
-import type { AdminUser } from "@lootlog/schema/admin";
+import { PremiumBadge } from "@/components/premium-badge";
+import type { listUsers } from "@/server/queries";
 import {
   Table,
   TableBody,
@@ -22,7 +23,7 @@ export function UsersTable({
   users,
   empty,
 }: {
-  users: ReadonlyArray<AdminUser>;
+  users: Awaited<ReturnType<typeof listUsers>>["users"];
   empty: ReactNode;
 }) {
   if (users.length === 0) return empty;
@@ -37,6 +38,7 @@ export function UsersTable({
               <TableHead>{text.columnUser}</TableHead>
               <TableHead>{text.columnRoles}</TableHead>
               <TableHead>{text.columnStatus}</TableHead>
+              <TableHead>{text.premiumHeading}</TableHead>
               <TableHead className="text-right">
                 {text.columnSessions}
               </TableHead>
@@ -67,6 +69,9 @@ export function UsersTable({
                 </TableCell>
                 <TableCell>
                   <StatusBadge banned={user.ban !== null} />
+                </TableCell>
+                <TableCell>
+                  <PremiumBadge granted={user.premium} />
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {user.activeSessions}

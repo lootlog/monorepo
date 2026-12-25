@@ -23,3 +23,27 @@ export const setUserEntitlement = (
       }),
     ),
   );
+
+export const listPremiumHolders = () =>
+  asOperator(({ auth, api }, session) =>
+    Effect.andThen(auth.getOperator(session), api.listPremiumHolders()),
+  );
+
+export const getUserPremium = (userId: string) =>
+  asOperator(({ auth, api }, session) =>
+    Effect.andThen(auth.getOperator(session), api.getUserPremium({ userId })),
+  );
+
+export const setUserPremium = (userId: string, granted: boolean) =>
+  asOperator(({ auth, api }, session) =>
+    Effect.flatMap(auth.getOperator(session), (operator) =>
+      Effect.andThen(
+        auth.getUserDetails({ ...session, userId }),
+        api.setUserPremium({
+          userId,
+          operatorUserId: operator.userId,
+          granted,
+        }),
+      ),
+    ),
+  );

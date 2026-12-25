@@ -6,7 +6,7 @@ import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import type { AppNavigationHeading } from "@/navigation/app-navigation";
-import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
+import { useNavigationIcons } from "@/navigation/app-navigation-icons";
 import { GLASS_SURFACE_CLASS } from "@lootlog/ui/lib/glass-surface";
 import { TopBarTitle } from "./top-bar-title";
 
@@ -17,9 +17,10 @@ type TopBarHeadingProps = {
 
 export const TopBarHeading = ({ heading, titleRef }: TopBarHeadingProps) => {
   const { t } = useTranslation();
+  const icons = useNavigationIcons();
   const isMobile = useIsMobile();
   const { title, trail, section } = heading;
-  const SectionIcon = section ? APP_NAVIGATION_ICONS[section] : null;
+  const SectionIcon = section ? icons[section] : null;
   const parent = trail[trail.length - 1];
 
   return (

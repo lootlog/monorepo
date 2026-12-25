@@ -1,0 +1,199 @@
+:root[data-theme="sakura"] {
+  [data-highlight="true"] {
+    background: var(--sidebar-accent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--primary) 36%, transparent);
+
+    &::after,
+    [data-slot="sidebar-nav-label"],
+    svg {
+      animation: none;
+      color: var(--primary);
+      background: none;
+      filter: none;
+    }
+  }
+
+  .sakura-bloom {
+    background: radial-gradient(
+      ellipse,
+      var(--background) 48%,
+      transparent 72%
+    );
+  }
+  .sakura-mark rect {
+    fill: none;
+  }
+  .sakura-mark path {
+    stroke: currentColor;
+  }
+  .sakura-mark circle {
+    fill: var(--sakura-lantern);
+  }
+  &[data-animated="false"] [data-slot="skeleton"] {
+    animation: none;
+  }
+  .sakura-bud,
+  .sakura-flower,
+  .sakura-twig {
+    opacity: 0;
+  }
+
+  [data-slot="like-burst"] {
+    --like-spark: var(--primary);
+    > :first-child {
+      border-color: var(--primary);
+    }
+    > :nth-child(even) {
+      --like-spark: var(--sakura-lantern);
+    }
+    > :not(:first-child) {
+      border-radius: 80% 10% 70% 20%;
+    }
+  }
+
+  &[data-interactions="false"] {
+    [data-slot="like-burst"] {
+      display: none;
+    }
+    .animate-arrival {
+      animation-duration: 0s;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"] {
+    .sakura-spinner path {
+      transform-origin: 12px 12px;
+      animation: sakura-breathe 950ms ease-in-out infinite;
+    }
+
+    .sakura-bloom {
+      animation: sakura-open 180ms ease-out 160ms backwards;
+    }
+    .sakura-twig {
+      stroke-dasharray: 1;
+      animation: sakura-draw 1.65s ease-out 160ms both;
+    }
+    .sakura-bud,
+    .sakura-flower {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sakura-unfold 950ms ease-out 530ms both;
+    }
+    .sakura-flower path {
+      animation-iteration-count: 3;
+    }
+    .sakura-flower {
+      animation-delay: 810ms;
+    }
+    .sakura-mark {
+      animation: sakura-open 360ms ease-out 1.45s backwards;
+    }
+  }
+
+  :root[data-theme="sakura"][data-interactions="true"] {
+    :is([data-slot="sidebar-navigation"], [data-slot="mobile-navigation"])
+      a
+      svg.lucide {
+      transition: scale 220ms ease-out;
+    }
+    :is([data-slot="sidebar-navigation"], [data-slot="mobile-navigation"])
+      a:active
+      svg.lucide {
+      scale: 0.88;
+    }
+    .animate-arrival {
+      animation-duration: 860ms;
+      --arrival-highlight: color-mix(in srgb, var(--primary) 9%, transparent);
+    }
+    [data-sonner-toast][data-type="success"] [data-icon] {
+      animation: sakura-confirm 420ms ease-out;
+    }
+  }
+}
+
+@keyframes sakura-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+  60% {
+    opacity: 0.46;
+    scale: 0.76;
+  }
+}
+@keyframes sakura-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  38%,
+  66% {
+    opacity: 0.8;
+    stroke-dashoffset: 0;
+  }
+  to {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sakura-unfold {
+  from {
+    scale: 0.16;
+    opacity: 0;
+  }
+  40%,
+  68% {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    scale: 1.1;
+    opacity: 0;
+  }
+}
+@keyframes sakura-open {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sakura-confirm {
+  42% {
+    scale: 1.18;
+    rotate: -9deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="sakura"] [data-slot="skeleton"] {
+    animation: none;
+  }
+}
+
+:root[data-theme="sakura"][data-decoration-paused]
+  :is(
+    .sakura-spinner path,
+    .sakura-bloom,
+    .sakura-twig,
+    .sakura-bud,
+    .sakura-mark,
+    .sakura-flower,
+    .animate-arrival,
+    [data-slot="skeleton"],
+    [data-sonner-toast][data-type="success"] [data-icon]
+  ) {
+  animation-play-state: paused;
+}
+
+:root[data-theme="sakura"] [data-slot="button"] .sakura-spinner {
+  path {
+    d: path("M12 9Q6 1 12 1Q18 1 12 9Z");
+  }
+  circle {
+    r: 2px;
+    fill: currentColor;
+  }
+}

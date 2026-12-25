@@ -1,3 +1,4 @@
+import type { InteractiveTheme } from "@lootlog/schema/interactive-theme";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
@@ -40,6 +41,10 @@ export type Persisted<A> = Effect.Effect<A, UserThemesPersistenceError>;
 export class UserThemesData extends Context.Service<
   UserThemesData,
   {
+    readonly interactive: (
+      userId: string,
+      change?: InteractiveTheme,
+    ) => Persisted<InteractiveTheme | undefined>;
     readonly findMany: (
       userId: string,
     ) => Persisted<ReadonlyArray<StoredUserTheme>>;
@@ -90,7 +95,39 @@ export class UserThemesData extends Context.Service<
         (millis) => new Date(millis),
       );
 
+      const granted = (userId: string) =>
+        and(
+          eq(userSettingsTable.userId, userId),
+          eq(userSettingsTable.premium, true),
+        );
+
+      const interactiveFields = {
+        active: userSettingsTable.interactiveThemeActive,
+        settings: userSettingsTable.interactiveThemeSettings,
+      };
+
       return UserThemesData.of({
+        interactive: (userId, change) =>
+          persisted(
+            Effect.gen(function* () {
+              const [theme] = change
+                ? yield* database
+                    .update(userSettingsTable)
+                    .set({
+                      interactiveThemeActive: change.active,
+                      interactiveThemeSettings: change.settings,
+                      updatedAt: yield* now,
+                    })
+                    .where(granted(userId))
+                    .returning(interactiveFields)
+                : yield* database
+                    .select(interactiveFields)
+                    .from(userSettingsTable)
+                    .where(granted(userId));
+
+              return theme;
+            }),
+          ),
         findMany: (userId) =>
           persisted(
             database

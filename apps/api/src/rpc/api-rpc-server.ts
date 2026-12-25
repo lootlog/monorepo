@@ -1,3 +1,4 @@
+import { makeUserPremium } from "#src/plans/user-premium";
 import {
   ApiOperatorRpcGroup,
   ApiRpcGroup,
@@ -691,7 +692,12 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         ...makeLiveBoardHandlers(database),
       });
 
+      const premium = makeUserPremium(database);
+
       const operatorHandlers = ApiOperatorRpcGroup.toLayer({
+        listPremiumHolders: () => plansUnavailable(premium.holders),
+        getUserPremium: ({ userId }) => plansUnavailable(premium.get(userId)),
+        setUserPremium: (change) => plansUnavailable(premium.set(change)),
         listCharacterAuraGrantHolders: () =>
           auraGrantsUnavailable(auras.listGrantHolders),
         getCharacterAuraGrants: ({ userId }) =>

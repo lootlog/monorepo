@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 52">
+<defs>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ae6469"/><stop offset="1" stop-color="#432536"/></linearGradient>
+<radialGradient id="rose"><stop stop-color="#a72954"/><stop offset=".62" stop-color="#ed7392"/><stop offset="1" stop-color="#ffbfcc"/></radialGradient>
+<path id="petal" d="M0 0Q-8-7-2-11L0-9 2-11Q8-7 0 0" />
+<g id="flower" fill="url(#rose)"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle fill="#ffd79d" r="2"/></g>
+</defs>
+<path fill="url(#wood)" d="M408-8L368 8 301 15 269 11 222 18 174 34 113 40 14 23 115 37 168 30 148 15 176 28 222 13 259 7 228-1 267 5 306 10 361 2 387-8M351 8L309 27 271 25 308 24 343 8M133 36L90 20 112 31Z"/>
+<g fill="#e97998"><path d="M21 25Q0 24 9 18Q14 15 21 25M97 22Q81 22 86 15Q91 13 97 22M286 26Q266 31 272 23Q275 20 286 26M38 27Q31 40 24 33Q24 29 38 27"/></g>
+<use href="#flower" transform="translate(66 29) rotate(19) scale(.91)"/><use href="#flower" transform="translate(158 34) scale(.75)"/><use href="#flower" transform="translate(184 27) rotate(-23) scale(1.23)"/><use href="#flower" transform="translate(151 15) scale(.6)"/><use href="#flower" transform="translate(237 12) rotate(18)"/><use href="#flower" transform="translate(311 23) scale(.52)"/>
+</svg>

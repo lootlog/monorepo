@@ -1,3 +1,4 @@
+import { ThemedIcon } from "./themed-icon";
 import {
   Empty,
   EmptyContent,
@@ -25,7 +26,7 @@ type EmptyStateProps = {
 const MIN_FILL_HEIGHT = 256;
 
 export const EmptyState = ({
-  icon: Icon,
+  icon,
   media,
   title,
   description,
@@ -53,9 +54,9 @@ export const EmptyState = ({
     >
       <EmptyHeader>
         {media ??
-          (Icon ? (
+          (icon ? (
             <EmptyMedia variant="icon">
-              <Icon />
+              <ThemedIcon icon={icon} />
             </EmptyMedia>
           ) : null)}
         <EmptyTitle className={cn(compact && "text-sm")}>{title}</EmptyTitle>

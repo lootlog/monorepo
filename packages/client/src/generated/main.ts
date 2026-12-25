@@ -1525,6 +1525,79 @@ export interface CreateUserThemeDto {
   definition: CreateUserThemeDtoDefinition;
 }
 
+export type InteractiveThemeSettingsDtoVariant = typeof InteractiveThemeSettingsDtoVariant[keyof typeof InteractiveThemeSettingsDtoVariant];
+
+
+export const InteractiveThemeSettingsDtoVariant = {
+  classic: 'classic',
+  immersive: 'immersive',
+} as const;
+
+export type InteractiveThemeSettingsDtoQuality = typeof InteractiveThemeSettingsDtoQuality[keyof typeof InteractiveThemeSettingsDtoQuality];
+
+
+export const InteractiveThemeSettingsDtoQuality = {
+  auto: 'auto',
+  eco: 'eco',
+  full: 'full',
+} as const;
+
+export type InteractiveThemeSettingsDtoFps = typeof InteractiveThemeSettingsDtoFps[keyof typeof InteractiveThemeSettingsDtoFps];
+
+
+export const InteractiveThemeSettingsDtoFps = {
+  NUMBER_15: 15,
+  NUMBER_24: 24,
+  NUMBER_30: 30,
+} as const;
+
+export interface InteractiveThemeSettingsDto {
+  variant: InteractiveThemeSettingsDtoVariant;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  intensity: number;
+  animated: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  petals: number;
+  interactions: boolean;
+  cursor: boolean;
+  rare: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  dimming: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  opacity: number;
+  quality: InteractiveThemeSettingsDtoQuality;
+  fps: InteractiveThemeSettingsDtoFps;
+}
+
+export interface InteractiveThemeDto {
+  active: boolean;
+  settings: InteractiveThemeSettingsDto | null;
+}
+
+export interface InteractiveThemeResponseDto {
+  userId: string;
+  interactiveTheme?: InteractiveThemeDto;
+}
+
+export interface UpdateInteractiveThemeDto {
+  /** @minLength 1 */
+  userId: string;
+  active: boolean;
+  settings: InteractiveThemeSettingsDto | null;
+}
+
 export interface DocsMutationResponseDto {
   success: boolean;
 }
@@ -43972,6 +44045,217 @@ export const usePurgeGuildDocument = <TError = ErrorType<RequestValidationError 
       return useMutation(getPurgeGuildDocumentMutationOptions(options), queryClient);
     }
 
+export const getGetInteractiveThemeUrl = () => {
+
+
+
+
+  return `/users/@me/interactive-theme`
+}
+
+/**
+ * @summary Read the current user's interactive theme
+ */
+export const getInteractiveTheme = async ( options?: Parameters<typeof mainFetch>[1]): Promise<InteractiveThemeResponseDto> => {
+
+  return mainFetch<InteractiveThemeResponseDto>(getGetInteractiveThemeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is InteractiveThemeResponseDto => matches_InteractiveThemeResponseDto(v)
+);}
+
+
+
+
+
+export const getGetInteractiveThemeQueryKey = () => {
+    return [
+    `/users/@me/interactive-theme`
+    ] as const;
+    }
+
+
+export const getGetInteractiveThemeQueryOptions = <TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetInteractiveThemeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getInteractiveTheme>>> = ({ signal }) => getInteractiveTheme({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetInteractiveThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getInteractiveTheme>>>
+export type GetInteractiveThemeQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInteractiveTheme>>,
+          TError,
+          Awaited<ReturnType<typeof getInteractiveTheme>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInteractiveTheme>>,
+          TError,
+          Awaited<ReturnType<typeof getInteractiveTheme>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetInteractiveThemeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary Read the current user's interactive theme */
+export const prefetchGetInteractiveThemeQuery = async <TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetInteractiveThemeQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetInteractiveTheme} query
+ */
+export const invalidateGetInteractiveTheme = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetInteractiveThemeQueryKey() }, options);
+
+  return queryClient;
+}
+
+/** @summary Read the current user's interactive theme */
+export const useSetGetInteractiveThemeQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof getInteractiveTheme>> | undefined | ((old: Awaited<ReturnType<typeof getInteractiveTheme>> | undefined) => Awaited<ReturnType<typeof getInteractiveTheme>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getInteractiveTheme>>>({ exact: $exactMatch, queryKey: getGetInteractiveThemeQueryKey() }, updater);
+  };
+}
+
+/** @summary Read the current user's interactive theme */
+export const useGetGetInteractiveThemeQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getInteractiveTheme>>>(getGetInteractiveThemeQueryKey());
+}
+
+
+
+export const getUpdateInteractiveThemeUrl = () => {
+
+
+
+
+  return `/users/@me/interactive-theme`
+}
+
+/**
+ * @summary Save an available interactive theme
+ */
+export const updateInteractiveTheme = async (updateInteractiveThemeDto: UpdateInteractiveThemeDto, options?: Parameters<typeof mainFetch>[1]): Promise<InteractiveThemeResponseDto> => {
+
+  return mainFetch<InteractiveThemeResponseDto>(getUpdateInteractiveThemeUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateInteractiveThemeDto)
+  },
+  (v): v is InteractiveThemeResponseDto => matches_InteractiveThemeResponseDto(v)
+);}
+
+
+
+
+
+export const getUpdateInteractiveThemeMutationKey = () => ['updateInteractiveTheme'] as const;
+
+export const getUpdateInteractiveThemeMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateInteractiveThemeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateInteractiveTheme>>, UpdateInteractiveThemeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateInteractiveTheme(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateInteractiveThemeMutationResult = NonNullable<Awaited<ReturnType<typeof updateInteractiveTheme>>>
+    export type UpdateInteractiveThemeMutationBody = BodyType<UpdateInteractiveThemeDto>
+    export type UpdateInteractiveThemeMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type UpdateInteractiveThemeMutationVariables = {data: BodyType<UpdateInteractiveThemeDto>}
+
+    /** @summary Save an available interactive theme */
+export const useUpdateInteractiveTheme = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateInteractiveTheme>>,
+        TError,
+        UpdateInteractiveThemeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateInteractiveThemeMutationOptions(options), queryClient);
+    }
+
 export const getGetThemesUrl = () => {
 
 
@@ -46307,20 +46591,23 @@ const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
 const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
 const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
 const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
-const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
-const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
-const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
-const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
-const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
-const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
-const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
-const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
-const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
-const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
-const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
-const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
-const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
-const one_of_87: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
+const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("classic", "immersive");
+const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("auto", "eco", "full");
+const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of(15, 24, 30);
+const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
+const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
+const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
+const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
+const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
+const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
+const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
+const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
+const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
+const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
+const one_of_87: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
+const one_of_88: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
+const one_of_89: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
+const one_of_90: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -46517,13 +46804,16 @@ const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_
 const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
 const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
+const matches_InteractiveThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"userId": is_string}, {"interactiveTheme": matches_InteractiveThemeDto}));
+const matches_InteractiveThemeDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"active": is_boolean, "settings": is_any_of(matches_InteractiveThemeSettingsDto, is_null)}));
+const matches_InteractiveThemeSettingsDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"variant": one_of_74, "intensity": Number.isInteger, "animated": is_boolean, "petals": Number.isInteger, "interactions": is_boolean, "cursor": is_boolean, "rare": is_boolean, "dimming": Number.isInteger, "opacity": Number.isInteger, "quality": one_of_75, "fps": one_of_76}));
+const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_77, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_78, "radius": one_of_79}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetThemes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserThemeResponseDto));
-const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
+const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_77, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_78, "radius": one_of_79}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
 const matches_UserEquipmentSetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "description": is_string, "code": is_string, "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetEquipmentSets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserEquipmentSetResponseDto));
 const matches_BingoBoardListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(matches_BingoBoardSummaryResponseDto)}));
-const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_77, "size": Number.isInteger, "status": one_of_78, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
-const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_79, "condition": is_any_of(is_object({"kind": one_of_80, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_81), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_82, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_83, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_84, "targetCount": Number.isInteger, "metric": one_of_85, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_86, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_87)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_79, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
+const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_80, "size": Number.isInteger, "status": one_of_81, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
+const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_82, "condition": is_any_of(is_object({"kind": one_of_83, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_84), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_85, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_86, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_87, "targetCount": Number.isInteger, "metric": one_of_88, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_89, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_90)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_82, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
 const matches_BingoLootCollectionEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcConfigId": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}));
 const matches_BingoMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"ok": is_boolean}));

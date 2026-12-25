@@ -39,6 +39,7 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
         legendary && LOOT_RARITY_SURFACE_CLASS.LEGENDARY,
       )}
       style={appearance.style}
+      data-legendary={legendary || undefined}
     >
       <span className="flex size-10 items-center justify-center">
         {npc?.icon ? (

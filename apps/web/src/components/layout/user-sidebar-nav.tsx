@@ -6,18 +6,19 @@ import type { MenuItem } from "./sidebar-nav/types";
 import { useThemeGreetingSuffix } from "@/themes/adapters";
 import { useMatches } from "@tanstack/react-router";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
-import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
+import { useNavigationIcons } from "@/navigation/app-navigation-icons";
 
 export const UserSidebarNav = () => {
   const { data: session } = useSession();
   const greetingSuffix = useThemeGreetingSuffix();
   const { t } = useTranslation();
+  const icons = useNavigationIcons();
   const matches = useMatches();
   const isWrappedAvailable = useUserFeature("wrapped") ?? false;
   const navigation = resolveAppNavigation({ matches, isWrappedAvailable });
 
   const menuItems: MenuItem[] = navigation.sidebarItems.map((item) => {
-    const Icon = APP_NAVIGATION_ICONS[item.id];
+    const Icon = icons[item.id];
 
     return {
       active: item.active,

@@ -1,3 +1,4 @@
+import { AppErrorBoundary } from "@/components/router/app-error-boundary";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -30,7 +31,7 @@ import {
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
-import { useEffect, useEffectEvent, type FC } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { DeleteThemeDialog } from "./delete-theme-dialog";
 import { ImportThemeDialog } from "./import-theme-dialog";
@@ -39,9 +40,11 @@ import { ThemeRow } from "./theme-row";
 import { ThemeRowSkeleton } from "./theme-row-skeleton";
 import { useCreateTheme } from "./use-create-theme";
 
+const GardenSection = lazy(() => import("./garden-section"));
+
 export const AppearanceSettings: FC = () => {
   const { t } = useTranslation();
-  const { selection, setTheme } = useTheme();
+  const { selection, setTheme, interactiveTheme } = useTheme();
   const { data: userThemes, isPending } = useUserThemes();
   const { data: limits } = useUserLimits();
   const { create, isPending: isCreating } = useCreateTheme();
@@ -51,7 +54,11 @@ export const AppearanceSettings: FC = () => {
   });
 
   const applyThemeParam = useEffectEvent(() => {
-    if (themeParam && isThemeId(themeParam) && themeParam !== selection) {
+    if (
+      themeParam &&
+      isThemeId(themeParam) &&
+      (interactiveTheme?.active || themeParam !== selection)
+    ) {
       setTheme(themeParam);
     }
   });
@@ -83,6 +90,17 @@ export const AppearanceSettings: FC = () => {
 
   return (
     <SettingsTabPage title={t("settings.appearance.title")}>
+      {interactiveTheme && (
+        <AppErrorBoundary
+          fallback={() => (
+            <p role="alert">{t("settings.appearance.garden.failed")}</p>
+          )}
+        >
+          <Suspense fallback={null}>
+            <GardenSection theme={interactiveTheme} />
+          </Suspense>
+        </AppErrorBoundary>
+      )}
       <BandSection
         id="appearance-custom-themes"
         title={t("settings.appearance.customSection.title")}
@@ -131,7 +149,10 @@ export const AppearanceSettings: FC = () => {
                 themeStyle={customThemeStyle(userTheme.definition)}
                 activeLabel={inUseLabel}
                 sharedLabel={userTheme.shareToken ? sharedLabel : undefined}
-                isActive={selection === toCustomThemePreference(userTheme.id)}
+                isActive={
+                  !interactiveTheme?.active &&
+                  selection === toCustomThemePreference(userTheme.id)
+                }
                 onSelect={() => setTheme(toCustomThemePreference(userTheme.id))}
                 action={
                   <>
@@ -211,7 +232,7 @@ export const AppearanceSettings: FC = () => {
               themeClass={previewThemeClass(name)}
               themeStyle={customThemeStyle(createDefinitionFromBase(name))}
               activeLabel={inUseLabel}
-              isActive={selection === name}
+              isActive={!interactiveTheme?.active && selection === name}
               onSelect={() => setTheme(name)}
               action={
                 <Button

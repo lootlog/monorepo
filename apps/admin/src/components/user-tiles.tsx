@@ -1,11 +1,16 @@
-import type { AdminUser } from "@lootlog/schema/admin";
+import { PremiumBadge } from "@/components/premium-badge";
+import type { listUsers } from "@/server/queries";
 import { Link } from "@tanstack/react-router";
 import { RoleBadges } from "@/components/role-badges";
 import { StatusBadge } from "@/components/status-badge";
 import { UserAvatar } from "@/components/user-avatar";
 import { RESULT_TILE_LINK_CLASS, RESULT_TILES_CLASS } from "@/lib/list-classes";
 
-export function UserTiles({ users }: { users: ReadonlyArray<AdminUser> }) {
+export function UserTiles({
+  users,
+}: {
+  users: Awaited<ReturnType<typeof listUsers>>["users"];
+}) {
   return (
     <ul className={RESULT_TILES_CLASS}>
       {users.map((user) => (
@@ -27,7 +32,10 @@ export function UserTiles({ users }: { users: ReadonlyArray<AdminUser> }) {
               </span>
               <StatusBadge banned={user.ban !== null} />
             </span>
-            {user.roles.length > 0 ? <RoleBadges roles={user.roles} /> : null}
+            <span className="flex flex-wrap gap-2">
+              <PremiumBadge granted={user.premium} />
+              {user.roles.length > 0 ? <RoleBadges roles={user.roles} /> : null}
+            </span>
           </Link>
         </li>
       ))}

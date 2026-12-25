@@ -8,7 +8,7 @@ import {
   type AppNavigationItemId,
   type AppNavigationSidebarItem,
 } from "@/navigation/app-navigation";
-import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
+import { useNavigationIcons } from "@/navigation/app-navigation-icons";
 
 type AppTabBarProps = {
   items: readonly AppNavigationSidebarItem[];
@@ -17,6 +17,7 @@ type AppTabBarProps = {
 
 export const AppTabBar = ({ items, badges }: AppTabBarProps) => {
   const { t } = useTranslation();
+  const icons = useNavigationIcons();
   const { openMobile, setOpenMobile } = useSidebar();
   const { tabs, overflow } = resolveTabBarSections(items);
   const current = items.find((item) => item.active && !tabs.includes(item));
@@ -28,7 +29,7 @@ export const AppTabBar = ({ items, badges }: AppTabBarProps) => {
         ...tabs.map((section) => ({
           id: section.id,
           label: section.shortLabel,
-          icon: APP_NAVIGATION_ICONS[section.id],
+          icon: icons[section.id],
           active: section.active,
           badge: badges?.[section.id],
           render: <Link to={section.href} />,

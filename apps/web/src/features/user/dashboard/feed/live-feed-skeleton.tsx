@@ -1,3 +1,4 @@
+import { ThemeLoadingArt } from "@/themes/adapters";
 import {
   FEED_ROW_CLASS,
   FEED_LOOT_CLASS,
@@ -16,7 +17,17 @@ export function LiveFeedSkeleton() {
   const { t } = useTranslation();
 
   return (
-    <div className="@container" role="status" aria-label={t("common.loading")}>
+    <div
+      className="@container relative"
+      role="status"
+      aria-label={t("common.loading")}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-10 hidden place-items-center empty:hidden @2xl:grid"
+      >
+        <ThemeLoadingArt />
+      </div>
       <div
         aria-hidden="true"
         className="motion-reduce:[&_[data-slot=skeleton]]:animate-none"

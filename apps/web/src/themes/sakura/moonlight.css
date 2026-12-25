@@ -1,0 +1,39 @@
+:root[data-theme="sakura"],
+.sakura-preview {
+  --background: #100e19;
+  --foreground: #f5edf5;
+  --card: #191522;
+  --card-foreground: var(--foreground);
+  --popover: #241d30;
+  --popover-foreground: var(--foreground);
+  --primary: #f2a9c6;
+  --primary-foreground: #1d1020;
+  --secondary: #30253b;
+  --secondary-foreground: var(--foreground);
+  --muted: #241d30;
+  --muted-foreground: #b8a8bf;
+  --text-supporting: #d3c4da;
+  --accent: #3a2237;
+  --accent-foreground: #ffd1df;
+  --border: #8e7596;
+  --ring: #ffbdd4;
+  --chart-1: var(--primary);
+  --separator: #362d42;
+  --sidebar: #0e0b16;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #412136;
+  --sidebar-accent-foreground: #ffb1cf;
+  --sidebar-border: var(--separator);
+  --sidebar-ring: var(--ring);
+  --sakura-lantern: #ebc58b;
+}
+
+:root[data-theme="sakura"] [data-slot="slider-track"] {
+  background-color: var(--border);
+}
+
+:root[data-theme="sakura"] [data-slot="slider-thumb"] {
+  border-color: var(--background);
+}
