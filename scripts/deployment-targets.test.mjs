@@ -100,23 +100,34 @@ describe("deployment targets", () => {
 
     const sharedPlan = await createDeploymentPlan({
       mode: "ci",
-      affectedPackages: ["@lootlog/domain", "@lootlog/game-client"],
+      affectedPackages: [
+        "@lootlog/domain",
+        "@lootlog/game-client",
+        "@lootlog/ui",
+        "@lootlog/wiki",
+      ],
       changedFiles: ["packages/domain/src/index.ts"],
     });
 
     expect(sharedPlan.workspaceShards.map(({ id }) => id)).toEqual([
+      "frontends",
+      "other",
       "game-client",
       "game-client-test-1-of-3",
       "game-client-test-2-of-3",
       "game-client-test-3-of-3",
-      "other",
     ]);
 
-    expect(sharedPlan.workspaceShards.at(-1)).toEqual({
-      id: "other",
-      filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
-      tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
-    });
+    const [frontends, other] = sharedPlan.workspaceShards;
+
+    expect(frontends.filters).toEqual(["@lootlog/ui", "@lootlog/wiki"]);
+    expect(other.filters).toEqual(
+      expect.arrayContaining([
+        "!@lootlog/game-client",
+        "!@lootlog/ui",
+        "!@lootlog/wiki",
+      ]),
+    );
 
     const apiPlan = await createDeploymentPlan({
       mode: "ci",

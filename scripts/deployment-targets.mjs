@@ -37,6 +37,17 @@ const isolatedWorkspaceTestShards = new Map([
 
 const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
 
+const frontendWorkspacePackages = [
+  "@lootlog/admin",
+  "@lootlog/battle-ui",
+  "@lootlog/developer",
+  "@lootlog/docs",
+  "@lootlog/landing",
+  "@lootlog/status",
+  "@lootlog/ui",
+  "@lootlog/wiki",
+];
+
 const checkTasks = ["lint", "typecheck", "doctor", "test:e2e", "build"];
 
 const globalDockerInputs = new Set([
@@ -71,27 +82,50 @@ function createTestShards(name, id, count) {
   }));
 }
 
-function createWorkspaceShards(packages) {
-  const shards = [...isolatedWorkspaceTestShards].flatMap(([name, count]) => {
-    if (!packages.includes(name)) return [];
+function createSharedShards(packages) {
+  const dedicatedPackages = [
+    ...isolatedWorkspacePackages,
+    ...frontendWorkspacePackages,
+  ];
 
-    const id = name.replace("@lootlog/", "");
+  const tasks = [...checkTasks, "test"];
 
-    return [
-      { id, filters: [name], tasks: checkTasks },
-      ...createTestShards(name, id, count),
-    ];
-  });
+  const frontendPackages = frontendWorkspacePackages.filter((name) =>
+    packages.includes(name),
+  );
 
-  if (packages.some((name) => !isolatedWorkspacePackages.includes(name))) {
+  const shards = [];
+
+  if (frontendPackages.length > 0) {
+    shards.push({ id: "frontends", filters: frontendPackages, tasks });
+  }
+
+  if (packages.some((name) => !dedicatedPackages.includes(name))) {
     shards.push({
       id: "other",
-      filters: isolatedWorkspacePackages.map((name) => `!${name}`),
-      tasks: [...checkTasks, "test"],
+      filters: dedicatedPackages.map((name) => `!${name}`),
+      tasks,
     });
   }
 
   return shards;
+}
+
+function createWorkspaceShards(packages) {
+  const isolatedShards = [...isolatedWorkspaceTestShards].flatMap(
+    ([name, count]) => {
+      if (!packages.includes(name)) return [];
+
+      const id = name.replace("@lootlog/", "");
+
+      return [
+        { id, filters: [name], tasks: checkTasks },
+        ...createTestShards(name, id, count),
+      ];
+    },
+  );
+
+  return [...createSharedShards(packages), ...isolatedShards];
 }
 
 function validateDockerTarget(target) {
