@@ -63,6 +63,7 @@ never touch a developer's real databases.
 - **Integration tests** (`.github/workflows/ci.yml`): each package with `test:integration` gets its own runner, because its testcontainers stack competes with any other suite's on one runner until 5s test timeouts expire.
 - **Installed dependencies cache** (`.github/actions/setup-bun`): CI restores the whole installed tree for an exact lockfile match, which skips the link step. Bun never removes packages a newer lockfile dropped, so the tree has no fallback key; a miss restores the package cache instead. Only `main` saves either cache, from a clean install, because Actions storage is shared and pull request entries serve only their own branch.
 - **Development deployments** (`.github/workflows/dev-deploy.yml`): Cloudflare deployments run without a Turbo cache, because a deployed target is always affected and its cache entry only grew with each commit.
+- **CodeQL scope** (`.github/workflows/codeql.yml`): the scan skips tests and generated API clients, because neither runs in production as written source: tests never ship, and a finding in a client is fixed in its generator or mutators, which stay in scope.
 
 ### Container images
 
