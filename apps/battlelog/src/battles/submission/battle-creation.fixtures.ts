@@ -1,8 +1,6 @@
-import { PgliteClient } from "@effect/sql-pglite";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
-import { migrate } from "drizzle-orm/effect-pglite/migrator";
-import { fileURLToPath } from "node:url";
 import { relations } from "#src/database/relations";
+import { migratedDatabaseLayer } from "../../../test/migrated-database.js";
 import {
   unusedBattleAnalytics,
   unusedBattleMetadata,
@@ -143,7 +141,7 @@ export const authHeaders = {
   "x-auth-user-id": "user-1",
 };
 
-const makeDatabaseRuntime = () => ManagedRuntime.make(PgliteClient.layer({}));
+const makeDatabaseRuntime = () => ManagedRuntime.make(migratedDatabaseLayer);
 
 export let databaseRuntime: ReturnType<typeof makeDatabaseRuntime>;
 
@@ -396,13 +394,6 @@ export const useBattleCreationDatabase = (
   beforeAll(async () => {
     databaseRuntime = makeDatabaseRuntime();
     sharedDatabase = await databaseRuntime.runPromise(databaseEffect);
-    await databaseRuntime.runPromise(
-      migrate(sharedDatabase, {
-        migrationsFolder: fileURLToPath(
-          new URL("../../../drizzle", import.meta.url),
-        ),
-      }),
-    );
   }, 60_000);
 
   beforeEach(clearBattleTables);

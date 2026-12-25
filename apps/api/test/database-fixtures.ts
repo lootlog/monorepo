@@ -1,5 +1,5 @@
 import { PgliteClient } from "@effect/sql-pglite";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
+import { migratedPgliteLayer } from "@lootlog/database/migrated-pglite";
 import { refineCodecs } from "drizzle-orm/codecs";
 import {
   effectPgliteCodecs,
@@ -11,7 +11,7 @@ import {
   ApiDatabase,
   type ApiDatabaseValue,
 } from "../src/database/drizzle/database.js";
-import { loadMigratedDatabase } from "./migrated-database.js";
+import { migratedDatabaseOptions } from "./migrated-database.js";
 
 const timestampOid = 1114;
 
@@ -20,15 +20,10 @@ const pgliteCodecs = refineCodecs(effectPgliteCodecs, {
   enum: { normalizeArray: undefined },
 });
 
-let migratedDatabase: Promise<Blob> | undefined;
-
 export const createDatabaseBoundary = async () => {
-  const loadDataDir = await (migratedDatabase ??= loadMigratedDatabase());
-
   const runtime = ManagedRuntime.make(
-    PgliteClient.layer({
-      extensions: { pg_trgm },
-      loadDataDir,
+    migratedPgliteLayer({
+      ...migratedDatabaseOptions,
       parsers: { [timestampOid]: textToDateWithTz },
     }),
   );

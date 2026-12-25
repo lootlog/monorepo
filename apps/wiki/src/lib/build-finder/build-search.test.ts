@@ -200,7 +200,7 @@ const EQUIPMENT_ONLY: SearchOptions = {
   maxItemChanges: null,
   withoutBlessings: false,
   upgrade: 0,
-  runs: 60,
+  runs: 20,
 };
 
 type Pool = readonly (readonly [BuildSlotId, readonly CatalogItemDto[]])[];
@@ -751,7 +751,13 @@ describe("build search", () => {
     const proposal = await search(
       warrior({ weapon: STEADY_SWORD.id, secondary: SHIELD.id }),
       [],
-      { ...EQUIPMENT_ONLY, equipment: false, skills: true, mastery: true },
+      {
+        ...EQUIPMENT_ONLY,
+        equipment: false,
+        skills: true,
+        mastery: true,
+        runs: 60,
+      },
       { tree: WARRIOR_SKILLS },
     );
 

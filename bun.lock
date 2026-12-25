@@ -701,6 +701,7 @@
       "dependencies": {
         "@effect/platform-bun": "catalog:",
         "@effect/sql-pg": "catalog:",
+        "@effect/sql-pglite": "catalog:",
         "@lootlog/domain": "workspace:*",
         "@lootlog/schema": "workspace:*",
         "bullmq": "^6.7.13",
