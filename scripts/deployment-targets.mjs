@@ -31,8 +31,8 @@ const packagesWithScript = (manifests, scripts) =>
 
 const isolatedWorkspaceTestShards = new Map([
   ["@lootlog/api", 1],
-  ["@lootlog/game-client", 3],
-  ["@lootlog/web", 2],
+  ["@lootlog/game-client", 2],
+  ["@lootlog/web", 1],
 ]);
 
 const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
