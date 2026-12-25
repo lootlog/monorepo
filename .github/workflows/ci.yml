@@ -6,7 +6,7 @@ on:
   # Main checks only a tree no pull request has passed CI with, such as one
   # merged from an outdated branch.
   push:
-    branches: [main]
+    branches: [main, "ci-measure/replay"]
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
