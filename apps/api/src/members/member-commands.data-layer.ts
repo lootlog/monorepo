@@ -10,7 +10,6 @@ import {
   memberRefreshJobTable,
   memberTable,
   memberToRoleTable,
-  roleTable,
 } from "#src/database/drizzle/organization.schema";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import {
@@ -21,7 +20,10 @@ import {
 } from "./member-cache.js";
 import { MEMBER_LAST_DISCORD_STATUS } from "./member-discord-status.js";
 import { MEMBER_REFRESH_PRIORITY } from "./member-refresh-queue.js";
-import { queueMemberDeliveries } from "./member.repository.js";
+import {
+  findMemberWithRoles,
+  queueMemberDeliveries,
+} from "./member.repository.js";
 import type { MemberDelivery } from "./member-delivery.operations.js";
 import { ErrorKey } from "./error-key.js";
 import { isTransientMemberSyncStatus } from "./member-discord-sync-status.js";
@@ -84,39 +86,6 @@ const callerFailure = (cause: unknown) =>
       })
     : failure(cause);
 
-type MemberReadDatabase = Pick<typeof ApiDatabase.Service, "select">;
-
-const memberWithRoles = (
-  database: MemberReadDatabase,
-  discordId: string,
-  guildId: string,
-) =>
-  Effect.gen(function* () {
-    const members = yield* database
-      .select()
-      .from(memberTable)
-      .where(
-        and(
-          eq(memberTable.userId, discordId),
-          eq(memberTable.guildId, guildId),
-        ),
-      )
-      .limit(1);
-
-    const member = members[0];
-
-    if (!member) return null;
-
-    const roleRows = yield* database
-      .select({ role: roleTable })
-      .from(memberToRoleTable)
-      .innerJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
-      .where(eq(memberToRoleTable.A, member.id))
-      .orderBy(desc(roleTable.position));
-
-    return { ...member, roles: roleRows.map(({ role }) => role) };
-  });
-
 const isFresh = (member: StoredMemberWithRoles | null, cacheExpiry: Date) =>
   Boolean(
     member?.active &&
@@ -177,7 +146,7 @@ export const makeMembersDataLayer = (
             ? getRefreshPermissionsTtl(environment)
             : getMemberCacheSoftTtl(environment);
 
-          const stored = yield* memberWithRoles(
+          const stored = yield* findMemberWithRoles(
             database,
             options.identity.discordId,
             desiredGuildId,
@@ -241,7 +210,7 @@ export const makeMembersDataLayer = (
         database
           .transaction((transaction) =>
             Effect.gen(function* () {
-              const stored = yield* memberWithRoles(
+              const stored = yield* findMemberWithRoles(
                 transaction,
                 discordId,
                 guildId,
@@ -426,7 +395,7 @@ export const makeMembersDataLayer = (
             callerFailure,
           ),
         findStoredMember: (discordId, guildId) =>
-          operation(memberWithRoles(database, discordId, guildId), failure),
+          operation(findMemberWithRoles(database, discordId, guildId), failure),
         refreshMember: (guildId, discordId) =>
           operation(
             Effect.gen(function* () {

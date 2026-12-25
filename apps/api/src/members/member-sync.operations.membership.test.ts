@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { AuthenticationRequiredError } from "@lootlog/protocol/http/errors";
+import { findMemberWithRoles } from "./member.repository.js";
 import { createSyncBoundary } from "./member-sync.operations.fixtures.js";
 
 test("unchanged Discord membership refreshes freshness without rewriting roles or invalidating member views", async () => {
@@ -101,7 +102,7 @@ test("a transient Discord failure retains permissions and successful recovery re
     await boundary.refresh();
 
     const failed = await boundary.run(
-      boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+      findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
     );
 
     expect(failed?.active).toBe(true);
