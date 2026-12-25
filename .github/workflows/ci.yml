@@ -28,7 +28,7 @@ jobs:
       base-sha: ${{ steps.plan.outputs.base_sha }}
       packages: ${{ steps.plan.outputs.packages }}
       workspace-shards: ${{ steps.plan.outputs.workspace_shards }}
-      integration-packages: ${{ steps.plan.outputs.integration_packages }}
+      integration-shards: ${{ steps.plan.outputs.integration_shards }}
       docker-targets: ${{ steps.plan.outputs.docker_targets }}
       run-client-check: ${{ steps.plan.outputs.run_client_check }}
     steps:
@@ -74,7 +74,7 @@ jobs:
             echo "base_sha=$BASE_SHA"
             echo "packages=$(jq -c '.packages' <<< "$plan")"
             echo "workspace_shards=$(jq -c '.workspaceShards' <<< "$plan")"
-            echo "integration_packages=$(jq -c '.integrationPackages' <<< "$plan")"
+            echo "integration_shards=$(jq -c '.integrationShards' <<< "$plan")"
             echo "docker_targets=$(jq -c '.dockerTargets' <<< "$plan")"
             echo "run_client_check=$(jq -r '.runClientCheck' <<< "$plan")"
           } >> "$GITHUB_OUTPUT"
@@ -167,26 +167,26 @@ jobs:
 
   # Each suite starts its own Postgres/Redis/RabbitMQ containers through
   # testcontainers. Two suites on one runner race for it until their 5s test
-  # timeouts expire, so every package gets a runner of its own.
+  # timeouts expire, so the suites of a shard run one after another.
   integration:
-    name: Integration tests (${{ matrix.package }})
+    name: Integration tests (${{ matrix.id }})
     needs: plan
-    if: github.event_name == 'pull_request' && needs.plan.outputs.integration-packages != '[]'
+    if: github.event_name == 'pull_request' && needs.plan.outputs.integration-shards != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.plan.outputs.integration-packages) }}
+        include: ${{ fromJSON(needs.plan.outputs.integration-shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-bun
-        with:
-          turbo-cache-scope: ci-integration-${{ matrix.package }}
       - name: Run self-contained integration tests
         env:
-          PACKAGE: ${{ matrix.package }}
-        run: bunx turbo run test:integration --filter="$PACKAGE"
+          FILTERS: ${{ toJSON(matrix.filters) }}
+        run: |
+          mapfile -t args < <(jq -r '.[] | "--filter=" + .' <<< "$FILTERS")
+          bunx turbo run test:integration --concurrency=1 --continue "${args[@]}"
 
   generated-client:
     name: Generated API client
