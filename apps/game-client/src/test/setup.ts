@@ -1,3 +1,4 @@
+import { MessageChannel } from "node:worker_threads";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { cleanStores } from "nanostores";
@@ -12,6 +13,12 @@ afterAll(async () => {
   const session = authClient.$store?.atoms?.session;
 
   if (session) cleanStores(session);
+});
+
+Object.defineProperty(globalThis, "MessageChannel", {
+  configurable: true,
+  writable: true,
+  value: MessageChannel,
 });
 
 const rejectUnmockedRequest: typeof fetch = (input) =>

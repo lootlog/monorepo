@@ -47,7 +47,7 @@ runs:
         key: turbo-v3-${{ runner.os }}-${{ github.ref_name }}-${{ inputs.turbo-cache-scope }}--${{ github.sha }}
         # Another scope's cache holds none of this job's tasks, so fall back
         # only to the same scope on main. The double dash ends the scope:
-        # without it "web" also matches "web-test-1-of-2".
+        # without it "web" also matches "web-test".
         restore-keys: |
           turbo-v3-${{ runner.os }}-${{ github.ref_name }}-${{ inputs.turbo-cache-scope }}--
           turbo-v3-${{ runner.os }}-main-${{ inputs.turbo-cache-scope }}--

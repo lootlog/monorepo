@@ -87,18 +87,7 @@ describe("deployment targets", () => {
         filters: ["@lootlog/web"],
         tasks: ["lint", "typecheck", "doctor", "test:e2e", "build"],
       },
-      {
-        id: "web-test-1-of-2",
-        filters: ["@lootlog/web"],
-        tasks: ["test"],
-        testShard: "1/2",
-      },
-      {
-        id: "web-test-2-of-2",
-        filters: ["@lootlog/web"],
-        tasks: ["test"],
-        testShard: "2/2",
-      },
+      { id: "web-test", filters: ["@lootlog/web"], tasks: ["test"] },
     ]);
 
     const sharedPlan = await createDeploymentPlan({
@@ -109,11 +98,14 @@ describe("deployment targets", () => {
 
     expect(sharedPlan.workspaceShards.map(({ id }) => id)).toEqual([
       "game-client",
-      "game-client-test-1-of-3",
-      "game-client-test-2-of-3",
-      "game-client-test-3-of-3",
+      "game-client-test-1-of-2",
+      "game-client-test-2-of-2",
       "other",
     ]);
+
+    expect(
+      sharedPlan.workspaceShards.flatMap(({ testShard }) => testShard ?? []),
+    ).toEqual(["1/2", "2/2"]);
 
     expect(sharedPlan.workspaceShards.at(-1)).toEqual({
       id: "other",
