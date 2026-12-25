@@ -7,10 +7,8 @@ import {
   getGetPublicBattleRawQueryOptions,
   getGetPublicBattleTimelineQueryOptions,
 } from "@lootlog/client/battlelog";
-import {
-  rethrowNotFoundOrError,
-  withRouteLoaderCancellation,
-} from "@/lib/router/route-errors";
+import { rethrowBattleRouteError } from "@/lib/battle/battle-route-error";
+import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 
 export const Route = createFileRoute("/battles/$id")({
   staticData: {
@@ -41,7 +39,7 @@ export const Route = createFileRoute("/battles/$id")({
 
         return null;
       } catch (error) {
-        rethrowNotFoundOrError(error);
+        rethrowBattleRouteError(error);
       }
     }),
   component: PublicBattle,

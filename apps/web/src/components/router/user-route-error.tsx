@@ -5,7 +5,6 @@ import { ROUTES } from "@/config/routes";
 import {
   getRouteErrorMessage,
   getRouteErrorStatus,
-  normalizeRouteErrorStatus,
 } from "@/lib/router/route-errors";
 import { RouteRetryButton } from "./route-retry-button";
 import { RouteErrorState } from "./route-error-state";
@@ -14,15 +13,11 @@ import { useRouteErrorRetry } from "./use-route-error-retry";
 export const UserRouteError = ({ error, reset }: ErrorComponentProps) => {
   const { t } = useTranslation();
 
-  const normalizedStatus = normalizeRouteErrorStatus(
-    getRouteErrorStatus(error),
-  );
-
   const handleRetry = useRouteErrorRetry(reset);
 
   return (
     <RouteErrorState
-      status={normalizedStatus}
+      status={getRouteErrorStatus(error)}
       details={getRouteErrorMessage(error)}
       primaryAction=<RouteRetryButton onRetry={handleRetry} />
       secondaryAction={

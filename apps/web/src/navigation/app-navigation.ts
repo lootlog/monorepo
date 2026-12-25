@@ -336,7 +336,7 @@ function resolveStatusTitle(matches: readonly AppNavigationMatch[]) {
   }
 
   if (matches.some((match) => match.status === "error")) {
-    return formatDocumentTitle(t("common.routeErrors.status.500.title"));
+    return formatDocumentTitle(t("common.routeErrors.status.failed.title"));
   }
 }
 

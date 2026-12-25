@@ -72,7 +72,7 @@ function App() {
         fallback={(reset) => (
           <div className="flex min-h-dvh bg-background">
             <RouteErrorState
-              status={500}
+              status={undefined}
               description={t("common.routeErrors.global.description")}
               primaryAction=<RouteRetryButton onRetry={reset} />
               secondaryAction={

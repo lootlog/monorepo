@@ -14,7 +14,6 @@ import { getApiErrorStatus, shouldRetryQuery } from "@lootlog/client/transport";
 import { Button } from "@lootlog/ui/components/button";
 import { TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { normalizeRouteErrorStatus } from "@/lib/router/route-errors";
 import { isReauthenticationError } from "@/lib/api-reauthentication";
 import { refreshCurrentUserGuilds } from "@/lib/current-user-guilds";
 
@@ -113,11 +112,7 @@ export const Init: React.FC = () => {
     return (
       <div className="flex min-h-dvh bg-background">
         <RouteErrorState
-          status={
-            requiresSignIn
-              ? 401
-              : normalizeRouteErrorStatus(getApiErrorStatus(error))
-          }
+          status={requiresSignIn ? 401 : getApiErrorStatus(error)}
           title={requiresSignIn ? undefined : t("common.init.failed.title")}
           description={requiresSignIn ? undefined : failureDescription}
           primaryAction=<RouteRetryButton

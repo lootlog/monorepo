@@ -100,7 +100,7 @@ export function PlayerVsPlayerFullPage() {
             title={t("battlePanel.statistics.empty.errorTitle")}
             description={
               getRouteErrorMessage(error) ??
-              t("common.routeErrors.status.500.description")
+              t("common.routeErrors.status.failed.description")
             }
             action={
               <RetryButton onRetry={() => refetch()} isRetrying={isFetching} />

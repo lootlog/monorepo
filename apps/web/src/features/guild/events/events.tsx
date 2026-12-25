@@ -60,7 +60,7 @@ export const Events = () => {
         backTo="none"
         guildId={guildId ?? ""}
         error={error}
-        titles={{ 500: t("events.loadError.listTitle") }}
+        titles={{ failed: t("events.loadError.listTitle") }}
         onRetry={() => refetch()}
       />
     );
