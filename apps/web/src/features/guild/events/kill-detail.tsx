@@ -68,7 +68,7 @@ export const KillDetail = () => {
         titles={{
           403: t("events.killDetail.accessDenied"),
           404: t("events.killDetail.notFound"),
-          500: t("events.killDetail.error"),
+          failed: t("events.killDetail.error"),
         }}
         onRetry={() => refetch()}
       />

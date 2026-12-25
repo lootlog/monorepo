@@ -13,7 +13,6 @@ import { getApiErrorStatus } from "@lootlog/client/transport";
 import {
   getRouteErrorMessage,
   getRouteErrorStatus,
-  normalizeRouteErrorStatus,
 } from "@/lib/router/route-errors";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -40,7 +39,7 @@ export const PublicBattle = () => {
   }
 
   if (battleError || !battle) {
-    const status = normalizeRouteErrorStatus(getRouteErrorStatus(battleError));
+    const status = getRouteErrorStatus(battleError);
 
     return (
       <div className="flex min-h-dvh bg-background">
