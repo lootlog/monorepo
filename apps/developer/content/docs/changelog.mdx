@@ -44,6 +44,16 @@ unavailable. The viewer may lack permission to inspect it.
 - Update the generated client and callers together. No parallel event routes
   are provided for older clients.
 
+## Unreleased — event rejections have their own codes
+
+Event assignment and window operations answer `400` with a specific `code`
+instead of `INVALID_REQUEST`. The `message` texts are unchanged.
+
+- Assignments: `EVENT_NO_TIMER`, `EVENT_WINDOW_OVERDUE`,
+  `EVENT_ASSIGNMENT_TOO_EARLY` and `EVENT_MAP_FULL`.
+- Windows: `EVENT_WINDOW_OVERLAP`, `EVENT_WINDOW_CLOSED`,
+  `EVENT_SETTLEMENT_TIME_INVALID` and `EVENT_SETTLEMENT_OUTCOME_DISABLED`.
+
 ## Unreleased — known failures no longer answer `500`
 
 - `refreshMember`, `deactivateMember` and `refreshAllMembers` answer `400`

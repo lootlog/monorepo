@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { getApiErrorMessage } from "@lootlog/client/transport";
 import { isGuardLevelEligible } from "@lootlog/domain/event-hero-visibility";
 import { Capability } from "@lootlog/schema/permissions";
 import { getFixedT } from "@/i18n/translation";
@@ -105,7 +104,7 @@ export function EventBoard({
             role="alert"
             className="ll:shrink-0 ll:px-2 ll:py-1 ll:text-destructive"
           >
-            {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
+            {t(getEventErrorLabel(mutation.error))}
           </div>
         )}
         {!locations.length ? (

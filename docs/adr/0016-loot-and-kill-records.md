@@ -81,6 +81,7 @@ must keep consistent.
 
 ### Event kills and rankings
 
+- **`EVENT_ERRORS`** (`packages/domain/src/event-errors.ts`): clients recognize an event rejection by its `code`. The `message` texts stay unchanged while Game client versions that match on them are installed.
 - **`settleWindow` and `recordKill`** (`apps/api/src/events/kills/event-kill.repository.ts`) serialize manual and observed outcomes against the target's window. Persist the outcome and the work needed for delivery with the settlement. A shared timer or monster can contribute to independent event windows.
 - **`event-score-replay.ts`** uses the saved intervals, simultaneous counts and applicable rule revision. A rule change affects future windows unless the manager explicitly selects open windows. Period replay reads evidence for the selected kills in batches and preserves corrections. Historical rows without compact evidence rely on the surviving assignment history. Missing proof stays unknown.
 - **`event-evidence-verification.ts`** schedules verification 120 seconds after a kill when evidence can arrive late. Activity owns historical online evidence on the event world. A unique Organization fight record on that world within 15 seconds of the kill and matching the runtime NPC can identify winners through verified account ownership. A sighting alone cannot establish the finder. Failed verification retries after two, four and eight minutes. The fourth failure stops automatic checks and retains unverified evidence for manual correction.
