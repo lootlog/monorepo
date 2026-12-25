@@ -567,6 +567,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
+        "409":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
         "429":
           description: HttpErrorResponse
           content:
@@ -597,11 +603,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/NullableMemberResponseDto"
         "400":
-          description: RequestValidationError
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RequestValidationError"
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
         "401":
           description: ReauthenticationRequired | HttpErrorResponse
           content:
@@ -616,7 +624,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "409":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
         "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
           description: HttpErrorResponse
           content:
             application/json:
@@ -653,11 +679,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/NullableMemberResponseDto"
         "400":
-          description: RequestValidationError
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RequestValidationError"
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
         "401":
           description: ReauthenticationRequired | HttpErrorResponse
           content:
@@ -681,6 +709,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
           description: HttpErrorResponse
           content:
             application/json:
@@ -718,11 +752,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/MemberResponseDto"
         "400":
-          description: RequestValidationError
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RequestValidationError"
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
         "401":
           description: ReauthenticationRequired | HttpErrorResponse
           content:
@@ -1030,11 +1066,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/MemberRefreshJobResponseDto"
         "400":
-          description: RequestValidationError
+          description: HttpErrorResponse | RequestValidationError
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RequestValidationError"
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/RequestValidationError"
         "401":
           description: ReauthenticationRequired | HttpErrorResponse
           content:
@@ -6520,6 +6558,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
       summary: List reservation spots with current availability
   /guilds/{guildId}/reservation-spots/{spotId}/reservations:
     get:
@@ -6597,6 +6641,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
       summary: List reservations for one spot and time window
     post:
       tags:
@@ -6664,6 +6714,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
           description: HttpErrorResponse
           content:
             application/json:
@@ -6784,6 +6840,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
         "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "503":
           description: HttpErrorResponse
           content:
             application/json:

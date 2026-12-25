@@ -3,7 +3,7 @@ import {
   useDeleteGuildTarget,
   type NotificationTargetResponseDto,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -50,12 +50,8 @@ export const useDeleteNotificationTarget = (
 
   const handleDelete = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.targetDeleteError"),
-      );
-      throw error;
+      toast.error(t("settings.notifications.toasts.targetDeleteError"));
+      throw new Error("Missing guild id.");
     }
 
     try {
@@ -65,8 +61,11 @@ export const useDeleteNotificationTarget = (
       toast.success(t("settings.notifications.toasts.targetDeleted"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.targetDeleteError"),
+        ),
       );
       throw error;
     }

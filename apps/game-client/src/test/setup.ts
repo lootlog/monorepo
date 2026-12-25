@@ -1,4 +1,11 @@
+import { MessageChannel } from "node:worker_threads";
 import { afterEach, vi } from "vitest";
+
+Object.defineProperty(globalThis, "MessageChannel", {
+  configurable: true,
+  writable: true,
+  value: MessageChannel,
+});
 
 const rejectUnmockedRequest: typeof fetch = (input) =>
   Promise.reject(

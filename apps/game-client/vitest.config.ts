@@ -29,6 +29,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: true,
+    pool: "vmForks",
+    vmMemoryLimit: "1GB",
     projects: [
       {
         extends: true,

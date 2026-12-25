@@ -14,7 +14,6 @@ import { BattlePanelPaginationFooter } from "@/features/user/battle-panel/compon
 import { BattlePanelPvpBattleCard } from "@/features/user/battle-panel/components/battle-panel-pvp-battle-card";
 import { BattlePanelPvpBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-pvp-battle-card-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { getRouteErrorMessage } from "@/lib/router/route-errors";
 import { Table } from "@lootlog/ui/components/table";
 import { AlertCircle, SearchX } from "lucide-react";
 import { usePlayerVsPlayerPage } from "./use-player-vs-player-page";
@@ -41,7 +40,6 @@ export function PlayerVsPlayerFullPage() {
     visibleCount,
     isLoading,
     isError,
-    error,
     isFetching,
     refetch,
     getBattleLink,
@@ -98,10 +96,7 @@ export function PlayerVsPlayerFullPage() {
             fill
             icon={AlertCircle}
             title={t("battlePanel.statistics.empty.errorTitle")}
-            description={
-              getRouteErrorMessage(error) ??
-              t("common.routeErrors.status.500.description")
-            }
+            description={t("common.routeErrors.status.failed.description")}
             action={
               <RetryButton onRetry={() => refetch()} isRetrying={isFetching} />
             }

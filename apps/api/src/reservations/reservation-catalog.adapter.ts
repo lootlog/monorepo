@@ -6,11 +6,11 @@ import {
   parseReservationCatalogPayload,
   type ReservationSpot,
 } from "./reservation-catalog.js";
+import { outboundHttpRequest } from "#src/shared/http/outbound-http";
 import {
-  type OutboundHttpFailure,
-  outboundHttpRequest,
-} from "#src/shared/http/outbound-http";
-import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
+  DependencyUnavailableError,
+  ResourceNotFoundError,
+} from "@lootlog/protocol/http/errors";
 import { decodeJsonUnknown } from "#src/shared/schema/json";
 
 const CACHE_KEY = "reservations:catalog:v2";
@@ -29,24 +29,25 @@ export interface ReservationCatalogCache {
   ) => Effect.Effect<void, RedisError>;
 }
 
-export class ReservationCatalogUnavailable extends TaggedErrorClass<
-  ReservationCatalogUnavailable,
+class ReservationCatalogRejected extends TaggedErrorClass<
+  ReservationCatalogRejected,
   { readonly brand: unique symbol }
->()("ReservationCatalogUnavailable", {
+>()("ReservationCatalogRejected", {
   status: Schema.optional(Schema.Finite),
   cause: Schema.optional(Schema.Defect()),
 }) {}
 
-type CatalogFailure = ReservationCatalogUnavailable | OutboundHttpFailure;
-
 export interface ReservationCatalogAdapter {
   readonly getSpots: Effect.Effect<
     ReadonlyArray<ReservationSpot>,
-    CatalogFailure
+    DependencyUnavailableError
   >;
   readonly getSpot: (
     spotId: string,
-  ) => Effect.Effect<ReservationSpot, CatalogFailure | ResourceNotFoundError>;
+  ) => Effect.Effect<
+    ReservationSpot,
+    DependencyUnavailableError | ResourceNotFoundError
+  >;
 }
 
 export const makeReservationCatalogAdapter = (options: {
@@ -61,7 +62,7 @@ export const makeReservationCatalogAdapter = (options: {
         if (cached !== null) {
           return Effect.try({
             try: () => parseReservationCatalogPayload(cached),
-            catch: (cause) => new ReservationCatalogUnavailable({ cause }),
+            catch: (cause) => new ReservationCatalogRejected({ cause }),
           });
         }
 
@@ -83,13 +84,13 @@ export const makeReservationCatalogAdapter = (options: {
                       ),
                     ),
                   catch: (cause) =>
-                    new ReservationCatalogUnavailable({
+                    new ReservationCatalogRejected({
                       status: response.status,
                       cause,
                     }),
                 })
               : Effect.fail(
-                  new ReservationCatalogUnavailable({
+                  new ReservationCatalogRejected({
                     status: response.status,
                   }),
                 ),
@@ -104,6 +105,15 @@ export const makeReservationCatalogAdapter = (options: {
       Effect.withSpan("reservation-catalog.getSpots", {
         attributes: { adapter: "reservation-catalog", retryCount: 2 },
       }),
+      Effect.tapError((error) =>
+        Effect.logError("Reservation catalog unavailable", error),
+      ),
+      Effect.mapError(
+        () =>
+          new DependencyUnavailableError({
+            code: "RESERVATION_CATALOG_UNAVAILABLE",
+          }),
+      ),
     ),
   );
 

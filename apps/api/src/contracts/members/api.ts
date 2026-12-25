@@ -25,7 +25,7 @@ export class MembersGroup extends apiGroup("members")
     HttpApiEndpoint.get("getCurrentMember", "/guilds/:guildId/members/@me", {
       params: CurrentMemberOrganizationPath,
       success: NullableMemberResponse,
-      error: httpErrors(404),
+      error: httpErrors(404, 409),
     }).annotate(OpenApi.Summary, "Get current member"),
     HttpApiEndpoint.post(
       "refreshCurrentMember",
@@ -33,6 +33,7 @@ export class MembersGroup extends apiGroup("members")
       {
         params: CurrentMemberOrganizationPath,
         success: NullableMemberResponse,
+        error: httpErrors(400, 404, 409, 503),
       },
     ).annotate(OpenApi.Summary, "Refresh current member from Discord"),
     HttpApiEndpoint.post(
@@ -41,7 +42,7 @@ export class MembersGroup extends apiGroup("members")
       {
         params: MemberPath,
         success: NullableMemberResponse,
-        error: httpErrors(403, 404),
+        error: httpErrors(400, 403, 404, 503),
       },
     )
       .annotate(OpenApi.Summary, "Refresh a member from Discord")
@@ -52,7 +53,7 @@ export class MembersGroup extends apiGroup("members")
       {
         params: MemberPath,
         success: MemberResponse,
-        error: httpErrors(403, 404),
+        error: httpErrors(400, 403, 404),
       },
     )
       .annotate(OpenApi.Summary, "Deactivate member")
@@ -112,7 +113,7 @@ export class MembersGroup extends apiGroup("members")
       {
         params: MemberOrganizationPath,
         success: MemberRefreshJobResponse.pipe(HttpApiSchema.status(201)),
-        error: httpErrors(403, 404),
+        error: httpErrors(400, 403, 404),
       },
     )
       .annotate(OpenApi.Summary, "Refresh all members")

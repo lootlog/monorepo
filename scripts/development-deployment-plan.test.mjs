@@ -13,14 +13,22 @@ const workflow = Bun.YAML.parse(
 
 const planStep = workflow.jobs.plan.steps.find(({ id }) => id === "plan");
 
-const environmentWithoutGitHookVariables = Object.fromEntries(
-  Object.entries(Bun.env).filter(([name]) => !name.startsWith("GIT_")),
-);
+const gitIdentity = { name: "Deployment test", email: "test@example.invalid" };
+
+const commandEnvironment = {
+  ...Object.fromEntries(
+    Object.entries(Bun.env).filter(([name]) => !name.startsWith("GIT_")),
+  ),
+  GIT_AUTHOR_NAME: gitIdentity.name,
+  GIT_AUTHOR_EMAIL: gitIdentity.email,
+  GIT_COMMITTER_NAME: gitIdentity.name,
+  GIT_COMMITTER_EMAIL: gitIdentity.email,
+};
 
 async function command(directory, arguments_, env = {}) {
   const subprocess = Bun.spawn(arguments_, {
     cwd: directory,
-    env: { ...environmentWithoutGitHookVariables, ...env },
+    env: { ...commandEnvironment, ...env },
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -78,28 +86,22 @@ async function createTemplate() {
     "--ignore-scripts",
   ]);
   await command(directory, ["git", "init", "-b", "main"]);
-  await command(directory, ["git", "config", "user.name", "Deployment test"]);
-  await command(directory, [
-    "git",
-    "config",
-    "user.email",
-    "test@example.invalid",
-  ]);
   await command(directory, ["git", "add", "."]);
   await command(directory, ["git", "commit", "-m", "initial deployment"]);
-  const baseSha = await command(directory, ["git", "rev-parse", "HEAD"]);
   await Bun.write(
     join(directory, "apps/web/src/index.ts"),
     "export const web = 1;\n",
   );
   await command(directory, ["git", "commit", "-am", "change web"]);
-  const previousSha = await command(directory, ["git", "rev-parse", "HEAD"]);
   await Bun.write(
     join(directory, "apps/api/src/index.ts"),
     "export const api = 1;\n",
   );
   await command(directory, ["git", "commit", "-am", "change api"]);
-  const headSha = await command(directory, ["git", "rev-parse", "HEAD"]);
+
+  const [baseSha, previousSha, headSha] = (
+    await command(directory, ["git", "rev-parse", "HEAD~2", "HEAD~1", "HEAD"])
+  ).split("\n");
 
   return { directory, baseSha, previousSha, headSha };
 }

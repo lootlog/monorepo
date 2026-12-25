@@ -2,9 +2,9 @@ import { Button } from "@lootlog/ui/components/button";
 import { useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
+  getRouteErrorKind,
   getRouteErrorMessage,
   getRouteErrorStatus,
-  normalizeRouteErrorStatus,
 } from "@/lib/router/route-errors";
 import { RouteRetryButton } from "./route-retry-button";
 import { RouteErrorState } from "./route-error-state";
@@ -14,19 +14,20 @@ export const GuildRouteError = ({ error, reset }: ErrorComponentProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const status = normalizeRouteErrorStatus(getRouteErrorStatus(error));
+  const status = getRouteErrorStatus(error);
+  const canRetry = getRouteErrorKind(status) === "failed";
   const handleRetry = useRouteErrorRetry(reset);
 
   const goToDashboard = (
     <Button
-      variant={status === 500 ? "outline" : "default"}
+      variant={canRetry ? "outline" : "default"}
       onClick={() => void navigate({ to: "/@me" })}
     >
       {t("common.routeErrors.actions.goToDashboard")}
     </Button>
   );
 
-  if (status !== 500) {
+  if (!canRetry) {
     return (
       <RouteErrorState
         status={status}

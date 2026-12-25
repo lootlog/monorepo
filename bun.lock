@@ -777,6 +777,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@effect/platform-bun": "catalog:",
+        "@lootlog/protocol": "workspace:*",
         "@lootlog/schema": "workspace:*",
         "effect": "catalog:",
       },

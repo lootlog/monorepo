@@ -17,7 +17,6 @@ import {
   useListEventRanking,
   useShowEvent,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEventHeroProfession } from "./hooks/queries/use-event-hero-profession";
 import { useParams } from "@tanstack/react-router";
@@ -440,14 +439,7 @@ export const useHeroDetail = () => {
       });
       toast.success(t("events.maps.assignSuccess"));
     } catch (error) {
-      toast.error(
-        t(
-          getEventErrorKey(
-            getApiErrorMessage(error),
-            "events.maps.assignError",
-          ),
-        ),
-      );
+      toast.error(t(getEventErrorKey(error, "events.maps.assignError")));
     }
 
     setPendingAssignmentCount((count) => count - 1);
@@ -515,14 +507,7 @@ export const useHeroDetail = () => {
       toast.success(t("events.respawn.closeSuccess"));
       setSelectedWindow(undefined);
     } catch (error) {
-      toast.error(
-        t(
-          getEventErrorKey(
-            getApiErrorMessage(error),
-            "events.respawn.closeError",
-          ),
-        ),
-      );
+      toast.error(t(getEventErrorKey(error, "events.respawn.closeError")));
       throw error;
     }
   };
@@ -544,14 +529,7 @@ export const useHeroDetail = () => {
       toast.success(t("events.respawn.openSuccess"));
       setOpenWindowOpen(false);
     } catch (error) {
-      toast.error(
-        t(
-          getEventErrorKey(
-            getApiErrorMessage(error),
-            "events.respawn.openError",
-          ),
-        ),
-      );
+      toast.error(t(getEventErrorKey(error, "events.respawn.openError")));
       throw error;
     }
   };

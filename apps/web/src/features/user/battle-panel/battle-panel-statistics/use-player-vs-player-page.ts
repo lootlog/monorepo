@@ -228,7 +228,6 @@ export function usePlayerVsPlayerPage() {
     visibleCount,
     isLoading,
     isError,
-    error,
     isFetching,
     refetch,
     battles,

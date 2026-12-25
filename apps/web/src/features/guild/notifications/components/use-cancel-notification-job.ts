@@ -1,6 +1,6 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useCancelGuildJob } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
@@ -45,12 +45,8 @@ export const useCancelNotificationJob = () => {
 
   const cancelJob = async (jobId: string) => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.jobCancelError"),
-      );
-      throw error;
+      toast.error(t("settings.notifications.toasts.jobCancelError"));
+      throw new Error("Missing guild id.");
     }
 
     try {
@@ -60,8 +56,11 @@ export const useCancelNotificationJob = () => {
       toast.success(t("settings.notifications.toasts.jobCanceled"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.jobCancelError"),
+        ),
       );
       throw error;
     }

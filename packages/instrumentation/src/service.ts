@@ -1,10 +1,6 @@
 import { BunHttpServer, BunRuntime } from "@effect/platform-bun";
 import { Effect, Layer } from "effect";
-import {
-  type HttpMiddleware,
-  HttpRouter,
-  HttpServerResponse,
-} from "effect/http";
+import { HttpRouter, HttpServerResponse } from "effect/http";
 import {
   type HttpApi,
   HttpApiBuilder,
@@ -17,6 +13,7 @@ import {
   httpServerMetrics,
   httpServerRouteMetrics,
   installScopedLogRunner,
+  internalServerErrorBody,
 } from "./instrumentation.js";
 import { observabilityLayer, type ServiceIdentity } from "./observability.js";
 
@@ -85,20 +82,13 @@ export const serviceApiRoutes = <
 export const serviceHttpServer = <A, E, R>(options: {
   readonly routes: Layer.Layer<A, E, R>;
   readonly port: number;
-  readonly middleware?: HttpMiddleware.HttpMiddleware;
 }) => {
-  const inner = options.middleware;
-  const routes = options.routes.pipe(Layer.provide(httpServerRouteMetrics));
-  const measured = HttpRouter.serve(routes, { middleware: httpServerMetrics });
+  const routes = options.routes.pipe(
+    Layer.provide(internalServerErrorBody),
+    Layer.provide(httpServerRouteMetrics),
+  );
 
-  const served: typeof measured =
-    inner === undefined
-      ? measured
-      : HttpRouter.serve(routes, {
-          middleware: (effect) => httpServerMetrics(inner(effect)),
-        });
-
-  return served.pipe(
+  return HttpRouter.serve(routes, { middleware: httpServerMetrics }).pipe(
     Layer.provide(
       BunHttpServer.layer({ hostname: "0.0.0.0", port: options.port }),
     ),

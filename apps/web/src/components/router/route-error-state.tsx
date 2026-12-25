@@ -14,11 +14,15 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  getRouteErrorKind,
+  type RouteErrorKind,
+} from "@/lib/router/route-errors";
 
-type RouteErrorStatus = 401 | 403 | 404 | 500;
+const FIRST_ERROR_STATUS = 400;
 
 type RouteErrorStateProps = {
-  status: RouteErrorStatus;
+  status: number | undefined;
   title?: string;
   description?: string;
   details?: string;
@@ -26,15 +30,13 @@ type RouteErrorStateProps = {
   secondaryAction?: ReactNode;
 };
 
-const statusConfig: Record<
-  RouteErrorStatus,
-  { icon: LucideIcon; color: string }
-> = {
-  401: { icon: KeyRound, color: "text-signal-live" },
-  403: { icon: ShieldAlert, color: "text-signal-timer" },
-  404: { icon: Ghost, color: "text-muted-foreground" },
-  500: { icon: TriangleAlert, color: "text-destructive" },
-};
+const kindConfig: Record<RouteErrorKind, { icon: LucideIcon; color: string }> =
+  {
+    401: { icon: KeyRound, color: "text-signal-live" },
+    403: { icon: ShieldAlert, color: "text-signal-timer" },
+    404: { icon: Ghost, color: "text-muted-foreground" },
+    failed: { icon: TriangleAlert, color: "text-destructive" },
+  };
 
 export const RouteErrorState = ({
   status,
@@ -45,20 +47,24 @@ export const RouteErrorState = ({
   secondaryAction,
 }: RouteErrorStateProps) => {
   const { t } = useTranslation();
-  const { icon: Icon, color } = statusConfig[status];
+  const kind = getRouteErrorKind(status);
+  const { icon: Icon, color } = kindConfig[kind];
+  const hasErrorCode = status !== undefined && status >= FIRST_ERROR_STATUS;
 
   return (
     <NoticeCard
       headingLevel="h1"
       icon=<Icon className={`size-8 ${color}`} aria-hidden="true" />
-      title={title ?? t(`common.routeErrors.status.${status}.title`)}
+      title={title ?? t(`common.routeErrors.status.${kind}.title`)}
       description={
-        description ?? t(`common.routeErrors.status.${status}.description`)
+        description ?? t(`common.routeErrors.status.${kind}.description`)
       }
       meta={
-        <p className="mt-3 text-xs font-medium tabular-nums text-muted-foreground">
-          {t("common.routeErrors.code", { status })}
-        </p>
+        hasErrorCode && (
+          <p className="mt-3 text-xs font-medium tabular-nums text-muted-foreground">
+            {t("common.routeErrors.code", { status })}
+          </p>
+        )
       }
     >
       {(primaryAction ?? secondaryAction) && (

@@ -235,6 +235,7 @@
     "RESERVATION_TOO_FAR_IN_ADVANCE": "Termin rezerwacji jest zbyt odległy.",
     "RESERVATION_MEMBER_REQUIRED": "Tworzenie rezerwacji wymaga aktywnego członkostwa w Lootlogu.",
     "RESERVATION_NOT_FOUND": "Ta rezerwacja już nie istnieje lub jest niedostępna.",
+    "RESERVATION_CATALOG_UNAVAILABLE": "Lista expowisk jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
     "RESERVATION_SPOT_NOT_FOUND": "To expowisko nie jest już dostępne.",
     "RESERVATION_DELETE_FORBIDDEN": "Nie masz uprawnień do usunięcia tej rezerwacji.",
     "INVITATION_NOT_FOUND": "Zaproszenie nie istnieje lub jest niedostępne.",

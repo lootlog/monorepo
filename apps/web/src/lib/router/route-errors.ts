@@ -9,14 +9,16 @@ export const getRouteErrorStatus = getApiErrorStatus;
 
 export const getRouteErrorMessage = getApiErrorMessage;
 
-export const normalizeRouteErrorStatus = (
+export type RouteErrorKind = 401 | 403 | 404 | "failed";
+
+export const getRouteErrorKind = (
   status: number | undefined,
-): 401 | 403 | 404 | 500 => {
+): RouteErrorKind => {
   if (status === 401 || status === 403 || status === 404) {
     return status;
   }
 
-  return 500;
+  return "failed";
 };
 
 const createRouteLoaderAbortError = () => {

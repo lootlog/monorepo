@@ -179,7 +179,7 @@
         "title": "Nie znaleziono strony",
         "description": "Adres jest nieprawidłowy albo zasób został usunięty."
       },
-      "500": {
+      "failed": {
         "title": "Wystąpił błąd",
         "description": "Nie udało się wczytać tej strony. Spróbuj ponownie za chwilę."
       }

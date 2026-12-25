@@ -1,4 +1,7 @@
-import { withAdapterSpan } from "@lootlog/instrumentation/operation";
+import {
+  OperationError,
+  withAdapterSpan,
+} from "@lootlog/instrumentation/operation";
 import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect, Layer, Schema } from "effect";
@@ -36,6 +39,7 @@ import type {
 import {
   ApplicationError,
   ApplicationErrorKind,
+  DependencyUnavailableError,
   InvalidRequestError,
   ResourceConflictError,
   ResourceNotFoundError,
@@ -85,6 +89,14 @@ const callerFailure = (cause: unknown) =>
         requiresReauth: true,
       })
     : failure(cause);
+
+const unavailableDependency = (cause: unknown) => {
+  let origin = cause;
+
+  while (origin instanceof OperationError) origin = origin.cause;
+
+  return origin instanceof DependencyUnavailableError ? origin : undefined;
+};
 
 const isFresh = (member: StoredMemberWithRoles | null, cacheExpiry: Date) =>
   Boolean(
@@ -162,16 +174,20 @@ export const makeMembersDataLayer = (
 
           if (fresh) return stored;
 
-          const refreshAttempt = yield* ports.refreshGuildMember({
-            discordId: options.identity.discordId,
-            guildId: desiredGuildId,
-            userId: options.identity.userId,
-            priority: options.refresh
-              ? MEMBER_REFRESH_PRIORITY.MANUAL
-              : MEMBER_REFRESH_PRIORITY.BACKGROUND,
-            reason: options.refresh ? "manual-refresh" : "member-read",
-            throwOnUnexpectedError: options.refresh,
-          });
+          const refreshAttempt = yield* ports
+            .refreshGuildMember({
+              discordId: options.identity.discordId,
+              guildId: desiredGuildId,
+              userId: options.identity.userId,
+              priority: options.refresh
+                ? MEMBER_REFRESH_PRIORITY.MANUAL
+                : MEMBER_REFRESH_PRIORITY.BACKGROUND,
+              reason: options.refresh ? "manual-refresh" : "member-read",
+              throwOnUnexpectedError: options.refresh,
+            })
+            .pipe(
+              Effect.mapError((cause) => unavailableDependency(cause) ?? cause),
+            );
 
           if (
             refreshAttempt.status === "UNAUTHORIZED" &&
