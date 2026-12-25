@@ -66,6 +66,7 @@ never touch a developer's real databases.
 
 ### Container images
 
+- **Buildx builder** (`docker/setup-buildx-action` in every workflow): `cleanup: false` leaves the builder to the runner's teardown, because deleting its state takes up to a minute and a hosted runner is discarded after the job.
 - **`prune-production-dependencies.sh`** (`docker/`): the production install keeps only the packages its service and migration entry points reach, because workspace manifests and optional peers pull in packages a service never loads. Bundling both entry points into a throwaway directory keeps migration-only dependencies such as pg-types and fails the image build when a static import does not resolve. The bundle ignores dead-code annotations, because a module that tree shaking drops is still imported by the unbundled runtime. Packages with native binaries stay, because their loaders require them through computed paths. Inside the packages that stay, TypeScript sources, declarations, source maps and documentation go, because the runtime loads only compiled JavaScript.
 - **Runtime layer order** (`docker/*.Dockerfile`): dependencies are copied before application code and before the commit argument, so a commit that changes only code reuses the dependency layer in the registry and on nodes. The package upgrade follows the commit argument and so never comes from cache.
 
