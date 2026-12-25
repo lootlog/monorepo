@@ -12,7 +12,10 @@ import {
   roleTable,
 } from "#src/database/drizzle/organization.schema";
 import { makeMemberDelivery } from "#src/members/member-delivery.operations";
-import { makeMemberStore } from "#src/members/member.repository";
+import {
+  findMemberWithRoles,
+  makeMemberStore,
+} from "#src/members/member.repository";
 import { makeMemberSync } from "#src/members/member-sync.operations";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { createGuildFixture } from "./organization-fixtures.js";
@@ -138,7 +141,7 @@ const createSyncFixture = async () => {
     notifications,
     sync,
     stored: () =>
-      runtime.runPromise(store.findMemberWithRoles(discordId, guildId)),
+      runtime.runPromise(findMemberWithRoles(database, discordId, guildId)),
     permissionRefreshes: () => permissionRefreshes,
     failPublication: (failure: MessagingError | undefined) => {
       publicationFailure = failure;

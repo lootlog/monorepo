@@ -41,6 +41,30 @@ type Transaction = Parameters<
   Parameters<ApiDatabaseValue["transaction"]>[0]
 >[0];
 
+export const findMemberWithRoles = (
+  database: Pick<ApiDatabaseValue, "select">,
+  userId: string,
+  guildId: string,
+) =>
+  database
+    .select({ member: memberTable, role: roleTable })
+    .from(memberTable)
+    .leftJoin(memberToRoleTable, eq(memberToRoleTable.A, memberTable.id))
+    .leftJoin(roleTable, eq(roleTable.id, memberToRoleTable.B))
+    .where(
+      and(eq(memberTable.userId, userId), eq(memberTable.guildId, guildId)),
+    )
+    .orderBy(desc(roleTable.position))
+    .pipe(
+      Effect.map((rows) => {
+        const member = rows[0]?.member;
+
+        return member
+          ? { ...member, roles: rows.flatMap(({ role }) => role ?? []) }
+          : null;
+      }),
+    );
+
 export const queueMemberDeliveries = (
   transaction: Transaction,
   memberIds: ReadonlyArray<number>,
@@ -81,30 +105,6 @@ export const makeMemberStore = (database: ApiDatabaseValue) => {
         )
         .limit(1)
         .pipe(Effect.map((rows) => rows[0] ?? null)),
-    );
-
-  const attachRoles = (member: typeof memberTable.$inferSelect) =>
-    operation(
-      "memberStore.roles",
-      database
-        .select({ role: roleTable })
-        .from(memberToRoleTable)
-        .innerJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
-        .where(eq(memberToRoleTable.A, member.id))
-        .orderBy(desc(roleTable.position))
-        .pipe(
-          Effect.map((rows) => ({
-            ...member,
-            roles: rows.map(({ role }) => role),
-          })),
-        ),
-    );
-
-  const findMemberWithRoles = (userId: string, guildId: string) =>
-    findMember(userId, guildId).pipe(
-      Effect.flatMap((member) =>
-        member ? attachRoles(member) : Effect.succeed(null),
-      ),
     );
 
   const resolveActiveGuildId = (idOrVanityUrl: string) =>
@@ -424,7 +424,6 @@ export const makeMemberStore = (database: ApiDatabaseValue) => {
   return {
     findPendingMemberIds,
     findMember,
-    findMemberWithRoles,
     resolveActiveGuildId,
     upsertMemberWithRoles,
     markSyncAttempt,
