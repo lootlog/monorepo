@@ -130,13 +130,10 @@ jobs:
       - uses: ./.github/actions/setup-bun
         with:
           turbo-cache-scope: ci-workspaces-${{ matrix.id }}
-      # Turbo never evicts entries, so main saves only what this commit produced
-      # instead of growing the restored cache on every push.
-      - name: Start main's Turbo cache from this commit
-        if: github.event_name == 'push'
-        run: rm -rf .turbo
       - name: Run ${{ join(matrix.tasks, ', ') }}
         env:
+          TURBO_CACHE_MAX_AGE: 3d
+          TURBO_CACHE_MAX_SIZE: 30MB
           TURBO_SCM_BASE: ${{ needs.plan.outputs.base-sha }}
           TURBO_SCM_HEAD: ${{ github.sha }}
           FILTERS: ${{ toJSON(matrix.filters) }}
