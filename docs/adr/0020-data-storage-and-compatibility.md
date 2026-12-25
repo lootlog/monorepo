@@ -49,6 +49,7 @@ without inventing values.
 - **`getGuildMemberReferencesCacheKey`** (`apps/api/src/shared/cache.ts`): the key carries `v2`, so entries cached before the profile fields were added are never decoded.
 - **`CachedTimerProjection`** (`apps/api/src/timers/timer-projection.ts`): `entranceClosesAt` is optional, because projections cached before Hero Trackers lack it.
 - **`makeLootsOperations`** (`apps/api/src/loots/loots.operations.ts`): shared in-flight loot detail reads (`pendingDetails`) release their key only from the newest run. `Effect.cached` starts a new run after every caller abandons the previous one, so an older run releasing the key would drop the newer flight.
+- **`WRAPPED_TITLES_CACHE_CONTROL`** (`apps/api/src/http-api/handlers/loots/loots.handlers.ts`): the browser may reuse a successful title list for 4 minutes, because every game page load asks for it again. The list holds only titles their owners chose to show and depends on the User only through the `wrappedTitles` feature. The lifetime stays below the Game client's 5-minute poll, so a poll always reaches the API; a list reused on page load can be up to 9 minutes old before that poll replaces it. An empty list is polled hourly, so a page opened within 4 minutes of an empty answer can miss the first titles until its next poll or a later page load. Errors carry no lifetime, so signing in again takes effect at once.
 
 ### Dragonfly and Redis layouts
 
