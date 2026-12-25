@@ -145,4 +145,36 @@ describe("online players list helpers", () => {
       "Mid",
     ]);
   });
+
+  it("keeps a member's presences identical until one of them changes", () => {
+    const main = createPresence({
+      discordId: "discord-1",
+      name: "Main",
+      lvl: 300,
+      characterId: "300",
+    });
+
+    const alt = createPresence({
+      discordId: "discord-1",
+      name: "Alt",
+      lvl: 150,
+      characterId: "150",
+    });
+
+    const readPresences = (...presences: PlayerPresence[]) =>
+      getFilteredMemberEntries(
+        { "discord-1": presences },
+        undefined,
+        "",
+        DEFAULT_ONLINE_PLAYERS_FILTERS,
+      )[0]?.[1];
+
+    const first = readPresences(alt, main);
+
+    expect(readPresences(alt, main)).toBe(first);
+    expect(readPresences({ ...alt, isAfk: true }, main)).toEqual([
+      main,
+      { ...alt, isAfk: true },
+    ]);
+  });
 });

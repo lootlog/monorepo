@@ -3,7 +3,7 @@ import { ListRow } from "@/components/list-row";
 import type { PlayerPresence } from "@/lib/online-players-presence";
 import { getPresenceCharacter } from "@/features/online-players/online-players-list.helpers";
 import { VerifiedMargonemAccountIcon } from "@/features/online-players/components/verified-margonem-account-icon";
-import type { FC } from "react";
+import { memo } from "react";
 import { getMemberColorHex } from "@/utils/member-color";
 import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 
@@ -12,10 +12,10 @@ type OnlinePlayersListEntryProps = {
   guildMember?: MemberSummaryResponseDto;
 };
 
-export const OnlinePlayersListEntry: FC<OnlinePlayersListEntryProps> = ({
+export const OnlinePlayersListEntry = memo(function OnlinePlayersListEntry({
   presences,
   guildMember,
-}) => {
+}: OnlinePlayersListEntryProps) {
   const color = getMemberColorHex(guildMember);
 
   return (
@@ -45,4 +45,4 @@ export const OnlinePlayersListEntry: FC<OnlinePlayersListEntryProps> = ({
       </span>
     </ListRow>
   );
-};
+});
