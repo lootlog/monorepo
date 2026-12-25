@@ -120,4 +120,17 @@ describe("API HTTP boundary reauthentication", () => {
     expect(response.status).not.toBe(401);
     expect(response.status).toBeLessThan(500);
   });
+
+  it("lets the browser reuse the in-game title list but not a rejected sign-in", async () => {
+    const accepted = await request("/wrapped-titles");
+
+    const rejected = await fixture.boundary.handler(
+      new Request("http://api.test/wrapped-titles"),
+    );
+
+    expect(accepted.status).toBe(200);
+    expect(accepted.headers.get("cache-control")).toBe("private, max-age=240");
+    expect(rejected.status).toBe(401);
+    expect(rejected.headers.get("cache-control")).toBeNull();
+  });
 });
