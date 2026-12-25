@@ -11,15 +11,21 @@ import type { BattleUpdate } from "#src/battles/catalog/update-battle";
 import type { BattleListFilter } from "#src/battles/catalog/battle-list-filter.service";
 import type { BattlePagination } from "#src/battles/analytics/pagination.service";
 import type { DrizzleDatabase } from "#src/database/database";
-import { battles, type Battle } from "#src/database/schema";
+import { battles, battleTimelines, type Battle } from "#src/database/schema";
 
-type BattleCatalogDatabase = Pick<DrizzleDatabase, "update"> & {
+type BattleLookup = NonNullable<
+  NonNullable<
+    Parameters<DrizzleDatabase["query"]["battles"]["findFirst"]>[0]
+  >["where"]
+>;
+
+type BattleCatalogDatabase = Pick<DrizzleDatabase, "select" | "update"> & {
   query: {
     battles: Pick<DrizzleDatabase["query"]["battles"], "findFirst">;
   };
 };
 
-export const readableBattle = (id: string, userId: string | null) =>
+const readableBattle = (id: string, userId: string | null) =>
   Effect.fnUntraced(function* <T extends Pick<Battle, "userId" | "public">>(
     battle: T | undefined,
   ) {
@@ -33,6 +39,35 @@ export const readableBattle = (id: string, userId: string | null) =>
 
     return battle;
   });
+
+export const findReadableBattle = Effect.fnUntraced(function* <
+  T extends Pick<Battle, "userId" | "public">,
+  E,
+>(
+  drizzle: Pick<DrizzleDatabase, "select">,
+  id: string,
+  userId: string | null,
+  findBattle: (where: BattleLookup) => Effect.Effect<T | undefined, E>,
+) {
+  const visible = userId === null ? { id, public: true } : { id };
+
+  const timelineOwner = drizzle
+    .select({ userId: battleTimelines.userId })
+    .from(battleTimelines)
+    .where(eq(battleTimelines.battleId, id));
+
+  const ownerScoped = yield* findBattle({
+    ...visible,
+    OR: [
+      ...(userId === null ? [] : [{ userId }]),
+      { RAW: (battle) => eq(battle.userId, timelineOwner) },
+    ],
+  });
+
+  const battle = ownerScoped ?? (yield* findBattle(visible));
+
+  return yield* readableBattle(id, userId)(battle);
+});
 
 export const makeBattleCatalog = (
   drizzle: BattleCatalogDatabase,
@@ -63,20 +98,19 @@ export const makeBattleCatalog = (
   });
 
   const getBattleFromDatabase = (id: string, userId: string | null) =>
-    drizzle.query.battles
-      .findFirst({
-        where: userId === null ? { id, public: true } : { id },
+    findReadableBattle(drizzle, id, userId, (where) =>
+      drizzle.query.battles.findFirst({
+        where,
         columns: { ...battleListColumns, userId: true, duration: true },
         with: { warriors: { columns: { battleId: false } } },
-      })
-      .pipe(
-        withAdapterSpan("Battles_getFromDatabase", "battlelog-infrastructure"),
-        Effect.flatMap(readableBattle(id, userId)),
-        Effect.map(({ userId: _userId, createdAt, ...battle }) => ({
-          ...battle,
-          createdAt: createdAt.toISOString(),
-        })),
-      );
+      }),
+    ).pipe(
+      withAdapterSpan("Battles_getFromDatabase", "battlelog-infrastructure"),
+      Effect.map(({ userId: _userId, createdAt, ...battle }) => ({
+        ...battle,
+        createdAt: createdAt.toISOString(),
+      })),
+    );
 
   const updateBattle = Effect.fnUntraced(function* (
     id: string,
