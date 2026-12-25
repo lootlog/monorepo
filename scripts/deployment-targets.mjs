@@ -55,8 +55,36 @@ const developmentPipelineInputs = new Set([
   "scripts/development-deployment-base.mjs",
 ]);
 
+const integrationShardPackages = [
+  ["@lootlog/battlelog", "@lootlog/auth"],
+  ["@lootlog/activity", "@lootlog/catalog", "@lootlog/messaging"],
+  ["@lootlog/gateway", "@lootlog/database"],
+];
+
 const isWorkspaceManifest = (file) =>
   /^(?:apps|packages)\/[^/]+\/package\.json$/u.test(file);
+
+function createIntegrationShards(packages) {
+  const grouped = new Set(integrationShardPackages.flat());
+
+  const shards = [
+    ...integrationShardPackages,
+    ...packages.flatMap((name) => (grouped.has(name) ? [] : [[name]])),
+  ];
+
+  return shards.flatMap((shard) => {
+    const filters = shard.filter((name) => packages.includes(name));
+
+    if (filters.length === 0) return [];
+
+    return [
+      {
+        id: filters.map((name) => name.replace("@lootlog/", "")).join(", "),
+        filters,
+      },
+    ];
+  });
+}
 
 function createTestShards(name, id, count) {
   if (count === 1) {
@@ -344,12 +372,15 @@ export async function createDeploymentPlan(input) {
 
     const changedFiles = input.changedFiles ?? [];
 
+    const affectedIntegrationPackages = packages.filter((name) =>
+      integrationPackages.has(name),
+    );
+
     return {
       packages,
       workspaceShards: createWorkspaceShards(packages),
-      integrationPackages: packages.filter((name) =>
-        integrationPackages.has(name),
-      ),
+      integrationPackages: affectedIntegrationPackages,
+      integrationShards: createIntegrationShards(affectedIntegrationPackages),
       runClientCheck: packages.some((name) => clientProducers.has(name)),
       dockerTargets: targets.filter(
         (target) =>
