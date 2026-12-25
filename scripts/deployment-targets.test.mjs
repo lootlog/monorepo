@@ -53,6 +53,9 @@ describe("deployment targets", () => {
       "@lootlog/api",
       "@lootlog/database",
     ]);
+    expect(
+      sourcePlan.integrationShards.flatMap(({ filters }) => filters).sort(),
+    ).toEqual(sourcePlan.integrationPackages);
 
     const manifestPlan = await createDeploymentPlan({
       mode: "ci",
