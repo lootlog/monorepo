@@ -80,6 +80,8 @@ are shaped the way they are.
 - **`AppErrorBoundary`** (`apps/web/src/components/router/app-error-boundary.tsx`): `componentDidCatch` calls `releaseStartupScreen()`, because the router never resolves after a crash and the startup screen would cover the recovery actions.
 - **`useLottieAnimation`** (`apps/web/src/themes/cat/use-lottie-animation.ts`): the `queryClient` is passed explicitly, because loading indicators can render before the root route mounts `QueryClientProvider`.
 
+- **`isBuildAssetResponse`** (`apps/traffic-splitter/src/index.ts`): files under `/assets/` and `/landing-assets/` are cached as `immutable`, because their names carry a content hash. A missing Web chunk gets the HTML application shell with status 200, so HTML and untyped responses keep the upstream header; otherwise a browser would keep the shell in place of the chunk for a year. A 304 has no content type, but the shell has no `ETag`, so only a real file answers with one.
+
 ### Browser and Base UI constraints
 
 - **`useAnimatedInitialOpen`** (`apps/web/src/hooks/utils/use-animated-initial-open.ts`): `open` is held back for one commit, because Base UI skips the enter transition of a popup that mounts already open and lazily mounted dialogs mount on their first open.
