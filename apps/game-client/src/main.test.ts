@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ReactDOM from "react-dom/client";
 import { RealtimeClient } from "@lootlog/client/realtime";

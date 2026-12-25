@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CustomTimerColor } from "@lootlog/schema/timer-settings";
 import { getGetUserPreferencesQueryKey } from "@lootlog/client/main";

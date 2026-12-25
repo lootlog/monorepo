@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import type { GameEvent, OtherCreate } from "@lootlog/margonem/game-events";
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

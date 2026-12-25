@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventDispatcher } from "@/lib/event-dispatcher";

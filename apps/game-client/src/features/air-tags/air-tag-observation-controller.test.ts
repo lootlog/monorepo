@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import {
   AIR_TAG_MAP_THREAT_FRESH_MS,
   type AirTagObservationBatch,

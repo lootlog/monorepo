@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   afterEach,

@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import type { RuntimeCanvasTip } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { createNativeCharacterTips } from "@/test/native-character-tips";

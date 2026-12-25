@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
 import { RuntimeEventPipeline } from "./runtime-event-pipeline";
 import { fireEvent, screen, within } from "@testing-library/react";

@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createBattleWarrior } from "@/processors/battle-test-fixtures";
 import { describe, expect, it } from "vitest";
 import { MAX_BATTLE_CAPTURE_EVENTS, useBattleStore } from "./battle.store";

@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import {
   accountPreferenceValues,

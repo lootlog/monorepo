@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import { Capability } from "@lootlog/schema/permissions";

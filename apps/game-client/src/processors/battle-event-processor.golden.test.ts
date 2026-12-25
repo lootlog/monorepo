@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createBattleTest } from "./battle-test-fixtures";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { beforeEach, describe, expect, it } from "vitest";

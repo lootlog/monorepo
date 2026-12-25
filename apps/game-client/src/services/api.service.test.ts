@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createChatMessage } from "@/test/chat-fixtures";
 import { configureApiClients } from "@lootlog/client/transport";
 import { beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";

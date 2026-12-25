@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { PartyReadyRoomInvitationTarget } from "@lootlog/schema/party-ready-room";

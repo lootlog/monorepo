@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { installLegacyMap } from "@/test/legacy-map";
 import { legacyTitleTipsOf, NO_TITLE_TARGETS } from "./legacy-title-tips";
 

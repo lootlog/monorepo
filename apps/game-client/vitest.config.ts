@@ -27,27 +27,11 @@ export default defineConfig({
       VITE_GAME_CLIENT_PACKAGE_VERSION: "1.0.1-test",
     },
     globals: true,
+    environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
     css: true,
     pool: "vmForks",
     vmMemoryLimit: "1GB",
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: "node",
-          environment: "node",
-          include: ["src/**/*.test.ts"],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "dom",
-          environment: "happy-dom",
-          include: ["src/**/*.test.tsx"],
-        },
-      },
-    ],
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });

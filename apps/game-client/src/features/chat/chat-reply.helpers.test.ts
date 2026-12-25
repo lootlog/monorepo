@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { createChatMessage } from "@/test/chat-fixtures";
 import { describe, expect, it } from "vitest";
 import { MessageType } from "@/api/chat.api";

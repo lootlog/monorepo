@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { useWindowsStore } from "@/store/windows.store";

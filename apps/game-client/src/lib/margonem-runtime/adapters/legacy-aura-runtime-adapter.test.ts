@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { installLegacyMap, installLegacySprites } from "@/test/legacy-map";
 import { legacyAuraRuntimeAdapter } from "./legacy-aura-runtime-adapter";
 

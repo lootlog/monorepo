@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { MessageType } from "@/api/chat.api";

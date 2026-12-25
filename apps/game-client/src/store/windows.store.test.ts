@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storageKey } from "@/lib/storage-key";
 import { migrateWindowsState, useWindowsStore } from "./windows.store";

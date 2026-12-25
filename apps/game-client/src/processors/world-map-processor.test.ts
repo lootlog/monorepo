@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import type { WorldMapObservation } from "@lootlog/client/main";
 import { afterEach, expect, it, vi } from "vitest";
 

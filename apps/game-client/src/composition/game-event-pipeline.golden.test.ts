@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { Schema } from "effect";
 import { configureApiClients } from "@lootlog/client/transport";
 import { airTagObservationController } from "@/features/air-tags/air-tag-observation-controller";

@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
 import { installTestCanvas } from "@/test/canvas";
 import { installLegacyMap, installLegacySprites } from "@/test/legacy-map";

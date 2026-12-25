@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";

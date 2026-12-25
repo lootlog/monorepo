@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { useBattleSummaryStore } from "@/store/battle-summary.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";

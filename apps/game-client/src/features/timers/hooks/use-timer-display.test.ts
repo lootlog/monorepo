@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { normalizeTimerResponse, type Timer } from "@/api/timers.api";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";

@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { configureApiClients } from "@lootlog/client/transport";
 import { beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
 import { useLogsStore } from "@/store/logs.store";

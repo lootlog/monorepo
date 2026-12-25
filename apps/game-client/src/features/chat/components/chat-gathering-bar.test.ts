@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
 import { selectFeaturedGathering } from "./chat-gathering-bar";

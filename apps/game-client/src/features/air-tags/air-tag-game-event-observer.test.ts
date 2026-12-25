@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EventDispatcher } from "@/lib/event-dispatcher";
 import { airTagGameEventObserver } from "./air-tag-game-event-observer";
