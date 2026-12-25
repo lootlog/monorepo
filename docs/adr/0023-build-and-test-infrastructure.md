@@ -57,6 +57,7 @@ never touch a developer's real databases.
 
 ### CI and deployment targets
 
+- **Checks on `main`** (`plan` and `ci-success` in `.github/workflows/ci.yml`): a passing pull request records the Git tree of its merge commit as an artifact, and a push to `main` with that tree runs no workspace checks, because the same files already passed. A push with any other tree, or one whose artifact cannot be read, runs every check. A forged artifact gains nothing: merging already requires `CI Success` on the pull request, and development deployments never wait for this workflow.
 - **`packagesWithScript`** (`scripts/deployment-targets.mjs`): test suites and producers are derived from package scripts, so a new suite or producer is never skipped for lack of a manual listing.
 - **`isolatedWorkspaceTestShards`** (`scripts/deployment-targets.mjs`): `@lootlog/api`, `@lootlog/game-client` and `@lootlog/web` each get a runner for lint, typecheck, end-to-end tests and build, and separate runners for their unit tests, because each suite saturates a runner on its own. Vitest suites split by `--shard`, which Turbo passes only to the `test` task and never to the builds it depends on; other packages share one runner.
 - **API unit tests** (`apps/api/package.json`): `bun test` runs files in `--parallel` workers with `--no-isolate`, the same shared global per process that a serial run has, so parallelism changes timing but not what a file can observe.
