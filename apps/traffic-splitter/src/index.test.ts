@@ -196,6 +196,85 @@ describe("traffic splitter", () => {
     expect(upstreamRequest?.headers.has("cookie")).toBe(false);
   });
 
+  describe("build asset caching", () => {
+    const immutable = "public, max-age=31536000, immutable";
+    const revalidate = "public, max-age=0, must-revalidate";
+
+    function requestAsset(path: string, method: string, response: Response) {
+      return routeRequest(
+        new Request(`https://dev.lootlog.pl${path}`, { method }),
+        environment,
+        () => Promise.resolve(response),
+      );
+    }
+
+    it.each([
+      ["/assets/index-CWxY3mJQ.js", "GET"],
+      ["/assets/index-CWxY3mJQ.js", "HEAD"],
+      ["/landing-assets/index-Bd93EuUb.js", "GET"],
+    ])("lets browsers keep %s after a %s", async (path, method) => {
+      const response = await requestAsset(
+        path,
+        method,
+        new Response("script", {
+          headers: {
+            "cache-control": revalidate,
+            "content-type": "application/javascript",
+            etag: '"build"',
+          },
+        }),
+      );
+
+      expect(response.headers.get("cache-control")).toBe(immutable);
+      expect(response.headers.get("etag")).toBe('"build"');
+      expect(await response.text()).toBe("script");
+    });
+
+    it("lets browsers keep an asset they revalidated", async () => {
+      const response = await requestAsset(
+        "/assets/index-CWxY3mJQ.js",
+        "GET",
+        new Response(null, { headers: { etag: '"build"' }, status: 304 }),
+      );
+
+      expect(response.status).toBe(304);
+      expect(response.body).toBeNull();
+      expect(response.headers.get("cache-control")).toBe(immutable);
+      expect(response.headers.get("etag")).toBe('"build"');
+    });
+
+    it.each([
+      [
+        "the HTML fallback",
+        "/assets/a.js",
+        "GET",
+        200,
+        "Text/HTML; charset=utf-8",
+      ],
+      ["an untyped response", "/assets/a.js", "GET", 200, null],
+      ["a missing asset", "/landing-assets/a.js", "GET", 404, "text/plain"],
+      ["a partial asset", "/assets/a.js", "GET", 206, "text/javascript"],
+      ["a write", "/assets/a.js", "POST", 200, "text/javascript"],
+      ["a similar path", "/assets-foo/a.js", "GET", 200, "text/javascript"],
+    ])(
+      "leaves %s as the upstream sent it",
+      async (_name, path, method, status, contentType) => {
+        const upstreamResponse = new Response(new Uint8Array([1]), {
+          headers: {
+            "cache-control": revalidate,
+            ...(contentType && { "content-type": contentType }),
+          },
+          status,
+        });
+
+        const response = await requestAsset(path, method, upstreamResponse);
+
+        expect(response).toBe(upstreamResponse);
+        expect(response.headers.get("cache-control")).toBe(revalidate);
+      },
+    );
+  });
+
   describe("battle link previews", () => {
     const battleId = "01a1067f-44e4-7000-9d23-a16542758469";
 
