@@ -392,13 +392,22 @@ find it unchanged on the next.
   would run it, then lists what remains for CI. Knip reports exports, files,
   and dependencies that a simplification or a deleted caller leaves behind;
   remove the leftover or drop its `export`.
+- After a change visible in `apps/web`, run the `verify-web` skill and report
+  its evidence.
 - Gate every new or changed test with the `test-audit` skill; its Test policy
   is this repository's rule for what to test and how.
 
 ## Delivery
 
-- A completed change may include a local Conventional Commit. Push a branch or
-  open a pull request only when the user explicitly asks.
+- When the user asked for a change and it is complete, commit it, push its
+  branch, and open a pull request without asking again. First run
+  `bun run check:changed` and the full `test` and `test:e2e` scripts of every
+  affected workspace that has them; if any of them fails, report it instead of
+  opening the pull request. Turn on Auto-fix when the client offers it.
+- Do not open a pull request for a question, an investigation, a prototype, or
+  a change the user asked to keep local or review first.
+- Merging, releasing, running production migrations, and any other write to
+  production need the user's explicit request each time.
 - Follow `commitlint.config.js`, preserve hooks, and never use `--no-verify`.
   Commit messages and pull request titles describe the change alone, without
   naming the agent or tool that produced it.
