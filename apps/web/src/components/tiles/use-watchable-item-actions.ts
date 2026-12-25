@@ -3,7 +3,7 @@ import type { Item } from "@/lib/loots/loot-types";
 import { ROUTES } from "@/config/routes";
 import { useGuildWatchedItems } from "@/hooks/context/use-guild-watched-items";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
-import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteWatchedItem } from "@lootlog/client/main";
@@ -165,8 +165,11 @@ export function useWatchableItemActions(
       );
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.quickAdd.toasts.removeError"),
+        ),
         { id: loadingToastId },
       );
     }
@@ -222,8 +225,11 @@ export function useWatchableItemActions(
         );
       } catch (error) {
         toast.error(
-          getUserNotificationsErrorMessage(error, t) ??
+          getNotificationErrorMessage(
+            error,
+            t,
             t("settings.userNotifications.quickAdd.toasts.error"),
+          ),
           { id: loadingToastId },
         );
       }

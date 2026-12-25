@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import {
   CreateNotificationRuleDtoScheduleAnchor as NotificationScheduleAnchor,
   CreateNotificationRuleDtoScheduleStrategy as NotificationScheduleStrategy,
@@ -595,7 +595,7 @@ export const useNotificationRuleForm = () => {
 
       navigateBack();
     } catch (error) {
-      toast.error(getApiErrorMessage(error) ?? saveErrorMessage);
+      toast.error(getNotificationErrorMessage(error, t, saveErrorMessage));
     }
   };
 

@@ -13,6 +13,7 @@ import {
   getGetGuildMembersQueryKey,
   useRefreshMember,
 } from "@lootlog/client/main";
+import { getApiErrorStringField } from "@lootlog/client/transport";
 import { usePermissionRefreshInfo } from "@/hooks/utils/use-permission-refresh-info";
 import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
 import { useGuildId } from "@/hooks/context/use-guild-id";
@@ -82,14 +83,18 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
           }),
         ]);
       },
-      onError: (_error, variables) => {
+      onError: (error, variables) => {
         const memberId = variables?.pathParams.discordId;
 
         if (memberId && refreshStatusContext) {
           refreshStatusContext.markAsFailed([memberId]);
         }
 
-        toast.error(t("settings.members.refreshError"));
+        toast.error(
+          getApiErrorStringField(error, "code") === "MEMBER_TTL_ACTIVE"
+            ? t("settings.members.refreshRateLimit")
+            : t("settings.members.refreshError"),
+        );
       },
     },
   });

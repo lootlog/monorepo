@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "bun:test";
+import { applicationErrorStatusOrUndefined } from "@lootlog/protocol/http/errors";
 import { Effect, Schema } from "effect";
 import { httpClientFromResponses } from "../../test/http-fixtures.js";
 import {
   makeReservationCatalogAdapter,
   type ReservationCatalogCache,
-  ReservationCatalogUnavailable,
 } from "./reservation-catalog.adapter.js";
 
 const makeHttpClient = (status: number, payload: Schema.Json) =>
@@ -90,12 +90,13 @@ describe("reservation catalog Effect adapter", () => {
   it("fails closed on a non-success catalog response", async () => {
     const adapter = makeReservationCatalogAdapter({
       cache: emptyCache(),
-      httpClient: makeHttpClient(503, null),
+      httpClient: makeHttpClient(502, null),
       url: "http://catalog.test/cards",
     });
 
-    expect(await Effect.runPromise(Effect.flip(adapter.getSpots))).toEqual(
-      new ReservationCatalogUnavailable({ status: 503 }),
-    );
+    const failure = await Effect.runPromise(Effect.flip(adapter.getSpots));
+
+    expect(applicationErrorStatusOrUndefined(failure)).toBe(503);
+    expect(failure.body.code).toBe("RESERVATION_CATALOG_UNAVAILABLE");
   });
 });

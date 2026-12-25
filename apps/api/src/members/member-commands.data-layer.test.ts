@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { RedisError } from "effect/persistence/Redis";
 import { MessagingError } from "@lootlog/messaging";
+import { OperationError } from "@lootlog/instrumentation/operation";
 import { Effect, Result } from "effect";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
@@ -19,6 +20,8 @@ import { makeMemberDelivery } from "./member-delivery.operations.js";
 import { makeMemberStore } from "./member.repository.js";
 import {
   applicationErrorStatusOrUndefined,
+  AuthenticationRequiredError,
+  DependencyUnavailableError,
   InvalidRequestError,
 } from "@lootlog/protocol/http/errors";
 import { makeMembersDataLayer } from "./member-commands.data-layer.js";
@@ -276,3 +279,67 @@ test("a stored member carries only its own Organization's roles, highest positio
     await boundary.dispose();
   }
 });
+
+test.each([
+  {
+    origin: new DependencyUnavailableError({
+      code: "AUTH_SERVICE_UNAVAILABLE",
+      retryAfterMs: 60_000,
+    }),
+    status: 503,
+  },
+  { origin: new AuthenticationRequiredError(), status: undefined },
+])(
+  "a manual refresh reports $origin.kind behind the member's Discord account as $status",
+  async ({ origin, status }) => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      await boundary.run(
+        boundary.database.insert(guildTable).values(createGuildFixture()),
+      );
+      await boundary.run(
+        boundary.database.insert(memberTable).values(
+          createMemberFixture({
+            userId: "discord-1",
+            globalUserId: "user-1",
+          }),
+        ),
+      );
+
+      const membersLayer = makeMembersDataLayer(
+        {
+          refreshGuildMember: () =>
+            Effect.fail(
+              new OperationError({
+                operation: "members.refresh.withinBudget",
+                cause: new OperationError({
+                  operation: "members.sync.discord",
+                  cause: origin,
+                }),
+              }),
+            ),
+          recordStaleUse: () => Effect.void,
+          enqueueBulkRefresh: () => Effect.void,
+          publishRefreshJobUpdate: () => Effect.void,
+          deliverMemberChanges: () => Effect.void,
+        },
+        RuntimeEnvironment.LOCAL,
+      );
+
+      const failure = await boundary.run(
+        Effect.flip(
+          Effect.gen(function* () {
+            const members = yield* MembersData;
+
+            return yield* members.refreshMember("guild-1", "discord-1");
+          }).pipe(Effect.provide(membersLayer)),
+        ),
+      );
+
+      expect(applicationErrorStatusOrUndefined(failure.cause)).toBe(status);
+    } finally {
+      await boundary.dispose();
+    }
+  },
+);

@@ -8,7 +8,7 @@ import {
   useTriggerGuildRuleTest,
   type GuildNotificationRulesResponseDto,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useQueryClient } from "@tanstack/react-query";
 import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
@@ -245,11 +245,7 @@ export const useNotificationRuleActions = ({
 
   const handleRebuildJobs = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleJobsRebuildError"),
-      );
+      toast.error(t("settings.notifications.toasts.ruleJobsRebuildError"));
 
       return;
     }
@@ -261,19 +257,18 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleJobsRebuilt"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleJobsRebuildError"),
+        ),
       );
     }
   };
 
   const handleTriggerTest = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleTestTriggerError"),
-      );
+      toast.error(t("settings.notifications.toasts.ruleTestTriggerError"));
 
       return;
     }
@@ -285,20 +280,19 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleTestTriggered"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleTestTriggerError"),
+        ),
       );
     }
   };
 
   const handleDelete = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleDeleteError"),
-      );
-      throw error;
+      toast.error(t("settings.notifications.toasts.ruleDeleteError"));
+      throw new Error("Missing guild id.");
     }
 
     try {
@@ -308,8 +302,11 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleDeleted"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleDeleteError"),
+        ),
       );
       throw error;
     }

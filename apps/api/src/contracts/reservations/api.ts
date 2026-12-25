@@ -26,7 +26,7 @@ export class ReservationsGroup extends apiGroup("reservations")
       "/guilds/:guildId/reservation-spots",
       {
         params: OrganizationReservationParams,
-        error: httpErrors(401, 403, 404),
+        error: httpErrors(401, 403, 404, 503),
         success: ReservationSpotsResponse,
       },
     ).annotate(
@@ -39,7 +39,7 @@ export class ReservationsGroup extends apiGroup("reservations")
       {
         params: ReservationSpotParams,
         query: ReservationWindowQuery,
-        error: httpErrors(400, 401, 403, 404),
+        error: httpErrors(400, 401, 403, 404, 503),
         success: ReservationWindowResponse,
       },
     ).annotate(
@@ -52,7 +52,7 @@ export class ReservationsGroup extends apiGroup("reservations")
       {
         params: ReservationSpotParams,
         payload: CreateReservationRequest,
-        error: httpErrors(401, 403, 404, 409, 422),
+        error: httpErrors(401, 403, 404, 409, 422, 503),
         success: ReservationResponse.pipe(HttpApiSchema.status(201)),
       },
     ).annotate(
@@ -76,7 +76,7 @@ export class ReservationsGroup extends apiGroup("reservations")
       "/guilds/:guildId/reservation-spot-pins/:spotId",
       {
         params: ReservationSpotParams,
-        error: httpErrors(401, 403, 404),
+        error: httpErrors(401, 403, 404, 503),
         success: HttpApiSchema.Empty(204),
       },
     ).annotate(OpenApi.Summary, "Pin a reservation spot for the current user"),

@@ -17553,7 +17553,7 @@ export const refreshCurrentMember = async ({ guildId }: RefreshCurrentMemberPath
 
 export const getRefreshCurrentMemberMutationKey = () => ['refreshCurrentMember'] as const;
 
-export const getRefreshCurrentMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshCurrentMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext> => {
 
@@ -17582,11 +17582,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshCurrentMemberMutationResult = NonNullable<Awaited<ReturnType<typeof refreshCurrentMember>>>
 
-    export type RefreshCurrentMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshCurrentMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshCurrentMemberMutationVariables = {pathParams: RefreshCurrentMemberPathParameters}
 
     /** @summary Refresh current member from Discord */
-export const useRefreshCurrentMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshCurrentMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshCurrentMember>>,
@@ -17627,7 +17627,7 @@ export const refreshMember = async ({ guildId, discordId }: RefreshMemberPathPar
 
 export const getRefreshMemberMutationKey = () => ['refreshMember'] as const;
 
-export const getRefreshMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext> => {
 
@@ -17656,14 +17656,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshMemberMutationResult = NonNullable<Awaited<ReturnType<typeof refreshMember>>>
 
-    export type RefreshMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshMemberMutationVariables = {pathParams: RefreshMemberPathParameters}
 
     /**
  * Admin only.
  * @summary Refresh a member from Discord
  */
-export const useRefreshMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshMember>>,
@@ -17704,7 +17704,7 @@ export const deactivateMember = async ({ guildId, discordId }: DeactivateMemberP
 
 export const getDeactivateMemberMutationKey = () => ['deactivateMember'] as const;
 
-export const getDeactivateMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getDeactivateMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext> => {
 
@@ -17733,14 +17733,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeactivateMemberMutationResult = NonNullable<Awaited<ReturnType<typeof deactivateMember>>>
 
-    export type DeactivateMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type DeactivateMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type DeactivateMemberMutationVariables = {pathParams: DeactivateMemberPathParameters}
 
     /**
  * Admin only.
  * @summary Deactivate member
  */
-export const useDeactivateMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useDeactivateMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deactivateMember>>,
@@ -18437,7 +18437,7 @@ export const refreshAllMembers = async ({ guildId }: RefreshAllMembersPathParame
 
 export const getRefreshAllMembersMutationKey = () => ['refreshAllMembers'] as const;
 
-export const getRefreshAllMembersMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshAllMembersMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext> => {
 
@@ -18466,14 +18466,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshAllMembersMutationResult = NonNullable<Awaited<ReturnType<typeof refreshAllMembers>>>
 
-    export type RefreshAllMembersMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshAllMembersMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshAllMembersMutationVariables = {pathParams: RefreshAllMembersPathParameters}
 
     /**
  * Starts a refresh job; admin only.
  * @summary Refresh all members
  */
-export const useRefreshAllMembers = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshAllMembers = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshAllMembers>>,
