@@ -44,6 +44,18 @@ unavailable. The viewer may lack permission to inspect it.
 - Update the generated client and callers together. No parallel event routes
   are provided for older clients.
 
+## Unreleased — known failures no longer answer `500`
+
+- `refreshMember`, `deactivateMember` and `refreshAllMembers` answer `400`
+  with `MEMBER_TTL_ACTIVE`, `MEMBER_ALREADY_DEACTIVATED` or
+  `BULK_REFRESH_RATE_LIMIT_ACTIVE` instead of `500`.
+- `refreshMember` and `refreshCurrentMember` answer `503` when Discord or
+  sign-in is unavailable.
+- Operations that read reservation spots answer `503` with
+  `RESERVATION_CATALOG_UNAVAILABLE` when the spot catalog is unavailable.
+- An unexpected `500` now has the [error body](/docs/errors#error-body), with
+  code `INTERNAL`.
+
 ## Unreleased — kill statistics (breaking)
 
 Update the API, Web app and generated clients together. The underlying kill

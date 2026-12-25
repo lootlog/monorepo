@@ -530,7 +530,7 @@ export const shouldRetryQuery = (failureCount: number, error: Error) =>
 
 export const getApiErrorMessage = (error: unknown) => {
   if (isApiError(error)) {
-    return getApiMessageFromData(error.data) ?? error.message;
+    return getApiMessageFromData(error.data);
   }
 
   if (error instanceof Error && error.message.trim()) {

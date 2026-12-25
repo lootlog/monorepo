@@ -4,7 +4,15 @@ import {
   AUTH_DISCORD_ID_HEADER,
   AUTH_USER_ID_HEADER,
 } from "@lootlog/schema/api-key-access";
-import { Effect, Fiber, Layer, Logger, Metric, References } from "effect";
+import {
+  Cause,
+  Effect,
+  Fiber,
+  Layer,
+  Logger,
+  Metric,
+  References,
+} from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import {
   httpServerDuration,
@@ -12,6 +20,7 @@ import {
   httpServerRouteMetrics,
   httpServerRequestCount,
   installScopedLogRunner,
+  internalServerErrorBody,
   recordHttpServerMetrics,
   runLogEffect,
 } from "../src/instrumentation.js";
@@ -182,6 +191,53 @@ describe("HTTP server metrics", () => {
           expect(after[1].count - before[1].count).toBe(1);
         }),
       );
+    } finally {
+      await boundary.dispose();
+    }
+  });
+
+  test("answers an unexpected failure with an error body and logs its cause, leaving chosen responses alone", async () => {
+    const causes: unknown[] = [];
+    const logger = Logger.make(({ cause }) => causes.push(cause));
+    const failure = new Error("private database detail");
+
+    const boundary = HttpRouter.toWebHandler(
+      Layer.mergeAll(
+        HttpRouter.add("GET", "/defect", Effect.die(failure)),
+        HttpRouter.add(
+          "GET",
+          "/response",
+          Effect.die(HttpServerResponse.empty({ status: 418 })),
+        ),
+        HttpRouter.add("GET", "/interrupt", Effect.interrupt),
+      ).pipe(
+        Layer.provide(HttpServer.layerServices),
+        Layer.provide(internalServerErrorBody),
+        Layer.provide(httpServerRouteMetrics),
+        Layer.merge(Logger.layer([logger])),
+      ),
+      { middleware: httpServerMetrics },
+    );
+
+    const answer = async (path: string) => {
+      const response = await boundary.handler(
+        new Request(`http://localhost${path}`),
+      );
+
+      return { status: response.status, body: await response.text() };
+    };
+
+    try {
+      const defect = await answer("/defect");
+
+      expect(defect.status).toBe(500);
+      expect(JSON.parse(defect.body)).toEqual({
+        code: "INTERNAL",
+        message: "Internal server error",
+      });
+      expect(causes).toEqual([Cause.die(failure)]);
+      expect(await answer("/response")).toEqual({ status: 418, body: "" });
+      expect(await answer("/interrupt")).toEqual({ status: 503, body: "" });
     } finally {
       await boundary.dispose();
     }

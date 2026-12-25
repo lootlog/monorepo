@@ -883,6 +883,20 @@
       "title": "Anulować oczekującą wysyłkę?",
       "description": "Oczekująca wysyłka dla reguły {{name}} zostanie anulowana. Możesz ją później odtworzyć z poziomu reguły."
     },
+    "errors": {
+      "ruleLimitReached": "Osiągnięto limit {{limit}} reguł. Usuń jedną, aby dodać kolejną.",
+      "ruleNpcLimitExceeded": "Jedna reguła może obejmować najwyżej {{limit}} NPC.",
+      "ruleNameReserved": "Ta nazwa reguły jest zastrzeżona. Wybierz inną.",
+      "ruleNotFound": "Ta reguła już nie istnieje.",
+      "ruleWithoutSendableTarget": "Reguła nie ma aktywnego kanału, na którym bot może pisać.",
+      "ruleDisabled": "Włącz regułę, aby wysłać testowe powiadomienie.",
+      "ruleTestLimitReached": "Osiągnięto limit testowych powiadomień dla tej reguły. Spróbuj ponownie później.",
+      "targetsUnavailable": "Co najmniej jeden z wybranych kanałów nie jest już dostępny.",
+      "targetNotFound": "Ten kanał docelowy już nie istnieje.",
+      "channelUnavailable": "Wybrany kanał Discorda nie jest już dostępny.",
+      "jobNotFound": "Ta wysyłka już nie istnieje.",
+      "jobNotPending": "Ta wysyłka nie oczekuje już w kolejce."
+    },
     "toasts": {
       "targetCreated": "Kanał docelowy został utworzony",
       "targetUpdated": "Kanał docelowy został zaktualizowany",

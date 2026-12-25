@@ -485,6 +485,16 @@
               }
             }
           },
+          "409": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "HttpErrorResponse",
             "content": {
@@ -5612,6 +5622,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
           }
         },
         "summary": "List reservation spots with current availability",
@@ -5750,6 +5770,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
           }
         },
         "summary": "List reservations for one spot and time window",
@@ -5871,6 +5901,16 @@
             }
           },
           "429": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
             "description": "HttpErrorResponse",
             "content": {
               "application/json": {
@@ -6089,6 +6129,16 @@
             }
           },
           "429": {
+            "description": "HttpErrorResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
             "description": "HttpErrorResponse",
             "content": {
               "application/json": {

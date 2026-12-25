@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Schema } from "effect";
 
-import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   getGetWorldsByGuildIdQueryOptions,
@@ -252,8 +252,11 @@ export function useWatchItemForm({
       onOpenChange(false);
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.watchCreateError"),
+        ),
         { id: loadingToastId },
       );
     }

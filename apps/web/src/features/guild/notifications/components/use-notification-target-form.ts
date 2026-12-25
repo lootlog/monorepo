@@ -8,7 +8,7 @@ import {
   useUpdateGuildTarget,
   type NotificationTargetResponseDto,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { NotificationTargetType } from "@lootlog/schema/notifications";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -182,12 +182,15 @@ export const useNotificationTargetForm = ({
       handleDialogOpenChange(false);
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t(
             isCreateMode
               ? "settings.notifications.toasts.targetCreateError"
               : "settings.notifications.toasts.targetUpdateError",
           ),
+        ),
       );
     }
   };

@@ -1,7 +1,7 @@
 import type { TOptions } from "i18next";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@lootlog/client/transport";
-import { getUserNotificationsErrorMessage } from "./get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "./get-notification-error-message";
 
 describe("notification rejection messages", () => {
   it.each([
@@ -23,7 +23,7 @@ describe("notification rejection messages", () => {
       url: "https://example.test/users/@me/notifications",
     });
 
-    expect(getUserNotificationsErrorMessage(error, translate)).toBe(
+    expect(getNotificationErrorMessage(error, translate, "fallback")).toBe(
       `translated:settings.userNotifications.validation.${key}`,
     );
   });
@@ -45,8 +45,26 @@ describe("notification rejection messages", () => {
       url: "https://example.test/users/@me/notifications/watched-items",
     });
 
-    expect(getUserNotificationsErrorMessage(error, translate)).toBe(
+    expect(getNotificationErrorMessage(error, translate, "fallback")).toBe(
       "settings.userNotifications.validation.watchLimitReached:35",
+    );
+  });
+
+  it.each([
+    [{ code: "CONFLICT" }],
+    [{ code: "INTERNAL", message: "Internal server error" }],
+    [undefined],
+  ])("keeps API and HTTP wording out of the message for %o", (data) => {
+    const error = new ApiError({
+      data,
+      message: "Conflict",
+      method: "POST",
+      status: 409,
+      url: "https://example.test/guilds/1/notifications/rules",
+    });
+
+    expect(getNotificationErrorMessage(error, (key) => key, "fallback")).toBe(
+      "fallback",
     );
   });
 });

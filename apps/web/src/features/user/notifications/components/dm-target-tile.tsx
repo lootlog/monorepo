@@ -24,7 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { NotificationTargetType } from "@lootlog/schema/notifications";
 import {
   DATE_TIME_WITH_SECONDS_FORMAT,
@@ -123,8 +123,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmEnabled"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmEnableError"),
+        ),
       );
     }
   };
@@ -142,8 +145,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmDisabled"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmDisableError"),
+        ),
       );
     }
   };
@@ -160,8 +166,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmTestTriggered"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmTestTriggerError"),
+        ),
       );
     }
   };

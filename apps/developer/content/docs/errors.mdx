@@ -38,7 +38,7 @@ does not allow the operation is a `403` with code `API_KEY_ACCESS_DENIED`. A
 `401` that asks the user to sign in again, from the main API or from
 `GET /auth/@me/scopes`, carries `requiresReauth: true` next to its `code`. A
 `503` carries `"Service unavailable"` as its `message`; the reason is in
-`code`. An unexpected `500` may have no body.
+`code`. An unexpected `500` has code `INTERNAL`.
 
 ## Pages
 
