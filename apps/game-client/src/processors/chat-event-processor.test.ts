@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";

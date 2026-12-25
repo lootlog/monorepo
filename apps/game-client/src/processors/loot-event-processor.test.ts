@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { RuntimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";

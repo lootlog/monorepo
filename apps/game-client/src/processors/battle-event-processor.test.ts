@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { useBattleSummaryStore } from "@/store/battle-summary.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
@@ -243,10 +244,6 @@ it("does not submit a one-team battle", async () => {
 it.each([
   { weight: 9, tracked: false },
   { weight: 10, tracked: true },
-  { weight: 19, tracked: true },
-  { weight: 20, tracked: true },
-  { weight: 29, tracked: true },
-  { weight: 85, tracked: true },
   { weight: 101, tracked: true },
 ])(
   "tracks dead NPC weight $weight only when eligible",

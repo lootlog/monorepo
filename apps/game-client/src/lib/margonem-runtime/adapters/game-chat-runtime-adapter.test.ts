@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import { installFakeGameChat } from "@/test/game-chat-runtime";
 import { appendRuntimeSystemChatMessage } from "./game-chat-runtime-adapter";

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type {
   PresenceWithLocation,

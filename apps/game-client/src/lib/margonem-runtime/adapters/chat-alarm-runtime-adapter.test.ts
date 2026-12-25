@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 import { getChatAlarmLocation } from "./chat-alarm-runtime-adapter";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";

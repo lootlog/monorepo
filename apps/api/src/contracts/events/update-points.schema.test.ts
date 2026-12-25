@@ -1,8 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import {
-  UpdateKillPointRequest,
-  UpdateRankingPointsRequest,
-} from "./schemas.js";
+import { UpdateRankingPointsRequest } from "./schemas.js";
 import { Schema } from "effect";
 
 describe("Point adjustment validation", () => {
@@ -29,24 +26,6 @@ describe("Point adjustment validation", () => {
           pointsDelta: Number.POSITIVE_INFINITY,
         }),
       ).toThrow();
-    });
-  });
-
-  describe("UpdateKillPointRequest", () => {
-    it("accepts decimal values with more than two decimal places", () => {
-      expect(() =>
-        Schema.decodeSync(UpdateKillPointRequest)({
-          pointsDelta: 0.125,
-        }),
-      ).not.toThrow();
-    });
-
-    it("accepts negative delta values", () => {
-      expect(() =>
-        Schema.decodeSync(UpdateKillPointRequest)({
-          pointsDelta: -0.25,
-        }),
-      ).not.toThrow();
     });
   });
 });

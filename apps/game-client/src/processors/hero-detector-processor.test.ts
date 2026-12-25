@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";

@@ -1,5 +1,5 @@
-import { expect, onTestFinished, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { afterAll, beforeAll, expect, onTestFinished, test } from "bun:test";
+import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -36,9 +36,8 @@ async function command(directory, arguments_, env = {}) {
   return stdout.trim();
 }
 
-async function fixture() {
+async function createTemplate() {
   const directory = await mkdtemp(join(tmpdir(), "lootlog-dev-deploy-"));
-  onTestFinished(() => rm(directory, { recursive: true, force: true }));
 
   for (const path of [
     ".github/deployment-targets.json",
@@ -103,6 +102,22 @@ async function fixture() {
   const headSha = await command(directory, ["git", "rev-parse", "HEAD"]);
 
   return { directory, baseSha, previousSha, headSha };
+}
+
+let template;
+
+beforeAll(async () => {
+  template = await createTemplate();
+});
+
+afterAll(() => rm(template.directory, { recursive: true, force: true }));
+
+async function fixture() {
+  const directory = await mkdtemp(join(tmpdir(), "lootlog-dev-deploy-"));
+  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  await cp(template.directory, directory, { recursive: true });
+
+  return { ...template, directory };
 }
 
 async function plan({ directory, previousSha, headSha }, runs, status = 200) {

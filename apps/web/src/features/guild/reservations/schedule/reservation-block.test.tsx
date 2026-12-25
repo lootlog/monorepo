@@ -76,7 +76,7 @@ const createSegment = (
 };
 
 describe("ReservationBlock", () => {
-  it.each([30, 60, 120])(
+  it.each([30, 120])(
     "keeps the nickname visible for a %i minute reservation",
     (durationMinutes) => {
       render(

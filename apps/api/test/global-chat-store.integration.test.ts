@@ -71,10 +71,10 @@ describe("Global chat store Dragonfly integration", () => {
   });
 
   it("keeps only the newest messages up to the retention limit", async () => {
-    await appendAll(
-      Array.from(
-        { length: GLOBAL_CHAT_MESSAGE_LIMIT + 3 },
-        (_, index) => `message-${index}`,
+    await appendAll(["message-0", "message-1", "message-2", "message-3"]);
+    await Promise.all(
+      Array.from({ length: GLOBAL_CHAT_MESSAGE_LIMIT - 1 }, (_, index) =>
+        appendAll([`message-${index + 4}`]),
       ),
     );
 

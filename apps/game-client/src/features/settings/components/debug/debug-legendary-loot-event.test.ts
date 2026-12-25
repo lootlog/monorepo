@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { battleSubmissionResponse } from "@/processors/battle-test-fixtures";
 import {
   afterEach,

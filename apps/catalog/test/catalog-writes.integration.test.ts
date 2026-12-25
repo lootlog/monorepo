@@ -471,8 +471,7 @@ test("a failed projection keeps the change out of the database, so its retry app
     items.indexItems({ items: [item(1)] }),
   );
 
-  expect(indexing).rejects.toBeDefined();
-  await indexing.catch(() => undefined);
+  await expect(indexing).rejects.toBeDefined();
   expect(await storedItem(itemCatalogKey(item(1)))).toBeUndefined();
 
   failProjection = false;

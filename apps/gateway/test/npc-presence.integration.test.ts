@@ -56,12 +56,12 @@ describe("realtime Dragonfly integration: npc presence", () => {
       map: "Mroczny Przesmyk",
     });
 
-    await expect(
-      Effect.runPromise(service.report(first.socket, report([elite]))),
-    ).resolves.toEqual({ status: "accepted" });
-    await expect(
-      Effect.runPromise(service.report(second.socket, report([elite]))),
-    ).resolves.toEqual({ status: "accepted" });
+    expect(
+      await Effect.runPromise(service.report(first.socket, report([elite]))),
+    ).toEqual({ status: "accepted" });
+    expect(
+      await Effect.runPromise(service.report(second.socket, report([elite]))),
+    ).toEqual({ status: "accepted" });
 
     expect(presenceUpdates(first.frames)).toEqual([
       expect.objectContaining({
@@ -74,18 +74,18 @@ describe("realtime Dragonfly integration: npc presence", () => {
     ]);
     expect(presenceUpdates(lowLevelReader.frames)).toEqual([]);
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         service.fetch(second.socket, "organization-1", "classic"),
       ),
-    ).resolves.toMatchObject({
+    ).toMatchObject({
       npcs: [{ npc: elite, map: "Mroczny Przesmyk" }],
     });
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         service.fetch(lowLevelReader.socket, "organization-1", "classic"),
       ),
-    ).resolves.toMatchObject({ npcs: [] });
+    ).toMatchObject({ npcs: [] });
 
     await Effect.runPromise(service.withdraw(first.socket));
     expect(presenceUpdates(second.frames)).toHaveLength(1);
@@ -108,11 +108,11 @@ describe("realtime Dragonfly integration: npc presence", () => {
       }),
     ]);
     expect(updates[1]!.revision).toBeGreaterThan(updates[0]!.revision);
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         service.fetch(second.socket, "organization-1", "classic"),
       ),
-    ).resolves.toMatchObject({ npcs: [] });
+    ).toMatchObject({ npcs: [] });
 
     await Effect.runPromise(
       service.report(second.socket, report([elite], "tempest")),

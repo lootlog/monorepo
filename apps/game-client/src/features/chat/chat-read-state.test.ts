@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import {
   getCurrentChatMessages,
   groupDuplicateChatMessages,

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import "@/index.css";
 import { afterEach, describe, expect, it } from "vitest";
 

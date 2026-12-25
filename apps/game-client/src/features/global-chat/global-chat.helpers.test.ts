@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import type { GlobalChatMessageResponse } from "@lootlog/client/main";
 import { CHAT_VISIBLE_MESSAGE_LIMIT } from "@/features/chat/chat.helpers";

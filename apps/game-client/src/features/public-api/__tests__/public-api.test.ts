@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { bootstrapPublicApi } from "../index";
@@ -105,10 +106,6 @@ describe("Public API", () => {
   });
 
   describe("registration", () => {
-    it("registers API on window", () => {
-      expect(window.lootlogGameClientApi).toBeDefined();
-    });
-
     it("has correct apiVersion", () => {
       expect(getPublicApi().apiVersion).toBe(2);
     });

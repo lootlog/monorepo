@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDialogStore } from "@/store/game-store/dialog.store";
 import { margonemRuntimeBridge } from "./margonem-runtime-bridge";

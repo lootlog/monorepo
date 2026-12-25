@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { publishedPresence } from "@/test/realtime-wire";
 import { act, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";

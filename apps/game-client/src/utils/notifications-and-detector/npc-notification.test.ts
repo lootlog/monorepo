@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vitest";
 import { MessageType } from "@/api/chat.api";
 import type { GameNpcWithLocation } from "@/store/npc-detector.store";

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { installTestCanvas } from "@/test/canvas";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Other } from "@lootlog/margonem/others";
