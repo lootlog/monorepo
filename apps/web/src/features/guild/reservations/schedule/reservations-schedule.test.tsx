@@ -304,6 +304,56 @@ const swipe = async (direction: -1 | 1) => {
 };
 
 describe("ReservationsSchedule nearest free slot", () => {
+  it("prefills Add with the earliest full slot despite an empty calendar and a partner booking", async () => {
+    const { writes } = await renderSchedule(async () => [
+      interval(new Date(2026, 0, 1, 12), new Date(2026, 0, 1, 15), false, 2),
+      interval(new Date(2026, 0, 1, 12, 30), new Date(2026, 0, 1, 13, 7)),
+    ]);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "reservations.schedule.header.addReservation",
+      }),
+    );
+
+    const submit = await screen.findByRole("button", {
+      name: "reservations.schedule.dialog.submit",
+    });
+
+    expect(writes).toHaveLength(0);
+    fireEvent.click(submit);
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(JSON.parse(writes[0] ?? "")).toMatchObject({
+      startsAt: new Date(2026, 0, 1, 13, 15).toISOString(),
+      endsAt: new Date(2026, 0, 1, 13, 45).toISOString(),
+    });
+  });
+
+  it.each(["error", "fullyBooked"])(
+    "keeps Add editable without a default when availability is %s",
+    async (reason) => {
+      await renderSchedule(async () =>
+        reason === "error"
+          ? Response.json({}, { status: 503 })
+          : [interval(now, new Date(2026, 0, 8, 13))],
+      );
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: "reservations.schedule.header.addReservation",
+        }),
+      );
+
+      const submit = await screen.findByRole("button", {
+        name: "reservations.schedule.dialog.submit",
+      });
+
+      expect(submit.hasAttribute("disabled")).toBe(true);
+      expect(
+        screen.getByText(`reservations.schedule.nearestFreeSlot.${reason}`),
+      ).toBeTruthy();
+    },
+  );
+
   it("filters local availability by weekday and submits only the selected Sunday evening", async () => {
     const { requests, writes } = await renderSchedule(async () => [
       interval(new Date(2026, 0, 1, 12), new Date(2026, 0, 2, 9), false, 2),

@@ -1,3 +1,5 @@
+import { SuggestedReservationForm } from "./suggested-reservation-form";
+import type { ReservationRange } from "./types";
 import { IconDrawerHeader } from "@/components/common/icon-drawer-header";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
@@ -10,25 +12,21 @@ import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { ReservationForm } from "./reservation-form";
 
 type ReservationFormDialogProps = {
-  open: boolean;
+  initialRange: ReservationRange | "nearest" | null;
   onOpenChange: (open: boolean) => void;
   guildId: string;
   spotId: string;
   spotName: string;
   settings: ReservationSettings;
-  initialStartsAt?: Date;
-  initialEndsAt?: Date;
 };
 
 export function ReservationFormDialog({
-  open,
+  initialRange,
   onOpenChange,
   guildId,
   spotId,
   spotName,
   settings,
-  initialStartsAt,
-  initialEndsAt,
 }: ReservationFormDialogProps) {
   const { t } = useTranslation();
   const title = t("reservations.schedule.dialog.title");
@@ -39,18 +37,25 @@ export function ReservationFormDialog({
 
   const isMobile = useIsMobile();
 
-  const form = (
-    <ReservationForm
-      key={`${initialStartsAt?.toISOString() ?? "empty"}:${initialEndsAt?.toISOString() ?? "empty"}:${open}`}
-      guildId={guildId}
-      spotId={spotId}
-      settings={settings}
-      initialStartsAt={initialStartsAt}
-      initialEndsAt={initialEndsAt}
-      onCancel={() => onOpenChange(false)}
-      onSuccess={() => onOpenChange(false)}
-    />
-  );
+  const open = initialRange !== null;
+  const close = () => onOpenChange(false);
+
+  const formProps = {
+    guildId,
+    spotId,
+    settings,
+    onCancel: close,
+    onSuccess: close,
+  };
+
+  const form =
+    initialRange === "nearest" ? (
+      <SuggestedReservationForm {...formProps} />
+    ) : (
+      initialRange && (
+        <ReservationForm {...formProps} initialRange={initialRange} />
+      )
+    );
 
   if (isMobile) {
     return (

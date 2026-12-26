@@ -147,6 +147,7 @@
       "results": "Wybierz termin",
       "nextDay": "następnego dnia",
       "retry": "Spróbuj ponownie",
+      "fullyBooked": "Brak wolnych terminów w dozwolonym okresie rezerwacji.",
       "unavailable": "Brak wolnych terminów. Zmień dzień, porę lub czas trwania.",
       "error": "Nie udało się sprawdzić wolnych terminów. Spróbuj ponownie."
     },

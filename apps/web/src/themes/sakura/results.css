@@ -175,3 +175,18 @@
     }
   }
 }
+
+:root[data-theme="sakura"] [data-slot="guild-doc-content"] {
+  :is(h1, h2) {
+    color: color-mix(in oklch, var(--foreground) 76%, var(--primary));
+  }
+
+  th,
+  blockquote {
+    background-color: color-mix(in oklch, var(--primary) 8%, var(--background));
+  }
+
+  li::marker {
+    color: var(--primary);
+  }
+}

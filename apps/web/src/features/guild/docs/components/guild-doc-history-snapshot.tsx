@@ -4,7 +4,8 @@ import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 import { GuildDocEditor } from "../editor/guild-doc-editor";
-import { normalizeGuildDocEditorContent } from "../editor/guild-doc-editor-content";
+import { GUILD_DOC_COLUMN_CLASS } from "../guild-doc-column";
+import { cn } from "cn";
 
 type GuildDocHistorySnapshotProps = {
   snapshot: GuildDocumentHistorySnapshotResponseDto | undefined;
@@ -36,14 +37,13 @@ export const GuildDocHistorySnapshot = ({
         }
         className="shrink-0"
       />
-      <div className="flex min-h-0 flex-1 p-3">
+      <div className="min-h-0 flex-1 overflow-auto">
         <GuildDocEditor
           key={snapshot.id}
-          content={normalizeGuildDocEditorContent(snapshot.content)}
+          content={snapshot.content}
           editable={false}
           namespace={`guild-doc-history-${snapshot.id}`}
-          className="min-h-0 flex-1 overflow-hidden rounded-md border border-border/80 bg-card/20"
-          contentClassName="min-h-0 flex-1 overflow-auto p-4"
+          contentClassName={cn(GUILD_DOC_COLUMN_CLASS, "py-5")}
         />
       </div>
     </div>
