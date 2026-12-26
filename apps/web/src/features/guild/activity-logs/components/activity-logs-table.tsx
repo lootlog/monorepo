@@ -16,7 +16,7 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { ActivityLogDetailsPopover } from "./activity-log-details-popover";
+import { ActivityLogDetailsDialog } from "./activity-log-details-dialog";
 import { ActivityLogEvent } from "./activity-log-event";
 import {
   ACTIVITY_LOGS_DETAILS_COLUMN_ID,
@@ -67,25 +67,25 @@ export const ActivityLogsTable = ({
               key={virtualRow.key}
               data-list-tile
               className={cn(
-                "flex flex-col justify-center gap-1.5",
-                activity.actorSnapshot ? "h-32" : "h-22",
+                "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center content-center gap-x-2 gap-y-1.5",
+                activity.actorSnapshot ? "h-26" : "h-16",
                 LIST_TILE_RULE_CLASS,
                 LIST_TILE_INSET_CLASS,
               )}
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <ActivityLogMember discordId={activity.discordId} />
+              <div className="min-w-0">
+                <ActivityLogMember discordId={activity.discordId} />
+                <div className="mt-1 flex min-w-0 items-center gap-2">
+                  <ActivityLogEvent type={activity.type} />
+                  <ActivityLogSource activity={activity} />
                 </div>
-                <ActivityLogTime createdAt={activity.createdAt} />
-                <ActivityLogDetailsPopover activity={activity} />
               </div>
-              <div className="flex min-w-0 items-center justify-between gap-2">
-                <ActivityLogEvent type={activity.type} />
-                <ActivityLogSource activity={activity} />
-              </div>
+              <ActivityLogTime createdAt={activity.createdAt} />
+              <ActivityLogDetailsDialog activity={activity} />
               {activity.actorSnapshot && (
-                <ActivityLogActor activity={activity} />
+                <div className="col-span-full min-w-0">
+                  <ActivityLogActor activity={activity} />
+                </div>
               )}
             </li>
           );

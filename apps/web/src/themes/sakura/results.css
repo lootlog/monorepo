@@ -1,4 +1,8 @@
 :root[data-theme="sakura"] {
+  [data-activity-event="DISCONNECT_EVENT"] {
+    color: var(--sakura-lantern);
+  }
+
   --kill-peak: var(--sakura-lantern);
 
   [data-slot="kill-peak"] {

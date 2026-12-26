@@ -48,7 +48,11 @@
       "GAME": "Gra",
       "WEB_APP": "Strona"
     },
-    "additionalData": "Dodatkowe dane"
+    "additionalData": "Szczegóły wpisu",
+    "openDetails": "Szczegóły wpisu · {{event}} · {{time}}",
+    "entryId": "ID wpisu",
+    "sessionId": "ID sesji",
+    "userAgent": "Dane przeglądarki"
   },
   "table": {
     "columns": {

@@ -3,7 +3,7 @@ import type { PaginatedActivitiesResponseDtoDataItem as Activity } from "@lootlo
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { ActivityLogActor } from "./activity-log-actor";
-import { ActivityLogDetailsPopover } from "./activity-log-details-popover";
+import { ActivityLogDetailsDialog } from "./activity-log-details-dialog";
 import { ActivityLogEvent } from "./activity-log-event";
 import { ActivityLogTime } from "./activity-log-time";
 import { ActivityLogSource } from "./activity-log-source";
@@ -26,14 +26,14 @@ export const useActivityLogsTableColumns = (): ColumnDef<
       ),
     },
     {
-      id: "event",
-      header: () => t("activityLogs.table.columns.event"),
-      cell: ({ row }) => <ActivityLogEvent type={row.original.type} />,
-    },
-    {
       id: "player",
       header: () => t("activityLogs.table.columns.player"),
       cell: ({ row }) => <ActivityLogActor activity={row.original} />,
+    },
+    {
+      id: "event",
+      header: () => t("activityLogs.table.columns.event"),
+      cell: ({ row }) => <ActivityLogEvent type={row.original.type} />,
     },
     {
       id: "source",
@@ -50,7 +50,7 @@ export const useActivityLogsTableColumns = (): ColumnDef<
       header: () => (
         <span className="sr-only">{t("activityLogs.list.additionalData")}</span>
       ),
-      cell: ({ row }) => <ActivityLogDetailsPopover activity={row.original} />,
+      cell: ({ row }) => <ActivityLogDetailsDialog activity={row.original} />,
     },
   ];
 };

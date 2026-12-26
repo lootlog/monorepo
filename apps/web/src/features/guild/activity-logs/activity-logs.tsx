@@ -90,7 +90,7 @@ export const ActivityLogs = () => {
     listRef,
     getItemKey: (index) => activities[index]?.id ?? index,
     estimateSize: (index) =>
-      usesTable ? 56 : activities[index]?.actorSnapshot ? 128 : 88,
+      usesTable ? 56 : activities[index]?.actorSnapshot ? 104 : 64,
     overscan: 8,
   });
 
