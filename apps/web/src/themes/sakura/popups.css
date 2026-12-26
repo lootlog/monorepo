@@ -76,6 +76,18 @@
       auto min(5.333rem, 76%);
     background-repeat: no-repeat;
   }
+  [data-slot="popover-content"]:has(> [data-slot="calendar"]) {
+    --popup-landscape: none;
+
+    [data-slot="calendar"] + div > [data-slot="label"]::after {
+      content: "";
+      flex: 1;
+      height: 1.25rem;
+      margin-block: -0.25rem;
+      background: var(--sakura-sprig) right center / auto 100% no-repeat;
+    }
+  }
+  [data-slot="popover-content"]:has([data-slot="loot-filter-heading"]),
   [data-slot="dropdown-menu-content"]:has([data-slot="item-detail-header"]) {
     --popup-landscape: none;
   }
@@ -103,12 +115,18 @@
     > [data-slot="command"] {
     background-color: transparent;
 
-    [data-slot="command-input"]:placeholder-shown {
-      --sprig-width: clamp(0rem, 100% - 10.5rem, 4.5rem);
-      min-width: 0;
-      padding-inline-end: var(--sprig-width);
-      background: var(--sakura-sprig) right center / var(--sprig-width) auto
-        no-repeat;
+    [data-slot="command-input-wrapper"] {
+      container-type: inline-size;
+    }
+
+    @container (min-width: 14rem) {
+      [data-slot="command-input"]:placeholder-shown {
+        --sprig-width: min(100% - 10.5rem, 4.5rem);
+        min-width: 0;
+        padding-inline-end: var(--sprig-width);
+        background: var(--sakura-sprig) right center / var(--sprig-width) auto
+          no-repeat;
+      }
     }
 
     [data-slot="command-empty"] {
@@ -265,7 +283,9 @@
     > :first-child::after {
     content: "";
     max-width: 3.75rem;
+    margin-inline-end: -0.5rem;
     margin-inline-start: auto;
+    --sprig-size: min(100%, 3.625rem) auto;
   }
   [data-slot="dropdown-menu-item"]::after {
     margin-inline-start: -0.5rem;
@@ -283,8 +303,13 @@
     flex: 1 1 0;
     height: var(--sprig-height, 1.25rem);
     pointer-events: none;
-    background: var(--sakura-sprig) right center/auto 100% no-repeat;
-    mask-image: linear-gradient(90deg, transparent, black min(2rem, 100%));
+    background: var(--sakura-sprig) right center/var(--sprig-size, auto 100%)
+      no-repeat;
+    mask-image: linear-gradient(
+      90deg,
+      transparent min(1.25rem, 100%),
+      black 2.5rem
+    );
     clip-path: inset(0);
     transform-origin: right center;
     animation: var(--sprig-motion, none);

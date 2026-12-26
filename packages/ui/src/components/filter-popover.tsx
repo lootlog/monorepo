@@ -208,7 +208,12 @@ export function FilterPopover<T extends string = string>({
       <PopoverContent
         className={cn(
           "overflow-hidden border-border bg-popover p-1 shadow-lg",
-          inFilterBar ? "w-[200px]" : width,
+          inFilterBar
+            ? "w-[200px]"
+            : width === "w-full"
+              ? "w-(--anchor-width)"
+              : width,
+          "max-w-(--available-width)",
           contentClassName,
         )}
         align={align}

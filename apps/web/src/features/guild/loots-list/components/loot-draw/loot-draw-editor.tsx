@@ -109,6 +109,8 @@ export const LootDrawEditor = ({
     );
   };
 
+  const hasProfessions = item.prof.length > 0;
+
   return (
     <LootDrawLayout
       wheel={
@@ -203,7 +205,12 @@ export const LootDrawEditor = ({
       footer={
         <>
           <p className="text-xs text-muted-foreground">
-            {entrants.length < 2 && t("loots.details.draw.notEnoughEntrants")}
+            {entrants.length < 2 &&
+              t(
+                hasProfessions
+                  ? "loots.details.draw.notEnoughEntrants"
+                  : "loots.details.draw.noProfessions",
+              )}
           </p>
           <Button
             onClick={spin}
@@ -216,42 +223,44 @@ export const LootDrawEditor = ({
         </>
       }
       below={
-        <div className="overflow-hidden rounded-lg border border-border">
-          {(!setup.hasMapPlayers || setup.ineligibleCount > 0) && (
-            <p className="border-b border-border/50 px-3 py-2 text-xs text-muted-foreground sm:px-4">
-              {setup.hasMapPlayers
-                ? t("loots.details.draw.skippedIneligible", {
-                    count: setup.ineligibleCount,
-                  })
-                : t("loots.details.draw.noMapPlayers")}
-            </p>
-          )}
-          <LootDrawAddPlayerForm
-            professions={item.prof}
-            validate={(candidate) =>
-              lootDrawAddError(loot, entrants, candidate)
-            }
-            onAdd={(candidate) =>
-              update([
-                ...entrants,
-                {
-                  ...candidate,
-                  lvl: null,
-                  key: lootDrawPlayerKey({
+        hasProfessions && (
+          <div className="overflow-hidden rounded-lg border border-border">
+            {(!setup.hasMapPlayers || setup.ineligibleCount > 0) && (
+              <p className="border-b border-border/50 px-3 py-2 text-xs text-muted-foreground sm:px-4">
+                {setup.hasMapPlayers
+                  ? t("loots.details.draw.skippedIneligible", {
+                      count: setup.ineligibleCount,
+                    })
+                  : t("loots.details.draw.noMapPlayers")}
+              </p>
+            )}
+            <LootDrawAddPlayerForm
+              professions={item.prof}
+              validate={(candidate) =>
+                lootDrawAddError(loot, entrants, candidate)
+              }
+              onAdd={(candidate) =>
+                update([
+                  ...entrants,
+                  {
+                    ...candidate,
+                    lvl: null,
+                    key: lootDrawPlayerKey({
+                      characterId: null,
+                      name: candidate.name,
+                    }),
+                    accountId: null,
                     characterId: null,
-                    name: candidate.name,
-                  }),
-                  accountId: null,
-                  characterId: null,
-                  icon: null,
-                  source: "MANUAL",
-                  tickets: 1,
-                  defaultTickets: 1,
-                },
-              ])
-            }
-          />
-        </div>
+                    icon: null,
+                    source: "MANUAL",
+                    tickets: 1,
+                    defaultTickets: 1,
+                  },
+                ])
+              }
+            />
+          </div>
+        )
       }
     />
   );
