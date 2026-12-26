@@ -1,3 +1,4 @@
+import { rankMembers } from "../utils/filter-ranked-members";
 import type { KilledNpcType } from "@/constants/npc";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
 import { KillRanking } from "./kill-ranking";
@@ -24,13 +25,10 @@ export const MemberLeaderboardCard = ({
 }: MemberLeaderboardCardProps) => {
   const isViewer = useIsViewer();
 
-  const ranked = (data ?? [])
-    .flatMap((member) => {
-      const participations = member.participationsByType[npcType] ?? 0;
-
-      return participations > 0 ? [{ ...member, participations }] : [];
-    })
-    .sort((a, b) => b.participations - a.participations);
+  const ranked = rankMembers(data ?? [], "", {
+    field: npcType,
+    asc: false,
+  }).filter((entry) => (entry.participationsByType[npcType] ?? 0) > 0);
 
   const ownIndex = ranked.findIndex((member) => isViewer(member.member.userId));
   const ownMember = ranked[ownIndex];
@@ -39,10 +37,10 @@ export const MemberLeaderboardCard = ({
   if (ownMember && ownIndex >= LEADERBOARD_SIZE)
     leaders[LEADERBOARD_SIZE - 1] = ownMember;
 
-  const renderRow = (member: (typeof ranked)[number], rank: number) => (
+  const renderRow = (member: (typeof ranked)[number]) => (
     <StatsLeaderboardRow
       key={member.member.id}
-      rank={rank}
+      rank={member.rank}
       title={
         <MemberIdentity
           member={{ memberId: member.member.id }}
@@ -51,7 +49,7 @@ export const MemberLeaderboardCard = ({
           nameClassName="leading-tight"
         />
       }
-      value={member.participations}
+      value={member.participationsByType[npcType] ?? 0}
       isViewer={isViewer(member.member.userId)}
       link={{
         to: "/$guildId/stats/members/$memberId",
@@ -70,9 +68,7 @@ export const MemberLeaderboardCard = ({
       hasActiveFilters={hasActiveFilters}
       viewerRank={ownIndex + 1}
     >
-      {leaders.map((member, index) =>
-        renderRow(member, member === ownMember ? ownIndex + 1 : index + 1),
-      )}
+      {leaders.map(renderRow)}
     </KillRanking>
   );
 };

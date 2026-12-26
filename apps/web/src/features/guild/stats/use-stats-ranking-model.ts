@@ -1,4 +1,4 @@
-import { filterRankedMembers } from "./utils/filter-ranked-members";
+import { rankMembers } from "./utils/filter-ranked-members";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
@@ -19,6 +19,8 @@ export const useStatsRankingModel = () => {
   });
 
   const {
+    rankingSort,
+    setRankingSort,
     settings,
     searchDraft,
     hasActiveFilters,
@@ -41,7 +43,17 @@ export const useStatsRankingModel = () => {
 
   const memberRanking = query.data?.memberRanking ?? [];
 
-  const filteredRanking = filterRankedMembers(memberRanking, settings.search);
+  const activeNpcTypes = NPC_TYPES_STRONGEST_FIRST.filter((type) =>
+    memberRanking.some(
+      (member) => (member.participationsByType[type] ?? 0) > 0,
+    ),
+  );
+
+  const field =
+    activeNpcTypes.find((type) => type === rankingSort.field) ?? "total";
+
+  const sort = { field, asc: rankingSort.asc } as const;
+  const filteredRanking = rankMembers(memberRanking, settings.search, sort);
 
   const total = filteredRanking.length;
 
@@ -49,12 +61,6 @@ export const useStatsRankingModel = () => {
     getOffsetPagination(pageIndex, total, ITEMS_PER_PAGE, setPageIndex);
 
   const paginatedData = filteredRanking.slice(cursor, cursor + ITEMS_PER_PAGE);
-
-  const activeNpcTypes = NPC_TYPES_STRONGEST_FIRST.filter((type) =>
-    memberRanking.some(
-      (member) => (member.participationsByType[type] ?? 0) > 0,
-    ),
-  );
 
   return {
     t,
@@ -70,6 +76,8 @@ export const useStatsRankingModel = () => {
     hasActiveFilters,
     cursor,
     activeNpcTypes,
+    sort,
+    setRankingSort,
     guildId,
     total,
     hasPrev,

@@ -19,6 +19,7 @@ export const KillStatsSearch = ({
 
   return (
     <InlineSearchField
+      className="max-[22rem]:min-w-24"
       clearLabel={t("common.clear")}
       onClear={value ? () => onChange("") : undefined}
     >

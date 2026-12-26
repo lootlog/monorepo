@@ -1,3 +1,7 @@
+import {
+  sortStatisticsRows,
+  statisticsTableSorting,
+} from "@/components/common/statistics-sort";
 import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
@@ -26,11 +30,9 @@ import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { StatisticsSortableHeader } from "./statistics-sortable-header";
 import { StatisticsLegendCharacters } from "./statistics-legend-characters";
 import { StatisticsLegendItem } from "./statistics-legend-item";
-import {
-  sortStatisticsRows,
-  statisticsTableSorting,
-  type StatisticsSortColumn,
-  type StatisticsSortValue,
+import type {
+  StatisticsSortColumn,
+  StatisticsSortValue,
 } from "./statistics-sort";
 import { formatNumber } from "@lootlog/domain/locale";
 

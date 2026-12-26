@@ -1,3 +1,7 @@
+import {
+  sortStatisticsRows,
+  statisticsTableSorting,
+} from "@/components/common/statistics-sort";
 import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
@@ -31,11 +35,9 @@ import { useStatisticsLootStats } from "./use-statistics-loot-stats";
 import { useStatisticsSort } from "./use-statistics-sort";
 import { statisticsMatcher } from "./statistics-query";
 import { StatisticsSortableHeader } from "./statistics-sortable-header";
-import {
-  sortStatisticsRows,
-  statisticsTableSorting,
-  type StatisticsSortColumn,
-  type StatisticsSortValue,
+import type {
+  StatisticsSortColumn,
+  StatisticsSortValue,
 } from "./statistics-sort";
 import { formatNumber } from "@lootlog/domain/locale";
 

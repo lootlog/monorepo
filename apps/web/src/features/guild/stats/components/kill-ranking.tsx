@@ -38,7 +38,9 @@ export function KillRanking({
       emptyMessage={t(
         `${prefix}.${hasActiveFilters ? "filteredNoData" : "noData"}`,
       )}
-      actions={<FullRankingLink guildId={guildId} target={target} />}
+      actions={
+        <FullRankingLink npcType={npcType} guildId={guildId} target={target} />
+      }
     >
       {children}
     </LeaderboardPreview>

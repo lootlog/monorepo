@@ -1,3 +1,4 @@
+import { RankingSortControl } from "./components/ranking-sort-control";
 import { StatsRankingList } from "./components/stats-ranking-list";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { StatsResultsSurface } from "./components/stats-results-surface";
@@ -20,6 +21,8 @@ export const StatsRanking = () => {
     hasActiveFilters,
     cursor,
     activeNpcTypes,
+    sort,
+    setRankingSort,
     guildId,
     total,
     hasPrev,
@@ -68,7 +71,7 @@ export const StatsRanking = () => {
         settings={settings}
         kind="members"
         entries={paginatedData}
-        types={activeNpcTypes}
+        ranking={{ types: activeNpcTypes, sort, onChange: setRankingSort }}
       />
     </StatsTableResults>
   );
@@ -82,7 +85,14 @@ export const StatsRanking = () => {
         onSearch={handleSearchChange}
         onClear={handleClearFilters}
         placeholder={t("kills.fullRanking.searchPlaceholder")}
-        scrollResetKey={cursor}
+        scrollResetKey={`${cursor}-${sort.field}-${sort.asc}`}
+        toolbarMeta={
+          <RankingSortControl
+            types={activeNpcTypes}
+            sort={sort}
+            onChange={setRankingSort}
+          />
+        }
         footer={
           <TablePaginationFooter
             isEmpty={paginatedData.length === 0}

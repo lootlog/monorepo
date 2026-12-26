@@ -1,3 +1,6 @@
+import { statisticsTableSorting } from "@/components/common/statistics-sort";
+import { RankingColumnHeader } from "./ranking-column-header";
+import type { RankingSort } from "../utils/filter-ranked-members";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -41,7 +44,15 @@ type StatsRankingListProps = {
   guildId: string;
   settings: StatsSettings;
 } & (
-  | { kind: "members"; entries: RankedMember[]; types?: KilledNpcType[] }
+  | {
+      kind: "members";
+      entries: RankedMember[];
+      ranking?: {
+        types: KilledNpcType[];
+        sort: RankingSort;
+        onChange: (value: RankingSort) => void;
+      };
+    }
   | { kind: "monsters"; entries: RankedNpc[]; offset: number }
 );
 
@@ -50,7 +61,19 @@ export function StatsRankingList(props: StatsRankingListProps) {
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
   const { t } = useTranslation();
   const isViewer = useIsViewer();
-  const types = props.kind === "members" ? (props.types ?? []) : [];
+  const ranking = props.kind === "members" ? props.ranking : undefined;
+  const types = ranking?.types ?? [];
+  const field = ranking?.sort.field ?? "total";
+
+  const sortColumns: [RankingSort["field"], string][] = [
+    ["total", STATS_TABLE_COUNT_COLUMN_ID],
+    ...types.map((type): [KilledNpcType, string] => [
+      type,
+      `${STATS_TABLE_COUNT_COLUMN_ID}:${type}`,
+    ]),
+  ];
+
+  const detailColumns = sortColumns.filter(([type]) => type !== field);
   const period = settings.period === "all" ? undefined : settings.period;
 
   const rows =
@@ -63,6 +86,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
             params: { guildId, memberId: String(member.id) },
             search: {
               period,
+              npcType: field === "total" ? undefined : field,
               minLvl: settings.minLvl || undefined,
               maxLvl: settings.maxLvl || undefined,
             },
@@ -162,9 +186,13 @@ export function StatsRankingList(props: StatsRankingListProps) {
     },
     ...types.map((type): RankingColumn => ({
       id: `${STATS_TABLE_COUNT_COLUMN_ID}:${type}`,
-      header: () => <StatsNpcType type={type} />,
+      sortDescFirst: true,
+      header: RankingColumnHeader,
       cell: ({ row }) => (
-        <StatsCountCell value={row.original.counts?.[type] ?? 0} />
+        <StatsCountCell
+          value={row.original.counts?.[type] ?? 0}
+          emphasized={field === type}
+        />
       ),
     })),
     ...(props.kind === "monsters"
@@ -179,12 +207,13 @@ export function StatsRankingList(props: StatsRankingListProps) {
       : []),
     {
       id: STATS_TABLE_COUNT_COLUMN_ID,
-      header: () =>
-        types.length
-          ? t("kills.memberRanking.totalKills")
-          : t("kills.npcKillers.killCount"),
+      sortDescFirst: true,
+      header: ranking ? RankingColumnHeader : t("kills.npcKillers.killCount"),
       cell: ({ row }) => (
-        <StatsCountCell value={row.original.value} emphasized />
+        <StatsCountCell
+          value={row.original.value}
+          emphasized={field === "total"}
+        />
       ),
     },
   ];
@@ -192,6 +221,10 @@ export function StatsRankingList(props: StatsRankingListProps) {
   const table = useTable({
     features: coreTableFeatures,
     data: rows,
+    manualSorting: true,
+    ...(ranking
+      ? statisticsTableSorting(ranking.sort, sortColumns, ranking.onChange)
+      : undefined),
     columns,
     getRowId: (entry) => String(entry.id),
   });
@@ -213,7 +246,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
           key={entry.id}
           rank={entry.rank}
           title={entry.title}
-          value={entry.value}
+          value={field === "total" ? entry.value : (entry.counts?.[field] ?? 0)}
           isViewer={entry.viewer}
           link={entry.link}
           fullList
@@ -223,16 +256,26 @@ export function StatsRankingList(props: StatsRankingListProps) {
                   label: t("kills.fullRanking.breakdown", { name: entry.name }),
                   content: (
                     <dl className="grid gap-x-8 gap-y-2 pb-4 pl-12 pr-11 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                      {types.map((type) => (
+                      {detailColumns.map(([type]) => (
                         <div
                           key={type}
                           className="flex items-center justify-between gap-2"
                         >
                           <dt className="text-muted-foreground">
-                            <StatsNpcType type={type} />
+                            {type === "total" ? (
+                              t("kills.memberRanking.totalKills")
+                            ) : (
+                              <StatsNpcType type={type} />
+                            )}
                           </dt>
                           <dd>
-                            <StatsCountCell value={entry.counts?.[type] ?? 0} />
+                            <StatsCountCell
+                              value={
+                                type === "total"
+                                  ? entry.value
+                                  : (entry.counts?.[type] ?? 0)
+                              }
+                            />
                           </dd>
                         </div>
                       ))}
