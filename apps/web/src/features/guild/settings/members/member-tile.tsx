@@ -7,13 +7,11 @@ import {
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
-import { MemberDiscordSyncIndicator } from "@/features/guild/settings/members/components/member-discord-sync-indicator";
 import { MemberSyncButton } from "@/features/guild/settings/members/components/member-sync-button";
 import { MemberStatusBadge } from "@/features/guild/settings/members/member-status-badge";
 import type { GuildMember } from "@/features/guild/settings/members/members.types";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { MemberIdentity } from "@/components/common/member-identity";
-import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { Button } from "@lootlog/ui/components/button";
 import {
   DropdownMenu,
@@ -93,7 +91,6 @@ export const MemberTile = ({
 
   const fallback = {
     name: member.name,
-    avatarUrl: getDiscordAvatarUrl(member.userId, member.avatar, 64),
   };
 
   return (
@@ -110,23 +107,15 @@ export const MemberTile = ({
           params={{ guildId, memberId: String(member.id) }}
           className={getListTileLinkClassName(true)}
         >
-          <MemberIdentity
-            member={memberKey}
-            fallback={fallback}
-            display="avatar"
-            interactive={false}
-            className="shrink-0"
-            avatarClassName="size-9"
-          />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex h-5 min-w-0 items-center gap-1">
+            <span className="flex min-w-0 flex-wrap items-center gap-1">
               <MemberIdentity
                 member={memberKey}
                 fallback={fallback}
                 display="name"
                 interactive={false}
                 className="mr-1"
-                nameClassName="font-semibold"
+                nameClassName="font-semibold whitespace-normal wrap-anywhere"
               />
               {isOwner && (
                 <Tooltip>
@@ -148,26 +137,11 @@ export const MemberTile = ({
                 onlineSources={onlineSources}
                 isGamePresenceVerified={isGamePresenceVerified}
               />
-              <MemberDiscordSyncIndicator member={member} />
               <span className="shrink-0">
                 <MemberStatusBadge member={member} />
               </span>
-              {activePermissionCategories.length > 0 && (
-                <span className="flex shrink-0 items-center gap-1 max-lg:hidden">
-                  {activePermissionCategories.map(
-                    ({ category, activePermissions }) => (
-                      <PermissionCategoryTooltip
-                        key={category.groupKey}
-                        category={category}
-                        activePermissions={activePermissions}
-                        side="top"
-                      />
-                    ),
-                  )}
-                </span>
-              )}
             </span>
-            <span className="flex min-w-0 items-center gap-x-3 overflow-hidden">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               <MetaItem
                 icon={RefreshCw}
                 label={t("settings.members.table.discord")}
@@ -181,7 +155,7 @@ export const MemberTile = ({
               <MetaItem
                 icon={Activity}
                 label={t("settings.members.table.activity")}
-                className="max-md:hidden"
+                className="whitespace-normal"
               >
                 {activityLabel}
               </MetaItem>
@@ -201,6 +175,20 @@ export const MemberTile = ({
               </MetaItem>
             </span>
           </span>
+          {activePermissionCategories.length > 0 && (
+            <span className="flex max-w-[38%] flex-wrap items-center justify-end gap-1 max-lg:hidden">
+              {activePermissionCategories.map(
+                ({ category, activePermissions }) => (
+                  <PermissionCategoryTooltip
+                    key={category.groupKey}
+                    category={category}
+                    activePermissions={activePermissions}
+                    side="top"
+                  />
+                ),
+              )}
+            </span>
+          )}
         </Link>
         <div className={LIST_TILE_ACTIONS_CLASS}>
           <DropdownMenu>

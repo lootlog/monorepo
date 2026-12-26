@@ -22,7 +22,7 @@ export const InfoActivitySection = ({
       id="guild-info-activity"
       title={t("settings.guildInfo.activity.title")}
     >
-      <dl className="divide-y divide-border/60">
+      <dl className="-my-2.5 divide-y divide-border/60 tabular-nums">
         <DetailField label={t("settings.guildInfo.fields.lastAttempt")}>
           {lastAttempt}
         </DetailField>

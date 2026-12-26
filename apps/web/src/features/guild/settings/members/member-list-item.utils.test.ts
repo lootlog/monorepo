@@ -87,8 +87,11 @@ describe("member list item utils", () => {
       }),
     ).toBe("problem");
     expect(
+      getMemberAccessState({ member: createMember(), isOnline: false }),
+    ).toBe("unknown");
+    expect(
       getMemberAccessState({
-        member: createMember(),
+        member: createMember({ lastDiscordStatus: "SUCCESS" }),
         isOnline: true,
       }),
     ).toBe("online");

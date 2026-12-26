@@ -20,7 +20,12 @@ export type MemberStatusFilter =
   | "online"
   | "problems";
 
-export type MemberAccessState = "active" | "inactive" | "online" | "problem";
+export type MemberAccessState =
+  | "active"
+  | "inactive"
+  | "online"
+  | "problem"
+  | "unknown";
 
 export type MemberListSortValue = {
   rolePosition: number;
@@ -47,7 +52,7 @@ export const getMemberOnlineSources = ({
   return sources;
 };
 
-export const isMemberProblematic = (member: GuildMember) => {
+const isMemberProblematic = (member: GuildMember) => {
   const presentation = getMemberDiscordSyncPresentation(member);
 
   return (
@@ -73,6 +78,9 @@ export const getMemberAccessState = ({
   if (isMemberProblematic(member)) {
     return "problem";
   }
+
+  if (getMemberDiscordSyncPresentation(member).copyKey === "noHistory")
+    return "unknown";
 
   if (isOnline) {
     return "online";

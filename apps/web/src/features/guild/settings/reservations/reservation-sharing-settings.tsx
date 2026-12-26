@@ -1,3 +1,4 @@
+import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { CreateButton } from "@/components/common/create-button";
 import { CopyLinkField } from "@/components/common/copy-link-field";
@@ -46,6 +47,7 @@ export function ReservationSharingSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const guildId = useGuildId() ?? "";
+  const isMobile = useIsMobile();
 
   const [createdInvitation, setCreatedInvitation] =
     useState<CreatedInvitation | null>(null);
@@ -103,6 +105,7 @@ export function ReservationSharingSettings() {
       trailing={
         <CreateButton
           size="sm"
+          iconOnly={isMobile}
           loading={createMutation.isPending}
           onClick={() => createMutation.mutate({ pathParams: { guildId } })}
         >

@@ -95,10 +95,10 @@ export const MapTemplateForm = (
                       {maps.map((map: MapTemplateResponseDtoMapsItem) => (
                         <div
                           key={map.id}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 rounded border border-primary/20 max-w-[calc(50%-3px)]"
+                          className="inline-flex items-center gap-1.5 px-2 py-1.5 bg-muted rounded-md max-w-full"
                         >
-                          <MapPin className="w-3 h-3 text-primary shrink-0" />
-                          <span className="text-xs font-medium text-primary truncate">
+                          <MapPin className="size-3 text-muted-foreground shrink-0" />
+                          <span className="text-xs font-medium min-w-0 wrap-anywhere">
                             {map.name}
                           </span>
                           <button

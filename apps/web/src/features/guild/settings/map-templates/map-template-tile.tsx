@@ -4,6 +4,7 @@ import {
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { MapTemplateResponseDto } from "@lootlog/client/main";
@@ -40,17 +41,21 @@ export const MapTemplateTile = ({
           <CollapsibleTrigger
             className={cn(getListTileLinkClassName(true), "text-left")}
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <span
+              data-slot="workspace-tile-icon"
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+            >
               <ChevronRight
+                data-slot="settings-icon"
                 aria-hidden
                 className={cn(
-                  "size-4 text-muted-foreground transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
+                  "size-4 transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
                   isExpanded && "rotate-90",
                 )}
               />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="truncate text-sm font-semibold">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className={WORKSPACE_LIST_TITLE_CLASS}>
                 {template.name}
               </span>
               <MetaItem icon={MapPin}>
@@ -107,10 +112,13 @@ export const MapTemplateTile = ({
             {template.maps.map((map) => (
               <li
                 key={map.id}
-                className="inline-flex items-center gap-1.5 rounded bg-primary/10 px-2 py-1 text-xs text-primary"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs"
               >
-                <MapPin className="size-3" aria-hidden />
-                {map.name}
+                <MapPin
+                  className="size-3 shrink-0 text-muted-foreground"
+                  aria-hidden
+                />
+                <span className="min-w-0 wrap-anywhere">{map.name}</span>
                 <span className="text-muted-foreground">({map.id})</span>
               </li>
             ))}

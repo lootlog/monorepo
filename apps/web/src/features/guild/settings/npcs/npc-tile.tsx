@@ -8,7 +8,7 @@ import {
 import type { LootlogConfigNpcResponseDto as LootlogConfigNpc } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Gem, Skull } from "lucide-react";
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 import { useTranslation } from "react-i18next";
 import { NPC_RARITY_CONFIG } from "./npc-rarity-config";
 import { NpcRarityMarks } from "./npc-rarity-marks";
@@ -37,15 +37,14 @@ export const NpcTile = ({ guildId, npc }: NpcTileProps) => {
         )}
       >
         <SettingsTileContent
-          icon={Skull}
-          title={t(`npcType.${npc.npcType}`)}
+          title={<NpcTypeLabel type={npc.npcType} />}
           marks={
             <span className="flex shrink-0 items-center gap-1">
               <NpcRarityMarks rarities={enabledRarities} side="top" />
             </span>
           }
         >
-          <MetaItem icon={Gem}>
+          <MetaItem className="whitespace-normal leading-5">
             {enabledRarities.length > 0
               ? t("settings.npcs.rarityCountCompact", {
                   count: enabledRarities.length,
