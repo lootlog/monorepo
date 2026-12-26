@@ -3,7 +3,11 @@ import type { GuildKillStatsResponseDtoTimeline } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { ChartSection } from "@/components/common/chart-section";
 import { KillAnalyticsTrend } from "@/components/common/kill-analytics/kill-analytics-trend";
-import { formatStatisticsDate } from "@/components/common/kill-analytics/format-statistics-date";
+import { maxBy } from "es-toolkit";
+import {
+  formatStatisticsDate,
+  formatStatisticsDateHour,
+} from "@/components/common/kill-analytics/format-statistics-date";
 import { formatNumber } from "@lootlog/domain/locale";
 
 type KillStatsTimelineProps = {
@@ -24,29 +28,50 @@ export const KillStatsTimeline = ({
 
   if (!data) return null;
 
-  if (data.points.every((point) => point.kills === 0)) {
+  const best = maxBy(data.points, (point) => point.kills);
+
+  if (!best || !best.kills) {
     return (
-      <ChartSection title={title} emptyMessage={t("statistics.noData")}>
+      <ChartSection
+        title={title}
+        emptyMessage={
+          data.untimedKills > 0
+            ? t("kills.timeline.unavailable")
+            : t("statistics.noData")
+        }
+      >
         {null}
       </ChartSection>
     );
   }
 
+  const details = [
+    t("kills.timeline.peak", {
+      date:
+        data.unit === "hour"
+          ? formatStatisticsDateHour(best.date)
+          : formatStatisticsDate(best.date),
+      kills: formatNumber(best.kills),
+    }),
+  ];
+
   const firstDate = data.points[0]?.date;
 
-  const description =
-    data.untimedKills > 0 && firstDate
-      ? t("kills.timeline.untimed", {
-          date: formatStatisticsDate(firstDate),
-          kills: formatNumber(data.untimedKills),
-        })
-      : undefined;
+  if (data.untimedKills > 0 && firstDate) {
+    details.push(
+      t("kills.timeline.untimed", {
+        date: formatStatisticsDate(firstDate),
+        kills: formatNumber(data.untimedKills),
+      }),
+    );
+  }
 
   return (
     <KillAnalyticsTrend
       title={title}
-      description={description}
+      description={details.join(" ")}
       granularity={data.unit}
+      peakKills={best.kills}
       data={data.points}
     />
   );

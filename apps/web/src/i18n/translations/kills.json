@@ -21,14 +21,20 @@
     "top": "Top {{count}}"
   },
   "memberRanking": {
-    "title": "Ranking członków · {{type}}",
+    "title": "Gracze · {{type}}",
     "position": "#",
     "member": "Członek",
     "totalKills": "Łącznie",
     "noData": "Nikt jeszcze niczego nie ubił",
     "filteredNoData": "Brak pasujących członków",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej członków.",
-    "viewAll": "Cały ranking"
+    "viewAll": "Cały ranking",
+    "participants": "Osoby z udziałem w biciach: {{count}}",
+    "tie": "Masz ten sam wynik",
+    "gap_one": "Do remisu brakuje Ci {{value}} bicia",
+    "gap_few": "Do remisu brakuje Ci {{value}} bić",
+    "gap_many": "Do remisu brakuje Ci {{value}} bić",
+    "gap_other": "Do remisu brakuje Ci {{value}} bicia"
   },
   "home": {
     "filters": {
@@ -45,7 +51,7 @@
     "total": "Łącznie: {{count}}"
   },
   "topNpcs": {
-    "title": "Ranking potworów · {{type}}",
+    "title": "Potwory · {{type}}",
     "noData": "Brak ubitych potworów",
     "filteredNoData": "Brak pasujących potworów",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej potworów.",
@@ -100,30 +106,12 @@
   },
   "level": "Poziom {{level}}",
   "timeline": {
-    "untimed": "Historia godzinowa zaczyna się {{date}}. Wcześniejszych bić ({{kills}}) nie ma na wykresie ani w rekordach."
+    "peak": "Wszystkie typy · Najwięcej bić {{date}} ({{kills}})",
+    "untimed": "Historia godzinowa zaczyna się {{date}}. Wykres pomija wcześniejsze bicia ({{kills}}).",
+    "unavailable": "Zapisane bicia nie mają daty. Nie można ich pokazać na wykresie."
   },
   "records": {
-    "title": "Rekordy",
-    "bestDay": "Najlepszy dzień",
-    "bestHour": "Najlepsza godzina",
-    "streak": "Passa",
-    "streakDays": "najdłuższa seria dni z biciami",
-    "streakHours": "najdłuższa seria godzin z biciami",
-    "hours": "{{count}} godz.",
-    "kills_one": "{{count}} bicie",
-    "kills_few": "{{count}} bicia",
-    "kills_many": "{{count}} bić",
-    "kills_other": "{{count}} bicia",
-    "peakDetail_one": "{{count}} bicie w tej godzinie",
-    "peakDetail_few": "{{count}} bicia w tej godzinie",
-    "peakDetail_many": "{{count}} bić w tej godzinie",
-    "peakDetail_other": "{{count}} bicia w tej godzinie",
-    "shift": {
-      "night": "Nocna zmiana",
-      "morning": "Poranna zmiana",
-      "afternoon": "Popołudniowa zmiana",
-      "evening": "Wieczorna zmiana"
-    }
+    "streak": "Passa"
   },
   "activity": {
     "summary": "Najaktywniejszy dzień: {{weekday}} · najaktywniejsza godzina: {{hour}} · czas polski"

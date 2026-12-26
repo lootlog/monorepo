@@ -50,7 +50,11 @@ const SORT_COLUMNS: readonly StatisticsSortColumn[] = [
   ["caught", `${STATS_TABLE_COUNT_COLUMN_ID}:caught`],
 ];
 
-export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
+export function StatisticsMonsters({
+  data,
+  search,
+  canCompare,
+}: StatisticsTabProps) {
   const { t } = useTranslation();
   const matches = statisticsMatcher(search.q);
   const navigate = useNavigate({ from: "/@me/statistics" });
@@ -78,7 +82,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
 
   const sortValue = {
     kills: (npc: Npc) => npc.totalKills,
-    change: (npc: Npc) => npc.deltaKills,
+    change: (npc: Npc) => (canCompare ? npc.deltaKills : 0),
     legends: (npc: Npc) => drops(npc)?.legends ?? 0,
     caught: (npc: Npc) => drops(npc)?.caught ?? 0,
   } satisfies Record<StatisticsSortValue["field"], (npc: Npc) => number>;
@@ -142,7 +146,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
       cell: ({ row: { original: npc } }) => (
         <StatisticsDelta
           className="justify-end"
-          delta={npc.deltaKills}
+          delta={canCompare ? npc.deltaKills : null}
           percent={npc.deltaPercent}
         />
       ),
@@ -255,7 +259,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
                 </span>
                 <StatisticsDelta
                   className="text-xs"
-                  delta={npc.deltaKills}
+                  delta={canCompare ? npc.deltaKills : null}
                   percent={npc.deltaPercent}
                 />
               </span>

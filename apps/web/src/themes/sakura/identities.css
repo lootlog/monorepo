@@ -110,14 +110,14 @@
     --kill-divider: var(--popup-rim);
     --kill-rows: 4;
     @container (20rem <= width < 43rem) {
-      &[data-selectable] > button::before {
+      & > button::before {
         position: absolute;
         left: 0.5rem;
         --crest-size: 1.5rem;
       }
     }
     @container (20rem <= width < 23rem) {
-      &[data-selectable] > button::before {
+      & > button::before {
         content: none;
       }
     }

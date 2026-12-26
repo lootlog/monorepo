@@ -18,7 +18,8 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
     { query: { staleTime: 60_000 } },
   );
 
-  const weeks = activity.data && summarizeWeeks(activity.data.daily);
+  const weeks =
+    !activity.isError && activity.data && summarizeWeeks(activity.data.daily);
 
   const totals =
     weeks && weeks.currentKills !== null && weeks.previousKills !== null
@@ -34,9 +35,11 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
       description={
         totals
           ? t("statistics.weeksSummary", { count: totals.current })
-          : weeks
-            ? t("statistics.weeksIncomplete")
-            : undefined
+          : weeks && weeks.isMonday
+            ? t("statistics.weeksMonday")
+            : weeks
+              ? t("statistics.weeksIncomplete")
+              : undefined
       }
       actions={
         totals && (

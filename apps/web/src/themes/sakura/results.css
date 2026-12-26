@@ -1,4 +1,5 @@
 :root[data-theme="sakura"] {
+  --kill-peak: var(--sakura-lantern);
   --sakura-drift: url("./drifting-petals.svg");
   [data-slot="results-pagination"]::before {
     content: "";

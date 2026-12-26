@@ -1,7 +1,6 @@
 import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Clock, Gauge, Swords } from "lucide-react";
-import { formatStatisticsWeekdayDate } from "@/components/common/kill-analytics/format-statistics-date";
+import { CalendarClock, Clock, Swords } from "lucide-react";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { EMPTY_VALUE } from "@/constants/empty-value";
@@ -35,7 +34,7 @@ export function StatisticsPlayTimeTiles({
       : EMPTY_VALUE;
 
   return (
-    <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+    <StatsTileGrid className="sm:grid-cols-3">
       <StatsTile
         icon={Clock}
         label={t("statistics.onlineTotal")}
@@ -46,7 +45,11 @@ export function StatisticsPlayTimeTiles({
         icon={CalendarClock}
         label={t("statistics.onlinePerDay")}
         value={show(playTime.averageSeconds)}
-        detail={t("statistics.playedDays", { count: playTime.playedDays })}
+        detail={
+          available && playTime.totalSeconds !== null
+            ? t("statistics.playedDays", { count: playTime.playedDays })
+            : t("statistics.unknown")
+        }
       />
       <StatsTile
         icon={Swords}
@@ -59,17 +62,7 @@ export function StatisticsPlayTimeTiles({
         detail={
           characterSelected
             ? t("statistics.killsPerHourNoCharacter")
-            : world
-              ? upperFirst(world)
-              : t("statistics.killsPerHourDetail")
-        }
-      />
-      <StatsTile
-        icon={Gauge}
-        label={t("statistics.longestOnline")}
-        value={show(playTime.longest?.seconds)}
-        detail={
-          playTime.longest && formatStatisticsWeekdayDate(playTime.longest.date)
+            : t("statistics.killsPerHourDetail")
         }
       />
     </StatsTileGrid>

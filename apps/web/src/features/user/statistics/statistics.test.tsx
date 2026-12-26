@@ -9,6 +9,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import {
   createMemoryHistory,
@@ -199,33 +200,33 @@ it("restores URL filters, keeps them while changing tabs, narrows only the monst
   );
 });
 
-it("does not present unavailable dated history as zero kills", async () => {
-  const response: UserKillAnalyticsResponseDto = {
-    meta: {
-      characterId: null,
-      trackedSince: null,
-      endDate: "2026-09-06",
-      coverage: "unavailable",
-    },
-    overview: {
-      totalKills: 0,
-      averagePerDay: null,
-      currentStreak: 0,
-      longestStreak: 0,
-    },
-    daily: [],
-    hourlyWeekday: [],
-    types: [],
-    npcs: [],
-    worlds: [],
-    records: { bestDay: null },
-    comparison: {
-      deltaKills: 0,
-      deltaPercent: null,
-    },
-  };
+const emptyAnalytics: UserKillAnalyticsResponseDto = {
+  meta: {
+    characterId: null,
+    trackedSince: null,
+    endDate: "2026-09-06",
+    coverage: "unavailable",
+  },
+  overview: {
+    totalKills: 0,
+    averagePerDay: null,
+    currentStreak: 0,
+    longestStreak: 0,
+  },
+  daily: [],
+  hourlyWeekday: [],
+  types: [],
+  npcs: [],
+  worlds: [],
+  records: { bestDay: null },
+  comparison: {
+    deltaKills: 0,
+    deltaPercent: null,
+  },
+};
 
-  renderStatistics("/@me/statistics", response);
+it("does not present unavailable dated history as zero kills", async () => {
+  renderStatistics("/@me/statistics", emptyAnalytics);
   await screen.findByRole("heading", { level: 1, name: "Statystyki" });
   expect(await screen.findByText("Brak danych")).toBeTruthy();
   expect(
@@ -238,6 +239,7 @@ it("does not present unavailable dated history as zero kills", async () => {
 
 it("narrows to a character on its world, says when its history starts, and drops it for another world", async () => {
   const response: UserKillAnalyticsResponseDto = {
+    ...emptyAnalytics,
     meta: {
       characterId: "7",
       trackedSince: "2026-09-01T10:00:00Z",
@@ -250,12 +252,6 @@ it("narrows to a character on its world, says when its history starts, and drops
       currentStreak: 0,
       longestStreak: 1,
     },
-    daily: [],
-    hourlyWeekday: [],
-    types: [],
-    npcs: [],
-    worlds: [],
-    records: { bestDay: null },
     comparison: {
       deltaKills: 3,
       deltaPercent: null,
@@ -348,3 +344,75 @@ it("sorts a ranking from the filter panel of a narrow page, keeping the sort in 
     }),
   );
 });
+
+it.each([
+  ["2026-08-23T22:00:00Z", "complete", "7", true],
+  ["2026-08-23T23:00:00Z", "complete", "7", false],
+  ["2026-08-22T11:00:00Z", "partial", null, true],
+  [null, "partial", null, false],
+] as const)(
+  "only highlights the biggest gain when both periods have history starting at %s",
+  async (trackedSince, coverage, characterId, complete) => {
+    const npc = {
+      world: "tempest",
+      npcType: "HERO",
+      npcLvl: 80,
+      npcProf: null,
+      npcIcon: null,
+    };
+
+    const url = "/@me/statistics?days=7&world=tempest";
+
+    renderStatistics(characterId ? url + "&characterId=7" : url, {
+      ...emptyAnalytics,
+      meta: {
+        characterId,
+        coverage,
+        trackedSince,
+        endDate: "2026-09-06",
+      },
+      overview: { ...emptyAnalytics.overview, totalKills: 145 },
+      comparison: { deltaKills: 24, deltaPercent: 20 },
+      npcs: [
+        {
+          ...npc,
+          npcId: 1,
+          npcName: "A",
+          totalKills: 100,
+          deltaKills: 6,
+          deltaPercent: 6.4,
+        },
+        {
+          ...npc,
+          npcId: 2,
+          npcName: "B",
+          totalKills: 41,
+          deltaKills: 15,
+          deltaPercent: 60,
+        },
+        {
+          ...npc,
+          npcId: 3,
+          npcName: "C",
+          totalKills: 4,
+          deltaKills: 3,
+          deltaPercent: 300,
+        },
+      ],
+    });
+    await screen.findByText("B");
+
+    const gains = screen
+      .getAllByRole("listitem")
+      .filter((row) => within(row).queryByText(/^\+\d+$/));
+
+    expect(gains).toHaveLength(complete ? 1 : 0);
+
+    for (const row of gains) {
+      expect(within(row).getByText("B")).toBeTruthy();
+      expect(within(row).getByText("+15")).toBeTruthy();
+    }
+
+    expect(Boolean(screen.queryByText("+24"))).toBe(complete);
+  },
+);

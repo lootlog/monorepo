@@ -1,20 +1,10 @@
-import { npcTileData } from "@/components/tiles/npc-tile-data";
-import { maxBy, upperFirst } from "es-toolkit";
-import { Crown, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
-import { BandSection } from "@lootlog/ui/components/band-section";
-import { StatsTile } from "@lootlog/ui/components/stats-tile";
-import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
-import { getKillShift } from "@/components/common/kill-analytics/kill-shift";
 import { KillAnalyticsTrend } from "@/components/common/kill-analytics/kill-analytics-trend";
-import {
-  formatIsoWeekday,
-  formatStatisticsWeekdayDate,
-} from "@/components/common/kill-analytics/format-statistics-date";
-import { NpcTile } from "@/components/tiles/npc-tile";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
-import { useNavigate } from "@tanstack/react-router";
+import { upperFirst } from "es-toolkit";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { StatisticsTabProps } from "./statistics-content";
 import { toNpcType } from "./statistics-search";
 import { StatisticsDelta } from "./statistics-delta";
@@ -22,30 +12,55 @@ import { StatisticsTopNpcs } from "./statistics-top-npcs";
 import { StatisticsTopLegends } from "./statistics-top-legends";
 import { StatisticsWorldsSection } from "./statistics-worlds-section";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
-import { formatNumber } from "@lootlog/domain/locale";
 
-export function StatisticsOverview({ data, search }: StatisticsTabProps) {
+export function StatisticsOverview({
+  data,
+  search,
+  canCompare,
+}: StatisticsTabProps) {
   const { t } = useTranslation();
   const navigate = useNavigate({ from: "/@me/statistics" });
   const { overview, comparison } = data;
-  const favourite = data.npcs[0];
-  const bestDay = data.records.bestDay;
-  const peak = maxBy(data.hourlyWeekday, (cell) => cell.kills);
+  const worlds = data.worlds.filter((world) => world.totalKills > 0);
 
-  const hasRecords = favourite && bestDay && peak && peak.kills > 0;
-  const shift = getKillShift(peak?.hour ?? 0);
+  const singleWorld =
+    worlds.length === 1 && !search.world ? worlds[0] : undefined;
 
   return (
     <>
       <KillStatsOverview
         total={overview.totalKills}
         totalDetail={
-          <span className="flex flex-wrap items-center gap-1">
-            <StatisticsDelta
-              delta={comparison.deltaKills}
-              percent={comparison.deltaPercent}
-            />
-            {t("statistics.versusPrevious", { days: search.days })}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            {singleWorld && (
+              <ChevronLink
+                className="h-6"
+                render=<Link
+                  to="/@me/statistics"
+                  search={{ ...search, world: singleWorld.world }}
+                />
+              >
+                {upperFirst(singleWorld.world)}
+                {canCompare &&
+                  singleWorld.deltaKills !== comparison.deltaKills && (
+                    <StatisticsDelta
+                      delta={singleWorld.deltaKills}
+                      percent={singleWorld.deltaPercent}
+                    />
+                  )}
+              </ChevronLink>
+            )}
+            {canCompare ? (
+              <>
+                <StatisticsDelta
+                  delta={comparison.deltaKills}
+                  percent={comparison.deltaPercent}
+                />
+                {t("statistics.versusPrevious", { days: search.days })}
+              </>
+            ) : (
+              t("statistics.comparisonUnavailable")
+            )}
           </span>
         }
         types={TRACKABLE_NPC_TYPES.flatMap((type) => {
@@ -64,55 +79,26 @@ export function StatisticsOverview({ data, search }: StatisticsTabProps) {
           })
         }
       />
-      {hasRecords && (
-        <BandSection
-          id="statistics-records"
-          title={t("kills.records.title")}
-          tiled
-        >
-          <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
-            <StatsTile
-              media={
-                favourite.npcIcon ? (
-                  <span className="w-10 shrink-0">
-                    <NpcTile npc={npcTileData(favourite)} />
-                  </span>
-                ) : undefined
-              }
-              icon={Crown}
-              label={t("statistics.favouriteNpc")}
-              value={favourite.npcName}
-              detail={`${t("statistics.count", { count: favourite.totalKills })} · ${upperFirst(favourite.world)}`}
-            />
-            <StatsTile
-              icon={Crown}
-              label={t("kills.records.bestDay")}
-              value={formatNumber(bestDay.kills)}
-              detail={formatStatisticsWeekdayDate(bestDay.startDate)}
-            />
-            <StatsTile
-              icon={Zap}
-              label={t("kills.records.streak")}
-              value={t("statistics.days", { count: overview.currentStreak })}
-              detail={t("statistics.longestStreakDetail", {
-                count: overview.longestStreak,
-              })}
-            />
-            <StatsTile
-              icon={shift.icon}
-              label={t(`kills.records.shift.${shift.key}`)}
-              value={`${formatIsoWeekday(peak.weekday, true)} ${peak.hour}:00`}
-              detail={t("kills.records.peakDetail", { count: peak.kills })}
-            />
-          </StatsTileGrid>
-        </BandSection>
-      )}
-      <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
+      <StatsSectionColumns
+        className={
+          worlds.length > 1 ? "xl:grid-cols-3 xl:*:first:col-span-2" : undefined
+        }
+      >
         <KillAnalyticsTrend title={t("statistics.daily")} data={data.daily} />
-        <StatisticsWorldsSection worlds={data.worlds} search={search} />
+        {worlds.length > 1 && (
+          <StatisticsWorldsSection
+            canCompare={canCompare}
+            worlds={worlds}
+            search={search}
+          />
+        )}
       </StatsSectionColumns>
       <StatsSectionColumns fill className="xl:grid-cols-2">
-        <StatisticsTopNpcs npcs={data.npcs} search={search} />
+        <StatisticsTopNpcs
+          canCompare={canCompare}
+          npcs={data.npcs}
+          search={search}
+        />
         <StatisticsTopLegends search={search} />
       </StatsSectionColumns>
     </>

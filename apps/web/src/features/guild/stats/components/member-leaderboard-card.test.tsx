@@ -10,7 +10,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemberLeaderboardCard } from "./member-leaderboard-card";
 
-await initializeTestTranslations();
+await initializeTestTranslations({
+  "kills.memberRanking.participants": "members={{count}}",
+  "kills.memberRanking.gap": "gap={{value}}",
+  "kills.memberRanking.tie": "tie",
+});
 
 const wrapper = await createOrganizationTestWrapper();
 
@@ -19,6 +23,7 @@ const VIEWER_DISCORD_ID = "discord-viewer";
 const createMember = (
   place: number,
   memberUserId = `discord-${place}`,
+  participations = 100 - place,
 ): GuildKillStatsResponseDtoMemberRankingItem => ({
   member: {
     id: place,
@@ -26,11 +31,11 @@ const createMember = (
     avatar: null,
     userId: memberUserId,
   },
-  totalParticipations: 100 - place,
-  participationsByType: { TITAN: 100 - place },
+  totalParticipations: participations,
+  participationsByType: { TITAN: participations },
 });
 
-const renderLeaderboard = (viewerPlace: number) => {
+const renderLeaderboard = (viewerPlace: number, tied = false) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -72,8 +77,11 @@ const renderLeaderboard = (viewerPlace: number) => {
     createMember(
       index + 1,
       index + 1 === viewerPlace ? VIEWER_DISCORD_ID : undefined,
+      tied && index + 1 === viewerPlace ? 97 : undefined,
     ),
   );
+
+  members.push({ ...createMember(15), participationsByType: { HERO: 80 } });
 
   render(
     <QueryClientProvider client={queryClient}>
@@ -105,6 +113,8 @@ describe("MemberLeaderboardCard", () => {
   it("puts the viewer's own place in the last row when it falls outside the leaders", () => {
     const rows = renderLeaderboard(12);
 
+    expect(screen.getByText("members=14")).toBeDefined();
+    expect(rows[2]?.textContent).toContain("gap=9");
     const ownRow = rows[9];
 
     expect(rows).toHaveLength(10);
@@ -112,6 +122,11 @@ describe("MemberLeaderboardCard", () => {
     expect(ownRow?.textContent).toMatch(/^12/);
     expect(ownRow?.textContent).toContain("Member 12");
     expect(ownRow?.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("reports a shared podium score when the viewer sorts fourth on a tie", () => {
+    const rows = renderLeaderboard(4, true);
+    expect(rows[2]?.textContent).toContain("tie");
   });
 
   it("does not repeat the viewer's place when they are among the leaders", () => {

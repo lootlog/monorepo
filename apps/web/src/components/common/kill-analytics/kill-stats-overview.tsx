@@ -50,7 +50,6 @@ export const KillStatsOverview = ({
         <div
           role="group"
           data-slot="kill-types"
-          data-selectable={selectedType !== undefined || undefined}
           aria-label={t(
             selectedType
               ? "kills.overview.chooseRanking"

@@ -25,7 +25,8 @@ import type {
   NpcKillersResponseDtoKillersItem,
 } from "@lootlog/client/main";
 import { formatLevel } from "@lootlog/domain/profession";
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { memberStatsLink, npcStatsLink } from "../utils/stats-detail-links";
+import { Link } from "@tanstack/react-router";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import type { StatsSettings } from "../hooks/use-stats-settings";
@@ -74,28 +75,21 @@ export function StatsRankingList(props: StatsRankingListProps) {
   ];
 
   const detailColumns = sortColumns.filter(([type]) => type !== field);
-  const period = settings.period === "all" ? undefined : settings.period;
 
   const rows =
     props.kind === "members"
       ? props.entries.map((entry) => {
           const { member, rank } = entry;
 
-          const link: LinkProps = {
-            to: "/$guildId/stats/members/$memberId",
-            params: { guildId, memberId: String(member.id) },
-            search: {
-              period,
-              npcType: field === "total" ? undefined : field,
-              minLvl: settings.minLvl || undefined,
-              maxLvl: settings.maxLvl || undefined,
-            },
-          };
-
           return {
             id: member.id,
             rank,
-            link,
+            link: memberStatsLink(
+              guildId,
+              member.id,
+              settings,
+              field === "total" ? undefined : field,
+            ),
             name: member.name,
             viewer: isViewer(member.userId),
             title: (
@@ -119,12 +113,6 @@ export function StatsRankingList(props: StatsRankingListProps) {
           };
         })
       : props.entries.map((npc, index) => {
-          const link: LinkProps = {
-            to: "/$guildId/stats/npcs/$npcId",
-            params: { guildId, npcId: String(npc.npcId) },
-            search: { period },
-          };
-
           const level = t("kills.level", {
             level: formatLevel(
               npc.npcLvl,
@@ -135,7 +123,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
           return {
             id: npc.npcId,
             rank: props.offset + index + 1,
-            link,
+            link: npcStatsLink(guildId, npc.npcId, settings.period),
             name: npc.npcName,
             viewer: false,
             title: (

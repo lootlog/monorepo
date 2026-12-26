@@ -10,6 +10,7 @@ type KillRankingProps = {
   target: "ranking" | "npcs";
   isLoading?: boolean;
   hasActiveFilters: boolean;
+  participants?: number;
   viewerRank?: number;
   children: ReactNode[];
 };
@@ -21,6 +22,7 @@ export function KillRanking({
   isLoading,
   hasActiveFilters,
   viewerRank,
+  participants,
   children,
 }: KillRankingProps) {
   const { t } = useTranslation();
@@ -32,6 +34,16 @@ export function KillRanking({
   return (
     <LeaderboardPreview
       title={title}
+      count={
+        participants ? (
+          <>
+            <span aria-hidden>{participants}</span>
+            <span className="sr-only">
+              {t("kills.memberRanking.participants", { count: participants })}
+            </span>
+          </>
+        ) : undefined
+      }
       isLoading={isLoading}
       viewerRank={viewerRank}
       emptyScene={members ? "ranking" : "hunt"}

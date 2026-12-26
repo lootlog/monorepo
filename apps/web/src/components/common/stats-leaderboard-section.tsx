@@ -13,6 +13,7 @@ export const LEADERBOARD_SIZE = 10;
 
 type StatsLeaderboardSectionProps = {
   title: string;
+  count?: ReactNode;
   description?: string;
   actions?: ReactNode;
   isLoading?: boolean;
@@ -24,6 +25,7 @@ type StatsLeaderboardSectionProps = {
 
 export const StatsLeaderboardSection = ({
   title,
+  count,
   description,
   actions,
   isLoading = false,
@@ -35,6 +37,7 @@ export const StatsLeaderboardSection = ({
   <BandSection
     id={useId()}
     title={title}
+    count={count}
     description={description}
     trailing={actions}
     tiled

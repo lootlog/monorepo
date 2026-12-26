@@ -1,3 +1,4 @@
+import { npcStatsLink } from "../utils/stats-detail-links";
 import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import type { KilledNpcType } from "@/constants/npc";
@@ -76,10 +77,7 @@ export const TopNpcsCard = ({
           title={npc.npcName}
           subtitle={t("kills.level", { level: formatLevel(npc.npcLvl) })}
           value={npc.uniqueKills}
-          link={{
-            to: "/$guildId/stats/npcs/$npcId",
-            params: { guildId, npcId: String(npc.npcId) },
-          }}
+          link={npcStatsLink(guildId, npc.npcId, period)}
         />
       ))}
     </KillRanking>

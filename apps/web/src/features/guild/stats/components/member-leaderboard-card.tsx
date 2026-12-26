@@ -1,3 +1,8 @@
+import { memberStatsLink } from "../utils/stats-detail-links";
+import type { StatsSettings } from "../hooks/use-stats-settings";
+import { PREVIEW_SIZE } from "@/components/common/leaderboard-preview";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@lootlog/domain/locale";
 import { rankMembers } from "../utils/filter-ranked-members";
 import type { KilledNpcType } from "@/constants/npc";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
@@ -9,6 +14,7 @@ import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 
 type MemberLeaderboardCardProps = {
+  settings?: StatsSettings;
   data?: GuildKillStatsResponseDtoMemberRankingItem[];
   npcType: KilledNpcType;
   isLoading?: boolean;
@@ -18,11 +24,13 @@ type MemberLeaderboardCardProps = {
 
 export const MemberLeaderboardCard = ({
   data,
+  settings,
   npcType,
   isLoading,
   guildId,
   hasActiveFilters = false,
 }: MemberLeaderboardCardProps) => {
+  const { t } = useTranslation();
   const isViewer = useIsViewer();
 
   const ranked = rankMembers(data ?? [], "", {
@@ -32,6 +40,14 @@ export const MemberLeaderboardCard = ({
 
   const ownIndex = ranked.findIndex((member) => isViewer(member.member.userId));
   const ownMember = ranked[ownIndex];
+  const third = ranked[PREVIEW_SIZE - 1];
+
+  const gap =
+    third && ownMember && ownMember.rank > PREVIEW_SIZE
+      ? (third.participationsByType[npcType] ?? 0) -
+        (ownMember.participationsByType[npcType] ?? 0)
+      : undefined;
+
   const leaders = ranked.slice(0, LEADERBOARD_SIZE);
 
   if (ownMember && ownIndex >= LEADERBOARD_SIZE)
@@ -49,12 +65,19 @@ export const MemberLeaderboardCard = ({
           nameClassName="leading-tight"
         />
       }
+      subtitle={
+        member === third && gap !== undefined
+          ? gap === 0
+            ? t("kills.memberRanking.tie")
+            : t("kills.memberRanking.gap", {
+                value: formatNumber(gap),
+                count: gap,
+              })
+          : undefined
+      }
       value={member.participationsByType[npcType] ?? 0}
       isViewer={isViewer(member.member.userId)}
-      link={{
-        to: "/$guildId/stats/members/$memberId",
-        params: { guildId, memberId: String(member.member.id) },
-      }}
+      link={memberStatsLink(guildId, member.member.id, settings, npcType)}
     />
   );
 
@@ -66,7 +89,8 @@ export const MemberLeaderboardCard = ({
       target="ranking"
       isLoading={isLoading}
       hasActiveFilters={hasActiveFilters}
-      viewerRank={ownIndex + 1}
+      participants={ranked.length}
+      viewerRank={ownMember?.rank}
     >
       {leaders.map(renderRow)}
     </KillRanking>

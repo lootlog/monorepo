@@ -1,5 +1,6 @@
 import { npcTileData } from "@/components/tiles/npc-tile-data";
-import { upperFirst } from "es-toolkit";
+import { StatisticsDelta } from "./statistics-delta";
+import { maxBy, upperFirst } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { formatLevel } from "@lootlog/domain/profession";
@@ -13,12 +14,18 @@ import type { StatisticsSearch } from "./statistics-search";
 export const STATISTICS_PREVIEW_SIZE = 5;
 
 type StatisticsTopNpcsProps = {
+  canCompare: boolean;
   npcs: UserKillAnalyticsResponseDto["npcs"];
   search: StatisticsSearch;
 };
 
-export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
+export function StatisticsTopNpcs({
+  npcs,
+  search,
+  canCompare,
+}: StatisticsTopNpcsProps) {
   const { t } = useTranslation();
+  const growth = canCompare ? maxBy(npcs, (npc) => npc.deltaKills) : undefined;
 
   return (
     <StatsLeaderboardSection
@@ -43,7 +50,21 @@ export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
           media={
             npc.npcIcon && <StatsLeaderboardNpcMedia npc={npcTileData(npc)} />
           }
-          title={npc.npcName}
+          title={
+            <span className="flex items-center gap-2">
+              <span className="truncate">{npc.npcName}</span>
+              {npc === growth && npc.deltaKills > 0 && (
+                <span className="shrink-0" title={t("statistics.topGrowth")}>
+                  <span className="sr-only">{t("statistics.topGrowth")} </span>
+                  <StatisticsDelta
+                    delta={npc.deltaKills}
+                    percent={null}
+                    className="text-xs text-signal-ready"
+                  />
+                </span>
+              )}
+            </span>
+          }
           subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })} · ${upperFirst(npc.world)}`}
           value={npc.totalKills}
         />

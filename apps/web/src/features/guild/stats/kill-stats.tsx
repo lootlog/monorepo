@@ -14,7 +14,6 @@ import {
 } from "@/features/kills/components/kill-stats-filters";
 import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
-import { KillStatsRecords } from "./components/kill-stats-records";
 import { KillStatsTimeline } from "./components/kill-stats-timeline";
 import { MemberLeaderboardCard } from "./components/member-leaderboard-card";
 import { TopNpcsCard } from "./components/top-npcs-card";
@@ -76,6 +75,7 @@ export const KillStats = () => {
 
       <div className="ranking-previews kill-rankings">
         <MemberLeaderboardCard
+          settings={settings}
           data={data?.memberRanking}
           npcType={npcType}
           isLoading={isLoading}
@@ -93,10 +93,6 @@ export const KillStats = () => {
       </div>
 
       <KillStatsTimeline data={data?.timeline} isLoading={isLoading} />
-
-      {data && data.hourlyWeekday.length > 0 && (
-        <KillStatsRecords data={data} />
-      )}
     </>
   );
 

@@ -44,6 +44,7 @@ type KillAnalyticsTrendProps = {
   title: string;
   description?: string;
   data: KillAnalyticsTrendPoint[];
+  peakKills?: number;
   granularity?: "day" | "hour";
 };
 
@@ -51,6 +52,7 @@ export function KillAnalyticsTrend({
   title,
   description,
   data,
+  peakKills,
   granularity = "day",
 }: KillAnalyticsTrendProps) {
   const { t } = useTranslation();
@@ -61,6 +63,14 @@ export function KillAnalyticsTrend({
       : [formatStatisticsDate, formatStatisticsDay];
 
   const [view, setView] = useState<StatisticsView>("chart");
+
+  const chartData = peakKills
+    ? data.map((point) =>
+        point.kills === peakKills
+          ? { ...point, fill: "var(--kill-peak, var(--chart-2))" }
+          : point,
+      )
+    : data;
 
   const partialDates = new Set(
     data.flatMap((point) => (point.partial ? [point.date] : [])),
@@ -143,7 +153,7 @@ export function KillAnalyticsTrend({
             kills: { label: t("statistics.kills"), color: "var(--primary)" },
           }}
         >
-          <BarChart data={data} accessibilityLayer>
+          <BarChart data={chartData} accessibilityLayer>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"

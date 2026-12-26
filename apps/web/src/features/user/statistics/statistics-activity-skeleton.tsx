@@ -9,7 +9,7 @@ export function StatisticsActivitySkeleton() {
 
   return (
     <div role="status" aria-label={t("common.loading")}>
-      <StatisticsTilesSkeleton section="playTime" />
+      <StatisticsTilesSkeleton />
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <ChartSection title={t("statistics.onlineTitle")} isLoading>
           {null}

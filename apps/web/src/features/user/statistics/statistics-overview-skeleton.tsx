@@ -1,7 +1,5 @@
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { StatisticsTilesSkeleton } from "./statistics-tiles-skeleton";
 import { useTranslation } from "react-i18next";
-import { BandSection } from "@lootlog/ui/components/band-section";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { KillAnalyticsTrendSkeleton } from "@/components/common/kill-analytics/kill-analytics-trend-skeleton";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
@@ -22,13 +20,6 @@ export function StatisticsOverviewSkeleton() {
           type === "ELITE3" ? [] : [{ type, kills: 0 }],
         )}
       />
-      <BandSection
-        id="statistics-records-loading"
-        title={t("kills.records.title")}
-        tiled
-      >
-        <StatisticsTilesSkeleton section="records" />
-      </BandSection>
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <KillAnalyticsTrendSkeleton title={t("statistics.daily")} />
         <StatsLeaderboardSection
