@@ -106,7 +106,10 @@ export function ExpandableDataTable<TData extends Warrior>({
                     column={header.column}
                     align={headerIndex === 0 ? "start" : "end"}
                     showUnsortedIcon={false}
-                    className="px-1 py-1 leading-tight"
+                    className={cn(
+                      "px-1 py-1 leading-tight",
+                      headerIndex === 0 ? "ml-0" : "mr-0",
+                    )}
                   >
                     {flexRender(
                       header.column.columnDef.header,
