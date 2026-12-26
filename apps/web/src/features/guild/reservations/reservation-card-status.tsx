@@ -1,3 +1,4 @@
+import { CalendarClock } from "lucide-react";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { WORKSPACE_LIST_META_CLASS } from "@lootlog/ui/lib/list-tile";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -14,7 +15,8 @@ const authorIdentity = (author: ReservationAuthor) => ({
   fallback: { name: author.displayName, avatarUrl: author.avatarUrl },
   display: "name" as const,
   className: "relative z-[2]",
-  nameClassName: "text-xs font-normal whitespace-normal wrap-anywhere",
+  nameClassName:
+    "text-xs leading-5 font-normal whitespace-normal wrap-anywhere",
 });
 
 const formatTime = (timestamp: string) => timestampToDate(timestamp, "time");
@@ -40,13 +42,13 @@ export function ReservationCardStatus({
   }
 
   return (
-    <div className={cn("min-w-0 tabular-nums", WORKSPACE_LIST_META_CLASS)}>
-      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+    <div className={cn("contents tabular-nums", WORKSPACE_LIST_META_CLASS)}>
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 pl-5">
+        <span className="-ml-5 inline-flex items-center gap-1.5 font-medium text-foreground">
           <span
             aria-hidden
             className={cn(
-              "size-1.5 shrink-0 rounded-full",
+              "mx-1 size-1.5 shrink-0 rounded-full",
               currentReservation ? "bg-signal-alert" : "bg-signal-ready",
             )}
           />
@@ -57,11 +59,19 @@ export function ReservationCardStatus({
         )}
       </p>
       {nextReservation && (
-        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <span>{t("reservations.card.next")}</span>
-          <time dateTime={nextReservation.startsAt}>
-            {timestampToDate(nextReservation.startsAt, "dayMonthTime")}
-          </time>
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 pl-5">
+          <span className="-ml-5 inline-flex items-center gap-1.5">
+            <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+            <span className="lg:max-xl:sr-only">
+              {t("reservations.card.next")}
+            </span>
+            <time
+              className="whitespace-nowrap"
+              dateTime={nextReservation.startsAt}
+            >
+              {timestampToDate(nextReservation.startsAt, "dayMonthTime")}
+            </time>
+          </span>
           <MemberIdentity {...authorIdentity(nextReservation.author)} />
         </p>
       )}

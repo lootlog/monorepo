@@ -102,7 +102,7 @@ export function ReservationSearchDialog({
               {durations.map((minutes) => (
                 <Button
                   key={minutes}
-                  className="min-w-0 flex-1 basis-16 tabular-nums"
+                  className="min-w-0 flex-1 basis-[29%] tabular-nums sm:basis-16"
                   type="button"
                   size="sm"
                   variant={minutes === durationMinutes ? "default" : "outline"}

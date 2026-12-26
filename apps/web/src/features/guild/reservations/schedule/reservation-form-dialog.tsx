@@ -1,13 +1,8 @@
+import { IconDrawerHeader } from "@/components/common/icon-drawer-header";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { Dialog } from "@lootlog/ui/components/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@lootlog/ui/components/drawer";
+import { Drawer, DrawerContent } from "@lootlog/ui/components/drawer";
 import { CalendarPlus } from "lucide-react";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { useTranslation } from "react-i18next";
@@ -61,10 +56,11 @@ export function ReservationFormDialog({
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[92dvh] p-0">
-          <DrawerHeader className="border-b text-left">
-            <DrawerTitle>{title}</DrawerTitle>
-            <DrawerDescription>{description}</DrawerDescription>
-          </DrawerHeader>
+          <IconDrawerHeader
+            icon={CalendarPlus}
+            title={title}
+            description={description}
+          />
           {form}
         </DrawerContent>
       </Drawer>

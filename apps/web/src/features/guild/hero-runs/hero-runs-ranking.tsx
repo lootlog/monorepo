@@ -5,18 +5,24 @@ import {
   PopoverContent,
 } from "@lootlog/ui/components/popover";
 import { Info } from "lucide-react";
-import type { GetHeroRunRankingWeek } from "@lootlog/client/main";
+import { GetHeroRunRankingWeek } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 
 import { MemberIdentity } from "@/components/common/member-identity";
-import { StatisticsQueryState } from "@/components/common/statistics-query-state";
+import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import { useSession } from "@/hooks/auth/use-session";
 import { HeroRunsSkeleton } from "./hero-runs-skeleton";
 import { useGuildHeroRunRanking } from "./use-guild-hero-run-ranking";
 
-export const HeroRunsRanking = ({ week }: { week: GetHeroRunRankingWeek }) => {
+export const HeroRunsRanking = ({
+  week,
+  onWeekChange,
+}: {
+  week: GetHeroRunRankingWeek;
+  onWeekChange: (week: GetHeroRunRankingWeek) => void;
+}) => {
   const { t } = useTranslation();
   const userId = useSession().data?.user.id;
   const query = useGuildHeroRunRanking(week);
@@ -32,14 +38,30 @@ export const HeroRunsRanking = ({ week }: { week: GetHeroRunRankingWeek }) => {
   });
 
   return (
-    <StatisticsQueryState
-      query={query}
-      errorMessage={t("heroRuns.ranking.loadError")}
-      loading={<HeroRunsSkeleton />}
-    >
-      <StatsLeaderboardSection
-        title={t("heroRuns.ranking.title")}
-        actions={
+    <StatsLeaderboardSection
+      queryState={{
+        query,
+        errorMessage: t("heroRuns.ranking.loadError"),
+        loading: <HeroRunsSkeleton />,
+      }}
+      title={t("heroRuns.ranking.title")}
+      actions={
+        <>
+          <FilterPopover
+            size="sm"
+            variant="ghost"
+            align="end"
+            width="w-auto"
+            contentClassName="w-40"
+            placeholder={t("heroRuns.ranking.weekLabel")}
+            value={week}
+            showSearch={false}
+            options={Object.values(GetHeroRunRankingWeek).map((value) => ({
+              value,
+              label: t(`heroRuns.ranking.week.${value}`),
+            }))}
+            onValueChange={onWeekChange}
+          />
           <Popover>
             <PopoverTrigger
               render={
@@ -60,39 +82,39 @@ export const HeroRunsRanking = ({ week }: { week: GetHeroRunRankingWeek }) => {
               {t("heroRuns.ranking.description")}
             </PopoverContent>
           </Popover>
-        }
-        emptyMessage={
-          entries.length === 0
-            ? t(
-                week === "PREVIOUS"
-                  ? "heroRuns.ranking.emptyPrevious"
-                  : "heroRuns.ranking.empty",
-              )
-            : undefined
-        }
-      >
-        {ranked.map(({ member, laps, finds, points, rank }) => (
-          <StatsLeaderboardRow
-            key={member.memberId}
-            fullList
-            rank={rank}
-            title={
-              <MemberIdentity
-                member={{ memberId: member.memberId }}
-                fallback={{
-                  name: member.displayName,
-                  avatarUrl: member.avatarUrl,
-                }}
-                display="name"
-                nameClassName="whitespace-normal wrap-anywhere leading-5"
-              />
-            }
-            subtitle={`${t("heroRuns.ranking.laps", { count: laps })} · ${t("heroRuns.ranking.finds", { count: finds })}`}
-            value={points}
-            isViewer={userId !== undefined && member.userId === userId}
-          />
-        ))}
-      </StatsLeaderboardSection>
-    </StatisticsQueryState>
+        </>
+      }
+      emptyMessage={
+        entries.length === 0
+          ? t(
+              week === "PREVIOUS"
+                ? "heroRuns.ranking.emptyPrevious"
+                : "heroRuns.ranking.empty",
+            )
+          : undefined
+      }
+    >
+      {ranked.map(({ member, laps, finds, points, rank }) => (
+        <StatsLeaderboardRow
+          key={member.memberId}
+          fullList
+          rank={rank}
+          title={
+            <MemberIdentity
+              member={{ memberId: member.memberId }}
+              fallback={{
+                name: member.displayName,
+                avatarUrl: member.avatarUrl,
+              }}
+              display="name"
+              nameClassName="whitespace-normal wrap-anywhere leading-5"
+            />
+          }
+          subtitle={`${t("heroRuns.ranking.laps", { count: laps })} · ${t("heroRuns.ranking.finds", { count: finds })}`}
+          value={points}
+          isViewer={userId !== undefined && member.userId === userId}
+        />
+      ))}
+    </StatsLeaderboardSection>
   );
 };
