@@ -1,3 +1,4 @@
+import { HERO_FACT_CLASS } from "./hero-sighting-layout";
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -20,7 +21,7 @@ export const HeroSightingClaims = ({ sighting }: HeroSightingClaimsProps) => {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className={HERO_FACT_CLASS}>
       <span aria-hidden="true" className="text-xs text-muted-foreground">
         {t("heroSightings.claims")}
       </span>
@@ -45,7 +46,7 @@ export const HeroSightingClaims = ({ sighting }: HeroSightingClaimsProps) => {
                   avatarUrl: claim.member.avatarUrl,
                 }}
                 display="name"
-                nameClassName="whitespace-normal wrap-anywhere"
+                nameClassName="text-xs leading-5 whitespace-normal wrap-anywhere"
               />
               {isDetector && (
                 <span className="sr-only">

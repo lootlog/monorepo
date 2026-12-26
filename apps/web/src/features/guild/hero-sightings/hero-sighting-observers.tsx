@@ -1,3 +1,4 @@
+import { HERO_FACT_CLASS } from "./hero-sighting-layout";
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { MemberWithCharacter } from "@/components/common/member-with-character";
@@ -34,12 +35,7 @@ export function HeroSightingObservers({
   }
 
   return (
-    <dl
-      className={cn(
-        "grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 text-xs",
-        className,
-      )}
-    >
+    <dl className={cn(HERO_FACT_CLASS, className)}>
       {observers.map(({ label, actor, character }) => (
         <div
           key={actor.memberId}

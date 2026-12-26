@@ -7,14 +7,10 @@ import { ChevronDown, Clock3, MapPin, Users } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Collapsible,
-  CollapsibleContent,
   CollapsibleTrigger,
 } from "@lootlog/ui/components/collapsible";
-import {
-  LIST_TILE_INSET_CLASS,
-  WORKSPACE_LIST_META_CLASS,
-} from "@lootlog/ui/lib/list-tile";
-import { cn } from "cn";
+import { WORKSPACE_LIST_META_CLASS } from "@lootlog/ui/lib/list-tile";
+import { HeroRowDetails } from "./hero-row-details";
 import { useTranslation } from "react-i18next";
 import { HERO_SIGHTING_ROW_CLASS } from "./hero-sighting-layout";
 import { HeroSightingObservers } from "./hero-sighting-observers";
@@ -64,7 +60,7 @@ export const HeroSightingRow = ({
         <div className={HERO_SIGHTING_ROW_CLASS}>
           <HeroSightingStatusIcon
             status={status}
-            className="size-9 rounded-lg"
+            className="size-9 rounded-lg row-span-2 row-start-1 col-start-1 max-xl:self-start"
           />
           <div className="col-start-2 row-start-1 min-w-0">
             <HeroSightingHero
@@ -73,56 +69,54 @@ export const HeroSightingRow = ({
               world={sighting.world}
               showWorld={showWorld}
             />
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
-              <MetaItem
-                icon={MapPin}
-                className="min-w-0 whitespace-normal leading-5"
-                label={t("heroSightings.map")}
-              >
-                <span className="min-w-0 wrap-anywhere">
-                  {sighting.mapName}
-                </span>
-              </MetaItem>
-              <HeroSightingStatusLabel
-                status={status}
-                className={
-                  sighting.closedAt === null
-                    ? "sr-only"
-                    : WORKSPACE_LIST_META_CLASS
-                }
-              />
-              <MetaItem
-                icon={Clock3}
-                className="leading-5"
-                label={
-                  sighting.closedAt === null
-                    ? t("heroSightings.lastDetected")
-                    : t("heroSightings.history.closedAt")
-                }
-              >
-                <RelativeTime
-                  at={sighting.closedAt ?? sighting.lastSeenAt}
-                  now={now}
-                />
-              </MetaItem>
-              {sighting.manual && (
-                <span className={WORKSPACE_LIST_META_CLASS}>
-                  {t("heroSightings.manual")}
-                </span>
-              )}
-              {sighting.claims.length > 0 && (
-                <MetaItem
-                  icon={Users}
-                  label={t("heroSightings.claims")}
-                  title={t("heroSightings.claims")}
-                  className="leading-5"
-                >
-                  {sighting.claims.length}
-                </MetaItem>
-              )}
-            </div>
           </div>
-          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 xl:col-start-5">
+          <div className="col-start-2 col-end-4 row-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 xl:col-end-3">
+            <MetaItem
+              icon={MapPin}
+              className="min-w-0 whitespace-normal leading-5"
+              label={t("heroSightings.map")}
+            >
+              <span className="min-w-0 wrap-anywhere">{sighting.mapName}</span>
+            </MetaItem>
+            <HeroSightingStatusLabel
+              status={status}
+              className={
+                sighting.closedAt === null
+                  ? "sr-only"
+                  : WORKSPACE_LIST_META_CLASS
+              }
+            />
+            <MetaItem
+              icon={Clock3}
+              className="leading-5"
+              label={
+                sighting.closedAt === null
+                  ? t("heroSightings.lastDetected")
+                  : t("heroSightings.history.closedAt")
+              }
+            >
+              <RelativeTime
+                at={sighting.closedAt ?? sighting.lastSeenAt}
+                now={now}
+              />
+            </MetaItem>
+            {sighting.manual && (
+              <span className={WORKSPACE_LIST_META_CLASS}>
+                {t("heroSightings.manual")}
+              </span>
+            )}
+            {sighting.claims.length > 0 && (
+              <MetaItem
+                icon={Users}
+                label={t("heroSightings.claims")}
+                title={t("heroSightings.claims")}
+                className="leading-5"
+              >
+                {sighting.claims.length}
+              </MetaItem>
+            )}
+          </div>
+          <div className="col-start-3 row-start-1 flex items-center justify-end gap-1 text-muted-foreground xl:col-start-5 xl:row-span-2">
             <HeroSightingHistoryButton
               sighting={sighting}
               onOpen={onOpenHistory}
@@ -145,43 +139,41 @@ export const HeroSightingRow = ({
               />
             </CollapsibleTrigger>
           </div>
-          <div className="col-start-2 col-end-4 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 empty:hidden xl:contents">
+          <div className="col-start-2 col-end-4 row-start-3 mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 empty:hidden xl:contents">
             {hasTimer && (
               <HeroSightingTimer
                 timer={timer}
                 lastTimer={lastTimer}
                 countdownMode={countdownMode}
                 removeTimerAfterMs={removeTimerAfterMs}
-                className="min-w-0 xl:col-start-3 xl:row-start-1"
+                className="min-w-0 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:items-end xl:text-right"
               />
             )}
             <HeroSightingClaimButton
               sighting={sighting}
               now={now}
               timer={timer}
-              className="ml-auto xl:col-start-4 xl:row-start-1"
+              className="ml-auto xl:row-span-2 xl:col-start-4 xl:row-start-1"
             />
           </div>
         </div>
-        <CollapsibleContent>
-          <div className={cn("pb-3", LIST_TILE_INSET_CLASS)}>
-            <div className="ml-12 flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2">
-              <HeroSightingObservers sighting={sighting} />
-              <HeroSightingClaims sighting={sighting} />
-              {!hasTimer && (
-                <span className={WORKSPACE_LIST_META_CLASS}>
-                  {t("heroSightings.noTimer")}
-                </span>
-              )}
-              <HeroSightingWithdrawButton sighting={sighting} />
-              {status === "STALE" && (
-                <p className={WORKSPACE_LIST_META_CLASS}>
-                  {t("heroSightings.staleDescription")}
-                </p>
-              )}
-            </div>
+        <HeroRowDetails>
+          <div className="flex min-w-0 flex-col items-start gap-x-8 gap-y-1 xl:flex-row xl:flex-wrap">
+            <HeroSightingObservers sighting={sighting} />
+            <HeroSightingClaims sighting={sighting} />
+            {!hasTimer && (
+              <span className={WORKSPACE_LIST_META_CLASS}>
+                {t("heroSightings.noTimer")}
+              </span>
+            )}
+            <HeroSightingWithdrawButton sighting={sighting} />
+            {status === "STALE" && (
+              <p className={WORKSPACE_LIST_META_CLASS}>
+                {t("heroSightings.staleDescription")}
+              </p>
+            )}
           </div>
-        </CollapsibleContent>
+        </HeroRowDetails>
       </Collapsible>
     </article>
   );

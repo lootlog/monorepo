@@ -168,7 +168,6 @@ export const SingleTimer: FC<SingleTimerProps> = ({
         </span>
         <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums @md:min-w-24">
           <TimerCountdown
-            className="text-[0.9375rem] leading-5"
             key={schedule}
             timeLeft={timeLeft}
             phase={phase}

@@ -38,6 +38,16 @@
   [data-slot="npc-type-label"] {
     --crest-size: 1.125rem;
   }
+  [data-slot="hero-status"]:not([data-npc-type]) {
+    border-radius: 50%;
+    background-image: linear-gradient(
+      145deg,
+      var(--sakura-petal-light),
+      transparent 65%
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, currentColor 20%, transparent);
+  }
   [data-slot="hero-status"][data-npc-type] {
     --crest-size: 100%;
     background-color: transparent;

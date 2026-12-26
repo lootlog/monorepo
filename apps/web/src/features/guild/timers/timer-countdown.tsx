@@ -18,14 +18,12 @@ type TimerCountdownProps = {
   timeLeft: TimerTimeLeft;
   phase: TimerPhase;
   countdownMode: TimerCountdownMode;
-  className?: string;
 };
 
 export const TimerCountdown = ({
   timeLeft,
   phase,
   countdownMode,
-  className,
 }: TimerCountdownProps) => {
   const { t } = useTranslation();
   const phaseChangeCount = useChangeCount(phase);
@@ -35,9 +33,8 @@ export const TimerCountdown = ({
       data-countdown={phase}
       className={cn(
         COUNTDOWN_CLASS,
-        "flex items-center gap-1",
+        "flex items-center gap-1 text-[0.9375rem] leading-5",
         TIMER_PHASE_TEXT_CLASS[phase],
-        className,
       )}
     >
       {phase === "entrance" && (

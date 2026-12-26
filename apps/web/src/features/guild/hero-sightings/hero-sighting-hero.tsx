@@ -25,16 +25,19 @@ export const HeroSightingHero = ({
   const { t } = useTranslation();
 
   return (
-    <h3 id={id} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-      <span className={cn("min-w-0", WORKSPACE_LIST_TITLE_CLASS)}>
-        {hero.name}
-      </span>
-      <span className={cn("shrink-0 tabular-nums", WORKSPACE_LIST_META_CLASS)}>
+    <h3
+      id={id}
+      className={cn(WORKSPACE_LIST_TITLE_CLASS, "min-w-0 text-balance")}
+    >
+      {hero.name}{" "}
+      <span
+        className={cn("font-normal tabular-nums", WORKSPACE_LIST_META_CLASS)}
+      >
         {formatLevel(hero.lvl, hero.prof)}
         {showWorld && (
           <>
             <span className="sr-only">{`, ${t("loots.list.worldLabel")} `}</span>
-            <span aria-hidden="true"> · </span>
+            <span aria-hidden="true"> ·&nbsp;</span>
             {upperFirst(world)}
           </>
         )}
