@@ -11,6 +11,7 @@ type ChartSectionProps = {
   isLoading?: boolean;
   loadingDescription?: boolean;
   emptyMessage?: string;
+  emptyScene?: "default" | "map" | "history";
   flush?: boolean;
   children: ReactNode;
 };
@@ -22,6 +23,7 @@ export const ChartSection = ({
   isLoading = false,
   loadingDescription = false,
   emptyMessage,
+  emptyScene = "default",
   flush = false,
   children,
 }: ChartSectionProps) => (
@@ -40,7 +42,7 @@ export const ChartSection = ({
       <Skeleton aria-busy className="h-64 w-full rounded-lg" />
     ) : emptyMessage ? (
       <EmptyState
-        scene="default"
+        scene={emptyScene}
         icon={Inbox}
         title={emptyMessage}
         compact

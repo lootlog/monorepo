@@ -20,8 +20,14 @@
       padding-block: 1.125rem;
     }
     &[data-empty-compact] [data-slot="empty-header"]::before {
-      width: min(100%, 10rem);
+      width: min(100%, 8.5rem);
       aspect-ratio: 2;
+      background-image: var(--empty-sketch, var(--empty-art));
+    }
+    @media (width < 48rem) {
+      &:not([data-empty-compact]) [data-slot="empty-header"]::before {
+        max-height: min(11dvh, 6rem);
+      }
     }
   }
   [data-empty-scene="battle"] {
@@ -39,6 +45,7 @@
     --empty-art: url("./empty-calendar.webp");
   }
   [data-empty-scene="default"] {
+    --empty-sketch: url("./skiff.svg");
     --empty-art: url("./empty-default.webp");
   }
   [data-empty-scene="documents"] {
@@ -50,18 +57,22 @@
     --empty-art: url("./empty-event.webp");
   }
   [data-empty-scene="history"] {
+    --empty-sketch: url("./inkwell.svg");
     --empty-art: url("./empty-history.webp");
   }
   [data-empty-scene="hunt"] {
+    --empty-sketch: url("./mist.svg");
     --empty-art: url("./empty-hunt.webp");
   }
   [data-empty-scene="loot"] {
     --empty-art: url("./empty-loot.webp");
   }
   [data-empty-scene="map"] {
+    --empty-sketch: url("./star-chart.svg");
     --empty-art: url("./empty-map.webp");
   }
   [data-empty-scene="ranking"] {
+    --empty-sketch: url("./crane.svg");
     --empty-art: url("./empty-ranking.webp");
   }
   [data-empty-scene="search"] {

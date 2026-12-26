@@ -46,18 +46,7 @@ export const MembersEmptyState = ({
     </Button>
   );
 
-  if (!hasMembers) {
-    return (
-      <SettingsListEmpty
-        scene="default"
-        icon={Users}
-        title={t("settings.members.empty.title")}
-        description={t("settings.members.empty.description")}
-      />
-    );
-  }
-
-  if (query) {
+  if (hasMembers && query) {
     const matchesElsewhere = statusFilter !== "all" && searchMatchCount > 0;
 
     return (
@@ -82,7 +71,7 @@ export const MembersEmptyState = ({
     );
   }
 
-  if (statusFilter === "all") {
+  if (!hasMembers || statusFilter === "all") {
     return (
       <SettingsListEmpty
         scene="default"

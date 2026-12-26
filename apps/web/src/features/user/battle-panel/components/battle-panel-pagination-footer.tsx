@@ -27,9 +27,6 @@ export const BattlePanelPaginationFooter = ({
   totalCount,
   visibleCount,
 }: BattlePanelPaginationFooterProps) => {
-  if (!isLoading && !hasPrev && !hasNext && !visibleCount && !totalCount)
-    return null;
-
   const { from, to } = getPaginationDisplayRange({
     pageIndex,
     pageSize,
@@ -39,6 +36,7 @@ export const BattlePanelPaginationFooter = ({
 
   return (
     <TablePaginationFooter
+      isEmpty={!isLoading && !visibleCount && !totalCount}
       totalLabel={
         isLoading ? (
           <Skeleton className="h-4 w-36" />

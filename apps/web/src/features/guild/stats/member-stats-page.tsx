@@ -7,7 +7,7 @@ import type { MemberKillsResponseDto } from "@lootlog/client/main";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
-import { Skull, UserX } from "lucide-react";
+import { UserX } from "lucide-react";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { ROUTES } from "@/config/routes";
@@ -202,15 +202,14 @@ export const MemberStatsPage = () => {
         placeholder={t("kills.memberStats.searchPlaceholder")}
         scrollResetKey={firstRank}
         footer={
-          (hasPrev || npcs.length > 0) && (
-            <TablePaginationFooter
-              totalLabel={t("kills.npcsList.total", { count: total })}
-              hasPrev={hasPrev}
-              hasNext={hasNext}
-              onPreviousPage={handlePreviousPage}
-              onNextPage={handleNextPage}
-            />
-          )
+          <TablePaginationFooter
+            isEmpty={npcs.length === 0}
+            totalLabel={t("kills.npcsList.total", { count: total })}
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+            onPreviousPage={handlePreviousPage}
+            onNextPage={handleNextPage}
+          />
         }
       >
         <StatsTableResults
@@ -229,7 +228,7 @@ export const MemberStatsPage = () => {
                   }
                 : {
                     isFiltered: false,
-                    icon: Skull,
+                    subject: "monsters",
                     title: t("kills.memberStats.noData"),
                   }
               : undefined

@@ -238,6 +238,10 @@
     [data-slot="alert-dialog-content"],
     [data-slot="drawer-popup"]
   ):not([data-garden-preview]) {
+    border-image: url("./fitting.svg") 44 / 2.5rem;
+    &[data-slot="drawer-popup"][data-swipe-direction="down"] {
+      border-image-width: 2rem 2rem 0;
+    }
     --header-veil: color-mix(
       in srgb,
       transparent calc(58% * var(--garden-ink, 0)),

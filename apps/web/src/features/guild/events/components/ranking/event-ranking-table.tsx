@@ -211,23 +211,23 @@ export const EventRankingTable = ({
     getRowId: (ranking) => ranking.id,
   });
 
-  const renderRankings = () => {
-    if (rankings.length === 0) {
-      return (
-        <div className="p-3">
-          <EmptyState
-            fill
-            scene={onClearFilters ? "search" : "ranking"}
-            icon={Trophy}
-            title={t("events.ranking.noRanking")}
-            action={
-              onClearFilters && <ClearFiltersButton onClear={onClearFilters} />
-            }
-          />
-        </div>
-      );
-    }
+  if (rankings.length === 0) {
+    return (
+      <div className="p-3">
+        <EmptyState
+          fill
+          scene={onClearFilters ? "search" : "ranking"}
+          icon={Trophy}
+          title={t("events.ranking.noRanking")}
+          action={
+            onClearFilters && <ClearFiltersButton onClear={onClearFilters} />
+          }
+        />
+      </div>
+    );
+  }
 
+  const renderRankings = () => {
     if (!usesTable) {
       return (
         <EventRankingTiles

@@ -1,6 +1,7 @@
 :root[data-theme="sakura"] {
   .garden-navigation::after,
-  [data-slot="empty-header"]:has(
+  [data-slot="empty"]:not([data-empty-scene])
+    > [data-slot="empty-header"]:has(
       > [data-slot="empty-icon"] .lucide-sakura-vacant
     )::before {
     position: absolute;
@@ -10,9 +11,10 @@
     opacity: var(--garden-ink);
   }
 
-  [data-slot="empty-header"]:has(
-    > [data-slot="empty-icon"] .lucide-sakura-vacant
-  ) {
+  [data-slot="empty"]:not([data-empty-scene])
+    > [data-slot="empty-header"]:has(
+      > [data-slot="empty-icon"] .lucide-sakura-vacant
+    ) {
     position: relative;
     &::before {
       content: "";

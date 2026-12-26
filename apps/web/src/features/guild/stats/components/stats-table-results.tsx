@@ -1,13 +1,13 @@
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
-import { SearchX, type LucideIcon } from "lucide-react";
+import { SearchX, Skull, Users } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { useMediaQuery } from "usehooks-ts";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 
 type StatsTableEmptyState =
-  | { isFiltered: false; icon: LucideIcon; title: string }
+  | { isFiltered: false; subject: "members" | "monsters"; title: string }
   | {
       isFiltered: true;
       title: string;
@@ -62,8 +62,8 @@ export const StatsTableResults = ({
         ) : (
           <EmptyState
             fill
-            scene="ranking"
-            icon={emptyState.icon}
+            scene={emptyState.subject === "monsters" ? "hunt" : "ranking"}
+            icon={emptyState.subject === "monsters" ? Skull : Users}
             title={emptyState.title}
           />
         )}

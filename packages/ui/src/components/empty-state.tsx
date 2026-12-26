@@ -67,7 +67,9 @@ export const EmptyState = ({
       style={fillHeight === undefined ? undefined : { minHeight: fillHeight }}
       className={cn(
         "border-0 bg-transparent",
-        compact ? "min-h-0 gap-3 px-4 py-8 md:p-8" : "min-h-64 px-6 py-12",
+        compact
+          ? "min-h-0 gap-3 px-4 py-8 md:p-8"
+          : "min-h-64 px-6 py-4 md:py-12",
         className,
       )}
     >

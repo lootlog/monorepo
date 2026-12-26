@@ -27,7 +27,6 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { useStatsNpcsListModel } from "./use-stats-npcs-list-model";
 import { formatNumber } from "@lootlog/domain/locale";
-import { Skull } from "lucide-react";
 
 export const StatsNpcsList = () => {
   const {
@@ -142,7 +141,7 @@ export const StatsNpcsList = () => {
               }
             : {
                 isFiltered: false,
-                icon: Skull,
+                subject: "monsters",
                 title: t("kills.topNpcs.noData"),
               }
           : undefined
@@ -202,6 +201,7 @@ export const StatsNpcsList = () => {
         scrollResetKey={cursor}
         footer={
           <TablePaginationFooter
+            isEmpty={paginatedData.length === 0}
             totalLabel={
               isCapped
                 ? t("kills.npcsList.totalTop", { limit: total })

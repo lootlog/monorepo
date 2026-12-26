@@ -265,6 +265,7 @@ export const KillsPage: React.FC = () => {
         scrollResetKey={pageIndex}
         footer={
           <TablePaginationFooter
+            isEmpty={!isLoading && !data?.items.length}
             totalLabel={t("kills.ranking.total", { count: totalKills })}
             hasPrev={pages.hasPrev}
             hasNext={Boolean(data?.nextCursor)}
