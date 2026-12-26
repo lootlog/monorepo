@@ -9,21 +9,15 @@ import {
 type ListTileEmptyProps = {
   icon: LucideIcon;
   children: ReactNode;
-  className?: string;
 };
 
-export const ListTileEmpty = ({
-  icon: Icon,
-  children,
-  className,
-}: ListTileEmptyProps) => (
+export const ListTileEmpty = ({ icon: Icon, children }: ListTileEmptyProps) => (
   <p
     data-list-tile
     className={cn(
       "flex min-h-14 items-center gap-3 py-2 text-sm text-muted-foreground",
       LIST_TILE_RULE_CLASS,
       LIST_TILE_INSET_CLASS,
-      className,
     )}
   >
     <Icon aria-hidden className="size-4 shrink-0" />

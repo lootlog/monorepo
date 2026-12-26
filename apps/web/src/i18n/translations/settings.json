@@ -930,7 +930,7 @@
   "userNotifications": {
     "loadError": "Nie udało się wczytać Twoich powiadomień.",
     "title": "Powiadomienia",
-    "description": "Obserwuj przedmioty na wybranym świecie w swoich Lootlogach, a informację o dropie dostaniesz w prywatnej wiadomości na Discordzie.",
+    "description": "Wybierz przedmiot i świat. Gdy przedmiot wypadnie w Twoim Lootlogu, dostaniesz prywatną wiadomość na Discordzie.",
     "dm": {
       "sectionTitle": "Kanał powiadomień",
       "title": "Prywatna wiadomość",
@@ -1017,7 +1017,7 @@
     "empty": {
       "guilds": "Brak dostępnych Lootlogów.",
       "items": "Brak pasujących przedmiotów.",
-      "watchedItems": "Nie masz jeszcze żadnych obserwowanych przedmiotów."
+      "watchedItems": "Brak obserwowanych przedmiotów"
     },
     "loading": {
       "items": "Pobieranie przedmiotów..."

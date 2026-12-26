@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 type SettingsListEmptyProps = {
+  className?: string;
   icon: LucideIcon;
   title: string;
   description: string;
@@ -10,6 +11,7 @@ type SettingsListEmptyProps = {
 };
 
 export const SettingsListEmpty = ({
+  className,
   icon,
   title,
   description,
@@ -18,6 +20,7 @@ export const SettingsListEmpty = ({
   <div className="p-3">
     <EmptyState
       fill
+      className={className}
       icon={icon}
       title={title}
       description={description}
