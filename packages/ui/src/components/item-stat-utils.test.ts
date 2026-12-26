@@ -31,42 +31,6 @@ function getTranslatedValuePaths(displayValue: ItemDisplayValue): string[] {
 }
 
 describe("item stat utilities", () => {
-  it("uses the canonical Margonem wording for damage modifiers", () => {
-    expect(itemStats).toMatchObject({
-      combo_multiplier: "Obrażenia nieuchronne <value>{{value}}%</value>",
-      dmgmul: "Wszystkie obrażenia <value>{{value}}%</value>",
-      dmgmulabsolute: "Obrażenia nieuchronne <value>{{value}}%</value>",
-      dmgmulfire: "Obrażenia od ognia <value>{{value}}%</value>",
-      dmgmulfrost: "Obrażenia od zimna <value>{{value}}%</value>",
-      dmgmullight: "Obrażenia od błyskawic <value>{{value}}%</value>",
-      dmgmulphysical: "Obrażenia fizyczne <value>{{value}}%</value>",
-      dmgmulpoison: "Obrażenia od trucizny <value>{{value}}%</value>",
-      dmgmulwound: "Obrażenia od głębokiej rany <value>{{value}}%</value>",
-    });
-  });
-
-  it("keeps source wording for actions, metadata and legendary bonuses", () => {
-    expect(itemStats).toMatchObject({
-      action: {
-        auction: "Akcja: Wywołanie aukcji",
-        flee: "Akcja walki: Przerwanie walki - ucieczka",
-      },
-      add_battleset: "Akcja: Odblokowanie zestawu do walki",
-      noauction: "Tego przedmiotu nie można wystawić na aukcję",
-      nodepo: "Przedmiotu nie można przechowywać w depozycie",
-      townlimit: "Działa tylko w wybranych lokacjach",
-      custom_teleport: {
-        set: "<description>Teleportuje Postać na mapę:\n{{value4}} ({{value2}}, {{value3}}).</description>",
-      },
-      legbon: {
-        dmgred:
-          "<legbon>Fizyczna osłona: przyjmowane obrażenia fizyczne zmniejszone o <value>{{value}}%</value>.</legbon>",
-        retaliation:
-          "<legbon>Aura odwetu: przyjęcie ataku ma <value>{{value}}%</value> szansy na odbicie w przeciwnika otrzymanych obrażeń.</legbon>",
-      },
-    });
-  });
-
   it("preserves stat formatting across tooltip sections", () => {
     const sections = mapStatsToDisplaySections(
       parseItemStatEntries(

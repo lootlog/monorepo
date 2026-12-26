@@ -15,7 +15,6 @@ import {
   buildNotificationRateLimitKey,
   consumeNotificationRateLimit,
   NOTIFICATION_RATE_LIMIT_MAX_ATTEMPTS,
-  NOTIFICATION_RATE_LIMIT_WINDOW_MS,
   type MessagingRedis,
   type NotificationRateLimitOutcome,
 } from "../src/messaging/messaging.data-layer.js";
@@ -74,14 +73,13 @@ describe("Notification rate limiter Dragonfly integration", () => {
         accepted: true,
       })),
     );
-    await expect(firstLimiter("user-1")).resolves.toMatchObject({
+    expect(await firstLimiter("user-1")).toMatchObject({
       accepted: false,
       retryAfterMs: expect.any(Number),
     });
-    await expect(
-      send<number>("PTTL", buildNotificationRateLimitKey("user-1")),
-    ).resolves.toBeGreaterThan(0);
-    expect(NOTIFICATION_RATE_LIMIT_WINDOW_MS).toBe(5_000);
+    expect(
+      await send<number>("PTTL", buildNotificationRateLimitKey("user-1")),
+    ).toBeGreaterThan(0);
   });
 
   it("shares one atomic limit across concurrent API instances", async () => {
@@ -104,10 +102,10 @@ describe("Notification rate limiter Dragonfly integration", () => {
     ]);
 
     expect(outcomes.every((outcome) => outcome.accepted)).toBe(true);
-    await expect(firstLimiter("user-1")).resolves.toMatchObject({
+    expect(await firstLimiter("user-1")).toMatchObject({
       accepted: false,
     });
-    await expect(secondLimiter("user-2")).resolves.toMatchObject({
+    expect(await secondLimiter("user-2")).toMatchObject({
       accepted: false,
     });
   });
@@ -117,7 +115,7 @@ describe("Notification rate limiter Dragonfly integration", () => {
     const key = buildNotificationRateLimitKey("user-1");
     await send("PEXPIRE", key, "0");
 
-    await expect(firstLimiter("user-1")).resolves.toEqual({
+    expect(await firstLimiter("user-1")).toEqual({
       accepted: true,
     });
   });
@@ -156,8 +154,8 @@ describe("Notification rate limiter Dragonfly integration", () => {
 
     await Effect.runPromise(held.release);
 
-    await expect(
-      Effect.runPromise(firstRedis.get("integration:lock")),
-    ).resolves.toBe("replacement");
+    expect(await Effect.runPromise(firstRedis.get("integration:lock"))).toBe(
+      "replacement",
+    );
   });
 });

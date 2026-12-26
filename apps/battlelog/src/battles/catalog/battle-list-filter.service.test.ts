@@ -1,16 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { PgliteClient } from "@effect/sql-pglite";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
-import { migrate } from "drizzle-orm/effect-pglite/migrator";
 import { Effect, ManagedRuntime } from "effect";
 import { relations } from "#src/database/relations";
+import { migratedDatabaseLayer } from "../../../test/migrated-database.js";
 import { battles, battleWarriors, userCharacters } from "#src/database/schema";
 import { createBattleId } from "#src/battles/battle-id";
 import { syncBattleWarriorFilters } from "../../../test/battle-fixtures.js";
 import { makeBattleListFilter } from "./battle-list-filter.service.js";
 import type { BattleListQuery } from "./query-battles.js";
 
-const runtime = ManagedRuntime.make(PgliteClient.layer({}));
+const runtime = ManagedRuntime.make(migratedDatabaseLayer);
 
 const databaseEffect = makeWithDefaults({ relations });
 
@@ -75,11 +74,6 @@ const fixtures = [
 
 beforeAll(async () => {
   database = await runtime.runPromise(databaseEffect);
-  await runtime.runPromise(
-    migrate(database, {
-      migrationsFolder: new URL("../../../drizzle", import.meta.url).pathname,
-    }),
-  );
   await runtime.runPromise(
     database.insert(userCharacters).values(
       ["hero", "alt"].map((characterId) => ({

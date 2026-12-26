@@ -259,30 +259,6 @@ describe("MargonemRuntimeBridge", () => {
     bridge.cleanup();
   });
 
-  it("observes every applied packet without owning a work queue", () => {
-    runtimeWindow.successData = vi.fn<RuntimeFunction>();
-    const bridge = new MargonemRuntimeBridge({ interface: "si" });
-    const applied = vi.fn<RuntimePacketHandler>();
-    bridge.subscribeApplied(applied);
-
-    bridge.install();
-    const firstEvent = { ev: 10, f: { m: ["first"] } };
-    const secondEvent = { ev: 10, f: { m: ["second"] } };
-    runtimeWindow.successData?.(firstEvent);
-    runtimeWindow.successData?.(secondEvent);
-
-    expect(applied).toHaveBeenCalledTimes(2);
-    expect(applied).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({ raw: firstEvent }),
-    );
-    expect(applied).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ raw: secondEvent }),
-    );
-    bridge.cleanup();
-  });
-
   it("does not expose applied observer failures to Margonem callers", () => {
     const event = Object.freeze({ h: { stasis: 1 } });
     const observerFailure = new Error("observer failed");

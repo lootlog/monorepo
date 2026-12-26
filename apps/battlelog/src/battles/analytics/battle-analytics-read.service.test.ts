@@ -1,6 +1,4 @@
-import { PgliteClient } from "@effect/sql-pglite";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
-import { migrate } from "drizzle-orm/effect-pglite/migrator";
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import {
@@ -8,6 +6,7 @@ import {
   PlayerVsPlayerPaginatedResponseDto,
 } from "#src/http-api/contracts/battles/analytics.schemas";
 import { relations } from "#src/database/relations";
+import { migratedDatabaseLayer } from "../../../test/migrated-database.js";
 import { battles, battleWarriors, userCharacters } from "#src/database/schema";
 import { createBattleId } from "#src/battles/battle-id";
 import {
@@ -20,7 +19,7 @@ import { makeBattleAnalyticsRead } from "./battle-analytics-read.service.js";
 import { makeBattleAnalytics } from "./battle-analytics.service.js";
 import type { HeadToHeadQuery } from "./query-battle-statistics.js";
 
-const runtime = ManagedRuntime.make(PgliteClient.layer({}));
+const runtime = ManagedRuntime.make(migratedDatabaseLayer);
 
 const dbEffect = makeWithDefaults({ relations });
 
@@ -66,11 +65,6 @@ const battleDate = (index: number) =>
 
 beforeAll(async () => {
   db = await runtime.runPromise(dbEffect);
-  await runtime.runPromise(
-    migrate(db, {
-      migrationsFolder: new URL("../../../drizzle", import.meta.url).pathname,
-    }),
-  );
 
   const cache = makeBattleAnalyticsCache({
     ...unusedRedisStore,

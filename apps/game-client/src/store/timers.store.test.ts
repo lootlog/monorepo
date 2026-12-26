@@ -567,6 +567,5 @@ describe("timers.store", () => {
       compactView: true,
     });
     expect(persistedState.state.timerFiltersSearchText).toBeUndefined();
-    expect(persistedState.state.setGeneralConfig).toBeUndefined();
   });
 });

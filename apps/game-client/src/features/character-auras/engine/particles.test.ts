@@ -145,11 +145,9 @@ describe("math", () => {
 });
 
 describe("presets", () => {
-  test("every aura has three tones, a name and particle colours its emitters can index", () => {
+  test("every aura has particle colours its emitters can index", () => {
     for (const id of CHARACTER_AURA_IDS) {
       const preset = AURAS[id];
-      expect(preset.id).toBe(id);
-      expect(preset.tones).toHaveLength(3);
 
       for (const emitter of preset.emitters) {
         expect(

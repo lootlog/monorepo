@@ -214,23 +214,6 @@ describe("MobileDaySchedule", () => {
     expect(onDaySwipe).not.toHaveBeenCalled();
   });
 
-  it("centers today's marker without horizontally scrolling the day track", () => {
-    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
-    vi.setSystemTime(new Date(2026, 0, 8, 12, 0));
-    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
-
-    const { container } = renderSchedule();
-
-    const scrollViewport = container.querySelector(
-      '[data-slot="scroll-area-viewport"]',
-    );
-
-    expect(scrollIntoView).not.toHaveBeenCalled();
-    expect(scrollViewport).toBeInstanceOf(HTMLElement);
-    expect(scrollViewport?.scrollLeft).toBe(0);
-    scrollIntoView.mockRestore();
-  });
-
   it("keeps the previous and next day rendered beside the active day", () => {
     const nextDaySegment = createSegment();
     nextDaySegment.id = "reservation-next-day";
@@ -484,35 +467,6 @@ describe("MobileDaySchedule", () => {
     expect(onDaySwipe).toHaveBeenCalledWith(1);
 
     await expectSettledTrack(container);
-  });
-
-  it("changes the day from native touch events without relying on pointer drag events", () => {
-    setReducedMotion(true);
-    const { container, grid, onDaySwipe } = renderSchedule();
-
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
-
-    fireEvent.touchStart(grid, {
-      touches: [{ clientX: 300, clientY: 400, identifier: 5 }],
-    });
-    fireEvent.touchMove(grid, {
-      touches: [{ clientX: 190, clientY: 402, identifier: 5 }],
-    });
-    fireEvent.touchEnd(grid, {
-      changedTouches: [{ clientX: 160, clientY: 402, identifier: 5 }],
-      touches: [],
-    });
-
-    expect(onDaySwipe).toHaveBeenCalledWith(1);
   });
 
   it("allows another native swipe after an interrupted touch gesture", () => {

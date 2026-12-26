@@ -57,8 +57,8 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       }),
     );
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         sourceAirTags.publishObservations(source.socket, {
           expectedMapId: 7,
           observations: [
@@ -69,7 +69,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
           ],
         }),
       ),
-    ).resolves.toEqual({
+    ).toEqual({
       status: "accepted",
       acceptedScopes: 1,
       acceptedTargets: 1,
@@ -112,14 +112,14 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       expect(acknowledgement).toMatchObject({ status: "accepted" });
     }
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         sourceAirTags.publishObservations(source.socket, {
           expectedMapId: 7,
           observations: [observation],
         }),
       ),
-    ).resolves.toMatchObject({ status: "rejected", code: "rate-limited" });
+    ).toMatchObject({ status: "rejected", code: "rate-limited" });
 
     const targetExpiresAt = await sortedSetScore(
       first.store,
@@ -193,15 +193,15 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       const soloUpdates = (target: ReturnType<typeof makeSocket>) =>
         eventsOfType(target.frames, "air-tag.scope-updated").length;
 
-      const reportSolo = (x: number) =>
+      const reportSolo = async (x: number) =>
         expect(
-          Effect.runPromise(
+          await Effect.runPromise(
             sourceAirTags.publishObservations(soloObserver.socket, {
               expectedMapId: 11,
               observations: [{ ...observation, targetId: "solo", x }],
             }),
           ),
-        ).resolves.toMatchObject({ status: "accepted" });
+        ).toMatchObject({ status: "accepted" });
 
       await reportSolo(1);
       await waitFor(() => soloUpdates(localWatcher) === 1);
@@ -218,6 +218,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       await reportSolo(2);
       await waitFor(() => soloUpdates(remoteWatcher) === 1);
       expect(soloUpdates(localWatcher)).toBe(2);
+      await channelDrained();
       expect(channelUpdates).toHaveLength(1);
 
       await first.store.command.del(
@@ -242,6 +243,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       await second.runtime.runPromise(Fiber.interrupt(refresh));
       await reportSolo(4);
       await waitFor(() => soloUpdates(remoteWatcher) === 2);
+      await channelDrained();
       expect(channelUpdates).toHaveLength(2);
 
       const anyMapWatcher = makeSocket("any-map-watcher");
@@ -263,14 +265,14 @@ describe("realtime Dragonfly integration: air tag federation", () => {
           expectedMapId: 12,
         }),
       );
-      await expect(
-        Effect.runPromise(
+      expect(
+        await Effect.runPromise(
           sourceAirTags.publishObservations(soloObserver.socket, {
             expectedMapId: 12,
             observations: [{ ...observation, targetId: "elsewhere" }],
           }),
         ),
-      ).resolves.toMatchObject({ status: "accepted" });
+      ).toMatchObject({ status: "accepted" });
       await waitFor(() => soloUpdates(anyMapWatcher) === 1);
     } finally {
       channelListener.close();

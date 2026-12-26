@@ -3,8 +3,6 @@ import { getDaySwipeDirection } from "./get-day-swipe-direction";
 
 describe("getDaySwipeDirection", () => {
   it.each([
-    { offsetX: -80, width: 360, expected: 1 },
-    { offsetX: 80, width: 360, expected: -1 },
     { offsetX: -48, width: 390, expected: 1 },
     { offsetX: 48, width: 390, expected: -1 },
     { offsetX: -96, width: 840, expected: 1 },

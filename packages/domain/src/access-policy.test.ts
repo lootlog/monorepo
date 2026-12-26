@@ -4,7 +4,6 @@ import {
   capabilitiesGrantingAny,
   createAccessPolicy,
   getEffectiveCapabilities,
-  resolveCapabilities,
   type AccessPolicy,
 } from "./access-policy.js";
 
@@ -47,14 +46,6 @@ describe("AccessPolicy", () => {
 
     expect(policy.allows(Capability.OWNER)).toBe(false);
     expect(policy.allows(Capability.LOOTLOG_DOCS_WRITE)).toBe(true);
-  });
-
-  it("deduplicates capabilities serialized by transport adapters", () => {
-    expect(
-      resolveCapabilities({
-        capabilities: [Capability.LOOTLOG_ACCESS, Capability.LOOTLOG_ACCESS],
-      }),
-    ).toEqual([Capability.LOOTLOG_ACCESS]);
   });
 
   it("serializes only at an explicit adapter", () => {

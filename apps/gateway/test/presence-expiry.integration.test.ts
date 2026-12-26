@@ -102,11 +102,14 @@ describe("realtime Dragonfly integration: presence expiry", () => {
       await Effect.runPromise(presence.flushDeltas);
     };
 
-    for (let index = 0; index < 205; index++)
-      await connect(
-        presence,
-        gameSocket(`burst-${index}`, { memberships: guilds.slice(0, 1) }),
-      );
+    await Promise.all(
+      Array.from({ length: 205 }, (_, index) =>
+        connect(
+          presence,
+          gameSocket(`burst-${index}`, { memberships: guilds.slice(0, 1) }),
+        ),
+      ),
+    );
 
     await Effect.runPromise(presence.flushDeltas);
     await sweep();
@@ -114,7 +117,12 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     expect(removed).toBe(0);
 
     now += PRESENCE_EXPIRY_MS;
-    await sweep();
+
+    for (let before = -1; removed < 205 && removed !== before;) {
+      before = removed;
+      await sweep();
+    }
+
     expect(payloadReads.length).toBeGreaterThan(0);
     expect(Math.max(...payloadReads)).toBeLessThanOrEqual(200);
     expect(removed).toBe(205);

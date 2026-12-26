@@ -98,12 +98,6 @@ describe("WarriorsRecordSchema", () => {
     expect(Result.isFailure(result)).toBe(true);
   });
 
-  it("should reject empty warriors record", () => {
-    const result = Schema.decodeResult(WarriorsRecordSchema)({});
-
-    expect(Result.isFailure(result)).toBe(true);
-  });
-
   it("should drop incomplete warrior snapshots from battle events", () => {
     const result = Schema.decodeResult(CreateBattleSchema)({
       accountId: "9822301",

@@ -1,5 +1,5 @@
-import { expect, onTestFinished, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { afterAll, beforeAll, expect, onTestFinished, test } from "bun:test";
+import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -13,14 +13,22 @@ const workflow = Bun.YAML.parse(
 
 const planStep = workflow.jobs.plan.steps.find(({ id }) => id === "plan");
 
-const environmentWithoutGitHookVariables = Object.fromEntries(
-  Object.entries(Bun.env).filter(([name]) => !name.startsWith("GIT_")),
-);
+const gitIdentity = { name: "Deployment test", email: "test@example.invalid" };
+
+const commandEnvironment = {
+  ...Object.fromEntries(
+    Object.entries(Bun.env).filter(([name]) => !name.startsWith("GIT_")),
+  ),
+  GIT_AUTHOR_NAME: gitIdentity.name,
+  GIT_AUTHOR_EMAIL: gitIdentity.email,
+  GIT_COMMITTER_NAME: gitIdentity.name,
+  GIT_COMMITTER_EMAIL: gitIdentity.email,
+};
 
 async function command(directory, arguments_, env = {}) {
   const subprocess = Bun.spawn(arguments_, {
     cwd: directory,
-    env: { ...environmentWithoutGitHookVariables, ...env },
+    env: { ...commandEnvironment, ...env },
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -36,9 +44,8 @@ async function command(directory, arguments_, env = {}) {
   return stdout.trim();
 }
 
-async function fixture() {
+async function createTemplate() {
   const directory = await mkdtemp(join(tmpdir(), "lootlog-dev-deploy-"));
-  onTestFinished(() => rm(directory, { recursive: true, force: true }));
 
   for (const path of [
     ".github/deployment-targets.json",
@@ -79,30 +86,40 @@ async function fixture() {
     "--ignore-scripts",
   ]);
   await command(directory, ["git", "init", "-b", "main"]);
-  await command(directory, ["git", "config", "user.name", "Deployment test"]);
-  await command(directory, [
-    "git",
-    "config",
-    "user.email",
-    "test@example.invalid",
-  ]);
   await command(directory, ["git", "add", "."]);
   await command(directory, ["git", "commit", "-m", "initial deployment"]);
-  const baseSha = await command(directory, ["git", "rev-parse", "HEAD"]);
   await Bun.write(
     join(directory, "apps/web/src/index.ts"),
     "export const web = 1;\n",
   );
   await command(directory, ["git", "commit", "-am", "change web"]);
-  const previousSha = await command(directory, ["git", "rev-parse", "HEAD"]);
   await Bun.write(
     join(directory, "apps/api/src/index.ts"),
     "export const api = 1;\n",
   );
   await command(directory, ["git", "commit", "-am", "change api"]);
-  const headSha = await command(directory, ["git", "rev-parse", "HEAD"]);
+
+  const [baseSha, previousSha, headSha] = (
+    await command(directory, ["git", "rev-parse", "HEAD~2", "HEAD~1", "HEAD"])
+  ).split("\n");
 
   return { directory, baseSha, previousSha, headSha };
+}
+
+let template;
+
+beforeAll(async () => {
+  template = await createTemplate();
+});
+
+afterAll(() => rm(template.directory, { recursive: true, force: true }));
+
+async function fixture() {
+  const directory = await mkdtemp(join(tmpdir(), "lootlog-dev-deploy-"));
+  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  await cp(template.directory, directory, { recursive: true });
+
+  return { ...template, directory };
 }
 
 async function plan({ directory, previousSha, headSha }, runs, status = 200) {

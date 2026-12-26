@@ -70,6 +70,7 @@ describe("useChatMessagesListener frame batching", () => {
   it("publishes a fifteen-message burst to one guild cache once per frame", async () => {
     const onRemoteMessage = vi.fn<(message: ChatMessage) => void>();
     mount({ onRemoteMessage });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let updates = 0;
 
     const unsubscribe = fixture.harness.queryClient
