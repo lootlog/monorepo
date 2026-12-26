@@ -1,0 +1,185 @@
+:root[data-theme="sakura"] {
+  [data-slot="sidebar-navigation"] {
+    a[data-slot="button"][aria-current="page"] {
+      isolation: isolate;
+      color: var(--sidebar-accent-foreground);
+      &::before {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: var(--sidebar-accent);
+      }
+      &:hover::before {
+        background-color: color-mix(
+          in srgb,
+          var(--sidebar-accent) 90%,
+          var(--primary)
+        );
+      }
+    }
+    [role="group"] > div:first-child > span[aria-hidden="true"] {
+      position: relative;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 50% 0 auto auto;
+        translate: 0 -50%;
+        width: 3.75rem;
+        height: 0.75rem;
+        background: var(--sakura-drift) center / contain no-repeat;
+        opacity: 0.8;
+        pointer-events: none;
+      }
+    }
+    a[data-slot="button"]:not([data-highlight])
+      > div:has(> [data-slot="sidebar-nav-label"]) {
+      min-width: 0;
+    }
+    [data-slot="sidebar-nav-label"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  [data-page-tabs] a,
+  [data-slot="tabs-list"][data-variant="underline"] [data-slot="tabs-trigger"] {
+    &:is([aria-current="page"], [data-active]) {
+      color: var(--primary);
+    }
+    &:not(:disabled):is(:hover, :focus-visible) {
+      color: var(--accent-foreground);
+      &::after {
+        background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+      }
+    }
+  }
+  [data-page-tabs] li[role="presentation"],
+  [data-slot="tabs-list"][data-variant="underline"]
+    [data-slot="tabs-indicator"] {
+    background: transparent;
+    pointer-events: none;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 12px;
+      background:
+        var(--sakura-blossom) center bottom / 12px 12px no-repeat,
+        url("./tab-petals.svg") center bottom / min(100%, 64px) auto no-repeat;
+    }
+  }
+  [data-slot="tabs-list"]:is(
+    [data-variant="vertical"],
+    [data-variant="chips"]
+  ) {
+    [data-slot="tabs-indicator"] {
+      background-color: var(--sidebar-accent);
+      box-shadow: inset 0 0 0 1px var(--popup-rim);
+    }
+    [data-slot="tabs-trigger"][data-active] {
+      color: var(--primary);
+    }
+  }
+  [data-slot="tabs-list"]:is([data-variant="pill"], [data-variant="flush"])
+    [data-slot="tabs-indicator"] {
+    background-image: url("./button-print.svg");
+    background-position: right bottom;
+    background-repeat: no-repeat;
+    background-size: 2rem auto;
+  }
+
+  [data-slot="mobile-navigation"] [aria-current="page"] {
+    color: var(--sidebar-accent-foreground);
+    > span:first-child {
+      background-color: var(--sidebar-accent);
+      &::before,
+      &::after {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        background: var(--sakura-blossom) center / contain no-repeat;
+        width: 12px;
+        height: 12px;
+        left: -2px;
+        top: 0;
+      }
+      &::after {
+        width: 9px;
+        height: 9px;
+        inset: auto -1px 0 auto;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"] {
+    [data-page-tabs] li[role="presentation"],
+    [data-slot="tabs-indicator"] {
+      transition-duration: 280ms;
+      transition-timing-function: cubic-bezier(0.22, 0.85, 0.23, 1);
+    }
+    [data-page-tabs] a::after,
+    [data-slot="tabs-list"][data-variant="underline"]
+      [data-slot="tabs-trigger"]::after {
+      transition: background-color 180ms ease-out;
+    }
+    [data-page-tabs] a[aria-current="page"]::before,
+    [data-slot="tabs-list"][data-variant="underline"]
+      [data-slot="tabs-trigger"][data-active]::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: auto auto 4px 50%;
+      width: 6px;
+      height: 4px;
+      border-radius: 80% 8% 80% 8%;
+      background: var(--primary);
+      box-shadow: -8px 3px 0 -1px var(--sakura-lantern);
+      animation: sakura-tab-scatter 520ms 140ms both;
+      animation-play-state: var(--sakura-play-state, running);
+    }
+    [data-slot="sidebar-navigation"] a[aria-current="page"] > div > svg,
+    [data-slot="mobile-navigation"] [aria-current="page"] > span:first-child {
+      animation: sakura-arrive 380ms ease-out;
+      animation-play-state: var(--sakura-play-state, running);
+    }
+    [data-slot="mobile-navigation"] [aria-current="page"] > span:first-child {
+      &::before,
+      &::after {
+        animation: sakura-open 350ms 80ms backwards;
+        animation-play-state: var(--sakura-play-state, running);
+      }
+      &::after {
+        animation-delay: 160ms;
+      }
+    }
+  }
+}
+@keyframes sakura-tab-scatter {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(20px, -5px) rotate(45deg) scale(0.6);
+  }
+}
+@keyframes sakura-arrive {
+  0% {
+    transform: scale(0.84) rotate(-8deg);
+  }
+  55% {
+    transform: scale(1.09) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}

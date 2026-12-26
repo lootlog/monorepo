@@ -1,3 +1,5 @@
+import { TopBarItemGroup } from "./top-bar-item-group";
+import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { Button } from "@lootlog/ui/components/button";
 import { Kbd } from "@lootlog/ui/components/kbd";
 import { Search } from "lucide-react";
@@ -10,6 +12,7 @@ type GuildSearchButtonProps = {
 
 export const GuildSearchButton = ({ onClick }: GuildSearchButtonProps) => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   const shortcut = t("loots.header.shortcut", {
     modifier: getPrimaryModifierKeyLabel(),
@@ -18,7 +21,7 @@ export const GuildSearchButton = ({ onClick }: GuildSearchButtonProps) => {
   return (
     <>
       <Button
-        variant="outline"
+        variant="toolbar"
         onClick={onClick}
         aria-keyshortcuts="Meta+K Control+K"
         className="w-72 justify-start font-normal text-muted-foreground hover:text-foreground @max-4xl/top-bar:hidden"
@@ -29,15 +32,16 @@ export const GuildSearchButton = ({ onClick }: GuildSearchButtonProps) => {
         </span>
         <Kbd>{shortcut}</Kbd>
       </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={onClick}
-        aria-label={t("layout.navigation.search")}
-        className="@4xl/top-bar:hidden max-md:size-11 max-md:rounded-full"
-      >
-        <Search aria-hidden="true" />
-      </Button>
+      <TopBarItemGroup className="@4xl/top-bar:hidden">
+        <Button
+          variant={isMobile ? "ghost" : "toolbar"}
+          size="icon"
+          onClick={onClick}
+          aria-label={t("layout.navigation.search")}
+        >
+          <Search aria-hidden="true" />
+        </Button>
+      </TopBarItemGroup>
     </>
   );
 };

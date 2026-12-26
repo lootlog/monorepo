@@ -1,3 +1,4 @@
+import { ThemedIcon } from "./themed-icon";
 import {
   Empty,
   EmptyContent,
@@ -25,7 +26,7 @@ type EmptyStateProps = {
 const MIN_FILL_HEIGHT = 256;
 
 export const EmptyState = ({
-  icon: Icon,
+  icon,
   media,
   title,
   description,
@@ -44,6 +45,7 @@ export const EmptyState = ({
   return (
     <Empty
       ref={setElement}
+      data-empty-fill={fill || undefined}
       style={fillHeight === undefined ? undefined : { minHeight: fillHeight }}
       className={cn(
         "border-0 bg-transparent",
@@ -53,9 +55,9 @@ export const EmptyState = ({
     >
       <EmptyHeader>
         {media ??
-          (Icon ? (
+          (icon ? (
             <EmptyMedia variant="icon">
-              <Icon />
+              <ThemedIcon icon={icon} />
             </EmptyMedia>
           ) : null)}
         <EmptyTitle className={cn(compact && "text-sm")}>{title}</EmptyTitle>

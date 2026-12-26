@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="28" viewBox="0 0 82 28">
+  <defs>
+    <linearGradient id="wood">
+      <stop stop-color="#f2a9c6" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#ce788c"/>
+      <stop offset="1" stop-color="#f4be8d"/>
+    </linearGradient>
+    <radialGradient id="silk" cx=".5" cy="1" r="1">
+      <stop stop-color="#d45178"/>
+      <stop offset="1" stop-color="#ffd3e0"/>
+    </radialGradient>
+    <path id="petal" fill="url(#silk)" d="M0 .6Q-4-3-1.6-6L0-5 1.6-6Q4-3 0 .6Z"/>
+    <g id="bloom">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="1.6" fill="#ffdb8d"/>
+    </g>
+  </defs>
+  <path fill="url(#wood)" d="M1 22Q27 21 41 13Q51 11 62 12Q72 10 82 2Q74 12 63 14L52 13Q46 13 40 15Q22 23 1 22Z"/>
+  <path fill="none" stroke="#d78994" stroke-linecap="round" d="M35 17Q44 13 45 7M51 12Q58 13 60 21M71 10L78 11"/>
+  <path fill="#f3a5bb" d="M30 15Q25 16 24 11Q29 10 30 15ZM43 20Q48 17 51 21Q46 24 43 20ZM75 18Q81 16 81 13Q76 12 75 18Z"/>
+  <path fill="#f7cf8e" d="M14 11Q14 15 18 15Q14 15 14 19Q14 15 10 15Q14 15 14 11ZM67 17Q67 21 71 21Q67 21 67 25Q67 21 63 21Q67 21 67 17Z"/>
+  <use href="#bloom" transform="translate(46 8) rotate(24) scale(.71)"/>
+  <use href="#bloom" transform="translate(60 13) rotate(-17) scale(1.13)"/>
+  <use href="#bloom" transform="translate(56 21) rotate(34) scale(.55)"/>
+  <use href="#bloom" transform="translate(74 7) rotate(37) scale(.66)"/>
+</svg>

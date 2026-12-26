@@ -1,3 +1,4 @@
+import { filterRankedMembers } from "./utils/filter-ranked-members";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
@@ -47,11 +48,7 @@ export function useNpcKillersPage() {
   const killers = data?.killers ?? [];
   const isCapped = killers.length >= NPC_KILLERS_LIMIT;
 
-  const search = settings.search.toLowerCase();
-
-  const filteredKillers = search
-    ? killers.filter((k) => k.member.name.toLowerCase().includes(search))
-    : killers;
+  const filteredKillers = filterRankedMembers(killers, settings.search);
 
   const total = filteredKillers.length;
 

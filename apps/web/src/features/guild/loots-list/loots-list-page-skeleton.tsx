@@ -1,3 +1,4 @@
+import { lootFilterPanelWidth } from "./components/loots-filters/loot-filter-sections";
 import { useMediaQuery } from "usehooks-ts";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { FilterBar } from "@/components/common/filter-bar";
@@ -53,7 +54,7 @@ export const LootsListPageSkeleton = () => {
             data-top-bar-inset
             className={cn(
               "h-full shrink-0 overflow-hidden border-l border-sidebar-border bg-sidebar",
-              isPanelDocked ? "w-[340px]" : "w-14",
+              lootFilterPanelWidth(isPanelDocked),
             )}
           >
             {isPanelDocked ? (

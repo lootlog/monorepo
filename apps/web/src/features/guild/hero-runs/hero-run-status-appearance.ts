@@ -2,7 +2,8 @@ import type { HeroRunResponseDto } from "@lootlog/client/main";
 import type { HeroRunState } from "@lootlog/domain/hero-runs";
 import {
   CircleCheck,
-  CircleDashed,
+  History,
+  Route,
   CircleSlash,
   Footprints,
   Skull,
@@ -28,8 +29,12 @@ export const HERO_RUN_STATUS_APPEARANCE = {
   empty: { icon: CircleCheck, ...SETTLED },
   interrupted: { icon: CircleSlash, ...SETTLED },
   killed: { icon: Skull, ...SETTLED },
-  stale: { icon: CircleDashed, ...SETTLED },
-  none: { icon: CircleDashed, ...SETTLED },
+  stale: { icon: History, ...SETTLED },
+  none: {
+    icon: Route,
+    ...SETTLED,
+    tileClassName: "bg-primary/10 text-primary",
+  },
 } as const;
 
 export type HeroRunStatus = keyof typeof HERO_RUN_STATUS_APPEARANCE &

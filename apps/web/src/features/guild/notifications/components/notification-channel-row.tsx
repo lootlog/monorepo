@@ -30,6 +30,7 @@ import { useTranslation } from "react-i18next";
 import {
   getGuildNotificationOrphanedRuleCount,
   getGuildNotificationTargetLabel,
+  notificationChannelState,
   getNotificationTriggerTranslationKey,
 } from "../utils/notification-settings.utils";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
@@ -68,11 +69,10 @@ export const NotificationChannelRow = ({
         rule.name ?? t(getNotificationTriggerTranslationKey(rule.triggerType)),
     );
 
-  let problem: string | undefined;
+  const state = notificationChannelState(target);
 
-  if (!target.active) problem = t("settings.notifications.states.inactive");
-  else if (!target.canSend)
-    problem = t("settings.notifications.states.cannotSend");
+  const problem =
+    state === "ready" ? undefined : t(`settings.notifications.states.${state}`);
 
   return (
     <div data-list-tile className={LIST_TILE_RULE_CLASS}>
@@ -92,12 +92,12 @@ export const NotificationChannelRow = ({
             "text-left disabled:cursor-not-allowed",
           )}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <Hash aria-hidden className="size-4 text-muted-foreground" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+            <Hash aria-hidden className="size-4 text-primary" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate text-sm font-semibold">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="min-w-0 wrap-anywhere text-sm font-semibold">
                 {label}
               </span>
               {problem && (

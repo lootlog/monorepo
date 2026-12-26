@@ -1,0 +1,111 @@
+:root[data-theme="sakura"] .app-content-frame {
+  position: relative;
+  isolation: isolate;
+  --list-tile-cover: 100%;
+  --text-supporting: color-mix(in srgb, var(--foreground) 90%, var(--primary));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 78%,
+    var(--sidebar-accent)
+  );
+}
+.garden-horizon {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  overflow: clip;
+}
+.garden-vista {
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 4rem,
+    #000b 25%,
+    black 68%,
+    #000b
+  );
+}
+.garden-vista .garden-art {
+  display: block;
+  --landscape: url("./bridge.webp");
+  background-image: var(--landscape);
+  width: min(90cqw, 82cqh);
+  aspect-ratio: 4/5;
+  top: 54%;
+  right: 4%;
+  transform: translateY(-50%);
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #0006 23%,
+      black 54%,
+      #000b 76%,
+      transparent
+    ),
+    linear-gradient(transparent, black 10%, black 86%, transparent);
+  mask-composite: intersect;
+}
+@container (width >= 44rem) {
+  [data-place="lake"] .garden-vista .garden-art {
+    --landscape: url("./lake.webp");
+    width: min(110cqw, 160cqh);
+    right: -8%;
+    aspect-ratio: 16/9;
+    mask-image:
+      linear-gradient(
+        90deg,
+        transparent 10%,
+        #0004 24%,
+        #000a 42%,
+        black 66%,
+        #0006 85%,
+        transparent 93%
+      ),
+      linear-gradient(transparent, black 19%, black 85%, transparent);
+  }
+}
+@container (width < 44rem) {
+  .garden-vista .garden-art {
+    width: min(136cqw, 93cqh);
+    right: -28%;
+    top: 58%;
+    mask-image:
+      linear-gradient(
+        90deg,
+        transparent 10%,
+        #0004 33%,
+        #0009 56%,
+        #000b 75%,
+        transparent
+      ),
+      linear-gradient(transparent, black 13%, black 80%, transparent);
+  }
+}
+@media (width < 48rem) {
+  .garden-horizon {
+    position: fixed;
+  }
+}
+
+:root[data-theme="sakura"] {
+  .app-content-frame [data-slot="table"],
+  .app-content-frame [data-slot="chart"] {
+    background-color: var(--background);
+  }
+  .app-content-frame:has(> .garden-horizon) [data-slot="empty"] {
+    isolation: isolate;
+    [data-slot="empty-header"],
+    [data-slot="empty-content"] {
+      background: var(--background);
+      box-shadow: 0 0 1.8rem 1rem var(--background);
+      border-radius: 1rem;
+    }
+  }
+  .app-content-frame [data-list-tile]:has(> [data-timer-phase]) {
+    --list-tile-cover: 58%;
+  }
+}

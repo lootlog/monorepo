@@ -9,14 +9,7 @@ import type { MenuItem } from "./sidebar-nav/types";
 import { GuildSidebarHeader } from "./guild-sidebar-header";
 import { GuildPinnedEventsSection } from "./guild-pinned-events-section";
 import { CollapsePresence } from "@/components/common/collapse-presence";
-import type { AppNavigationItemId } from "@/navigation/app-navigation";
-import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
-
-function getNavigationIcon(id: AppNavigationItemId, highlighted: boolean) {
-  const Icon = APP_NAVIGATION_ICONS[id];
-
-  return <Icon className={cn("mr-1 size-4", highlighted && "text-primary")} />;
-}
+import { useNavigationIcons } from "@/navigation/app-navigation-icons";
 
 type GuildsSidebarNavProps = {
   routeFailure?: "forbidden" | "unavailable";
@@ -27,9 +20,11 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
 }) => {
   const { setOpenMobile } = useSidebar();
   const { t } = useTranslation();
+  const icons = useNavigationIcons();
   const { guildId, sidebarItems, canViewEvents, badges } = useGuildNavigation();
 
   const menuItems: MenuItem[] = sidebarItems.map((item) => {
+    const Icon = icons[item.id];
     const activeCount = badges[item.id] ?? 0;
     const hasActiveCount = activeCount > 0;
 
@@ -37,7 +32,9 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
       active: item.active,
       available: true,
       enabled: item.visible,
-      icon: getNavigationIcon(item.id, hasActiveCount),
+      icon: (
+        <Icon className={cn("mr-1 size-4", hasActiveCount && "text-primary")} />
+      ),
       label: item.label,
       path: item.href,
       group: item.group,

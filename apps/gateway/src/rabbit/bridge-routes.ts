@@ -365,6 +365,21 @@ export const gatewayBridgeRoutes = ({
           ),
         { concurrency: "unbounded", discard: true },
       ),
+    [RabbitRoutingKey.BATTLELOG_BATTLE_RECORDED_V1]: ({
+      userId,
+      battleId,
+      occurredAt,
+      unfinished,
+    }) =>
+      unfinished
+        ? Effect.void
+        : hubCall("publishToUser", () =>
+            hub.publishToUser(userId, {
+              v: 1,
+              type: "battle.recorded",
+              data: { battleId, occurredAt },
+            }),
+          ),
     [RabbitRoutingKey.USERS_KILL_STATS_CHANGED]: (data) =>
       hubCall("publishToUser", () =>
         hub.publishToUser(data.recipientUserId, {

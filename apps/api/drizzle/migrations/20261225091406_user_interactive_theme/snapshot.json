@@ -1,0 +1,306 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "73bc470b-0cdc-448d-b941-701c6cf87885",
+  "prevIds": ["7ed39c69-ae5f-4844-bd01-14caa77f1adc"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "UserPremiumAudit"],
+      "writes": [
+        "s|tbl|public.UserPremiumAudit",
+        "n|tbl|public.UserPremiumAudit",
+        "e|tbl|public.UserPremiumAudit",
+        "n|rel|public.UserPremiumAudit",
+        "n|type|public.UserPremiumAudit",
+        "n|rel|public.UserPremiumAudit_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "UserSettings", "premium"],
+      "writes": [
+        "s|col|public.UserSettings.premium",
+        "n|col|public.UserSettings.premium",
+        "e|col|public.UserSettings.premium"
+      ],
+      "reads": ["n|tbl|public.UserSettings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserSettings",
+        "interactiveThemeActive"
+      ],
+      "writes": [
+        "s|col|public.UserSettings.interactiveThemeActive",
+        "n|col|public.UserSettings.interactiveThemeActive",
+        "e|col|public.UserSettings.interactiveThemeActive"
+      ],
+      "reads": ["n|tbl|public.UserSettings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserSettings",
+        "interactiveThemeSettings"
+      ],
+      "writes": [
+        "s|col|public.UserSettings.interactiveThemeSettings",
+        "n|col|public.UserSettings.interactiveThemeSettings",
+        "e|col|public.UserSettings.interactiveThemeSettings"
+      ],
+      "reads": ["n|tbl|public.UserSettings", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "UserPremiumAudit",
+        "UserPremiumAudit_userId_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.UserPremiumAudit_userId_id_idx",
+        "n|idx|public.UserPremiumAudit_userId_id_idx",
+        "e|idx|public.UserPremiumAudit_userId_id_idx",
+        "n|rel|public.UserPremiumAudit_userId_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.UserPremiumAudit",
+        "n|sch|public",
+        "n|col|public.UserPremiumAudit.userId",
+        "n|col|public.UserPremiumAudit.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "UserSettings",
+        "UserSettings_premium_idx"
+      ],
+      "writes": [
+        "s|idx|public.UserSettings_premium_idx",
+        "n|idx|public.UserSettings_premium_idx",
+        "e|idx|public.UserSettings_premium_idx",
+        "n|rel|public.UserSettings_premium_idx"
+      ],
+      "reads": [
+        "n|tbl|public.UserSettings",
+        "n|sch|public",
+        "n|col|public.UserSettings.userId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "UserPremiumAudit",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "id",
+        "type": "serial",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "userId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "operatorUserId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "granted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "createdAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserSettings",
+        "name": "premium",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserSettings",
+        "name": "interactiveThemeActive",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserSettings",
+        "name": "interactiveThemeSettings",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "UserPremiumAudit_userId_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserSettings",
+        "name": "UserSettings_premium_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "userId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"premium\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserPremiumAudit",
+        "name": "UserPremiumAudit_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

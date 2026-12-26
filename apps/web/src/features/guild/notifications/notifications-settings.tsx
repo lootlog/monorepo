@@ -1,35 +1,53 @@
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
 import { CreateButton } from "@/components/common/create-button";
 
 import { NotificationPermissionsNotice } from "./notification-permissions-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import { ROUTES } from "@/config/routes";
 import { Link } from "@tanstack/react-router";
 import { BellRing, SearchX } from "lucide-react";
-import { useState } from "react";
+
 import { useTranslation } from "react-i18next";
 import { NotificationRuleGroups } from "./components/notification-rule-groups";
 import { NotificationsInfoButton } from "./components/notifications-info-button";
 import { NotificationRuleGroupsSkeleton } from "./notification-rule-groups-skeleton";
 import { useNotificationsOverview } from "./use-notifications-overview";
-import { getNotificationTriggerTranslationKey } from "./utils/notification-settings.utils";
-import { normalizeSearchText } from "@lootlog/domain/text-fold";
+import {
+  getNotificationTriggerTranslationKey,
+  getGuildNotificationTargetLabel,
+} from "./utils/notification-settings.utils";
 
 export const NotificationsSettings = () => {
   const { t } = useTranslation();
   const overview = useNotificationsOverview();
-  const [search, setSearch] = useState("");
   const { guildId, hasRequiredPermissions, limits } = overview;
-  const normalizedSearch = normalizeSearchText(search);
 
-  const rules = overview.rules.filter((rule) =>
-    normalizeSearchText(
-      rule.name ?? t(getNotificationTriggerTranslationKey(rule.triggerType)),
-    ).includes(normalizedSearch),
-  );
+  const {
+    visible: rules,
+    filtered,
+    clear,
+    surface,
+  } = useFilteredListSurface({
+    items: overview.rules,
+    searchLabel: t("settings.notifications.ruleFilterPlaceholder"),
+    searchText: (rule) =>
+      [
+        rule.name,
+        t(`settings.notifications.groups.${rule.triggerType}`, {
+          defaultValue: "",
+        }),
+        t(getNotificationTriggerTranslationKey(rule.triggerType)),
+        ...rule.targets.map(({ target }) =>
+          getGuildNotificationTargetLabel(target),
+        ),
+      ].join(" "),
+    group: (rule) => (rule.enabled ? "enabled" : "disabled"),
+    describe: (key) => t(`settings.notifications.states.${key}`),
+    filterLabel: t("settings.notifications.statusFilter"),
+  });
 
   const addRuleLabel = t("settings.notifications.actions.addRule");
 
@@ -38,13 +56,7 @@ export const NotificationsSettings = () => {
       <h1 className="sr-only">{t("settings.notifications.title")}</h1>
       <NotificationPermissionsNotice sync={overview.sync} />
       <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={search}
-            placeholder={t("settings.notifications.ruleFilterPlaceholder")}
-            onChange={setSearch}
-          />
-        }
+        {...surface}
         toolbarMeta={
           limits && (
             <span className="text-xs text-muted-foreground tabular-nums">
@@ -100,14 +112,14 @@ export const NotificationsSettings = () => {
             overview={overview}
             rules={rules}
             empty={
-              normalizedSearch ? (
+              filtered ? (
                 <SettingsListEmpty
                   icon={SearchX}
                   title={t("settings.notifications.empty.filteredRules")}
                   description={t(
                     "settings.notifications.empty.filteredRulesDescription",
                   )}
-                  action={<ClearFiltersButton onClear={() => setSearch("")} />}
+                  action={<ClearFiltersButton onClear={clear} />}
                 />
               ) : (
                 <SettingsListEmpty

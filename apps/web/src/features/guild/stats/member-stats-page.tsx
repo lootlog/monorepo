@@ -1,4 +1,4 @@
-import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
+import { StatsResultsSurface } from "./components/stats-results-surface";
 import { formatLevel } from "@lootlog/domain/profession";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
@@ -17,12 +17,7 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
-import {
-  KillStatsFilters,
-  type KillStatsFiltersProps,
-} from "@/features/kills/components/kill-stats-filters";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
-import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
+import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import {
   NPC_TYPES_STRONGEST_FIRST,
   TRACKABLE_NPC_TYPES,
@@ -40,7 +35,6 @@ import {
 } from "@/components/common/stats-table";
 import { StatsTableResults } from "./components/stats-table-results";
 import { DetailPage } from "@/components/common/detail-page";
-import { ResultsSurface } from "@/components/common/results-surface";
 import { StatsDetailPageSkeleton } from "./stats-detail-page-skeleton";
 import { useMemberStatsPage } from "./use-member-stats-page";
 
@@ -200,20 +194,12 @@ export const MemberStatsPage = () => {
         />
       }
     >
-      <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={search}
-            placeholder={t("kills.memberStats.searchPlaceholder")}
-            onChange={handleSearchChange}
-          />
-        }
-        filters={<KillStatsFilters {...filterProps} />}
-        stackedFilters={<KillStatsStackedFilters {...filterProps} />}
-        activeFilterCount={countActiveKillStatsFilters(filterProps)}
-        clearFiltersLabel={t("kills.filters.clear")}
-        onClearFilters={handleClearFilters}
-        filtersLabel={t("kills.filters.title")}
+      <StatsResultsSurface
+        filters={filterProps}
+        search={search}
+        onSearch={handleSearchChange}
+        onClear={handleClearFilters}
+        placeholder={t("kills.memberStats.searchPlaceholder")}
         scrollResetKey={firstRank}
         footer={
           (hasPrev || npcs.length > 0) && (
@@ -289,7 +275,7 @@ export const MemberStatsPage = () => {
         >
           <StatsTable table={table} className="border-b" />
         </StatsTableResults>
-      </ResultsSurface>
+      </StatsResultsSurface>
     </DetailPage>
   );
 };

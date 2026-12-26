@@ -1,0 +1,328 @@
+:root[data-theme="sakura"] [data-landscape] {
+  --legend-sky: #566bc3;
+  --legend-tone: grayscale(0.66) sepia(0.44) hue-rotate(184deg) saturate(2.2);
+  --legend-stars: url("./legend-stars.svg");
+  --forest-sky: url("./legend-crescent.svg");
+
+  &[data-landscape="mountains"] {
+    --legend-art: url("./mountains.svg");
+    --legend-detail: url("./legend-mist.svg");
+    --legend-motion: summit-mist 10s ease-in-out infinite;
+  }
+  &[data-landscape="lake"] {
+    --legend-art: url("./legend-lake.svg");
+    --legend-detail: url("./legend-boat.svg");
+    --legend-motion: lake-sail 12s ease-in-out infinite alternate;
+  }
+  &[data-landscape="forest"] {
+    --legend-art:
+      var(--forest-sky) right bottom/contain no-repeat,
+      url("./legend-forest.svg");
+    --legend-detail: url("./legend-fireflies.svg");
+    --legend-motion: forest-lights 5.8s ease-in-out infinite;
+  }
+  &[data-landscape="citadel"] {
+    --legend-art: url("./legend-pagoda.svg");
+    --legend-detail: url("./legend-windows.svg");
+    --legend-motion: pagoda-lights 6.4s ease-in-out infinite;
+  }
+  &[data-landscape="bridge"] {
+    --legend-art: url("./legend-bridge.svg");
+    --legend-detail: url("./legend-lanterns.svg");
+    --legend-motion: bridge-lanterns 8s ease-in-out infinite;
+  }
+
+  &:is([data-slot="loot-details-header"], [data-slot="feed-row"]) {
+    --legend-edge: transparent;
+  }
+  &[data-slot="legend-total"] {
+    &::before,
+    &::after {
+      width: 58%;
+      mask-image: linear-gradient(to right, transparent 10%, black 79%);
+    }
+  }
+  @container (min-width: 32rem) {
+    &[data-slot="feed-row"] {
+      --legend-offset: 5rem;
+    }
+  }
+  @container (min-width: 40rem) {
+    &[data-slot="feed-row"]:has(ul > li:nth-child(2)) {
+      --legend-offset: 8rem;
+    }
+    &[data-slot="feed-row"]:has(ul > li:nth-child(3)) {
+      --legend-offset: 12rem;
+    }
+  }
+  &[data-slot="loot-details-header"] {
+    --legend-offset: min(21%, 6rem);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: auto var(--legend-offset, 0px) 0 auto;
+    height: 95%;
+    width: min(72%, 28rem);
+    mask-image:
+      linear-gradient(
+        to right,
+        transparent,
+        black 44%,
+        black 94%,
+        var(--legend-edge, black)
+      ),
+      linear-gradient(to top, transparent, black 30%);
+    mask-composite: intersect;
+  }
+  &::before {
+    background:
+      url("./sprig.svg") right 4% top 20% / 34% auto no-repeat,
+      var(--legend-stars, none) right bottom/contain no-repeat,
+      var(--legend-art) right bottom/contain no-repeat;
+    filter: var(--legend-tone) var(--legend-weather, brightness(1));
+    opacity: 0.46;
+  }
+  .ember-sparks::before {
+    content: "";
+    position: absolute;
+    inset: auto var(--legend-offset, 0px) 0 auto;
+    height: 100%;
+    width: min(74%, 28rem);
+    background: radial-gradient(
+      ellipse 52% 62% at 73% 58%,
+      var(--legend-sky),
+      transparent
+    );
+    opacity: 0.25;
+  }
+  &[data-legends-only] .ember-sparks::before {
+    opacity: 0.14;
+  }
+  &::after {
+    background: var(--legend-detail) right bottom/contain no-repeat;
+    opacity: 0.5;
+    transform-origin: 72% 78%;
+  }
+  &[data-legends-only] {
+    &::before {
+      opacity: 0.22;
+    }
+    &::after {
+      opacity: 0.27;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"]:not([data-animated="false"])
+    [data-landscape]::after {
+    animation: var(--legend-motion);
+    animation-delay: var(--landscape-delay);
+  }
+  :root[data-theme="sakura"]:is([data-scrolling], [data-decoration-paused])
+    [data-landscape]::after {
+    animation-play-state: paused;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"]:not(
+      [data-animated="false"],
+      [data-interactions="false"],
+      [data-scrolling]
+    )
+    [data-landscape] {
+    &::before {
+      transition: opacity 240ms ease-out;
+    }
+    &:hover::before {
+      opacity: 0.52;
+    }
+  }
+}
+
+@keyframes summit-mist {
+  0% {
+    transform: translateX(-10%);
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translateX(12%);
+    opacity: 0;
+  }
+}
+@keyframes lake-sail {
+  0% {
+    transform: translate(-10%, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate(-8%, -1%) rotate(1deg);
+  }
+  50% {
+    transform: translate(-4%, 0) rotate(-1deg);
+  }
+  75% {
+    transform: translate(0, -1%) rotate(2deg);
+  }
+  100% {
+    transform: translate(2%, 0) rotate(-1deg);
+  }
+}
+@keyframes forest-lights {
+  0%,
+  100% {
+    transform: translate(-1%, 2%);
+    opacity: 0.06;
+  }
+  28% {
+    transform: translate(1%, -4%);
+    opacity: 0.65;
+  }
+  52% {
+    transform: translate(2%, -2%);
+    opacity: 0.18;
+  }
+  78% {
+    transform: translate(-2%, -5%);
+    opacity: 0.5;
+  }
+}
+@keyframes pagoda-lights {
+  0%,
+  100% {
+    opacity: 0.06;
+  }
+  34% {
+    opacity: 0.44;
+  }
+  52% {
+    opacity: 0.22;
+  }
+  68% {
+    opacity: 0.35;
+  }
+}
+@keyframes bridge-lanterns {
+  0% {
+    opacity: 0;
+    transform: translate(-2%, 5%);
+  }
+  25% {
+    opacity: 0.6;
+    transform: translate(0, -4%);
+  }
+  65% {
+    opacity: 0.48;
+    transform: translate(-1.5%, -17%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3%, -30%);
+  }
+}
+
+:root[data-theme="sakura"] {
+  &[data-garden-light="dawn"] [data-landscape] {
+    --legend-sky: #fa9bae;
+    --legend-tone: hue-rotate(-29deg) saturate(0.82) brightness(1.25);
+  }
+  &[data-garden-light="spring"] [data-landscape] {
+    --legend-sky: #75cce4;
+    --legend-tone: grayscale(0.65) sepia(0.42) hue-rotate(135deg) saturate(1.65)
+      brightness(1.32);
+  }
+  &[data-garden-light="golden-hour"] [data-landscape] {
+    --legend-sky: #ff803c;
+    --legend-tone: saturate(1.15);
+  }
+  &[data-garden-light="twilight"] [data-landscape] {
+    --legend-sky: #aa72e9;
+    --legend-tone: hue-rotate(-68deg) saturate(0.88);
+  }
+  &:is(
+      [data-garden-light="dawn"],
+      [data-garden-light="spring"],
+      [data-garden-light="golden-hour"]
+    )
+    [data-landscape] {
+    --legend-stars: none;
+    --forest-sky: url("./legend-day.svg");
+
+    &[data-landscape="forest"] {
+      --legend-detail: url("./legend-birds.svg");
+      --legend-motion: summit-mist 9s linear infinite;
+    }
+  }
+  &:is([data-garden-light="spring"], [data-garden-light="dawn"]):not(
+      [data-garden-rain]
+    )
+    [data-landscape] {
+    &[data-landscape="citadel"] {
+      --legend-detail: url("./legend-mist.svg");
+      --legend-motion: summit-mist 14s ease-in-out infinite;
+    }
+    &[data-landscape="bridge"] {
+      --legend-detail: url("./legend-birds.svg");
+      --legend-motion: summit-mist 12s linear infinite;
+    }
+  }
+  &[data-garden-rain] [data-landscape] {
+    --legend-stars: none;
+    --legend-weather: saturate(0.55) brightness(0.9);
+    .ember-sparks::before {
+      background: radial-gradient(
+        ellipse 55% 60% at 74% 58%,
+        color-mix(in srgb, var(--legend-sky), #7797ac 50%),
+        transparent
+      );
+    }
+    &[data-landscape="forest"] {
+      --legend-detail: url("./legend-mist.svg");
+      --legend-motion: summit-mist 12s ease-in-out infinite;
+    }
+    .ember-sparks::after {
+      content: "";
+      position: absolute;
+      inset: -128px -16px 0 auto;
+      width: min(69%, 25rem);
+      background: url("./legend-drizzle.svg");
+      mask-image: linear-gradient(to right, transparent, black 50%);
+      opacity: 0.28;
+    }
+    &[data-legends-only] .ember-sparks::after {
+      opacity: 0.16;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-garden-rain][data-animated="true"]
+    [data-landscape]
+    .ember-sparks::after {
+    animation: legend-shower 0.75s linear infinite;
+    animation-delay: var(--landscape-delay);
+  }
+  :root[data-theme="sakura"][data-garden-rain]:is(
+      [data-scrolling],
+      [data-decoration-paused]
+    )
+    [data-landscape]
+    .ember-sparks::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes legend-shower {
+  to {
+    transform: translateY(128px);
+  }
+}

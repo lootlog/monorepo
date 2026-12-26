@@ -72,8 +72,8 @@ export function ReservationBlock({
       className={cn(
         "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-sm focus-ring transition-colors focus-visible:ring-offset-1",
         isPartner
-          ? "border-border bg-muted/70 hover:bg-muted"
-          : "border-primary/50 bg-primary/20 hover:bg-primary/30",
+          ? "border-border bg-[color-mix(in_srgb,var(--muted)_70%,var(--background))] hover:bg-muted"
+          : "border-primary/50 bg-[color-mix(in_srgb,var(--primary)_20%,var(--background))] hover:bg-[color-mix(in_srgb,var(--primary)_30%,var(--background))]",
         className,
       )}
     >

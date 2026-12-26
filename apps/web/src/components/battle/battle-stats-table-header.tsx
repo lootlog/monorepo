@@ -37,8 +37,9 @@ export const BattleStatsTableHeader = ({
     {toolbar && (
       <div
         data-list-tile
+        data-inline-search-bar
         className={cn(
-          "flex min-h-12 items-center bg-background py-2 transition-colors has-[input:focus-visible]:border-primary motion-reduce:transition-none",
+          "relative flex min-h-12 items-center bg-background py-2 transition-colors has-[input:focus-visible]:border-primary motion-reduce:transition-none",
           LIST_TILE_RULE_CLASS,
           LIST_TILE_INSET_CLASS,
         )}

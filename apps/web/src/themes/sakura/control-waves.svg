@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 35">
+  <defs>
+    <g id="shell" stroke="#ffd99d" fill="none" stroke-width=".85">
+      <path d="M-16 0a16 16 0 0 1 32 0M-12 0a12 12 0 0 1 24 0M-8 0a8 8 0 0 1 16 0M-4 0a4 4 0 0 1 8 0"/>
+    </g>
+    <clipPath id="arc"><path d="M-16-16H16V-6Q5-6 0 10Q-5-6-16-6Z"/></clipPath>
+    <g id="crest" clip-path="url(#arc)"><use href="#shell"/></g>
+  </defs>
+  <g transform="translate(103 18)">
+    <use href="#crest" opacity=".6"/>
+    <use href="#crest" x="-16" y="10"/>
+    <use href="#crest" x="-48" y="10" opacity=".5"/>
+    <use href="#shell" y="20"/>
+    <use href="#shell" x="-32" y="20"/>
+    <use href="#shell" x="-64" y="20" opacity=".6"/>
+    <use href="#shell" x="-96" y="20" opacity=".25"/>
+  </g>
+  <path fill="#ffc5dd" d="M81 11Q70 10 69 5L72 6L73 3Q78 3 81 11M32 20Q22 23 19 18L22 18L22 16Q27 14 32 20"/>
+</svg>

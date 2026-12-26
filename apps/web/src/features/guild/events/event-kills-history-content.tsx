@@ -1,5 +1,5 @@
 import { History } from "lucide-react";
-import { ResultsSurface } from "@/components/common/results-surface";
+import { EventResultsSurface } from "./components/shared/event-results-surface";
 import { EventSelect } from "./components/shared/event-select";
 import { WindowHistory } from "./components/kills/window-history";
 import { useState } from "react";
@@ -113,6 +113,18 @@ export const EventKillsHistoryContent = ({
   const heroes = event.heroNpcs ?? [];
   const allKills = killsQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
+  const controls = (
+    <EventSelect
+      icon={History}
+      label={t("events.contributions.windowList")}
+      value={mode}
+      defaultValue="closed"
+      onChange={setMode}
+      values={["closed", "REVIEW", "CANCELLED"] as const}
+      describe={(value) => t("events.contributions." + value)}
+    />
+  );
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EventParticipationConfirmationDialog
@@ -133,7 +145,7 @@ export const EventKillsHistoryContent = ({
             <EventHistoryViews {...routeIds} value="kills" />
           </>
         )}
-        <ResultsSurface
+        <EventResultsSurface
           search={
             heroes.length > 1 && (
               <HeroTabs
@@ -145,17 +157,20 @@ export const EventKillsHistoryContent = ({
               />
             )
           }
-          filters={
-            <EventSelect
-              icon={History}
-              label={t("events.contributions.windowList")}
-              value={mode}
-              defaultValue="closed"
-              onChange={setMode}
-              values={["closed", "REVIEW", "CANCELLED"] as const}
-              describe={(value) => t("events.contributions." + value)}
-            />
+          filters={controls}
+          filtersLabel={t("events.contributions.windowList")}
+          chips={
+            mode === "closed"
+              ? []
+              : [
+                  {
+                    id: "mode",
+                    label: t("events.contributions." + mode),
+                    onRemove: () => setMode("closed"),
+                  },
+                ]
           }
+          onClearFilters={() => setMode("closed")}
           scrollResetKey={mode}
         >
           {mode !== "closed" ? (
@@ -182,7 +197,7 @@ export const EventKillsHistoryContent = ({
               }
             />
           )}
-        </ResultsSurface>
+        </EventResultsSurface>
       </ScrollArea>
     </div>
   );

@@ -25,6 +25,7 @@ export const ItemImage: FC<ItemImageProps> = ({
   return (
     <div className={cn("relative", className)}>
       <div
+        data-item-rarity={rarity}
         className={cn(
           "relative box-content h-8 w-8 cursor-pointer rounded-md border-2 bg-cover bg-center",
           ITEM_RARITY_FRAME_CLASS[rarity],

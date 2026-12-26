@@ -8,5 +8,5 @@ export const TIMER_PHASE_TEXT_CLASS = {
   waiting: "text-foreground",
   window: "text-signal-timer",
   overdue: "text-signal-alert",
-  expired: "text-signal-alert/70",
+  expired: "text-signal-alert",
 } satisfies Record<TimerPhase, string>;

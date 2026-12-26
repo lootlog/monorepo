@@ -28,7 +28,7 @@ export const ReservationsSettingsSkeleton = () => {
                 : undefined
             }
           >
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] items-start gap-4">
               {fields.map((field) => (
                 <div key={field} className="grid min-w-0 grid-cols-1 gap-2">
                   <span className="text-sm leading-none font-medium">

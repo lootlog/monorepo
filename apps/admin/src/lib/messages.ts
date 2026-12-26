@@ -54,6 +54,7 @@ export const noticeText: Record<UserAction["action"], string> = {
   "revoke-sessions": "Zakończono wszystkie sesje użytkownika.",
   "revoke-session": "Zakończono sesję.",
   "revoke-api-key": "Usunięto klucz API.",
+  premium: "Zapisano dostęp do motywów Premium.",
   plan: "Zapisano plan i limity.",
   "grant-personal-aura":
     "Użytkownik może teraz wybrać aurę osobistą w ustawieniach Lootloga.",
@@ -245,6 +246,17 @@ export const text = {
   filterStatus: "Status",
   filterBanned: "Zbanowani",
   filterNotBanned: "Bez bana",
+  premiumHeading: "Motywy Premium",
+  premiumDescription:
+    "Ten dostęp nie zmienia planu, limitów ani aur. Po odebraniu dostępu użytkownik zachowa ustawienia motywu.",
+  premiumOn: "Z dostępem Premium",
+  premiumOff: "Bez dostępu Premium",
+  premiumUnavailable: "Status Premium niedostępny",
+  premiumGrant: "Nadaj Premium",
+  premiumRevoke: "Odbierz Premium",
+  premiumHistory: "Ostatnie zmiany dostępu",
+  premiumChange: (granted: boolean, operator: string, date: string) =>
+    `${date} · ${granted ? "Nadano" : "Odebrano"} · ${operator}`,
   filterAura: "Aury",
   filterWithAura: "Z nadanymi aurami",
   filterWithoutAura: "Bez nadanych aur",

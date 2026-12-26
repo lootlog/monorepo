@@ -60,7 +60,9 @@ export function ReservationForm({
     mutation: {
       onSuccess: async () => {
         await invalidateReservationQueries(queryClient, guildId, spotId);
-        toast.success(t("reservations.schedule.toasts.created"));
+        toast.success(t("reservations.schedule.toasts.created"), {
+          className: "reservation-confirmed",
+        });
         onSuccess();
       },
       onError: (error) => {

@@ -23,6 +23,7 @@ type BuildActivityLogsFilterChipsOptions = {
     >,
   ) => void;
   translate: TFunction;
+  presetLabel?: string;
 };
 
 export const buildActivityLogsFilterChips = ({
@@ -31,6 +32,7 @@ export const buildActivityLogsFilterChips = ({
   selectedSources,
   updateFilters,
   translate: t,
+  presetLabel,
 }: BuildActivityLogsFilterChipsOptions): FilterChip[] => {
   const textChips = [
     { id: "name", key: "player", value: filters.name },
@@ -72,18 +74,26 @@ export const buildActivityLogsFilterChips = ({
           sources: selectedSources.filter((selected) => selected !== source),
         }),
     })),
-    ...dateChips.flatMap((chip) =>
-      chip.value
-        ? [
-            {
-              id: chip.id,
-              label: t(`activityLogs.filters.chips.${chip.key}`, {
-                value: timestampToDate(chip.value),
-              }),
-              onRemove: () => updateFilters({ [chip.id]: "" }),
-            },
-          ]
-        : [],
-    ),
+    ...(presetLabel
+      ? [
+          {
+            id: "dateRange",
+            label: presetLabel,
+            onRemove: () => updateFilters({ startDate: "", endDate: "" }),
+          },
+        ]
+      : dateChips.flatMap((chip) =>
+          chip.value
+            ? [
+                {
+                  id: chip.id,
+                  label: t(`activityLogs.filters.chips.${chip.key}`, {
+                    value: timestampToDate(chip.value),
+                  }),
+                  onRemove: () => updateFilters({ [chip.id]: "" }),
+                },
+              ]
+            : [],
+        )),
   ];
 };

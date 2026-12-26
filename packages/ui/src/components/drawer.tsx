@@ -41,8 +41,10 @@ function Drawer({
   onOpenChangeComplete,
   ...props
 }: DrawerProps) {
+  const initialSnapPoint = props.defaultSnapPoint ?? MEDIUM_DETENT;
+
   const [snapPoint, setSnapPoint] =
-    React.useState<DrawerPrimitive.Root.SnapPoint | null>(MEDIUM_DETENT);
+    React.useState<DrawerPrimitive.Root.SnapPoint | null>(initialSnapPoint);
 
   const expand = resizable ? () => setSnapPoint(LARGE_DETENT) : null;
   const contextValue = { modal, expand, showSwipeHandle, swipeDirection };
@@ -63,7 +65,7 @@ function Drawer({
         modal={modal}
         swipeDirection={swipeDirection}
         onOpenChangeComplete={(open) => {
-          if (!open) setSnapPoint(MEDIUM_DETENT);
+          if (!open) setSnapPoint(initialSnapPoint);
           onOpenChangeComplete?.(open);
         }}
         {...snapProps}

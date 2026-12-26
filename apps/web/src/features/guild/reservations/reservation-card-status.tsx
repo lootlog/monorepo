@@ -39,7 +39,7 @@ export function ReservationCardStatus({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <p className="flex min-w-0 items-center gap-2 text-sm leading-tight">
+      <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5 tabular-nums">
         <span
           aria-hidden="true"
           className={cn(
@@ -47,7 +47,7 @@ export function ReservationCardStatus({
             currentReservation ? "bg-signal-alert" : "bg-signal-ready",
           )}
         />
-        <span className="shrink-0 font-medium">{statusTitle}</span>
+        <span className="font-medium">{statusTitle}</span>
         {currentReservation && (
           <MemberIdentity
             {...authorIdentity(currentReservation.author)}
@@ -63,15 +63,14 @@ export function ReservationCardStatus({
           label={t("reservations.card.next")}
           className="min-w-0 pl-0.5"
         >
-          <span className="flex min-w-0 items-center whitespace-pre">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1 whitespace-normal">
             <MemberIdentity
               {...authorIdentity(nextReservation.author)}
               display="name"
               className="relative z-[2]"
               nameClassName="text-xs leading-tight font-normal"
             />
-            <span className="shrink-0">
-              {" · "}
+            <span className="tabular-nums">
               {timestampToDate(
                 nextReservation.startsAt,
                 "weekdayDayMonthShortTime",

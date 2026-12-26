@@ -1,7 +1,10 @@
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
-import { useState } from "react";
+import { cn } from "cn";
+import {
+  LIST_TILE_RULE_CLASS,
+  LIST_TILE_HOVER_CLASS,
+} from "@lootlog/ui/lib/list-tile";
 import { useTranslation } from "react-i18next";
 import { HeroSightingTimer } from "@/features/guild/hero-sightings/hero-sighting-timer";
 import { useGuildHeroSightings } from "@/features/guild/hero-sightings/use-guild-hero-sightings";
@@ -12,12 +15,17 @@ import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import { HERO_RUN_GROUPS, projectHeroRunBoard } from "./hero-run-board";
 import { HeroRunRow } from "./hero-run-row";
 import { HeroRunsEmpty } from "./hero-runs-empty";
-import { HeroRunsSurface } from "./hero-runs-surface";
+import { HeroRunsQueryState } from "./hero-runs-query-state";
 import { useGuildHeroRuns } from "./use-guild-hero-runs";
 
-export const HeroRunsNow = () => {
+export const HeroRunsNow = ({
+  search,
+  onClear,
+}: {
+  search: string;
+  onClear: () => void;
+}) => {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
   const now = useMinuteTimestamp();
   const userId = useSession().data?.user.id;
   const query = useGuildHeroRuns();
@@ -44,12 +52,12 @@ export const HeroRunsNow = () => {
   });
 
   return (
-    <HeroRunsSurface query={query} search={search} onSearch={setSearch}>
+    <HeroRunsQueryState query={query}>
       {shownGroups.length === 0 ? (
         <HeroRunsEmpty
           title={t("heroRuns.empty")}
           isFiltered={needle !== ""}
-          onClear={() => setSearch("")}
+          onClear={onClear}
         />
       ) : (
         shownGroups.map(({ group, rows }) => (
@@ -65,7 +73,7 @@ export const HeroRunsNow = () => {
                 <li
                   key={`${world}:${hero.key}`}
                   data-list-tile
-                  className={LIST_TILE_RULE_CLASS}
+                  className={cn(LIST_TILE_RULE_CLASS, LIST_TILE_HOVER_CLASS)}
                 >
                   <HeroRunRow
                     hero={hero}
@@ -89,6 +97,6 @@ export const HeroRunsNow = () => {
           </BandSection>
         ))
       )}
-    </HeroRunsSurface>
+    </HeroRunsQueryState>
   );
 };

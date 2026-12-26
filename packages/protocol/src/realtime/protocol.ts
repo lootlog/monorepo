@@ -249,6 +249,8 @@ const SessionJoinCommand = command(
 
 export const CHARACTER_AURAS_FEATURE = "character-auras";
 
+export const BATTLE_RESULTS_FEATURE = "battle-results";
+
 export const KILL_STATS_FEATURE = "kill-stats";
 
 export const LOOT_SETTINGS_FEATURE = "loot-settings-invalidation";
@@ -546,6 +548,13 @@ export const ServerEvent = Schema.Union([
   serverEvent(
     "kills.changed",
     Schema.Struct({ guildId: Schema.NonEmptyString }),
+  ),
+  serverEvent(
+    "battle.recorded",
+    Schema.Struct({
+      battleId: Schema.NonEmptyString,
+      occurredAt: Schema.NonEmptyString,
+    }),
   ),
   serverEvent("kill-stats.changed", Schema.Struct({})),
   serverEvent("loot.created", GuildLootCreatedEventV2),

@@ -154,7 +154,7 @@ export const StatsCardSettingsSection = ({
               onError={() => setImageError(true)}
             />
           ) : (
-            <div className="flex aspect-[1200/630] w-full flex-col items-center justify-center gap-2 p-6 text-center">
+            <div className="flex w-full flex-col items-center justify-center gap-2 p-5 text-center">
               <ImageOff className="size-7 text-muted-foreground" />
               <p className="text-sm font-medium">
                 {needsSaveBeforePreview

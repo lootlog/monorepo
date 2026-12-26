@@ -14,14 +14,12 @@ import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { orderBy } from "es-toolkit";
 // oxlint-disable-next-line react-doctor/prefer-dynamic-import -- This chart implementation is loaded only by its lazy wrapper; Recharts stays inside that async boundary.
+import { CartesianGrid, BarChart, Bar, XAxis, YAxis } from "recharts";
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@lootlog/ui/components/chart";
 import { useTranslation } from "react-i18next";
 import { ChartSection } from "@/components/common/chart-section";
 import {
@@ -132,7 +130,7 @@ export function KillAnalyticsTrend({
       description={description}
       flush={view === "table"}
       actions=<AnimatedToggleGroup
-        size="sm"
+        size="xs"
         label={t("statistics.view")}
         value={view}
         onValueChange={setView}
@@ -143,37 +141,46 @@ export function KillAnalyticsTrend({
       />
     >
       {view === "chart" ? (
-        <div className="h-64 min-w-0" role="img" aria-label={title}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} accessibilityLayer>
-              <XAxis
-                dataKey="date"
-                tickFormatter={formatTick}
-                minTickGap={36}
-                tick={{ fontSize: 11 }}
-              />
-              <YAxis width={42} tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip
-                cursor={{ fill: "var(--primary)", fillOpacity: 0.12 }}
+        <ChartContainer
+          className="h-64 min-w-0"
+          role="img"
+          aria-label={title}
+          config={{
+            kills: { label: t("statistics.kills"), color: "var(--primary)" },
+          }}
+        >
+          <BarChart data={data} accessibilityLayer>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickFormatter={formatTick}
+              minTickGap={36}
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              width={42}
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+              allowDecimals={false}
+            />
+            <ChartTooltip
+              content=<ChartTooltipContent
                 labelFormatter={(date) =>
                   `${formatLabel(String(date))}${partialDates.has(String(date)) ? ` · ${t("statistics.partial")}` : ""}`
                 }
-                contentStyle={{
-                  background: "var(--card)",
-                  color: "var(--card-foreground)",
-                  borderColor: "var(--border)",
-                }}
               />
-              <Bar
-                {...CHART_SERIES_ANIMATION}
-                dataKey="kills"
-                name={t("statistics.kills")}
-                fill="var(--primary)"
-                radius={[3, 3, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+            />
+            <Bar
+              {...CHART_SERIES_ANIMATION}
+              dataKey="kills"
+              fill="var(--color-kills)"
+              radius={[3, 3, 0, 0]}
+            />
+          </BarChart>
+        </ChartContainer>
       ) : (
         <ScrollArea className="h-[280px]">
           <Table aria-label={title}>

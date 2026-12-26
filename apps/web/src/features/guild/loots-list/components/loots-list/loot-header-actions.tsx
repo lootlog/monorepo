@@ -39,9 +39,11 @@ export const LootHeaderActions = ({ loot }: { loot: Loot }) => {
       <ChevronLink
         render={renderLootDetailsLink(lootId)}
         aria-label={t("loots.list.details")}
-        className="max-sm:min-w-8 max-sm:justify-end"
+        className="group-hover/loot:text-primary @[23rem]/entry:@max-[27rem]/entry:min-w-8 @[23rem]/entry:@max-[27rem]/entry:justify-end"
       >
-        <span className="max-sm:sr-only">{t("loots.list.details")}</span>
+        <span className="@[23rem]/entry:@max-[27rem]/entry:sr-only">
+          {t("loots.list.details")}
+        </span>
       </ChevronLink>
     </div>
   );

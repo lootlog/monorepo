@@ -4,17 +4,25 @@ import { SectionCard } from "./section-card";
 
 type StatsTileGridProps = ComponentProps<"div"> & {
   framed?: boolean;
+  layout?: "default" | "summary";
 };
 
 export const StatsTileGrid = ({
   framed = false,
+  layout = "default",
   className,
   children,
   ...props
 }: StatsTileGridProps) => {
   const grid = (
     <div
-      className={cn("-mr-px grid grid-cols-1", framed && "-mb-px", className)}
+      data-layout={layout}
+      className={cn(
+        "-mr-px grid group/tiles",
+        layout === "summary" ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1",
+        framed && "-mb-px",
+        className,
+      )}
     >
       {children}
     </div>

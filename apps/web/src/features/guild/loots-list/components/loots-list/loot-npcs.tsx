@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 export type LootNpcsProps = {
   npcs: LootNpc[];
   className?: string;
+  compact?: boolean;
   showIcon?: boolean;
   size?: "sm" | "lg";
 };
@@ -34,6 +35,7 @@ const isSpecialNpcType = (type: LootNpc["type"]): type is SpecialNpcType =>
 export const LootNpcs: FC<LootNpcsProps> = ({
   npcs,
   className,
+  compact = false,
   showIcon = false,
   size = "sm",
 }) => {
@@ -55,6 +57,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
     <span
       className={cn(
         "flex min-w-0 flex-row flex-wrap items-center gap-x-2 gap-y-1",
+        compact && "flex-nowrap",
         className,
       )}
     >
@@ -72,16 +75,21 @@ export const LootNpcs: FC<LootNpcsProps> = ({
           <ContextMenuTrigger
             render={
               <span
+                data-slot="loot-npc-name"
+                title={compact ? firstNpc.name : undefined}
                 className={cn(
+                  compact && "flex items-baseline",
                   "min-w-0 cursor-context-menu break-words font-semibold leading-tight text-foreground",
                   size === "lg" ? "text-base" : "text-sm",
                 )}
               />
             }
           >
-            {firstNpc.name}
+            <span className={compact ? "truncate" : undefined}>
+              {firstNpc.name}
+            </span>
             {firstNpc.lvl ? (
-              <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+              <span className="ml-1.5 shrink-0 text-xs font-normal text-muted-foreground">
                 {formatLevel(firstNpc.lvl, firstNpc.prof)}
               </span>
             ) : null}

@@ -1,8 +1,8 @@
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
 import { CreateButton } from "@/components/common/create-button";
 
 import { NotificationPermissionsNotice } from "./notification-permissions-notice";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
 import { SettingsListError } from "@/components/common/settings-list-error";
@@ -15,26 +15,35 @@ import { NotificationTargetDialog } from "./components/notification-target-dialo
 import { NotificationsInfoButton } from "./components/notifications-info-button";
 import { NotificationChannelRowsSkeleton } from "./notification-channel-rows-skeleton";
 import { useNotificationsOverview } from "./use-notifications-overview";
-import { getGuildNotificationTargetLabel } from "./utils/notification-settings.utils";
-import { normalizeSearchText } from "@lootlog/domain/text-fold";
+import {
+  notificationChannelState,
+  getGuildNotificationTargetLabel,
+} from "./utils/notification-settings.utils";
 
 export const NotificationsChannelsPage = () => {
   const { t } = useTranslation();
   const overview = useNotificationsOverview();
-  const [search, setSearch] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const [editedTarget, setEditedTarget] =
     useState<NotificationTargetResponseDto>();
 
   const { hasRequiredPermissions, targets } = overview;
-  const normalizedSearch = normalizeSearchText(search);
 
-  const channels = targets.filter((target) =>
-    normalizeSearchText(getGuildNotificationTargetLabel(target)).includes(
-      normalizedSearch,
-    ),
-  );
+  const {
+    visible: channels,
+    filtered,
+    clear,
+    surface,
+  } = useFilteredListSurface({
+    items: targets,
+    searchLabel: t("settings.notifications.channelFilterPlaceholder"),
+    searchText: (target) =>
+      [getGuildNotificationTargetLabel(target), target.externalId].join(" "),
+    group: notificationChannelState,
+    describe: (key) => t(`settings.notifications.states.${key}`),
+    filterLabel: t("settings.notifications.statusFilter"),
+  });
 
   const renderChannels = () => {
     if (overview.targetsLoad.isError) {
@@ -51,14 +60,14 @@ export const NotificationsChannelsPage = () => {
       return <NotificationChannelRowsSkeleton />;
 
     if (channels.length === 0) {
-      return normalizedSearch ? (
+      return filtered ? (
         <SettingsListEmpty
           icon={SearchX}
           title={t("settings.notifications.empty.filteredTargets")}
           description={t(
             "settings.notifications.empty.filteredTargetsDescription",
           )}
-          action={<ClearFiltersButton onClear={() => setSearch("")} />}
+          action={<ClearFiltersButton onClear={clear} />}
         />
       ) : (
         <SettingsListEmpty
@@ -85,13 +94,7 @@ export const NotificationsChannelsPage = () => {
       <h1 className="sr-only">{t("settings.notifications.tabs.channels")}</h1>
       <NotificationPermissionsNotice sync={overview.sync} />
       <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={search}
-            placeholder={t("settings.notifications.channelFilterPlaceholder")}
-            onChange={setSearch}
-          />
-        }
+        {...surface}
         filtersLabel={t("settings.notifications.channelFilterLabel")}
         createAction={
           <>

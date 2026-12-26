@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import type { DecorateLootItem } from "./item-stack";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
-import { cn } from "cn";
+import { LootEntryLayout } from "./loot-entry-layout";
+import { LootPlayerWithItems } from "./loot-player-with-items";
+import { LootUnassignedItems } from "./loot-unassigned-items";
 import {
   buildLootData,
   type LootPresentationData,
 } from "./build-loot-presentation";
 import { LootNpcs } from "./loot-npcs";
-import { LootContent } from "./loot-content";
+
 import { LootFooter } from "./loot-footer";
 
 const EMPTY_NAMES: string[] = [];
@@ -33,37 +34,46 @@ export const LootPresentation = ({
   const { itemsByPlayer, unassignedItems, sortedPlayers, catchChances } =
     buildLootData(loot);
 
+  const selectedNames = new Set(selectedPlayerNames);
+  const watchContext = { world: loot.world };
+
   return (
-    <>
-      <div
-        className={cn(
-          "flex min-h-11 items-center justify-between gap-3 py-1.5",
-          LIST_TILE_INSET_CLASS,
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <LootNpcs npcs={loot.npcs} />
-        </div>
-        {headerActions}
-      </div>
-      <LootContent
-        sortedPlayers={sortedPlayers}
-        itemsByPlayer={itemsByPlayer}
-        unassignedItems={unassignedItems}
-        catchChances={catchChances}
-        watchContext={{ world: loot.world }}
-        onShowPlayerLoots={onShowPlayerLoots}
-        selectedPlayerNames={selectedPlayerNames}
-        selectedItemNames={selectedItemNames}
-        decorateItem={decorateItem}
-      />
-      <LootFooter
-        world={showWorld ? loot.world : undefined}
-        location={loot.location}
-        date={timestampToDate(loot.createdAt)}
-        playersCount={loot.players.length}
-        itemsCount={loot.items.length}
-      />
-    </>
+    <LootEntryLayout
+      title={<LootNpcs npcs={loot.npcs} compact />}
+      actions={headerActions}
+      players={sortedPlayers.map((player) => (
+        <LootPlayerWithItems
+          key={player.id}
+          player={player}
+          items={itemsByPlayer[player.id] || []}
+          catchChances={catchChances}
+          watchContext={watchContext}
+          onShowLoots={
+            onShowPlayerLoots ? () => onShowPlayerLoots(player.name) : undefined
+          }
+          hasPlayerFilter={selectedPlayerNames.length > 0}
+          isPlayerSelected={selectedNames.has(player.name)}
+          selectedItemNames={selectedItemNames}
+          decorateItem={decorateItem}
+        />
+      ))}
+      unassigned={
+        <LootUnassignedItems
+          items={unassignedItems}
+          watchContext={watchContext}
+          selectedItemNames={selectedItemNames}
+          decorateItem={decorateItem}
+        />
+      }
+      footer={
+        <LootFooter
+          world={showWorld ? loot.world : undefined}
+          location={loot.location}
+          date={timestampToDate(loot.createdAt)}
+          playersCount={loot.players.length}
+          itemsCount={loot.items.length}
+        />
+      }
+    />
   );
 };

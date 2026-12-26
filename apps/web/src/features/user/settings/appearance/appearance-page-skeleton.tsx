@@ -1,3 +1,4 @@
+import { SETTINGS_GRID } from "../settings-grid";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { SettingsTabSkeleton } from "@/components/common/settings-tab-skeleton";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ export const AppearanceSettingsPageSkeleton = () => {
         title={t("settings.appearance.customSection.title")}
         tiled
       >
-        <ul>
+        <ul className={SETTINGS_GRID}>
           <ThemeRowSkeleton action />
         </ul>
       </BandSection>
@@ -22,7 +23,7 @@ export const AppearanceSettingsPageSkeleton = () => {
         title={t("settings.appearance.builtInSection.title")}
         tiled
       >
-        <ul>
+        <ul className={SETTINGS_GRID}>
           {Array.from({ length: 8 }, (_, index) => (
             <ThemeRowSkeleton key={index} action />
           ))}

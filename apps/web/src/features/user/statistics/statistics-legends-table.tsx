@@ -1,3 +1,4 @@
+import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
@@ -76,6 +77,15 @@ export function StatisticsLegendsTable({
     sort.asc,
   );
 
+  const legendBackdrop = (legend: Legend) => (
+    <LootSurface
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10"
+      legendaryId={legend.itemId}
+      compact
+    />
+  );
+
   const itemCell = (legend: Legend) => (
     <span className="flex min-w-0 items-center gap-3">
       <StatisticsLegendItem legend={legend} />
@@ -101,7 +111,12 @@ export function StatisticsLegendsTable({
       id: STATS_TABLE_POSITION_COLUMN_ID,
       enableSorting: false,
       header: () => t("kills.memberRanking.position"),
-      cell: ({ row }) => <RankBadge rank={row.index + 1} />,
+      cell: ({ row }) => (
+        <>
+          {legendBackdrop(row.original)}
+          <RankBadge rank={row.index + 1} />
+        </>
+      ),
     },
     {
       id: "item",
@@ -205,7 +220,10 @@ export function StatisticsLegendsTable({
   return (
     <ResultsSurface>
       {usesTable ? (
-        <StatsTable table={table} className="border-b" />
+        <StatsTable
+          table={table}
+          className="border-b [&_tbody_tr]:relative [&_tbody_tr]:isolate"
+        />
       ) : (
         <ul>
           {sorted.map((legend, index) => (
@@ -213,11 +231,12 @@ export function StatisticsLegendsTable({
               key={legendKey(legend)}
               data-list-tile
               className={cn(
-                "flex min-w-0 items-center gap-3 py-3",
+                "relative isolate flex min-w-0 items-center gap-3 py-3",
                 LIST_TILE_RULE_CLASS,
                 LIST_TILE_INSET_CLASS,
               )}
             >
+              {legendBackdrop(legend)}
               <RankBadge rank={index + 1} />
               <StatisticsLegendItem legend={legend} />
               <span className="flex min-w-0 flex-1 flex-col">

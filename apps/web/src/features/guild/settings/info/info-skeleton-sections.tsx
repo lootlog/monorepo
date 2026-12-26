@@ -5,7 +5,10 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 
 const badgeSkeleton = (
-  <Skeleton render={<span />} className="block h-5.5 w-24 rounded-full" />
+  <Skeleton
+    render={<span />}
+    className="block h-5 w-24 rounded-(--badge-radius)"
+  />
 );
 
 const DISCORD_PERMISSIONS = [
@@ -49,7 +52,7 @@ export const InfoSettingsSkeletonSections = () => {
           {DISCORD_PERMISSIONS.map((permission) => (
             <Skeleton
               key={permission}
-              className="inline-flex h-5.5 items-center rounded-full border border-transparent px-2.5 text-xs font-semibold"
+              className="inline-flex h-5 items-center rounded-(--badge-radius) px-2.5 text-xs font-semibold"
             >
               <span className="invisible">
                 {t(`settings.guildInfo.discordPermissions.${permission}`)}

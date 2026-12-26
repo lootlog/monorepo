@@ -874,7 +874,7 @@
   },
   "header": {
     "assignmentTimeoutTooltip": "Od tego momentu można zapisywać się na mapy",
-    "assignmentTimeoutValue": "{{minutes}} min przed min respem",
+    "assignmentTimeoutValue": "{{minutes}} min przed min. respem",
     "manage": "Zarządzaj eventem",
     "world": "Świat",
     "dates": "Czas trwania",
@@ -1129,10 +1129,10 @@
     "guard": "Obstawa · {{name}}",
     "period": "Termin",
     "targets": "Potwory",
-    "windows": "Trwające okna respu",
+    "windows": "Okna respu",
     "gaps": "Puste mapy",
     "members": "Zapisani gracze",
-    "place": "Moje miejsce w całym evencie",
+    "place": "Moje miejsce",
     "unranked": "Poza rankingiem",
     "others": "Pozostałe eventy"
   },

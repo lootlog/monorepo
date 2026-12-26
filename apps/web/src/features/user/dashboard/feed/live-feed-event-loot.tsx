@@ -1,5 +1,8 @@
 /* oxlint-disable react-doctor/no-array-index-as-key -- Items belong to immutable loot events and never reorder within their row. Identical drops may share catalog IDs and HIDs, so the occurrence index disambiguates them. */
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
+import {
+  DisplayItemRarity,
+  resolveItemRarity,
+} from "@lootlog/domain/item-rarity";
 import { useTranslation } from "react-i18next";
 import { ItemTile } from "@/components/tiles/item-tile";
 import type { FeedLoot } from "./live-feed-state";
@@ -18,6 +21,17 @@ export function LiveFeedEventLoot({ loots }: { loots: FeedLoot[] }) {
     })),
   );
 
+  const visible =
+    items.length > VISIBLE_ITEMS
+      ? [...items]
+          .sort(
+            (a, b) =>
+              Number(b.rarity === DisplayItemRarity.LEGENDARY) -
+              Number(a.rarity === DisplayItemRarity.LEGENDARY),
+          )
+          .slice(0, VISIBLE_ITEMS)
+      : items;
+
   const hidden =
     Math.max(0, items.length - VISIBLE_ITEMS) +
     loots.reduce(
@@ -30,7 +44,7 @@ export function LiveFeedEventLoot({ loots }: { loots: FeedLoot[] }) {
       className="flex shrink-0 items-center gap-1"
       aria-label={t("statistics.feedItems")}
     >
-      {items.slice(0, VISIBLE_ITEMS).map((item, index) => (
+      {visible.map((item, index) => (
         <li key={`${item.id}:${index}`} className="flex">
           <ItemTile item={item} />
         </li>

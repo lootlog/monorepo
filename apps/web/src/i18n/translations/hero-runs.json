@@ -1,5 +1,6 @@
 {
   "title": "Bieganie za herosami",
+  "searchPlaceholder": "Szukaj herosa…",
   "filtersLabel": "Filtry biegów",
   "runners": "Biegnący",
   "views": {
@@ -41,6 +42,7 @@
       "PREVIOUS": "Poprzedni"
     },
     "loadError": "Nie udało się wczytać rankingu.",
+    "emptyPrevious": "W poprzednim tygodniu nikt nie zdobył punktu",
     "empty": "W tym tygodniu nikt nie zdobył punktu",
     "laps_one": "{{count}} kółko",
     "laps_few": "{{count}} kółka",

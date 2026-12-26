@@ -1,3 +1,4 @@
+import { useThemeReactions } from "@/themes/use-theme-reactions";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { chunk } from "es-toolkit";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
@@ -61,7 +62,13 @@ const GRID_COLUMNS = 2;
 
 const EMPTY_LOOTS: Loot[] = [];
 
-const EMPTY_GRID_ROWS: Loot[][] = [];
+const lootRowHeight = (width: number) => {
+  if (width >= 736) return 148;
+
+  if (width < 368) return 232;
+
+  return width < 411 ? 196 : 208;
+};
 
 const EMPTY_LOOT_IDS: ReadonlySet<Loot["id"]> = new Set();
 
@@ -82,16 +89,44 @@ const hasInitialLoots = (loots: LootsInfiniteData | undefined) =>
 const hasFetchedPage = (loots: LootsInfiniteData | undefined) =>
   (loots?.pages?.length ?? 0) > 0;
 
-const useStableLootCollections = (pages: LootPageResponseDto[] | undefined) => {
+const useLootViewport = () => {
+  const [scrollElement, setViewport] = useState<HTMLDivElement | null>(null);
+  const [listWidth, setListWidth] = useState(0);
+
+  const setScrollElement = (element: HTMLDivElement | null) => {
+    setViewport(element);
+
+    if (!element) return;
+
+    setListWidth(element.clientWidth);
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setListWidth(entry.contentRect.width);
+    });
+
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      setViewport(null);
+    };
+  };
+
+  return { scrollElement, setScrollElement, listWidth };
+};
+
+const useStableLootCollections = (
+  pages: LootPageResponseDto[] | undefined,
+  columns: number,
+  rowHeight: number,
+) => {
   const allLoots = pages?.flatMap((page) => page.items) ?? EMPTY_LOOTS;
+  const rows = chunk(allLoots, columns);
 
-  if (allLoots.length === 0) {
-    return { allLoots, gridRows: EMPTY_GRID_ROWS };
-  }
+  const getItemKey = (index: number) =>
+    `${rowHeight}:${rows[index]?.map((loot) => loot.id).join(":")}`;
 
-  const gridRows = chunk(allLoots, GRID_COLUMNS);
-
-  return { allLoots, gridRows };
+  return { allLoots, rows, getItemKey };
 };
 
 export const useLiveLootList = () => {
@@ -99,6 +134,7 @@ export const useLiveLootList = () => {
 
   const { t } = useTranslation();
   const themedKey = useThemedKey();
+  const { arrivalLimit } = useThemeReactions();
   const guildId = useGuildId();
   const { world } = useGuildWorld();
   const { socket, connected } = useGateway();
@@ -112,9 +148,7 @@ export const useLiveLootList = () => {
 
   const pendingReconciliationRef = useRef(false);
 
-  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
-    null,
-  );
+  const { scrollElement, setScrollElement, listWidth } = useLootViewport();
 
   const currentGuildId = getCurrentGuildId(guilds, guildId);
   const lootQueryParams = getLootQueryParams(filters, world);
@@ -198,6 +232,8 @@ export const useLiveLootList = () => {
     if (applyLootSnapshots(queryClient, guildId, placed))
       reconciliationRef.current?.markDirty();
 
+    if (!arrivalLimit) return;
+
     const arrived = queryClient
       .getQueryData<LootsInfiniteData>(queryKey)
       ?.pages.flatMap((page) => page.items)
@@ -205,7 +241,14 @@ export const useLiveLootList = () => {
       .map((loot) => loot.id);
 
     if (arrived?.length)
-      setArrivedLootIds((current) => new Set([...current, ...arrived]));
+      setArrivedLootIds(
+        (current) =>
+          new Set(
+            arrivalLimit === Infinity
+              ? [...current, ...arrived]
+              : [...arrived, ...current].slice(0, arrivalLimit),
+          ),
+      );
   };
 
   const handleLootShareUpdate = useEffectEvent(
@@ -386,54 +429,34 @@ export const useLiveLootList = () => {
     RESULTS_TABLE_MEDIA_QUERY,
   );
 
-  const { allLoots, gridRows } = useStableLootCollections(getLootPages(loots));
-  const totalCount = allLoots.length;
-
   const listRef = useRef<HTMLDivElement>(null);
+  const columns = viewMode === "grid" ? GRID_COLUMNS : 1;
+  const rowHeight = lootRowHeight(listWidth / columns);
 
-  const listVirtualizer = usePageVirtualizer<HTMLDivElement>({
-    count: totalCount + 1,
+  const { allLoots, rows, getItemKey } = useStableLootCollections(
+    getLootPages(loots),
+    columns,
+    rowHeight,
+  );
+
+  const virtualizer = usePageVirtualizer<HTMLDivElement>({
+    count: rows.length,
     scrollElement,
     listRef,
-    getItemKey: (index) => allLoots[index]?.id ?? "loots-loader",
-    estimateSize: () => 180,
-    overscan: 5,
-    useAnimationFrameWithResizeObserver: true,
-    enabled: viewMode === "list",
+    getItemKey,
+    estimateSize: () => rowHeight,
+    overscan: columns === 1 ? 5 : 3,
   });
 
-  const gridVirtualizer = usePageVirtualizer<HTMLDivElement>({
-    count: gridRows.length + 1,
-    scrollElement,
-    listRef,
-    getItemKey: (index) =>
-      gridRows[index]?.map((loot) => loot.id).join(":") ?? "loots-loader",
-    estimateSize: () => 220,
-    overscan: 3,
-    useAnimationFrameWithResizeObserver: true,
-    enabled: viewMode === "grid",
-  });
-
-  const listVirtualItems = listVirtualizer.getVirtualItems();
-  const gridVirtualItems = gridVirtualizer.getVirtualItems();
-  const virtualizer = viewMode === "grid" ? gridVirtualizer : listVirtualizer;
   const virtualItems = virtualizer.getVirtualItems();
 
   useVirtualInfiniteScroll({
-    enabled: viewMode === "list",
+    enabled: !isError && !isPlaceholderData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage: isFetching,
-    itemCount: totalCount,
-    virtualItems: listVirtualItems,
-  });
-  useVirtualInfiniteScroll({
-    enabled: viewMode === "grid",
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage: isFetching,
-    itemCount: gridRows.length,
-    virtualItems: gridVirtualItems,
+    itemCount: rows.length,
+    virtualItems,
   });
 
   const placePendingLoots = () => {
@@ -519,9 +542,9 @@ export const useLiveLootList = () => {
     isRefreshing,
     retry,
     viewMode,
-    gridVirtualizer,
-    gridVirtualItems,
-    gridRows,
+    columns,
+    rows,
+    rowHeight,
     hasNextPage,
     t,
     themedKey,
@@ -530,7 +553,6 @@ export const useLiveLootList = () => {
     showNewLoots,
     virtualizer,
     virtualItems,
-    totalCount,
     allLoots,
     arrivedLootIds,
     world,

@@ -5,15 +5,14 @@ import { useTranslation } from "react-i18next";
 import type { FeedGroup } from "./live-feed-state";
 
 type Props = {
-  group: FeedGroup;
+  loot: FeedGroup["loots"][number] | undefined;
+  kill: FeedGroup["kill"];
   npc: FeedGroup["loots"][number]["npc"];
 };
 
-export function LiveFeedEventTitle({ group, npc }: Props) {
+export function LiveFeedEventTitle({ loot, kill, npc }: Props) {
   const { t } = useTranslation();
-  const [loot] = group.loots;
   const name = npc?.name ?? t("statistics.feedLoot");
-  const kill = group.kill;
 
   const target = loot ? (
     <Link
@@ -33,6 +32,7 @@ export function LiveFeedEventTitle({ group, npc }: Props) {
 
   return (
     <TextLink
+      data-slot="loot-npc-name"
       className="min-w-0 truncate text-sm font-semibold text-foreground"
       aria-label={t(loot ? "statistics.feedLootOf" : "statistics.feedKill", {
         name,

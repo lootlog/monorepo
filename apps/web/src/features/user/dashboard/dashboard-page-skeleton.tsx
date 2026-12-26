@@ -32,7 +32,7 @@ export function DashboardPageSkeleton() {
           title={t("statistics.today.title")}
           tiled
         >
-          <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+          <StatsTileGrid layout="summary">
             {TODAY_TILES.map(({ key, icon }) => (
               <StatsTile
                 key={key}

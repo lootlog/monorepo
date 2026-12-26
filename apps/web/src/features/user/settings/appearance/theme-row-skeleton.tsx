@@ -8,9 +8,12 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 
 export const ThemeRowSkeleton = ({ action = false }: { action?: boolean }) => (
-  <li data-list-tile className={cn("flex items-center", LIST_TILE_RULE_CLASS)}>
+  <li
+    data-list-tile
+    className={cn("@container/theme flex items-center", LIST_TILE_RULE_CLASS)}
+  >
     <div className={getListTileLinkClassName(action)}>
-      <Skeleton className="aspect-[2/1] w-16 shrink-0 sm:w-24 rounded-md" />
+      <Skeleton className="aspect-[2/1] w-16 shrink-0 @min-[26rem]/theme:w-24 rounded-md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="text-sm">
           <SkeletonLine className="h-3.5 w-24" />
@@ -19,7 +22,7 @@ export const ThemeRowSkeleton = ({ action = false }: { action?: boolean }) => (
           <SkeletonLine className="h-3 w-40 max-w-full" />
         </div>
       </div>
-      <Skeleton className="h-6 w-20 shrink-0 rounded-md max-sm:hidden" />
+      <Skeleton className="hidden h-5 w-16 shrink-0 rounded-md @min-[32rem]/theme:block" />
     </div>
     {action && (
       <div className={LIST_TILE_ACTIONS_CLASS}>

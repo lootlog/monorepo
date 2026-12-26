@@ -77,7 +77,7 @@ export function MyReservationsCard() {
             icon={CalendarX2}
             title={t("reservations.my.emptyUpcoming")}
             compact
-            className="flex-1"
+            className="py-3 md:py-3"
           />
         )}
       </StatisticsQueryState>

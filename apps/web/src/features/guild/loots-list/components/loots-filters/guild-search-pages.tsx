@@ -1,6 +1,6 @@
 import { CommandGroup, CommandItem } from "@lootlog/ui/components/command";
 import { useTranslation } from "react-i18next";
-import { APP_NAVIGATION_ICONS } from "@/navigation/app-navigation-icons";
+import { useNavigationIcons } from "@/navigation/app-navigation-icons";
 import { SEARCH_ROW_CLASS_NAME } from "./loot-search-presentation";
 import { SearchRowEnterHint } from "./search-row-enter-hint";
 import type { GuildSearchPage } from "./use-loot-search-command";
@@ -15,11 +15,12 @@ export const GuildSearchPages = ({
   onSelect,
 }: GuildSearchPagesProps) => {
   const { t } = useTranslation();
+  const icons = useNavigationIcons();
 
   return (
     <CommandGroup heading={t("loots.searchCommand.pages")}>
       {pages.map((page) => {
-        const Icon = APP_NAVIGATION_ICONS[page.id];
+        const Icon = icons[page.id];
 
         return (
           <CommandItem

@@ -1,6 +1,6 @@
 import { Button } from "@lootlog/ui/components/button";
 import { Textarea } from "@lootlog/ui/components/textarea";
-import { cn } from "cn";
+
 import { useTranslation } from "react-i18next";
 import {
   LOOT_COMMENT_MAX_LENGTH,
@@ -9,26 +9,23 @@ import {
 
 export const LootCommentForm = ({
   comments,
-  className,
-  textareaClassName,
 }: {
   comments: LootCommentsState;
-  className?: string;
-  textareaClassName?: string;
 }) => {
   const { t } = useTranslation();
   const { value, setValue, submit, isPending, isSubmitDisabled } = comments;
 
   return (
     <form
-      className={cn("space-y-2", className)}
+      className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
       <Textarea
-        className={cn("min-h-20 resize-y", textareaClassName)}
+        className="min-h-16 resize-y"
+        aria-label={t("loots.details.comments.submit")}
         placeholder={t("loots.details.comments.placeholder")}
         maxLength={LOOT_COMMENT_MAX_LENGTH}
         value={value}

@@ -6,12 +6,14 @@ import { FilterOptionCount } from "@/components/common/filter-option-count";
 type TimerGroupOption = { key: string; label: string; count: number };
 
 type TimersFiltersProps = {
+  iconOnly: boolean;
   groups: TimerGroupOption[];
   selectedGroups: string[];
   onSelectedGroupsChange: (value: string[]) => void;
 };
 
 export const TimersFilters = ({
+  iconOnly,
   groups,
   selectedGroups,
   onSelectedGroupsChange,
@@ -19,6 +21,11 @@ export const TimersFilters = ({
   const { t } = useTranslation();
 
   if (groups.length <= 1) return null;
+
+  const singleGroup =
+    selectedGroups.length === 1
+      ? groups.find((group) => group.key === selectedGroups[0])
+      : undefined;
 
   return (
     <FilterPopover
@@ -39,11 +46,12 @@ export const TimersFilters = ({
       }
       placeholder={t("timers.groupsLabel")}
       icon={Layers}
+      iconOnly={iconOnly}
       multiSelect
       showSearch={false}
       renderTriggerLabel={(count) =>
         count > 0
-          ? t("common.filters.selectedCount", { count })
+          ? (singleGroup?.label ?? t("common.filters.selectedCount", { count }))
           : t("timers.groupsLabel")
       }
     />

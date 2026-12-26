@@ -20,10 +20,19 @@ export const ReservationsPageSkeleton = () => {
 
   return (
     <div aria-busy="true" className="min-h-0 flex-1 overflow-hidden">
-      <FilterBar search={<InlineSearchFieldSkeleton />}>
-        <Skeleton data-toolbar-filter className="h-10 w-32 rounded-md" />
+      <FilterBar
+        search={<InlineSearchFieldSkeleton />}
+        createAction={
+          !canChooseViewMode && (
+            <Skeleton className="h-10 w-28 rounded-control" />
+          )
+        }
+      >
         {canChooseViewMode && (
-          <Skeleton className="h-10 w-20 rounded-control" />
+          <>
+            <Skeleton className="h-8 w-96 rounded-control" />
+            <Skeleton className="h-10 w-20 rounded-control" />
+          </>
         )}
       </FilterBar>
       <CardListSkeleton

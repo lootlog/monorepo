@@ -31,7 +31,7 @@ export function WeekScheduleHoverGuide({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 z-20 border-t border-dashed border-primary/60"
+        className="pointer-events-none absolute right-0 z-1 border-t border-dashed border-primary/60"
         style={{ top, left: LABEL_COLUMN_WIDTH }}
       />
       <div

@@ -3,6 +3,7 @@ import {
   countVisitedMaps,
   getActiveHeroRunners,
 } from "@lootlog/domain/hero-runs";
+import { Progress } from "@lootlog/ui/components/progress";
 import { cn } from "cn";
 import { Radar } from "lucide-react";
 import { useId, type ReactNode } from "react";
@@ -45,6 +46,8 @@ export const HeroRunRow = ({
     tileClassName,
     textClassName,
   } = HERO_RUN_STATUS_APPEARANCE[status];
+
+  const checked = run ? countVisitedMaps(run) : 0;
 
   const unvisited =
     status === "running" && run
@@ -90,14 +93,24 @@ export const HeroRunRow = ({
         </span>
       </div>
 
-      <div className="col-start-2 flex min-w-0 flex-col gap-1 text-xs text-muted-foreground xl:col-start-3">
+      <div className="col-start-2 flex min-w-0 flex-col gap-1 text-xs text-muted-foreground empty:hidden xl:col-start-3">
         {run && (
           <span className="text-sm font-medium text-foreground tabular-nums">
             {t("heroRuns.progress", {
-              checked: countVisitedMaps(run),
+              checked,
               total: run.maps.length,
             })}
           </span>
+        )}
+        {status === "running" && run && run.maps.length > 0 && (
+          <Progress
+            aria-label={t("heroRuns.progress", {
+              checked,
+              total: run.maps.length,
+            })}
+            value={checked}
+            max={run.maps.length}
+          />
         )}
         {unvisited.length > 0 && (
           <span className="line-clamp-2 break-words">
@@ -116,14 +129,20 @@ export const HeroRunRow = ({
         )}
       </div>
 
-      <div className="col-start-2 min-w-0 empty:hidden xl:col-start-4">
+      <div
+        className={cn(
+          "col-start-2 min-w-0 empty:hidden xl:col-start-4",
+          !run &&
+            "xl:col-span-2 xl:justify-self-end xl:text-right xl:[&>span]:items-end",
+        )}
+      >
         {children}
       </div>
 
       {run && (
         <ul
           aria-label={t("heroRuns.runners")}
-          className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-5"
+          className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden xl:col-start-5"
         >
           {getActiveHeroRunners(run).map(({ member }) => (
             <li key={member.memberId} className="flex min-w-0">

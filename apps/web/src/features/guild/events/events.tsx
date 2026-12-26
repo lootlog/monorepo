@@ -3,7 +3,7 @@ import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { CreateButton } from "@/components/common/create-button";
 
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { ResultsSurface } from "@/components/common/results-surface";
+import { EventResultsSurface } from "./components/shared/event-results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { useMediaQuery } from "usehooks-ts";
@@ -183,7 +183,7 @@ export const Events = () => {
     <div className="flex h-full min-h-0 flex-col">
       <h1 className="sr-only">{t("events.title")}</h1>
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
-        <ResultsSurface
+        <EventResultsSurface
           search={
             <KillStatsSearch
               value={searchValue}
@@ -199,7 +199,6 @@ export const Events = () => {
             )
           }
           filters={filters}
-          stackedFilters={filters}
           chips={[
             ...(status === "all"
               ? []
@@ -220,13 +219,12 @@ export const Events = () => {
                   },
                 ]),
           ]}
-          clearFiltersLabel={t("common.actions.clearFilters")}
           onClearFilters={clearFilters}
           scrollResetKey={JSON.stringify([searchValue, status, order])}
           filtersLabel={t("events.filterLabel")}
         >
           {renderContent()}
-        </ResultsSurface>
+        </EventResultsSurface>
       </ScrollArea>
       {canCreate && createDialogOpen && (
         <EventCreateDialog

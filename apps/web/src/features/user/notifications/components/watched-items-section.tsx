@@ -1,8 +1,14 @@
 import { CreateButton } from "@/components/common/create-button";
 
-import { BandSection } from "@lootlog/ui/components/band-section";
+import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
+import { LIST_BAND_HEADING_CLASS } from "@lootlog/ui/lib/list-tile";
+import { ResultsSurface } from "@/components/common/results-surface";
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
+import { SettingsListEmpty } from "@/components/common/settings-list-empty";
+import { ClearFiltersButton } from "@/components/common/clear-filters-button";
+import { upperFirst } from "es-toolkit";
 import { ListTileEmpty } from "@/components/common/list-tile-empty";
-import { Package } from "lucide-react";
+import { Package, Globe, SearchX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { WatchedItemTile } from "@/features/user/notifications/components/watched-item-tile";
@@ -38,62 +44,99 @@ export const WatchedItemsSection = ({
 
   const guildNames = new Map(guilds.map(({ id, name }) => [id, name]));
 
+  const rows = watchedItems.map((watchedItem) => {
+    const ids = getWatchedItemGuildIds(
+      watchedItem.notificationRule?.filters ?? null,
+    );
+
+    const guildLabels: string[] = [];
+    const missingGuildIds: string[] = [];
+
+    for (const id of ids) {
+      const name = guildNames.get(id);
+
+      if (name) guildLabels.push(name);
+      else missingGuildIds.push(id);
+    }
+
+    return { watchedItem, guildLabels, missingGuildIds };
+  });
+
+  const { visible, clear, surface } = useFilteredListSurface({
+    items: rows,
+    searchLabel: t("settings.userNotifications.watchList.search"),
+    searchText: ({ watchedItem: item, guildLabels }) =>
+      [
+        item.itemSnapshot?.name,
+        item.itemName,
+        item.itemId,
+        item.world,
+        ...guildLabels,
+      ].join(" "),
+    group: ({ watchedItem }) => watchedItem.world,
+    filterLabel: t("settings.userNotifications.fields.world"),
+    filterIcon: Globe,
+    describe: upperFirst,
+  });
+
   const watchedItemsCount = watchedItems.length;
   const canAdd = canAddWatch && watchedItemsCount < watchedItemsLimit;
   const addLabel = t("settings.userNotifications.actions.addWatch");
 
   return (
-    <BandSection
-      id="user-notifications-watched-items"
-      title={t("settings.userNotifications.watchList.title")}
-      description={t("settings.userNotifications.description")}
-      count={t("settings.userNotifications.watchLimitStatus", {
-        count: watchedItemsCount,
-        limit: watchedItemsLimit,
-      })}
-      tiled
-      trailing={
-        <div className="flex items-center gap-1">
-          <CreateButton toolbar disabled={!canAdd} onClick={onAddWatch}>
-            {addLabel}
-          </CreateButton>
-          {trailing}
-        </div>
-      }
-    >
-      {watchedItemsCount > 0 ? (
-        <ul>
-          {watchedItems.map((watchedItem) => {
-            const selectedGuildIdsForItem = getWatchedItemGuildIds(
-              watchedItem.notificationRule?.filters ?? null,
-            );
+    <>
+      <ListGroupHeading
+        className={LIST_BAND_HEADING_CLASS}
+        id="user-notifications-watched-items"
 
-            const guildLabels = selectedGuildIdsForItem
-              .map((guildId) => guildNames.get(guildId))
-              .filter((label): label is string => Boolean(label));
+        count={t("settings.userNotifications.watchLimitStatus", {
+          count: watchedItemsCount,
+          limit: watchedItemsLimit,
+        })}
 
-            const missingGuildIds = selectedGuildIdsForItem.filter(
-              (guildId) => !guildNames.has(guildId),
-            );
-
-            return (
+        trailing={
+          <div className="flex items-center gap-1">
+            <CreateButton toolbar disabled={!canAdd} onClick={onAddWatch}>
+              {addLabel}
+            </CreateButton>
+            {trailing}
+          </div>
+        }
+      >
+        {t("settings.userNotifications.watchList.title")}
+      </ListGroupHeading>
+      <ResultsSurface
+        {...(watchedItemsCount ? surface : {})}
+        filtersLabel={t("settings.userNotifications.watchList.title")}
+      >
+        {visible.length ? (
+          <ul>
+            {visible.map((row) => (
               <WatchedItemTile
-                key={watchedItem.id}
-                watchedItem={watchedItem}
-                guildLabels={guildLabels}
-                missingGuildIds={missingGuildIds}
+                key={row.watchedItem.id}
+                {...row}
                 onRemove={remove}
               />
-            );
-          })}
-        </ul>
-      ) : (
-        <ListTileEmpty icon={Package}>
-          {t("settings.userNotifications.empty.watchedItems")}
-          {!canAddWatch &&
-            ` ${t("settings.userNotifications.dm.requiredHint")}`}
-        </ListTileEmpty>
-      )}
-    </BandSection>
+            ))}
+          </ul>
+        ) : watchedItemsCount ? (
+          <SettingsListEmpty
+            icon={SearchX}
+            title={t("settings.userNotifications.watchList.noResults")}
+            description={t(
+              "settings.userNotifications.watchList.noResultsHint",
+            )}
+            action={<ClearFiltersButton onClear={clear} />}
+          />
+        ) : (
+          <ListTileEmpty icon={Package}>
+            {t("settings.userNotifications.empty.watchedItems")}{" "}
+            {t("settings.userNotifications.description")}
+            {!canAddWatch &&
+              ` ${t("settings.userNotifications.dm.requiredHint")}`}
+          </ListTileEmpty>
+        )}
+      </ResultsSurface>
+    </>
   );
 };

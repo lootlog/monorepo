@@ -100,11 +100,10 @@ export const MembersSettingsContent = () => {
   });
 
   const filteredMembers = getFilteredSortedMembers({
-    members,
+    members: searchedMembers,
     guildRolePositionById,
     memberGamePresenceByDiscordId,
     memberWebPresenceByDiscordId,
-    searchValue,
     statusFilter,
   });
 
@@ -163,6 +162,7 @@ export const MembersSettingsContent = () => {
   return (
     <SettingsTabPage title={t("settings.members.title")}>
       <ResultsSurface
+        scrollResetKey={searchValue}
         search={
           <KillStatsSearch
             value={searchValue}

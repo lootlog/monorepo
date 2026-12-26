@@ -1,0 +1,157 @@
+:root[data-theme="sakura"] {
+  :is(input, textarea) {
+    caret-color: var(--sakura-lantern);
+    &::selection {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  :is(input, textarea, [data-slot="input-group"]).border-input:not(
+      :disabled,
+      :read-only:is(input, textarea),
+      [aria-invalid="true"],
+      [data-slot="input-group"] :is(input, textarea),
+      :has([aria-invalid="true"], :disabled)
+    ) {
+    background-color: color-mix(in srgb, var(--background) 94%, var(--primary));
+    border-color: color-mix(in srgb, var(--border) 76%, var(--primary));
+    &:hover {
+      border-color: var(--primary);
+    }
+    &:focus-within {
+      background-color: var(--background);
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 1px var(--ring);
+      background-image: var(--sakura-blossom);
+      animation: var(--sakura-field-motion, none);
+      background-repeat: no-repeat;
+      background-size: 9px 9px;
+      background-position: right 3px top 3px;
+    }
+  }
+
+  :is(
+      [data-slot="inline-search"],
+      [data-slot="command-input-wrapper"],
+      [data-app-top-bar]
+    )
+    .lucide-search {
+    color: var(--sakura-lantern);
+    opacity: 1;
+    background: var(--sakura-blossom) 38% 38% / 46% no-repeat;
+    circle {
+      stroke: var(--primary);
+    }
+  }
+
+  [data-inline-search-bar]:has([data-slot="inline-search"]) {
+    border-bottom-color: var(--sidebar-border);
+    [data-mobile-search] {
+      border-bottom-color: transparent;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset-inline: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        var(--sakura-lantern),
+        var(--primary) 36%,
+        transparent
+      );
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    &:has([data-slot="inline-search"]:focus-within)::after {
+      transform: scaleX(1);
+    }
+  }
+  [data-slot="command-input-wrapper"] {
+    border-color: var(--separator);
+    &:focus-within {
+      border-color: var(--ring);
+    }
+  }
+  [data-slot="inline-search"] > button:has(> .lucide-x) {
+    color: var(--primary);
+    border-radius: 50%;
+    background-color: var(--sakura-petal-light);
+    &:is(:hover, :focus-visible) {
+      color: var(--primary-foreground);
+      background-color: var(--primary);
+    }
+  }
+
+  [data-toolbar-filter] {
+    background-color: color-mix(in srgb, var(--primary) 6%, var(--background));
+    background-image: var(--sakura-blossom);
+    background-size: 0 0;
+    background-position: right 2px top 2px;
+    background-repeat: no-repeat;
+    &:is([aria-expanded="true"], [data-active], :hover, :focus-visible):not(
+        :disabled,
+        [aria-disabled="true"]
+      ) {
+      background-color: color-mix(
+        in srgb,
+        var(--primary) 16%,
+        var(--background)
+      );
+      color: var(--accent-foreground);
+    }
+    &[data-active] {
+      background-size: 10px 10px;
+      [data-slot="filter-label"] {
+        color: var(--primary);
+      }
+    }
+    > svg:first-child {
+      color: var(--primary);
+    }
+    [data-slot="filter-chevron"] {
+      color: var(--sakura-lantern);
+      opacity: 1;
+    }
+    &[aria-expanded="true"] [data-slot="filter-chevron"] {
+      rotate: 180deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"]:not(
+      [data-decoration-paused]
+    ) {
+    --sakura-field-motion: sakura-flower-in 260ms ease-out;
+    [data-inline-search-bar]::after {
+      transition: transform 340ms ease-out;
+    }
+    :is([data-slot="inline-search"], [data-slot="command-input-wrapper"]) {
+      transition: color 160ms;
+      &:focus-within > .lucide-search {
+        animation: sakura-inspect 420ms ease-out;
+      }
+    }
+    [data-slot="inline-search"] > button > .lucide-x {
+      animation: sakura-open 240ms ease-out;
+    }
+  }
+}
+
+@keyframes sakura-inspect {
+  40% {
+    transform: rotate(-15deg) scale(1.16);
+  }
+  75% {
+    transform: rotate(4deg) scale(1.04);
+  }
+}
+@keyframes sakura-flower-in {
+  from {
+    background-size: 0 0;
+  }
+}

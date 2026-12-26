@@ -1,4 +1,4 @@
-import { PlayerTile } from "@/components/tiles/player-tile";
+import { LootPlayerTile } from "@/components/tiles/loot-player-tile";
 import { ItemStack, type DecorateLootItem } from "./item-stack";
 import { cn } from "cn";
 import type { Item, Loot } from "@/lib/loots/loot-types";
@@ -27,13 +27,10 @@ export const LootPlayerWithItems = ({
   decorateItem?: DecorateLootItem;
 }) => (
   <div className="flex flex-col items-center gap-0.5">
-    <PlayerTile
+    <LootPlayerTile
       player={player}
-      accountId={player.accountId ?? undefined}
-      characterId={player.characterId ?? undefined}
       world={watchContext.world}
       onShowLoots={onShowLoots}
-      highlighted={hasPlayerFilter && isPlayerSelected}
       className={cn(
         "rounded-lg transition-[opacity,filter,box-shadow] duration-200",
         hasPlayerFilter &&

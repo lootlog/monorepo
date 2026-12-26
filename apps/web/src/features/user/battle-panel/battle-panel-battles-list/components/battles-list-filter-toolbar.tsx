@@ -1,8 +1,8 @@
 import { getBattleFilterOptions } from "../utils/battle-filter-options";
 import { MoreFiltersPopover } from "@/components/filters/more-filters-popover";
-import { upperFirst } from "es-toolkit";
+import { BattleWorldFilter } from "./battle-world-filter";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
-import { Globe, Medal, Users } from "lucide-react";
+import { Medal, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { BattleFilters } from "@/features/user/battle-panel/battle-panel-battles-list/utils/battle-filter-handlers";
 
@@ -31,22 +31,28 @@ export const BattlesListFilterToolbar = ({
 
   const { battleTypes, battleResults } = getBattleFilterOptions(t);
 
+  const selectedLabel =
+    (
+      options: { value: string; label: string }[],
+      selected: string[] | undefined,
+      placeholder: string,
+    ) =>
+    (count: number) => {
+      if (count > 1) return t("battlePanel.filters.selectedCount", { count });
+
+      return (
+        options.find((option) => option.value === selected?.[0])?.label ??
+        placeholder
+      );
+    };
+
   return (
     <>
-      <FilterPopover
-        options={worlds.map((world) => ({
-          value: world,
-          label: upperFirst(world),
-        }))}
+      <BattleWorldFilter
+        worlds={worlds}
         value={filters.world}
         onValueChange={onWorldChange}
-        placeholder={t("battlePanel.filters.world")}
-        icon={Globe}
-        width="w-[150px]"
-        searchPlaceholder={t("battlePanel.filters.worldSearchPlaceholder")}
-        emptyMessage={t("battlePanel.filters.noWorlds")}
       />
-
       <FilterPopover
         options={battleResults}
         value={filters.result}
@@ -56,13 +62,11 @@ export const BattlesListFilterToolbar = ({
         width="w-[150px]"
         multiSelect
         showSearch={false}
-        renderTriggerLabel={(count) => {
-          if (count > 0) {
-            return t("battlePanel.filters.selectedCount", { count });
-          }
-
-          return t("battlePanel.filters.battleResultShort");
-        }}
+        renderTriggerLabel={selectedLabel(
+          battleResults,
+          filters.result,
+          t("battlePanel.filters.battleResultShort"),
+        )}
       />
 
       <FilterPopover
@@ -74,13 +78,11 @@ export const BattlesListFilterToolbar = ({
         width="w-[150px]"
         multiSelect
         showSearch={false}
-        renderTriggerLabel={(count) => {
-          if (count > 0) {
-            return t("battlePanel.filters.selectedCount", { count });
-          }
-
-          return t("battlePanel.filters.battleTypeShort");
-        }}
+        renderTriggerLabel={selectedLabel(
+          battleTypes,
+          filters.type,
+          t("battlePanel.filters.battleTypeShort"),
+        )}
       />
 
       <MoreFiltersPopover
@@ -90,7 +92,6 @@ export const BattlesListFilterToolbar = ({
         onMaxLevelChange={onMaxLevelChange}
         ph={filters.ph}
         onPhChange={onPhToggle}
-        phCheckboxId="battles-toolbar-ph"
       />
     </>
   );

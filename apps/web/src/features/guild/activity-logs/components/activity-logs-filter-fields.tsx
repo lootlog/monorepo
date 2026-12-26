@@ -1,3 +1,4 @@
+import { FilterPills } from "@lootlog/ui/components/filter-pills";
 import { FilterPanelField } from "@/components/filters/filter-panel-field";
 import { FilterChipTrigger } from "@lootlog/ui/components/filter-chip-trigger";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
@@ -44,10 +45,23 @@ export const ActivityLogsFilterFields = ({
       control
     );
 
-  const renderSelectedCount = (placeholder: string) => (count: number) =>
-    count > 0
-      ? t("activityLogs.filters.selectedCount", { count })
-      : placeholder;
+  const selectedLabel =
+    (
+      options: { value: string; label: string }[],
+      selected: string[],
+      placeholder: string,
+    ) =>
+    (count: number) => {
+      if (!count) return placeholder;
+
+      if (count === options.length) return t("activityLogs.filters.both");
+
+      return options
+        .flatMap((option) =>
+          selected.includes(option.value) ? [option.label] : [],
+        )
+        .join(", ");
+    };
 
   const formatDay = (date: Date) => dayFormatter.format(date);
 
@@ -60,6 +74,8 @@ export const ActivityLogsFilterFields = ({
 
   const dateRangeFields = (
     <ActivityLogsDateRangeFields
+      activePreset={model.activePreset}
+      presets={model.presets}
       filters={filters}
       updateFilters={updateFilters}
       startDateValue={model.startDateValue}
@@ -85,49 +101,68 @@ export const ActivityLogsFilterFields = ({
           className={stacked ? "w-full" : "w-[200px]"}
         />,
       )}
-      {renderField(
-        t("activityLogs.filters.type"),
-        <FilterPopover
-          options={activityTypes}
-          value={selectedTypes}
-          onValueChange={(type) =>
-            updateFilters({
-              types: selectedTypes.includes(type)
-                ? selectedTypes.filter((selected) => selected !== type)
-                : [...selectedTypes, type],
-            })
-          }
-          placeholder={t("activityLogs.filters.typeShort")}
-          icon={Activity}
-          width={stacked ? "w-full" : "w-[140px]"}
-          multiSelect
-          showSearch={false}
-          renderTriggerLabel={renderSelectedCount(
-            t("activityLogs.filters.typeShort"),
-          )}
-        />,
-      )}
-      {renderField(
-        t("activityLogs.filters.source"),
-        <FilterPopover
-          options={activitySources}
-          value={selectedSources}
-          onValueChange={(source) =>
-            updateFilters({
-              sources: selectedSources.includes(source)
-                ? selectedSources.filter((selected) => selected !== source)
-                : [...selectedSources, source],
-            })
-          }
-          placeholder={t("activityLogs.filters.source")}
-          icon={MonitorSmartphone}
-          width={stacked ? "w-full" : "w-[140px]"}
-          multiSelect
-          showSearch={false}
-          renderTriggerLabel={renderSelectedCount(
-            t("activityLogs.filters.source"),
-          )}
-        />,
+      {stacked ? (
+        <FilterPanelField>
+          <div className="grid gap-4">
+            <FilterPills
+              layout="two-columns"
+              label={t("activityLogs.filters.type")}
+              options={activityTypes}
+              value={selectedTypes}
+              onValueChange={(types) => updateFilters({ types })}
+            />
+            <FilterPills
+              layout="two-columns"
+              label={t("activityLogs.filters.source")}
+              options={activitySources}
+              value={selectedSources}
+              onValueChange={(sources) => updateFilters({ sources })}
+            />
+          </div>
+        </FilterPanelField>
+      ) : (
+        <>
+          <FilterPopover
+            options={activityTypes}
+            value={selectedTypes}
+            onValueChange={(type) =>
+              updateFilters({
+                types: selectedTypes.includes(type)
+                  ? selectedTypes.filter((selected) => selected !== type)
+                  : [...selectedTypes, type],
+              })
+            }
+            placeholder={t("activityLogs.filters.typeShort")}
+            icon={Activity}
+            multiSelect
+            showSearch={false}
+            renderTriggerLabel={selectedLabel(
+              activityTypes,
+              selectedTypes,
+              t("activityLogs.filters.typeShort"),
+            )}
+          />
+          <FilterPopover
+            options={activitySources}
+            value={selectedSources}
+            onValueChange={(source) =>
+              updateFilters({
+                sources: selectedSources.includes(source)
+                  ? selectedSources.filter((selected) => selected !== source)
+                  : [...selectedSources, source],
+              })
+            }
+            placeholder={t("activityLogs.filters.source")}
+            icon={MonitorSmartphone}
+            multiSelect
+            showSearch={false}
+            renderTriggerLabel={selectedLabel(
+              activitySources,
+              selectedSources,
+              t("activityLogs.filters.source"),
+            )}
+          />
+        </>
       )}
       {stacked ? (
         renderField(
@@ -142,7 +177,7 @@ export const ActivityLogsFilterFields = ({
                 type="button"
                 icon={CalendarRange}
                 label={t("activityLogs.filters.dateRange")}
-                value={dateRangeValue}
+                value={model.activePreset?.label ?? dateRangeValue}
                 active={dateRangeValue !== undefined}
               />
             }

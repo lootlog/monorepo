@@ -15808,6 +15808,101 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Fails with 409 when the document is not in trash.
       summary: Permanently delete guild document
+  /users/@me/interactive-theme:
+    get:
+      tags:
+        - user-themes
+      operationId: getInteractiveTheme
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: InteractiveThemeResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractiveThemeResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      summary: Read the current user's interactive theme
+    put:
+      tags:
+        - user-themes
+      operationId: updateInteractiveTheme
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: InteractiveThemeResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractiveThemeResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      summary: Save an available interactive theme
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInteractiveThemeDto"
+        required: true
   /users/@me/themes:
     get:
       tags:
@@ -19438,6 +19533,114 @@ components:
       required:
         - name
         - definition
+      additionalProperties: false
+    InteractiveThemeResponseDto:
+      type: object
+      properties:
+        userId:
+          type: string
+        interactiveTheme:
+          $ref: "#/components/schemas/InteractiveThemeDto"
+      required:
+        - userId
+      additionalProperties: false
+    InteractiveThemeDto:
+      type: object
+      properties:
+        active:
+          type: boolean
+        settings:
+          anyOf:
+            - $ref: "#/components/schemas/InteractiveThemeSettingsDto"
+            - type: "null"
+      required:
+        - active
+        - settings
+      additionalProperties: false
+    InteractiveThemeSettingsDto:
+      type: object
+      properties:
+        timeOfDay:
+          type: string
+          enum:
+            - moonlight
+            - dawn
+            - spring
+            - golden-hour
+            - twilight
+            - auto
+        rain:
+          type: boolean
+        variant:
+          type: string
+          enum:
+            - classic
+            - immersive
+        intensity:
+          type: integer
+          minimum: 0
+          maximum: 100
+        animated:
+          type: boolean
+        petals:
+          type: integer
+          minimum: 0
+          maximum: 100
+        interactions:
+          type: boolean
+        cursor:
+          type: boolean
+        rare:
+          type: boolean
+        dimming:
+          type: integer
+          minimum: 0
+          maximum: 100
+        opacity:
+          type: integer
+          minimum: 0
+          maximum: 100
+        quality:
+          type: string
+          enum:
+            - auto
+            - eco
+            - full
+        fps:
+          type: number
+          enum:
+            - 15
+            - 24
+            - 30
+      required:
+        - variant
+        - intensity
+        - animated
+        - petals
+        - interactions
+        - cursor
+        - rare
+        - dimming
+        - opacity
+        - quality
+        - fps
+      additionalProperties: false
+    UpdateInteractiveThemeDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          minLength: 1
+        active:
+          type: boolean
+        settings:
+          anyOf:
+            - $ref: "#/components/schemas/InteractiveThemeSettingsDto"
+            - type: "null"
+      required:
+        - userId
+        - active
+        - settings
       additionalProperties: false
     DocsMutationResponseDto:
       type: object

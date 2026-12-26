@@ -34,7 +34,7 @@ export const ThemeSettingRow = ({
         LIST_TILE_INSET_CLASS,
       )}
     >
-      <span className="flex min-w-40 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-28 flex-1 flex-col gap-0.5">
         <span id={labelId} className="text-sm font-medium">
           {label}
         </span>
@@ -47,19 +47,16 @@ export const ThemeSettingRow = ({
       <span className="flex items-center gap-1">
         {children}
         <Button
+          className={cn(!onReset && "invisible")}
           type="button"
           variant="ghost"
-          size="sm"
-          icon=<RotateCcw className="size-4" />
+          size="icon-sm"
           aria-label={t("settings.appearance.editor.resetLabel", {
             name: label,
           })}
-          className={cn(!onReset && "invisible")}
           onClick={onReset}
         >
-          <span className="max-sm:sr-only">
-            {t("settings.appearance.editor.reset")}
-          </span>
+          <RotateCcw className="size-4" />
         </Button>
       </span>
     </li>

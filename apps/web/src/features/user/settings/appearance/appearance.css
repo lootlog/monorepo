@@ -1,0 +1,4 @@
+html:has(#appearance-built-in-themes),
+[data-slot="scroll-area-viewport"]:has(> section #appearance-built-in-themes) {
+  scroll-padding-top: calc(3.5rem + var(--page-tabs-height) + 2.5rem + 0.5rem);
+}

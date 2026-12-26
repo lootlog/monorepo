@@ -57,7 +57,11 @@ export const LikeBurst = ({ size }: { size: number }) => {
   const ringRadius = size * 0.9 + size * 0.225;
 
   return (
-    <span aria-hidden className="pointer-events-none absolute inset-0">
+    <span
+      data-slot="like-burst"
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+    >
       <m.span
         className="absolute top-1/2 left-1/2 rounded-full border-violet-400"
         style={{
@@ -80,7 +84,7 @@ export const LikeBurst = ({ size }: { size: number }) => {
             height: dot.size,
             marginLeft: -dot.size / 2,
             marginTop: -dot.size / 2,
-            backgroundColor: dot.color,
+            backgroundColor: `var(--like-spark, ${dot.color})`,
           }}
           initial={{ x: dot.x[0], y: dot.y[0], scale: 0.4, opacity: 0 }}
           animate={{

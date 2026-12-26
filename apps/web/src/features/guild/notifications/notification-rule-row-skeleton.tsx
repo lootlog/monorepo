@@ -6,7 +6,7 @@ export const NotificationRuleRowSkeleton = ({
 }: {
   channel?: boolean;
 }) => (
-  <ListTileSkeleton media={channel ? "box" : "none"} actions={1}>
+  <ListTileSkeleton actions={1}>
     <div className="flex h-5 items-center">
       <Skeleton className="h-4 w-40 max-w-2/3" />
     </div>

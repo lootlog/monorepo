@@ -1,8 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { upperFirst } from "es-toolkit";
 import { Calendar, Globe, MapPin, Users, Package } from "lucide-react";
-import { cn } from "cn";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { MetaItem } from "@/components/common/meta-item";
 
 export const LootFooter = ({
@@ -21,12 +19,7 @@ export const LootFooter = ({
   const { t } = useTranslation();
 
   return (
-    <div
-      className={cn(
-        "mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5",
-        LIST_TILE_INSET_CLASS,
-      )}
-    >
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 tabular-nums">
       {world && (
         <MetaItem
           icon={Globe}

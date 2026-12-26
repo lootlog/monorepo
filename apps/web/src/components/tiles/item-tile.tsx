@@ -2,7 +2,7 @@ import { ItemTile as SharedItemTile } from "@lootlog/ui/components/item-tile";
 import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
 import type { Item } from "@/lib/loots/loot-types";
 import type { FC } from "react";
-import { useTranslation } from "react-i18next";
+import { useItemTileLabels } from "./use-item-tile-labels";
 
 export type ItemTileProps = {
   color?: string;
@@ -19,24 +19,7 @@ export const ItemTile: FC<ItemTileProps> = ({
   shareIndex,
   shareNickname,
 }) => {
-  const { t } = useTranslation();
-
-  const typeLabels = item.type
-    ? { [item.type]: t(`itemType.${item.type}`) }
-    : {};
-
-  const labels = {
-    obtainedBy: t("loots.list.obtainedBy"),
-    rarity: {
-      [DisplayItemRarity.COMMON]: t("itemRarity.COMMON"),
-      [DisplayItemRarity.HEROIC]: t("itemRarity.HEROIC"),
-      [DisplayItemRarity.LEGENDARY]: t("itemRarity.LEGENDARY"),
-      [DisplayItemRarity.UNIQUE]: t("itemRarity.UNIQUE"),
-      [DisplayItemRarity.UPGRADED]: t("itemRarity.UPGRADED"),
-    },
-    type: typeLabels,
-    upgradeLevel: t("loots.list.upgradeLevel"),
-  };
+  const labels = useItemTileLabels(item.type);
 
   return (
     <SharedItemTile

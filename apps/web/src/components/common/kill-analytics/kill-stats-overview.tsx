@@ -1,30 +1,17 @@
-import {
-  STATS_TILE_CELL_CLASS,
-  StatsTile,
-} from "@lootlog/ui/components/stats-tile";
+import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import type { KilledNpcType } from "@/constants/npc";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
-import { sum } from "es-toolkit";
-import { Swords } from "lucide-react";
+import { Check, ChevronRight, Swords } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatNumber, formatShare } from "@lootlog/domain/locale";
 
-const NPC_TYPE_FILLS: Partial<Record<KilledNpcType, string>> = {
-  ELITE2: "bg-primary",
-  ELITE3: "bg-primary/85",
-  COLOSSUS: "bg-primary/70",
-  HERO: "bg-primary/45",
-  EVENT_HERO: "bg-primary/35",
-  TITAN: "bg-primary/25",
-};
-
 type KillStatsOverviewProps = {
   total?: number;
   totalDetail?: ReactNode;
-  types: { type: KilledNpcType; kills: number; detail?: ReactNode }[];
+  types: { type: KilledNpcType; kills: number }[];
   isLoading?: boolean;
   selectedType?: KilledNpcType;
   onSelectType?: (type: KilledNpcType) => void;
@@ -39,109 +26,120 @@ export const KillStatsOverview = ({
   onSelectType,
 }: KillStatsOverviewProps) => {
   const { t } = useTranslation();
-  const otherKills = Math.max(0, total - sum(types.map(({ kills }) => kills)));
 
   return (
     <StatsTileGrid
+      layout="summary"
       className={cn(
-        "sm:grid-cols-3",
-        types.length > 5
-          ? "lg:grid-cols-[minmax(0,1.4fr)_repeat(6,minmax(0,1fr))]"
-          : types.length > 4
-            ? "lg:grid-cols-[minmax(0,1.4fr)_repeat(5,minmax(0,1fr))]"
-            : "lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]",
+        "grid-cols-1 lg:grid-cols-[minmax(13rem,1fr)_3fr]",
+        types.length === 6 && "min-[89rem]:grid-cols-[minmax(13rem,1fr)_5fr]",
       )}
     >
       <StatsTile
-        className="sm:col-span-3 lg:col-span-1"
+        className="max-lg:border-b-0"
         icon={Swords}
         label={t("kills.overview.totalKills")}
         value={
           isLoading ? <Skeleton className="h-7 w-24" /> : formatNumber(total)
         }
-        detail={isLoading ? <Skeleton className="h-4 w-24" /> : totalDetail}
-        footer={
-          isLoading ? (
-            <Skeleton className="h-1.5 w-full rounded-full" />
-          ) : (
-            <div
-              aria-hidden
-              className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-muted"
-            >
-              {total > 0 &&
-                [...types, { type: undefined, kills: otherKills }].map(
-                  ({ type, kills }) =>
-                    kills > 0 && (
-                      <span
-                        key={type ?? "other"}
-                        className={cn(
-                          "min-w-1 transition-opacity duration-200",
-                          type
-                            ? NPC_TYPE_FILLS[type]
-                            : "bg-muted-foreground/30",
-                          selectedType && type !== selectedType && "opacity-50",
-                        )}
-                        style={{ flexGrow: kills }}
-                      />
-                    ),
-                )}
-            </div>
-          )
-        }
+        detail={totalDetail ?? t("kills.overview.chooseRanking")}
       />
 
-      {types.map(({ type, kills, detail }) => {
-        const selected = type === selectedType;
+      <div className="flex min-w-0 flex-col justify-center border-b border-sidebar-border px-3 pb-3 lg:pt-3">
+        <div
+          role="group"
+          aria-label={t(
+            selectedType
+              ? "kills.overview.chooseRanking"
+              : "kills.overview.openMonsters",
+          )}
+          className={cn(
+            "grid grid-cols-2 gap-1.5",
+            types.length === 6 && "sm:grid-cols-3 min-[89rem]:grid-cols-6",
+            types.length === 5 && "xl:grid-cols-5",
+            types.length === 4 && "sm:grid-cols-4",
+          )}
+        >
+          {types.map(({ type, kills }) => {
+            const selected = type === selectedType;
 
-        return (
-          <button
-            key={type}
-            type="button"
-            aria-pressed={selectedType ? selected : undefined}
-            disabled={!onSelectType}
-            onClick={() => onSelectType?.(type)}
-            className={cn(
-              "flex flex-col justify-center gap-1 p-4 text-left outline-none transition-colors",
-              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-              "enabled:cursor-pointer enabled:hover:bg-muted/40 disabled:cursor-default",
-              selected && "bg-primary/10 enabled:hover:bg-primary/15",
-              STATS_TILE_CELL_CLASS,
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span
-                aria-hidden
+            return (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={selectedType ? selected : undefined}
+                disabled={!onSelectType}
+                onClick={() => onSelectType?.(type)}
                 className={cn(
-                  "size-2 shrink-0 rounded-sm",
-                  NPC_TYPE_FILLS[type],
+                  "group/type flex min-w-0 flex-col justify-center gap-0.5 rounded-lg px-2.5 py-2.5 text-left focus-ring-inset transition-colors motion-reduce:transition-none enabled:cursor-pointer xl:px-3",
+                  types.length % 2 !== 0 && "max-xl:last:col-span-2",
+                  selected
+                    ? "bg-primary/15 enabled:hover:bg-primary/20"
+                    : "bg-foreground/5 enabled:hover:bg-foreground/10",
                 )}
-              />
-              <span className="truncate">{t(`npcType.${type}`)}</span>
-            </span>
-            {isLoading ? (
-              <Skeleton className="h-7 w-16" />
-            ) : (
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="text-2xl leading-7 font-semibold tabular-nums">
-                  {formatNumber(kills)}
+              >
+                <span
+                  className={cn(
+                    "flex items-center justify-between gap-1 text-xs font-semibold",
+                    selected
+                      ? "text-primary"
+                      : "text-muted-foreground group-hover/type:text-foreground",
+                  )}
+                >
+                  <span className="wrap-anywhere">{t(`npcType.${type}`)}</span>
+                  {selected ? (
+                    <Check
+                      aria-hidden
+                      className="size-4 shrink-0"
+                      strokeWidth={2.5}
+                    />
+                  ) : (
+                    <ChevronRight
+                      aria-hidden
+                      className={cn(
+                        "size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover/type:translate-x-0.5",
+                        selectedType &&
+                          "opacity-0 group-hover/type:opacity-100 group-focus-visible/type:opacity-100",
+                      )}
+                    />
+                  )}
                 </span>
-                {total > 0 && (
-                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                    {formatShare(kills / total)}
+                {isLoading ? (
+                  <Skeleton className="h-6 w-16 2xl:h-7" />
+                ) : (
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-1">
+                    <span className="text-lg leading-6 font-semibold tabular-nums min-[100rem]:text-xl min-[100rem]:leading-7">
+                      {formatNumber(kills)}
+                    </span>
+                    {total > 0 && (
+                      <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                        {formatShare(kills / total)}
+                      </span>
+                    )}
                   </span>
                 )}
-              </span>
-            )}
-            {isLoading
-              ? detail !== undefined && <Skeleton className="h-4 w-20" />
-              : detail && (
-                  <span className="truncate text-xs text-muted-foreground">
-                    {detail}
-                  </span>
-                )}
-          </button>
-        );
-      })}
+                <span
+                  aria-hidden
+                  className="mt-1 h-1 overflow-hidden rounded-full bg-foreground/10"
+                >
+                  <span
+                    className={cn(
+                      "block h-full rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-300",
+                      selected
+                        ? "bg-primary"
+                        : "bg-muted-foreground group-hover/type:bg-primary",
+                      kills > 0 && "min-w-px",
+                    )}
+                    style={{
+                      width: total > 0 ? `${(kills / total) * 100}%` : "0%",
+                    }}
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </StatsTileGrid>
   );
 };

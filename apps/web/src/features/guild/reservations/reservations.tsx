@@ -2,6 +2,7 @@ import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
+import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -65,8 +66,10 @@ export function Reservations() {
     setFilter("all");
   };
 
-  const filterLabel = (value: ReservationFilter) =>
-    t(`reservations.filters.${value}`);
+  const options = RESERVATION_FILTERS.map((value) => ({
+    value,
+    label: t(`reservations.filters.${value}`),
+  }));
 
   const tiles = spotsQuery.isError ? (
     <div className="p-3">
@@ -131,13 +134,32 @@ export function Reservations() {
               onChange={setSearchValue}
             />
           }
+          scrollResetKey={`${filter}:${normalizedSearch}:${viewMode}`}
+          filtersLabel={t("reservations.filters.label")}
           filters={
-            <>
+            canChooseViewMode ? (
+              <>
+                <AnimatedToggleGroup
+                  label={t("reservations.filters.chip")}
+                  value={filter}
+                  onValueChange={setFilter}
+                  options={options}
+                  size="sm"
+                />
+                <ViewModeToggle
+                  value={viewMode}
+                  onChange={setViewMode}
+                  listLabel={t("reservations.view.list")}
+                  gridLabel={t("reservations.view.grid")}
+                />
+              </>
+            ) : undefined
+          }
+          createAction={
+            !canChooseViewMode && (
               <FilterPopover
-                options={RESERVATION_FILTERS.filter(
-                  (value) => value !== "all",
-                ).map((value) => ({ value, label: filterLabel(value) }))}
-                value={filter === "all" ? undefined : filter}
+                options={options}
+                value={filter}
                 onValueChange={(value) =>
                   setFilter(value === filter ? "all" : value)
                 }
@@ -146,30 +168,8 @@ export function Reservations() {
                 showSearch={false}
                 active={filter !== "all"}
               />
-              {canChooseViewMode && (
-                <ViewModeToggle
-                  value={viewMode}
-                  onChange={setViewMode}
-                  listLabel={t("reservations.view.list")}
-                  gridLabel={t("reservations.view.grid")}
-                />
-              )}
-            </>
+            )
           }
-          filtersLabel={t("reservations.filters.label")}
-          chips={
-            filter === "all"
-              ? []
-              : [
-                  {
-                    id: filter,
-                    label: filterLabel(filter),
-                    onRemove: () => setFilter("all"),
-                  },
-                ]
-          }
-          clearFiltersLabel={t("common.actions.clearFilters")}
-          onClearFilters={clearFilters}
         >
           {tiles}
         </ResultsSurface>

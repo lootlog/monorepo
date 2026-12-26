@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { toLevelFilterValue } from "./use-loot-filter-fields";
 
 type LootLevelRangeFilterProps = {
+  debounceMs?: number;
   min: number | undefined;
   max: number | undefined;
   onChange: (range: { min?: string; max?: string }) => void;
 };
 
 export const LootLevelRangeFilter = ({
+  debounceMs,
   min,
   max,
   onChange,
@@ -22,6 +24,8 @@ export const LootLevelRangeFilter = ({
       </span>
       <LevelRangeFilter
         size="default"
+        variant="filled"
+        debounceMs={debounceMs}
         className="max-w-52 ml-auto"
         minLevel={min}
         maxLevel={max}

@@ -1,3 +1,11 @@
+import {
+  CheckCheck,
+  Ban,
+  CircleAlert,
+  ShieldOff,
+  Clock3,
+  Send,
+} from "lucide-react";
 import { uniqBy } from "es-toolkit";
 import type { BadgeProps } from "@lootlog/ui/components/badge";
 import {
@@ -15,29 +23,32 @@ type GuildNotificationRule = GuildNotificationRulesResponseDto["items"][number];
 
 export const getJobStatusBadgeProps = (
   status: string,
-): Pick<BadgeProps, "variant" | "className"> => {
+): Pick<BadgeProps, "variant" | "icon"> => {
   switch (status) {
     case "SENT":
-      return { variant: "ready" };
+      return { variant: "ready", icon: CheckCheck };
     case "FAILED":
+      return { variant: "alert", icon: CircleAlert };
     case "CANCELED":
-      return { variant: "alert" };
+      return { variant: "secondary", icon: Ban };
     case "BLOCKED":
-      return { variant: "timer" };
+      return { variant: "timer", icon: ShieldOff };
+    case "PROCESSING":
+      return { variant: "live", icon: Send };
     default:
-      return { variant: "outline" };
+      return { variant: "outline", icon: Clock3 };
   }
 };
 
-const SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES = [
+export const SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES = [
   NotificationTriggerType.TIMER_BEFORE_SPAWN,
-  NotificationTriggerType.SCHEDULED_MESSAGE,
   NotificationTriggerType.HERO_SIGHTED,
   NotificationTriggerType.LOOT_DRAW_RESOLVED,
   NotificationTriggerType.BINGO_MILESTONE,
   NotificationTriggerType.GUILD_LOOT_DROPPED,
   NotificationTriggerType.PARTY_GATHERING_CREATED,
   NotificationTriggerType.PERIODIC_DIGEST,
+  NotificationTriggerType.SCHEDULED_MESSAGE,
 ] as const;
 
 export const getNotificationTriggerTranslationKey = (
@@ -73,6 +84,14 @@ export const isSupportedGuildNotificationTrigger = (
   SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES.some(
     (supported) => supported === triggerType,
   );
+
+export function notificationChannelState(
+  target: Pick<GuildNotificationTarget, "active" | "canSend">,
+) {
+  if (!target.active) return "inactive";
+
+  return target.canSend ? "ready" : "cannotSend";
+}
 
 export const getGuildNotificationTargetLabel = (
   target: Pick<GuildNotificationTarget, "displayName" | "externalId">,

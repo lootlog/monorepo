@@ -190,7 +190,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       needsSetup={!hasActiveDm}
       status={
         hasActiveDm ? (
-          <span className="flex shrink-0 items-center gap-1 text-xs text-primary">
+          <span className="flex shrink-0 items-center gap-1 text-xs text-signal-ready">
             <CircleCheck aria-hidden className="size-3.5" />
             {t("settings.userNotifications.dm.active")}
           </span>
@@ -205,7 +205,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
         hasActiveDm ? (
           <>
             <Button
-              variant="outline"
+              variant="chip"
               aria-label={t("settings.userNotifications.dm.test")}
               size="sm"
               disabled={isDmActionPending || testTrigger?.remaining === 0}

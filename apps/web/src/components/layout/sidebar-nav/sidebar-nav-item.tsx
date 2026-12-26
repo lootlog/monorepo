@@ -36,6 +36,7 @@ export const SidebarNavItem = ({
           <Link
             to={url}
             preload="intent"
+            activeOptions={{ exact: true }}
             aria-current={isActive ? "page" : undefined}
             onClick={onItemClick}
           />

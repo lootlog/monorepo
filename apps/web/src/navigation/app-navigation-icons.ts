@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { IconOverrides } from "@lootlog/ui/themes/icon-overrides";
+import { mapValues } from "es-toolkit";
 import {
   BarChart3,
   BarChart4,
@@ -18,7 +21,7 @@ import {
 } from "lucide-react";
 import type { AppNavigationItemId } from "./app-navigation";
 
-export const APP_NAVIGATION_ICONS: Record<AppNavigationItemId, LucideIcon> = {
+const APP_NAVIGATION_ICONS: Record<AppNavigationItemId, LucideIcon> = {
   "user-dashboard": LayoutDashboard,
   "user-statistics": BarChart3,
   "user-battles": Swords,
@@ -38,3 +41,11 @@ export const APP_NAVIGATION_ICONS: Record<AppNavigationItemId, LucideIcon> = {
   "organization-notifications": BellRing,
   "organization-settings": Settings,
 };
+
+export function useNavigationIcons() {
+  const overrides = useContext(IconOverrides);
+
+  return overrides
+    ? mapValues(APP_NAVIGATION_ICONS, (icon) => overrides.get(icon) ?? icon)
+    : APP_NAVIGATION_ICONS;
+}

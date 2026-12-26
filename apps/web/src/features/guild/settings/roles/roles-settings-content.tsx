@@ -1,6 +1,6 @@
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetGuildRoles } from "@lootlog/client/main";
@@ -9,7 +9,7 @@ import { SearchX, Shield } from "lucide-react";
 import { Button } from "@lootlog/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { ROUTES } from "@/config/routes";
-import { startTransition, useState } from "react";
+
 import { useTranslation } from "react-i18next";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
@@ -28,31 +28,33 @@ export const RolesSettingsContent = () => {
     refetch,
   } = useGetGuildRoles({ guildId });
 
-  const [searchValue, setSearchValue] = useState("");
-  const normalizedSearchValue = searchValue.trim().toLowerCase();
+  const { visible, clear, surface } = useFilteredListSurface({
+    items: roles ?? [],
+    searchLabel: t("settings.roles.searchPlaceholder"),
+    searchText: (role) =>
+      [
+        role.name,
+        role.id,
+        ...role.permissions.map((permission) => t(`permissions.${permission}`)),
+      ].join(" "),
+    filterLabel: t("settings.roles.access"),
+    filterIcon: Shield,
+    group: (role) =>
+      role.permissions.includes(Capability.ADMIN)
+        ? "admin"
+        : role.permissions.length
+          ? "custom"
+          : "none",
+    describe: (key) => t(`settings.roles.scope.${key}`),
+  });
 
-  const filteredRoles = (roles ?? [])
-    .filter((role) => role.name.toLowerCase().includes(normalizedSearchValue))
-    .sort((firstRole, secondRole) => {
-      const firstRoleIsAdmin = firstRole.permissions.includes(Capability.ADMIN);
-
-      const secondRoleIsAdmin = secondRole.permissions.includes(
-        Capability.ADMIN,
-      );
-
-      if (firstRoleIsAdmin && !secondRoleIsAdmin) return -1;
-
-      if (!firstRoleIsAdmin && secondRoleIsAdmin) return 1;
-
-      const firstRolePosition = firstRole.position ?? 0;
-      const secondRolePosition = secondRole.position ?? 0;
-
-      if (firstRolePosition !== secondRolePosition) {
-        return secondRolePosition - firstRolePosition;
-      }
-
-      return firstRole.name.localeCompare(secondRole.name);
-    });
+  const filteredRoles = [...visible].sort(
+    (a, b) =>
+      Number(b.permissions.includes(Capability.ADMIN)) -
+        Number(a.permissions.includes(Capability.ADMIN)) ||
+      (b.position ?? 0) - (a.position ?? 0) ||
+      a.name.localeCompare(b.name),
+  );
 
   const renderContent = () => {
     if (!roles && isError) {
@@ -67,7 +69,7 @@ export const RolesSettingsContent = () => {
 
     if (!roles) {
       return (
-        <CardListSkeleton rows={8} card={<ListTileSkeleton media="none" />} />
+        <CardListSkeleton rows={8} card={<ListTileSkeleton media="box" />} />
       );
     }
 
@@ -96,11 +98,7 @@ export const RolesSettingsContent = () => {
           icon={SearchX}
           title={t("settings.roles.empty.filteredTitle")}
           description={t("settings.roles.empty.filteredDescription")}
-          action={
-            <ClearFiltersButton
-              onClear={() => startTransition(() => setSearchValue(""))}
-            />
-          }
+          action={<ClearFiltersButton onClear={clear} />}
         />
       );
     }
@@ -112,15 +110,7 @@ export const RolesSettingsContent = () => {
 
   return (
     <SettingsTabPage title={t("settings.roles.title")}>
-      <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={searchValue}
-            placeholder={t("settings.roles.searchPlaceholder")}
-            onChange={setSearchValue}
-          />
-        }
-      >
+      <ResultsSurface {...surface} filtersLabel={t("settings.roles.title")}>
         {renderContent()}
       </ResultsSurface>
     </SettingsTabPage>

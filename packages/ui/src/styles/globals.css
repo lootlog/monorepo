@@ -203,7 +203,10 @@
 
   @keyframes arrival {
     from {
-      background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+      background-color: var(
+        --arrival-highlight,
+        color-mix(in oklab, var(--primary) 18%, transparent)
+      );
     }
   }
 

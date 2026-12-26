@@ -1,3 +1,4 @@
+import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import * as m from "framer-motion/m";
 import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
@@ -16,6 +17,7 @@ import { formatNumber } from "@lootlog/domain/locale";
 
 type StatsLeaderboardRowProps = {
   rank: number;
+  legendaryId?: number;
   media?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -29,6 +31,7 @@ type StatsLeaderboardRowProps = {
 
 export const StatsLeaderboardRow = ({
   rank,
+  legendaryId,
   media,
   title,
   subtitle,
@@ -109,9 +112,13 @@ export const StatsLeaderboardRow = ({
           </span>
         </div>
       ) : (
-        <div className={cn(className, isViewer && VIEWER_ROW_CLASS)}>
+        <LootSurface
+          className={cn(className, isViewer && VIEWER_ROW_CLASS)}
+          legendaryId={legendaryId}
+          compact
+        >
           {content}
-        </div>
+        </LootSurface>
       )}
     </m.li>
   );

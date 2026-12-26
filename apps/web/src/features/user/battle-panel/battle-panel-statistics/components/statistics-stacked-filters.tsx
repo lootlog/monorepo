@@ -1,26 +1,16 @@
 import { Period } from "@lootlog/schema/http-scalars";
 import { FilterPanelField } from "@/components/filters/filter-panel-field";
-import { LevelRangeFilter } from "@/components/filters/level-range-filter";
+import { BattleExtraFilters } from "@/components/filters/battle-extra-filters";
 import { PeriodSelector } from "@/components/filters/period-selector";
-import { Checkbox } from "@lootlog/ui/components/checkbox";
-import { Label } from "@lootlog/ui/components/label";
-import { Award } from "lucide-react";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { StatisticsFiltersProps } from "./statistics-filter-toolbar";
 
 export const StatisticsStackedFilters = ({
   period,
   onPeriodChange,
-  minLevel,
-  maxLevel,
-  onMinLevelChange,
-  onMaxLevelChange,
-  ph,
-  onPhChange,
+  ...filters
 }: StatisticsFiltersProps) => {
   const { t } = useTranslation();
-  const phCheckboxId = useId();
 
   return (
     <>
@@ -32,31 +22,7 @@ export const StatisticsStackedFilters = ({
           width="w-full"
         />
       </FilterPanelField>
-
-      {onPhChange && (
-        <FilterPanelField>
-          <div className="flex items-center gap-2">
-            <Award className="size-4" aria-hidden="true" />
-            <Checkbox
-              id={phCheckboxId}
-              checked={ph === true}
-              onCheckedChange={(checked) => onPhChange(checked === true)}
-            />
-            <Label htmlFor={phCheckboxId} className="cursor-pointer text-sm">
-              {t("battlePanel.filters.honorPoints")}
-            </Label>
-          </div>
-        </FilterPanelField>
-      )}
-
-      <FilterPanelField label={t("battlePanel.filters.levelRange")}>
-        <LevelRangeFilter
-          minLevel={minLevel}
-          maxLevel={maxLevel}
-          onMinLevelChange={onMinLevelChange}
-          onMaxLevelChange={onMaxLevelChange}
-        />
-      </FilterPanelField>
+      <BattleExtraFilters {...filters} />
     </>
   );
 };

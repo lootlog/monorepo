@@ -77,7 +77,7 @@ export const EventHeroTiles = ({
             >
               <HeroAvatar hero={hero} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
+                <span className="block wrap-anywhere text-sm font-semibold">
                   {hero.npcName}
                   {npcLevel && (
                     <span className="ml-1.5 text-xs font-normal text-muted-foreground">
@@ -85,7 +85,7 @@ export const EventHeroTiles = ({
                     </span>
                   )}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground tabular-nums">
+                <span className="block wrap-anywhere text-xs text-muted-foreground tabular-nums">
                   {details.join(" · ")}
                 </span>
               </span>

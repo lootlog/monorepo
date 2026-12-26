@@ -23,16 +23,16 @@ export const ActivityLogEvent = ({ type }: ActivityLogEventProps) => {
   const { icon: Icon, className } = EVENT_PRESENTATION[type];
 
   return (
-    <span className="flex min-w-0 items-center gap-3">
+    <span className="flex min-w-0 items-center gap-2 xl:gap-3">
       <span
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-lg",
+          "flex size-7 xl:size-8 shrink-0 items-center justify-center rounded-lg",
           className,
         )}
       >
         <Icon className="size-4" aria-hidden="true" />
       </span>
-      <span className="truncate text-sm font-medium">
+      <span className="truncate text-xs xl:text-sm font-medium">
         {t(`activityLogs.list.types.${type}`)}
       </span>
     </span>

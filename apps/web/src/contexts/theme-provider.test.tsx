@@ -2,9 +2,12 @@
 
 import {
   getGetThemesQueryKey,
+  getGetInteractiveThemeQueryKey,
+  type InteractiveThemeResponseDto,
   getGetUserPreferencesQueryKey,
   type UserThemeResponseDto,
 } from "@lootlog/client/main";
+import { DEFAULT_SAKURA_SETTINGS } from "@lootlog/schema/interactive-theme";
 import { configureApiClients } from "@lootlog/client/transport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -53,7 +56,12 @@ const signedInSession = {
 const setup = ({
   theme = "default",
   userThemes,
-}: { theme?: string; userThemes?: UserThemeResponseDto[] } = {}) => {
+  gallery = false,
+}: {
+  gallery?: boolean;
+  theme?: string;
+  userThemes?: UserThemeResponseDto[];
+} = {}) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -77,7 +85,9 @@ const setup = ({
     ...renderHook(useTheme, {
       wrapper: ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider layout={gallery ? "gallery" : "public"}>
+            {children}
+          </ThemeProvider>
         </QueryClientProvider>
       ),
     }),
@@ -207,4 +217,151 @@ it("previews an unsaved definition and returns to the saved theme", async () => 
   await act(async () => result.current.setPreview(null));
   expect(document.documentElement.classList.contains("muted")).toBe(true);
   expect(rootStyle("--primary")).toBe("");
+});
+
+it("waits for account access, preserves the fallback across a save and restores it on revocation", async () => {
+  let response: InteractiveThemeResponseDto = {
+    userId: "user-1",
+    interactiveTheme: { active: false, settings: null },
+  };
+
+  const settings = { ...DEFAULT_SAKURA_SETTINGS, petals: 15 };
+  let saved: unknown;
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: async (input, init) => {
+          const request = new Request(input, init);
+
+          if (request.method === "PUT") {
+            saved = await request.json();
+            response = {
+              userId: "user-1",
+              interactiveTheme: { active: true, settings },
+            };
+          }
+
+          return Response.json(response);
+        },
+      },
+    }),
+  );
+  localStorage.setItem(THEME_STORAGE_KEY, "sakura");
+
+  const { client, result } = setup({
+    gallery: true,
+    theme: "rias",
+    userThemes: [],
+  });
+
+  expect(result.current.garden).toBeUndefined();
+  await waitFor(() =>
+    expect(result.current.interactiveTheme?.active).toBe(false),
+  );
+  await act(async () => result.current.interactiveTheme?.save(settings));
+  await waitFor(() => expect(result.current.garden?.petals).toBe(15));
+  expect(saved).toEqual({ userId: "user-1", active: true, settings });
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("rias");
+  response = { userId: "user-1" };
+  await act(async () =>
+    client.refetchQueries({ queryKey: getGetInteractiveThemeQueryKey() }),
+  );
+  await waitFor(() => expect(result.current.interactiveTheme).toBeUndefined());
+  expect(result.current.garden).toBeUndefined();
+  expect(result.current.theme).toBe("rias");
+});
+
+it("hides the garden offline and waits for fresh permission on reconnect", async () => {
+  const network = vi.spyOn(navigator, "onLine", "get");
+
+  const setOnline = (online: boolean) =>
+    act(async () => {
+      network.mockReturnValue(online);
+      window.dispatchEvent(new Event(online ? "online" : "offline"));
+    });
+
+  const granted = {
+    userId: "user-1",
+    interactiveTheme: { active: true, settings: null },
+  };
+
+  let confirm: (reply: Response) => void;
+
+  const confirmation = new Promise<Response>((resolve) => {
+    confirm = resolve;
+  });
+
+  let response = Promise.resolve(Response.json(granted));
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: () => response,
+      },
+    }),
+  );
+  const { result } = setup({ gallery: true, userThemes: [], theme: "rias" });
+  await waitFor(() => expect(result.current.garden).toBeDefined());
+  await setOnline(false);
+  expect(result.current.interactiveTheme).toBeUndefined();
+  expect(result.current.theme).toBe("rias");
+  response = confirmation;
+  await setOnline(true);
+  expect(result.current.garden).toBeUndefined();
+  expect(result.current.interactiveTheme).toBeUndefined();
+  await act(async () => confirm(Response.json(granted)));
+  await waitFor(() => expect(result.current.garden).toBeDefined());
+});
+
+it("never displays a previous account's garden after logout or a session change", async () => {
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: async () =>
+          Response.json({
+            userId: "user-1",
+            interactiveTheme: { active: true, settings: null },
+          }),
+      },
+    }),
+  );
+  const { client, result, rerender } = setup({ gallery: true, userThemes: [] });
+  await waitFor(() =>
+    expect(result.current.garden).toEqual(DEFAULT_SAKURA_SETTINGS),
+  );
+  await act(async () => {
+    client.setQueryData(sessionQueryOptions.queryKey, {
+      data: null,
+      error: null,
+    });
+  });
+  await waitFor(() => expect(result.current.garden).toBeUndefined());
+  await act(async () => {
+    client.setQueryData(sessionQueryOptions.queryKey, {
+      data: {
+        ...signedInSession.data,
+        user: { ...signedInSession.data.user, id: "user-2" },
+        session: {
+          ...signedInSession.data.session,
+          id: "session-2",
+          userId: "user-2",
+        },
+      },
+      error: null,
+    });
+  });
+  await waitFor(() =>
+    expect(
+      client.getQueryCache().find({
+        queryKey: getGetInteractiveThemeQueryKey(),
+        type: "active",
+        exact: false,
+      })?.state.status,
+    ).toBe("success"),
+  );
+  rerender();
+  expect(result.current.garden).toBeUndefined();
+  expect(result.current.interactiveTheme).toBeUndefined();
 });

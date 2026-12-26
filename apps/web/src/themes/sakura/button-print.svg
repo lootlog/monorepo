@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="32" viewBox="0 0 72 32" fill="none">
+  <defs>
+    <path id="petal" d="M0 1C-5-3-5-8-2-10L0-8 2-10C5-8 5-3 0 1Z"/>
+    <g id="flower" fill="#822548">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="2" fill="#fff1b7"/>
+    </g>
+    <linearGradient id="branch">
+      <stop stop-color="#822548" stop-opacity="0"/>
+      <stop offset="1" stop-color="#822548" stop-opacity=".46"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 31Q35 30 55 18L61 13M37 27L53 27Q68 25 74 9M65 20L65 14" stroke="url(#branch)" stroke-width="1.3"/>
+  <use href="#flower" transform="translate(63 21) rotate(24)" opacity=".32"/>
+  <use href="#flower" transform="translate(48 24) rotate(-13) scale(.57)" opacity=".23"/>
+  <path fill="#fff5c9" d="M51 17Q49 12 54 11Q55 15 51 17M68 8Q62 8 62 3Q67 3 68 8M35 29Q34 25 39 25Q39 29 35 29"/>
+</svg>

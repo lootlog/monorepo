@@ -1,11 +1,13 @@
+import { NPC_RARITY_CONFIG } from "./npc-rarity-config";
+
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetLootlogConfig, NpcType } from "@lootlog/client/main";
-import { SearchX, Settings2 } from "lucide-react";
-import { startTransition, useState } from "react";
+import { Gem, SearchX, Settings2 } from "lucide-react";
+
 import { useTranslation } from "react-i18next";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
@@ -24,25 +26,33 @@ export const NpcsSettingsContent = () => {
     refetch,
   } = useGetLootlogConfig({ guildId });
 
-  const [searchValue, setSearchValue] = useState("");
-  const normalizedSearchValue = searchValue.trim().toLowerCase();
-
-  const filteredNpcs = (config?.npcs ?? [])
-    .filter(
-      (npc) =>
-        npc.npcType !== NpcType.COMMON &&
-        t(`npcType.${npc.npcType}`)
-          .toLowerCase()
-          .includes(normalizedSearchValue),
-    )
-    .sort((firstNpc, secondNpc) =>
-      t(`npcType.${firstNpc.npcType}`).localeCompare(
-        t(`npcType.${secondNpc.npcType}`),
-      ),
-    );
-
   const configuredNpcs = (config?.npcs ?? []).filter(
     (npc) => npc.npcType !== NpcType.COMMON,
+  );
+
+  const { visible, clear, surface } = useFilteredListSurface({
+    items: configuredNpcs,
+    searchLabel: t("settings.npcs.searchPlaceholder"),
+    searchText: (npc) =>
+      [
+        t(`npcType.${npc.npcType}`),
+        ...npc.allowedRarities.map((rarity) => t(`itemRarity.${rarity}`)),
+      ].join(" "),
+    filterLabel: t("settings.npcs.raritiesTitle"),
+    filterIcon: Gem,
+    group: (npc) =>
+      !npc.allowedRarities.length
+        ? "none"
+        : NPC_RARITY_CONFIG.every(({ key }) =>
+              npc.allowedRarities.includes(key),
+            )
+          ? "all"
+          : "some",
+    describe: (key) => t(`settings.npcs.scope.${key}`),
+  });
+
+  const filteredNpcs = [...visible].sort((a, b) =>
+    t(`npcType.${a.npcType}`).localeCompare(t(`npcType.${b.npcType}`)),
   );
 
   const renderContent = () => {
@@ -58,7 +68,7 @@ export const NpcsSettingsContent = () => {
 
     if (!config) {
       return (
-        <CardListSkeleton rows={8} card={<ListTileSkeleton media="none" />} />
+        <CardListSkeleton rows={8} card={<ListTileSkeleton media="box" />} />
       );
     }
 
@@ -78,11 +88,7 @@ export const NpcsSettingsContent = () => {
           icon={SearchX}
           title={t("settings.npcs.empty.filteredTitle")}
           description={t("settings.npcs.empty.filteredDescription")}
-          action={
-            <ClearFiltersButton
-              onClear={() => startTransition(() => setSearchValue(""))}
-            />
-          }
+          action={<ClearFiltersButton onClear={clear} />}
         />
       );
     }
@@ -94,15 +100,7 @@ export const NpcsSettingsContent = () => {
 
   return (
     <SettingsTabPage title={t("settings.npcs.title")}>
-      <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={searchValue}
-            placeholder={t("settings.npcs.searchPlaceholder")}
-            onChange={setSearchValue}
-          />
-        }
-      >
+      <ResultsSurface {...surface} filtersLabel={t("settings.npcs.title")}>
         {renderContent()}
       </ResultsSurface>
     </SettingsTabPage>

@@ -24,6 +24,7 @@ export const TablePaginationFooter = ({
 
   return (
     <div
+      data-slot="results-pagination"
       className={cn(
         "box-content flex h-14 shrink-0 items-center justify-between border-t border-sidebar-border",
         LIST_TILE_INSET_CLASS,

@@ -6,8 +6,9 @@
     "runs": "Bieganie"
   },
   "title": "Wykryci herosi",
-  "searchPlaceholder": "Szukaj herosa…",
+  "searchPlaceholder": "Heros lub mapa…",
   "noRecent": "Brak najnowszych wykryć",
+  "showOlderCount": "Pokaż starsze ({{count}})",
   "showOlder": "Pokaż starsze",
   "filtersLabel": "Filtry wykrytych herosów",
   "loadError": "Nie udało się wczytać wykrytych herosów.",

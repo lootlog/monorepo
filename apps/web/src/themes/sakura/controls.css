@@ -1,0 +1,416 @@
+@import "./popups.css";
+@import "./fields.css";
+
+:root[data-theme="sakura"] {
+  --sakura-sprig: url("./sprig.svg");
+  --sakura-blossom: url("./control-blossom.svg");
+  --sakura-bough: url("./control-bough.svg");
+  --sakura-waves: url("./control-waves.svg");
+  --sakura-petal-light: color-mix(in srgb, var(--primary) 16%, transparent);
+  --sakura-silk: linear-gradient(
+    115deg,
+    transparent 34%,
+    #fff8df73 50%,
+    transparent 66%
+  );
+  --sakura-lacquer: linear-gradient(
+    130deg,
+    #fff4e43d,
+    transparent 42%,
+    #9a28591f 73%,
+    #ffe1a642
+  );
+
+  [data-slot="slider-thumb"]:focus-within,
+  [data-slot="switch"]:focus-visible,
+  [data-sonner-toast] button:focus-visible {
+    box-shadow: 0 0 0 2px var(--background);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :is(
+      [data-button-variant="outline"],
+      [data-slot="select-trigger"]
+    ).border-input:not([aria-invalid="true"]) {
+    &[data-popup-open] {
+      border-color: var(--ring);
+      background-color: var(--accent);
+      box-shadow: none;
+    }
+    &:focus-visible {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 1px var(--ring);
+    }
+  }
+  [data-sonner-toast][data-type="error"] [data-icon] {
+    color: var(--destructive);
+  }
+  [data-sonner-toast][data-type="success"] [data-icon] {
+    color: var(--signal-ready);
+  }
+  [data-sonner-toast][data-type="warning"] [data-icon] {
+    color: var(--sakura-lantern);
+  }
+
+  [data-button-variant="default"].bg-primary,
+  [data-button-variant="destructive"].bg-destructive {
+    background-image:
+      var(--sakura-silk), var(--sakura-inlay, none), var(--sakura-lacquer);
+    background-size:
+      280% 100%,
+      56px auto,
+      100% 100%;
+    background-position:
+      100% 0,
+      right bottom,
+      center;
+    background-repeat: no-repeat;
+  }
+  [data-button-variant="default"].bg-primary {
+    --sakura-inlay: url("./button-print.svg");
+    &:not(:focus-visible) {
+      box-shadow:
+        inset 0 1px 0 #fff2ca9c,
+        inset 0 -2px 0 #77224b42;
+    }
+  }
+  [data-button-variant="default"].bg-primary:not(:focus-visible):is(
+      :hover,
+      :active
+    ):not(:disabled) {
+    background-color: color-mix(
+      in srgb,
+      var(--primary) 88%,
+      var(--sakura-lantern)
+    );
+    box-shadow:
+      inset 0 1px #fff3d4aa,
+      inset 0 -2px #77224b55,
+      0 2px 12px var(--sakura-petal-light);
+  }
+  [data-button-variant="chip"]:not(
+      [data-toolbar-filter],
+      :disabled,
+      [aria-disabled="true"]
+    ):is(:hover, :focus-visible, [data-popup-open]) {
+    background-image:
+      linear-gradient(110deg, var(--sakura-petal-light), transparent),
+      var(--sakura-waves);
+    background-size:
+      100% 100%,
+      2.5rem auto;
+    background-position: bottom right;
+    background-repeat: no-repeat;
+    color: var(--accent-foreground);
+  }
+  [data-slot="toggle-group-indicator"] {
+    box-shadow: inset 0 0 0 1px var(--popup-rim);
+  }
+  [data-slot="empty-content"] [data-slot="button"].text-primary:not(:hover) {
+    background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  }
+  [role="combobox"].border-input > svg:last-child,
+  [data-slot="select-trigger"] > svg,
+  [data-slot="select-item"] > .absolute svg {
+    color: var(--sakura-lantern);
+    opacity: 1;
+  }
+  [data-slot="switch"] {
+    background-image:
+      radial-gradient(
+        circle at 23% 50%,
+        var(--switch-star) 1.4px,
+        transparent 1.8px
+      ),
+      linear-gradient(165deg, transparent 42%, var(--switch-horizon));
+    &:not(:focus-visible) {
+      box-shadow: inset 0 1px 3px #1b0c2644;
+    }
+    &[data-checked] {
+      --switch-star: var(--primary-foreground);
+      --switch-horizon: var(--sakura-lantern);
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    &[data-unchecked] {
+      --switch-star: transparent;
+      --switch-horizon: var(--sidebar-accent);
+      background-color: var(--secondary);
+      border-color: var(--border);
+    }
+    &:not([data-disabled]):hover {
+      border-color: var(--sakura-lantern);
+    }
+  }
+  [data-slot="switch-thumb"] {
+    position: relative;
+    background: var(--background);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 50%;
+    }
+    &::before {
+      background: var(--sakura-blossom) center/contain no-repeat;
+    }
+    &::after {
+      background: radial-gradient(
+          circle at 68% 32%,
+          var(--background) 38%,
+          transparent 42%
+        )
+        var(--sakura-lantern);
+      scale: 0.88;
+    }
+    &[data-checked]::after,
+    &[data-unchecked]::before {
+      opacity: 0;
+      scale: 0.35;
+      rotate: -62deg;
+    }
+  }
+  [data-slot="slider-track"] {
+    background: var(--border);
+  }
+  [data-slot="slider-range"] {
+    background: linear-gradient(
+      to right,
+      var(--primary),
+      var(--sakura-lantern)
+    );
+  }
+  [data-slot="slider-thumb"] {
+    background: var(--background);
+    border-color: var(--background);
+
+    &::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: -4px;
+      filter: drop-shadow(0 1px 1px var(--background));
+      background: var(--sakura-blossom) center/contain no-repeat;
+    }
+  }
+  [data-slot="checkbox"] {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 48% 24%;
+    background-image: linear-gradient(
+      145deg,
+      var(--sakura-petal-light),
+      transparent
+    );
+    &:not([data-disabled]):hover {
+      border-color: var(--sakura-lantern);
+    }
+    &:is([data-checked], [data-indeterminate]) {
+      border-radius: 32% 48%;
+      background-color: var(--primary);
+      background-image: var(--sakura-lacquer);
+      color: var(--primary-foreground);
+      border-color: var(--sakura-lantern);
+    }
+    [data-slot="checkbox-indicator"] svg {
+      width: 0.875rem;
+      height: 0.875rem;
+      stroke-width: 3;
+    }
+    &[data-indeterminate] [data-slot="checkbox-indicator"] {
+      width: 0.55rem;
+      height: 0.15rem;
+      border-radius: 1rem;
+      background: currentColor;
+      svg {
+        display: none;
+      }
+    }
+  }
+  [data-slot="radio-group-indicator"] > span {
+    background-color: var(--sakura-lantern);
+    border-radius: 80% 16%;
+    rotate: -10deg;
+  }
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="drawer-popup"]
+  ):not([data-garden-preview]) {
+    --header-veil: color-mix(
+      in srgb,
+      transparent calc(58% * var(--garden-ink, 0)),
+      var(--background)
+    );
+    background-color: var(--background);
+    background-image:
+      linear-gradient(transparent, var(--background) 6rem),
+      linear-gradient(
+        90deg,
+        var(--background) 28%,
+        var(--header-veil) 78%,
+        var(--background) 108%
+      ),
+      url("./lake.webp");
+    &:has([data-slot="loot-details-header"][data-legendary]) {
+      background-image: none;
+    }
+    background-size:
+      100% 100%,
+      min(100%, 43rem) 6rem,
+      min(100%, 43rem) auto;
+    background-position:
+      top,
+      right top,
+      right top;
+    background-repeat: no-repeat;
+
+    :is(
+      [data-slot="dialog-header"],
+      [data-slot="drawer-header"],
+      header:has([data-slot="dialog-title"], [data-slot="drawer-title"])
+    ).border-b {
+      border-color: var(--separator);
+      background-color: transparent;
+    }
+    [data-slot="dialog-header"] .bg-primary\/10 {
+      box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, var(--primary) 27%, transparent);
+      background-image: linear-gradient(
+        140deg,
+        var(--sidebar-accent),
+        var(--background)
+      );
+    }
+    [data-slot="drawer-swipe-handle"] {
+      background-color: var(--border);
+    }
+    :is([data-slot="dialog-close"], [data-slot="drawer-close"]):has(
+      > svg:only-child
+    ) {
+      background-color: color-mix(in srgb, var(--background) 76%, transparent);
+      color: var(--accent-foreground);
+      border-radius: 50%;
+      &:hover {
+        background-color: var(--sidebar-accent);
+      }
+    }
+  }
+  [data-slot="popover-content"].p-4,
+  [data-sonner-toast] {
+    background-image:
+      var(--sakura-bough),
+      linear-gradient(125deg, var(--sakura-petal-light), transparent 58%);
+    background-position:
+      top right,
+      center;
+    background-size:
+      57px auto,
+      100% 100%;
+    background-repeat: no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"]:not(
+      [data-decoration-paused]
+    ) {
+    [data-slot="switch-thumb"] {
+      transition:
+        translate 260ms cubic-bezier(0.25, 1.3, 0.46, 1),
+        width 160ms ease-out;
+      &::before,
+      &::after {
+        transition:
+          opacity 180ms ease-out,
+          rotate 360ms ease-out,
+          scale 330ms cubic-bezier(0.2, 1.45, 0.5, 1);
+      }
+    }
+    [data-slot="checkbox"] {
+      transition:
+        border-radius 240ms ease-out,
+        background-color 160ms,
+        border-color 160ms,
+        scale 160ms;
+      &[data-checked] [data-slot="checkbox-indicator"] svg {
+        stroke-dasharray: 24;
+        animation: sakura-tick 250ms ease-out;
+      }
+    }
+    [data-button-variant]:is(
+        .bg-primary,
+        .bg-secondary,
+        .border-input,
+        [data-button-variant="chip"]
+      ):not(:disabled, [aria-disabled="true"]) {
+      transition-property:
+        background-color, border-color, color, scale, translate;
+      &[data-toolbar-filter] {
+        transition-property: background-color, color, scale, background-size;
+      }
+      &:active {
+        scale: 0.97;
+      }
+      &:is(:hover, :focus-visible)
+        > svg:first-child:not(.animate-spin, .sakura-spinner) {
+        animation: sakura-lift 380ms ease-out;
+      }
+    }
+    [data-slot="filter-chevron"] {
+      transition: rotate 200ms ease-out;
+    }
+    [data-slot="radio-group-indicator"] > span {
+      animation: sakura-open 300ms ease-out;
+      transform-origin: center;
+    }
+    [data-slot="slider-thumb"]::before {
+      transition: transform 230ms ease-out;
+    }
+    [data-slot="slider-thumb"]:is(:hover, :focus-within)::before {
+      transform: rotate(35deg) scale(1.1);
+    }
+    :is(
+        [data-button-variant="default"].bg-primary,
+        [data-button-variant="destructive"].bg-destructive
+      ):not(:disabled):is(:hover, :focus-visible) {
+      animation: sakura-silk 550ms ease-out both;
+    }
+  }
+}
+
+@keyframes sakura-open {
+  from {
+    transform: rotate(-52deg) scale(0.55);
+  }
+  70% {
+    transform: rotate(8deg) scale(1.04);
+  }
+}
+@keyframes sakura-silk {
+  to {
+    background-position:
+      0 0,
+      right bottom,
+      center;
+  }
+}
+
+@keyframes sakura-tick {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sakura-lift {
+  40% {
+    translate: 0 -2px;
+    rotate: -7deg;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}

@@ -18,23 +18,23 @@ export const KillStatsPageSkeleton = () => {
 
   return (
     <div aria-busy="true">
-      <FilterBar ariaLabel={t("kills.filters.title")}>
+      <FilterBar
+        toolbarMeta={<StatsComputedAt isLoading />}
+        ariaLabel={t("kills.filters.title")}
+      >
         {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
-      <StatsComputedAt isLoading />
       <KillStatsOverview
         isLoading
         selectedType={npcType}
         types={TRACKABLE_NPC_TYPES.map((type) => ({
           type,
           kills: 0,
-          detail: null,
         }))}
       />
       <StatsSectionColumns className="xl:grid-cols-2">
         <StatsLeaderboardSection
-          title={t("kills.memberRanking.title")}
-          description={t("kills.memberRanking.description", {
+          title={t("kills.memberRanking.title", {
             type: t(`npcType.${npcType}`),
           })}
           isLoading
@@ -42,8 +42,7 @@ export const KillStatsPageSkeleton = () => {
           {null}
         </StatsLeaderboardSection>
         <StatsLeaderboardSection
-          title={t("kills.topNpcs.title")}
-          description={t("kills.topNpcs.description", {
+          title={t("kills.topNpcs.title", {
             type: t(`npcType.${npcType}`),
           })}
           isLoading
