@@ -1,6 +1,9 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { Inbox } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { LootStatsResponseDto } from "@lootlog/client/main";
-import { lazy, Suspense } from "react";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
+import { lazy, Suspense, type ReactNode } from "react";
+import "../ranking-previews.css";
 import { LootTimelineChartSkeleton } from "./loot-timeline-chart-skeleton";
 import { LootTopNpcs } from "./loot-top-npcs";
 
@@ -11,18 +14,32 @@ const LootTimelineChart = lazy(() =>
 );
 
 type LootStatsBreakdownProps = {
-  data?: Pick<LootStatsResponseDto, "timeline" | "topNpcs">;
+  data?: Pick<LootStatsResponseDto, "timeline" | "topNpcs" | "overview">;
+  children: ReactNode;
   hourly?: boolean;
   isLoading?: boolean;
 };
 
 export function LootStatsBreakdown({
+  children,
   data,
   hourly,
   isLoading,
 }: LootStatsBreakdownProps) {
+  const { t } = useTranslation();
+
+  if (!isLoading && data?.overview.totalLoots === 0) {
+    return (
+      <EmptyState
+        scene="loot"
+        icon={Inbox}
+        title={t("loots.stats.topContributors.noData")}
+      />
+    );
+  }
+
   return (
-    <StatsSectionColumns className="xl:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)]">
+    <>
       <Suspense fallback={<LootTimelineChartSkeleton />}>
         <LootTimelineChart
           data={data?.timeline}
@@ -30,7 +47,10 @@ export function LootStatsBreakdown({
           isLoading={isLoading}
         />
       </Suspense>
-      <LootTopNpcs data={data?.topNpcs} isLoading={isLoading} />
-    </StatsSectionColumns>
+      <div className="ranking-previews loot-rankings">
+        <LootTopNpcs data={data?.topNpcs} isLoading={isLoading} />
+        {children}
+      </div>
+    </>
   );
 }

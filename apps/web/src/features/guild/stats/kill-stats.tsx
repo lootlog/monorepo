@@ -7,7 +7,7 @@ import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
-import "./kill-rankings.css";
+import "@/components/common/ranking-previews.css";
 import {
   KillStatsFilters,
   type KillStatsFiltersProps,
@@ -74,7 +74,7 @@ export const KillStats = () => {
         onSelectType={setNpcType}
       />
 
-      <div className="kill-rankings">
+      <div className="ranking-previews kill-rankings">
         <MemberLeaderboardCard
           data={data?.memberRanking}
           npcType={npcType}

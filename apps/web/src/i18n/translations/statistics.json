@@ -8,6 +8,7 @@
   "monsters": "Potwory",
   "loots": "Łupy",
   "legends": "Legendy",
+  "legendRanking": "Ranking legend",
   "worlds": "Światy",
   "sourceWorlds": "Światy: {{worlds}}",
   "sourceWorldsIncomplete": "Część aktywności nie ma zapisanej informacji o świecie.",

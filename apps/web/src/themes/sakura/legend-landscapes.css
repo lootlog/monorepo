@@ -38,8 +38,8 @@
   &[data-slot="legend-total"] {
     &::before,
     &::after {
-      width: 58%;
-      mask-image: linear-gradient(to right, transparent 10%, black 79%);
+      width: min(52%, 10rem);
+      mask-image: linear-gradient(to right, transparent 18%, black 88%);
     }
   }
   @container (min-width: 32rem) {

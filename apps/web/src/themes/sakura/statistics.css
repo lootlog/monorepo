@@ -62,6 +62,10 @@
     }
   }
   [data-slot="chart"] {
+    &[data-loot-timeline] {
+      --color-LEGENDARY: #ffb677;
+      --color-HEROIC: #a9a4f6;
+    }
     --color-previous: #ad8bc2;
     --color-current: #ff95ae;
     .recharts-cartesian-axis-tick-value {

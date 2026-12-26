@@ -3,7 +3,6 @@ import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client
 import { KillRanking } from "./kill-ranking";
 
 import { MemberIdentity } from "@/components/common/member-identity";
-import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { LEADERBOARD_SIZE } from "@/components/common/stats-leaderboard-section";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
@@ -44,22 +43,6 @@ export const MemberLeaderboardCard = ({
     <StatsLeaderboardRow
       key={member.member.id}
       rank={rank}
-      media={
-        <MemberIdentity
-          member={{ memberId: member.member.id }}
-          fallback={{
-            name: member.member.name,
-            avatarUrl: getDiscordAvatarUrl(
-              member.member.userId,
-              member.member.avatar,
-              64,
-            ),
-          }}
-          display="avatar"
-          interactive={false}
-          avatarClassName="size-8"
-        />
-      }
       title={
         <MemberIdentity
           member={{ memberId: member.member.id }}

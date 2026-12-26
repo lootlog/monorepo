@@ -1,10 +1,10 @@
-import { PREVIEW_SIZE } from "./components/kill-ranking";
+import { PREVIEW_SIZE } from "@/components/common/leaderboard-preview";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
 import { KillStatsTimeline } from "./components/kill-stats-timeline";
 import { useStatsNpcType } from "./hooks/use-stats-npc-type";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
+import "@/components/common/ranking-previews.css";
 import { useTranslation } from "react-i18next";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
@@ -33,7 +33,7 @@ export const KillStatsPageSkeleton = () => {
           kills: 0,
         }))}
       />
-      <StatsSectionColumns className="xl:grid-cols-2">
+      <div className="ranking-previews kill-rankings">
         <StatsLeaderboardSection
           loadingRows={PREVIEW_SIZE}
           title={t("kills.memberRanking.title", {
@@ -52,7 +52,7 @@ export const KillStatsPageSkeleton = () => {
         >
           {null}
         </StatsLeaderboardSection>
-      </StatsSectionColumns>
+      </div>
       <KillStatsTimeline isLoading />
     </div>
   );

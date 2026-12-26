@@ -9,7 +9,6 @@ import { LootStatsFilterBar } from "./components/loot-stats-filter-bar";
 import { LootTopContributors } from "./components/loot-top-contributors";
 import { LootTopItems } from "./components/loot-top-items";
 import { LootStatsBreakdown } from "@/components/common/loot-stats/loot-stats-breakdown";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { useLootStatsSettings } from "./hooks/use-loot-stats-settings";
 import { buildLootStatsParams } from "./utils/build-stats-query-params";
 
@@ -37,14 +36,13 @@ export const LootStats = () => {
         data={data}
         isLoading={isLoading}
         hourly={settings.period === "24h" || settings.period === "3d"}
-      />
-      <StatsSectionColumns fill className="xl:grid-cols-2">
+      >
         <LootTopContributors
           data={data?.topContributors}
           isLoading={isLoading}
         />
         <LootTopItems data={data?.topItems} isLoading={isLoading} />
-      </StatsSectionColumns>
+      </LootStatsBreakdown>
     </>
   );
 

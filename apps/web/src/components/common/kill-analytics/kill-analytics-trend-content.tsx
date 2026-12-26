@@ -7,7 +7,10 @@ import {
 import { Table } from "@lootlog/ui/components/table";
 import { SCROLLER_STICKY_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
+import {
+  StatisticsViewToggle,
+  type StatisticsView,
+} from "../statistics-view-toggle";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
@@ -57,7 +60,7 @@ export function KillAnalyticsTrend({
       ? [formatStatisticsDateHour, formatStatisticsHour]
       : [formatStatisticsDate, formatStatisticsDay];
 
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [view, setView] = useState<StatisticsView>("chart");
 
   const partialDates = new Set(
     data.flatMap((point) => (point.partial ? [point.date] : [])),
@@ -129,16 +132,7 @@ export function KillAnalyticsTrend({
       title={title}
       description={description}
       flush={view === "table"}
-      actions=<AnimatedToggleGroup
-        size="xs"
-        label={t("statistics.view")}
-        value={view}
-        onValueChange={setView}
-        options={[
-          { value: "chart", label: t("statistics.chart") },
-          { value: "table", label: t("statistics.table") },
-        ]}
-      />
+      actions=<StatisticsViewToggle value={view} onValueChange={setView} />
     >
       {view === "chart" ? (
         <ChartContainer

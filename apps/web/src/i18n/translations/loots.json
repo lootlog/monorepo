@@ -20,24 +20,20 @@
     },
     "timeline": {
       "title": "Łupy w czasie",
-      "description": "Legendarne i heroiczne przedmioty w wybranym okresie",
       "noData": "Brak legend i heroików w tym okresie"
     },
     "topNpcs": {
       "title": "Łupy z potworów",
-      "description": "Do 10 potworów według liczby legend, przy remisie decydują heroiki",
-      "total": "Razem {{value}}",
+      "counts": "Legendy: {{legendary}} · Heroiki: {{heroic}}",
       "noData": "Brak legend i heroików w tym okresie"
     },
     "topContributors": {
-      "title": "Kto zapisuje najwięcej",
-      "description": "Liczba łupów dodanych przez członka",
-      "noData": "Nikt jeszcze nie dodał łupu"
+      "title": "Łupy według graczy",
+      "noData": "Brak łupów w tym okresie"
     },
     "topItems": {
-      "title": "Najczęstsze legendy",
-      "description": "Legendarne przedmioty, które wypadały najczęściej",
-      "noData": "Żadna legenda jeszcze nie wypadła"
+      "title": "Najczęściej zdobywane legendy",
+      "noData": "Brak legend w tym okresie"
     }
   },
   "filtersPanel": {
