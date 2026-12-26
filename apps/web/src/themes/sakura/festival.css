@@ -104,3 +104,19 @@
     transform: scale(1.05);
   }
 }
+
+:root[data-theme="sakura"]
+  [data-slot="bingo-grid"]
+  [data-slot="progress"]
+  [data-slot="progress-indicator"]::after {
+  display: none;
+}
+
+@media (width < 40rem) {
+  :root[data-theme="sakura"]
+    [data-bingo-lines]
+    [data-slot="stats-tile"]::before {
+    background-position: center;
+    mask-image: linear-gradient(115deg, transparent 10%, #0004 46%, black);
+  }
+}

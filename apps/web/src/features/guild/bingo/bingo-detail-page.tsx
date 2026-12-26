@@ -1,3 +1,9 @@
+import { useResetScrollTop } from "@/hooks/utils/use-virtual-infinite-scroll";
+import {
+  ViewModeToggle,
+  type ViewMode,
+} from "@lootlog/ui/components/view-mode-toggle";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import {
   getGetBingoBoardQueryKey,
   getGetBingoBoardQueryOptions,
@@ -26,7 +32,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoActivityFeed } from "./bingo-activity-feed";
 import { BingoAdminActions } from "./bingo-admin-actions";
@@ -98,9 +104,22 @@ export const BingoDetailPage = ({
 
   useBingoSocket({ guildId, boardId });
 
-  const { data } = useQuery({
+  const [view, setView] = useState<ViewMode>("grid");
+
+  const { data, isError, refetch, isFetching } = useQuery({
     ...getGetBingoBoardQueryOptions({ guildId, boardId }),
     enabled: Boolean(guildId && boardId),
+  });
+
+  const pageRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  useResetScrollTop({
+    getScrollElement: () => pageRef.current,
+    resetKey: inspectedMemberId?.toString(),
+  });
+  useResetScrollTop({
+    getScrollElement: () => boardRef.current,
+    resetKey: `${inspectedMemberId}:${view}`,
   });
 
   const [manualOpen, setManualOpen] = useState(false);
@@ -108,6 +127,15 @@ export const BingoDetailPage = ({
   const [manualTileId, setManualTileId] = useState<string | null>(null);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+
+  if (!data && isError)
+    return (
+      <QueryErrorNotice
+        message={t("bingo.loadError")}
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
 
   if (!data) {
     return <BingoDetailSkeleton />;
@@ -179,13 +207,13 @@ export const BingoDetailPage = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScrollArea data-under-top-bar className="min-h-0 flex-1">
+      <ScrollArea ref={pageRef} data-under-top-bar className="min-h-0 flex-1">
         <div className="flex min-w-0 flex-col xl:h-full">
           <h1 className="sr-only">{board.name}</h1>
           <DetailBar
             meta={
-              <DetailBarFacts>
-                <DetailBarFact label={t("bingo.header.status")}>
+              <DetailBarFacts className="@max-[36rem]/detail-bar:flex @max-[36rem]/detail-bar:flex-wrap @max-[36rem]/detail-bar:gap-x-3 @max-[36rem]/detail-bar:gap-y-1 @max-[36rem]/detail-bar:[&>div>span:first-child]:sr-only">
+                <DetailBarFact wrap label={t("bingo.header.status")}>
                   <span
                     className={cn(
                       "flex items-center gap-1.5",
@@ -199,15 +227,15 @@ export const BingoDetailPage = ({
                     {t(`bingo.status.${board.status}`)}
                   </span>
                 </DetailBarFact>
-                <DetailBarFact label={t("bingo.header.world")}>
+                <DetailBarFact wrap label={t("bingo.header.world")}>
                   {board.world
                     ? upperFirst(board.world)
                     : t("bingo.stats.worldAny")}
                 </DetailBarFact>
-                <DetailBarFact label={t("bingo.header.mode")}>
+                <DetailBarFact wrap label={t("bingo.header.mode")}>
                   {t(`bingo.mode.${board.mode}`)}
                 </DetailBarFact>
-                <DetailBarFact label={t("bingo.header.size")}>
+                <DetailBarFact wrap label={t("bingo.header.size")}>
                   {t("bingo.boardSize.value", { size: board.size })}
                 </DetailBarFact>
               </DetailBarFacts>
@@ -233,20 +261,36 @@ export const BingoDetailPage = ({
           <StatsSectionColumns className={BINGO_DETAIL_COLUMNS_CLASS}>
             <ScrollArea
               orientation="vertical"
+              ref={boardRef}
               className={BINGO_DETAIL_BOARD_COLUMN_CLASS}
             >
               <BandSection
                 id="bingo-board"
-                title={
-                  isInspectingOther
-                    ? t("bingo.actions.viewingPlayer", {
-                        name: inspectedMemberName,
-                      })
-                    : t("bingo.board.title")
-                }
+                title={t("bingo.board.title")}
                 description={board.description ?? undefined}
                 trailing={
-                  isInspectingOther ? (
+                  <ViewModeToggle
+                    size="sm"
+                    value={view}
+                    onChange={setView}
+                    listLabel={t("bingo.board.list")}
+                    gridLabel={t("bingo.board.grid")}
+                  />
+                }
+                tiled
+              >
+                {isInspectingOther ? (
+                  <div
+                    className={cn(
+                      "flex flex-wrap items-center justify-between gap-2 border-b py-2 text-sm wrap-anywhere",
+                      LIST_TILE_INSET_CLASS,
+                    )}
+                  >
+                    <span>
+                      {t("bingo.actions.viewingPlayer", {
+                        name: inspectedMemberName,
+                      })}
+                    </span>
                     <ChevronLink
                       render={
                         <Link
@@ -257,10 +301,8 @@ export const BingoDetailPage = ({
                     >
                       {t("bingo.actions.viewOwnBoard")}
                     </ChevronLink>
-                  ) : null
-                }
-                tiled
-              >
+                  </div>
+                ) : null}
                 <BingoMemberStats
                   completedTileCount={completedTileCount}
                   totalTileCount={totalTileCount}
@@ -269,6 +311,7 @@ export const BingoDetailPage = ({
                 />
                 <div className={cn("py-4", LIST_TILE_INSET_CLASS)}>
                   <BingoBoardGrid
+                    list={view === "list"}
                     tiles={data.tiles}
                     mode={board.mode}
                     size={board.size}
@@ -283,7 +326,7 @@ export const BingoDetailPage = ({
             </ScrollArea>
 
             <aside className={BINGO_DETAIL_RAIL_CLASS}>
-              <div className={cn(BINGO_DETAIL_SECTION_CLASS, "xl:flex-1")}>
+              <div className={cn(BINGO_DETAIL_SECTION_CLASS, "xl:max-h-[58%]")}>
                 <BandSection
                   id="bingo-leaderboard"
                   title={t("bingo.leaderboard.title")}
@@ -305,7 +348,7 @@ export const BingoDetailPage = ({
                   </ScrollArea>
                 </BandSection>
               </div>
-              <div className={cn(BINGO_DETAIL_SECTION_CLASS, "xl:max-h-[42%]")}>
+              <div className={cn(BINGO_DETAIL_SECTION_CLASS, "xl:flex-1")}>
                 <BandSection
                   id="bingo-activity"
                   title={t("bingo.activity.title")}
