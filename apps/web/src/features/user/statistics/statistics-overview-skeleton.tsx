@@ -1,3 +1,4 @@
+import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { StatisticsTilesSkeleton } from "./statistics-tiles-skeleton";
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -15,6 +16,7 @@ export function StatisticsOverviewSkeleton() {
   return (
     <div role="status" aria-label={t("common.loading")}>
       <KillStatsOverview
+        totalDetail={<Skeleton className="h-4 w-24" />}
         isLoading
         types={TRACKABLE_NPC_TYPES.flatMap((type) =>
           type === "ELITE3" ? [] : [{ type, kills: 0 }],

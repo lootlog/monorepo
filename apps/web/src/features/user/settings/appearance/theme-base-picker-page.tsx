@@ -1,3 +1,4 @@
+import { SETTINGS_GRID } from "../settings-grid";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailPage } from "@/components/common/detail-page";
 import { MetaItem } from "@/components/common/meta-item";
@@ -72,7 +73,7 @@ export const ThemeBasePickerPage = () => {
         description={t("settings.appearance.create.description")}
         tiled
       >
-        <ul aria-busy={isPending}>
+        <ul className={SETTINGS_GRID} aria-busy={isPending}>
           {THEME_CATALOG.map(({ name }) => (
             <ThemeRow
               key={name}

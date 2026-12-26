@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { getEventOperationPolicy } from "./utils/event-access";
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
@@ -11,7 +12,7 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { MapPin, LayoutGrid } from "lucide-react";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-import { ResultsSurface } from "@/components/common/results-surface";
+import { EventResultsSurface } from "./components/shared/event-results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
@@ -81,7 +82,7 @@ export function EventGuardPage() {
         }
       />
     );
-  const query = search.trim().toLocaleLowerCase();
+  const query = normalizeSearchText(search);
 
   const targets = maps.data.heroNpcs.flatMap((target) => {
     const hero = activeEventTarget(target);
@@ -97,10 +98,10 @@ export function EventGuardPage() {
       !isSpawnWindowOpen(timer, occupancy.now)
     )
       return [];
-    const matchesHero = hero.npcName.toLocaleLowerCase().includes(query);
+    const matchesHero = normalizeSearchText(hero.npcName).includes(query);
 
     const include = (map: EventMap) => {
-      if (!matchesHero && !map.mapName.toLocaleLowerCase().includes(query))
+      if (!matchesHero && !normalizeSearchText(map.mapName).includes(query))
         return false;
 
       if (filter === "mine")
@@ -180,7 +181,7 @@ export function EventGuardPage() {
     <ScrollArea data-under-top-bar className="h-full">
       <EventHeader tab="guard" />
       <OrganizationPresenceStatus guildId={event.guildId} />
-      <ResultsSurface
+      <EventResultsSurface
         filtersLabel={t("events.guard.filter")}
         search={
           <KillStatsSearch
@@ -190,7 +191,6 @@ export function EventGuardPage() {
           />
         }
         filters={controls}
-        stackedFilters={controls}
         chips={
           filter === "all"
             ? []
@@ -202,7 +202,6 @@ export function EventGuardPage() {
                 },
               ]
         }
-        clearFiltersLabel={t("common.actions.clearFilters")}
         onClearFilters={clearFilters}
         scrollResetKey={JSON.stringify([search, filter, layout])}
       >
@@ -220,7 +219,7 @@ export function EventGuardPage() {
             title={t("events.guard.empty")}
           />
         )}
-      </ResultsSurface>
+      </EventResultsSurface>
     </ScrollArea>
   );
 }

@@ -32,6 +32,7 @@ export const TimerCountdown = ({
 
   return (
     <span
+      data-countdown={phase}
       className={cn(
         COUNTDOWN_CLASS,
         "flex items-center gap-1",

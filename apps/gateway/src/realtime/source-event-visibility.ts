@@ -8,6 +8,7 @@ import {
 } from "@lootlog/domain/loot-visibility";
 import { Capability } from "@lootlog/schema/permissions";
 import {
+  BATTLE_RESULTS_FEATURE,
   HERO_RUNS_FEATURE,
   type ServerEvent,
 } from "@lootlog/protocol/realtime";
@@ -125,6 +126,12 @@ export const prepareSourceEventVisibility = (
   sourceNpcs: readonly LootVisibilityNpc[] = [],
   gatheringSource?: PartyGatheringEventSource,
 ) => {
+  if (event.type === "battle.recorded")
+    return (session: SessionData) =>
+      session.platform === "web-app" &&
+      session.apiKeyAccess === undefined &&
+      session.features?.includes(BATTLE_RESULTS_FEATURE) === true;
+
   const canReadApiKey = prepareApiKeyEventVisibility(event);
 
   const canReadNpc = prepareNpcSourceEvent(event, gatheringSource);

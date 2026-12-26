@@ -24,7 +24,7 @@ export function LiveFeedSkeleton() {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 hidden place-items-center empty:hidden @2xl:grid"
+        className="pointer-events-none absolute inset-0 z-10 grid place-items-center empty:hidden"
       >
         <ThemeLoadingArt />
       </div>

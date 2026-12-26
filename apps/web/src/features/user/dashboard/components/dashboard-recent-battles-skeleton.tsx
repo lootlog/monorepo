@@ -9,6 +9,7 @@ export const DashboardRecentBattlesSkeleton = () => (
     card={
       <ListTileSkeleton
         media="badge"
+        density="compact"
         actions={2}
         trailing={
           <span className="flex h-10 items-center">

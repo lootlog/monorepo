@@ -1,3 +1,4 @@
+import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { useLayoutEffect, useRef } from "react";
 
 export function useBattleStatsPinnedHeader(enabled: boolean) {
@@ -18,11 +19,16 @@ export function useBattleStatsPinnedHeader(enabled: boolean) {
       );
     };
 
+    const stopTrackingHeader = observeScrollAreaInset(header);
+
     updatePinnedHeight();
     const observer = new ResizeObserver(updatePinnedHeight);
     observer.observe(header);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      stopTrackingHeader?.();
+    };
   });
 
   return { cardRef, pinnedHeaderRef };

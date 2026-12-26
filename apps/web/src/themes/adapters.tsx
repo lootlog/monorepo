@@ -1,3 +1,6 @@
+import { ThemedIcon } from "@lootlog/ui/components/themed-icon";
+import type { LucideIcon } from "lucide-react";
+import { StartupArtwork } from "@/components/common/startup-artwork";
 import type { sakuraDecorations } from "./sakura/icons";
 import { IconOverrides } from "@lootlog/ui/themes/icon-overrides";
 import { SpinnerOverrideProvider } from "@lootlog/ui/components/spinner";
@@ -209,6 +212,11 @@ export const ThemeDecorationsProvider: FC<{ children: ReactNode }> = ({
     <Decorations value={decorations}>
       <IconOverrides value={overrides?.icons ?? null}>
         <SpinnerOverrideProvider spinner={decorations.Spinner ?? null}>
+          {overrides && (
+            <StartupArtwork>
+              <overrides.LoadingArt />
+            </StartupArtwork>
+          )}
           {children}
         </SpinnerOverrideProvider>
       </IconOverrides>
@@ -304,20 +312,15 @@ export const useThemedKey = () => {
 
 export const useThemeGreetingSuffix = () => useThemeFamily().greetingSuffix;
 
-export const ThemeEmptyStateIcon = ({
-  className,
-  fallback = null,
-}: {
-  className?: string;
-  fallback?: ReactNode;
-}) => {
+export const ThemeEmptyStateIcon = ({ icon }: { icon: LucideIcon }) => {
   const { EmptyStateIcon } = useThemeFamily();
+  const fallback = <ThemedIcon icon={icon} />;
 
   return EmptyStateIcon ? (
-    <Suspense fallback={<>{fallback}</>}>
-      <EmptyStateIcon className={className} />
+    <Suspense fallback={fallback}>
+      <EmptyStateIcon />
     </Suspense>
   ) : (
-    <>{fallback}</>
+    fallback
   );
 };

@@ -1,7 +1,6 @@
 import type { KilledNpcType } from "@/constants/npc";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
-import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { Link } from "@tanstack/react-router";
+import { FullRankingLink } from "./full-ranking-link";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
@@ -89,8 +88,7 @@ export const MemberLeaderboardCard = ({
 
   return (
     <StatsLeaderboardSection
-      title={t("kills.memberRanking.title")}
-      description={t("kills.memberRanking.description", {
+      title={t("kills.memberRanking.title", {
         type: t(`npcType.${npcType}`),
       })}
       isLoading={isLoading}
@@ -103,13 +101,7 @@ export const MemberLeaderboardCard = ({
             )
           : undefined
       }
-      actions={
-        <ChevronLink
-          render=<Link to="/$guildId/stats/ranking" params={{ guildId }} />
-        >
-          {t("kills.memberRanking.viewAll")}
-        </ChevronLink>
-      }
+      actions={<FullRankingLink guildId={guildId} target="ranking" />}
     >
       {leaders.map((member, index) => renderRow(member, index + 1))}
       {ownMember && renderRow(ownMember, ownIndex + 1)}

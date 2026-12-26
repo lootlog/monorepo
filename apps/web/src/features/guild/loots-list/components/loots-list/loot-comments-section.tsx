@@ -26,14 +26,17 @@ export const LootCommentsSection = ({
   const count = comments.commentsQuery.data?.length ?? commentsCount;
 
   return (
-    <section aria-labelledby={titleId} className="border-t border-border">
+    <section
+      aria-labelledby={titleId}
+      className="shrink-0 border-t border-border"
+    >
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
           render={
             <button
               type="button"
               className={cn(
-                "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/20 hover:text-foreground focus-ring-inset",
+                "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary aria-expanded:text-primary motion-reduce:transition-none focus-ring-inset",
                 LIST_TILE_INSET_CLASS,
               )}
             />
@@ -51,10 +54,10 @@ export const LootCommentsSection = ({
             )}
           />
         </CollapsibleTrigger>
-        <CollapsibleContent>
+        <CollapsibleContent className="max-h-[38dvh] overflow-y-auto overscroll-contain">
           <LootCommentsFeed comments={comments} />
           <div className={cn("bg-card/20 py-3", LIST_TILE_INSET_CLASS)}>
-            <LootCommentForm comments={comments} textareaClassName="min-h-16" />
+            <LootCommentForm comments={comments} />
           </div>
         </CollapsibleContent>
       </Collapsible>

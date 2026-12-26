@@ -38,26 +38,25 @@ export const ThemeRow = ({
 }: ThemeRowProps) => {
   const Content = onSelect ? "button" : "div";
   const [isPointedAt, setIsPointedAt] = useState(false);
-  const isThemed = alwaysThemed || isPointedAt;
+  const [hasFocus, setHasFocus] = useState(false);
+  const isThemed = alwaysThemed || isPointedAt || hasFocus;
 
   return (
     <li
       data-list-tile
       className={cn(
-        "flex items-center bg-linear-to-r transition-colors",
+        "@container/theme flex items-center transition-colors motion-reduce:transition-none",
         LIST_TILE_RULE_CLASS,
         isThemed && [themeClass, "font-sans text-foreground"],
-        isActive
-          ? "from-primary/15 to-primary/15"
-          : "from-transparent to-transparent hover:from-muted/40 hover:to-muted/40",
+        isActive ? "bg-primary/10" : isThemed && "bg-background",
       )}
       style={isThemed ? themeStyle : undefined}
-      onPointerEnter={() => setIsPointedAt(true)}
+      onPointerEnter={(event) => setIsPointedAt(event.pointerType !== "touch")}
       onPointerLeave={() => setIsPointedAt(false)}
-      onFocus={() => setIsPointedAt(true)}
+      onFocus={() => setHasFocus(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsPointedAt(false);
+          setHasFocus(false);
         }
       }}
     >
@@ -69,7 +68,8 @@ export const ThemeRow = ({
         })}
         className={cn(
           getListTileLinkClassName(action !== undefined),
-          onSelect && "cursor-pointer text-left",
+          onSelect &&
+            "cursor-pointer text-left hover:bg-muted/40 focus-visible:bg-muted/40",
         )}
       >
         <ThemeRowSummary

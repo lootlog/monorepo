@@ -22,7 +22,7 @@ type WorldSwitcherProps = {
   showAllOption?: boolean;
   width?: string;
   size?: "sm" | "default" | "lg";
-  variant?: "outline" | "ghost";
+  variant?: "outline" | "ghost" | "toolbar";
   iconClassName?: string;
   align?: "start" | "center" | "end";
   triggerClassName?: string;

@@ -1,3 +1,5 @@
+import { Shield } from "lucide-react";
+import { SettingsTileContent } from "../components/settings-tile-content";
 import { RoleMeta } from "./role-meta";
 import {
   getListTileLinkClassName,
@@ -25,26 +27,32 @@ export const RoleTile = ({ guildId, role }: RoleTileProps) => {
       <Link
         to="/$guildId/settings/roles/$roleId"
         params={{ guildId, roleId: role.id }}
-        className={cn(getListTileLinkClassName(false), LIST_TILE_HOVER_CLASS)}
-      >
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-sm font-semibold" style={{ color }}>
-            {role.name}
-          </span>
-          <RoleMeta role={role} />
-        </span>
-        {activeCategories.length > 0 && (
-          <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
-            {activeCategories.map(({ category, activePermissions }) => (
-              <PermissionCategoryTooltip
-                key={category.groupKey}
-                category={category}
-                activePermissions={activePermissions}
-                side="top"
-              />
-            ))}
-          </span>
+        className={cn(
+          getListTileLinkClassName(false),
+          LIST_TILE_HOVER_CLASS,
+          "group/tile",
         )}
+      >
+        <SettingsTileContent
+          icon={Shield}
+          title={<span style={{ color }}>{role.name}</span>}
+          marks={
+            activeCategories.length > 0 && (
+              <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
+                {activeCategories.map(({ category, activePermissions }) => (
+                  <PermissionCategoryTooltip
+                    key={category.groupKey}
+                    category={category}
+                    activePermissions={activePermissions}
+                    side="top"
+                  />
+                ))}
+              </span>
+            )
+          }
+        >
+          <RoleMeta role={role} />
+        </SettingsTileContent>
       </Link>
     </div>
   );

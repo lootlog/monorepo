@@ -5,9 +5,9 @@ import {
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { BattleListItem } from "@/lib/api/battlelog-types";
-import { upperFirst } from "es-toolkit";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
-import { Badge } from "@lootlog/ui/components/badge";
+import { BattleTags, type BattleTagActions } from "./battle-tags";
+import { BattleTime } from "./battle-time";
+
 import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { cn } from "cn";
 import { Link } from "@tanstack/react-router";
@@ -16,9 +16,9 @@ import { useTranslation } from "react-i18next";
 import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattlePanelTeamSummary } from "./battle-panel-team-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type BattlePanelBattleCardProps = {
+  tagActions: BattleTagActions;
   actions?: ReactNode;
   battle: BattleListItem;
   isChecked: boolean;
@@ -26,6 +26,7 @@ type BattlePanelBattleCardProps = {
 };
 
 export const BattlePanelBattleCard = ({
+  tagActions,
   actions,
   battle,
   isChecked,
@@ -34,7 +35,6 @@ export const BattlePanelBattleCard = ({
   const { t } = useTranslation();
   const { leftTeam, rightTeam, userWarrior, duel } = getBattleTeams(battle);
   const result = getBattleResult(battle);
-  const exactTime = timestampToDate(battle.createdAt);
 
   return (
     <article
@@ -44,10 +44,10 @@ export const BattlePanelBattleCard = ({
         LIST_TILE_HOVER_CLASS,
         LIST_TILE_RULE_CLASS,
         LIST_TILE_INSET_CLASS,
-        isChecked && "bg-primary/10 ring-1 ring-inset ring-primary/45",
+        isChecked && "bg-primary/10 hover:bg-primary/15",
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <Checkbox
           checked={isChecked}
           aria-label={t("battlePanel.bulk.selectRow")}
@@ -57,21 +57,11 @@ export const BattlePanelBattleCard = ({
           }
         />
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <BattleResultStatus result={result} showLabel />
-          <Badge variant="outline" className="max-w-[96px] truncate">
-            {upperFirst(battle.world)}
-          </Badge>
-          <div className="ml-auto flex shrink-0 flex-col items-end gap-0.5 leading-tight">
-            <span className="text-xs font-medium">
-              {getRelativeTime(battle.createdAt)}
-            </span>
-            <time
-              dateTime={battle.createdAt}
-              className="text-xs tabular-nums text-muted-foreground"
-            >
-              {exactTime}
-            </time>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <BattleResultStatus result={result} showLabel />
+            <BattleTags battle={battle} {...tagActions} />
           </div>
+          <BattleTime createdAt={battle.createdAt} />
         </div>
         {actions && <div className="relative z-10">{actions}</div>}
       </div>
@@ -79,11 +69,11 @@ export const BattlePanelBattleCard = ({
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.id }}
         preload={false}
-        className="mt-3 block rounded-sm text-left focus-ring after:absolute after:inset-0 focus-visible:ring-offset-2"
+        className="mt-2 block rounded-sm text-left focus-ring after:absolute after:inset-0 focus-visible:ring-offset-2"
       >
         <div className="grid min-w-0 grid-cols-2 gap-3">
           <div className="min-w-0">
-            <p className="mb-1 text-xs text-muted-foreground">
+            <p className="mb-1 text-xs font-medium text-muted-foreground">
               {t("battlePanel.list.columns.yourTeam")}
             </p>
             <BattlePanelTeamSummary
@@ -94,7 +84,7 @@ export const BattlePanelBattleCard = ({
             />
           </div>
           <div className="min-w-0">
-            <p className="mb-1 text-xs text-muted-foreground">
+            <p className="mb-1 text-xs font-medium text-muted-foreground">
               {t("battlePanel.list.columns.opponents")}
             </p>
             <BattlePanelTeamSummary

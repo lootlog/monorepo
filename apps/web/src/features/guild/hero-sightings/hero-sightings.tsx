@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import { CreateButton } from "@/components/common/create-button";
 
 import type { HeroSightingResponseDto } from "@lootlog/client/main";
@@ -51,11 +52,13 @@ export const HeroSightings = () => {
   const { timers } = useGuildTimers(removeTimerAfterMs);
   const heroTimers = useGuildHeroTimers();
 
-  const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = normalizeSearchText(search);
 
   const matching = (sightings ?? [])
-    .filter((sighting) =>
-      sighting.hero.name.toLowerCase().includes(normalizedSearch),
+    .filter(
+      (sighting) =>
+        normalizeSearchText(sighting.hero.name).includes(normalizedSearch) ||
+        normalizeSearchText(sighting.mapName).includes(normalizedSearch),
     )
     .map((sighting) => ({
       sighting,
@@ -109,7 +112,7 @@ export const HeroSightings = () => {
                 variant="outline"
                 onClick={() => setShowOlder(true)}
               >
-                {t("heroSightings.showOlder")}
+                {t("heroSightings.showOlderCount", { count: matching.length })}
               </Button>
             }
           />
@@ -171,24 +174,29 @@ export const HeroSightings = () => {
             onChange={setSearch}
           />
         }
-        filters={
-          <Button
-            type="button"
-            {...TOOLBAR_BUTTON}
-            aria-pressed={showOlder}
-            data-active={showOlder || undefined}
-            onClick={() => setShowOlder(!showOlder)}
-          >
-            <History aria-hidden="true" />
-            {t("heroSightings.showOlder")}
-          </Button>
-        }
+        scrollResetKey={`${normalizedSearch}:${showOlder}:${world}`}
         createAction={
-          canAdd && (
-            <CreateButton toolbar onClick={() => setIsAdding(true)}>
-              {t("heroSightings.add.open")}
-            </CreateButton>
-          )
+          <>
+            <Button
+              type="button"
+              {...TOOLBAR_BUTTON}
+              className="max-md:size-11 max-md:p-0"
+              title={t("heroSightings.showOlder")}
+              aria-pressed={showOlder}
+              data-active={showOlder || undefined}
+              onClick={() => setShowOlder(!showOlder)}
+            >
+              <History aria-hidden="true" />
+              <span className="max-md:sr-only">
+                {t("heroSightings.showOlder")}
+              </span>
+            </Button>
+            {canAdd && (
+              <CreateButton toolbar onClick={() => setIsAdding(true)}>
+                {t("heroSightings.add.open")}
+              </CreateButton>
+            )}
+          </>
         }
         filtersLabel={t("heroSightings.filtersLabel")}
       >

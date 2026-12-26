@@ -1,3 +1,4 @@
+import { SETTINGS_GRID } from "../settings-grid";
 import { AppErrorBoundary } from "@/components/router/app-error-boundary";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
@@ -39,6 +40,7 @@ import { ShareThemeDialog } from "./share-theme-dialog";
 import { ThemeRow } from "./theme-row";
 import { ThemeRowSkeleton } from "./theme-row-skeleton";
 import { useCreateTheme } from "./use-create-theme";
+import "./appearance.css";
 
 const GardenSection = lazy(() => import("./garden-section"));
 
@@ -132,11 +134,11 @@ export const AppearanceSettings: FC = () => {
         }
       >
         {isPending ? (
-          <ul aria-hidden>
+          <ul className={SETTINGS_GRID} aria-hidden>
             <ThemeRowSkeleton action />
           </ul>
         ) : themeCount > 0 ? (
-          <ul>
+          <ul className={SETTINGS_GRID}>
             {userThemes?.map((userTheme) => (
               <ThemeRow
                 key={userTheme.id}
@@ -222,7 +224,7 @@ export const AppearanceSettings: FC = () => {
         title={t("settings.appearance.builtInSection.title")}
         tiled
       >
-        <ul>
+        <ul className={SETTINGS_GRID}>
           {THEME_CATALOG.map(({ name }) => (
             <ThemeRow
               key={name}

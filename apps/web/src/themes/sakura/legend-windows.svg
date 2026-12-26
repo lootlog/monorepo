@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="warm"><stop stop-color="#ffd382"/><stop offset="1" stop-color="#ff6900" stop-opacity="0"/></radialGradient>
+    <g id="floor">
+      <ellipse cx="0" cy="5" rx="29" ry="12" fill="url(#warm)"/>
+      <path fill="#ffed9f" d="M-15 2h4v7h-4zm6 0h8v7h-8zM1 2h8v7H1zm10 0h4v7h-4z"/>
+    </g>
+  </defs>
+  <use href="#floor" transform="translate(205 38) scale(.63)"/>
+  <use href="#floor" transform="translate(205 51) scale(.8)"/>
+  <use href="#floor" transform="translate(205 66)"/>
+  <use href="#floor" transform="translate(205 84) scale(1.2)"/>
+</svg>

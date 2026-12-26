@@ -58,7 +58,7 @@ type FilterPopoverProps<T = string> = FilterPopoverSearchProps &
     icon?: LucideIcon;
     width?: string;
     size?: "sm" | "default" | "lg";
-    variant?: "outline" | "ghost";
+    variant?: "outline" | "ghost" | "toolbar";
     iconClassName?: string;
     align?: "start" | "center" | "end";
     triggerClassName?: string;
@@ -68,6 +68,7 @@ type FilterPopoverProps<T = string> = FilterPopoverSearchProps &
     label?: string;
     active?: boolean;
     indicator?: boolean;
+    iconOnly?: boolean;
   };
 
 function getSelectedValues<T>(value: T | T[] | undefined): T[] {
@@ -126,6 +127,7 @@ export function FilterPopover<T extends string = string>({
   active,
   label,
   indicator,
+  iconOnly,
 }: FilterPopoverProps<T>) {
   const [open, setOpen] = useState(false);
   const inFilterBar = useInFilterBar();
@@ -157,6 +159,8 @@ export function FilterPopover<T extends string = string>({
         <PopoverTrigger
           render={
             <FilterChipTrigger
+              iconOnly={iconOnly}
+              title={iconOnly ? chipLabel : undefined}
               role="combobox"
               aria-label={
                 chipValue === undefined

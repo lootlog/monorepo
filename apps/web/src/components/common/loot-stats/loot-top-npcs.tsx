@@ -27,6 +27,7 @@ export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
 
   return (
     <ChartSection
+      flush
       title={title}
       description={t("loots.stats.topNpcs.description")}
       emptyMessage={rows?.length ? undefined : t("loots.stats.topNpcs.noData")}
@@ -35,7 +36,9 @@ export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
         <Table aria-label={title} aria-busy={isLoading} className="table-fixed">
           <TableHeader className={SCROLLER_STICKY_TABLE_HEADER_CLASS}>
             <TableRow>
-              <TableHead scope="col">{t("statistics.npc")}</TableHead>
+              <TableHead scope="col" className="pl-3 sm:pl-4">
+                {t("statistics.npc")}
+              </TableHead>
               <TableHead scope="col" className="w-21 text-right">
                 {t("loots.stats.rarity.legendary")}
               </TableHead>
@@ -63,7 +66,7 @@ export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
                 <TableCell
                   as="th"
                   scope="row"
-                  className="text-left font-medium whitespace-normal wrap-anywhere"
+                  className="pl-3 text-left font-medium whitespace-normal wrap-anywhere sm:pl-4"
                 >
                   {npc ? (
                     <>

@@ -32,7 +32,6 @@ export const LootStats = () => {
 
   const content = (
     <>
-      <StatsComputedAt computedAt={data?.computedAt} isLoading={isLoading} />
       <LootOverviewCards data={data?.overview} isLoading={isLoading} />
       <LootStatsBreakdown
         data={data}
@@ -53,6 +52,12 @@ export const LootStats = () => {
     <div>
       <h1 className="sr-only">{t("common.stats.loots")}</h1>
       <LootStatsFilterBar
+        toolbarMeta={
+          <StatsComputedAt
+            computedAt={data?.computedAt}
+            isLoading={isLoading}
+          />
+        }
         period={settings.period}
         excludeColossus={settings.excludeColossus}
         onPeriodChange={setPeriod}

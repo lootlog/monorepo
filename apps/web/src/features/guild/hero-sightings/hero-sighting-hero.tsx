@@ -20,8 +20,8 @@ export const HeroSightingHero = ({
   const { t } = useTranslation();
 
   return (
-    <h3 id={id} className="flex min-w-0 items-baseline gap-1.5">
-      <span className="min-w-0 truncate text-sm font-semibold">
+    <h3 id={id} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+      <span className="min-w-0 wrap-anywhere text-sm font-semibold">
         {hero.name}
       </span>
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">

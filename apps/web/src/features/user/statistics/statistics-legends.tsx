@@ -34,6 +34,7 @@ export function StatisticsLegends({
         <StatsLeaderboardRow
           key={`${legend.itemId}:${legend.world}:${legend.npc.id}`}
           rank={index + 1}
+          legendaryId={legend.itemId}
           media={<StatisticsLegendItem legend={legend} />}
           title={legend.name}
           subtitle={[

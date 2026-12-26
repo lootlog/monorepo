@@ -1,3 +1,4 @@
+import { hasLegendaryItem } from "@/components/common/legendary-loot/has-legendary-item";
 import type { UserFeedItem } from "@lootlog/protocol/feed";
 import {
   ACTIVITY_FEED_LOOT_AFTER_KILL_MS,
@@ -349,7 +350,11 @@ function receiveFeedItems(
 }
 
 export function describeFeedGroup(group: FeedGroup) {
-  const [loot] = group.loots;
+  const legendaryLoot = group.loots.find(({ summary, items }) =>
+    hasLegendaryItem(summary?.items ?? items),
+  );
+
+  const loot = legendaryLoot ?? group.loots[0];
   const source = group.kill ?? loot;
 
   const location = group.loots.find(({ summary }) => summary)?.summary
@@ -364,8 +369,6 @@ export function describeFeedGroup(group: FeedGroup) {
       0,
       ...group.loots.map(({ summary }) => summary?.players.length ?? 0),
     ),
-    legendary: group.loots.some(({ summary, items }) =>
-      (summary?.items ?? items).some(({ rarity }) => rarity === "LEGENDARY"),
-    ),
+    legendaryId: legendaryLoot?.lootId,
   };
 }

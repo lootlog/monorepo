@@ -149,6 +149,23 @@ export const MemberTile = ({
                 isGamePresenceVerified={isGamePresenceVerified}
               />
               <MemberDiscordSyncIndicator member={member} />
+              <span className="shrink-0">
+                <MemberStatusBadge member={member} />
+              </span>
+              {activePermissionCategories.length > 0 && (
+                <span className="flex shrink-0 items-center gap-1 max-lg:hidden">
+                  {activePermissionCategories.map(
+                    ({ category, activePermissions }) => (
+                      <PermissionCategoryTooltip
+                        key={category.groupKey}
+                        category={category}
+                        activePermissions={activePermissions}
+                        side="top"
+                      />
+                    ),
+                  )}
+                </span>
+              )}
             </span>
             <span className="flex min-w-0 items-center gap-x-3 overflow-hidden">
               <MetaItem
@@ -183,23 +200,6 @@ export const MemberTile = ({
                 {gameActivityStats?.visitCount ?? 0}
               </MetaItem>
             </span>
-          </span>
-          {activePermissionCategories.length > 0 && (
-            <span className="flex shrink-0 items-center gap-1 max-lg:hidden">
-              {activePermissionCategories.map(
-                ({ category, activePermissions }) => (
-                  <PermissionCategoryTooltip
-                    key={category.groupKey}
-                    category={category}
-                    activePermissions={activePermissions}
-                    side="top"
-                  />
-                ),
-              )}
-            </span>
-          )}
-          <span className="flex shrink-0 justify-end">
-            <MemberStatusBadge member={member} />
           </span>
         </Link>
         <div className={LIST_TILE_ACTIONS_CLASS}>

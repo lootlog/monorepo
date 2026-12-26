@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import {
   getEventStatusAtTimestamp,
   type EventStatus,
@@ -120,7 +121,7 @@ export const useEventList = () => {
 
   const canDeleteEvent = canRemoveEvent(accessPolicy);
 
-  const normalizedSearch = searchValue.trim().toLocaleLowerCase();
+  const normalizedSearch = normalizeSearchText(searchValue);
 
   const rank = (event: EventListItemResponseDto) =>
     isPinned(event.id)
@@ -141,7 +142,7 @@ export const useEventList = () => {
         event.name,
         event.world,
         ...event.heroNpcs.map((hero) => hero.npcName),
-      ].some((text) => text.toLocaleLowerCase().includes(normalizedSearch));
+      ].some((text) => normalizeSearchText(text).includes(normalizedSearch));
     })
     .sort(
       (a, b) =>

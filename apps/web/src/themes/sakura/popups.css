@@ -1,0 +1,217 @@
+:root[data-theme="sakura"] {
+  --popup-rim: color-mix(in srgb, var(--primary) 36%, var(--separator));
+  --popup-shadow: 0 10px 28px #08041280, inset 0 1px #ffdae810;
+
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="popover-content"]
+  ) {
+    background-color: var(--popover);
+    border-color: var(--popup-rim);
+    box-shadow: var(--popup-shadow);
+    background-image:
+      linear-gradient(
+        110deg,
+        var(--popover) 15%,
+        color-mix(in srgb, var(--popover) 67%, transparent)
+      ),
+      url("./mountains.svg");
+    background-position: bottom right;
+    background-size:
+      100% 100%,
+      12rem auto;
+    background-repeat: no-repeat;
+  }
+  :is(
+    [data-slot="dropdown-menu-separator"],
+    [data-slot="context-menu-separator"],
+    [data-slot="select-separator"],
+    [data-slot="combobox-separator"]
+  ) {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--popup-rim) 28%,
+      var(--popup-rim) 72%,
+      transparent
+    );
+  }
+  :is(
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [data-slot="combobox-item"],
+      [data-slot="select-item"]
+    ):not([data-variant="destructive"])[data-highlighted],
+  [data-slot="command-item"][data-selected="true"] {
+    color: var(--accent-foreground);
+    background-color: var(--sidebar-accent);
+    background-image: linear-gradient(
+      112deg,
+      var(--sakura-petal-light),
+      transparent
+    );
+    box-shadow: inset 0 0 0 1px var(--popup-rim);
+  }
+  :is(
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [data-slot="combobox-item"],
+    [data-slot="select-item"]
+  ):focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: -1px;
+  }
+  [data-slot="select-item"][aria-selected="true"]:not([data-highlighted]) {
+    background-color: var(--sakura-petal-light);
+    color: var(--accent-foreground);
+  }
+  [data-slot="tooltip-content"]:not(:has([data-slot="item-detail-header"])) {
+    color: var(--foreground);
+    background-color: var(--popover);
+    background-image: linear-gradient(
+      120deg,
+      var(--sakura-petal-light),
+      transparent 80%
+    );
+    border-color: var(--popup-rim);
+    box-shadow: var(--popup-shadow);
+    &.px-3 {
+      position: relative;
+      padding-inline-start: 1.85rem;
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0.5rem;
+        top: 50%;
+        translate: 0 -50%;
+        width: 0.9rem;
+        height: 0.9rem;
+        background: var(--sakura-blossom) center/contain no-repeat;
+      }
+    }
+  }
+
+  :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
+    > [data-slot="item-detail-header"]
+  ) {
+    background: linear-gradient(142deg, var(--popover), var(--background) 78%);
+    border-color: color-mix(in srgb, var(--item-rarity) 55%, var(--popup-rim));
+    box-shadow: var(--popup-shadow);
+    --muted-foreground: var(--text-supporting);
+  }
+  [data-slot="item-detail-header"] {
+    background:
+      linear-gradient(
+        90deg,
+        var(--popover) 18%,
+        color-mix(in srgb, var(--popover) 65%, transparent)
+      ),
+      url("./lake.webp") right 30% / cover;
+    text-shadow: 0 1px 3px var(--background);
+  }
+  [data-slot="item-detail-divider"] {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      translate: -50% 0;
+      width: 1rem;
+      height: 1rem;
+      background: var(--sakura-blossom) center/contain no-repeat;
+    }
+  }
+  [data-slot="sidebar-navigation"]
+    a[data-slot="button"]
+    > div:has(> [data-slot="sidebar-nav-label"]) {
+    flex-grow: 1;
+    --sprig-height: 1.75rem;
+    --sprig-motion: none;
+    &::after {
+      content: "";
+      max-width: 5.125rem;
+      margin-inline-start: auto;
+    }
+  }
+  [data-slot="sidebar-navigation"]
+    a[data-slot="button"]:not([aria-current="page"], :hover, :focus-visible)
+    > div:has(> [data-slot="sidebar-nav-label"])::after {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    rotate: 5deg;
+  }
+  :is([data-slot="dropdown-menu-item"], [data-slot="context-menu-item"]):not(
+      [data-variant="destructive"],
+      :has([data-slot$="-shortcut"])
+    )[data-highlighted]::after {
+    content: "";
+  }
+  [data-slot="dropdown-menu-item"]::after {
+    margin-inline-start: -0.5rem;
+  }
+
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="context-menu-item"],
+    [data-slot="sidebar-navigation"]
+      a
+      > div:has(> [data-slot="sidebar-nav-label"])
+  )::after {
+    flex: 1 1 0;
+    height: var(--sprig-height, 1.25rem);
+    pointer-events: none;
+    background: var(--sakura-sprig) right center/auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, black min(2rem, 100%));
+    clip-path: inset(0);
+    transform-origin: right center;
+    animation: var(--sprig-motion, none);
+    animation-play-state: var(--sakura-play-state, running);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"] {
+    --sprig-motion: sakura-sprout 480ms ease-out backwards;
+    [data-slot="sidebar-navigation"] a[data-slot="button"] {
+      > div:has(> [data-slot="sidebar-nav-label"])::after {
+        transition:
+          opacity 180ms ease-out,
+          clip-path 380ms ease-out,
+          rotate 460ms cubic-bezier(0.22, 1.65, 0.43, 1),
+          scale 300ms ease-out;
+      }
+      &[aria-current="page"]:is(:hover, :focus-visible)
+        > div:has(> [data-slot="sidebar-nav-label"])::after {
+        rotate: -3deg;
+        scale: 1.05;
+      }
+    }
+    [data-slot="tooltip-content"].px-3::before,
+    [data-slot="item-detail-divider"]::after {
+      animation: sakura-open 360ms ease-out;
+      animation-play-state: var(--sakura-play-state, running);
+    }
+  }
+}
+@keyframes sakura-sprout {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    transform: rotate(6deg);
+  }
+  60% {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: rotate(-2deg);
+  }
+  to {
+    clip-path: inset(0);
+    transform: rotate(0deg);
+  }
+}

@@ -1,0 +1,162 @@
+:root[data-theme="sakura"] {
+  --sakura-drift: url("./drifting-petals.svg");
+  [data-slot="results-pagination"]::before {
+    content: "";
+    order: 1;
+    flex: 1 1 0;
+    max-width: 19.5rem;
+    margin-inline: auto;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 43%,
+      black 57%,
+      transparent
+    );
+    opacity: calc(0.67 * var(--garden-ink));
+    background:
+      var(--sakura-drift) 50% 88% / 5rem auto no-repeat,
+      url("./river.svg") center 60% / auto 155% no-repeat;
+  }
+  [data-slot="results-pagination"] > nav {
+    order: 2;
+  }
+  [data-slot="results-pagination"] {
+    background-color: var(--background);
+    font-variant-numeric: tabular-nums;
+    > div {
+      color: var(--text-supporting);
+    }
+    button {
+      color: var(--muted-foreground);
+      &:enabled {
+        color: var(--accent-foreground);
+        background-color: var(--accent);
+        &:not(:focus-visible) {
+          box-shadow: inset 0 0 0 1px var(--popup-rim);
+        }
+        &:focus-visible {
+          outline: 2px solid var(--ring);
+          box-shadow: none;
+          outline-offset: 2px;
+        }
+        &:is(:hover, :focus-visible) {
+          background-color: var(--primary);
+          color: var(--primary-foreground);
+        }
+        &:not(:hover, :focus-visible) > svg {
+          color: var(--sakura-lantern);
+        }
+      }
+    }
+  }
+
+  .app-content-frame [data-slot="table-header"] {
+    --glass-bar-tint: var(--card);
+    [data-slot="table-head"] {
+      color: var(--accent-foreground);
+      box-shadow: inset 0 -1px var(--popup-rim);
+      &[aria-sort]:not([aria-sort="none"]) {
+        background-color: var(--sakura-petal-light);
+        box-shadow: inset 0 -2px var(--primary);
+        button > svg {
+          color: var(--sakura-lantern);
+        }
+      }
+      button:is(:hover, :focus-visible) {
+        color: var(--sakura-lantern);
+      }
+    }
+  }
+
+  .app-content-frame
+    :is(
+      [data-slot="table-body"]
+        > [data-slot="table-row"]:not([data-state="expanded-detail"]),
+      [data-list-tile]:not(
+        .glass-bar,
+        [data-inline-search-bar],
+        nav,
+        .bg-linear-to-r,
+        :has(> [data-timer-phase])
+      ),
+      [data-slot="feed-row"]:not([data-legendary])
+    ) {
+    background-image: var(--sakura-drift);
+    background-repeat: no-repeat;
+    background-position: right 12px bottom;
+    background-size: 0 auto;
+    transition: var(--sakura-row-transition, none);
+    &:is(:focus-within, :active) {
+      background-color: var(--accent);
+      background-size: 4.5rem auto;
+    }
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--primary) 9%,
+          var(--background)
+        );
+        background-size: 4.5rem auto;
+      }
+    }
+    &:is(
+      [data-state="selected"],
+      [aria-selected="true"],
+      :has(
+        > td:first-child [role="checkbox"][aria-checked="true"],
+        > div > [role="checkbox"][aria-checked="true"]
+      )
+    ) {
+      background-color: color-mix(
+        in srgb,
+        var(--primary) 17%,
+        var(--background)
+      );
+      background-size: 5.5rem auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"]:not(
+      [data-decoration-paused]
+    ) {
+    --sakura-row-transition:
+      background-color 160ms ease-out,
+      background-size 290ms cubic-bezier(0.18, 0.84, 0.29, 1);
+    [data-slot="results-pagination"] {
+      &::before {
+        transition:
+          background-position 540ms ease-out,
+          opacity 240ms;
+      }
+      &:has(button:enabled:is(:hover, :focus-visible))::before {
+        opacity: var(--garden-ink);
+        background-position:
+          70% 80%,
+          center 60%;
+      }
+      &:has(li:first-child button:enabled:is(:hover, :focus-visible))::before {
+        background-position:
+          30% 80%,
+          center 60%;
+      }
+      button:enabled {
+        transition:
+          color 160ms,
+          background-color 160ms,
+          scale 140ms;
+        &:active {
+          scale: 0.94;
+        }
+      }
+    }
+    [data-slot="table-head"][aria-sort]:not([aria-sort="none"]) button > svg {
+      animation: sakura-open 280ms ease-out;
+    }
+  }
+}

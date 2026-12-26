@@ -1,3 +1,4 @@
+import { useThemeReactions } from "@/themes/use-theme-reactions";
 import { useState } from "react";
 import {
   AnimatePresence,
@@ -42,6 +43,8 @@ export const LootLikeButton = ({
   const { t } = useTranslation();
   const { liked, likes, toggle } = useLootLike(loot);
   const reduceMotion = useReducedMotion();
+  const { enabled } = useThemeReactions();
+  const animate = enabled && !reduceMotion;
   const [pop, setPop] = useState<Pop | null>(null);
   const [direction, setDirection] = useState(1);
   const count = likes.length;
@@ -61,8 +64,11 @@ export const LootLikeButton = ({
         : t("loots.list.likedBy", { names });
 
   const onClick = () => {
-    setPop((previous) => ({ key: (previous?.key ?? 0) + 1, liked: !liked }));
-    setDirection(liked ? -1 : 1);
+    if (animate) {
+      setPop((previous) => ({ key: (previous?.key ?? 0) + 1, liked: !liked }));
+      setDirection(liked ? -1 : 1);
+    }
+
     toggle();
   };
 
@@ -102,7 +108,7 @@ export const LootLikeButton = ({
           className="relative inline-flex shrink-0"
           style={{ width: HEART_SIZE, height: HEART_SIZE }}
         >
-          {pop?.liked && !reduceMotion && (
+          {pop?.liked && animate && (
             <LikeBurst key={`burst-${pop.key}`} size={HEART_SIZE} />
           )}
           <m.span
@@ -128,7 +134,7 @@ export const LootLikeButton = ({
             <m.span
               key={count}
               custom={direction}
-              variants={COUNT_ROLL}
+              variants={animate ? COUNT_ROLL : undefined}
               initial="enter"
               animate="center"
               exit="exit"

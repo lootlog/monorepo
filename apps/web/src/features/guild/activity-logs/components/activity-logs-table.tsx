@@ -1,8 +1,11 @@
+import { ActivityLogTime } from "./activity-log-time";
+import { ActivityLogMember } from "./activity-log-member";
+import { ActivityLogSource } from "./activity-log-source";
+import { ActivityLogActor } from "./activity-log-actor";
 import { ActivityLogsTableLayout } from "./activity-logs-table-layout";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { VirtualTableSpacerRow } from "@/components/ui/virtual-table-spacer-row";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
 import type { PaginatedActivitiesResponseDtoDataItem as Activity } from "@lootlog/client/activity";
 import { TableBody, TableCell, TableRow } from "@lootlog/ui/components/table";
 import { flexRender, useTable } from "@tanstack/react-table";
@@ -13,8 +16,6 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { useTranslation } from "react-i18next";
-import { MemberIdentity } from "@/components/common/member-identity";
 import { ActivityLogDetailsPopover } from "./activity-log-details-popover";
 import { ActivityLogEvent } from "./activity-log-event";
 import {
@@ -37,7 +38,6 @@ export const ActivityLogsTable = ({
   virtualRows,
   padding,
 }: ActivityLogsTableProps) => {
-  const { t } = useTranslation();
   const columns = useActivityLogsTableColumns();
 
   const table = useTable({
@@ -67,48 +67,26 @@ export const ActivityLogsTable = ({
               key={virtualRow.key}
               data-list-tile
               className={cn(
-                "flex h-[88px] flex-col justify-center gap-2",
+                "flex flex-col justify-center gap-1.5",
+                activity.actorSnapshot ? "h-32" : "h-22",
                 LIST_TILE_RULE_CLASS,
                 LIST_TILE_INSET_CLASS,
               )}
             >
               <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0 flex-1">
-                  <ActivityLogEvent type={activity.type} />
+                  <ActivityLogMember discordId={activity.discordId} />
                 </div>
-                <time
-                  dateTime={activity.createdAt}
-                  className="shrink-0 text-xs text-muted-foreground"
-                >
-                  {getRelativeTime(activity.createdAt)}
-                </time>
+                <ActivityLogTime createdAt={activity.createdAt} />
                 <ActivityLogDetailsPopover activity={activity} />
               </div>
-              <div className="flex min-w-0 items-center gap-2 pl-11 text-xs text-muted-foreground">
-                {activity.actorSnapshot && (
-                  <>
-                    <span className="truncate font-medium text-foreground">
-                      {activity.actorSnapshot.name}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                  </>
-                )}
-                <MemberIdentity
-                  member={{ discordId: activity.discordId }}
-                  fallback={{ name: activity.discordId }}
-                  display="name"
-                  nameClassName={cn(
-                    "text-xs",
-                    activity.actorSnapshot
-                      ? "font-normal"
-                      : "font-medium text-foreground",
-                  )}
-                />
-                <span aria-hidden="true">·</span>
-                <span className="shrink-0">
-                  {t(`activityLogs.list.sources.${activity.source}`)}
-                </span>
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <ActivityLogEvent type={activity.type} />
+                <ActivityLogSource activity={activity} />
               </div>
+              {activity.actorSnapshot && (
+                <ActivityLogActor activity={activity} />
+              )}
             </li>
           );
         })}

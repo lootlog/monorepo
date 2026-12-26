@@ -1,4 +1,4 @@
-import { countActiveKillStatsFilters } from "@/features/kills/components/count-active-kill-stats-filters";
+import { StatsResultsSurface } from "./components/stats-results-surface";
 import { formatLevel } from "@lootlog/domain/profession";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
@@ -13,12 +13,7 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { VIEWER_ROW_CLASS } from "@/components/common/viewer-row";
-import {
-  KillStatsFilters,
-  type KillStatsFiltersProps,
-} from "@/features/kills/components/kill-stats-filters";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
-import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
+import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { StatsCountCell } from "@/components/common/stats-count-cell";
 import { StatsDetailMeta } from "./components/stats-detail-meta";
@@ -31,7 +26,6 @@ import {
 } from "@/components/common/stats-table";
 import { StatsTableResults } from "./components/stats-table-results";
 import { DetailPage } from "@/components/common/detail-page";
-import { ResultsSurface } from "@/components/common/results-surface";
 import { StatsDetailPageSkeleton } from "./stats-detail-page-skeleton";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { useNpcKillersPage } from "./use-npc-killers-page";
@@ -69,7 +63,7 @@ export const NpcKillersPage = () => {
     {
       id: STATS_TABLE_POSITION_COLUMN_ID,
       header: () => t("kills.memberRanking.position"),
-      cell: ({ row }) => <RankBadge rank={cursor + row.index + 1} />,
+      cell: ({ row }) => <RankBadge rank={row.original.rank} />,
     },
     {
       id: "member",
@@ -166,20 +160,12 @@ export const NpcKillersPage = () => {
         />
       }
     >
-      <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={search}
-            placeholder={t("kills.npcKillers.searchPlaceholder")}
-            onChange={handleSearchChange}
-          />
-        }
-        filters={<KillStatsFilters {...filterProps} />}
-        stackedFilters={<KillStatsStackedFilters {...filterProps} />}
-        activeFilterCount={countActiveKillStatsFilters(filterProps)}
-        clearFiltersLabel={t("kills.filters.clear")}
-        onClearFilters={handleClearFilters}
-        filtersLabel={t("kills.filters.title")}
+      <StatsResultsSurface
+        filters={filterProps}
+        search={search}
+        onSearch={handleSearchChange}
+        onClear={handleClearFilters}
+        placeholder={t("kills.npcKillers.searchPlaceholder")}
         scrollResetKey={cursor}
         footer={
           <TablePaginationFooter
@@ -217,7 +203,7 @@ export const NpcKillersPage = () => {
           }
           tiles={
             <ul>
-              {paginatedKillers.map((killer, index) => (
+              {paginatedKillers.map((killer) => (
                 <li
                   key={killer.member.id}
                   data-list-tile
@@ -229,7 +215,7 @@ export const NpcKillersPage = () => {
                     isViewer(killer.member.userId) && VIEWER_ROW_CLASS,
                   )}
                 >
-                  <RankBadge rank={cursor + index + 1} />
+                  <RankBadge rank={killer.rank} />
                   <span className="flex min-w-0 flex-1">
                     <MemberIdentity
                       member={{ memberId: killer.member.id }}
@@ -259,7 +245,7 @@ export const NpcKillersPage = () => {
             isViewerRow={(killer) => isViewer(killer.member.userId)}
           />
         </StatsTableResults>
-      </ResultsSurface>
+      </StatsResultsSurface>
     </DetailPage>
   );
 };

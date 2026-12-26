@@ -21,7 +21,7 @@ const teamSkeleton = (
 
 const CELL_SKELETONS = new Map<string, ReactNode>([
   ["select", <Skeleton key="select" className="mx-auto size-5 rounded-md" />],
-  ["status", <Skeleton key="status" className="mx-auto size-6 rounded-md" />],
+  ["status", <Skeleton key="status" className="h-6 w-20 rounded-md" />],
   ["leftTeam", teamSkeleton],
   ["rightTeam", teamSkeleton],
   [

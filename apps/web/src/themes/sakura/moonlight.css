@@ -1,5 +1,13 @@
+@import "./ornaments.css";
+@import "./controls.css";
+@import "./navigation.css";
+@import "./statistics.css";
+
 :root[data-theme="sakura"],
 .sakura-preview {
+  &[data-decoration-paused] {
+    --sakura-play-state: paused;
+  }
   --background: #100e19;
   --foreground: #f5edf5;
   --card: #191522;
@@ -15,8 +23,11 @@
   --text-supporting: #d3c4da;
   --accent: #3a2237;
   --accent-foreground: #ffd1df;
+  --destructive: #ff9999;
+  --destructive-foreground: var(--primary-foreground);
+  --signal-alert: var(--destructive);
   --border: #8e7596;
-  --ring: #ffbdd4;
+  --ring: color-mix(in srgb, var(--primary) 78%, var(--separator));
   --chart-1: var(--primary);
   --separator: #362d42;
   --sidebar: #0e0b16;
@@ -30,10 +41,63 @@
   --sakura-lantern: #ebc58b;
 }
 
-:root[data-theme="sakura"] [data-slot="slider-track"] {
-  background-color: var(--border);
+:root[data-theme="sakura"] {
+  [data-slot="empty-icon"][data-variant="icon"],
+  div.bg-primary\/10:has(> svg.lucide) {
+    background: linear-gradient(135deg, #442338, #2e1929);
+    color: #ffadc5;
+  }
 }
 
-:root[data-theme="sakura"] [data-slot="slider-thumb"] {
-  border-color: var(--background);
+:root[data-theme="sakura"] {
+  [data-slot="organization-title"] {
+    animation: none;
+  }
+}
+
+:root[data-garden-light="dawn"] {
+  --background: #191322;
+  --card: #221929;
+  --sidebar: #18111f;
+  --muted: #302333;
+  --primary: #ffb7af;
+  --sidebar-accent: #492939;
+  --accent-foreground: #ffe1d1;
+  --sakura-lantern: #ffcf96;
+}
+:root[data-garden-light="spring"] {
+  --background: #100e1b;
+  --card: #191625;
+  --sidebar: #0e0c18;
+  --muted: #292338;
+  --primary: #ff9fb8;
+  --sidebar-accent: #402035;
+  --accent-foreground: #ffdeea;
+  --sakura-lantern: #ffe0aa;
+  --separator: #30283c;
+}
+:root[data-garden-light="golden-hour"] {
+  --background: #130e1a;
+  --card: #1e1522;
+  --sidebar: #110c18;
+  --muted: #302132;
+  --primary: #ffacab;
+  --sidebar-accent: #452133;
+  --accent-foreground: #ffe0bd;
+  --sakura-lantern: #ffca65;
+}
+:root[data-garden-light="twilight"] {
+  --background: #100e20;
+  --card: #1c182f;
+  --sidebar: #100d1c;
+  --muted: #27213b;
+  --primary: #d3b2ff;
+  --sidebar-accent: #36234e;
+  --accent-foreground: #f0dcff;
+}
+:root[data-garden-light]:not([data-garden-light="moonlight"]) {
+  --popover: var(--card);
+  --sidebar-accent-foreground: var(--primary);
+  --accent: var(--sidebar-accent);
+  --secondary: var(--muted);
 }

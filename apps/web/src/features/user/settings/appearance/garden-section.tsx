@@ -10,11 +10,13 @@ import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
 import { isEqual } from "es-toolkit";
 import { RotateCcw, Save, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GardenControls } from "./garden-controls";
 import { GardenPreview } from "./garden-preview";
 import { ThemeRow } from "./theme-row";
+
+const GardenSample = lazy(() => import("./garden-sample"));
 
 export default function GardenSection({
   theme,
@@ -23,10 +25,13 @@ export default function GardenSection({
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const [draft, setDraft] = useState<SakuraSettings | null>(null);
-  const saved = theme.settings ?? DEFAULT_SAKURA_SETTINGS;
+  const [draft, setDraft] = useState<Required<SakuraSettings> | null>(null);
+  const saved = theme.settings;
   const settings = draft ?? saved;
-  const title = t("settings.appearance.garden.title");
+
+  const title = t("settings.appearance.garden.title", {
+    time: t(`settings.appearance.garden.times.${saved.timeOfDay}`),
+  });
 
   const save = (next: SakuraSettings) => theme.save(next, () => setDraft(null));
 
@@ -63,7 +68,10 @@ export default function GardenSection({
               aria-label={t("settings.appearance.actions.customizeLabel", {
                 name: title,
               })}
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => {
+                if (expanded) setDraft(null);
+                setExpanded(!expanded);
+              }}
             >
               <SlidersHorizontal className="size-4" />
             </Button>
@@ -72,9 +80,16 @@ export default function GardenSection({
       </ul>
       {expanded && (
         <>
-          <fieldset disabled={theme.isSaving}>
+          <fieldset disabled={theme.isSaving} className="@container min-w-0">
             <legend className="sr-only">{title}</legend>
-            <GardenControls settings={settings} onChange={setDraft} />
+            <div className="grid @min-[54rem]:grid-cols-2 @min-[54rem]:grid-rows-[1fr_auto]">
+              <div className="relative min-h-[clamp(8rem,26dvh,15rem)] @min-[54rem]:col-start-2 @min-[54rem]:min-h-0">
+                <Suspense fallback={null}>
+                  <GardenSample settings={settings} />
+                </Suspense>
+              </div>
+              <GardenControls settings={settings} onChange={setDraft} />
+            </div>
           </fieldset>
           <div
             className={cn(
@@ -95,6 +110,14 @@ export default function GardenSection({
             </Button>
             <Button
               className="ml-auto"
+              variant="ghost"
+              size="sm"
+              disabled={theme.isSaving || isEqual(settings, saved)}
+              onClick={() => setDraft(null)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
               size="sm"
               icon={<Save className="size-4" />}
               loading={theme.isSaving}

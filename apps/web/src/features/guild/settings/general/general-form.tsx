@@ -136,7 +136,7 @@ export const GeneralForm = () => {
                 />
                 <FormDescription>
                   {t("settings.general.vanityUrl.example")}{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="wrap-anywhere font-medium text-foreground">
                     {window.location.origin}/
                     {normalizeVanityUrl(field.value) ||
                       t("settings.general.vanityUrl.exampleSlug")}

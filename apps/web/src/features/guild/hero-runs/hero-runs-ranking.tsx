@@ -25,7 +25,13 @@ export const HeroRunsRanking = ({ week }: { week: GetHeroRunRankingWeek }) => {
         title={t("heroRuns.ranking.title")}
         description={t("heroRuns.ranking.description")}
         emptyMessage={
-          entries.length === 0 ? t("heroRuns.ranking.empty") : undefined
+          entries.length === 0
+            ? t(
+                week === "PREVIOUS"
+                  ? "heroRuns.ranking.emptyPrevious"
+                  : "heroRuns.ranking.empty",
+              )
+            : undefined
         }
       >
         {entries.map(({ member, laps, finds, points }) => (

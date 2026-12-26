@@ -1,0 +1,227 @@
+:root[data-theme="sakura"] {
+  .activity-level-unknown {
+    border-color: var(--muted-foreground);
+  }
+  .activity-level-zero {
+    background-color: color-mix(in srgb, var(--muted) 75%, var(--background));
+  }
+  .activity-level-1 {
+    background-color: #88425c;
+  }
+  .activity-level-2 {
+    background-color: #b85b78;
+  }
+  .activity-level-3 {
+    background-color: #e37d93;
+  }
+  .activity-level-4 {
+    background-color: #ffabbc;
+  }
+
+  [data-slot="stats-tile"] {
+    --tile-print: url("./mountains.svg");
+    position: relative;
+    isolation: isolate;
+    &:nth-child(4n + 2) {
+      --tile-print: url("./river.svg");
+    }
+    &:nth-child(4n + 3) {
+      --tile-print: url("./control-waves.svg");
+    }
+    &:nth-child(4n) {
+      --tile-print: var(--sakura-sprig);
+    }
+    &::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: calc(0.37 * var(--garden-ink));
+      background: var(--tile-print) right bottom / auto min(100%, 6rem)
+        no-repeat;
+      mask-image: linear-gradient(90deg, transparent 40%, black 89%);
+    }
+    &:nth-child(4n + 2)::before {
+      background-position: right -2.6rem bottom -0.35rem;
+    }
+    &:nth-child(4n + 3)::before {
+      background-size: auto 3.6rem;
+      opacity: calc(0.19 * var(--garden-ink));
+    }
+    &:nth-child(4n)::before {
+      background-size: auto 3.4rem;
+      bottom: auto;
+      height: 3.4rem;
+      transform: scaleY(-1);
+    }
+    > div:first-child > div:last-child {
+      position: relative;
+      isolation: isolate;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -0.75rem;
+        pointer-events: none;
+        z-index: -1;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--background) 0.75rem,
+          var(--background) calc(100% - 0.75rem),
+          transparent
+        );
+        mask-image: linear-gradient(
+          transparent,
+          black 0.75rem,
+          black calc(100% - 0.75rem),
+          transparent
+        );
+      }
+    }
+    > div:first-child > .bg-primary\/10 {
+      background: var(--sidebar-accent);
+      color: var(--primary);
+    }
+    &:is(:hover, :focus-within) {
+      &::before {
+        opacity: calc(0.68 * var(--garden-ink));
+      }
+      .tabular-nums {
+        color: var(--accent-foreground);
+      }
+    }
+  }
+
+  [data-slot="legend-total"] > [data-slot="stats-tile"] {
+    &::before,
+    > div:first-child > div:last-child::before {
+      content: none;
+    }
+    > div:first-child > .bg-primary\/10 {
+      background-color: var(--legend-wash);
+    }
+  }
+
+  [data-activity-cell] {
+    position: relative;
+    &[data-peak],
+    &[aria-current="true"],
+    &:is(:focus-visible, :hover, [data-popup-open]):not(
+        .activity-level-unknown,
+        .activity-level-zero
+      ) {
+      background-image: var(--sakura-blossom);
+      background-size: 75% 75%;
+      background-position: center;
+      background-repeat: no-repeat;
+      outline: 1px solid var(--sakura-lantern);
+      outline-offset: 1px;
+      &:not(:focus-visible) {
+        box-shadow: none;
+      }
+    }
+    &:is(:focus-visible, :hover, [data-popup-open]) {
+      z-index: 1;
+      outline: 1px solid var(--foreground);
+      outline-offset: 1px;
+      box-shadow: 0 0 0 1px var(--background);
+    }
+  }
+  [data-slot="chart"] {
+    --color-previous: #ad8bc2;
+    --color-current: #ff95ae;
+    .recharts-cartesian-axis-tick-value {
+      fill: var(--text-supporting) !important;
+    }
+    .recharts-cartesian-grid line {
+      stroke: var(--separator);
+      stroke-dasharray: 3 5;
+    }
+    .recharts-area-curve {
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .recharts-curve.recharts-tooltip-cursor {
+      stroke: var(--sakura-lantern);
+      stroke-dasharray: 3 4;
+    }
+    .recharts-rectangle.recharts-tooltip-cursor {
+      fill: var(--sakura-petal-light);
+      stroke: none;
+    }
+    .recharts-active-dot circle {
+      stroke: var(--background);
+      stroke-width: 1.5;
+      filter: drop-shadow(0 0 3px var(--primary));
+    }
+    .recharts-tooltip-wrapper > div {
+      border-color: var(--popup-rim);
+      background-color: var(--popover);
+      box-shadow: var(--popup-shadow);
+      padding-inline-start: 1.8rem;
+      background-image: var(--sakura-blossom);
+      background-repeat: no-repeat;
+      background-size: 14px;
+      background-position: 8px 7px;
+      font-variant-numeric: tabular-nums;
+      .tabular-nums {
+        color: var(--accent-foreground);
+      }
+    }
+    .recharts-surface:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+      border-radius: 0.5rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"] {
+    [data-slot="stats-tile"] {
+      &::before {
+        transition: opacity 350ms ease-out;
+      }
+      .tabular-nums {
+        transition: color 180ms;
+      }
+      &:is(:hover, :focus-within) > div:first-child > .bg-primary\/10 > svg {
+        animation: sakura-arrive 380ms ease-out;
+        animation-play-state: var(--sakura-play-state, running);
+      }
+    }
+    [data-activity-cell] {
+      &:is([aria-current="true"], :hover, :focus-visible):not(
+          .activity-level-unknown,
+          .activity-level-zero,
+          [data-peak]
+        ) {
+        animation: sakura-flower-in 260ms ease-out;
+      }
+      transition:
+        scale 180ms ease-out,
+        border-radius 220ms ease-out;
+      &:is(:focus-visible, :hover, [data-popup-open]) {
+        scale: 1.08;
+        border-radius: 45% 45% 45% 14%;
+      }
+      &:active {
+        scale: 0.94;
+      }
+    }
+    [data-slot="chart"] {
+      .recharts-active-dot circle {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: sakura-arrive 260ms ease-out;
+      }
+      .recharts-bar-rectangle path {
+        transition: filter 160ms ease-out;
+        &:hover {
+          filter: brightness(1.16);
+        }
+      }
+    }
+  }
+}

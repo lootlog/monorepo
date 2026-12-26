@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#ffbf64"/><stop offset="1" stop-color="#f56932" stop-opacity="0"/></radialGradient>
+    <path id="fir" d="M0 0-5 15-2 14-9 26-5 25-13 37-8 35-17 49-2 47-1 60H2L2 47 17 49 8 34 13 37 5 24 9 26 2 14 5 15Z"/>
+    <g id="wood"><use href="#fir" transform="translate(0 14) scale(.6)"/><use href="#fir" x="14"/><use href="#fir" transform="translate(30 12) scale(.8)"/></g>
+  </defs>
+  <ellipse cx="198" cy="66" rx="82" ry="66" fill="url(#sky)"/>
+  <path fill="#b05437" d="M0 118 90 84 127 64 148 66 192 88 242 52 280 65V126H0Z"/>
+  <g fill="#783942"><use href="#wood" transform="translate(111 52) scale(.8)"/><use href="#wood" x="150" y="58"/><use href="#wood" x="224" y="43"/></g>
+  <path fill="#4a2636" d="M48 126Q141 74 206 103L280 63V126Z"/>
+  <g fill="#2b1c2a"><use href="#wood" transform="translate(89 63) scale(1.3)"/><use href="#wood" transform="translate(211 47) scale(1.5)"/><use href="#fir" transform="translate(269 12) scale(2.2)"/></g>
+  <path fill="#ff9e59" d="M195 93Q148 102 186 108T153 126H118Q190 113 168 111T195 93Z"/>
+</svg>

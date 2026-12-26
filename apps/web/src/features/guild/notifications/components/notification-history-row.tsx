@@ -1,3 +1,5 @@
+import { NotificationTriggerIcon } from "./notification-trigger-icon";
+import { TileChevron } from "@/components/common/tile-chevron";
 import { MetaItem } from "@/components/common/meta-item";
 import {
   LIST_TILE_INSET_CLASS,
@@ -37,16 +39,26 @@ export function NotificationHistoryRow({
       <button
         type="button"
         className={cn(
-          "flex w-full items-center gap-3 py-3 text-left focus-ring-inset motion-reduce:transition-none",
+          "group/tile flex w-full items-center gap-3 py-3 text-left focus-ring-inset motion-reduce:transition-none",
           LIST_TILE_HOVER_CLASS,
           LIST_TILE_INSET_CLASS,
         )}
         onClick={() => openJobDetails(job)}
       >
+        <NotificationTriggerIcon type={job.rule.triggerType} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-sm font-semibold">
-            {job.rule.name ??
-              t(getNotificationTriggerTranslationKey(job.rule.triggerType))}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="wrap-anywhere text-sm font-semibold">
+              {job.rule.name ??
+                t(getNotificationTriggerTranslationKey(job.rule.triggerType))}
+            </span>
+            <Badge
+              {...getJobStatusBadgeProps(job.status)}
+              size="sm"
+              className="shrink-0"
+            >
+              {getJobStatusLabel(job.status, t)}
+            </Badge>
           </span>
           <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <MetaItem icon={Clock3}>
@@ -62,13 +74,7 @@ export function NotificationHistoryRow({
             </MetaItem>
           )}
         </span>
-        <Badge
-          {...getJobStatusBadgeProps(job.status)}
-          size="sm"
-          className="shrink-0"
-        >
-          {getJobStatusLabel(job.status, t)}
-        </Badge>
+        <TileChevron />
       </button>
     </div>
   );

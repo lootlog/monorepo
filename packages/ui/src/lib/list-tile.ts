@@ -20,9 +20,13 @@ export const LIST_TILE_GRID_CELL_CLASS = `${LIST_TILE_RULE_CLASS} lg:border-r`;
 export const LIST_TILE_HOVER_CLASS =
   "transition-colors hover:bg-muted/40 motion-reduce:transition-none";
 
-export const getListTileLinkClassName = (hasActions: boolean) =>
+export const getListTileLinkClassName = (
+  hasActions: boolean,
+  density: "default" | "compact" = "default",
+) =>
   cn(
-    "flex min-w-0 flex-1 items-center gap-3 self-stretch py-3 focus-ring-inset",
+    "flex min-w-0 flex-1 items-center self-stretch focus-ring-inset",
+    density === "compact" ? "gap-2 py-1.5" : "gap-3 py-3",
     LIST_TILE_INSET_CLASS,
     hasActions && "pr-1 sm:pr-1",
   );

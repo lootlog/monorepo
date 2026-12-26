@@ -90,7 +90,13 @@
       "levelOrder": "Poziom końcowy nie może być niższy od początkowego."
     },
     "title": "Ustawienia ról",
-    "searchPlaceholder": "Filtruj role…",
+    "searchPlaceholder": "Nazwa roli, ID lub uprawnienie…",
+    "access": "Uprawnienia",
+    "scope": {
+      "admin": "Administrator",
+      "custom": "Wybrane uprawnienia",
+      "none": "Bez uprawnień"
+    },
     "empty": {
       "title": "Brak ról",
       "description": "Role pochodzą z serwera Discord tego Lootloga. Pojawią się tutaj po synchronizacji z Discordem.",
@@ -114,7 +120,8 @@
   },
   "npcs": {
     "title": "Potwory i NPC",
-    "searchPlaceholder": "Filtruj potwory…",
+    "searchPlaceholder": "Typ potwora lub rzadkość…",
+    "scope": { "all": "Wszystkie", "some": "Wybrane", "none": "Brak" },
     "empty": {
       "title": "Brak ustawień potworów",
       "description": "Ten Lootlog nie ma jeszcze ustawień zbieranych łupów dla żadnego rodzaju potworów.",
@@ -425,12 +432,13 @@
   "notifications": {
     "title": "Powiadomienia",
     "historyFilterPlaceholder": "Nazwa reguły…",
-    "historyFilterLabel": "Filtruj historię po nazwie reguły",
+    "historyFilterLabel": "Filtry historii",
+    "statusFilter": "Status",
     "historyStatusesLabel": "Statusy wysyłek",
-    "ruleFilterPlaceholder": "Filtruj reguły…",
-    "ruleFilterLabel": "Filtruj reguły po nazwie",
-    "channelFilterPlaceholder": "Filtruj kanały…",
-    "channelFilterLabel": "Filtruj kanały po nazwie",
+    "ruleFilterPlaceholder": "Nazwa, typ reguły lub kanał…",
+    "ruleFilterLabel": "Filtry reguł",
+    "channelFilterPlaceholder": "Nazwa lub ID kanału…",
+    "channelFilterLabel": "Filtry kanałów",
     "tabs": {
       "label": "Widoki powiadomień",
       "rules": "Reguły",
@@ -533,6 +541,7 @@
     },
     "states": {
       "inactive": "Nieaktywny",
+      "ready": "Aktywny",
       "enabled": "Aktywna",
       "disabled": "Nieaktywna",
       "cannotSend": "Brak wysyłki"
@@ -946,7 +955,10 @@
       "limitStatus": "Masz {{count}} z {{limit}} obserwowanych przedmiotów."
     },
     "watchList": {
-      "title": "Obserwowane przedmioty"
+      "title": "Obserwowane przedmioty",
+      "search": "Szukaj przedmiotu, ID, świata lub organizacji…",
+      "noResults": "Brak pasujących obserwacji",
+      "noResultsHint": "Zmień nazwę, ID przedmiotu, świat lub organizację."
     },
     "infoDialog": {
       "title": "Jak działa obserwowanie przedmiotów?",
@@ -993,6 +1005,7 @@
     },
     "fields": {
       "guilds": "Lootlogi",
+      "world": "Świat",
       "item": "Przedmiot"
     },
     "placeholders": {
@@ -1106,7 +1119,7 @@
   "mapTemplates": {
     "title": "Szablony map",
     "newTemplate": "Nowy szablon",
-    "filterPlaceholder": "Filtruj szablony…",
+    "filterPlaceholder": "Nazwa szablonu, mapa lub ID mapy…",
     "noResults": "Brak pasujących szablonów",
     "noResultsDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej szablonów.",
     "loadError": "Nie udało się wczytać szablonów map.",
@@ -1152,12 +1165,12 @@
     "title": "Konto",
     "session": {
       "title": "Sesja",
-      "description": "Wylogowuje tylko tę przeglądarkę. Na innych urządzeniach pozostaniesz zalogowany.",
+      "description": "Wylogujesz się tylko w tej przeglądarce. Pozostałe sesje będą nadal aktywne.",
       "logout": "Wyloguj się"
     },
     "dangerZone": {
       "title": "Usuwanie konta",
-      "description": "Trwale usuwa Twoje dane – ustawienia, statystyki bić i zapisane walki. Łupy, timery i inne dane Lootlogów pozostaną nienaruszone, bo są częścią ich wspólnej historii.",
+      "description": "Stracisz swoje ustawienia, statystyki bić i zapisane walki. Łupy, timery i pozostałe dane organizacji zostaną zachowane.",
       "deleteAccount": "Usuń konto",
       "deleteConfirmTitle": "Na pewno chcesz usunąć konto?",
       "deleteConfirmDescription": "To nieodwracalne. Twoje ustawienia, statystyki bić i walki zostaną trwale usunięte – starsze statystyki bić w Lootlogach usuniemy w tle, poza godzinami szczytu. Dane Lootlogów (łupy, timery) nie zostaną ruszone – należą do Lootlogów, nie do Twojego konta.",
@@ -1169,10 +1182,22 @@
     "title": "Wygląd",
     "garden": {
       "collection": "Motywy interaktywne",
-      "title": "Sakura · Moonlight",
+      "title": "Sakura · {{time}}",
+      "timeOfDay": "Pora dnia",
+      "localHint": "Ogród zmienia się zgodnie z czasem na tym urządzeniu.",
+      "times": {
+        "moonlight": "Moonlight",
+        "dawn": "Dawn",
+        "spring": "Spring",
+        "golden-hour": "Golden Hour",
+        "twilight": "Twilight",
+        "auto": "Czas lokalny"
+      },
+      "rain": "Delikatny deszcz",
       "description": "Garden of Eternal Spring",
       "preview": "Obejrzyj ogród",
       "failed": "Nie udało się otworzyć ogrodu.",
+      "hidden": "Ilustracje są ukryte.",
       "saved": "Zapisano motyw.",
       "apply": "Zapisz i włącz",
       "variant": "Kompozycja",

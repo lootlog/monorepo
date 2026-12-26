@@ -56,6 +56,10 @@ function RootComponent() {
                 <Outlet />
               </TooltipProvider>
               <Toaster
+                offset={{ bottom: "calc(var(--tab-bar-offset, 0px) + 24px)" }}
+                mobileOffset={{
+                  bottom: "calc(var(--tab-bar-offset, 0px) + 16px)",
+                }}
                 toastOptions={{ closeButtonAriaLabel: t("common.close") }}
               />
               {!prefersReducedMotion && <ThemeRootEffects />}

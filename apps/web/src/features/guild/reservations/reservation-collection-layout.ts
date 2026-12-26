@@ -17,6 +17,3 @@ export const getReservationCollectionClassName = (viewMode: ViewMode) =>
 
 export const getReservationCellClassName = (viewMode: ViewMode) =>
   viewMode === "grid" ? LIST_TILE_GRID_CELL_CLASS : LIST_TILE_RULE_CLASS;
-
-export const RESERVATION_LIST_ROW_CLASS =
-  "flex min-h-14 items-center gap-3 py-2.5";

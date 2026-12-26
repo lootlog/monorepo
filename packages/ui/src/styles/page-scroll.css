@@ -98,17 +98,16 @@
   flex-grow: 1;
 }
 
-/*
- * An empty state in it, directly or under one wrapper such as its padding,
- * takes the room left above the footer and centres its message there.
- */
-[data-page-fill] > :has(> [data-slot="empty"], > * > [data-slot="empty"]),
-[data-page-fill] > * > :has(> [data-slot="empty"]) {
+[data-page-fill]
+  > div:has(
+    > [data-slot="empty"],
+    > * > [data-slot="empty"],
+    [data-empty-fill]
+  ),
+[data-page-fill] > div > :has(> [data-slot="empty"]),
+[data-page-fill] > div div:only-child:has([data-empty-fill]) {
   display: flex;
   flex-direction: column;
-}
-
-[data-page-fill] > * > :has(> [data-slot="empty"]) {
   flex-grow: 1;
 }
 
@@ -169,11 +168,26 @@
     scroll-padding-top: 3.5rem;
   }
 
+  [data-slot="scroll-area"] {
+    --scroll-area-header-height: 0px;
+    --scroll-area-footer-height: 0px;
+    --scroll-area-bar-height: 0px;
+  }
+
+  .app-content-frame [data-under-top-bar] {
+    --scroll-area-bar-height: 3.5rem;
+  }
+
   /* Base UI pins the track with inline offsets. */
-  .app-content-frame
-    [data-under-top-bar]
+  [data-slot="scroll-area"]
     > [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
-    top: 3.5rem !important;
+    top: calc(
+      var(--scroll-area-bar-height) + var(--scroll-area-header-height)
+    ) !important;
+    bottom: max(
+      var(--scroll-area-corner-height, 0px),
+      var(--scroll-area-footer-height)
+    ) !important;
     height: auto;
   }
 

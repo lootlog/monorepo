@@ -29,6 +29,7 @@ export const LootTopItems = ({ data, isLoading }: LootTopItemsProps) => {
         <StatsLeaderboardRow
           key={item.itemId}
           rank={index + 1}
+          legendaryId={item.rarity === "LEGENDARY" ? item.itemId : undefined}
           media={<ItemImage rarity={item.rarity} icon={item.icon} />}
           title={item.name}
           value={item.count}

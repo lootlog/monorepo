@@ -3,8 +3,7 @@ import type { KilledNpcType } from "@/constants/npc";
 import { formatLevel } from "@lootlog/domain/profession";
 import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
 import { useGetGuildTopNpcs } from "@lootlog/client/main";
-import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { Link } from "@tanstack/react-router";
+import { FullRankingLink } from "./full-ranking-link";
 import { useTranslation } from "react-i18next";
 
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
@@ -60,8 +59,7 @@ export const TopNpcsCard = ({
 
   const content = (
     <StatsLeaderboardSection
-      title={t("kills.topNpcs.title")}
-      description={t("kills.topNpcs.description", {
+      title={t("kills.topNpcs.title", {
         type: t(`npcType.${npcType}`),
       })}
       isLoading={isLoading}
@@ -74,13 +72,7 @@ export const TopNpcsCard = ({
             )
           : undefined
       }
-      actions={
-        <ChevronLink
-          render=<Link to="/$guildId/stats/npcs" params={{ guildId }} />
-        >
-          {t("kills.topNpcs.viewAll")}
-        </ChevronLink>
-      }
+      actions={<FullRankingLink guildId={guildId} target="npcs" />}
     >
       {topNpcs.map((npc, index) => (
         <StatsLeaderboardRow

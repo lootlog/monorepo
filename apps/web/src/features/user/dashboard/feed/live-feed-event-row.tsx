@@ -1,3 +1,4 @@
+import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import {
   FEED_ROW_CLASS,
   FEED_LOOT_CLASS,
@@ -9,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import { NpcTile } from "@/components/tiles/npc-tile";
 import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
-import { LOOT_RARITY_SURFACE_CLASS } from "@lootlog/ui/lib/item-rarity-colors";
 import { npcCategoryAppearance } from "../npc-category-appearance";
 import { LiveFeedEventLoot } from "./live-feed-event-loot";
 import { LiveFeedEventMeta } from "./live-feed-event-meta";
@@ -25,21 +25,18 @@ type Props = {
 
 export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
   const { t } = useTranslation();
-  const { npc, world, location, legendary } = describeFeedGroup(group);
+  const { loot, npc, world, location, legendaryId } = describeFeedGroup(group);
 
   const category = activityFeedNpcCategory(npc?.type);
   const appearance = npcCategoryAppearance(category);
   const count = group.kill?.count ?? 0;
 
   return (
-    <div
-      className={cn(
-        FEED_ROW_CLASS,
-        LIST_TILE_HOVER_CLASS,
-        legendary && LOOT_RARITY_SURFACE_CLASS.LEGENDARY,
-      )}
+    <LootSurface
+      data-slot="feed-row"
+      className={cn(FEED_ROW_CLASS, LIST_TILE_HOVER_CLASS)}
       style={appearance.style}
-      data-legendary={legendary || undefined}
+      legendaryId={legendaryId}
     >
       <span className="flex size-10 items-center justify-center">
         {npc?.icon ? (
@@ -60,7 +57,7 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
       </span>
       <div className="min-w-0">
         <div className="flex min-w-0 items-baseline gap-1.5">
-          <LiveFeedEventTitle group={group} npc={npc} />
+          <LiveFeedEventTitle loot={loot} kill={group.kill} npc={npc} />
           {count > 1 && (
             <span
               className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground"
@@ -90,6 +87,6 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
           guildIcons={guildIcons}
         />
       </div>
-    </div>
+    </LootSurface>
   );
 }

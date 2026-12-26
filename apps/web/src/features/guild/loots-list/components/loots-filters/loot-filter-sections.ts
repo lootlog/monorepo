@@ -2,11 +2,14 @@ import { Package, Skull, Users, type LucideIcon } from "lucide-react";
 import type { useLootFiltersSidebar } from "./use-loot-filters-sidebar";
 import { cn } from "cn";
 import type { useLootFilterFields } from "./use-loot-filter-fields";
-import { SIDEBAR_CATEGORY_CLASS } from "@/components/layout/sidebar-nav/sidebar-category";
+import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
+
+export const lootFilterPanelWidth = (docked: boolean) =>
+  docked ? "w-[340px]" : "w-21";
 
 export const LOOT_FILTER_CATEGORY_CLASS = cn(
-  SIDEBAR_CATEGORY_CLASS,
-  "flex items-center gap-2 text-foreground/90",
+  DENSE_TEXT_CLASS,
+  "font-semibold text-foreground",
 );
 
 export type LootFiltersState = ReturnType<typeof useLootFiltersSidebar>;

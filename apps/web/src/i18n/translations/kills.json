@@ -1,7 +1,8 @@
 {
   "overview": {
     "totalKills": "Wszystkie bicia",
-    "participations": "{{value}} udziałów"
+    "chooseRanking": "Wybierz typ potwora",
+    "openMonsters": "Wybierz typ, żeby zobaczyć listę potworów"
   },
   "filters": {
     "title": "Filtry",
@@ -14,8 +15,7 @@
     "close": "Zamknij"
   },
   "memberRanking": {
-    "title": "Najaktywniejsi członkowie",
-    "description": "{{type}} · udziały w biciach",
+    "title": "Ranking członków · {{type}}",
     "position": "#",
     "member": "Członek",
     "totalKills": "Łącznie",
@@ -39,8 +39,7 @@
     "total": "Łącznie: {{count}}"
   },
   "topNpcs": {
-    "title": "Najczęściej bite potwory",
-    "description": "{{type}} · liczba bić",
+    "title": "Ranking potworów · {{type}}",
     "noData": "Brak ubitych potworów",
     "filteredNoData": "Brak pasujących potworów",
     "filteredNoDataDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej potworów.",
@@ -80,7 +79,7 @@
     "totalTop": "Top {{limit}} członków"
   },
   "memberStats": {
-    "subtitle": "Udziały w biciach",
+    "subtitle": "Łącznie bić",
     "npc": "Potwór",
     "killCount": "Bicia",
     "searchPlaceholder": "Szukaj potwora…",

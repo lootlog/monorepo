@@ -1,6 +1,7 @@
+import type { TFunction } from "i18next";
 import { ArrowDownUp } from "lucide-react";
 import { EventRankingRowsSkeleton } from "./components/ranking/event-ranking-rows-skeleton";
-import { ResultsSurface } from "@/components/common/results-surface";
+import { EventResultsSurface } from "./components/shared/event-results-surface";
 import { PeriodFilter } from "./components/shared/period-filter";
 import { useRankingScope } from "./hooks/use-ranking-scope";
 import { EventSelect } from "./components/shared/event-select";
@@ -108,6 +109,26 @@ export const EventRankingPage = () => {
     selectedHeroName,
   );
 
+  const resetPeriod = () => {
+    scope.setPeriod(scope.defaultPeriod);
+    scope.setOffset(0);
+  };
+
+  const controls = (
+    <>
+      <PeriodFilter event={event} scope={scope} />
+      <EventSelect
+        icon={ArrowDownUp}
+        label={t("events.period.metric")}
+        value={metric}
+        defaultValue="totalPoints"
+        values={metrics}
+        describe={(value) => t(`events.period.${value}`)}
+        onChange={setMetric}
+      />
+    </>
+  );
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <EventParticipationConfirmationDialog
@@ -116,7 +137,7 @@ export const EventRankingPage = () => {
       />
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         <EventHeader tab="ranking" />
-        <ResultsSurface
+        <EventResultsSurface
           search={
             heroes.length > 1 && (
               <HeroTabs
@@ -130,20 +151,19 @@ export const EventRankingPage = () => {
               />
             )
           }
-          filters={
-            <>
-              <PeriodFilter event={event} scope={scope} />
-              <EventSelect
-                icon={ArrowDownUp}
-                label={t("events.period.metric")}
-                value={metric}
-                defaultValue="totalPoints"
-                values={metrics}
-                describe={(value) => t(`events.period.${value}`)}
-                onChange={setMetric}
-              />
-            </>
-          }
+          filters={controls}
+          filtersLabel={t("common.filters.title")}
+          chips={getRankingChips(
+            scope,
+            metric,
+            resetPeriod,
+            () => setMetric("totalPoints"),
+            t,
+          )}
+          onClearFilters={() => {
+            resetPeriod();
+            setMetric("totalPoints");
+          }}
           scrollResetKey={JSON.stringify([
             effectiveSelectedHeroName,
             scope.period,
@@ -182,8 +202,37 @@ export const EventRankingPage = () => {
               currentMemberId={currentMember?.id}
             />
           )}
-        </ResultsSurface>
+        </EventResultsSurface>
       </ScrollArea>
     </div>
   );
 };
+
+function getRankingChips(
+  scope: ReturnType<typeof useRankingScope>,
+  metric: (typeof metrics)[number],
+  resetPeriod: () => void,
+  resetMetric: () => void,
+  t: TFunction,
+) {
+  return [
+    ...(scope.period === scope.defaultPeriod && scope.offset === 0
+      ? []
+      : [
+          {
+            id: "period",
+            label: t(`events.period.${scope.period}`),
+            onRemove: resetPeriod,
+          },
+        ]),
+    ...(metric === "totalPoints"
+      ? []
+      : [
+          {
+            id: "metric",
+            label: t(`events.period.${metric}`),
+            onRemove: resetMetric,
+          },
+        ]),
+  ];
+}

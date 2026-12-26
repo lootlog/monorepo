@@ -1,3 +1,4 @@
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { InfiniteListStatusRow } from "@/components/common/infinite-list-status-row";
@@ -87,7 +88,9 @@ export const ActivityLogs = () => {
     count: activities.length,
     scrollElement,
     listRef,
-    estimateSize: () => (usesTable ? 56 : 88),
+    getItemKey: (index) => activities[index]?.id ?? index,
+    estimateSize: (index) =>
+      usesTable ? 56 : activities[index]?.actorSnapshot ? 128 : 88,
     overscan: 8,
   });
 
@@ -106,6 +109,12 @@ export const ActivityLogs = () => {
   });
 
   const renderResults = () => {
+    if (getApiErrorStatus(error) === 403) {
+      return (
+        <EmptyState fill icon={AlertCircle} title={t("activityLogs.denied")} />
+      );
+    }
+
     if (error && activities.length === 0) {
       return (
         <div className="p-3">

@@ -6,14 +6,13 @@ export const ActivityLogsTableLayout = ({
 }: {
   children: ReactNode;
 }) => (
-  <Table className="min-w-[960px] table-fixed border-b">
+  <Table className="table-fixed border-b">
     <colgroup>
-      <col className="w-[170px]" />
+      <col className="w-[25%]" />
+      <col className="w-44" />
       <col />
-      <col className="w-[180px]" />
-      <col className="w-[120px]" />
-      <col className="w-[120px]" />
-      <col className="w-[150px]" />
+      <col className="w-40" />
+      <col className="w-28" />
       <col className="w-14" />
     </colgroup>
     {children}

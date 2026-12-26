@@ -19560,6 +19560,17 @@ components:
     InteractiveThemeSettingsDto:
       type: object
       properties:
+        timeOfDay:
+          type: string
+          enum:
+            - moonlight
+            - dawn
+            - spring
+            - golden-hour
+            - twilight
+            - auto
+        rain:
+          type: boolean
         variant:
           type: string
           enum:

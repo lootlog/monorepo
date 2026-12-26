@@ -86,7 +86,10 @@ export const ItemTileDetails: FC<ItemTileDetailsProps> = ({
 
   return (
     <>
-      <div className="flex items-center gap-3 px-3 pt-3 pb-2.5">
+      <div
+        data-slot="item-detail-header"
+        className="flex items-center gap-3 px-3 pt-3 pb-2.5"
+      >
         <ItemImage
           className="shrink-0"
           color={color}
@@ -124,7 +127,11 @@ export const ItemTileDetails: FC<ItemTileDetailsProps> = ({
           </span>
         ) : null}
       </div>
-      <div aria-hidden="true" className="flex items-center gap-1.5 px-3">
+      <div
+        data-slot="item-detail-divider"
+        aria-hidden="true"
+        className="flex items-center gap-1.5 px-3"
+      >
         <span className="h-px flex-1 bg-[color-mix(in_oklab,var(--item-rarity)_45%,transparent)]" />
         <span className="size-1 rotate-45 bg-[color-mix(in_oklab,var(--item-rarity)_60%,transparent)]" />
         <span className="size-1.5 rotate-45 bg-(--item-rarity)" />

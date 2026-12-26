@@ -105,6 +105,11 @@ export const gatewayRoutes = [
     { failure: "nack" },
   ),
   consumerRoute(
+    "gateway-battle-recorded-v1",
+    RabbitRoutingKey.BATTLELOG_BATTLE_RECORDED_V1,
+    { failure: "nack" },
+  ),
+  consumerRoute(
     "gateway-users-kill-stats-changed",
     RabbitRoutingKey.USERS_KILL_STATS_CHANGED,
     { failure: "nack" },

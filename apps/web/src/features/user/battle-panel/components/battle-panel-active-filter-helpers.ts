@@ -220,11 +220,13 @@ export const buildBattleListFilterLabels = ({
     });
   }
 
-  if (getSelectionCount(filters.result) > 0) {
+  if (filters.result?.length) {
     chips.push({
       id: "result",
       label: translate("battlePanel.filters.chips.result", {
-        count: getSelectionCount(filters.result),
+        value: filters.result
+          .map((value) => translate(`battlePanel.filters.results.${value}`))
+          .join(", "),
       }),
     });
   }
@@ -238,11 +240,13 @@ export const buildBattleListFilterLabels = ({
     });
   }
 
-  if (getSelectionCount(filters.type) > 0) {
+  if (filters.type?.length) {
     chips.push({
       id: "type",
       label: translate("battlePanel.filters.chips.type", {
-        count: getSelectionCount(filters.type),
+        value: filters.type
+          .map((value) => translate(`battlePanel.filters.types.${value}`))
+          .join(", "),
       }),
     });
   }

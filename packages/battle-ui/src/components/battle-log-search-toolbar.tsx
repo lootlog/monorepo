@@ -42,6 +42,7 @@ export const BattleLogSearchToolbar: FC<BattleLogSearchToolbarProps> = ({
     <div
       ref={ref}
       data-battle-log-toolbar=""
+      data-inline-search-bar
       data-list-tile
       className={cn(
         "glass-bar sticky top-[var(--battle-log-sticky-top,calc(var(--page-sticky-top,0px)+var(--filter-bar-height,0px)))] z-10 flex min-h-12 items-center gap-x-4 py-2 transition-colors has-[input:focus-visible]:border-primary motion-reduce:transition-none",

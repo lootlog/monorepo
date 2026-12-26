@@ -45,6 +45,7 @@ export const EmptyState = ({
   return (
     <Empty
       ref={setElement}
+      data-empty-fill={fill || undefined}
       style={fillHeight === undefined ? undefined : { minHeight: fillHeight }}
       className={cn(
         "border-0 bg-transparent",

@@ -1,20 +1,16 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { LoadingSlot } from "@/components/common/loading-slot";
 import { RetryButton } from "@/components/common/retry-button";
-import { CircleAlert, MessageSquare } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { cn } from "cn";
+
 import { LootSingleComment } from "./loot-single-comment";
 import type { LootCommentsState } from "./use-loot-comments";
 
 export const LootCommentsFeed = ({
   comments,
-  className,
-  emptyClassName,
 }: {
   comments: LootCommentsState;
-  className?: string;
-  emptyClassName?: string;
 }) => {
   const { t } = useTranslation();
 
@@ -23,12 +19,7 @@ export const LootCommentsFeed = ({
 
   if (isLoading) {
     return (
-      <div
-        className={cn(
-          "flex items-center justify-center px-4 py-5",
-          emptyClassName,
-        )}
-      >
+      <div className="flex items-center justify-center px-4 py-5">
         <LoadingSlot size="small" />
       </div>
     );
@@ -40,7 +31,7 @@ export const LootCommentsFeed = ({
         compact
         icon={CircleAlert}
         title={t("loots.details.comments.error")}
-        className={emptyClassName}
+
         action={
           <RetryButton onRetry={() => refetch()} isRetrying={isFetching} />
         }
@@ -50,17 +41,14 @@ export const LootCommentsFeed = ({
 
   if (!data || data.length === 0) {
     return (
-      <EmptyState
-        compact
-        icon={MessageSquare}
-        title={t("loots.details.comments.empty")}
-        className={emptyClassName}
-      />
+      <p className="px-3 pt-3 text-center text-sm text-muted-foreground sm:px-4">
+        {t("loots.details.comments.empty")}
+      </p>
     );
   }
 
   return (
-    <ul className={cn("m-0 p-0", className)}>
+    <ul className="m-0 p-0">
       {data.map((comment) => (
         <LootSingleComment key={comment.id} comment={comment} />
       ))}

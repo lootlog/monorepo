@@ -5,10 +5,14 @@ const Garden = lazy(() =>
   import("./sakura/garden").catch(() => ({ default: () => <></> })),
 );
 
+const Vista = lazy(() =>
+  import("./sakura/garden-vista").catch(() => ({ default: () => <></> })),
+);
+
 export function ThemeScenery({
   slot,
 }: {
-  slot: "navigation" | "heading" | "feed";
+  slot: "navigation" | "heading" | "feed" | "pond" | "vista";
 }) {
   const settings = useContext(ThemeContext)?.garden;
 
@@ -16,7 +20,11 @@ export function ThemeScenery({
 
   return (
     <Suspense fallback={null}>
-      <Garden settings={settings} slot={slot} />
+      {slot === "vista" ? (
+        <Vista settings={settings} />
+      ) : (
+        <Garden settings={settings} slot={slot} />
+      )}
     </Suspense>
   );
 }

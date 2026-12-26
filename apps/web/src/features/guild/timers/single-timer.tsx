@@ -20,14 +20,12 @@ import {
   type TimerCountdownMode,
 } from "@lootlog/domain/timers";
 import { formatLevel } from "@lootlog/domain/profession";
-import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
+import { TimerPhaseArrival } from "./timer-phase-arrival";
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { MetaItem } from "@/components/common/meta-item";
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_HOVER_CLASS,
-} from "@lootlog/ui/lib/list-tile";
+import { LIST_TILE_HOVER_CLASS } from "@lootlog/ui/lib/list-tile";
+import { TIMER_ROW_CLASS } from "./timers-layout";
 import { TimerCountdown } from "./timer-countdown";
 import { TimerDetails } from "./timer-details";
 import { HeroSightingTimerLocation } from "@/features/guild/hero-sightings/hero-sighting-timer-location";
@@ -37,6 +35,7 @@ const veil = (color: string, isExpired: boolean) =>
 
 type SingleTimerProps = {
   timer: TimerResponseDto;
+  spawnWindow: string;
   paint: TimerColorPaint;
   countdownMode: TimerCountdownMode;
   removeTimerAfterMs: number;
@@ -47,6 +46,7 @@ type SingleTimerProps = {
 
 export const SingleTimer: FC<SingleTimerProps> = ({
   timer,
+  spawnWindow,
   paint,
   countdownMode,
   removeTimerAfterMs,
@@ -63,13 +63,10 @@ export const SingleTimer: FC<SingleTimerProps> = ({
 
   const timeLeft = getTimerTimeLeft(timer, now);
   const phase = getTimerPhase(timeLeft, removeTimerAfterMs);
-  const phaseChangeCount = useChangeCount(phase);
-
-  const announcesPhase =
-    phaseChangeCount > 0 && (phase === "window" || phase === "entrance");
+  const schedule = `${timer.minSpawnTime}/${timer.maxSpawnTime}/${timer.entranceClosesAt ?? ""}`;
 
   const fill = veil(paint.fill, phase === "expired");
-  const wash = `color-mix(in srgb, ${fill} 25%, transparent)`;
+
   const npcName = timer.npc?.name ?? "";
   const npcIcon = timer.npc?.icon ?? null;
 
@@ -80,22 +77,13 @@ export const SingleTimer: FC<SingleTimerProps> = ({
 
   return (
     <div
+      data-timer-phase={phase}
       style={{
-        backgroundImage: `linear-gradient(${wash}, ${wash})`,
+        backgroundColor: `color-mix(in srgb, ${fill} 25%, transparent)`,
       }}
-      className={cn(
-        "relative h-full w-full",
-        LIST_TILE_HOVER_CLASS,
-        phase === "expired" && "opacity-75",
-      )}
+      className="relative h-full w-full"
     >
-      {announcesPhase && (
-        <span
-          key={phaseChangeCount}
-          aria-hidden
-          className="pointer-events-none absolute inset-0 animate-arrival motion-reduce:animate-none"
-        />
-      )}
+      <TimerPhaseArrival key={schedule} phase={phase} />
       <Popover>
         <PopoverTrigger
           openOnHover
@@ -103,7 +91,10 @@ export const SingleTimer: FC<SingleTimerProps> = ({
             <button
               type="button"
               aria-labelledby={contentId}
-              className="absolute inset-0 focus-ring-inset focus-visible:z-10"
+              className={cn(
+                "absolute inset-0 cursor-pointer focus-ring-inset focus-visible:z-10 data-popup-open:bg-primary/5",
+                LIST_TILE_HOVER_CLASS,
+              )}
             />
           }
         />
@@ -114,14 +105,14 @@ export const SingleTimer: FC<SingleTimerProps> = ({
       <div
         id={contentId}
         className={cn(
-          "pointer-events-none relative flex h-full w-full items-center gap-3 py-2.5 text-left",
-          LIST_TILE_INSET_CLASS,
+          "pointer-events-none relative h-full text-left",
+          TIMER_ROW_CLASS,
         )}
       >
         {npcIcon && <NpcSearchTile icon={npcIcon} />}
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex min-w-0 items-baseline gap-1.5">
-            <span className="min-w-0 truncate text-sm font-semibold">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+            <span className="min-w-0 wrap-anywhere text-sm font-semibold leading-tight">
               {npcName}
             </span>
             {npcLevel && (
@@ -130,12 +121,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
               </span>
             )}
           </span>
-          <span
-            className={cn(
-              "flex min-w-0 items-center gap-x-3",
-              heroSighting && "flex-wrap gap-y-1",
-            )}
-          >
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
             {showWorld && (
               <MetaItem
                 icon={Globe}
@@ -165,11 +151,26 @@ export const SingleTimer: FC<SingleTimerProps> = ({
             )}
           </span>
         </span>
-        <TimerCountdown
-          timeLeft={timeLeft}
-          phase={phase}
-          countdownMode={countdownMode}
-        />
+        <span className="hidden shrink-0 flex-col gap-0.5 text-right text-xs tabular-nums @[45rem]:flex">
+          <span className="text-muted-foreground">
+            {t("timers.details.window")}
+          </span>
+          <span className="font-medium">{spawnWindow}</span>
+        </span>
+        <span
+          data-slot="timer-clock"
+          className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums @md:min-w-24"
+        >
+          <TimerCountdown
+            key={schedule}
+            timeLeft={timeLeft}
+            phase={phase}
+            countdownMode={countdownMode}
+          />
+          <span className="max-w-24 text-right text-xs leading-tight text-muted-foreground">
+            {t(`timers.phase.${phase}`)}
+          </span>
+        </span>
         {actions}
       </div>
     </div>

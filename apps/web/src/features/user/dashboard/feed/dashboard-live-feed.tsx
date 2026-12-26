@@ -162,7 +162,9 @@ export function DashboardLiveFeed() {
         className="@container"
       >
         <div ref={top} className="h-px shrink-0" aria-hidden />
-        {groups.length > 0 && <ThemeScenery slot="feed" />}
+        {state.items && !state.isError && (
+          <ThemeScenery slot={groups.length ? "feed" : "pond"} />
+        )}
         {state.items === undefined ? (
           !state.isError && <LiveFeedSkeleton />
         ) : (

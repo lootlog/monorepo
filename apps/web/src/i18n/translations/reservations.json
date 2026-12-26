@@ -1,6 +1,6 @@
 {
   "loadError": "Nie udało się wczytać rezerwacji.",
-  "filterPlaceholder": "Wpisz nazwę…",
+  "filterPlaceholder": "Szukaj expowiska…",
   "view": {
     "list": "Widok listy",
     "grid": "Widok siatki"

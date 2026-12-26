@@ -1,3 +1,5 @@
+import { badgeVariants } from "@lootlog/ui/lib/badge-variants";
+import { ThemedIcon } from "@lootlog/ui/components/themed-icon";
 import {
   Tooltip,
   TooltipContent,
@@ -43,13 +45,13 @@ export function BattleResultStatus({
       role="img"
       aria-label={resultLabel}
       className={cn(
-        "inline-flex min-h-6 items-center justify-center gap-1 rounded-md border px-1.5 text-xs font-semibold leading-none",
+        badgeVariants({ variant: resultConfig.variant, size: "sm" }),
+        "min-h-6 justify-center text-xs",
         !showLabel && "size-6 min-w-6 p-0",
-        resultConfig.className,
         className,
       )}
     >
-      <ResultIcon className="size-3.5" aria-hidden="true" />
+      <ThemedIcon icon={ResultIcon} className="size-3.5" aria-hidden="true" />
       {showLabel && <span>{resultLabel}</span>}
     </span>
   );

@@ -1,13 +1,11 @@
-import { PlayerTile } from "@/components/tiles/player-tile";
+import { LootRosterPlayerInfo } from "./loot-roster-player-info";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
 import {
   LIST_GROUP_HEADING_CLASS,
   LIST_TILE_INSET_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
-import { useTranslation } from "react-i18next";
 import type { LootRosterPlayer } from "./build-loot-roster";
-import { formatRosterPlayerDetail } from "./format-roster-player-detail";
 
 export const LootPlayersGrid = ({
   title,
@@ -22,8 +20,6 @@ export const LootPlayersGrid = ({
   showLootsFor: (playerName: string) => (() => void) | undefined;
   muted?: boolean;
 }) => {
-  const { t } = useTranslation();
-
   if (players.length === 0) return null;
 
   return (
@@ -39,31 +35,20 @@ export const LootPlayersGrid = ({
       </h3>
       <ul
         className={cn(
-          "grid grid-cols-1 gap-x-4 gap-y-1 py-2 @xs:grid-cols-2 @2xl:grid-cols-3",
+          "grid grid-cols-1 gap-x-4 py-1 @[22rem]:grid-cols-2 @2xl:grid-cols-3",
           LIST_TILE_INSET_CLASS,
         )}
       >
         {players.map((player) => (
           <li
             key={player.key}
-            className={cn(
-              "flex min-w-0 items-center gap-2.5 py-1",
-              muted && "opacity-70",
-            )}
+            className={cn("min-w-0 py-1", muted && "opacity-70")}
           >
-            <PlayerTile
+            <LootRosterPlayerInfo
               player={player}
-              accountId={player.accountId ?? undefined}
-              characterId={player.characterId ?? undefined}
               world={watchContext.world}
               onShowLoots={showLootsFor(player.name)}
             />
-            <div className="min-w-0">
-              <p className="truncate text-sm leading-tight">{player.name}</p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {formatRosterPlayerDetail(t, player)}
-              </p>
-            </div>
           </li>
         ))}
       </ul>

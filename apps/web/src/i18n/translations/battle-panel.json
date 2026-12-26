@@ -32,9 +32,9 @@
     "chips": {
       "search": "Wojownicy: {{count}}",
       "world": "Świat: {{value}}",
-      "result": "Wynik: {{count}}",
+      "result": "Wynik: {{value}}",
       "character": "Postać: {{count}}",
-      "type": "Typ: {{count}}",
+      "type": "Typ: {{value}}",
       "honorPoints": "Punkty honoru",
       "matchmaking": "Otchłań",
       "levelRange": "Poziom: {{min}}-{{max}}",
@@ -89,8 +89,9 @@
     "loadError": "Nie udało się wczytać walk.",
     "showingBattles": "Pokazano {{from}}-{{to}} z {{total}}",
     "openBattle": "Otwórz walkę",
+    "filterBy": "Filtruj według oznaczenia {{value}}",
     "columns": {
-      "info": "Tagi",
+      "info": "Świat i tagi",
       "yourTeam": "Twoja drużyna",
       "opponents": "Przeciwnicy",
       "result": "Wynik",

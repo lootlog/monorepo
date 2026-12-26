@@ -1,16 +1,4 @@
-import {
-  BowArrow,
-  Crown,
-  Footprints,
-  Gem,
-  ShieldPlus,
-  Star,
-  Sword,
-  Swords,
-  WandSparkles,
-  type LucideIcon,
-} from "lucide-react";
-import { getProfessionColor } from "@/lib/utils/professions";
+import { Crown, Gem, Star, type LucideIcon } from "lucide-react";
 import { LootItemResponseDtoProfItem, NpcType } from "@lootlog/client/main";
 import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
 import { useTranslation } from "react-i18next";
@@ -30,12 +18,12 @@ type LootQuickFilter = {
 };
 
 const PROFESSIONS = [
-  [LootItemResponseDtoProfItem.WARRIOR, Sword],
-  [LootItemResponseDtoProfItem.PALADIN, ShieldPlus],
-  [LootItemResponseDtoProfItem.HUNTER, BowArrow],
-  [LootItemResponseDtoProfItem.MAGE, WandSparkles],
-  [LootItemResponseDtoProfItem.BLADE_DANCER, Swords],
-  [LootItemResponseDtoProfItem.TRACKER, Footprints],
+  LootItemResponseDtoProfItem.WARRIOR,
+  LootItemResponseDtoProfItem.PALADIN,
+  LootItemResponseDtoProfItem.HUNTER,
+  LootItemResponseDtoProfItem.MAGE,
+  LootItemResponseDtoProfItem.BLADE_DANCER,
+  LootItemResponseDtoProfItem.TRACKER,
 ] as const;
 
 export function useLootFilterOptions() {
@@ -58,16 +46,10 @@ export function useLootFilterOptions() {
     { value: NpcType.NPC, label: t("npcType.NPC") },
   ];
 
-  const professionOptions = PROFESSIONS.map(([value, icon]) => {
-    const shortname = getShortnameByProf(value);
-
-    return {
-      value,
-      icon,
-      iconColor: shortname && getProfessionColor(shortname),
-      label: t(`professions.${shortname}`),
-    };
-  });
+  const professionOptions = PROFESSIONS.map((value) => ({
+    value,
+    label: t(`professions.${getShortnameByProf(value)}`),
+  }));
 
   const defaultQuickFilters: LootQuickFilter[] = [
     {

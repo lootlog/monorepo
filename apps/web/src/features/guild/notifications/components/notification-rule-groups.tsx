@@ -1,23 +1,12 @@
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
 import { LIST_BAND_HEADING_CLASS } from "@lootlog/ui/lib/list-tile";
-import { CreateNotificationRuleDtoTriggerType as NotificationTriggerType } from "@lootlog/client/main";
+import { SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES } from "../utils/notification-settings.utils";
 import { groupBy } from "es-toolkit";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotificationsOverview } from "../use-notifications-overview";
 import { NotificationRuleRow } from "./notification-rule-row";
 import { useCancelNotificationJob } from "./use-cancel-notification-job";
-
-const GROUP_ORDER = [
-  NotificationTriggerType.TIMER_BEFORE_SPAWN,
-  NotificationTriggerType.HERO_SIGHTED,
-  NotificationTriggerType.LOOT_DRAW_RESOLVED,
-  NotificationTriggerType.BINGO_MILESTONE,
-  NotificationTriggerType.GUILD_LOOT_DROPPED,
-  NotificationTriggerType.PARTY_GATHERING_CREATED,
-  NotificationTriggerType.PERIODIC_DIGEST,
-  NotificationTriggerType.SCHEDULED_MESSAGE,
-] as const;
 
 type NotificationRuleGroupsProps = {
   overview: NotificationsOverview;
@@ -36,7 +25,7 @@ export const NotificationRuleGroups = ({
 
   if (rules.length === 0) return empty;
 
-  return GROUP_ORDER.flatMap((type) => {
+  return SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES.flatMap((type) => {
     const groupRules = groups[type] ?? [];
 
     if (groupRules.length === 0) return [];

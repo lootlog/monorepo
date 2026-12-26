@@ -8,6 +8,7 @@ import {
   unwrapOrganizationEvent,
 } from "@lootlog/client/realtime/event-listeners";
 import {
+  BATTLE_RESULTS_FEATURE,
   BINGO_FEATURE,
   HERO_RUNS_FEATURE,
   HERO_SIGHTING_CAPABILITIES_FEATURE,
@@ -202,6 +203,7 @@ export class GatewayClient {
     void this.realtime
       .join({
         features: [
+          BATTLE_RESULTS_FEATURE,
           KILL_STATS_FEATURE,
           HERO_SIGHTING_CAPABILITIES_FEATURE,
           LOOT_DRAW_CAPABILITY_FEATURE,

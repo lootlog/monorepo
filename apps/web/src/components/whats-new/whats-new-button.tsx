@@ -34,7 +34,7 @@ export const WhatsNewButton = () => {
       <PopoverTrigger
         render={
           <Button
-            variant="outline"
+            variant="toolbar"
             size={hasUnread ? "default" : "icon"}
             aria-label={
               hasUnread

@@ -1,0 +1,101 @@
+@import "@lootlog/ui/ember-sparks.css";
+
+[data-legendary] {
+  --legend-mark: url("./legend-star.svg");
+  --legend-aura: #ff740a65;
+}
+
+.loot-legendary {
+  --legend-wash: #ff740f30;
+  --legend-horizon: #fa73211a;
+  overflow: hidden;
+  background-image:
+    radial-gradient(
+      ellipse 75% 135% at 0% 40%,
+      var(--legend-wash),
+      transparent 92%
+    ),
+    linear-gradient(110deg, transparent, var(--legend-horizon));
+
+  &:not([data-legends-only]) [data-slot="loot-npc-name"] {
+    color: color-mix(in srgb, #ff922b 58%, var(--foreground));
+  }
+
+  &[data-slot="legend-total"] :is(svg, .tabular-nums) {
+    color: color-mix(in srgb, #ff922b 68%, var(--foreground));
+  }
+
+  &[data-legends-only] {
+    --legend-aura: #ff740a40;
+    --legend-wash: #ff740f0b;
+    --legend-horizon: transparent;
+
+    .ember-spark:nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  &.loot-legendary-compact {
+    background-image: radial-gradient(
+      ellipse 7rem 100% at 4.5rem 50%,
+      #ff740f18,
+      transparent
+    );
+    .ember-sparks {
+      inset-inline: 1.75rem auto;
+      width: 5.5rem;
+    }
+  }
+
+  .ember-spark:nth-child(even) {
+    background: #ffe4a0;
+    scale: 2;
+    clip-path: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+  }
+}
+
+[data-legendary] {
+  [data-item-rarity="LEGENDARY"] {
+    border-color: #ff9a32 #ff7719 #ea580c;
+    box-shadow:
+      0 0 0 1px #612b12,
+      0 0 10px #ff76178c,
+      0 0 24px 4px var(--legend-aura);
+
+    &::after {
+      pointer-events: none;
+      position: absolute;
+      content: "";
+      top: -0.5rem;
+      right: -0.5rem;
+      width: 0.875rem;
+      height: 0.875rem;
+      background: var(--legend-mark) center/contain no-repeat;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-animated="false"], [data-interactions="false"])
+    [data-legendary]
+    [data-item-rarity="LEGENDARY"]::after {
+    transition: transform 300ms ease-out;
+  }
+
+  :root:not([data-animated="false"], [data-interactions="false"])
+    [data-legendary]
+    :is(:hover, :focus-visible)
+    > div
+    > [data-item-rarity="LEGENDARY"]::after {
+    transform: rotate(36deg) scale(1.2);
+  }
+}

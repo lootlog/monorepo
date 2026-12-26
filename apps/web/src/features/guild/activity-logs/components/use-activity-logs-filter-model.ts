@@ -166,12 +166,29 @@ export const useActivityLogsFilterModel = () => {
   const selectedTypes = getActivityLogTypes(filters.types);
   const selectedSources = getActivityLogSources(filters.sources);
 
+  const presets = [
+    { label: t("activityLogs.filters.today"), start: today },
+    {
+      label: t("activityLogs.filters.yesterday"),
+      start: addDays(today, -1),
+      end: new Date(today.getTime() - 1),
+    },
+    { label: t("activityLogs.filters.week"), start: addDays(today, -6) },
+  ];
+
+  const activePreset = presets.find(
+    ({ start, end }) =>
+      startDateValue?.getTime() === start.getTime() &&
+      endDateValue?.getTime() === end?.getTime(),
+  );
+
   const activeFilterChips = buildActivityLogsFilterChips({
     filters,
     selectedTypes,
     selectedSources,
     updateFilters,
     translate: t,
+    presetLabel: activePreset?.label,
   });
 
   return {
@@ -184,6 +201,8 @@ export const useActivityLogsFilterModel = () => {
     clanNameSuggestions,
     activityTypes,
     activitySources,
+    presets,
+    activePreset,
     startDateValue,
     endDateValue,
     isStartDateDisabled,

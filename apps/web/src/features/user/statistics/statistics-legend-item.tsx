@@ -7,7 +7,10 @@ export function StatisticsLegendItem({
   legend: UserLootStatsResponseDtoLegendsItem;
 }) {
   return (
-    <span className="flex w-8 shrink-0 items-center justify-center">
+    <span
+      data-legendary
+      className="flex w-8 shrink-0 items-center justify-center"
+    >
       <ItemTile
         item={{
           name: legend.name,

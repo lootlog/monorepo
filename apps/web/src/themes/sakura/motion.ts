@@ -1,8 +1,16 @@
+import { type Guardian, guardianCycle, loadGuardian } from "./guardian";
+import { headingPetals } from "./petals";
 import type { SakuraSettings } from "@lootlog/schema/interactive-theme";
 import { paintGarden } from "./paint";
 import { windAt } from "./weather";
 
-export type GardenSlot = "navigation" | "heading" | "feed" | "preview";
+export type GardenSlot =
+  | "navigation"
+  | "heading"
+  | "feed"
+  | "pond"
+  | "preview"
+  | "vista";
 
 type Frame = (
   seconds: number,
@@ -20,7 +28,8 @@ function startClock() {
 
   let elapsed = 0,
     idle = 0,
-    pauseUntil = 0,
+    busyUntil = 0,
+    speed = 1,
     previous = 0,
     request = 0,
     target = 0,
@@ -29,18 +38,21 @@ function startClock() {
   const tick = (now: number) => {
     request = requestAnimationFrame(tick);
 
-    if (now < pauseUntil || now - previous < 1000 / 30 - 0.5) return;
+    if (now - previous < 1000 / 30 - 0.5) return;
     const dt = Math.min(0.1, (now - previous) / 1000);
     previous = now;
-    elapsed += dt;
-    idle += dt;
-    pointer += (target - pointer) * (1 - Math.exp(-dt * 2));
 
     const dialog = Boolean(
       document.querySelector(
         '[role="dialog"],[role="alertdialog"],dialog[open]',
       ),
     );
+
+    const pace = now < busyUntil || dialog ? 0.42 : 1;
+    speed += (pace - speed) * (1 - Math.exp(-dt * 6));
+    elapsed += dt * speed;
+    idle += dt;
+    pointer += (target - pointer) * (1 - Math.exp(-dt * 2));
 
     for (const draw of layers) draw(elapsed, idle, pointer, dialog);
   };
@@ -58,7 +70,7 @@ function startClock() {
 
   function work() {
     idle = 0;
-    pauseUntil = performance.now() + 850;
+    busyUntil = performance.now() + 300;
   }
 
   document.addEventListener("scroll", work, {
@@ -67,7 +79,6 @@ function startClock() {
     signal,
   });
   document.addEventListener("keydown", work, { signal });
-  document.addEventListener("pointerdown", work, { signal });
   document.addEventListener(
     "pointermove",
     (e) => {
@@ -79,7 +90,7 @@ function startClock() {
   document.addEventListener("visibilitychange", resume, { signal });
   reduced.addEventListener("change", resume, { signal });
 
-  if (import.meta.env.DEV)
+  if (import.meta.env.DEV) {
     window.addEventListener(
       "garden:gust",
       () => {
@@ -88,6 +99,16 @@ function startClock() {
       },
       { signal },
     );
+    window.addEventListener(
+      "garden:rest",
+      () => {
+        elapsed = 160;
+        idle = 160;
+      },
+      { signal },
+    );
+  }
+
   resume();
 
   return () => {
@@ -111,24 +132,48 @@ export function animateGarden(
 
   const preview = slot === "preview";
   const foliage = slot === "heading";
-  const canvas = foliage ? null : document.createElement("canvas");
-  const ctx = canvas?.getContext("2d");
+  const hz = slot === "feed" ? 5 : light || foliage ? 15 : settings.fps;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  let requested = false;
+  let sprite: Guardian | undefined;
+  let disposed = false;
+  let rest = 0;
+
+  const updateGuardian = (time: number, idle: number) => {
+    if (!requested) {
+      requested = true;
+      void loadGuardian()
+        .then((image) => {
+          if (disposed) image.model?.dispose();
+          else sprite = image;
+        })
+        .catch(() => undefined);
+    }
+
+    if (sprite && !surface.dataset.guardian) surface.dataset.guardian = "ready";
+    const asleep = settings.rare && idle >= 120 && guardianCycle(time) > 70;
+    rest = asleep
+      ? Math.min(1, rest + 1 / (2.55 * hz))
+      : Math.max(0, rest - 1 / (1.7 * hz));
+  };
 
   let last = -1,
     visible = false,
     ready = false,
-    wide = false;
+    wide = false,
+    shedding = false;
 
   const draw: Frame = (time, idle, pointer, dialog) => {
     if (!time) {
-      surface.style.translate = "";
+      delete surface.dataset.guardian;
       ctx?.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
       return;
     }
 
-    if (dialog && !preview) return;
-    const hz = slot === "feed" ? 5 : light ? 15 : settings.fps;
+    if (dialog && !preview && slot !== "navigation") return;
 
     if (time >= last && time < last + 1 / hz - 0.001) return;
     last = time - last > 0.15 || time < last ? time : last + 1 / hz;
@@ -136,13 +181,37 @@ export function animateGarden(
     const drift = settings.cursor ? pointer * depth : 0;
 
     if (foliage) {
-      surface.style.translate = `${drift * 4}px ${depth * (1.3 * Math.sin(time * 0.85) + windAt(time).gust(0.4, 4) * 2)}px`;
+      const wind = windAt(time);
+      const scatter = wind.gust(0.8, 7.2);
+
+      if (ctx && settings.petals > 0 && (scatter || shedding)) {
+        headingPetals(
+          ctx,
+          time,
+          depth * Math.min(1, scatter * 4),
+          settings.petals,
+        );
+        shedding = scatter > 0;
+      }
 
       return;
     }
 
-    if (ctx)
-      paintGarden(ctx, { time, idle, drift, settings, light, wide, slot });
+    if (!ctx) return;
+
+    if (slot === "navigation" && !wide) updateGuardian(time, idle);
+
+    paintGarden(ctx, {
+      time,
+      idle,
+      drift,
+      settings,
+      light,
+      wide,
+      slot,
+      guardian: sprite,
+      rest,
+    });
   };
 
   const sync = () => {
@@ -173,17 +242,17 @@ export function animateGarden(
       height > 0 &&
       getComputedStyle(surface).backgroundImage !== "none";
 
-    if (canvas && ctx && ready) {
+    if (ctx && ready && (!foliage || settings.petals > 0)) {
       const scale = Math.min(
         slot === "feed" ? 0.5 : light ? 0.7 : 1.5,
         devicePixelRatio,
         (light ? 640 : 1440) / Math.max(width, height),
       );
 
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
       surface.append(canvas);
-    } else canvas?.remove();
+    } else canvas.remove();
 
     sync();
   });
@@ -192,11 +261,13 @@ export function animateGarden(
   size.observe(surface);
 
   return () => {
+    disposed = true;
+    sprite?.model?.dispose();
     visible = false;
     sync();
     observer.disconnect();
     size.disconnect();
-    canvas?.remove();
-    surface.style.translate = "";
+    canvas.remove();
+    delete surface.dataset.guardian;
   };
 }

@@ -1,7 +1,7 @@
+import { lootFilterPanelWidth } from "./components/loots-filters/loot-filter-sections";
 import { LootsList } from "@/features/guild/loots-list/components/loots-list/loots-list";
 import { LootsFiltersSidebar } from "@/features/guild/loots-list/components/loots-filters/loots-filters-sidebar";
 import { LootFiltersRail } from "@/features/guild/loots-list/components/loots-filters/loot-filters-rail";
-import type { LootFilterSectionKey } from "@/features/guild/loots-list/components/loots-filters/loot-filter-sections";
 import { useLootFiltersSidebar } from "@/features/guild/loots-list/components/loots-filters/use-loot-filters-sidebar";
 import { useLootsFilters } from "@/hooks/use-loots-filters";
 import { FiltersButton } from "@/components/filters/filters-button";
@@ -36,9 +36,6 @@ export const LootsListPage: React.FC = () => {
 
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
 
-  const [requestedSection, setRequestedSection] =
-    useState<LootFilterSectionKey>();
-
   const [focusHandoff, setFocusHandoff] = useState<"panel" | "rail">();
   const isMobile = useIsMobile();
   const usesOverlayFilters = !useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
@@ -60,9 +57,7 @@ export const LootsListPage: React.FC = () => {
     setFocusHandoff(undefined);
   }
 
-  const openFilters = (section?: LootFilterSectionKey) => {
-    setRequestedSection(section);
-
+  const openFilters = () => {
     if (usesOverlayFilters) {
       setIsOverlayOpen(true);
 
@@ -74,7 +69,6 @@ export const LootsListPage: React.FC = () => {
   };
 
   const collapseFilters = () => {
-    setRequestedSection(undefined);
     setFocusHandoff("rail");
     setIsFiltersOpen(false);
   };
@@ -99,7 +93,6 @@ export const LootsListPage: React.FC = () => {
               state={filtersState}
               titleAs={SheetTitle}
               hasOverlayCloseButton
-              initialSection={requestedSection}
             />
           </SheetContent>
         </Sheet>
@@ -118,8 +111,8 @@ export const LootsListPage: React.FC = () => {
             data-top-bar-inset
             aria-label={t("loots.filtersPanel.title")}
             className={cn(
-              "flex h-full shrink-0 overflow-hidden border-l border-sidebar-border bg-sidebar transition-[width] duration-300 ease-emphasized motion-reduce:transition-none",
-              isPanelDocked ? "w-[340px]" : "w-14",
+              "flex h-full shrink-0 overflow-hidden border-l border-sidebar-border bg-sidebar",
+              lootFilterPanelWidth(isPanelDocked),
             )}
           >
             {isPanelDocked ? (
@@ -127,7 +120,7 @@ export const LootsListPage: React.FC = () => {
                 <LootsFiltersSidebar
                   state={filtersState}
                   onCollapse={collapseFilters}
-                  initialSection={requestedSection}
+
                   autoFocus={focusHandoff === "panel"}
                 />
               </div>
@@ -146,7 +139,7 @@ export const LootsListPage: React.FC = () => {
       {isMobile && (
         <FiltersButton
           activeFilterCount={filtersState.totalActiveFilterCount}
-          onOpenFilters={() => openFilters()}
+          onOpenFilters={openFilters}
         />
       )}
 

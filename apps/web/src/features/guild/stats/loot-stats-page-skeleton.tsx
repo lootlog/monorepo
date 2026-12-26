@@ -16,10 +16,12 @@ export const LootStatsPageSkeleton = () => {
 
   return (
     <div aria-busy="true">
-      <FilterBar ariaLabel={t("kills.filters.title")}>
+      <FilterBar
+        toolbarMeta={<StatsComputedAt isLoading />}
+        ariaLabel={t("kills.filters.title")}
+      >
         {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
-      <StatsComputedAt isLoading />
       <LootOverviewCards isLoading />
       <LootStatsBreakdown isLoading />
       <StatsSectionColumns fill className="xl:grid-cols-2">

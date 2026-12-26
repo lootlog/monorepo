@@ -64,7 +64,10 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
     <FormItemContext.Provider value={id}>
       <div
         data-slot="form-item"
-        className={cn("grid min-w-0 grid-cols-1 gap-2", className)}
+        className={cn(
+          "grid min-w-0 grid-cols-1 content-start gap-2",
+          className,
+        )}
         {...props}
       />
     </FormItemContext.Provider>

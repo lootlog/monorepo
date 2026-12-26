@@ -17,9 +17,11 @@ export const TimersPageSkeleton = () => {
       <FilterBar
         createAction={
           <>
+            <Skeleton className="size-11 xl:h-10 xl:w-32 rounded-control" />
+            <Skeleton className="size-11 xl:h-10 xl:w-28 rounded-control" />
             <Skeleton
               data-toolbar-create
-              className="h-10 w-32 rounded-control"
+              className="size-11 xl:h-10 xl:w-32 rounded-control"
             />
             {canChooseViewMode && (
               <Skeleton className="h-10 w-20 rounded-control" />
@@ -27,10 +29,7 @@ export const TimersPageSkeleton = () => {
           </>
         }
         search={<InlineSearchFieldSkeleton />}
-      >
-        <Skeleton className="h-10 w-32 rounded-control" />
-        <Skeleton className="h-10 w-28 rounded-control" />
-      </FilterBar>
+      />
       <TimersListSkeleton viewMode={viewMode} />
     </div>
   );

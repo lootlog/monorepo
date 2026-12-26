@@ -98,10 +98,11 @@ export function ReservationSearchDialog({
                 </Button>
               </span>
             </legend>
-            <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+            <div className="flex flex-wrap gap-1.5">
               {durations.map((minutes) => (
                 <Button
                   key={minutes}
+                  className="min-w-0 flex-1 basis-16 tabular-nums"
                   type="button"
                   size="sm"
                   variant={minutes === durationMinutes ? "default" : "outline"}

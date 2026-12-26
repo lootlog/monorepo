@@ -60,16 +60,15 @@ export const HeroSightingRow = ({
         className="size-9 rounded-lg xl:row-start-1"
       />
 
-      <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-col gap-0.5 self-center xl:col-span-1">
+      <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-0.5 self-center xl:col-span-1">
         <HeroSightingHero
           id={titleId}
           hero={sighting.hero}
           world={sighting.world}
           showWorld={showWorld}
         />
-        <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-xs text-muted-foreground">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
           <HeroSightingStatusLabel status={status} />
-          <span aria-hidden="true">·</span>
           {sighting.closedAt === null ? (
             <span className="min-w-0">
               {`${t("heroSightings.lastDetected")} `}
@@ -81,7 +80,7 @@ export const HeroSightingRow = ({
         </span>
       </div>
 
-      <div className="col-span-2 col-start-2 row-start-2 flex min-w-0 flex-col gap-1 xl:col-span-1 xl:col-start-3 xl:row-start-1">
+      <div className="col-start-2 row-start-2 flex min-w-0 flex-col gap-1 xl:col-start-3 xl:row-start-1">
         <p className="flex min-w-0 items-start gap-1.5 text-sm leading-5 font-medium">
           <MapPin
             aria-hidden="true"
@@ -90,43 +89,41 @@ export const HeroSightingRow = ({
           <span className="sr-only">{`${t("heroSightings.map")}: `}</span>
           <span className="min-w-0 break-words">{sighting.mapName}</span>
         </p>
-        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="flex min-w-0 items-center whitespace-pre">
-            <span className="shrink-0">
-              {t(
-                sighting.manual
-                  ? "heroSightings.addedByHandShort"
-                  : "heroSightings.detectedByShort",
-              )}{" "}
-            </span>
-            <MemberIdentity
-              member={detector}
-              fallback={detectorFallback}
-              display="name"
-              nameClassName="text-xs"
-            />
-            {sighting.detectorCharacter && (
-              <span className="min-w-0 truncate pl-1">
-                {`(${sighting.detectorCharacter.name})`}
-              </span>
-            )}
-            {lastSeenByOther && (
-              <>
-                <span className="shrink-0">
-                  {` · ${t("heroSightings.lastSeenByShort")} `}
-                </span>
-                <MemberIdentity
-                  member={{ memberId: sighting.lastSeenBy.memberId }}
-                  fallback={{
-                    name: sighting.lastSeenBy.displayName,
-                    avatarUrl: sighting.lastSeenBy.avatarUrl,
-                  }}
-                  display="name"
-                  nameClassName="text-xs font-normal"
-                />
-              </>
-            )}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+          <span className="shrink-0">
+            {t(
+              sighting.manual
+                ? "heroSightings.addedByHandShort"
+                : "heroSightings.detectedByShort",
+            )}{" "}
           </span>
+          <MemberIdentity
+            member={detector}
+            fallback={detectorFallback}
+            display="name"
+            nameClassName="text-xs"
+          />
+          {sighting.detectorCharacter && (
+            <span className="min-w-0 wrap-anywhere">
+              {`(${sighting.detectorCharacter.name})`}
+            </span>
+          )}
+          {lastSeenByOther && (
+            <>
+              <span className="shrink-0">
+                {`${t("heroSightings.lastSeenByShort")} `}
+              </span>
+              <MemberIdentity
+                member={{ memberId: sighting.lastSeenBy.memberId }}
+                fallback={{
+                  name: sighting.lastSeenBy.displayName,
+                  avatarUrl: sighting.lastSeenBy.avatarUrl,
+                }}
+                display="name"
+                nameClassName="text-xs font-normal"
+              />
+            </>
+          )}
         </span>
       </div>
 
@@ -135,18 +132,24 @@ export const HeroSightingRow = ({
         lastTimer={lastTimer}
         countdownMode={countdownMode}
         removeTimerAfterMs={removeTimerAfterMs}
-        className="col-span-2 col-start-2 row-start-3 flex-row flex-wrap items-baseline gap-x-2 xl:col-span-1 xl:col-start-4 xl:row-start-1 xl:flex-col xl:gap-0.5"
+        className="col-start-2 row-start-3 xl:col-start-4 xl:row-start-1"
       />
 
-      <HeroSightingClaims
-        sighting={sighting}
-        className="col-start-2 row-start-4 self-center xl:col-start-5 xl:row-start-1"
-      />
+      <div className="col-span-2 row-start-4 flex min-w-0 flex-wrap items-center gap-1 xl:col-span-1 xl:col-start-5 xl:row-start-1">
+        <HeroSightingClaims sighting={sighting} />
 
-      <div className="col-start-3 row-start-4 flex items-center justify-end gap-1 self-center xl:col-start-6 xl:row-start-1">
-        <HeroSightingClaimButton sighting={sighting} now={now} timer={timer} />
-        <HeroSightingWithdrawButton sighting={sighting} />
-        <HeroSightingHistoryButton sighting={sighting} onOpen={onOpenHistory} />
+        <div className="ml-auto flex items-center gap-1">
+          <HeroSightingClaimButton
+            sighting={sighting}
+            now={now}
+            timer={timer}
+          />
+          <HeroSightingWithdrawButton sighting={sighting} />
+          <HeroSightingHistoryButton
+            sighting={sighting}
+            onOpen={onOpenHistory}
+          />
+        </div>
       </div>
     </article>
   );

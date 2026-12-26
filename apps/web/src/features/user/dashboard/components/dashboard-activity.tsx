@@ -35,7 +35,6 @@ export function DashboardActivity() {
   const [range] = useState(() => calendarRange(new Date(), 112));
 
   const calendarStyle: CSSProperties & { "--activity-weeks": number } = {
-    containerType: "inline-size",
     "--activity-weeks": Math.ceil((112 + calendarOffset(range.from)) / 7),
   };
 
@@ -57,7 +56,7 @@ export function DashboardActivity() {
         title={t("statistics.activity")}
         tiled
         trailing=<AnimatedToggleGroup
-          size="sm"
+          size="xs"
           label={t("statistics.activity")}
           value={mode}
           onValueChange={setMode}
@@ -69,7 +68,7 @@ export function DashboardActivity() {
       >
         <div
           className={cn(
-            "dashboard-activity-content flex min-h-0 flex-col overflow-y-auto py-4 custom-scrollbar",
+            "dashboard-activity-content flex flex-col py-3",
             LIST_TILE_INSET_CLASS,
           )}
         >

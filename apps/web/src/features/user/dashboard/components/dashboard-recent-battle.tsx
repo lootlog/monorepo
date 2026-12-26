@@ -17,14 +17,13 @@ import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelo
 import { getBattleTeams } from "@/components/battle/utils/battle-result-presentation";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 
-const META_GROUP_CLASS =
-  "relative flex min-h-5 items-center gap-1 pl-3 before:absolute before:left-1 before:content-['·']";
-
 export function DashboardRecentBattle({
   battle,
+  arriving,
   now,
   actions,
 }: {
+  arriving: boolean;
   battle: BattlesListResponseDtoBattlesItem;
   now: number;
   actions: ReactNode;
@@ -44,7 +43,7 @@ export function DashboardRecentBattle({
   return (
     <li
       className={cn(
-        "flex min-w-0 items-stretch",
+        "@container flex min-w-0 items-stretch",
         LIST_TILE_HOVER_CLASS,
         LIST_TILE_RULE_CLASS,
       )}
@@ -52,11 +51,14 @@ export function DashboardRecentBattle({
       <Link
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.id }}
-        className={cn(getListTileLinkClassName(true), "group/tile")}
+        className={cn(getListTileLinkClassName(true, "compact"), "group/tile")}
       >
-        <BattleResultStatus result={getBattleResult(battle)} />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
+        <BattleResultStatus
+          className={arriving ? "battle-result-arrival" : undefined}
+          result={getBattleResult(battle)}
+        />
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5">
+          <div className="flex min-w-0 items-center gap-1.5 @max-[26rem]:col-span-2">
             <span
               className="truncate text-sm font-semibold"
               title={opponentName}
@@ -77,35 +79,34 @@ export function DashboardRecentBattle({
               />
             )}
           </div>
-          <div className="mt-0.5 overflow-hidden text-xs text-muted-foreground">
-            <div className="-ml-3 flex flex-wrap">
-              {userWarrior && (
-                <div className={cn(META_GROUP_CLASS, "max-w-full min-w-0")}>
-                  <span
-                    className="truncate font-medium"
-                    title={userWarrior.name}
-                  >
-                    {userWarrior.name}
-                  </span>
-                  <span className="shrink-0 tabular-nums">
-                    {formatLevel(userWarrior.lvl, userWarrior.prof)}
-                  </span>
-                  {userDuelWarrior && opponentDuelWarrior && (
-                    <BattleDamageTags
-                      warrior={userDuelWarrior}
-                      opposingTeam={[opponentDuelWarrior]}
-                      className="relative z-1"
-                      badgeProps={{ tabIndex: -1 }}
-                    />
-                  )}
-                </div>
-              )}
-              <div className={META_GROUP_CLASS}>{upperFirst(battle.world)}</div>
-              <div className={META_GROUP_CLASS}>
-                <RelativeTime at={battle.createdAt} now={now} />
+          <div className="row-start-2 flex min-h-5 min-w-0 @max-[26rem]:col-span-2 items-center gap-1 text-xs text-muted-foreground">
+            {userWarrior && (
+              <div className="flex min-w-0 items-center gap-1">
+                <span className="truncate font-medium" title={userWarrior.name}>
+                  {userWarrior.name}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  {formatLevel(userWarrior.lvl, userWarrior.prof)}
+                </span>
+                {userDuelWarrior && opponentDuelWarrior && (
+                  <BattleDamageTags
+                    warrior={userDuelWarrior}
+                    opposingTeam={[opponentDuelWarrior]}
+                    className="relative z-1"
+                    badgeProps={{ tabIndex: -1 }}
+                  />
+                )}
               </div>
-            </div>
+            )}
           </div>
+          <span className="col-start-2 row-start-2 text-right text-xs text-muted-foreground @max-[26rem]:col-start-1 @max-[26rem]:row-start-3 @max-[26rem]:text-left">
+            {upperFirst(battle.world)}
+          </span>
+          <RelativeTime
+            className="col-start-2 row-start-1 text-right @max-[26rem]:row-start-3"
+            at={battle.createdAt}
+            now={now}
+          />
         </div>
         <TileChevron />
       </Link>

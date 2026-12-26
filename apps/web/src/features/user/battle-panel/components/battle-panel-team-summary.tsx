@@ -1,4 +1,4 @@
-import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
+import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
 import { formatLevel } from "@lootlog/domain/profession";
 import { PlayerTile } from "@/components/tiles/player-tile";
 import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content";
@@ -56,16 +56,26 @@ export const BattlePanelTeamSummary = ({
     return (
       <div className={cn("flex min-w-0 items-center gap-2", className)}>
         {renderSprite(soloWarrior, false, false)}
-        <div className="flex min-w-0 flex-col gap-0.5 leading-tight">
-          <BattleListWarriorName
-            className="truncate text-sm font-medium"
-            name={soloWarrior.name}
-            warrior={soloWarrior}
-            opponent={opponent}
-          />
-          <span className="truncate text-xs tabular-nums text-muted-foreground">
-            {formatLevel(soloWarrior.lvl, soloWarrior.prof)}
+        <div className="flex min-w-0 flex-col leading-tight">
+          <span
+            className="truncate text-sm font-semibold"
+            title={soloWarrior.name}
+          >
+            {soloWarrior.name}
           </span>
+          <div className="flex min-h-5 flex-wrap items-center gap-x-1.5">
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {formatLevel(soloWarrior.lvl, soloWarrior.prof)}
+            </span>
+            {opponent && (
+              <BattleDamageTags
+                warrior={soloWarrior}
+                opposingTeam={[opponent]}
+                className="relative z-1 max-w-full flex-wrap"
+                badgeProps={{ tabIndex: -1 }}
+              />
+            )}
+          </div>
         </div>
       </div>
     );
@@ -81,7 +91,9 @@ export const BattlePanelTeamSummary = ({
   const hiddenWarriors = orderedTeam.slice(visibleCount);
 
   return (
-    <div className={cn("flex min-w-0 items-center gap-1", className)}>
+    <div
+      className={cn("flex min-w-0 flex-wrap items-center gap-0.5", className)}
+    >
       <span className="sr-only">{formatBattleTeamNames(orderedTeam)}</span>
       {visibleWarriors.map((warrior) =>
         renderSprite(warrior, isUserWarrior(warrior), true),

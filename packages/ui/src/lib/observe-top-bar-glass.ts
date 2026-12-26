@@ -1,6 +1,9 @@
+import { observeScrollAreaInset } from "./observe-scroll-area-inset";
+
 export const observeTopBarGlass = (bar: HTMLElement | null) => {
   if (!bar || typeof IntersectionObserver === "undefined") return;
 
+  const stopTrackingHeader = observeScrollAreaInset(bar);
   const pinnedTop = Number.parseFloat(getComputedStyle(bar).top) || 0;
 
   const observer = new IntersectionObserver(
@@ -17,5 +20,8 @@ export const observeTopBarGlass = (bar: HTMLElement | null) => {
 
   observer.observe(bar);
 
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    stopTrackingHeader?.();
+  };
 };

@@ -5,7 +5,18 @@ const Percentage = Schema.Int.check(
   Schema.isLessThanOrEqualTo(100),
 );
 
+export const SAKURA_TIMES_OF_DAY = [
+  "moonlight",
+  "dawn",
+  "spring",
+  "golden-hour",
+  "twilight",
+  "auto",
+] as const;
+
 const SakuraSettingsSchema = Schema.Struct({
+  timeOfDay: Schema.optionalKey(Schema.Literals(SAKURA_TIMES_OF_DAY)),
+  rain: Schema.optionalKey(Schema.Boolean),
   variant: Schema.Literals(["classic", "immersive"]),
   intensity: Percentage,
   animated: Schema.Boolean,
@@ -21,7 +32,9 @@ const SakuraSettingsSchema = Schema.Struct({
 
 export type SakuraSettings = typeof SakuraSettingsSchema.Type;
 
-export const DEFAULT_SAKURA_SETTINGS: SakuraSettings = {
+export const DEFAULT_SAKURA_SETTINGS: Required<SakuraSettings> = {
+  timeOfDay: "moonlight",
+  rain: false,
   variant: "classic",
   intensity: 70,
   animated: true,

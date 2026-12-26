@@ -1,3 +1,4 @@
+import { filterRankedMembers } from "./utils/filter-ranked-members";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
@@ -32,27 +33,17 @@ export const useStatsRankingModel = () => {
     resetFilters,
   } = useStatsSettings();
 
-  const searchQuery = settings.search;
-
   const killStatsParams = buildGuildKillStatsParams(settings);
 
-  const { data, isLoading } = useGetGuildKillStats(
-    { guildId },
-    killStatsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const query = useGetGuildKillStats({ guildId }, killStatsParams, {
+    query: {
+      enabled: Boolean(guildId),
     },
-  );
+  });
 
-  const memberRanking = data?.memberRanking ?? [];
+  const memberRanking = query.data?.memberRanking ?? [];
 
-  const filteredRanking = searchQuery
-    ? memberRanking.filter((member) =>
-        member.member.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : memberRanking;
+  const filteredRanking = filterRankedMembers(memberRanking, settings.search);
 
   const total = filteredRanking.length;
 
@@ -86,7 +77,7 @@ export const useStatsRankingModel = () => {
     handleMinLvlChange: setMinLvl,
     handleMaxLvlChange: setMaxLvl,
     handlePeriodChange: setPeriod,
-    isLoading,
+    query,
     paginatedData,
     hasActiveFilters,
     cursor,

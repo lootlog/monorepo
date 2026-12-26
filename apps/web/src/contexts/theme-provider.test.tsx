@@ -272,6 +272,48 @@ it("waits for account access, preserves the fallback across a save and restores 
   expect(result.current.theme).toBe("rias");
 });
 
+it("hides the garden offline and waits for fresh permission on reconnect", async () => {
+  const network = vi.spyOn(navigator, "onLine", "get");
+
+  const setOnline = (online: boolean) =>
+    act(async () => {
+      network.mockReturnValue(online);
+      window.dispatchEvent(new Event(online ? "online" : "offline"));
+    });
+
+  const granted = {
+    userId: "user-1",
+    interactiveTheme: { active: true, settings: null },
+  };
+
+  let confirm: (reply: Response) => void;
+
+  const confirmation = new Promise<Response>((resolve) => {
+    confirm = resolve;
+  });
+
+  let response = Promise.resolve(Response.json(granted));
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: () => response,
+      },
+    }),
+  );
+  const { result } = setup({ gallery: true, userThemes: [], theme: "rias" });
+  await waitFor(() => expect(result.current.garden).toBeDefined());
+  await setOnline(false);
+  expect(result.current.interactiveTheme).toBeUndefined();
+  expect(result.current.theme).toBe("rias");
+  response = confirmation;
+  await setOnline(true);
+  expect(result.current.garden).toBeUndefined();
+  expect(result.current.interactiveTheme).toBeUndefined();
+  await act(async () => confirm(Response.json(granted)));
+  await waitFor(() => expect(result.current.garden).toBeDefined());
+});
+
 it("never displays a previous account's garden after logout or a session change", async () => {
   onTestFinished(
     configureApiClients({

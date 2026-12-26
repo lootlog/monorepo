@@ -1,3 +1,4 @@
+import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
 import { LIST_BAND_HEADING_CLASS } from "@lootlog/ui/lib/list-tile";
 import { buildBattleLogVisibleText } from "../lib/battle-log-visible-text";
@@ -57,6 +58,19 @@ export const BattleLog: FC<BattleLogProps> = ({
   const deferredQuery = useDeferredValue(searchQuery);
   const [activeSearchMatchIndex, setActiveSearchMatchIndex] = useState(-1);
   const toolbarRef = useRef<HTMLDivElement>(null);
+
+  const attachToolbar = (element: HTMLDivElement | null) => {
+    toolbarRef.current = element;
+
+    if (!element) return;
+
+    const stop = observeScrollAreaInset(element);
+
+    return () => {
+      stop?.();
+      toolbarRef.current = null;
+    };
+  };
 
   const { events } = rawBattle;
 
@@ -183,7 +197,7 @@ export const BattleLog: FC<BattleLogProps> = ({
         </ListGroupHeading>
       )}
       <BattleLogSearchToolbar
-        ref={toolbarRef}
+        ref={attachToolbar}
         query={searchQuery}
         currentIndex={currentMatchIndex}
         totalMatches={searchMatchTurns.length}

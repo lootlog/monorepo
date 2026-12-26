@@ -115,7 +115,10 @@ export class UserThemesData extends Context.Service<
                     .update(userSettingsTable)
                     .set({
                       interactiveThemeActive: change.active,
-                      interactiveThemeSettings: change.settings,
+                      interactiveThemeSettings:
+                        change.settings === null
+                          ? null
+                          : sql`coalesce(${interactiveFields.settings}, '{}'::jsonb) || ${sql.param(change.settings, interactiveFields.settings)}::jsonb`,
                       updatedAt: yield* now,
                     })
                     .where(granted(userId))

@@ -10,7 +10,8 @@ export function useRankingScope(event: EventOverviewResponseDto | undefined) {
   const [selectedPeriod, setPeriod] = useState<EventRankingPeriod>();
   const [offset, setOffset] = useState(0);
 
-  const period = selectedPeriod ?? event?.rankingPeriod ?? "LIFETIME";
+  const defaultPeriod = event?.rankingPeriod ?? "LIFETIME";
+  const period = selectedPeriod ?? defaultPeriod;
   const now = useMinuteTimestamp();
 
   const bounds = eventRankingPeriod(period, now, event?.endsAt, offset);
@@ -22,5 +23,13 @@ export function useRankingScope(event: EventOverviewResponseDto | undefined) {
       ? eventRankingPeriod(period, now, event.endsAt, offset - 1)
       : undefined;
 
-  return { period, setPeriod, offset, setOffset, bounds, previous };
+  return {
+    defaultPeriod,
+    period,
+    setPeriod,
+    offset,
+    setOffset,
+    bounds,
+    previous,
+  };
 }

@@ -1,3 +1,4 @@
+import { NotificationTriggerIcon } from "./notification-trigger-icon";
 import { ROUTES } from "@/config/routes";
 import {
   getListTileLinkClassName,
@@ -60,12 +61,16 @@ export const NotificationRuleRow = ({
   return (
     <div data-list-tile className={LIST_TILE_RULE_CLASS}>
       <div className={cn("flex items-center", LIST_TILE_HOVER_CLASS)}>
-        <Link to={editLink} className={getListTileLinkClassName(true)}>
+        <Link
+          to={editLink}
+          className={cn(getListTileLinkClassName(true), "items-start")}
+        >
+          <NotificationTriggerIcon type={rule.triggerType} />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex min-w-0 items-center gap-2">
               <span
                 className={cn(
-                  "min-w-0 truncate text-sm font-semibold",
+                  "min-w-0 wrap-anywhere text-sm font-semibold",
                   !rule.enabled && "text-muted-foreground",
                 )}
               >
@@ -77,7 +82,7 @@ export const NotificationRuleRow = ({
                 </Badge>
               )}
             </span>
-            <span className={LIST_TILE_DESCRIPTION_CLASS}>
+            <span className={cn(LIST_TILE_DESCRIPTION_CLASS, "text-pretty")}>
               {viewModel.summary.join(" · ")}
             </span>
             <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
@@ -100,26 +105,26 @@ export const NotificationRuleRow = ({
                 <span className="sr-only">
                   {t("settings.notifications.sections.targets")}:{" "}
                 </span>
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 wrap-anywhere">
                   {targetLabels.join(", ")}
                 </span>
               </span>
               {lastJob && <NotificationLastDelivery job={lastJob} />}
             </span>
-          </span>
-          {nextJob && (
-            <span className="flex max-w-2/5 shrink-0 flex-col items-end gap-0.5 text-right wrap-anywhere">
-              <span className="text-xs text-muted-foreground">
-                {t("settings.notifications.rows.nextDelivery")}
-              </span>
-              <NotificationJobCountdown scheduledFor={nextJob.scheduledFor} />
-              {nextJob.blockedReason && (
-                <span className="text-xs text-signal-timer">
-                  {getJobErrorMessage(nextJob.blockedReason, t)}
+            {nextJob && (
+              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
+                <span className="text-xs text-muted-foreground">
+                  {t("settings.notifications.rows.nextDelivery")}
                 </span>
-              )}
-            </span>
-          )}
+                <NotificationJobCountdown scheduledFor={nextJob.scheduledFor} />
+                {nextJob.blockedReason && (
+                  <span className="text-xs text-signal-timer">
+                    {getJobErrorMessage(nextJob.blockedReason, t)}
+                  </span>
+                )}
+              </span>
+            )}
+          </span>
         </Link>
         <div className={LIST_TILE_ACTIONS_CLASS}>
           <NotificationRuleMenu

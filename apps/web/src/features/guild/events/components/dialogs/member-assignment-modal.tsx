@@ -1,3 +1,4 @@
+import { Badge } from "@lootlog/ui/components/badge";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,7 @@ import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import {
   AlertTriangle,
   CircleAlert,
+  UserCheck,
   Search,
   UserPlus,
   Users,
@@ -128,9 +130,10 @@ export const MemberAssignmentModal = ({
             {assignedMembers.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 {assignedMembers.map((member) => (
-                  <div
+                  <Badge
                     key={member.id}
-                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-signal-ready/20 bg-signal-ready/10 py-0.5 pr-0.5 pl-1"
+                    variant="ready"
+                    className="max-w-full min-w-0 gap-1.5 pr-0.5 pl-1 text-foreground"
                   >
                     <MemberIdentity
                       member={{ memberId: member.id }}
@@ -160,7 +163,7 @@ export const MemberAssignmentModal = ({
                       title={t("events.maps.unassign")}
                       onClick={() => handleUnassign(member.id)}
                     />
-                  </div>
+                  </Badge>
                 ))}
               </div>
             ) : (
@@ -267,9 +270,14 @@ export const MemberAssignmentModal = ({
                           nameClassName="text-sm font-medium"
                         />
                         {isAssigned ? (
-                          <span className="shrink-0 rounded-full bg-signal-ready/10 px-2 py-0.5 text-xs font-medium text-signal-ready">
+                          <Badge
+                            variant="ready"
+                            size="sm"
+                            icon={UserCheck}
+                            className="shrink-0"
+                          >
                             {t("events.maps.alreadyAssigned")}
-                          </span>
+                          </Badge>
                         ) : isPending ? (
                           <Spinner className="size-4 text-muted-foreground" />
                         ) : (

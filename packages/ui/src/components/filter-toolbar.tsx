@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
+import { refreshScrollAreaInsets } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { observeTopBarGlass } from "@lootlog/ui/lib/observe-top-bar-glass";
 import {
   LIST_TILE_INSET_CLASS,
@@ -25,11 +26,14 @@ const publishFilterBarHeight = (bar: HTMLDivElement) => {
 
   if (!container) return;
 
-  const measure = () =>
+  const measure = () => {
     container.style.setProperty(
       FILTER_BAR_HEIGHT_PROPERTY,
       `${bar.getBoundingClientRect().height}px`,
     );
+
+    refreshScrollAreaInsets(bar);
+  };
 
   const observer = new ResizeObserver(measure);
 
@@ -85,7 +89,7 @@ export const FilterToolbar = ({
           aria-label={ariaLabel}
           data-inline-search-bar
           className={cn(
-            "flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-[var(--filter-bar-padding-y,0.5rem)] transition-colors motion-reduce:transition-none",
+            "relative flex min-h-[var(--filter-bar-min-height,3rem)] flex-wrap items-center gap-x-4 gap-y-2 py-[var(--filter-bar-padding-y,0.5rem)] transition-colors motion-reduce:transition-none",
             mobileLayout
               ? "gap-x-2 gap-y-0.5"
               : "has-[[data-slot=inline-search]_input:focus-visible]:border-primary",

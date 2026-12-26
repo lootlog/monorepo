@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { Progress } from "@lootlog/ui/components/progress";
 import { Crown, Flame } from "lucide-react";
 
 type BingoTileProgressProps = {
@@ -29,14 +29,11 @@ export const BingoTileProgress = ({
         </span>
       ) : null}
     </div>
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-      <div
-        className={cn(
-          "h-full rounded-full transition-all",
-          isCompleted ? "bg-signal-ready" : "bg-primary",
-        )}
-        style={{ width: `${fillWidth}%` }}
-      />
-    </div>
+    <Progress
+      aria-hidden="true"
+      className="[&_[data-slot=progress-track]]:h-1.5"
+      variant={isCompleted ? "ready" : "default"}
+      value={fillWidth}
+    />
   </div>
 );

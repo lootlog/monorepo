@@ -1,3 +1,4 @@
+import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import { EventListDelete } from "./event-list-delete";
 import { EventCardMetrics } from "./event-card-metrics";
 import { TileChevron } from "@/components/common/tile-chevron";
@@ -7,6 +8,7 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
+  LIST_TILE_INSET_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { Badge } from "@lootlog/ui/components/badge";
@@ -66,14 +68,26 @@ export const EventListCard = ({
   const pinActionLabel = pinAction && t(pinAction);
 
   const showStats = isEventActive || pinned;
+  const targets = event.heroNpcs.slice(0, 3);
+  const remaining = event.heroNpcs.length - targets.length;
 
   return (
-    <div data-list-tile className={LIST_TILE_RULE_CLASS}>
-      <div className={cn("flex items-center", LIST_TILE_HOVER_CLASS)}>
+    <div
+      data-list-tile
+      className={cn(
+        LIST_TILE_RULE_CLASS,
+        LIST_TILE_HOVER_CLASS,
+        "@container/event relative group/tile",
+      )}
+    >
+      <div className="flex items-center">
         <Link
           to="/$guildId/events/$eventId"
           params={{ guildId: guildId ?? "", eventId: event.id }}
-          className={cn(getListTileLinkClassName(true), "group/tile")}
+          className={cn(
+            getListTileLinkClassName(Boolean(pinActionLabel || canDeleteEvent)),
+            "after:absolute after:inset-0",
+          )}
         >
           <div
             className={cn(
@@ -91,7 +105,7 @@ export const EventListCard = ({
 
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 className="min-w-0 wrap-anywhere text-sm font-semibold">
+              <h3 className="min-w-0 wrap-anywhere text-base font-semibold">
                 {event.name}
               </h3>
               <Badge variant={eventStatusVariant} size="sm">
@@ -113,14 +127,13 @@ export const EventListCard = ({
                 )}
               </MetaItem>
             </div>
-            {showStats && <EventCardMetrics event={event} />}
           </div>
 
           <TileChevron />
         </Link>
 
         {(pinActionLabel || canDeleteEvent) && (
-          <div className={LIST_TILE_ACTIONS_CLASS}>
+          <div className={cn(LIST_TILE_ACTIONS_CLASS, "relative")}>
             {isEventActive && (
               <Button
                 nativeButton={false}
@@ -132,6 +145,7 @@ export const EventListCard = ({
                     params={{ guildId: guildId ?? "", eventId: event.id }}
                   />
                 }
+                title={t("events.tabs.guard")}
                 aria-label={t("events.list.guard", { name: event.name })}
               >
                 <Shield className="size-4" />
@@ -168,6 +182,36 @@ export const EventListCard = ({
           </div>
         )}
       </div>
+      {showStats && (
+        <div
+          className={cn(
+            "pointer-events-none space-y-2 pb-3",
+            LIST_TILE_INSET_CLASS,
+          )}
+        >
+          {targets.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {targets.map((hero) => (
+                <span
+                  key={hero.id}
+                  className="flex min-w-0 items-center gap-1.5 text-xs font-medium"
+                >
+                  {hero.npcIcon && (
+                    <NpcSearchTile icon={hero.npcIcon} className="max-h-8" />
+                  )}
+                  <span className="wrap-anywhere">{hero.npcName}</span>
+                </span>
+              ))}
+              {remaining > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  +{remaining}
+                </span>
+              )}
+            </div>
+          )}
+          <EventCardMetrics event={event} />
+        </div>
+      )}
     </div>
   );
 };

@@ -16,7 +16,11 @@ import { useTranslation } from "react-i18next";
 
 const Garden = lazy(() => import("@/themes/sakura/garden"));
 
-export const GardenPreview = ({ settings }: { settings: SakuraSettings }) => {
+export const GardenPreview = ({
+  settings,
+}: {
+  settings: Required<SakuraSettings>;
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -34,7 +38,9 @@ export const GardenPreview = ({ settings }: { settings: SakuraSettings }) => {
         className="sakura-preview h-dvh max-h-none max-w-none place-items-center overflow-hidden rounded-none border-0 sm:max-w-none"
       >
         <DialogTitle className="sr-only">
-          {t("settings.appearance.garden.title")}
+          {t("settings.appearance.garden.title", {
+            time: t(`settings.appearance.garden.times.${settings.timeOfDay}`),
+          })}
         </DialogTitle>
         <AppErrorBoundary
           fallback={() => (

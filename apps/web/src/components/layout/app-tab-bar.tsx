@@ -32,7 +32,7 @@ export const AppTabBar = ({ items, badges }: AppTabBarProps) => {
           icon: icons[section.id],
           active: section.active,
           badge: badges?.[section.id],
-          render: <Link to={section.href} />,
+          render: <Link to={section.href} activeOptions={{ exact: true }} />,
         })),
         {
           id: "menu",

@@ -1,3 +1,4 @@
+import type { BattleTagActions } from "../../components/battle-tags";
 import { BattlesCardList } from "./battles-card-list";
 import {
   FILTERED_TABLE_HEADER_CLASS,
@@ -29,7 +30,7 @@ import { BattlesTableEmpty } from "./battles-table-empty";
 import { BattlesTableSkeletonBody } from "./battles-table-skeleton-body";
 import { useBattleTableColumns } from "./use-battle-table-columns";
 
-type BattlesTableProps = {
+type BattlesTableProps = BattleTagActions & {
   activeFilterChips?: FilterChip[];
   battles: BattleListItem[];
   clearFiltersLabel?: string;
@@ -39,9 +40,6 @@ type BattlesTableProps = {
   isLoading?: boolean;
   isRefreshing?: boolean;
   onClearFilters?: () => void;
-  onMatchmakingClick?: () => void;
-  onPhClick?: () => void;
-  onWorldClick?: (world: string) => void;
   selectionLimit?: number;
   pagination?: {
     hasNext: boolean;
@@ -217,6 +215,7 @@ export const BattlesTable = ({
           />
         ) : !usesTable ? (
           <BattlesCardList
+            tagActions={{ onWorldClick, onPhClick, onMatchmakingClick }}
             battles={battles}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
@@ -228,7 +227,7 @@ export const BattlesTable = ({
         ) : (
           <Table
             aria-busy={isLoading || isRefreshing}
-            className="battle-panel-battles-table min-w-[960px] table-auto border-b"
+            className="battle-panel-battles-table table-fixed border-b"
           >
             <TanStackTableHeader
               table={table}
@@ -256,7 +255,7 @@ export const BattlesTable = ({
                     "h-14 border-b border-border hover:bg-muted/40",
                     isRefreshing && "opacity-60",
                     selectedBattleIds.has(row.original.id) &&
-                      "ring-2 ring-inset ring-primary/45",
+                      "bg-primary/10 hover:bg-primary/15",
                   )
                 }
                 getCellClassName={(cell) =>

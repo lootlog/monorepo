@@ -164,6 +164,23 @@ describe("API RPC boundary", () => {
     expect(await limits()).toEqual(omit(USER_PLANS.free, ["characterAuras"]));
   });
 
+  it("does not record a phantom revocation for an account without a Premium grant", async () => {
+    const target = { userId: "user-without-preferences" };
+
+    const state = await callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
+      Effect.andThen(
+        client.setUserPremium({
+          ...target,
+          operatorUserId: "operator-1",
+          granted: false,
+        }),
+        client.getUserPremium(target),
+      ),
+    );
+
+    expect(state).toEqual({ granted: false, history: [] });
+  });
+
   it("restricts interactive themes to audited, independent grants and retains private settings after revocation", async () => {
     const path = "/users/@me/interactive-theme";
     const target = { userId: caller.userId };
@@ -174,7 +191,13 @@ describe("API RPC boundary", () => {
         client.setUserPremium({ ...grant, granted }),
       );
 
-    const settings = { ...DEFAULT_SAKURA_SETTINGS, petals: 12 };
+    const settings = {
+      ...DEFAULT_SAKURA_SETTINGS,
+      petals: 12,
+      timeOfDay: "golden-hour",
+      rain: true,
+    };
+
     const selection = { active: true, settings };
 
     const save = (patch: Record<string, Schema.Json> = {}) =>
@@ -228,8 +251,18 @@ describe("API RPC boundary", () => {
     expect((await save({ settings: { ...settings, fps: 120 } })).status).toBe(
       400,
     );
+    expect(
+      (await save({ settings: { ...settings, timeOfDay: "noon" } })).status,
+    ).toBe(400);
+    expect(
+      (await save({ settings: { ...settings, rain: "yes" } })).status,
+    ).toBe(400);
     expect((await save({ userId: "stranger" })).status).toBe(404);
-    expect((await save()).status).toBe(200);
+    expect((await save({ settings: { ...settings, petals: 40 } })).status).toBe(
+      200,
+    );
+    const legacy = omit(settings, ["timeOfDay", "rain"]);
+    expect((await save({ settings: legacy })).status).toBe(200);
     await setPremium(true);
     const selected = await request(path);
     expect(selected.headers.get("cache-control")).toContain("no-store");

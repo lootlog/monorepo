@@ -1,14 +1,11 @@
+import { useFilteredListSurface } from "@/components/common/use-filtered-list-surface";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
-import { FilterOptionCount } from "@/components/common/filter-option-count";
-import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { SettingsListError } from "@/components/common/settings-list-error";
 import type { NotificationJobsResponseDto } from "@lootlog/client/main";
-import { groupBy } from "es-toolkit";
-import { CircleDot, History, SearchX } from "lucide-react";
+import { History, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NotificationHistoryRow } from "./notification-history-row";
@@ -16,9 +13,9 @@ import { NotificationJobDetailDialog } from "./notification-job-detail-dialog";
 import { NotificationTileSkeleton } from "../notification-tile-skeleton";
 import {
   getJobStatusLabel,
+  getJobKindLabel,
   getNotificationTriggerTranslationKey,
 } from "../utils/notification-settings.utils";
-import { normalizeSearchText } from "@lootlog/domain/text-fold";
 
 type Job = NotificationJobsResponseDto["history"][number];
 
@@ -38,37 +35,26 @@ export const NotificationHistoryList = ({
   onRetry,
 }: NotificationHistoryListProps) => {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const normalizedSearch = normalizeSearchText(search);
 
-  const getJobName = (job: Job) =>
-    job.rule.name ??
-    t(getNotificationTriggerTranslationKey(job.rule.triggerType));
-
-  const nameMatches = historyJobs.filter((job) =>
-    normalizeSearchText(getJobName(job)).includes(normalizedSearch),
-  );
-
-  const statusGroups = Object.entries(
-    groupBy(nameMatches, (job) => job.status),
-  );
-
-  const activeStatuses = selectedStatuses.filter((status) =>
-    statusGroups.some(([groupStatus]) => groupStatus === status),
-  );
-
-  const activeStatusSet = new Set(activeStatuses);
-
-  const visibleJobs = nameMatches.filter(
-    (job) => activeStatusSet.size === 0 || activeStatusSet.has(job.status),
-  );
-
-  const clearFilters = () => {
-    setSearch("");
-    setSelectedStatuses([]);
-  };
+  const {
+    visible: visibleJobs,
+    clear: clearFilters,
+    surface,
+  } = useFilteredListSurface({
+    items: historyJobs,
+    searchLabel: t("settings.notifications.historyFilterPlaceholder"),
+    searchText: (job) =>
+      [
+        job.rule.name,
+        t(getNotificationTriggerTranslationKey(job.rule.triggerType)),
+        getJobKindLabel(job.jobKind, t),
+      ].join(" "),
+    group: (job) => job.status,
+    describe: (status) => getJobStatusLabel(status, t),
+    filterLabel: t("settings.notifications.historyStatusesLabel"),
+  });
 
   const renderContent = () => {
     if (isError) {
@@ -125,57 +111,8 @@ export const NotificationHistoryList = ({
   return (
     <>
       <ResultsSurface
-        search={
-          <KillStatsSearch
-            value={search}
-            placeholder={t("settings.notifications.historyFilterPlaceholder")}
-            onChange={setSearch}
-          />
-        }
-        filters={
-          statusGroups.length > 1 && (
-            <FilterPopover
-              options={statusGroups.map(([status, jobs]) => ({
-                value: status,
-                label: getJobStatusLabel(status, t),
-                render: () => (
-                  <FilterOptionCount
-                    label={getJobStatusLabel(status, t)}
-                    count={jobs.length}
-                  />
-                ),
-              }))}
-              value={activeStatuses}
-              onValueChange={(status) =>
-                setSelectedStatuses(
-                  activeStatuses.includes(status)
-                    ? activeStatuses.filter((selected) => selected !== status)
-                    : [...activeStatuses, status],
-                )
-              }
-              placeholder={t("settings.notifications.historyStatusesLabel")}
-              icon={CircleDot}
-              multiSelect
-              showSearch={false}
-              renderTriggerLabel={(count) =>
-                count > 0
-                  ? t("common.filters.selectedCount", { count })
-                  : t("settings.notifications.historyStatusesLabel")
-              }
-            />
-          )
-        }
+        {...surface}
         filtersLabel={t("settings.notifications.historyFilterLabel")}
-        chips={activeStatuses.map((status) => ({
-          id: status,
-          label: getJobStatusLabel(status, t),
-          onRemove: () =>
-            setSelectedStatuses(
-              activeStatuses.filter((selected) => selected !== status),
-            ),
-        }))}
-        clearFiltersLabel={t("common.actions.clearFilters")}
-        onClearFilters={clearFilters}
       >
         {renderContent()}
       </ResultsSurface>

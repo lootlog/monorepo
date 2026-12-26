@@ -1,5 +1,4 @@
 /* oxlint-disable react-doctor/jsx-no-constructed-context-values -- Vite React Compiler output caches this provider value and its callbacks by their actual dependencies; verified through the running Vite module transform. */
-import { DEFAULT_SAKURA_SETTINGS } from "@lootlog/schema/interactive-theme";
 import { useInteractiveTheme } from "@/hooks/api/user/use-interactive-theme";
 import { useGardenPalette } from "@/themes/sakura/use-garden-palette";
 import type { useWorkspaceLayout } from "@/themes/use-workspace-layout";
@@ -82,7 +81,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children, layout }) => {
 
   const garden =
     interactiveTheme?.active && !preview && !updatePreferences.isPending
-      ? (interactiveTheme.settings ?? DEFAULT_SAKURA_SETTINGS)
+      ? interactiveTheme.settings
       : undefined;
 
   const look = garden

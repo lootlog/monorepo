@@ -7,7 +7,10 @@ import { ItemStatDiffValue } from "@lootlog/ui/components/item-stat-diff-value";
 import { ItemStatLine } from "@lootlog/ui/components/item-stat-line";
 import { ItemStatLostSection } from "@lootlog/ui/components/item-stat-lost-section";
 import { diffItemStats } from "@lootlog/ui/lib/item-stat-diff";
-import { ITEM_RARITY_STYLES } from "@lootlog/ui/lib/item-rarity-colors";
+import {
+  ITEM_RARITY_STYLES,
+  ITEM_TOOLTIP_FRAME_CLASS,
+} from "@lootlog/ui/lib/item-rarity-colors";
 import { useSharedTooltip } from "@lootlog/ui/components/shared-tooltip-provider";
 import {
   Tooltip,
@@ -57,9 +60,6 @@ export type ItemTileProps = {
   shareNickname?: string;
 };
 
-const TOOLTIP_FRAME_CLASS_NAME =
-  "w-80 overflow-hidden rounded-xl border-[color-mix(in_oklab,var(--item-rarity)_40%,var(--border))] bg-popover/95 text-left text-wrap backdrop-blur-md";
-
 // oxlint-disable-next-line react-doctor/control-has-associated-label -- Base UI merges this element into the tooltip trigger, which supplies the tile image and its accessible name
 const DEFAULT_RENDER = <button type="button" />;
 
@@ -84,8 +84,8 @@ export const ItemTile: FC<ItemTileProps> = ({
   const tooltipBorderClassName = comparison
     ? "w-fit border-0 bg-transparent p-0 text-left text-wrap"
     : cn(
-        TOOLTIP_FRAME_CLASS_NAME,
-        "p-0",
+        ITEM_TOOLTIP_FRAME_CLASS,
+        "overflow-hidden",
         ITEM_RARITY_STYLES[normalizedRarity].accent,
       );
 
@@ -144,8 +144,8 @@ export const ItemTile: FC<ItemTileProps> = ({
     <div className="flex flex-col items-start gap-2 sm:flex-row">
       <div
         className={cn(
-          TOOLTIP_FRAME_CLASS_NAME,
-          "border",
+          ITEM_TOOLTIP_FRAME_CLASS,
+          "overflow-hidden border",
           ITEM_RARITY_STYLES[normalizedRarity].accent,
         )}
       >
@@ -153,8 +153,8 @@ export const ItemTile: FC<ItemTileProps> = ({
       </div>
       <div
         className={cn(
-          TOOLTIP_FRAME_CLASS_NAME,
-          "border",
+          ITEM_TOOLTIP_FRAME_CLASS,
+          "overflow-hidden border",
           ITEM_RARITY_STYLES[comparedRarity].accent,
         )}
       >

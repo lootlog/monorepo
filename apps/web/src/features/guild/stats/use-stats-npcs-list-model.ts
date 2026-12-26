@@ -50,13 +50,13 @@ export const useStatsNpcsListModel = () => {
     period: settings.period,
   });
 
-  const { data, isLoading } = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
+  const query = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
     query: {
       enabled: Boolean(guildId),
     },
   });
 
-  const topNpcs = data?.topNpcs ?? [];
+  const topNpcs = query.data?.topNpcs ?? [];
 
   const total = topNpcs.length;
   const isCapped = total >= GUILD_TOP_NPCS_LIST_LIMIT;
@@ -91,7 +91,7 @@ export const useStatsNpcsListModel = () => {
     handleMinLvlChange: setMinLvl,
     handleMaxLvlChange: setMaxLvl,
     handlePeriodChange: setPeriod,
-    isLoading,
+    query,
     paginatedData,
     hasActiveFilters,
     handleRowClick,

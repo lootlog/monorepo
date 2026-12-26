@@ -37,7 +37,7 @@ export const ReservationSearchResults = ({
         <>
           <p>{t("reservations.schedule.nearestFreeSlot.error")}</p>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => void availability.refetch()}
           >
@@ -50,18 +50,18 @@ export const ReservationSearchResults = ({
         </p>
       ) : (
         <>
-          <h3 className="font-medium">
+          <h3 className="border-t border-border pt-3 font-medium">
             {t("reservations.schedule.nearestFreeSlot.results")}
           </h3>
           {results.map((range) => (
             <Button
               key={range.startsAt.getTime()}
               type="button"
-              variant="outline"
+              variant="ghost"
               className="h-auto w-full justify-between py-2 text-left whitespace-normal"
               onClick={() => onSelect(range)}
             >
-              <span className="flex flex-col gap-0.5">
+              <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                 <span>
                   {upperFirst(
                     timestampToDate(range.startsAt, "weekdayDayMonthLong"),

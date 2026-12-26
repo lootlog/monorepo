@@ -22,7 +22,7 @@ export function LootStatsBreakdown({
   isLoading,
 }: LootStatsBreakdownProps) {
   return (
-    <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
+    <StatsSectionColumns className="xl:grid-cols-[minmax(0,3fr)_minmax(24rem,2fr)]">
       <Suspense fallback={<LootTimelineChartSkeleton />}>
         <LootTimelineChart
           data={data?.timeline}

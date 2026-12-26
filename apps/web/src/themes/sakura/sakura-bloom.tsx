@@ -5,7 +5,7 @@ export function SakuraBloom() {
   return (
     <span
       aria-hidden="true"
-      className="sakura-bloom relative grid h-20 w-40 place-items-center text-primary"
+      className="sakura-bloom relative mx-auto grid h-24 w-48 place-items-center text-primary"
     >
       <svg
         className="absolute inset-0 size-full"
@@ -27,6 +27,7 @@ export function SakuraBloom() {
         />
       </svg>
       <SakuraSpinner className="sakura-flower absolute size-12" />
+      <SakuraSpinner orbit className="sakura-orbit absolute size-20" />
       <LootlogMark className="sakura-mark absolute size-12" />
     </span>
   );

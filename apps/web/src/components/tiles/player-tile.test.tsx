@@ -9,6 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LootPlayerTile } from "./loot-player-tile";
 import { PlayerTile } from "./player-tile";
 
 await initializeTestTranslations();
@@ -66,29 +67,53 @@ describe("PlayerTile", () => {
     });
   });
 
-  it("runs the loot action from the popover and closes it", async () => {
+  const renderLootPlayer = () => {
     const onShowLoots = vi.fn();
-
-    render(<PlayerTile player={player} onShowLoots={onShowLoots} />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "loots.list.playerActions.label" }),
+    render(
+      <LootPlayerTile
+        player={{ ...player, accountId: 123, characterId: 456 }}
+        world="tempest"
+        onShowLoots={onShowLoots}
+      />,
     );
 
-    const showLootsAction = await screen.findByRole("button", {
-      name: "loots.list.playerActions.showLoots",
+    const trigger = screen.getByRole("button", {
+      name: "loots.list.playerActions.label",
     });
 
-    fireEvent.click(showLootsAction);
+    return { trigger, onShowLoots };
+  };
 
+  const filter = { name: "loots.list.playerActions.showLoots" };
+
+  it("pins details on primary click and filters only from the context menu", async () => {
+    const { trigger, onShowLoots } = renderLootPlayer();
+    fireEvent.pointerDown(trigger, { pointerType: "mouse" });
+    fireEvent.mouseDown(trigger, { button: 0 });
+    fireEvent.mouseUp(trigger, { button: 0 });
+    fireEvent.click(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(menu.textContent).toContain(player.name);
+    expect(screen.queryByRole("menuitem", filter)).toBeNull();
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    fireEvent.contextMenu(trigger);
+    fireEvent.click(await screen.findByRole("menuitem", filter));
     expect(onShowLoots).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
 
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("button", {
-          name: "loots.list.playerActions.showLoots",
-        }),
-      ).toBeNull();
-    });
+  it("offers details and actions together on one tap", async () => {
+    const { trigger, onShowLoots } = renderLootPlayer();
+    fireEvent.pointerDown(trigger, { pointerType: "touch" });
+    fireEvent.pointerUp(trigger, { pointerType: "touch" });
+    fireEvent.mouseDown(trigger, { button: 0 });
+    fireEvent.mouseUp(trigger, { button: 0 });
+    fireEvent.click(trigger);
+    expect((await screen.findByRole("menu")).textContent).toContain(
+      player.name,
+    );
+    fireEvent.click(await screen.findByRole("menuitem", filter));
+    expect(onShowLoots).toHaveBeenCalledOnce();
   });
 });

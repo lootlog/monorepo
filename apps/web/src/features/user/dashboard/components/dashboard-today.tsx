@@ -125,7 +125,7 @@ export function DashboardToday() {
         </ChevronLink>
       }
     >
-      <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <StatsTileGrid layout="summary">
         <StatsTile
           icon={Swords}
           label={t("statistics.today.kills")}

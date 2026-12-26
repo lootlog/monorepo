@@ -1,3 +1,4 @@
+import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { StatsTileNumber } from "@lootlog/ui/components/stats-tile-number";
@@ -62,22 +63,41 @@ export const LootOverviewCards = ({
   ] as const;
 
   return (
-    <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
-      {kpis.map((kpi) => (
-        <StatsTile
-          key={kpi.key}
-          icon={kpi.icon}
-          label={t(`loots.stats.overview.${kpi.key}`)}
-          value={
-            isLoading ? (
-              <Skeleton className="h-7 w-24" />
-            ) : (
-              <StatsTileNumber value={kpi.value} />
-            )
-          }
-          detail={isLoading ? <Skeleton className="h-4 w-16" /> : kpi.detail}
-        />
-      ))}
+    <StatsTileGrid layout="summary" className="lg:grid-cols-2 xl:grid-cols-4">
+      {kpis.map((kpi) => {
+        const legendary =
+          !isLoading && kpi.key === "legendaryItems" && kpi.value > 0;
+
+        const tile = (
+          <StatsTile
+            key={kpi.key}
+            className={legendary ? "h-full" : undefined}
+            icon={kpi.icon}
+            label={t(`loots.stats.overview.${kpi.key}`)}
+            value={
+              isLoading ? (
+                <Skeleton className="h-7 w-24 max-w-full" />
+              ) : (
+                <StatsTileNumber value={kpi.value} />
+              )
+            }
+            detail={isLoading ? <Skeleton className="h-4 w-16" /> : kpi.detail}
+          />
+        );
+
+        return legendary ? (
+          <LootSurface
+            key={kpi.key}
+            data-slot="legend-total"
+            legendaryId={kpi.value}
+            className="min-w-0"
+          >
+            {tile}
+          </LootSurface>
+        ) : (
+          tile
+        );
+      })}
     </StatsTileGrid>
   );
 };

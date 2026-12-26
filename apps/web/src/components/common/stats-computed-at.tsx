@@ -18,7 +18,7 @@ export const StatsComputedAt = ({
   if (!computedAt && !isLoading) return null;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 border-b border-border px-4 py-2 text-xs text-muted-foreground sm:px-6">
+    <p className="inline-flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
       {t("common.stats.computedAt")}
       {computedAt ? (
         <RelativeTime at={computedAt} now={now} />

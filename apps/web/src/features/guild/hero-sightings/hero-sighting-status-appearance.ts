@@ -1,5 +1,5 @@
 import {
-  CircleDashed,
+  ScanEye,
   CircleSlash,
   Footprints,
   Hourglass,
@@ -27,7 +27,11 @@ export const HERO_SIGHTING_STATUS_APPEARANCE = {
     textClassName: "text-signal-timer",
   },
   ROAMING: { icon: Footprints, ...SETTLED },
-  STALE: { icon: CircleDashed, ...SETTLED },
+  STALE: {
+    icon: ScanEye,
+    ...SETTLED,
+    tileClassName: "bg-primary/10 text-primary",
+  },
   PROBABLY_KILLED: { icon: Skull, ...SETTLED },
   KILLED: { icon: Skull, ...SETTLED },
   WITHDRAWN: { icon: Trash2, ...SETTLED },

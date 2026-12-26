@@ -16,7 +16,7 @@ export const GuildWorldHeaderSwitcher = () => {
           onValueChange={setWorld}
           showAllOption
           size="default"
-          variant={isMobile ? "ghost" : "outline"}
+          variant={isMobile ? "ghost" : "toolbar"}
           indicator={!isMobile}
           align="end"
           width="w-auto max-w-52 max-md:max-w-[30vw]"
