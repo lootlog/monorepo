@@ -5,7 +5,7 @@ import type { useLootFilterFields } from "./use-loot-filter-fields";
 import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 
 export const lootFilterPanelWidth = (docked: boolean) =>
-  docked ? "w-[340px]" : "w-21";
+  docked ? "w-[340px]" : "w-12";
 
 export const LOOT_FILTER_CATEGORY_CLASS = cn(
   DENSE_TEXT_CLASS,

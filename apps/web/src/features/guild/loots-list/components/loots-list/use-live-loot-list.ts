@@ -537,6 +537,7 @@ export const useLiveLootList = () => {
     isRefreshing,
     retry,
     viewMode,
+    columns,
     rows,
     hasNextPage,
     t,

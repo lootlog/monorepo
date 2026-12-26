@@ -75,3 +75,7 @@
   .ember-spark {
   animation-play-state: paused;
 }
+
+:root[data-theme="sakura"] [data-slot="loot-filter-heading"] > svg {
+  color: var(--primary);
+}

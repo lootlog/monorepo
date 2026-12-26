@@ -60,19 +60,20 @@ export const LootFiltersRail = ({
               }
               aria-expanded={isPanelOpen}
               onClick={onOpen}
-              className="w-full gap-1 px-1 text-xs text-primary focus-ring-inset"
+              className="relative size-10 text-primary focus-ring-inset"
             >
-              {totalActiveFilterCount === 0 && (
-                <SlidersHorizontal aria-hidden="true" />
-              )}
-              {t("loots.filtersPanel.title")}
-              <FilterCount count={totalActiveFilterCount} />
+              <SlidersHorizontal aria-hidden="true" />
+              <FilterCount
+                count={totalActiveFilterCount}
+                variant="corner"
+                className="top-0 right-0 ring-sidebar"
+              />
             </Button>
           }
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1.5 [scrollbar-width:thin]">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1 py-2 [scrollbar-width:thin]">
         {LOOT_FILTER_SECTIONS.map(({ key, icon: Icon, titleKey }) => {
           const { count } = getLootFilterSectionState(state, key);
           const title = t(titleKey);

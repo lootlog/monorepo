@@ -238,6 +238,7 @@
       "showOnWiki": "Pokaż przedmiot na wiki"
     },
     "npcActions": {
+      "filterType": "Filtruj według typu: {{type}}",
       "showOnWiki": "Pokaż potwora na wiki"
     }
   },

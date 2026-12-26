@@ -52,7 +52,9 @@ export function QuickFilterActions({
     <>
       <div
         className={
-          rail ? "relative w-full" : "flex min-w-0 flex-1 items-center"
+          rail
+            ? "flex w-full flex-col items-center rounded-lg bg-foreground/5"
+            : "flex min-w-0 flex-1 items-center"
         }
         onContextMenu={(event) => {
           event.preventDefault();
@@ -69,7 +71,7 @@ export function QuickFilterActions({
                 ref={trigger}
                 className={
                   rail
-                    ? "absolute top-0 right-0 text-muted-foreground hover:text-foreground data-popup-open:bg-muted"
+                    ? "h-6 w-full text-muted-foreground hover:text-foreground data-popup-open:bg-muted"
                     : cn(
                         "h-8 rounded-l-none",
                         isApplied

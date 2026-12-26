@@ -31,7 +31,7 @@ import { Link } from "@tanstack/react-router";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import type { StatsSettings } from "../hooks/use-stats-settings";
-import { StatsNpcType } from "./stats-npc-type";
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 
 type RankedMember =
   | ReturnType<typeof rankMembers>[number]
@@ -203,7 +203,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
             id: STATS_TABLE_TYPE_COLUMN_ID,
             header: () => t("kills.npcsList.type"),
             cell: ({ row }) =>
-              row.original.type && <StatsNpcType type={row.original.type} />,
+              row.original.type && <NpcTypeLabel type={row.original.type} />,
           } satisfies RankingColumn,
         ]
       : []),
@@ -268,7 +268,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
                             {type === "total" ? (
                               t("kills.memberRanking.totalKills")
                             ) : (
-                              <StatsNpcType type={type} />
+                              <NpcTypeLabel type={type} />
                             )}
                           </dt>
                           <dd>

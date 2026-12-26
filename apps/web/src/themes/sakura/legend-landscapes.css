@@ -100,10 +100,21 @@
     );
     opacity: 0.25;
   }
+  &[data-legends-only] .ember-sparks::before {
+    opacity: 0.14;
+  }
   &::after {
     background: var(--legend-detail) right bottom/contain no-repeat;
     opacity: 0.5;
     transform-origin: 72% 78%;
+  }
+  &[data-legends-only] {
+    &::before {
+      opacity: 0.22;
+    }
+    &::after {
+      opacity: 0.27;
+    }
   }
 }
 
@@ -286,6 +297,9 @@
       background: url("./legend-drizzle.svg");
       mask-image: linear-gradient(to right, transparent, black 50%);
       opacity: 0.28;
+    }
+    &[data-legends-only] .ember-sparks::after {
+      opacity: 0.16;
     }
   }
 }

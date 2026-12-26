@@ -35,7 +35,7 @@
   [data-profession="t"] {
     --crest: 12;
   }
-  [data-slot="stats-npc-type"] {
+  [data-slot="npc-type-label"] {
     --crest-size: 1.125rem;
   }
   [data-slot="hero-status"][data-npc-type] {
@@ -49,7 +49,7 @@
     [data-slot="hero-status"][data-npc-type],
     [data-slot="identity-card"],
     [data-slot="kill-types"] > button,
-    [data-slot="stats-npc-type"]
+    [data-slot="npc-type-label"]
   )::before {
     content: "";
     width: var(--crest-size, 2.5rem);

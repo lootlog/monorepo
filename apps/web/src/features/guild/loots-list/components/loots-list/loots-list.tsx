@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { getVirtualListPadding } from "@lootlog/ui/hooks/use-page-scroll";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { LootsListItem } from "@/features/guild/loots-list/components/loots-list/loots-list-item";
@@ -44,6 +45,7 @@ export const LootsList = () => {
     isRefreshing,
     retry,
     viewMode,
+    columns,
     rows,
     hasNextPage,
     t,
@@ -60,6 +62,42 @@ export const LootsList = () => {
     clearFilters,
     queryIdentity,
   } = useLiveLootList();
+
+  const focusFromQuery = useRef<string | null>(null);
+  const firstRow = virtualItems[0]?.index;
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restores keyboard focus after a type filter replaces the virtual list
+  useLayoutEffect(() => {
+    if (
+      focusFromQuery.current === null ||
+      focusFromQuery.current === queryIdentity ||
+      isPending ||
+      isRefreshing
+    )
+      return;
+
+    if (!isEmpty && !isFailed && firstRow !== 0) return;
+
+    focusFromQuery.current = null;
+
+    if (document.activeElement !== document.body) return;
+
+    const content = listRef.current;
+
+    const target = content?.querySelector<HTMLElement>(
+      "[data-loot-type], button, a[href]",
+    );
+
+    (target ?? content)?.focus({ preventScroll: true });
+  }, [
+    queryIdentity,
+    firstRow,
+    isPending,
+    isRefreshing,
+    isEmpty,
+    isFailed,
+    listRef,
+  ]);
 
   const padding = getVirtualListPadding(
     virtualItems,
@@ -130,6 +168,16 @@ export const LootsList = () => {
         </div>
         <ScrollAreaContent
           ref={listRef}
+          tabIndex={-1}
+          onClickCapture={(event) => {
+            if (
+              event.detail === 0 &&
+              event.target instanceof Element &&
+              event.target.closest("[data-loot-type]")
+            ) {
+              focusFromQuery.current = queryIdentity;
+            }
+          }}
           style={{ minWidth: 0, overflowAnchor: "none" }}
         >
           {isFailed || isEmpty ? (
@@ -159,7 +207,7 @@ export const LootsList = () => {
                       viewMode === "grid" && LOOTS_GRID_CLASS,
                     )}
                   >
-                    {rows[row.index]?.map((loot) => (
+                    {rows[row.index]?.map((loot, column) => (
                       <div
                         key={loot.id}
                         className={cn(
@@ -167,7 +215,11 @@ export const LootsList = () => {
                           arrivedLootIds.has(loot.id) && ARRIVAL_CLASS,
                         )}
                       >
-                        <LootsListItem loot={loot} showWorld={world === null} />
+                        <LootsListItem
+                          loot={loot}
+                          position={row.index * columns + column}
+                          showWorld={world === null}
+                        />
                       </div>
                     ))}
                   </div>
