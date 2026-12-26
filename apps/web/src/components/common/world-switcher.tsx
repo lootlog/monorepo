@@ -1,6 +1,7 @@
 import { upperFirst } from "es-toolkit";
 import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useInFilterBar } from "@lootlog/ui/components/filter-bar-context";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { cn } from "cn";
 import { useGuildId } from "@/hooks/context/use-guild-id";
@@ -48,6 +49,7 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
 }) => {
   const { t } = useTranslation();
   const guildId = useGuildId();
+  const inFilterBar = useInFilterBar();
 
   const { data: fetchedWorlds } = useGetWorldsByGuildId(
     {
@@ -111,31 +113,37 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
   const displayValue =
     value ?? (showAllOption ? ALL_WORLDS_SENTINEL : undefined);
 
+  const filter = (
+    <FilterPopover
+      icon={Globe}
+      options={options}
+      value={displayValue}
+      onValueChange={handleSelect}
+      placeholder={t("kills.home.filters.world")}
+      emptyMessage={t("common.noResults")}
+      searchPlaceholder={t("common.search")}
+      width={cn(width ?? "w-[140px] md:w-[200px]", className)}
+      size={size}
+      variant={variant}
+      iconClassName={iconClassName}
+      align={align}
+      triggerClassName={cn(
+        "shrink-0 hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground",
+        triggerClassName,
+      )}
+      contentClassName={cn("max-h-64", contentClassName)}
+      showSearch
+      active={showAllOption && value !== null}
+      indicator={indicator}
+    />
+  );
+
+  if (inFilterBar) return filter;
+
   return (
     <div className="relative">
       <ThemeSurfaceOverlay subtle />
-      <FilterPopover
-        icon={Globe}
-        options={options}
-        value={displayValue}
-        onValueChange={handleSelect}
-        placeholder={t("kills.home.filters.world")}
-        emptyMessage={t("common.noResults")}
-        searchPlaceholder={t("common.search")}
-        width={cn(width ?? "w-[140px] md:w-[200px]", className)}
-        size={size}
-        variant={variant}
-        iconClassName={iconClassName}
-        align={align}
-        triggerClassName={cn(
-          "shrink-0 hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground",
-          triggerClassName,
-        )}
-        contentClassName={cn("max-h-64", contentClassName)}
-        showSearch
-        active={showAllOption && value !== null}
-        indicator={indicator}
-      />
+      {filter}
     </div>
   );
 };

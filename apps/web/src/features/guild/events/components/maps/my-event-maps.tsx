@@ -86,7 +86,7 @@ export function MyEventMaps({
               params={{ guildId, eventId, heroId: hero.id }}
               className={getListTileLinkClassName(true)}
             >
-              <HeroAvatar hero={hero} />
+              <HeroAvatar passive hero={hero} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">
                   {hero.npcName}

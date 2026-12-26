@@ -88,6 +88,9 @@
   flex: 1 1 0%;
   min-width: 0;
   height: 3.5rem;
+  mask-size: clamp(0px, 300% - 12rem, 100%) 100%;
+  mask-position: center;
+  mask-repeat: no-repeat;
   mask-image: linear-gradient(
     90deg,
     transparent,

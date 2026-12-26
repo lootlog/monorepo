@@ -61,15 +61,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
         className,
       )}
     >
-      {showIcon && firstNpc?.icon && (
-        <NpcTile
-          npc={{
-            name: firstNpc.name,
-            icon: firstNpc.icon,
-            lvl: firstNpc.lvl ?? undefined,
-          }}
-        />
-      )}
+      {showIcon && firstNpc?.icon && <NpcTile npc={firstNpc} />}
       {firstNpc && (
         <ContextMenu>
           <ContextMenuTrigger

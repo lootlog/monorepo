@@ -1,6 +1,7 @@
 import { ScheduleHeaderInfoMenu } from "./schedule-header-info-menu";
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { TopBarItemGroup } from "@/components/layout/top-bar-item-group";
+import { useMaxWidth } from "@lootlog/ui/hooks/use-max-width";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -103,6 +104,7 @@ export function ScheduleHeader({
   onFindNearestFreeSlot,
   onAddReservation,
 }: ScheduleHeaderProps) {
+  const collapseActions = useMaxWidth(432);
   const isCompact = layout === "compact";
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -180,9 +182,20 @@ export function ScheduleHeader({
         className="flex items-center gap-2"
       >
         <TopBarItemGroup>
-          {todayButton}
-          {canReserve && findSlotButton}
+          {!collapseActions && todayButton}
+          {!collapseActions && canReserve && findSlotButton}
           <ScheduleHeaderInfoMenu
+            shortcuts={
+              collapseActions
+                ? {
+                    todayDisabled: showsToday,
+                    onToday,
+                    onFindNearestFreeSlot: canReserve
+                      ? onFindNearestFreeSlot
+                      : undefined,
+                  }
+                : undefined
+            }
             canManageReservationSettings={canManageReservationSettings}
             settingsHref={settingsHref}
             onShowInfo={() => setInfoOpen(true)}

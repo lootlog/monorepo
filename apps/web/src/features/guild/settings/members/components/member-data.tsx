@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from "@lootlog/ui/components/alert";
 import type { TOptions } from "i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailField } from "@/components/common/detail-field";
-import { ListTileEmpty } from "@/components/common/list-tile-empty";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
 import type { MemberActivityStatsResponseDto as MemberActivityStats } from "@lootlog/client/activity";
 import { useTranslation } from "react-i18next";
@@ -244,9 +244,12 @@ export const MemberData = ({
         tiled
       >
         {member.roles.length === 0 ? (
-          <ListTileEmpty icon={Shield}>
-            {t("settings.members.noRoles")}
-          </ListTileEmpty>
+          <EmptyState
+            compact
+            scene="battle"
+            icon={Shield}
+            title={t("settings.members.noRoles")}
+          />
         ) : (
           member.roles.map((role) => (
             <RoleTile key={role.id} guildId={guildId} role={role} />

@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatsResultsSurface } from "./components/stats-results-surface";
 import { formatLevel } from "@lootlog/domain/profession";
 import { DetailNotFound } from "@/components/common/detail-not-found";
@@ -7,7 +8,7 @@ import type { MemberKillsResponseDto } from "@lootlog/client/main";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
-import { Skull, UserX } from "lucide-react";
+import { UserX } from "lucide-react";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { ROUTES } from "@/config/routes";
@@ -85,12 +86,7 @@ export const MemberStatsPage = () => {
         header: () => t("kills.memberStats.npc"),
         cell: ({ row: { original: npc } }) => (
           <StatsNpcCell
-            npc={{
-              id: npc.npcId,
-              name: npc.npcName,
-              lvl: npc.npcLvl,
-              icon: npc.npcIcon,
-            }}
+            npc={npcTileData(npc)}
             name={
               <TextLink
                 render=<Link
@@ -202,15 +198,14 @@ export const MemberStatsPage = () => {
         placeholder={t("kills.memberStats.searchPlaceholder")}
         scrollResetKey={firstRank}
         footer={
-          (hasPrev || npcs.length > 0) && (
-            <TablePaginationFooter
-              totalLabel={t("kills.npcsList.total", { count: total })}
-              hasPrev={hasPrev}
-              hasNext={hasNext}
-              onPreviousPage={handlePreviousPage}
-              onNextPage={handleNextPage}
-            />
-          )
+          <TablePaginationFooter
+            isEmpty={npcs.length === 0}
+            totalLabel={t("kills.npcsList.total", { count: total })}
+            hasPrev={hasPrev}
+            hasNext={hasNext}
+            onPreviousPage={handlePreviousPage}
+            onNextPage={handleNextPage}
+          />
         }
       >
         <StatsTableResults
@@ -229,7 +224,7 @@ export const MemberStatsPage = () => {
                   }
                 : {
                     isFiltered: false,
-                    icon: Skull,
+                    subject: "monsters",
                     title: t("kills.memberStats.noData"),
                   }
               : undefined
@@ -254,12 +249,8 @@ export const MemberStatsPage = () => {
                     <RankBadge rank={firstRank + index + 1} />
                     <span className="min-w-0 flex-1">
                       <StatsNpcCell
-                        npc={{
-                          id: npc.npcId,
-                          name: npc.npcName,
-                          lvl: npc.npcLvl,
-                          icon: npc.npcIcon,
-                        }}
+                        passive
+                        npc={npcTileData(npc)}
                         name={npc.npcName}
                         subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })}`}
                       />

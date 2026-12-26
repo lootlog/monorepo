@@ -10,7 +10,10 @@ import {
 } from "@lootlog/ui/components/drawer";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
-import { History, X } from "lucide-react";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { LoadingSlot } from "@/components/common/loading-slot";
+import { RetryButton } from "@/components/common/retry-button";
+import { AlertCircle, History, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
@@ -20,6 +23,14 @@ type HistoryDialogProps = {
   onClose: () => void;
   title: ReactNode;
   description: ReactNode;
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    isFetching: boolean;
+    refetch: () => void;
+  };
+  errorTitle: string;
+  emptyTitle: string;
   children: ReactNode;
 };
 
@@ -28,6 +39,9 @@ export const HistoryDialog = ({
   onClose,
   title,
   description,
+  query,
+  errorTitle,
+  emptyTitle,
   children,
 }: HistoryDialogProps) => {
   const { t } = useTranslation();
@@ -35,7 +49,27 @@ export const HistoryDialog = ({
 
   const body = (
     <ScrollArea className="min-h-0 flex-1" orientation="vertical">
-      {children}
+      {query.isError ? (
+        <EmptyState
+          fill
+          icon={AlertCircle}
+          title={errorTitle}
+          action={
+            <RetryButton
+              onRetry={() => query.refetch()}
+              isRetrying={query.isFetching}
+            />
+          }
+        />
+      ) : query.isPending ? (
+        <div className="flex items-center justify-center py-16">
+          <LoadingSlot size="small" />
+        </div>
+      ) : (
+        (children ?? (
+          <EmptyState fill scene="history" icon={History} title={emptyTitle} />
+        ))
+      )}
     </ScrollArea>
   );
 

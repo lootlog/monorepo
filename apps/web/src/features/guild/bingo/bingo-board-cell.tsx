@@ -132,6 +132,7 @@ export const BingoBoardCell = ({
     );
   }
 
+  const coordinate = t("bingo.board.coord", { row: row + 1, col: col + 1 });
   const Icon = BINGO_CONDITION_KINDS[tile.conditionKind].icon;
 
   const view = computeTileViewState(tile, {
@@ -150,13 +151,13 @@ export const BingoBoardCell = ({
       disabled={!onSelectCell}
       onClick={() => onSelectCell?.(row, col, tile)}
       className={cn(
-        "group relative flex min-h-32 flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-colors",
+        "focus-ring group relative flex min-h-32 flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-colors",
         onSelectCell && "cursor-pointer",
         view.cardClass,
         isSelected && "border-primary ring-1 ring-primary",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium wrap-anywhere text-muted-foreground">
           <Icon className="size-3.5 shrink-0" />
           <span>{t(`bingo.conditionKind.${tile.conditionKind}`)}</span>
@@ -185,21 +186,22 @@ export const BingoBoardCell = ({
       </div>
 
       <div className="space-y-1">
-        <div className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+        <div className="wrap-anywhere text-sm font-semibold leading-snug text-foreground">
           {tile.title}
         </div>
-        <div className="line-clamp-2 text-xs leading-tight text-muted-foreground">
+        <div className="wrap-anywhere text-xs leading-tight text-muted-foreground">
           {formatBingoConditionSummary(tile.condition, t)}
         </div>
       </div>
 
       {editable ? (
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{t("bingo.board.coord", { row: row + 1, col: col + 1 })}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{coordinate}</span>
           <span>{t("bingo.board.clickToConfigure")}</span>
         </div>
       ) : (
         <BingoTileProgress
+          coordinate={coordinate}
           isStreak={view.isStreak}
           progressLabel={view.progressLabel}
           isCompleted={view.isCompletedBySelected}

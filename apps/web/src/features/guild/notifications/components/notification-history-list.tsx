@@ -76,6 +76,7 @@ export const NotificationHistoryList = ({
         <div className="p-3">
           <EmptyState
             fill
+            scene="history"
             icon={History}
             title={t("settings.notifications.empty.historyJobs")}
           />
@@ -88,6 +89,7 @@ export const NotificationHistoryList = ({
         <div className="p-3">
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("settings.notifications.empty.filteredHistory")}
             description={t(

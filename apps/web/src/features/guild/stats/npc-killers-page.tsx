@@ -4,7 +4,7 @@ import { DetailNotFound } from "@/components/common/detail-not-found";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
-import { Ghost, Users } from "lucide-react";
+import { Ghost } from "lucide-react";
 import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { ROUTES } from "@/config/routes";
@@ -169,6 +169,7 @@ export const NpcKillersPage = () => {
         scrollResetKey={cursor}
         footer={
           <TablePaginationFooter
+            isEmpty={paginatedKillers.length === 0}
             totalLabel={
               isCapped && !settings.search
                 ? t("kills.npcKillers.totalTop", { limit: total })
@@ -196,7 +197,7 @@ export const NpcKillersPage = () => {
                   }
                 : {
                     isFiltered: false,
-                    icon: Users,
+                    subject: "members",
                     title: t("kills.npcKillers.noKillers"),
                   }
               : undefined

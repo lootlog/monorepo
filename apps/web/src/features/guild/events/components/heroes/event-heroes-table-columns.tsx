@@ -76,7 +76,7 @@ export const createEventHeroesTableColumns = ({
               params={{ guildId, eventId, heroId: hero.id }}
             />
           >
-            <HeroAvatar hero={hero} />
+            <HeroAvatar passive hero={hero} />
 
             <div className="min-w-0 flex-1">
               <span className="block whitespace-normal wrap-anywhere text-sm font-semibold leading-tight">

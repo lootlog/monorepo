@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="12" viewBox="0 0 112 12">
+  <defs>
+    <linearGradient id="silk">
+      <stop stop-color="#c78094" stop-opacity="0"/><stop offset=".42" stop-color="#f8d19b"/><stop offset=".6" stop-color="#efacb4"/><stop offset="1" stop-color="#b35e81" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 6H37C45 6 46 2 50 2S58 10 62 10S67 6 75 6H112M37 6C45 6 46 10 50 10S58 2 62 2S67 6 75 6" fill="none" stroke="url(#silk)"/>
+  <path d="M44 6L49 4L52 6L49 8ZM60 6L63 4L68 6L63 8ZM54 6L56 1L58 6L56 11Z" fill="url(#silk)"/>
+  <circle cx="32" cy="6" r="1.5" fill="#d39893"/><circle cx="80" cy="6" r="1.5" fill="#d39893"/>
+</svg>

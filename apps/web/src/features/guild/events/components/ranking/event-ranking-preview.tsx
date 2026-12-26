@@ -93,6 +93,7 @@ export const EventRankingPreview = ({
         {filteredRankings.length === 0 ? (
           <EmptyState
             compact
+            scene="ranking"
             icon={Trophy}
             title={t("events.ranking.noRanking")}
           />

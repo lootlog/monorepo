@@ -91,6 +91,70 @@
   @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
+[data-slot="scroll-area"]:has(
+    > [data-slot="scroll-area-viewport"]:focus-visible
+  )::after {
+  content: "";
+  position: absolute;
+  inset: var(--scroll-area-bar-height, 0px) 0 0;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: inherit;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@utility toolbar-line {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0.125rem;
+  height: 2px;
+  background: var(--toolbar-line, var(--primary));
+  clip-path: var(--toolbar-clip, none);
+  pointer-events: none;
+}
+
+@utility toolbar-filter {
+  position: relative;
+
+  &:nth-child(n + 2 of [data-toolbar-filter])::before,
+  [data-slot="inline-search"]
+    ~ [data-toolbar-filter]
+    + [data-toolbar-meta]
+    > &:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 0.45rem auto 0.45rem -0.125rem;
+    width: 1px;
+    background: var(--toolbar-separator, var(--separator));
+    pointer-events: none;
+  }
+
+  &::after {
+    @apply toolbar-line;
+    transform: scaleX(0);
+  }
+
+  &[aria-expanded="true"] [data-slot="filter-chevron"] {
+    rotate: 180deg;
+  }
+
+  &:is(
+      [aria-expanded="true"],
+      [aria-pressed="true"],
+      [data-active],
+      :hover,
+      :focus-visible
+    ):not(:disabled, [aria-disabled="true"]) {
+    background-color: transparent;
+    color: var(--primary);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
 @theme inline {
   /*
    * The smallest text: badges, tab labels, dense captions. Nothing in the

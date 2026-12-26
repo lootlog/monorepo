@@ -1,3 +1,4 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import type { TFunction } from "i18next";
@@ -75,9 +76,12 @@ export function EventRulesPage() {
                   </pre>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t("events.rulesDialog.noRulebook")}
-                </p>
+                <EmptyState
+                  compact
+                  scene="history"
+                  icon={BookOpen}
+                  title={t("events.rulesDialog.noRulebook")}
+                />
               )}
             </div>
 

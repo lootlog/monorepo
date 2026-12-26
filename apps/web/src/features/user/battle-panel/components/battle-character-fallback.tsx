@@ -24,6 +24,7 @@ export function BattleCharacterFallback({
       <div className="p-3">
         <EmptyState
           fill
+          scene="battle"
           icon={Swords}
           title={t("battlePanel.statistics.empty.title")}
         />

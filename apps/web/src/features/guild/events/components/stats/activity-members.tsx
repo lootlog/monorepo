@@ -1,3 +1,5 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -40,7 +42,15 @@ export function ActivityMembers({
         (b.value ?? -1) - (a.value ?? -1) || b.row.windows - a.row.windows,
     );
 
-  if (!ordered.length) return <p>{t("events.contributions.noMembers")}</p>;
+  if (!ordered.length)
+    return (
+      <EmptyState
+        compact
+        scene="ranking"
+        icon={Users}
+        title={t("events.contributions.noMembers")}
+      />
+    );
 
   return (
     <>

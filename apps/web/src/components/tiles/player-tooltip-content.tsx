@@ -1,4 +1,5 @@
-import { formatLevel } from "@lootlog/domain/profession";
+import { IdentityCard } from "./identity-card";
+import { formatLevel, getShortnameByProf } from "@lootlog/domain/profession";
 import type { FC } from "react";
 
 type PlayerTooltipContentProps = {
@@ -12,13 +13,12 @@ export const PlayerTooltipContent: FC<PlayerTooltipContentProps> = ({
   lvl,
   prof,
 }) => (
-  <p className="font-semibold text-foreground">
-    {name}
-    {lvl !== undefined && (
-      <span className="font-normal text-muted-foreground">
-        {" "}
-        ({formatLevel(lvl, prof)})
-      </span>
-    )}
-  </p>
+  <IdentityCard
+    kind="player"
+    name={name}
+    profession={
+      prof && (getShortnameByProf(prof.toUpperCase()) ?? prof.toLowerCase())
+    }
+    detail={lvl !== undefined ? formatLevel(lvl, prof) : undefined}
+  />
 );

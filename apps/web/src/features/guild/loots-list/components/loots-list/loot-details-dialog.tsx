@@ -122,7 +122,7 @@ const LootDetailsContent: FC<LootDetailsContentProps> = ({
       </div>
       <div
         data-legendary={legendary || undefined}
-        className="min-h-0 flex-auto scroll-pt-9 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-auto scroll-pt-9 overflow-y-auto overscroll-contain group-data-[swipe-axis=y]/drawer-popup:min-h-24"
       >
         <LootDetailsRoster
           loot={loot}

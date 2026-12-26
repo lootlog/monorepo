@@ -39,10 +39,11 @@ export function RecentOpponentBattlesList({
 
   return (
     <ScrollArea className={cn("min-h-0 flex-1", className)}>
-      <div className="divide-y divide-sidebar-border border-b border-sidebar-border">
+      <div className="divide-y divide-sidebar-border">
         {!context ? (
           <EmptyState
-            fill
+            compact
+            scene="history"
             icon={History}
             title={t("battlePanel.single.recentOpponent.unsupported")}
             description={t(
@@ -65,7 +66,7 @@ export function RecentOpponentBattlesList({
           ))
         ) : isError ? (
           <EmptyState
-            fill
+            compact
             icon={CircleAlert}
             title={t("battlePanel.single.recentOpponent.error")}
             action={
@@ -74,7 +75,8 @@ export function RecentOpponentBattlesList({
           />
         ) : battles.length === 0 ? (
           <EmptyState
-            fill
+            compact
+            scene="history"
             icon={History}
             title={t("battlePanel.single.recentOpponent.empty")}
           />

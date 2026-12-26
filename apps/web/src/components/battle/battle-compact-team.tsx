@@ -77,6 +77,8 @@ export const BattleCompactTeam: FC<BattleCompactTeamProps> = ({
       </div>
 
       <ul
+        data-duel-result={isDuel ? result : undefined}
+        data-align={align}
         className={cn(
           isGroup
             ? "flex flex-wrap gap-1 @2xl:grid @2xl:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] @2xl:gap-x-3 @2xl:gap-y-2"

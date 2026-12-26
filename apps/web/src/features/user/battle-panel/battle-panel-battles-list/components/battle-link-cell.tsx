@@ -1,12 +1,16 @@
 import { TableRowLinkCell } from "@/components/common/table-row-link-cell";
 import { Link } from "@tanstack/react-router";
 import { BATTLE_TABLE_LINK_COLUMN_IDS } from "./battle-table-link-columns";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 const BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID = "leftTeam";
 
-const BATTLE_TABLE_OVERLAY_LINK_COLUMN_ID = "battleInfo";
+const OVERLAY_COLUMNS = new Set([
+  BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID,
+  "rightTeam",
+  "battleInfo",
+]);
 
 type BattleLinkCellProps = {
   columnId: string;
@@ -20,6 +24,7 @@ export const BattleLinkCell = ({
   children,
 }: BattleLinkCellProps) => {
   const { t } = useTranslation();
+  const contentId = useId();
 
   if (!BATTLE_TABLE_LINK_COLUMN_IDS.has(columnId)) return children;
 
@@ -29,26 +34,28 @@ export const BattleLinkCell = ({
     preload: false,
   } as const;
 
-  if (columnId === BATTLE_TABLE_OVERLAY_LINK_COLUMN_ID) {
+  if (OVERLAY_COLUMNS.has(columnId)) {
+    const primary = columnId === BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID;
+
     return (
       <>
         <Link
           {...linkProps}
-          aria-hidden="true"
-          tabIndex={-1}
-          className="absolute inset-0"
+          aria-label={primary ? t("battlePanel.list.openBattle") : undefined}
+          aria-labelledby={columnId === "rightTeam" ? contentId : undefined}
+          aria-hidden={columnId === "battleInfo"}
+          tabIndex={primary ? 0 : -1}
+          className="absolute inset-0 focus-ring-inset"
         />
-        {children}
+        <div className="contents" id={contentId}>
+          {children}
+        </div>
       </>
     );
   }
 
   return (
-    <TableRowLinkCell
-      link={linkProps}
-      primary={columnId === BATTLE_TABLE_PRIMARY_LINK_COLUMN_ID}
-      label={t("battlePanel.list.openBattle")}
-    >
+    <TableRowLinkCell link={linkProps} primary={false}>
       {children}
     </TableRowLinkCell>
   );

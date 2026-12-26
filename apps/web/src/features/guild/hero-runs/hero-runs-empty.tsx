@@ -21,6 +21,7 @@ export const HeroRunsEmpty = ({
       {isFiltered ? (
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("heroSightings.noResults")}
           description={t("heroSightings.noResultsDescription")}
@@ -29,6 +30,7 @@ export const HeroRunsEmpty = ({
       ) : (
         <EmptyState
           fill
+          scene="map"
           icon={Footprints}
           title={title}
           description={t("heroRuns.emptyDescription")}

@@ -7,8 +7,7 @@ import { useFilteredListSurface } from "@/components/common/use-filtered-list-su
 import { SettingsListEmpty } from "@/components/common/settings-list-empty";
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { upperFirst } from "es-toolkit";
-import { ListTileEmpty } from "@/components/common/list-tile-empty";
-import { Package, Globe, SearchX } from "lucide-react";
+import { Bell, Globe, SearchX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { WatchedItemTile } from "@/features/user/notifications/components/watched-item-tile";
@@ -121,6 +120,7 @@ export const WatchedItemsSection = ({
           </ul>
         ) : watchedItemsCount ? (
           <SettingsListEmpty
+            scene="search"
             icon={SearchX}
             title={t("settings.userNotifications.watchList.noResults")}
             description={t(
@@ -129,12 +129,12 @@ export const WatchedItemsSection = ({
             action={<ClearFiltersButton onClear={clear} />}
           />
         ) : (
-          <ListTileEmpty icon={Package}>
-            {t("settings.userNotifications.empty.watchedItems")}{" "}
-            {t("settings.userNotifications.description")}
-            {!canAddWatch &&
-              ` ${t("settings.userNotifications.dm.requiredHint")}`}
-          </ListTileEmpty>
+          <SettingsListEmpty
+            scene="bell"
+            icon={Bell}
+            title={t("settings.userNotifications.empty.watchedItems")}
+            description={t("settings.userNotifications.description")}
+          />
         )}
       </ResultsSurface>
     </>

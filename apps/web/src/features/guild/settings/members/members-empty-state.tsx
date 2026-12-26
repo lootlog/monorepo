@@ -46,21 +46,12 @@ export const MembersEmptyState = ({
     </Button>
   );
 
-  if (!hasMembers) {
-    return (
-      <SettingsListEmpty
-        icon={Users}
-        title={t("settings.members.empty.title")}
-        description={t("settings.members.empty.description")}
-      />
-    );
-  }
-
-  if (query) {
+  if (hasMembers && query) {
     const matchesElsewhere = statusFilter !== "all" && searchMatchCount > 0;
 
     return (
       <SettingsListEmpty
+        scene="search"
         icon={SearchX}
         title={t("settings.members.empty.filteredTitle")}
         description={
@@ -80,9 +71,10 @@ export const MembersEmptyState = ({
     );
   }
 
-  if (statusFilter === "all") {
+  if (!hasMembers || statusFilter === "all") {
     return (
       <SettingsListEmpty
+        scene="default"
         icon={Users}
         title={t("settings.members.empty.title")}
         description={t("settings.members.empty.description")}
@@ -92,6 +84,7 @@ export const MembersEmptyState = ({
 
   return (
     <SettingsListEmpty
+      scene="search"
       icon={STATUS_ICONS[statusFilter]}
       title={t(`settings.members.empty.status.${statusFilter}.title`)}
       description={t(

@@ -80,6 +80,7 @@
       "title": "Filtry zmian",
       "search": "Szukaj w zmianach…",
       "surface": "Gdzie",
+      "all": "Wszystkie",
       "type": "Rodzaj",
       "selectedCount_one": "{{count}} wybrany",
       "selectedCount_few": "{{count}} wybrane",

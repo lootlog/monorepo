@@ -25,7 +25,7 @@ export const BingoEmptyCell = ({
       disabled={!onSelect}
       onClick={onSelect}
       className={cn(
-        "flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-muted/20 p-3 text-center transition-colors",
+        "focus-ring flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/70 bg-muted/20 p-3 text-center transition-colors",
         onSelect && "cursor-pointer hover:border-primary/60 hover:bg-muted/40",
         isSelected && "border-primary bg-primary/5 ring-1 ring-primary",
       )}

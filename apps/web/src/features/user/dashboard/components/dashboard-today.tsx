@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { sum } from "es-toolkit";
@@ -195,13 +196,7 @@ export function DashboardToday() {
           media={
             favourite?.npcIcon ? (
               <span className="w-10 shrink-0">
-                <NpcTile
-                  npc={{
-                    name: favourite.npcName,
-                    lvl: favourite.npcLvl,
-                    icon: favourite.npcIcon,
-                  }}
-                />
+                <NpcTile npc={npcTileData(favourite)} />
               </span>
             ) : undefined
           }

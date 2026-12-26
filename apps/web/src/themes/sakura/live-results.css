@@ -1,0 +1,65 @@
+:root[data-theme="sakura"] {
+  &[data-interactions="true"][data-animated="true"] {
+    --live-row-wash: sakura-arrival-wash;
+    --live-row-line: sakura-arrival-line;
+  }
+  .animate-arrival:has(> [data-slot="feed-row"], > [data-presentation="tile"]) {
+    animation: none;
+    position: relative;
+    isolation: isolate;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0;
+        animation: var(--live-row-wash, none) 1250ms ease-out;
+        animation-play-state: var(--sakura-play-state, running);
+      }
+
+      &::before {
+        inset: 0;
+        background: radial-gradient(
+          ellipse 75% 150% at bottom,
+          color-mix(in srgb, var(--primary) 20%, transparent),
+          transparent
+        );
+      }
+
+      &::after {
+        inset: auto 0 0;
+        height: 0.5rem;
+        background: url("./ink-rule.svg") center bottom / min(75%, 13.5rem) auto
+          no-repeat;
+        animation-name: var(--live-row-line, none);
+      }
+    }
+  }
+}
+
+@keyframes sakura-arrival-wash {
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sakura-arrival-line {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50%);
+  }
+  28%,
+  48% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  to {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}

@@ -26,7 +26,12 @@ export const BingoActivityFeed = ({ items }: BingoActivityFeedProps) => {
 
   if (items.length === 0) {
     return (
-      <EmptyState compact icon={Activity} title={t("bingo.activity.empty")} />
+      <EmptyState
+        compact
+        scene="history"
+        icon={Activity}
+        title={t("bingo.activity.empty")}
+      />
     );
   }
 

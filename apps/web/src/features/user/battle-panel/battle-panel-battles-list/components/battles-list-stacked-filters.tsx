@@ -44,7 +44,7 @@ export const BattlesListStackedFilters = ({
 
   return (
     <>
-      <FilterPanelField>
+      <FilterPanelField label={t("battlePanel.filters.world")}>
         <BattleWorldFilter
           worlds={worlds}
           value={filters.world}

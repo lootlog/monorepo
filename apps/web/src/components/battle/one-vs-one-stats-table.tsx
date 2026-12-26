@@ -193,7 +193,12 @@ export function OneVsOneStatsTable({
 
   if (!user || !opponent) {
     return (
-      <EmptyState fill icon={Swords} title={t("battleUi.oneVsOne.empty")} />
+      <EmptyState
+        fill
+        scene="battle"
+        icon={Swords}
+        title={t("battleUi.oneVsOne.empty")}
+      />
     );
   }
 

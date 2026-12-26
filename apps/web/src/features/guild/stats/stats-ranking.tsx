@@ -10,7 +10,6 @@ import { MemberIdentity } from "@/components/common/member-identity";
 import { StatsCountCell } from "@/components/common/stats-count-cell";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { useId } from "react";
-import { Users } from "lucide-react";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { RankBadge } from "@/components/common/rank-badge";
 import {
@@ -138,7 +137,7 @@ export const StatsRanking = () => {
               }
             : {
                 isFiltered: false,
-                icon: Users,
+                subject: "members",
                 title: t("kills.memberRanking.noData"),
               }
           : undefined
@@ -239,6 +238,7 @@ export const StatsRanking = () => {
         scrollResetKey={cursor}
         footer={
           <TablePaginationFooter
+            isEmpty={paginatedData.length === 0}
             totalLabel={t("kills.fullRanking.total", { count: total })}
             hasPrev={hasPrev}
             hasNext={hasNext}

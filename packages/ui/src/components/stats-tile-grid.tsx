@@ -16,6 +16,7 @@ export const StatsTileGrid = ({
 }: StatsTileGridProps) => {
   const grid = (
     <div
+      data-slot="stats-tile-grid"
       data-layout={layout}
       className={cn(
         "-mr-px grid group/tiles",

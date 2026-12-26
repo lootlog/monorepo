@@ -1,3 +1,4 @@
+import { EventActivityColumn } from "./components/shared/event-activity-column";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 
@@ -52,10 +53,11 @@ export const EventOverviewRail = ({
       fill
       className="xl:grid-cols-[minmax(0,1fr)_min(28vw,420px)]"
     >
-      <div className="min-w-0 max-xl:contents">
-        <div className="min-w-0 max-xl:order-1">{heroes}</div>
-        <div className="min-w-0 max-xl:order-3">{activity}</div>
-      </div>
+      <EventActivityColumn
+        above={<div className="min-w-0 max-xl:order-1">{heroes}</div>}
+      >
+        {activity}
+      </EventActivityColumn>
       <aside className="min-w-0 max-xl:order-2">
         <div
           ref={setRail}

@@ -114,6 +114,7 @@ export const NotificationsSettings = () => {
             empty={
               filtered ? (
                 <SettingsListEmpty
+                  scene="search"
                   icon={SearchX}
                   title={t("settings.notifications.empty.filteredRules")}
                   description={t(
@@ -123,6 +124,7 @@ export const NotificationsSettings = () => {
                 />
               ) : (
                 <SettingsListEmpty
+                  scene="bell"
                   icon={BellRing}
                   title={t("settings.notifications.empty.rules")}
                   description={t(

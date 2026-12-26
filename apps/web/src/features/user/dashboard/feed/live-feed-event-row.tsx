@@ -40,9 +40,7 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
     >
       <span className="flex size-10 items-center justify-center">
         {npc?.icon ? (
-          <NpcTile
-            npc={{ name: npc.name, icon: npc.icon, lvl: npc.lvl ?? undefined }}
-          />
+          <NpcTile npc={npc} />
         ) : (
           <span
             className={cn(

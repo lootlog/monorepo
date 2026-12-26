@@ -98,7 +98,12 @@ export const EventHeroesTable = ({
       }
     >
       {rows.length === 0 ? (
-        <EmptyState compact icon={Swords} title={t("events.heroes.empty")} />
+        <EmptyState
+          compact
+          scene="event"
+          icon={Swords}
+          title={t("events.heroes.empty")}
+        />
       ) : usesTable ? (
         <TableScroller>
           <Table className="w-full table-fixed">

@@ -1,3 +1,4 @@
+import { getReservationSpotName } from "@/lib/reservation-spot-name";
 import { useContext, type FC, type Ref } from "react";
 import { getRouteApi, useMatches, useParams } from "@tanstack/react-router";
 import { usePresentedPathname } from "@/lib/router/use-presented-location";
@@ -178,7 +179,7 @@ export const GuildNavigationTopBar: FC<GuildNavigationTopBarProps> = ({
     const settingsNpcName = resolveSettingsNpcName();
 
     const reservationSpotName = routeFlags.isReservationSpotRoute
-      ? reservationSpots?.find((spot) => spot.id === reservationId)?.name
+      ? getReservationSpotName(reservationSpots, reservationId)
       : undefined;
 
     return resolveAppNavigation({

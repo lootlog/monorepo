@@ -140,6 +140,7 @@ export const ActivityLogs = () => {
           {filterModel.hasActiveFilters ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("common.activityLogs.noResults")}
               description={t("common.activityLogs.noResultsDescription")}
@@ -148,6 +149,7 @@ export const ActivityLogs = () => {
           ) : (
             <EmptyState
               fill
+              scene="history"
               icon={Logs}
               title={t(themedKey("common.activityLogs.empty"))}
             />

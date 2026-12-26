@@ -315,6 +315,7 @@ export const KillParticipantRow = ({
             ) : (
               <EmptyState
                 compact
+                scene="map"
                 icon={MapPin}
                 title={t("events.kills.noMapBreakdown")}
               />

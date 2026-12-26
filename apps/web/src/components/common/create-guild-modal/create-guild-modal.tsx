@@ -98,6 +98,7 @@ export const CreateGuildModal: FC = () => {
     if (manageableGuilds.length === 0) {
       return (
         <EmptyState
+          scene="default"
           icon={ServerOff}
           title={t("ui.modals.createLootlog.empty.title")}
           description={t("ui.modals.createLootlog.empty.description")}
@@ -110,6 +111,7 @@ export const CreateGuildModal: FC = () => {
     if (filteredGuilds?.length === 0) {
       return (
         <EmptyState
+          scene="search"
           icon={SearchX}
           title={t("ui.modals.createLootlog.emptySearch.title")}
           description={t("ui.modals.createLootlog.emptySearch.description")}

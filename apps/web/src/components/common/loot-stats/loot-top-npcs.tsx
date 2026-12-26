@@ -28,6 +28,7 @@ export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
   return (
     <ChartSection
       flush
+      emptyScene="map"
       title={title}
       description={t("loots.stats.topNpcs.description")}
       emptyMessage={rows?.length ? undefined : t("loots.stats.topNpcs.noData")}

@@ -33,7 +33,7 @@
   }
 
   [data-slot="empty-icon"][data-variant="icon"]:has(
-      > svg[class*="lucide-sakura-"]:not(.lucide-sakura-vacant)
+      > svg[class*="lucide-sakura-"]
     ) {
     position: relative;
 

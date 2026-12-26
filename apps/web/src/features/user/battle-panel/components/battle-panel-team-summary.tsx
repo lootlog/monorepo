@@ -23,17 +23,12 @@ type BattlePanelTeamSummaryProps = {
 const getVisibleWarriorCount = (teamSize: number, maxVisible: number) =>
   teamSize > maxVisible ? maxVisible - 1 : teamSize;
 
-const renderSprite = (
-  warrior: BattleListWarrior,
-  isUserWarrior: boolean,
-  isInGroup: boolean,
-) => (
+const renderSprite = (warrior: BattleListWarrior, isUserWarrior: boolean) => (
   <div
     key={warrior.originalId}
     className={cn(
-      "relative h-9 w-6 shrink-0 rounded-sm",
+      "relative z-1 h-9 w-6 shrink-0 rounded-sm",
       isUserWarrior && BATTLE_SURFACE_COLORS.team.userWarrior,
-      isInGroup && "z-1",
     )}
   >
     <PlayerTile player={warrior} size="compact" />
@@ -55,7 +50,7 @@ export const BattlePanelTeamSummary = ({
   if (team.length === 1 && soloWarrior) {
     return (
       <div className={cn("flex min-w-0 items-center gap-2", className)}>
-        {renderSprite(soloWarrior, false, false)}
+        {renderSprite(soloWarrior, false)}
         <div className="flex min-w-0 flex-col leading-tight">
           <span
             className="truncate text-sm font-semibold"
@@ -96,7 +91,7 @@ export const BattlePanelTeamSummary = ({
     >
       <span className="sr-only">{formatBattleTeamNames(orderedTeam)}</span>
       {visibleWarriors.map((warrior) =>
-        renderSprite(warrior, isUserWarrior(warrior), true),
+        renderSprite(warrior, isUserWarrior(warrior)),
       )}
       {hiddenWarriors.length > 0 && (
         <Tooltip>

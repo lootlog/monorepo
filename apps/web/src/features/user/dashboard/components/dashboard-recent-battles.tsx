@@ -55,6 +55,7 @@ export function DashboardRecentBattles() {
       >
         {query.data?.battles.length === 0 ? (
           <EmptyState
+            scene="battle"
             icon={Swords}
             title={t("statistics.recentBattles.empty")}
             compact

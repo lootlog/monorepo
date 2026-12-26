@@ -1,3 +1,4 @@
+import { getReservationSpotName } from "@/lib/reservation-spot-name";
 import type { GatewayClientEvents, GatewayJoin } from "@/lib/gateway-client";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
@@ -46,11 +47,8 @@ import {
 
 type ReservationChangedPayload = GatewayClientEvents["reservation.changed"];
 
-const resolveSpotName = (
-  spots: { id: string; name: string }[] | undefined,
-  spotId: string,
-  fallback: string,
-) => spots?.find((spot) => spot.id === spotId)?.name ?? fallback;
+const scheduleMonth = (date: Date, weekStart: Date, isCompact: boolean) =>
+  (isCompact ? date : addDays(weekStart, 3)).getMonth() + 1;
 
 export function SpotSchedule({
   date,
@@ -83,11 +81,9 @@ export function SpotSchedule({
   const dayIndex = differenceInCalendarDays(date, weekStart);
   const spotsQuery = useQuery(reservationSpotsQueryOptions(guildId));
 
-  const spotName = resolveSpotName(
-    spotsQuery.data,
-    spotId,
-    t("layout.navigation.reservations"),
-  );
+  const spotName =
+    getReservationSpotName(spotsQuery.data, spotId) ??
+    t("layout.navigation.reservations");
 
   const guildQuery = useGetGuildById({ guildId });
   const settings = resolveReservationSettings(guildQuery.data);
@@ -213,6 +209,8 @@ export function SpotSchedule({
   return (
     <div
       ref={containerRef}
+      data-schedule-month={scheduleMonth(date, weekStart, isCompact)}
+      data-schedule-layout={layout}
       className="relative flex h-full min-h-0 flex-col overflow-hidden max-md:overflow-clip"
     >
       <h1 className="sr-only">{spotName}</h1>

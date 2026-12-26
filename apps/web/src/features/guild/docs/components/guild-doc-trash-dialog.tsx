@@ -111,6 +111,7 @@ export const GuildDocTrashDialog = ({
             ) : trashItems.length === 0 ? (
               <EmptyState
                 compact
+                scene="documents"
                 icon={ArchiveRestore}
                 title={t("docs.trash.emptyTitle")}
                 description={t("docs.trash.emptyDescription")}

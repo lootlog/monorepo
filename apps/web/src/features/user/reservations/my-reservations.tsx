@@ -1,7 +1,7 @@
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { useState } from "react";
 import { useSearch } from "@tanstack/react-router";
-import { CalendarX2, SearchX } from "lucide-react";
+import { CalendarX2, History, SearchX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   useListMyReservations,
@@ -63,6 +63,7 @@ export function MyReservations() {
     normalizedSearch ? (
       <EmptyState
         fill
+        scene="search"
         icon={SearchX}
         title={t("reservations.my.emptyFiltered")}
         description={t("reservations.my.emptyFilteredDescription")}
@@ -71,7 +72,8 @@ export function MyReservations() {
     ) : (
       <EmptyState
         fill
-        icon={CalendarX2}
+        scene={isUpcoming ? "calendar" : "history"}
+        icon={isUpcoming ? CalendarX2 : History}
         title={t(
           isUpcoming
             ? "reservations.my.emptyUpcoming"

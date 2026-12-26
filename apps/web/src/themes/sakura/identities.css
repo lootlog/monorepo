@@ -1,0 +1,155 @@
+:root[data-theme="sakura"] {
+  [data-npc-type="TITAN"] {
+    --crest: 1;
+  }
+  [data-npc-type="COLOSSUS"] {
+    --crest: 2;
+  }
+  [data-npc-type="HERO"] {
+    --crest: 3;
+  }
+  [data-npc-type="EVENT_HERO"] {
+    --crest: 4;
+  }
+  [data-npc-type="ELITE3"] {
+    --crest: 5;
+  }
+  [data-npc-type="ELITE2"] {
+    --crest: 6;
+  }
+  [data-profession="w"] {
+    --crest: 7;
+  }
+  [data-profession="p"] {
+    --crest: 8;
+  }
+  [data-profession="h"] {
+    --crest: 9;
+  }
+  [data-profession="m"] {
+    --crest: 10;
+  }
+  [data-profession="b"] {
+    --crest: 11;
+  }
+  [data-profession="t"] {
+    --crest: 12;
+  }
+  :is([data-slot="identity-card"], [data-slot="kill-types"] > button)::before {
+    content: "";
+    width: var(--crest-size, 2.5rem);
+    aspect-ratio: 1;
+    flex: none;
+    background: url("./crests.svg?no-inline") calc(var(--crest, 0) * 100% / 12)
+      center / 1300% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  [data-slot="identity-card"] {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    white-space: normal;
+    line-height: 1.35;
+    & > span {
+      min-width: 0;
+    }
+    &:not(:only-child) {
+      --crest-size: 1.375rem;
+    }
+  }
+
+  :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"]):has(
+    [data-slot="identity-card"]
+  ) {
+    --popup-landscape: none;
+    background-image: linear-gradient(
+      110deg,
+      var(--sakura-petal-light),
+      transparent 68%
+    );
+    --corner-size: 1.25rem;
+  }
+
+  [data-slot="tooltip-content"]:has([data-slot="identity-card"]) {
+    --crest-size: 1.875rem;
+    &.px-3 {
+      padding-inline-start: 0.5rem;
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="identity-card"]:only-child::before {
+      animation: sakura-crest 380ms ease-out;
+      animation-play-state: var(--sakura-play-state, running);
+    }
+  }
+}
+
+@keyframes sakura-crest {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+:root[data-theme="sakura"] {
+  [data-slot="stats-tile-grid"]:has([data-slot="kill-types"]) {
+    --corner-size: 1.25rem;
+  }
+
+  [data-slot="kill-types"] {
+    --kill-divider: var(--popup-rim);
+    --kill-rows: 4;
+    > button {
+      --crest-size: 2rem;
+      &[data-empty]::before {
+        opacity: 0.58;
+      }
+      &:enabled:hover,
+      &:focus-visible {
+        background: linear-gradient(transparent, var(--sakura-petal-light));
+      }
+      &[aria-pressed="true"] {
+        background: radial-gradient(
+          ellipse 58% 100% at 50% 100%,
+          var(--sidebar-accent),
+          transparent
+        );
+      }
+      @container (width < 43rem) {
+        --share-inset: 3.625rem;
+        &[aria-pressed="true"] {
+          background: linear-gradient(
+            90deg,
+            transparent,
+            var(--sakura-petal-light) 25% 80%,
+            transparent
+          );
+        }
+      }
+      @container (width >= 43rem) {
+        > span:first-child {
+          --kill-arrow-space: 0px;
+        }
+        > span:first-child::before {
+          content: none;
+        }
+        > span:first-child > svg {
+          position: absolute;
+          top: 0.875rem;
+          right: 0.625rem;
+        }
+      }
+    }
+    [data-slot="kill-share"] > span {
+      background: linear-gradient(90deg, var(--primary), #ffdaac);
+      clip-path: polygon(0 25%, 100% 0, 98% 90%, 2% 100%);
+    }
+  }
+}

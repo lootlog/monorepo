@@ -1,3 +1,5 @@
+import { useMediaQuery } from "usehooks-ts";
+import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { HeroDialogs } from "./hero-dialogs";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
@@ -39,6 +41,7 @@ const getMapCoverageLabel = (
 
 export const HeroDetail = () => {
   const model = useHeroDetail();
+  const wide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
   if (model.status === "loading") {
     return <EventHeroSkeleton />;
@@ -247,6 +250,7 @@ export const HeroDetail = () => {
               >
                 <OrganizationPresenceStatus guildId={presenceGuildId} />
                 <EventMapGrid
+                  fillEmpty={wide}
                   accessPolicy={model.operationPolicy}
                   policy={hero}
                   locations={hero.locations}

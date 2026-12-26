@@ -1,3 +1,5 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { Clock } from "lucide-react";
 import { useState } from "react";
 import { useMediaQuery } from "usehooks-ts";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
@@ -22,7 +24,16 @@ export function CoverageGrid({
   const [selected, select] = useState<number>();
   const wholeDay = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
 
-  if (!hours.length) return <p>{t("events.contributions.emptyHours")}</p>;
+  if (!hours.length)
+    return (
+      <EmptyState
+        compact
+        scene="history"
+        icon={Clock}
+        title={t("events.contributions.emptyHours")}
+        description={t("events.contributions.emptyHoursHint")}
+      />
+    );
 
   const cells = new Map(
     hours.map((cell) => [cell.weekday * 24 + cell.hour, cell]),

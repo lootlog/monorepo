@@ -109,6 +109,7 @@ export const KillParticipantsCard = ({
       {sortedParticipants.length === 0 ? (
         <EmptyState
           compact
+          scene="ranking"
           icon={Users}
           title={t("events.kills.noParticipants")}
         />

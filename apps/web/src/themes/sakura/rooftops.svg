@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 96">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#f8a6ac"/><stop offset="1" stop-color="#653d72" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ff987e" stop-opacity=".7"/><stop offset="1" stop-color="#af5383" stop-opacity="0"/>
+    </radialGradient>
+    <g id="eaves">
+      <path fill="#130f28" d="M-15 0h30v14h-30z"/>
+      <path fill="#ffb16e" d="M-12 3h4v5h-4zm5 0h3v5h-3zm12 0h3v5H5zm4 0h3v5H9z"/>
+      <path fill="#57345c" d="M-27-4Q-15-1 0-13Q15-1 27-4L21 1H-21Z"/>
+      <path fill="#f3a5a9" d="M-28-5Q-19-2 0-13Q-16 0-26-3ZM0-13Q18-2 28-5Q21 1 0-13"/>
+      <path fill="#211831" d="M-26-3Q0 0 26-3L20 2H-20Z"/>
+    </g>
+  </defs>
+  <circle cx="151" cy="47" r="47" fill="url(#halo)"/>
+  <path fill="#ffdcaa" d="M153 23a15 15 0 1 0 10 23 14 14 0 0 1-10-23"/>
+  <path fill="url(#dusk)" d="m33 78 46-9 12-6 7 1 15-6 12 3 19-9 18 2 54-13v55H33Z"/>
+  <path fill="#f4bec4" d="m81 51 77-5-27 4zm39 4 47-3-7 2zm55-22 41-4v2z"/>
+  <path fill="#6a4e7a" d="m37 94 68-23 13 3 22-8 26-4 50-16v50H37Z"/>
+  <path stroke="#ecad93" d="M181 22v20m-2-12h4m-5 3h6m-5-6h4"/>
+  <use href="#eaves" transform="translate(181 48) scale(.8)"/>
+  <use href="#eaves" transform="translate(181 61)"/>
+  <use href="#eaves" transform="translate(181 77) scale(1.25)"/>
+  <path fill="#171329" d="M0 96q77-5 108-21 17 10 31 6l-7 5 9 2q20 2 46-9 14 7 29-8v25Z"/>
+  <path fill="#db8eac" d="M51 90q28 0 57-15-20 14-57 15m74-2q35 2 62-9-24 13-62 9"/>
+  <path fill="#ffbc7e" d="M92 88h3v4h-3zm5 0h5v4h-5zm17-2h3v4h-3zm58 4h6v4h-6z"/>
+</svg>

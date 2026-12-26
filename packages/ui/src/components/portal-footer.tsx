@@ -53,7 +53,7 @@ export function PortalFooter({
     render: home,
     props: {
       className:
-        "inline-flex items-center gap-2.5 rounded-md text-base font-semibold tracking-tight text-foreground focus-ring focus-visible:ring-offset-2",
+        "inline-flex items-center gap-2.5 rounded-md text-base font-semibold tracking-tight text-foreground focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       children: (
         <>
           <LootlogMark className="size-8 shrink-0" />

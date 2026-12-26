@@ -36,6 +36,7 @@ export const BattlePanelPaginationFooter = ({
 
   return (
     <TablePaginationFooter
+      isEmpty={!isLoading && !visibleCount && !totalCount}
       totalLabel={
         isLoading ? (
           <Skeleton className="h-4 w-36" />

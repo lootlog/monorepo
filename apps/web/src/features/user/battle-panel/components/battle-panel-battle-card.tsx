@@ -39,6 +39,7 @@ export const BattlePanelBattleCard = ({
   return (
     <article
       data-list-tile
+      data-state={isChecked ? "selected" : undefined}
       className={cn(
         "relative py-3",
         LIST_TILE_HOVER_CLASS,
@@ -69,32 +70,32 @@ export const BattlePanelBattleCard = ({
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.id }}
         preload={false}
-        className="mt-2 block rounded-sm text-left focus-ring after:absolute after:inset-0 focus-visible:ring-offset-2"
-      >
-        <div className="grid min-w-0 grid-cols-2 gap-3">
-          <div className="min-w-0">
-            <p className="mb-1 text-xs font-medium text-muted-foreground">
-              {t("battlePanel.list.columns.yourTeam")}
-            </p>
-            <BattlePanelTeamSummary
-              team={leftTeam}
-              opponent={duel?.right}
-              userWarrior={userWarrior}
-              maxVisibleWarriors={5}
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="mb-1 text-xs font-medium text-muted-foreground">
-              {t("battlePanel.list.columns.opponents")}
-            </p>
-            <BattlePanelTeamSummary
-              team={rightTeam}
-              opponent={duel?.left}
-              maxVisibleWarriors={5}
-            />
-          </div>
+        aria-label={t("battlePanel.list.openBattle")}
+        className="absolute inset-0 focus-ring-inset"
+      />
+      <div className="mt-2 grid min-w-0 grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">
+            {t("battlePanel.list.columns.yourTeam")}
+          </p>
+          <BattlePanelTeamSummary
+            team={leftTeam}
+            opponent={duel?.right}
+            userWarrior={userWarrior}
+            maxVisibleWarriors={5}
+          />
         </div>
-      </Link>
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">
+            {t("battlePanel.list.columns.opponents")}
+          </p>
+          <BattlePanelTeamSummary
+            team={rightTeam}
+            opponent={duel?.left}
+            maxVisibleWarriors={5}
+          />
+        </div>
+      </div>
     </article>
   );
 };

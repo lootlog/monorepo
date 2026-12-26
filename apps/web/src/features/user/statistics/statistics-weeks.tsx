@@ -29,6 +29,7 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
 
   return (
     <ChartSection
+      emptyScene="history"
       title={t("statistics.weeks")}
       description={
         totals
@@ -47,7 +48,13 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
       }
       loadingDescription
       isLoading={activity.isPending}
-      emptyMessage={activity.isError ? t("statistics.loadError") : undefined}
+      emptyMessage={
+        activity.isError
+          ? t("statistics.loadError")
+          : weeks
+            ? undefined
+            : t("statistics.noData")
+      }
     >
       {weeks && <StatisticsWeekChart days={weeks.days} />}
     </ChartSection>

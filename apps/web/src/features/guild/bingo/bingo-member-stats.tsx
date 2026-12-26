@@ -19,8 +19,17 @@ export const BingoMemberStats = ({
 }: BingoMemberStatsProps) => {
   const { t } = useTranslation();
 
+  const progressStyle: React.CSSProperties & { "--bingo-progress": number } = {
+    "--bingo-progress": completedTileCount / totalTileCount,
+  };
+
   return (
-    <StatsTileGrid className="sm:grid-cols-3">
+    <StatsTileGrid
+      className="sm:grid-cols-3"
+      data-bingo-lines={completedLineCount}
+      data-bingo-complete={completedTileCount === totalTileCount}
+      style={progressStyle}
+    >
       <StatsTile
         icon={Grid3x3}
         label={t("bingo.stats.tiles")}

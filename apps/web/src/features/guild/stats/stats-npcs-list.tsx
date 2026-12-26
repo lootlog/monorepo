@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { StatsResultsSurface } from "./components/stats-results-surface";
 import { cn } from "cn";
@@ -27,7 +28,6 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { useStatsNpcsListModel } from "./use-stats-npcs-list-model";
 import { formatNumber } from "@lootlog/domain/locale";
-import { Skull } from "lucide-react";
 
 export const StatsNpcsList = () => {
   const {
@@ -68,12 +68,7 @@ export const StatsNpcsList = () => {
       header: () => t("kills.npcsList.npc"),
       cell: ({ row: { original: npc } }) => (
         <StatsNpcCell
-          npc={{
-            id: npc.npcId,
-            name: npc.npcName,
-            lvl: npc.npcLvl,
-            icon: npc.npcIcon,
-          }}
+          npc={npcTileData(npc)}
           name={
             <TextLink
               className="text-sm"
@@ -142,7 +137,7 @@ export const StatsNpcsList = () => {
               }
             : {
                 isFiltered: false,
-                icon: Skull,
+                subject: "monsters",
                 title: t("kills.topNpcs.noData"),
               }
           : undefined
@@ -163,12 +158,8 @@ export const StatsNpcsList = () => {
                 <RankBadge rank={cursor + index + 1} />
                 <span className="min-w-0 flex-1">
                   <StatsNpcCell
-                    npc={{
-                      id: npc.npcId,
-                      name: npc.npcName,
-                      lvl: npc.npcLvl,
-                      icon: npc.npcIcon,
-                    }}
+                    passive
+                    npc={npcTileData(npc)}
                     name={npc.npcName}
                     subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl) })}`}
                   />
@@ -202,6 +193,7 @@ export const StatsNpcsList = () => {
         scrollResetKey={cursor}
         footer={
           <TablePaginationFooter
+            isEmpty={paginatedData.length === 0}
             totalLabel={
               isCapped
                 ? t("kills.npcsList.totalTop", { limit: total })

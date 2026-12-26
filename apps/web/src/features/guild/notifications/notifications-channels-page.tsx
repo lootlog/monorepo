@@ -62,6 +62,7 @@ export const NotificationsChannelsPage = () => {
     if (channels.length === 0) {
       return filtered ? (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.notifications.empty.filteredTargets")}
           description={t(
@@ -71,6 +72,7 @@ export const NotificationsChannelsPage = () => {
         />
       ) : (
         <SettingsListEmpty
+          scene="bell"
           icon={Hash}
           title={t("settings.notifications.empty.targets")}
           description={t("settings.notifications.empty.targetsDescription")}

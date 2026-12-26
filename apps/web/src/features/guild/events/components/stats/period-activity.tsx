@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cn } from "cn";
 import { periodResults } from "../../utils/period-results";
 import { KillActivityGrid } from "./kill-activity-grid";
 import { ActivityReport } from "./activity-report";
@@ -23,6 +24,7 @@ import { useRankingScope } from "../../hooks/use-ranking-scope";
 import { formatPoints } from "../../utils/format-points";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { TOOLBAR_TOGGLE } from "@/components/common/toolbar-button";
 import { FilterBar } from "@/components/common/filter-bar";
 
 type Props = {
@@ -65,22 +67,29 @@ export function PeriodActivity({
         }
       >
         <PeriodFilter event={event} scope={scope} />
-        {scope.previous && (
-          <Button
-            variant="chip"
-            aria-pressed={compare}
-            onClick={() => setCompare(!compare)}
-          >
-            {t("events.statistics.compare")}
-          </Button>
-        )}
-        <Button
-          variant="chip"
-          aria-expanded={heatmap}
-          onClick={() => setHeatmap(!heatmap)}
+        <div
+          className={cn(
+            "flex items-center gap-1 md:contents max-md:*:min-h-11 max-md:*:flex-1 max-md:*:whitespace-normal max-md:*:text-xs",
+            scope.bounds ? "w-full" : "flex-[1_1_4rem]",
+          )}
         >
-          {t("events.statistics.heatmap")}
-        </Button>
+          {scope.previous && (
+            <Button
+              {...TOOLBAR_TOGGLE}
+              aria-pressed={compare}
+              onClick={() => setCompare(!compare)}
+            >
+              {t("events.statistics.compare")}
+            </Button>
+          )}
+          <Button
+            {...TOOLBAR_TOGGLE}
+            aria-expanded={heatmap}
+            onClick={() => setHeatmap(!heatmap)}
+          >
+            {t("events.statistics.heatmap")}
+          </Button>
+        </div>
       </FilterBar>
       <BandSection
         id="statistics-period"

@@ -11,12 +11,10 @@ import { $getRoot } from "lexical";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandItem,
   CommandList,
 } from "@lootlog/ui/components/command";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import {
   Tooltip,
   TooltipContent,
@@ -172,9 +170,10 @@ export const NotificationTemplateEditor = (
             />
             {activeSuggestion && filteredSuggestions.length > 0 ? (
               <div
-                className="pointer-events-none absolute z-20"
+                data-slot="editor-suggestions"
+                className="absolute z-20 w-80 max-w-full overflow-hidden rounded-xl border border-border/80 bg-popover shadow-xl"
                 style={{
-                  left: `${Math.max(12, activeSuggestion.left)}px`,
+                  left: `clamp(0px, ${activeSuggestion.left}px, 100% - 20rem)`,
                   top: `${Math.max(12, activeSuggestion.top)}px`,
                   transform:
                     activeSuggestion.top > 160
@@ -182,54 +181,50 @@ export const NotificationTemplateEditor = (
                       : "translateY(0)",
                 }}
               >
-                <div className="pointer-events-auto w-[320px] overflow-hidden rounded-xl border border-border/80 bg-popover shadow-xl">
-                  <Command>
-                    <ScrollArea className="h-64">
-                      <CommandList className="h-full max-h-none">
-                        <CommandEmpty>
-                          {t(
-                            "settings.notifications.templateEditor.emptySuggestions",
-                          )}
-                        </CommandEmpty>
-                        <CommandGroup>
-                          {filteredSuggestions.map((suggestion, index) => (
-                            <CommandItem
-                              ref={(element) => {
-                                suggestionItemRefs.current[suggestion.key] =
-                                  element;
-                              }}
-                              key={suggestion.key}
-                              value={suggestion.label}
-                              className={cn(
-                                highlightedSuggestionIndex === index &&
-                                  "bg-accent text-accent-foreground",
-                              )}
-                              onMouseEnter={() => {
-                                setHighlightedSuggestion({
-                                  identity: activeSuggestionIdentity,
-                                  index,
-                                });
-                              }}
-                              onSelect={() =>
-                                insertSuggestion(
-                                  suggestion,
-                                  activeSuggestion.replaceLength,
-                                )
-                              }
-                            >
-                              <span className="font-medium">
-                                {suggestion.label}
-                              </span>
-                              <span className="ml-auto text-xs text-muted-foreground">
-                                {suggestion.snippet}
-                              </span>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </ScrollArea>
-                  </Command>
-                </div>
+                <Command
+                  value={filteredSuggestions[highlightedSuggestionIndex]?.key}
+                  onValueChange={(key) => {
+                    const index = filteredSuggestions.findIndex(
+                      (suggestion) => suggestion.key === key,
+                    );
+
+                    if (index >= 0) {
+                      setHighlightedSuggestion({
+                        identity: activeSuggestionIdentity,
+                        index,
+                      });
+                    }
+                  }}
+                >
+                  <CommandList className="max-h-64">
+                    <CommandGroup>
+                      {filteredSuggestions.map((suggestion) => (
+                        <CommandItem
+                          ref={(element) => {
+                            suggestionItemRefs.current[suggestion.key] =
+                              element;
+                          }}
+                          key={suggestion.key}
+                          value={suggestion.key}
+                          className="flex-wrap gap-y-0 [overflow-wrap:anywhere]"
+                          onSelect={() =>
+                            insertSuggestion(
+                              suggestion,
+                              activeSuggestion.replaceLength,
+                            )
+                          }
+                        >
+                          <span className="font-medium">
+                            {suggestion.label}
+                          </span>
+                          <span className="ml-auto text-xs text-muted-foreground">
+                            {suggestion.snippet}
+                          </span>
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
               </div>
             ) : null}
           </div>

@@ -76,6 +76,7 @@ export const RolesSettingsContent = () => {
     if (roles.length === 0) {
       return (
         <SettingsListEmpty
+          scene="battle"
           icon={Shield}
           title={t("settings.roles.empty.title")}
           description={t("settings.roles.empty.description")}
@@ -95,6 +96,7 @@ export const RolesSettingsContent = () => {
     if (filteredRoles.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.roles.empty.filteredTitle")}
           description={t("settings.roles.empty.filteredDescription")}

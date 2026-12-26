@@ -3,14 +3,63 @@
   --popup-shadow: 0 10px 28px #08041280, inset 0 1px #ffdae810;
 
   :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="drawer-popup"]
+  ):not([data-garden-preview]) {
+    --corner-size: 2rem;
+    &[data-swipe-direction="down"] {
+      --corner-size: 2rem 2rem 0;
+    }
+    &[data-swipe-direction="up"] {
+      --corner-size: 0 2rem 2rem;
+    }
+  }
+
+  [data-slot="stats-tile-grid"] {
+    position: relative;
+    --corner-size: 1.875rem;
+  }
+
+  :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="drawer-popup"],
+      [data-slot="stats-tile-grid"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
+      [data-slot="editor-suggestions"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="popover-content"]
+    ):not([data-garden-preview])::after,
+  :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
+      > [data-slot="item-detail-header"]
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("./petal-corners.svg") 44 / var(--corner-size, 1.5rem);
+    pointer-events: none;
+    opacity: var(--garden-ink);
+  }
+
+  :is(
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"],
     [data-slot="context-menu-sub-content"],
+    [data-slot="editor-suggestions"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
     [data-slot="popover-content"]
   ) {
+    isolation: isolate;
+    &::after {
+      z-index: -1;
+    }
     background-color: var(--popover);
     border-color: var(--popup-rim);
     box-shadow: var(--popup-shadow);
@@ -20,12 +69,69 @@
         var(--popover) 15%,
         color-mix(in srgb, var(--popover) 67%, transparent)
       ),
-      url("./mountains.svg");
+      var(--popup-landscape, url("./mountains.svg"));
     background-position: bottom right;
     background-size:
       100% 100%,
-      12rem auto;
+      auto min(5.333rem, 76%);
     background-repeat: no-repeat;
+  }
+  [data-slot="popover-content"]:has(> [data-slot="calendar"]) {
+    --popup-landscape: none;
+
+    [data-slot="calendar"] + div > [data-slot="label"]::after {
+      content: "";
+      flex: 1;
+      height: 1.25rem;
+      margin-block: -0.25rem;
+      background: var(--sakura-sprig) right center / auto 100% no-repeat;
+    }
+  }
+  [data-slot="popover-content"]:has([data-slot="loot-filter-heading"]),
+  [data-slot="dropdown-menu-content"]:has([data-slot="item-detail-header"]) {
+    --popup-landscape: none;
+  }
+  [data-slot="combobox-content"]:not(.rounded-none) {
+    box-shadow:
+      var(--popup-shadow),
+      0 0 0 1px var(--popup-rim);
+  }
+  [data-slot="editor-suggestions"],
+  [data-slot="popover-content"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./rooftops.svg");
+    background-size:
+      100% 100%,
+      auto min(5.333rem, 55%);
+  }
+  [data-slot="editor-suggestions"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./crane.svg?no-inline");
+    background-position: center bottom;
+    background-size:
+      100% 100%,
+      auto min(2.375rem, 45%);
+    --muted-foreground: var(--text-supporting, var(--foreground));
+  }
+  :is([data-slot="popover-content"], [data-slot="editor-suggestions"])
+    > [data-slot="command"] {
+    background-color: transparent;
+
+    [data-slot="command-input-wrapper"] {
+      container-type: inline-size;
+    }
+
+    @container (min-width: 14rem) {
+      [data-slot="command-input"]:placeholder-shown {
+        --sprig-width: min(100% - 10.5rem, 4.5rem);
+        min-width: 0;
+        padding-inline-end: var(--sprig-width);
+        background: var(--sakura-sprig) right center / var(--sprig-width) auto
+          no-repeat;
+      }
+    }
+
+    [data-slot="command-empty"] {
+      background-color: color-mix(in srgb, var(--popover) 45%, transparent);
+    }
   }
   :is(
     [data-slot="dropdown-menu-separator"],
@@ -33,13 +139,23 @@
     [data-slot="select-separator"],
     [data-slot="combobox-separator"]
   ) {
+    position: relative;
     background: linear-gradient(
       90deg,
       transparent,
-      var(--popup-rim) 28%,
-      var(--popup-rim) 72%,
+      var(--popup-rim) calc(50% - 2.5rem),
+      transparent calc(50% - 2rem) calc(50% + 2rem),
+      var(--popup-rim) calc(50% + 2.5rem),
       transparent
     );
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.25rem 0;
+      background: url("./mizuhiki.svg") center / auto 100% no-repeat;
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
   }
   :is(
       [role="menuitem"],
@@ -48,9 +164,14 @@
       [data-slot="combobox-item"],
       [data-slot="select-item"]
     ):not([data-variant="destructive"])[data-highlighted],
+  [data-slot="editor-suggestions"] [role="option"][aria-selected="true"],
   [data-slot="command-item"][data-selected="true"] {
     color: var(--accent-foreground);
-    background-color: var(--sidebar-accent);
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar-accent) 84%,
+      transparent
+    );
     background-image: linear-gradient(
       112deg,
       var(--sakura-petal-light),
@@ -101,6 +222,7 @@
   :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
     > [data-slot="item-detail-header"]
   ) {
+    --corner-size: 1.65rem;
     background: linear-gradient(142deg, var(--popover), var(--background) 78%);
     border-color: color-mix(in srgb, var(--item-rarity) 55%, var(--popup-rim));
     box-shadow: var(--popup-shadow);
@@ -117,14 +239,18 @@
     text-shadow: 0 1px 3px var(--background);
   }
   [data-slot="item-detail-divider"] {
-    position: relative;
+    > span:not(:first-child, :last-child) {
+      display: none;
+    }
+    > span:last-child {
+      order: 2;
+    }
     &::after {
       content: "";
-      position: absolute;
-      left: 50%;
-      translate: -50% 0;
+      order: 1;
       width: 1rem;
       height: 1rem;
+      margin-block: -0.3125rem;
       background: var(--sakura-blossom) center/contain no-repeat;
     }
   }
@@ -153,6 +279,14 @@
     )[data-highlighted]::after {
     content: "";
   }
+  [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+    > :first-child::after {
+    content: "";
+    max-width: 3.75rem;
+    margin-inline-end: -0.5rem;
+    margin-inline-start: auto;
+    --sprig-size: min(100%, 3.625rem) auto;
+  }
   [data-slot="dropdown-menu-item"]::after {
     margin-inline-start: -0.5rem;
   }
@@ -160,6 +294,8 @@
   :is(
     [data-slot="dropdown-menu-item"],
     [data-slot="context-menu-item"],
+    [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+      > :first-child,
     [data-slot="sidebar-navigation"]
       a
       > div:has(> [data-slot="sidebar-nav-label"])
@@ -167,8 +303,13 @@
     flex: 1 1 0;
     height: var(--sprig-height, 1.25rem);
     pointer-events: none;
-    background: var(--sakura-sprig) right center/auto 100% no-repeat;
-    mask-image: linear-gradient(90deg, transparent, black min(2rem, 100%));
+    background: var(--sakura-sprig) right center/var(--sprig-size, auto 100%)
+      no-repeat;
+    mask-image: linear-gradient(
+      90deg,
+      transparent min(1.25rem, 100%),
+      black 2.5rem
+    );
     clip-path: inset(0);
     transform-origin: right center;
     animation: var(--sprig-motion, none);

@@ -158,7 +158,7 @@ export const EventKillsHistoryContent = ({
             )
           }
           filters={controls}
-          filtersLabel={t("events.contributions.windowList")}
+          filtersLabel={t("common.filters.title")}
           chips={
             mode === "closed"
               ? []

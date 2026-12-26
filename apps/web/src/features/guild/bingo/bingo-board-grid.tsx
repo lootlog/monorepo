@@ -11,16 +11,7 @@ import type {
   BingoBoardDetailResponseDtoTilesItem,
   BingoBoardSummaryResponseDtoMode,
 } from "@lootlog/client/main";
-import { cn } from "cn";
 import { BingoBoardCell } from "./bingo-board-cell";
-
-const LARGE_SCREEN_COLUMN_CLASS = new Map<number, string>([
-  [3, "lg:grid-cols-3"],
-  [4, "lg:grid-cols-4"],
-  [5, "lg:grid-cols-5"],
-  [6, "lg:grid-cols-6"],
-  [7, "lg:grid-cols-7"],
-]);
 
 type BingoBoardGridProps = {
   readonly tiles: ReadonlyArray<BingoBoardDetailResponseDtoTilesItem>;
@@ -68,10 +59,10 @@ export const BingoBoardGrid = ({
 
   return (
     <div
-      className={cn(
-        "grid grid-cols-1 gap-2 sm:grid-cols-2",
-        LARGE_SCREEN_COLUMN_CLASS.get(size),
-      )}
+      className="grid gap-2"
+      style={{
+        gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, max(10rem, calc((100% + 0.5rem) / ${size} - 0.5rem))), 1fr))`,
+      }}
     >
       {bingoGridCoords(size).map((coord) => {
         const { row, col } = coord;

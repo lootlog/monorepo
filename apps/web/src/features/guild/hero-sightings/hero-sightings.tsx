@@ -104,6 +104,7 @@ export const HeroSightings = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="history"
             icon={History}
             title={t("heroSightings.noRecent")}
             action={
@@ -126,6 +127,7 @@ export const HeroSightings = () => {
           {normalizedSearch ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("heroSightings.noResults")}
               description={t("heroSightings.noResultsDescription")}
@@ -134,6 +136,7 @@ export const HeroSightings = () => {
           ) : (
             <EmptyState
               fill
+              scene="map"
               icon={Radar}
               title={t("heroSightings.empty")}
               description={t("heroSightings.emptyDescription")}

@@ -1,3 +1,4 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { CreateButton } from "@/components/common/create-button";
 import { CopyLinkField } from "@/components/common/copy-link-field";
 import { BandSection } from "@lootlog/ui/components/band-section";
@@ -160,8 +161,14 @@ export function ReservationSharingSettings() {
             title={t("settings.reservations.sharing.partners")}
             count={sharesQuery.data?.shares.length}
             isPending={sharesQuery.isPending}
-            emptyLabel={t("settings.reservations.sharing.noPartners")}
-            emptyIcon={Link2}
+            empty={
+              <EmptyState
+                compact
+                title={t("settings.reservations.sharing.noPartners")}
+                scene="calendar"
+                icon={Link2}
+              />
+            }
           >
             {sharesQuery.data?.shares.map((share) => (
               <li key={share.id} data-list-tile className={SHARE_TILE_CLASS}>
@@ -207,8 +214,14 @@ export function ReservationSharingSettings() {
             title={t("settings.reservations.sharing.pending")}
             count={sharesQuery.data?.pendingInvitations.length}
             isPending={sharesQuery.isPending}
-            emptyLabel={t("settings.reservations.sharing.noPending")}
-            emptyIcon={Hourglass}
+            empty={
+              <EmptyState
+                compact
+                title={t("settings.reservations.sharing.noPending")}
+                scene="timer"
+                icon={Hourglass}
+              />
+            }
           >
             {sharesQuery.data?.pendingInvitations.map((invitation) => (
               <li

@@ -1,34 +1,11 @@
-:root[data-theme="sakura"] {
-  .garden-navigation::after,
-  [data-slot="empty-header"]:has(
-      > [data-slot="empty-icon"] .lucide-sakura-vacant
-    )::before {
+@container (4.5rem <= height < 7rem) {
+  :root[data-theme="sakura"] .garden-navigation::after {
+    content: "";
+    inset: 0;
     position: absolute;
     pointer-events: none;
     background: url("./river.svg") center/contain no-repeat;
     mask-image: radial-gradient(ellipse closest-side, black 64%, transparent);
     opacity: var(--garden-ink);
-  }
-
-  [data-slot="empty-header"]:has(
-    > [data-slot="empty-icon"] .lucide-sakura-vacant
-  ) {
-    position: relative;
-    &::before {
-      content: "";
-      top: -1.625rem;
-      width: min(100%, 20rem);
-      height: 5.25rem;
-    }
-    > [data-slot="empty-icon"] {
-      isolation: isolate;
-    }
-  }
-}
-
-@container (4.5rem <= height < 7rem) {
-  .garden-navigation::after {
-    content: "";
-    inset: 0;
   }
 }

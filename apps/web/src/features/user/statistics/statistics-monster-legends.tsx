@@ -24,6 +24,7 @@ export function StatisticsMonsterLegends({
 
   return (
     <StatsLeaderboardSection
+      emptyScene="hunt"
       title={t("statistics.monsterDrops.title")}
       actions={actions}
       isLoading={isLoading}
@@ -35,15 +36,7 @@ export function StatisticsMonsterLegends({
           key={`${monster.world}:${monster.npc.id}`}
           rank={index + 1}
           media={
-            monster.npc.icon && (
-              <StatsLeaderboardNpcMedia
-                npc={{
-                  name: monster.npc.name,
-                  lvl: monster.npc.lvl ?? undefined,
-                  icon: monster.npc.icon,
-                }}
-              />
-            )
+            monster.npc.icon && <StatsLeaderboardNpcMedia npc={monster.npc} />
           }
           title={monster.npc.name}
           subtitle={`${upperFirst(monster.world)} · ${t(

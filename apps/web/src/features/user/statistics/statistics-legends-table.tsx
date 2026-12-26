@@ -94,16 +94,7 @@ export function StatisticsLegendsTable({
   );
 
   const npcCell = (legend: Legend, subtitle: string) => (
-    <StatsNpcCell
-      npc={{
-        id: legend.npc.id,
-        name: legend.npc.name,
-        lvl: legend.npc.lvl ?? 0,
-        icon: legend.npc.icon,
-      }}
-      name={legend.npc.name}
-      subtitle={subtitle}
-    />
+    <StatsNpcCell npc={legend.npc} name={legend.npc.name} subtitle={subtitle} />
   );
 
   const columns: ColumnDef<typeof coreTableFeatures, Legend>[] = [
@@ -202,6 +193,7 @@ export function StatisticsLegendsTable({
         {onClearSearch ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("statistics.noMatchingLegends")}
             description={t("statistics.noMatchingLegendsDescription")}
@@ -210,6 +202,7 @@ export function StatisticsLegendsTable({
         ) : (
           <EmptyState
             fill
+            scene="loot"
             icon={Crown}
             title={t("loots.stats.topItems.noData")}
           />
