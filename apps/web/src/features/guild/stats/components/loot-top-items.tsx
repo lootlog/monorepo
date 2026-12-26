@@ -18,6 +18,7 @@ export const LootTopItems = ({ data, isLoading }: LootTopItemsProps) => {
 
   return (
     <StatsLeaderboardSection
+      emptyScene="loot"
       title={t("loots.stats.topItems.title")}
       description={t("loots.stats.topItems.description")}
       isLoading={isLoading}

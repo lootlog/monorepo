@@ -1,3 +1,4 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { Capability } from "@lootlog/schema/permissions";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useShowEventAnalytics } from "@lootlog/client/main";
@@ -81,18 +82,10 @@ export function EventStatisticsPage() {
           })
         : EMPTY_VALUE,
     ],
-    [
-      t("events.statistics.unique"),
-      canReadLoot ? loot.rarityTotals.unique : EMPTY_VALUE,
-    ],
-    [
-      t("events.statistics.heroic"),
-      canReadLoot ? loot.rarityTotals.heroic : EMPTY_VALUE,
-    ],
-    [
-      t("events.statistics.legendary"),
-      canReadLoot ? loot.rarityTotals.legendary : EMPTY_VALUE,
-    ],
+    ...(["unique", "heroic", "legendary"] as const).map((rarity) => [
+      t(`events.statistics.${rarity}`),
+      canReadLoot ? loot.rarityTotals[rarity] : EMPTY_VALUE,
+    ]),
   ];
 
   return (
@@ -208,6 +201,14 @@ export function EventStatisticsPage() {
         title={t("events.statistics.target")}
         tiled
       >
+        {selected.length === 0 && (
+          <EmptyState
+            compact
+            scene="event"
+            icon={Swords}
+            title={t("events.heroes.empty")}
+          />
+        )}
         {selected.map((hero) => (
           <div
             key={hero.heroNpcId}

@@ -53,6 +53,7 @@ export const EventHeroLoots = ({
         ) : !loots.length && !query.isError ? (
           <EmptyState
             compact
+            scene="loot"
             icon={Package}
             title={t(
               killId ? "events.killDetail.noLoots" : "events.loots.noLoots",

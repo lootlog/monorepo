@@ -32,6 +32,7 @@ export const GuildDocHistorySnapshot = ({
     return (
       <EmptyState
         compact
+        scene="history"
         icon={FileClock}
         title={t("docs.history.empty")}
         className="flex-1"

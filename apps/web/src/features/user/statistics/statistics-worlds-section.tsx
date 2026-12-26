@@ -21,6 +21,7 @@ export function StatisticsWorldsSection({
 
   return (
     <StatsLeaderboardSection
+      emptyScene="map"
       title={t("statistics.worlds")}
       emptyMessage={played.length ? undefined : t("statistics.noData")}
     >

@@ -21,6 +21,7 @@ export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
 
   return (
     <StatsLeaderboardSection
+      emptyScene="hunt"
       title={t("statistics.ranking")}
       emptyMessage={npcs.length ? undefined : t("statistics.noData")}
       actions={

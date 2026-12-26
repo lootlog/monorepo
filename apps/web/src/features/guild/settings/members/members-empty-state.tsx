@@ -49,6 +49,7 @@ export const MembersEmptyState = ({
   if (!hasMembers) {
     return (
       <SettingsListEmpty
+        scene="default"
         icon={Users}
         title={t("settings.members.empty.title")}
         description={t("settings.members.empty.description")}
@@ -61,6 +62,7 @@ export const MembersEmptyState = ({
 
     return (
       <SettingsListEmpty
+        scene="search"
         icon={SearchX}
         title={t("settings.members.empty.filteredTitle")}
         description={
@@ -83,6 +85,7 @@ export const MembersEmptyState = ({
   if (statusFilter === "all") {
     return (
       <SettingsListEmpty
+        scene="default"
         icon={Users}
         title={t("settings.members.empty.title")}
         description={t("settings.members.empty.description")}
@@ -92,6 +95,7 @@ export const MembersEmptyState = ({
 
   return (
     <SettingsListEmpty
+      scene="search"
       icon={STATUS_ICONS[statusFilter]}
       title={t(`settings.members.empty.status.${statusFilter}.title`)}
       description={t(

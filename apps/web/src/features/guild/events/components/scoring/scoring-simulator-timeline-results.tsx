@@ -1,7 +1,8 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EventScoringRules } from "@lootlog/domain/scoring";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Users } from "lucide-react";
 import { cn } from "cn";
 import { formatPoints } from "../../utils/format-points";
 import type { SimulationResult } from "../../utils/scoring-simulation";
@@ -32,9 +33,12 @@ export const ScoringSimulatorTimelineResults = ({
 
   if (result.results.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t("events.scoring.simulator.noParticipants")}
-      </p>
+      <EmptyState
+        compact
+        scene="default"
+        icon={Users}
+        title={t("events.scoring.simulator.noParticipants")}
+      />
     );
   }
 

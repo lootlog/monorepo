@@ -217,6 +217,7 @@ export const EventRankingTable = ({
         <div className="p-3">
           <EmptyState
             fill
+            scene={onClearFilters ? "search" : "ranking"}
             icon={Trophy}
             title={t("events.ranking.noRanking")}
             action={

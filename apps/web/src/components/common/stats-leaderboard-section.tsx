@@ -17,6 +17,7 @@ type StatsLeaderboardSectionProps = {
   actions?: ReactNode;
   isLoading?: boolean;
   emptyMessage?: string;
+  emptyScene?: "battle" | "hunt" | "loot" | "map" | "ranking";
   loadingRows?: number;
   children: ReactNode;
 };
@@ -27,6 +28,7 @@ export const StatsLeaderboardSection = ({
   actions,
   isLoading = false,
   emptyMessage,
+  emptyScene = "ranking",
   loadingRows = LEADERBOARD_SIZE,
   children,
 }: StatsLeaderboardSectionProps) => (
@@ -56,6 +58,7 @@ export const StatsLeaderboardSection = ({
       </div>
     ) : emptyMessage ? (
       <EmptyState
+        scene={emptyScene}
         icon={Inbox}
         title={emptyMessage}
         compact

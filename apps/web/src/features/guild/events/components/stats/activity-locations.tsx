@@ -1,3 +1,5 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
@@ -18,6 +20,16 @@ export function ActivityLocations({
   params: GetEventActivityReportPathParameters;
 }) {
   const { t } = useTranslation();
+
+  if (!report[view].length)
+    return (
+      <EmptyState
+        compact
+        scene="map"
+        icon={MapPin}
+        title={t("events.contributions.emptyCoverage")}
+      />
+    );
 
   if (view === "targets")
     return (
@@ -62,9 +74,6 @@ export function ActivityLocations({
         ))}
       </>
     );
-
-  if (!report.maps.length)
-    return <p>{t("events.contributions.emptyCoverage")}</p>;
 
   const maps = [...report.maps].sort(
     (a, b) => b.gaps - a.gaps || b.uncoveredSeconds - a.uncoveredSeconds,

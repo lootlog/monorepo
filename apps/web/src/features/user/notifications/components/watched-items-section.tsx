@@ -120,6 +120,7 @@ export const WatchedItemsSection = ({
           </ul>
         ) : watchedItemsCount ? (
           <SettingsListEmpty
+            scene="search"
             icon={SearchX}
             title={t("settings.userNotifications.watchList.noResults")}
             description={t(
@@ -129,7 +130,7 @@ export const WatchedItemsSection = ({
           />
         ) : (
           <SettingsListEmpty
-            className="watched-items-empty"
+            scene="bell"
             icon={Bell}
             title={t("settings.userNotifications.empty.watchedItems")}
             description={t("settings.userNotifications.description")}

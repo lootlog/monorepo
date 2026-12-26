@@ -125,6 +125,7 @@ export const MapTemplatesSettings = () => {
     if (!hasTemplates) {
       return (
         <SettingsListEmpty
+          scene="map"
           icon={FileText}
           title={t("settings.mapTemplates.noTemplates")}
           description={t("settings.mapTemplates.noTemplatesDescription")}
@@ -136,6 +137,7 @@ export const MapTemplatesSettings = () => {
     if (filteredTemplates.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.mapTemplates.noResults")}
           description={t("settings.mapTemplates.noResultsDescription")}

@@ -59,6 +59,7 @@ export const TopNpcsCard = ({
 
   const content = (
     <StatsLeaderboardSection
+      emptyScene="hunt"
       title={t("kills.topNpcs.title", {
         type: t(`npcType.${npcType}`),
       })}

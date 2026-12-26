@@ -169,6 +169,7 @@ export const MemberAssignmentModal = ({
             ) : (
               <EmptyState
                 compact
+                scene="default"
                 icon={Users}
                 title={t("events.maps.noAssignedMembers")}
               />
@@ -229,6 +230,7 @@ export const MemberAssignmentModal = ({
               ) : filteredMembers?.length === 0 ? (
                 <EmptyState
                   compact
+                  scene="search"
                   icon={Search}
                   title={t("events.maps.noMembersFound")}
                 />

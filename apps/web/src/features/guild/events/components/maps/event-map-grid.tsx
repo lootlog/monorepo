@@ -112,7 +112,14 @@ export const EventMapGrid = ({
   };
 
   if (allMaps.length === 0) {
-    return <EmptyState compact icon={MapPin} title={t("events.maps.noMaps")} />;
+    return (
+      <EmptyState
+        compact
+        scene="map"
+        icon={MapPin}
+        title={t("events.maps.noMaps")}
+      />
+    );
   }
 
   const common = {

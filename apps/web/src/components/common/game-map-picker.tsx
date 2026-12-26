@@ -82,6 +82,7 @@ export const GameMapPicker = <Map extends GameMap>({
         ) : (
           <EmptyState
             compact
+            scene={search ? "search" : "map"}
             icon={search ? Search : MapPin}
             title={search ? noResultsLabel : hintLabel}
           />

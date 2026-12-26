@@ -40,6 +40,7 @@ export const ChartSection = ({
       <Skeleton aria-busy className="h-64 w-full rounded-lg" />
     ) : emptyMessage ? (
       <EmptyState
+        scene="default"
         icon={Inbox}
         title={emptyMessage}
         compact

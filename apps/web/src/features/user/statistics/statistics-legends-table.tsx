@@ -202,6 +202,7 @@ export function StatisticsLegendsTable({
         {onClearSearch ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("statistics.noMatchingLegends")}
             description={t("statistics.noMatchingLegendsDescription")}
@@ -210,6 +211,7 @@ export function StatisticsLegendsTable({
         ) : (
           <EmptyState
             fill
+            scene="loot"
             icon={Crown}
             title={t("loots.stats.topItems.noData")}
           />

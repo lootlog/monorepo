@@ -147,6 +147,8 @@ export function EventGuardPage() {
     ];
   });
 
+  const hasFilters = Boolean(query) || filter !== "all";
+
   const clearFilters = () => {
     setSearch("");
     setGuardSearch(null);
@@ -208,16 +210,19 @@ export function EventGuardPage() {
         {targets.length ? (
           targets
         ) : (
-          <EmptyState
-            icon={MapPin}
-            compact
-            action={
-              query || filter !== "all" ? (
-                <ClearFiltersButton onClear={clearFilters} />
-              ) : undefined
-            }
-            title={t("events.guard.empty")}
-          />
+          <div className="p-3">
+            <EmptyState
+              fill
+              scene={hasFilters ? "search" : "map"}
+              icon={MapPin}
+              action={
+                hasFilters && <ClearFiltersButton onClear={clearFilters} />
+              }
+              title={t(
+                hasFilters ? "events.guard.empty" : "events.maps.noMaps",
+              )}
+            />
+          </div>
         )}
       </EventResultsSurface>
     </ScrollArea>

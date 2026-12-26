@@ -188,6 +188,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
         {isFiltered ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("statistics.noMatchingMonsters")}
             description={t("statistics.noMatchingMonstersDescription")}
@@ -206,7 +207,12 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
             }
           />
         ) : (
-          <EmptyState fill icon={Skull} title={t("statistics.noData")} />
+          <EmptyState
+            fill
+            scene="hunt"
+            icon={Skull}
+            title={t("statistics.noData")}
+          />
         )}
       </div>
     );

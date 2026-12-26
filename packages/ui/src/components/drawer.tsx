@@ -128,6 +128,7 @@ function DrawerContent({
 }: DrawerPrimitive.Popup.Props) {
   const { modal, expand, showSwipeHandle, swipeDirection } = useDrawer();
   const animatedHeightRef = useAnimatedHeight(ref);
+  const resizableBottom = expand !== null && swipeDirection === "down";
 
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
@@ -152,6 +153,10 @@ function DrawerContent({
             "data-[swipe-direction=right]:inset-y-0 data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:border-l data-[swipe-direction=right]:sm:max-w-sm data-[swipe-direction=right]:[--closed-transform:translate3d(100%,0,0)]",
             "data-[swipe-direction=left]:inset-y-0 data-[swipe-direction=left]:left-0 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:border-r data-[swipe-direction=left]:sm:max-w-sm data-[swipe-direction=left]:[--closed-transform:translate3d(-100%,0,0)]",
             className,
+            resizableBottom && "grid auto-rows-[minmax(0,1fr)]",
+            resizableBottom &&
+              showSwipeHandle &&
+              "grid-rows-[auto_minmax(0,1fr)]",
           )}
           {...props}
         >
@@ -161,7 +166,11 @@ function DrawerContent({
             onFocus={(event) => {
               if (event.target.matches(":focus-visible")) expand?.();
             }}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]"
+            className={cn(
+              "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]",
+              resizableBottom &&
+                "[--drawer-snap-point-offset:inherit] max-h-[calc(100%-var(--drawer-snap-point-offset,0px))] overflow-y-auto overscroll-contain",
+            )}
           >
             {children}
           </DrawerPrimitive.Content>

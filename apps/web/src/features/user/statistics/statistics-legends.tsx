@@ -24,6 +24,7 @@ export function StatisticsLegends({
 
   return (
     <StatsLeaderboardSection
+      emptyScene="loot"
       title={t("loots.stats.topItems.title")}
       actions={actions}
       isLoading={isLoading}

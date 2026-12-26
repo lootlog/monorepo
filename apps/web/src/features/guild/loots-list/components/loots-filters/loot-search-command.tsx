@@ -181,6 +181,7 @@ export const LootSearchCommand = (
             >
               <EmptyState
                 compact
+                scene="search"
                 icon={SearchX}
                 title={t("loots.searchCommand.noResults")}
                 description={t("loots.searchCommand.noResultsDescription")}

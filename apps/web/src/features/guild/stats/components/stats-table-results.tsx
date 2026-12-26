@@ -53,13 +53,19 @@ export const StatsTableResults = ({
         {emptyState.isFiltered ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={emptyState.title}
             description={emptyState.description}
             action={<ClearFiltersButton onClear={emptyState.onClearFilters} />}
           />
         ) : (
-          <EmptyState fill icon={emptyState.icon} title={emptyState.title} />
+          <EmptyState
+            fill
+            scene="ranking"
+            icon={emptyState.icon}
+            title={emptyState.title}
+          />
         )}
       </div>
     );

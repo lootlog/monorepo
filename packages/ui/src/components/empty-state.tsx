@@ -13,6 +13,21 @@ import { useFillRemainingHeight } from "../hooks/use-fill-remaining-height";
 import type { LucideIcon } from "lucide-react";
 
 type EmptyStateProps = {
+  scene?:
+    | "battle"
+    | "bell"
+    | "bingo"
+    | "calendar"
+    | "default"
+    | "documents"
+    | "event"
+    | "history"
+    | "hunt"
+    | "loot"
+    | "map"
+    | "ranking"
+    | "search"
+    | "timer";
   media?: ReactNode;
   icon?: LucideIcon;
   title: string;
@@ -28,6 +43,7 @@ const MIN_FILL_HEIGHT = 256;
 export const EmptyState = ({
   icon,
   media,
+  scene,
   title,
   description,
   className,
@@ -45,6 +61,8 @@ export const EmptyState = ({
   return (
     <Empty
       ref={setElement}
+      data-empty-scene={scene}
+      data-empty-compact={compact || undefined}
       data-empty-fill={fill || undefined}
       style={fillHeight === undefined ? undefined : { minHeight: fillHeight }}
       className={cn(

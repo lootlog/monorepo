@@ -108,6 +108,7 @@ export const GuildDocHistoryDialog = ({
                 ) : historyItems.length === 0 ? (
                   <EmptyState
                     compact
+                    scene="history"
                     icon={FileClock}
                     title={t("docs.history.empty")}
                   />

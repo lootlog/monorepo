@@ -193,6 +193,7 @@ export const ServerVisibilitySettings = () => {
     if (orderedGuilds.length === 0) {
       return (
         <SettingsListEmpty
+          scene="default"
           icon={Server}
           title={t("settings.servers.noGuilds")}
           description={t("settings.servers.noGuildsDescription")}
@@ -203,6 +204,7 @@ export const ServerVisibilitySettings = () => {
     if (filteredGuilds.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.servers.noResults")}
           description={t("settings.servers.noResultsDescription")}

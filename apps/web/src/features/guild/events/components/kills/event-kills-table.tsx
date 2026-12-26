@@ -215,7 +215,12 @@ export const EventKillsTable = (props: EventKillsTableProps) => {
 
     if (kills.length === 0) {
       return (
-        <EmptyState compact icon={Skull} title={t("events.kills.noKills")} />
+        <EmptyState
+          compact
+          scene="hunt"
+          icon={Skull}
+          title={t("events.kills.noKills")}
+        />
       );
     }
 

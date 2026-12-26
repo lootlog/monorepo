@@ -115,6 +115,7 @@ export const Events = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="event"
             icon={Trophy}
             title={t("events.noEvents")}
             description={t("events.emptyDescription")}
@@ -135,6 +136,7 @@ export const Events = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("events.noResults")}
             description={t("events.noResultsDescription")}

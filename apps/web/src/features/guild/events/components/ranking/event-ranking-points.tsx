@@ -150,6 +150,7 @@ export const EventRankingPoints = ({
             ) : (
               <EmptyState
                 compact
+                scene="history"
                 icon={History}
                 title={t("events.points.noHistory")}
               />

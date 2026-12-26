@@ -86,6 +86,7 @@ export const LootsList = () => {
       return (
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("loots.list.noResults")}
           description={t("loots.list.noResultsDescription")}
@@ -97,6 +98,7 @@ export const LootsList = () => {
     return (
       <EmptyState
         fill
+        scene="loot"
         media={
           <EmptyMedia variant="icon">
             <ThemeEmptyStateIcon icon={PackageOpen} />

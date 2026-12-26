@@ -1,7 +1,7 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { LoadingSlot } from "@/components/common/loading-slot";
 import { RetryButton } from "@/components/common/retry-button";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LootSingleComment } from "./loot-single-comment";
@@ -41,9 +41,12 @@ export const LootCommentsFeed = ({
 
   if (!data || data.length === 0) {
     return (
-      <p className="px-3 pt-3 text-center text-sm text-muted-foreground sm:px-4">
-        {t("loots.details.comments.empty")}
-      </p>
+      <EmptyState
+        compact
+        scene="history"
+        icon={MessageCircle}
+        title={t("loots.details.comments.empty")}
+      />
     );
   }
 

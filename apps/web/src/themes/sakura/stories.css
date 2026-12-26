@@ -34,37 +34,6 @@
 }
 
 :root[data-theme="sakura"] {
-  :is(.documents-empty, .watched-items-empty) {
-    [data-slot="empty-icon"] {
-      display: none;
-    }
-    [data-slot="empty-header"] {
-      width: 100%;
-    }
-    [data-slot="empty-header"]::before {
-      content: "";
-      width: min(100%, 22rem);
-      background-size: contain;
-      background-repeat: no-repeat;
-      mix-blend-mode: screen;
-      mask-image: radial-gradient(ellipse 66% 70%, black 72%, transparent);
-      opacity: var(--garden-ink);
-      pointer-events: none;
-    }
-  }
-
-  .documents-empty [data-slot="empty-header"]::before {
-    aspect-ratio: 780 / 237;
-    background-image: url("./scribe.webp");
-  }
-
-  .watched-items-empty [data-slot="empty-header"]::before {
-    aspect-ratio: 780 / 281;
-    background-image: url("./bell.webp");
-  }
-}
-
-:root[data-theme="sakura"] {
   [data-duel-result="won"] {
     --duel-print: url("./summit.webp");
   }

@@ -3,7 +3,7 @@ import { AppErrorBoundary } from "@/components/router/app-error-boundary";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { ListTileEmpty } from "@/components/common/list-tile-empty";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { ROUTES } from "@/config/routes";
 import { useUserThemes } from "@/hooks/api/user/use-user-themes";
@@ -213,9 +213,12 @@ export const AppearanceSettings: FC = () => {
             ))}
           </ul>
         ) : (
-          <ListTileEmpty icon={Palette}>
-            {t("settings.appearance.customSection.empty")}
-          </ListTileEmpty>
+          <EmptyState
+            compact
+            scene="default"
+            icon={Palette}
+            title={t("settings.appearance.customSection.empty")}
+          />
         )}
       </BandSection>
 

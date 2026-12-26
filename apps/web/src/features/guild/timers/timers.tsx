@@ -227,6 +227,7 @@ export const Timers = () => {
           {showsNoSearchResults ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("timers.noResults")}
               description={t("timers.noResultsDescription")}
@@ -235,6 +236,7 @@ export const Timers = () => {
           ) : (
             <EmptyState
               fill
+              scene="timer"
               media={
                 <EmptyMedia variant="icon">
                   <ThemeEmptyStateIcon icon={Clock3} />

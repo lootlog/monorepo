@@ -204,13 +204,19 @@ export const KillsPage: React.FC = () => {
           {hasActiveFilters ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("kills.ranking.filteredNoData")}
               description={t("kills.ranking.filteredNoDataDescription")}
               action={<ClearFiltersButton onClear={handleResetFilters} />}
             />
           ) : (
-            <EmptyState fill icon={Skull} title={t("kills.ranking.noData")} />
+            <EmptyState
+              fill
+              scene="hunt"
+              icon={Skull}
+              title={t("kills.ranking.noData")}
+            />
           )}
         </div>
       );

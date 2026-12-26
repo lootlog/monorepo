@@ -34,6 +34,7 @@ export function ProfessionWinRateChart({
 
   return (
     <StatsLeaderboardSection
+      emptyScene="battle"
       title={t("battlePanel.statistics.professionWinRate.title")}
       isLoading={isLoading}
       loadingRows={PROFESSION_COUNT}

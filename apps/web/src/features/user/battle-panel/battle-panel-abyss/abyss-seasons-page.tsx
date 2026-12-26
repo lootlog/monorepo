@@ -57,6 +57,7 @@ export function AbyssSeasonsPage() {
           <div className="p-3">
             <EmptyState
               fill
+              scene="battle"
               icon={Swords}
               title={t("battlePanel.abyss.emptyTitle")}
               description={t("battlePanel.abyss.emptyDescription")}
@@ -68,7 +69,7 @@ export function AbyssSeasonsPage() {
   };
 
   return (
-    <div className="min-w-0">
+    <>
       <h1 className="sr-only">{t("battlePanel.abyss.title")}</h1>
       <ResultsSurface
         search={
@@ -83,6 +84,6 @@ export function AbyssSeasonsPage() {
       >
         {renderSeasons()}
       </ResultsSurface>
-    </div>
+    </>
   );
 }

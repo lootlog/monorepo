@@ -24,6 +24,7 @@ export function StatisticsMonsterLegends({
 
   return (
     <StatsLeaderboardSection
+      emptyScene="hunt"
       title={t("statistics.monsterDrops.title")}
       actions={actions}
       isLoading={isLoading}

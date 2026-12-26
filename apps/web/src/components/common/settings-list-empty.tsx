@@ -1,30 +1,14 @@
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 
-type SettingsListEmptyProps = {
-  className?: string;
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  action?: ReactNode;
-};
+type SettingsListEmptyProps = Pick<
+  Required<ComponentProps<typeof EmptyState>>,
+  "icon" | "title" | "description"
+> &
+  Pick<ComponentProps<typeof EmptyState>, "action" | "scene">;
 
-export const SettingsListEmpty = ({
-  className,
-  icon,
-  title,
-  description,
-  action,
-}: SettingsListEmptyProps) => (
+export const SettingsListEmpty = (props: SettingsListEmptyProps) => (
   <div className="p-3">
-    <EmptyState
-      fill
-      className={className}
-      icon={icon}
-      title={title}
-      description={description}
-      action={action}
-    />
+    <EmptyState fill {...props} />
   </div>
 );

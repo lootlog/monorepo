@@ -119,7 +119,7 @@ export const GuildDocsListPage = () => {
           <EmptyState
             fill
             icon={FileText}
-            className="documents-empty"
+            scene="documents"
             title={t("docs.list.emptyTitle")}
             description={t("docs.list.emptyDescription")}
             action={
@@ -139,6 +139,7 @@ export const GuildDocsListPage = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("docs.list.emptySearchTitle")}
             description={t("docs.list.emptySearchDescription")}

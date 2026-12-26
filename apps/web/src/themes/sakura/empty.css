@@ -1,0 +1,73 @@
+:root[data-theme="sakura"] {
+  [data-empty-scene] {
+    [data-slot="empty-icon"] {
+      display: none;
+    }
+    [data-slot="empty-header"] {
+      width: 100%;
+    }
+    [data-slot="empty-header"]::before {
+      content: "";
+      width: min(100%, var(--empty-width, 17rem));
+      aspect-ratio: var(--empty-ratio, 2);
+      background: var(--empty-art) center / contain no-repeat;
+      mix-blend-mode: screen;
+      mask-image: radial-gradient(ellipse 66% 70%, black 70%, transparent);
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
+    &[data-empty-compact] {
+      padding-block: 1.125rem;
+    }
+    &[data-empty-compact] [data-slot="empty-header"]::before {
+      width: min(100%, 10rem);
+      aspect-ratio: 2;
+    }
+  }
+  [data-empty-scene="battle"] {
+    --empty-art: url("./empty-battle.webp");
+  }
+  [data-empty-scene="bell"] {
+    --empty-art: url("./bell.webp");
+    --empty-width: 22rem;
+    --empty-ratio: 780 / 281;
+  }
+  [data-empty-scene="bingo"] {
+    --empty-art: url("./empty-bingo.webp");
+  }
+  [data-empty-scene="calendar"] {
+    --empty-art: url("./empty-calendar.webp");
+  }
+  [data-empty-scene="default"] {
+    --empty-art: url("./empty-default.webp");
+  }
+  [data-empty-scene="documents"] {
+    --empty-art: url("./scribe.webp");
+    --empty-width: 22rem;
+    --empty-ratio: 780 / 237;
+  }
+  [data-empty-scene="event"] {
+    --empty-art: url("./empty-event.webp");
+  }
+  [data-empty-scene="history"] {
+    --empty-art: url("./empty-history.webp");
+  }
+  [data-empty-scene="hunt"] {
+    --empty-art: url("./empty-hunt.webp");
+  }
+  [data-empty-scene="loot"] {
+    --empty-art: url("./empty-loot.webp");
+  }
+  [data-empty-scene="map"] {
+    --empty-art: url("./empty-map.webp");
+  }
+  [data-empty-scene="ranking"] {
+    --empty-art: url("./empty-ranking.webp");
+  }
+  [data-empty-scene="search"] {
+    --empty-art: url("./empty-search.webp");
+  }
+  [data-empty-scene="timer"] {
+    --empty-art: url("./empty-timer.webp");
+  }
+}

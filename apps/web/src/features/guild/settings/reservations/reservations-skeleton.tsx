@@ -1,6 +1,5 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { Hourglass, Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SettingsTabSkeleton } from "@/components/common/settings-tab-skeleton";
 import { ReservationShareGroup } from "./reservation-share-group";
@@ -59,8 +58,7 @@ export const ReservationsSettingsSkeleton = () => {
             title={t("settings.reservations.sharing.partners")}
             count={undefined}
             isPending
-            emptyLabel=""
-            emptyIcon={Link2}
+            empty={null}
           >
             {null}
           </ReservationShareGroup>
@@ -69,8 +67,7 @@ export const ReservationsSettingsSkeleton = () => {
             title={t("settings.reservations.sharing.pending")}
             count={undefined}
             isPending
-            emptyLabel=""
-            emptyIcon={Hourglass}
+            empty={null}
           >
             {null}
           </ReservationShareGroup>

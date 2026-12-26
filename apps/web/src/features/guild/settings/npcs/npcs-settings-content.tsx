@@ -75,6 +75,7 @@ export const NpcsSettingsContent = () => {
     if (configuredNpcs.length === 0) {
       return (
         <SettingsListEmpty
+          scene="hunt"
           icon={Settings2}
           title={t("settings.npcs.empty.title")}
           description={t("settings.npcs.empty.description")}
@@ -85,6 +86,7 @@ export const NpcsSettingsContent = () => {
     if (filteredNpcs.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.npcs.empty.filteredTitle")}
           description={t("settings.npcs.empty.filteredDescription")}
