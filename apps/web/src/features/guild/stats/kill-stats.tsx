@@ -7,13 +7,12 @@ import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
+import "./kill-rankings.css";
 import {
   KillStatsFilters,
   type KillStatsFiltersProps,
 } from "@/features/kills/components/kill-stats-filters";
 import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
-import { KillStatsActivity } from "@/components/common/kill-analytics/kill-stats-activity";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { KillStatsRecords } from "./components/kill-stats-records";
 import { KillStatsTimeline } from "./components/kill-stats-timeline";
@@ -75,7 +74,7 @@ export const KillStats = () => {
         onSelectType={setNpcType}
       />
 
-      <StatsSectionColumns className="xl:grid-cols-2">
+      <div className="kill-rankings">
         <MemberLeaderboardCard
           data={data?.memberRanking}
           npcType={npcType}
@@ -91,15 +90,12 @@ export const KillStats = () => {
           maxLvl={parseKillStatsLevel(settings.maxLvl)}
           period={settings.period}
         />
-      </StatsSectionColumns>
+      </div>
 
       <KillStatsTimeline data={data?.timeline} isLoading={isLoading} />
 
       {data && data.hourlyWeekday.length > 0 && (
-        <>
-          <KillStatsRecords data={data} />
-          <KillStatsActivity cells={data.hourlyWeekday} />
-        </>
+        <KillStatsRecords data={data} />
       )}
     </>
   );

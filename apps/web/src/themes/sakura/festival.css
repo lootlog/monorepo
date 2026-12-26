@@ -4,6 +4,32 @@
     --festival-light: calc(0.35 + var(--bingo-progress) * 0.6);
   }
   [data-slot="stats-tile"] {
+    position: relative;
+    isolation: isolate;
+    > div:first-child > div:last-child {
+      position: relative;
+      isolation: isolate;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -0.75rem;
+        pointer-events: none;
+        z-index: -1;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--background) 0.75rem,
+          var(--background) calc(100% - 0.75rem),
+          transparent
+        );
+        mask-image: linear-gradient(
+          transparent,
+          black 0.75rem,
+          black calc(100% - 0.75rem),
+          transparent
+        );
+      }
+    }
     --festival-scene: url("./festival-market.webp");
     &:nth-child(2) {
       --festival-scene: url("./festival-bridge.webp");
@@ -15,7 +41,11 @@
       }
     }
     &::before {
-      left: auto;
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      pointer-events: none;
+      z-index: -1;
       height: 100%;
       aspect-ratio: 1.96;
       max-width: 100%;

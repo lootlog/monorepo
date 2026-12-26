@@ -6,7 +6,7 @@ import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { MemberLeaderboardCard } from "./member-leaderboard-card";
 
@@ -81,6 +81,15 @@ const renderLeaderboard = (viewerPlace: number) => {
     </QueryClientProvider>,
     { wrapper },
   );
+
+  const toggle = screen.getByRole("button", {
+    expanded: false,
+    name: "kills.preview.expand",
+  });
+
+  expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  expect(toggle.textContent).toContain(`#${viewerPlace}`);
+  fireEvent.click(toggle);
 
   return screen.getAllByRole("listitem");
 };

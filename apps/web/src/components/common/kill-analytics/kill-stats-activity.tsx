@@ -9,7 +9,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 type KillStatsActivityProps = {
-  title?: string;
+  title: string;
 } & (
   | { isLoading: true; cells?: never }
   | { isLoading?: false; cells: GuildKillStatsResponseDtoHourlyWeekdayItem[] }
@@ -21,7 +21,6 @@ export const KillStatsActivity = ({
   title,
 }: KillStatsActivityProps) => {
   const { t } = useTranslation();
-  const heading = title ?? t("kills.activity.title");
   const id = useId();
   const { hourly, weekdays } = summarizeActivityDistributions(cells);
   const topHour = maxBy(hourly, (entry) => entry.kills);
@@ -30,7 +29,7 @@ export const KillStatsActivity = ({
   return (
     <BandSection
       id={id}
-      title={heading}
+      title={title}
       description={
         isLoading
           ? undefined
@@ -45,7 +44,7 @@ export const KillStatsActivity = ({
       <WeeklyActivityHeatmap
         isLoading={isLoading}
         cells={cells}
-        label={heading}
+        label={title}
       />
     </BandSection>
   );

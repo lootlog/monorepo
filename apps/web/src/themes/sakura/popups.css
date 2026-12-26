@@ -16,16 +16,10 @@
     }
   }
 
-  [data-slot="stats-tile-grid"] {
-    position: relative;
-    --corner-size: 1.875rem;
-  }
-
   :is(
       [data-slot="dialog-content"],
       [data-slot="alert-dialog-content"],
       [data-slot="drawer-popup"],
-      [data-slot="stats-tile-grid"],
       [data-slot="dropdown-menu-content"],
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="context-menu-content"],

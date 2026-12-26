@@ -13,7 +13,11 @@ export function FullRankingLink({ guildId, target }: FullRankingLinkProps) {
   return (
     <ChevronLink
       className="max-[28rem]:w-8 max-[28rem]:justify-center"
-      render=<Link to={`/$guildId/stats/${target}`} params={{ guildId }} />
+      render=<Link
+        to={`/$guildId/stats/${target}`}
+        params={{ guildId }}
+        search
+      />
     >
       <span className="max-[28rem]:sr-only">
         {target === "ranking"

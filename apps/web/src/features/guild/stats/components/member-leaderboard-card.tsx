@@ -1,13 +1,10 @@
 import type { KilledNpcType } from "@/constants/npc";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
-import { FullRankingLink } from "./full-ranking-link";
-import { useTranslation } from "react-i18next";
+import { KillRanking } from "./kill-ranking";
+
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
-import {
-  LEADERBOARD_SIZE,
-  StatsLeaderboardSection,
-} from "@/components/common/stats-leaderboard-section";
+import { LEADERBOARD_SIZE } from "@/components/common/stats-leaderboard-section";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 
@@ -26,7 +23,6 @@ export const MemberLeaderboardCard = ({
   guildId,
   hasActiveFilters = false,
 }: MemberLeaderboardCardProps) => {
-  const { t } = useTranslation();
   const isViewer = useIsViewer();
 
   const ranked = (data ?? [])
@@ -37,15 +33,12 @@ export const MemberLeaderboardCard = ({
     })
     .sort((a, b) => b.participations - a.participations);
 
-  const ownIndex = ranked.findIndex(
-    (member, index) =>
-      index >= LEADERBOARD_SIZE && isViewer(member.member.userId),
-  );
+  const ownIndex = ranked.findIndex((member) => isViewer(member.member.userId));
+  const ownMember = ranked[ownIndex];
+  const leaders = ranked.slice(0, LEADERBOARD_SIZE);
 
-  const leaders = ranked.slice(
-    0,
-    ownIndex === -1 ? LEADERBOARD_SIZE : LEADERBOARD_SIZE - 1,
-  );
+  if (ownMember && ownIndex >= LEADERBOARD_SIZE)
+    leaders[LEADERBOARD_SIZE - 1] = ownMember;
 
   const renderRow = (member: (typeof ranked)[number], rank: number) => (
     <StatsLeaderboardRow
@@ -84,27 +77,19 @@ export const MemberLeaderboardCard = ({
     />
   );
 
-  const ownMember = ranked[ownIndex];
-
   return (
-    <StatsLeaderboardSection
-      title={t("kills.memberRanking.title", {
-        type: t(`npcType.${npcType}`),
-      })}
+    <KillRanking
+      key={npcType}
+      guildId={guildId}
+      npcType={npcType}
+      target="ranking"
       isLoading={isLoading}
-      emptyMessage={
-        leaders.length === 0
-          ? t(
-              hasActiveFilters
-                ? "kills.memberRanking.filteredNoData"
-                : "kills.memberRanking.noData",
-            )
-          : undefined
-      }
-      actions={<FullRankingLink guildId={guildId} target="ranking" />}
+      hasActiveFilters={hasActiveFilters}
+      viewerRank={ownIndex + 1}
     >
-      {leaders.map((member, index) => renderRow(member, index + 1))}
-      {ownMember && renderRow(ownMember, ownIndex + 1)}
-    </StatsLeaderboardSection>
+      {leaders.map((member, index) =>
+        renderRow(member, member === ownMember ? ownIndex + 1 : index + 1),
+      )}
+    </KillRanking>
   );
 };

@@ -14,6 +14,12 @@
     "clear": "Wyczyść filtry",
     "close": "Zamknij"
   },
+  "preview": {
+    "expand": "{{label}} · Rozwiń ranking · {{title}}",
+    "collapse": "{{label}} · Zwiń do podium · {{title}}",
+    "place": "Twoje miejsce #{{rank}}",
+    "top": "Top {{count}}"
+  },
   "memberRanking": {
     "title": "Ranking członków · {{type}}",
     "position": "#",
@@ -92,7 +98,7 @@
   },
   "level": "Poziom {{level}}",
   "timeline": {
-    "untimed": "Historia godzinowa zaczyna się {{date}}. Wcześniejszych bić ({{kills}}) nie ma na wykresie, w rekordach ani na mapie."
+    "untimed": "Historia godzinowa zaczyna się {{date}}. Wcześniejszych bić ({{kills}}) nie ma na wykresie ani w rekordach."
   },
   "records": {
     "title": "Rekordy",
@@ -118,7 +124,6 @@
     }
   },
   "activity": {
-    "title": "Kiedy bijecie",
     "summary": "Najaktywniejszy dzień: {{weekday}} · najaktywniejsza godzina: {{hour}} · czas polski"
   }
 }

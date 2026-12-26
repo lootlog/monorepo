@@ -1,3 +1,4 @@
+import { PREVIEW_SIZE } from "./components/kill-ranking";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
@@ -34,6 +35,7 @@ export const KillStatsPageSkeleton = () => {
       />
       <StatsSectionColumns className="xl:grid-cols-2">
         <StatsLeaderboardSection
+          loadingRows={PREVIEW_SIZE}
           title={t("kills.memberRanking.title", {
             type: t(`npcType.${npcType}`),
           })}
@@ -42,6 +44,7 @@ export const KillStatsPageSkeleton = () => {
           {null}
         </StatsLeaderboardSection>
         <StatsLeaderboardSection
+          loadingRows={PREVIEW_SIZE}
           title={t("kills.topNpcs.title", {
             type: t(`npcType.${npcType}`),
           })}

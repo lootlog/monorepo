@@ -1,0 +1,55 @@
+.kill-rankings {
+  --podium-height: calc(3 * (3rem + 1px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    min-height: var(--podium-height);
+    > li:only-child {
+      [data-slot="rank-content"] {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.25rem;
+        text-align: center;
+      }
+      [data-slot="rank-title"] {
+        flex: none;
+        max-width: 100%;
+      }
+      [data-slot="rank-value"] {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+      }
+    }
+    > li > div {
+      height: 100%;
+    }
+  }
+
+  [data-empty-compact] {
+    min-height: var(--podium-height);
+    padding-block: 0.75rem;
+  }
+
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    > section + section {
+      border-inline-start: 1px solid var(--border);
+    }
+    &:has([data-ranking-toggle][aria-expanded="true"]) {
+      grid-template-columns: minmax(0, 1fr);
+      > section + section {
+        border-inline-start: 0;
+      }
+      ol:has(> li:nth-child(4)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        > li:nth-child(even) {
+          border-inline-start: 1px solid var(--border);
+        }
+      }
+    }
+  }
+}

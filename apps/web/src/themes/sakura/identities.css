@@ -99,13 +99,21 @@
 }
 
 :root[data-theme="sakura"] {
-  [data-slot="stats-tile-grid"]:has([data-slot="kill-types"]) {
-    --corner-size: 1.25rem;
-  }
-
   [data-slot="kill-types"] {
     --kill-divider: var(--popup-rim);
     --kill-rows: 4;
+    @container (20rem <= width < 43rem) {
+      &[data-selectable] > button::before {
+        position: absolute;
+        left: 0.5rem;
+        --crest-size: 1.5rem;
+      }
+    }
+    @container (20rem <= width < 23rem) {
+      &[data-selectable] > button::before {
+        content: none;
+      }
+    }
     > button {
       --crest-size: 2rem;
       &[data-empty]::before {

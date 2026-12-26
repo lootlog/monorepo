@@ -47,10 +47,14 @@ export const StatsLeaderboardRow = ({
   const valueChangeCount = useChangeCount(value);
 
   const content = (
-    <span id={contentId} className="flex min-w-0 flex-1 items-center gap-3">
+    <span
+      id={contentId}
+      data-slot="rank-content"
+      className="flex min-w-0 flex-1 items-center gap-3"
+    >
       <RankBadge rank={rank} />
       {media}
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span data-slot="rank-title" className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium leading-tight">
           {title}
         </span>
@@ -64,6 +68,7 @@ export const StatsLeaderboardRow = ({
         <RankChangeIndicator key={rankChange} places={rankChange} />
       )}
       <span
+        data-slot="rank-value"
         key={live ? valueChangeCount : undefined}
         className={cn(
           "shrink-0 text-sm font-semibold tabular-nums",
