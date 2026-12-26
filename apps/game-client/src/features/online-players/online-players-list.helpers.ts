@@ -102,6 +102,29 @@ const matchesPresenceFilters = (
   return matchesLevel && matchesProfession;
 };
 
+const memberPresencesByFirstPresence = new WeakMap<
+  PlayerPresence,
+  PlayerPresence[]
+>();
+
+const keepMemberPresencesIdentity = (presences: PlayerPresence[]) => {
+  const [firstPresence] = presences;
+
+  if (!firstPresence) return presences;
+
+  const previous = memberPresencesByFirstPresence.get(firstPresence);
+
+  if (
+    previous?.length === presences.length &&
+    previous.every((presence, index) => presence === presences[index])
+  )
+    return previous;
+
+  memberPresencesByFirstPresence.set(firstPresence, presences);
+
+  return presences;
+};
+
 export const getFilteredMemberEntries = (
   onlinePlayers: Record<string, PlayerPresence[]>,
   guildMembers: GuildMembersByUserId | undefined,
@@ -144,7 +167,7 @@ export const getFilteredMemberEntries = (
     }
 
     filteredPresences.sort(comparePlayerPresencesByLevel);
-    entries.push([discordId, filteredPresences]);
+    entries.push([discordId, keepMemberPresencesIdentity(filteredPresences)]);
   }
 
   return entries.sort(

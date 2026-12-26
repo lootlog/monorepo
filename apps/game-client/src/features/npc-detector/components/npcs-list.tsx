@@ -7,7 +7,8 @@ import {
   useNpcDetectorStore,
 } from "@/store/npc-detector.store";
 import { useAnimationEffects } from "@/hooks/use-animation-effects";
-import { type FC, useLayoutEffect, useRef, useState } from "react";
+import { useRowWindow } from "@/hooks/ui/use-row-window";
+import { type FC, useLayoutEffect, useRef } from "react";
 import type { DetectorSettings } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
 import { usePartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
@@ -24,15 +25,6 @@ type NpcsListProps = {
 
 const NPC_ROW_HEIGHT_PX = 40;
 
-const NPC_LIST_OVERSCAN = 4;
-
-const NPC_LIST_FALLBACK_HEIGHT_PX = 320;
-
-type NpcListViewport = {
-  height: number;
-  scrollTop: number;
-};
-
 export const NpcsList: FC<NpcsListProps> = ({
   detectorSettings,
   npcTypeColors,
@@ -40,10 +32,12 @@ export const NpcsList: FC<NpcsListProps> = ({
 }) => {
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const listContentRef = useRef<HTMLUListElement | null>(null);
+  const itemCount = npcs?.length ?? 0;
 
-  const [viewport, setViewport] = useState<NpcListViewport>({
-    height: NPC_LIST_FALLBACK_HEIGHT_PX,
-    scrollTop: 0,
+  const { endIndex, startIndex } = useRowWindow({
+    rowCount: itemCount,
+    rowHeight: NPC_ROW_HEIGHT_PX,
+    viewportRef: scrollViewportRef,
   });
 
   const {
@@ -76,46 +70,6 @@ export const NpcsList: FC<NpcsListProps> = ({
     setNpcStates,
   });
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scroll listener and ResizeObserver that track the virtualized list viewport
-  useLayoutEffect(() => {
-    const scrollViewport = scrollViewportRef.current;
-
-    if (!scrollViewport) return;
-
-    const updateViewport = () => {
-      const nextHeight = scrollViewport.clientHeight;
-      const nextScrollTop = scrollViewport.scrollTop;
-
-      setViewport((currentViewport) => {
-        if (
-          currentViewport.height === nextHeight &&
-          currentViewport.scrollTop === nextScrollTop
-        ) {
-          return currentViewport;
-        }
-
-        return {
-          height: nextHeight,
-          scrollTop: nextScrollTop,
-        };
-      });
-    };
-
-    updateViewport();
-    scrollViewport.addEventListener("scroll", updateViewport, {
-      passive: true,
-    });
-
-    const resizeObserver = new ResizeObserver(updateViewport);
-
-    resizeObserver.observe(scrollViewport);
-
-    return () => {
-      scrollViewport.removeEventListener("scroll", updateViewport);
-      resizeObserver.disconnect();
-    };
-  }, []);
-
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new detection animates in
   useLayoutEffect(() => {
     if (latestDetectionAnimationCycle === 0) return;
@@ -125,27 +79,7 @@ export const NpcsList: FC<NpcsListProps> = ({
     });
   }, [motionEnabled, latestDetectionAnimationCycle]);
 
-  const itemCount = npcs?.length ?? 0;
-
   const hasMultipleNpcs = itemCount > 1;
-  const viewportHeight = viewport.height || NPC_LIST_FALLBACK_HEIGHT_PX;
-
-  const firstVisibleIndex =
-    itemCount === 0
-      ? 0
-      : Math.min(
-          itemCount - 1,
-          Math.max(0, Math.floor(viewport.scrollTop / NPC_ROW_HEIGHT_PX)),
-        );
-
-  const visibleItemCount = Math.ceil(viewportHeight / NPC_ROW_HEIGHT_PX) + 1;
-  const startIndex = Math.max(0, firstVisibleIndex - NPC_LIST_OVERSCAN);
-
-  const endIndex = Math.min(
-    itemCount,
-    firstVisibleIndex + visibleItemCount + NPC_LIST_OVERSCAN,
-  );
-
   const totalHeight = itemCount * NPC_ROW_HEIGHT_PX;
 
   const visibleNpcs = npcs?.slice(startIndex, endIndex) ?? [];

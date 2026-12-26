@@ -3,9 +3,8 @@ import { getFixedT } from "@/i18n/translation";
 import { EmptyState } from "@/components/empty-state";
 import { SharedCharacterTileTooltip } from "@/components/shared-character-tile-tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { OnlinePlayersAccountListEntry } from "@/features/online-players/components/online-players-account-list-entry";
+import { OnlinePlayersAccountList } from "@/features/online-players/components/online-players-account-list";
 import { OnlinePlayersListEntry } from "@/features/online-players/components/online-players-list-entry";
-import { OnlinePlayersPopups } from "@/features/online-players/components/online-players-popups";
 import type { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
 import {
   type DEFAULT_ONLINE_PLAYERS_FILTERS,
@@ -74,19 +73,10 @@ export const OnlinePlayersListContent: FC<OnlinePlayersListContentProps> = ({
 
   if (accountEntries.length > 0) {
     return (
-      <ScrollArea className="ll:h-full ll:w-full">
-        <OnlinePlayersPopups>
-          <div>
-            {accountEntries.map(({ discordId, presence }) => (
-              <OnlinePlayersAccountListEntry
-                key={`${presence.player?.accountId}-${presence.player?.characterId}`}
-                presence={presence}
-                guildMember={guildMembers?.[discordId]}
-              />
-            ))}
-          </div>
-        </OnlinePlayersPopups>
-      </ScrollArea>
+      <OnlinePlayersAccountList
+        entries={accountEntries}
+        guildMembers={guildMembers}
+      />
     );
   }
 
