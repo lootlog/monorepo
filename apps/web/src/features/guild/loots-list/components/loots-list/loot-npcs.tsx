@@ -1,3 +1,4 @@
+import { WORKSPACE_LIST_TITLE_CLASS } from "@lootlog/ui/lib/list-tile";
 import { compareNpcsStrongestFirst } from "@lootlog/domain/npc-type";
 import { formatLevel } from "@lootlog/domain/profession";
 import { NpcTile } from "@/components/tiles/npc-tile";
@@ -20,7 +21,7 @@ import { useTranslation } from "react-i18next";
 export type LootNpcsProps = {
   npcs: LootNpc[];
   className?: string;
-  compact?: boolean;
+
   showIcon?: boolean;
   size?: "sm" | "lg";
 };
@@ -35,7 +36,7 @@ const isSpecialNpcType = (type: LootNpc["type"]): type is SpecialNpcType =>
 export const LootNpcs: FC<LootNpcsProps> = ({
   npcs,
   className,
-  compact = false,
+
   showIcon = false,
   size = "sm",
 }) => {
@@ -56,8 +57,8 @@ export const LootNpcs: FC<LootNpcsProps> = ({
   return (
     <span
       className={cn(
-        "flex min-w-0 flex-row flex-wrap items-center gap-x-2 gap-y-1",
-        compact && "flex-nowrap",
+        "block min-w-0 text-sm leading-5",
+
         className,
       )}
     >
@@ -68,20 +69,19 @@ export const LootNpcs: FC<LootNpcsProps> = ({
             render={
               <span
                 data-slot="loot-npc-name"
-                title={compact ? firstNpc.name : undefined}
+
                 className={cn(
-                  compact && "flex items-baseline",
-                  "min-w-0 cursor-context-menu break-words font-semibold leading-tight text-foreground",
-                  size === "lg" ? "text-base" : "text-sm",
+                  "min-w-0 cursor-context-menu text-foreground",
+                  size === "lg"
+                    ? "text-base font-semibold leading-tight wrap-anywhere"
+                    : WORKSPACE_LIST_TITLE_CLASS,
                 )}
               />
             }
           >
-            <span className={compact ? "truncate" : undefined}>
-              {firstNpc.name}
-            </span>
+            {firstNpc.name}{" "}
             {firstNpc.lvl ? (
-              <span className="ml-1.5 shrink-0 text-xs font-normal text-muted-foreground">
+              <span className="whitespace-nowrap text-xs font-normal text-muted-foreground">
                 {formatLevel(firstNpc.lvl, firstNpc.prof)}
               </span>
             ) : null}
@@ -96,7 +96,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
       {specialNpcType && (
         <span
           className={cn(
-            "inline-flex h-5 w-fit shrink-0 items-center rounded-md border px-2 text-2xs font-semibold leading-none",
+            "ml-2 inline-flex h-5 align-middle w-fit shrink-0 items-center rounded-md border px-2 text-2xs font-semibold leading-none",
             NPC_TYPE_BADGE_CLASS,
           )}
           style={npcTypeColorStyle(specialNpcType)}

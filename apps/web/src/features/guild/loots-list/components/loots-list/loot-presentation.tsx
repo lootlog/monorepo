@@ -39,7 +39,7 @@ export const LootPresentation = ({
 
   return (
     <LootEntryLayout
-      title={<LootNpcs npcs={loot.npcs} compact />}
+      title={<LootNpcs npcs={loot.npcs} />}
       actions={headerActions}
       players={sortedPlayers.map((player) => (
         <LootPlayerWithItems

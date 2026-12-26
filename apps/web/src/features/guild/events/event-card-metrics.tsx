@@ -25,15 +25,17 @@ export function EventCardMetrics({
     ],
   ] as const;
 
+  if (metrics.every(([, value]) => value === undefined)) return null;
+
   return (
-    <dl className="grid grid-cols-2 gap-1.5 text-xs @min-[34rem]/event:grid-cols-4">
+    <dl className="grid gap-x-5 gap-y-1 text-xs @min-[21rem]/tile:grid-cols-2 @min-[41rem]/tile:grid-cols-4">
       {metrics.map(([label, value, tone]) => (
         <div
           key={label}
-          className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-1 rounded-control bg-foreground/5 px-3 py-2"
+          className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 @min-[41rem]/tile:justify-start"
         >
           <dt className="text-muted-foreground">{label}</dt>
-          <dd className={cn("text-sm font-semibold tabular-nums", tone)}>
+          <dd className={cn("font-semibold tabular-nums", tone)}>
             {value ?? EMPTY_VALUE}
           </dd>
         </div>

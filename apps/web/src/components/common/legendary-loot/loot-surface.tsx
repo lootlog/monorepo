@@ -13,16 +13,14 @@ const landscapes = [
 
 type Props = ComponentPropsWithoutRef<"div"> & {
   legendaryId?: number;
-  legendPosition?: number;
-  compact?: boolean;
+  decoration?: "counter" | "compact" | "items";
   as?: "header" | "div";
 };
 
 export function LootSurface({
   as: Tag = "div",
   legendaryId,
-  legendPosition,
-  compact = false,
+  decoration,
   className,
   style,
   children,
@@ -30,8 +28,11 @@ export function LootSurface({
 }: Props) {
   const legendary = legendaryId !== undefined;
 
+  const landscape = decoration === "counter";
+  const compact = decoration === "compact" || decoration === "items";
+
   const sceneStyle: CSSProperties & { "--landscape-delay"?: string } =
-    legendary && !compact
+    legendary && landscape
       ? { ...style, "--landscape-delay": `-${(legendaryId % 97) / 10}s` }
       : (style ?? {});
 
@@ -40,13 +41,11 @@ export function LootSurface({
       {...props}
       data-legendary={legendary || undefined}
       data-landscape={
-        legendary && !compact
-          ? landscapes[(legendPosition ?? legendaryId) % landscapes.length]
+        legendary && landscape
+          ? landscapes[legendaryId % landscapes.length]
           : undefined
       }
-      data-legends-only={
-        legendary && (compact || legendPosition !== undefined) ? "" : undefined
-      }
+      data-legends-only={legendary && compact ? "" : undefined}
       style={sceneStyle}
       className={cn(
         legendary && "loot-legendary relative isolate",
@@ -54,7 +53,9 @@ export function LootSurface({
         className,
       )}
     >
-      {legendary && <EmberSparks seed={legendaryId} />}
+      {legendary && decoration !== "items" && (
+        <EmberSparks seed={legendaryId} />
+      )}
       {children}
     </Tag>
   );

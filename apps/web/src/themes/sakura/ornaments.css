@@ -41,28 +41,6 @@
 }
 
 :root[data-theme="sakura"] {
-  [data-slot="loot-filter-heading"]::after {
-    content: "";
-    pointer-events: none;
-    flex: 1 1 0;
-    height: 1.75rem;
-    order: 1;
-    background:
-      var(--sakura-sprig) right center/auto 1.45rem no-repeat,
-      linear-gradient(
-          90deg,
-          transparent,
-          var(--separator) 16%,
-          var(--separator) 65%,
-          transparent
-        )
-        center/100% 1px no-repeat;
-    opacity: calc(0.85 * var(--garden-ink));
-    mask-image: linear-gradient(90deg, transparent, black min(4rem, 100%));
-  }
-}
-
-:root[data-theme="sakura"] {
   [data-slot="empty-icon"][data-variant="icon"] {
     border-radius: 45% 45% 50% 50%;
     box-shadow:

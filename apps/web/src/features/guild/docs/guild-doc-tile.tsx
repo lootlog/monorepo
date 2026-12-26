@@ -1,18 +1,10 @@
-import { cn } from "cn";
+import { WorkspaceListTile } from "@/components/common/workspace-list-tile";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { MetaItem } from "@/components/common/meta-item";
-import {
-  getListTileLinkClassName,
-  LIST_TILE_ACTIONS_CLASS,
-  LIST_TILE_RULE_CLASS,
-  LIST_TILE_HOVER_CLASS,
-} from "@lootlog/ui/lib/list-tile";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 import type { GuildDocumentListResponseDtoItemsItem } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
-import { Link } from "@tanstack/react-router";
-import { Clock3, FileText, History, PenLine, Trash2 } from "lucide-react";
-import { useId } from "react";
+import { FileText, PenLine, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 type GuildDocTileProps = {
@@ -32,79 +24,56 @@ export const GuildDocTile = ({
 }: GuildDocTileProps) => {
   const { t } = useTranslation();
   const editorName = document.updatedBy.name ?? t("docs.list.unknownEditor");
-  const contentId = useId();
 
   return (
-    <div data-list-tile className={LIST_TILE_RULE_CLASS}>
-      <div
-        className={cn(
-          "relative flex h-full items-center",
-          LIST_TILE_HOVER_CLASS,
-        )}
-      >
-        <Link
-          to="/$guildId/docs/$docId"
-          params={{ guildId, docId: document.id }}
-          aria-labelledby={contentId}
-          className="absolute inset-0 focus-ring-inset"
-        />
-        <div
-          id={contentId}
-          className={cn(
-            getListTileLinkClassName(canWrite),
-            "pointer-events-none relative",
-          )}
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <FileText aria-hidden className="size-4 text-muted-foreground" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-sm font-semibold">
-              {document.title}
-            </span>
-            <span className="flex min-w-0 items-center gap-x-3">
-              <MetaItem
-                icon={PenLine}
-                label={t("docs.list.editorLabel")}
-                className="min-w-0"
-              >
-                <MemberIdentity
-                  member={{ discordId: document.updatedBy.memberId }}
-                  fallback={{ name: editorName }}
-                  display="name"
-                  className="pointer-events-auto"
-                  nameClassName="text-xs leading-tight font-normal"
-                />
-              </MetaItem>
-              <MetaItem
-                icon={Clock3}
-                label={t("docs.list.updatedAtLabel")}
-                className="shrink-0"
-              >
-                {timestampToDate(document.updatedAt)}
-              </MetaItem>
-              <MetaItem icon={History} className="shrink-0 max-sm:hidden">
-                {t("docs.list.version", { version: document.version })}
-              </MetaItem>
+    <WorkspaceListTile
+      title={document.title}
+      icon={FileText}
+      link={{
+        to: "/$guildId/docs/$docId",
+        params: { guildId, docId: document.id },
+      }}
+      metadata={
+        <>
+          <MetaItem
+            icon={PenLine}
+            label={t("docs.list.editorLabel")}
+            className="min-w-0"
+          >
+            <MemberIdentity
+              member={{ discordId: document.updatedBy.memberId }}
+              fallback={{ name: editorName }}
+              display="name"
+              className="relative pointer-events-auto"
+              nameClassName="text-xs leading-5 font-normal whitespace-normal wrap-anywhere"
+            />
+          </MetaItem>
+          <span className="inline-flex flex-wrap items-center gap-x-2 @min-[34rem]/tile:ml-auto">
+            <time dateTime={document.updatedAt}>
+              <span className="sr-only">{t("docs.list.updatedAtLabel")} </span>
+              {timestampToDate(document.updatedAt)}
+            </time>
+            <span>
+              · {t("docs.list.version", { version: document.version })}
             </span>
           </span>
-        </div>
-        {canWrite && (
-          <div className={cn("relative", LIST_TILE_ACTIONS_CLASS)}>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost-destructive"
-              disabled={trashDisabled}
-              aria-label={t("docs.trash.moveNamed", { title: document.title })}
-              title={t("docs.trash.move")}
-              onClick={onTrash}
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+        </>
+      }
+      actions={
+        canWrite && (
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost-destructive"
+            disabled={trashDisabled}
+            aria-label={t("docs.trash.moveNamed", { title: document.title })}
+            title={t("docs.trash.move")}
+            onClick={onTrash}
+          >
+            <Trash2 className="size-4" aria-hidden="true" />
+          </Button>
+        )
+      }
+    />
   );
 };

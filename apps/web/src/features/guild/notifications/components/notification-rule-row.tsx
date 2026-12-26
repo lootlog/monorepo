@@ -4,7 +4,8 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
-  LIST_TILE_DESCRIPTION_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type {
@@ -63,14 +64,20 @@ export const NotificationRuleRow = ({
       <div className={cn("flex items-center", LIST_TILE_HOVER_CLASS)}>
         <Link
           to={editLink}
-          className={cn(getListTileLinkClassName(true), "items-start")}
+          className={cn(
+            getListTileLinkClassName(true),
+            "max-xl:flex-col max-xl:items-start max-xl:gap-0.5",
+          )}
         >
-          <NotificationTriggerIcon type={rule.triggerType} />
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex min-w-0 items-center gap-2">
+          <span className="max-xl:hidden">
+            <NotificationTriggerIcon type={rule.triggerType} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <span
                 className={cn(
-                  "min-w-0 wrap-anywhere text-sm font-semibold",
+                  "min-w-0",
+                  WORKSPACE_LIST_TITLE_CLASS,
                   !rule.enabled && "text-muted-foreground",
                 )}
               >
@@ -82,10 +89,15 @@ export const NotificationRuleRow = ({
                 </Badge>
               )}
             </span>
-            <span className={cn(LIST_TILE_DESCRIPTION_CLASS, "text-pretty")}>
-              {viewModel.summary.join(" · ")}
-            </span>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+            <span
+              className={cn(
+                WORKSPACE_LIST_META_CLASS,
+                "flex min-w-0 flex-wrap items-baseline gap-x-3",
+              )}
+            >
+              <span className="wrap-anywhere text-pretty">
+                {viewModel.summary.join(" · ")}
+              </span>
               <span
                 title={
                   hasInactiveTarget
@@ -93,7 +105,7 @@ export const NotificationRuleRow = ({
                     : undefined
                 }
                 className={cn(
-                  "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
+                  "flex min-w-0 items-center gap-1",
                   hasInactiveTarget && "text-signal-timer",
                 )}
               >
@@ -109,22 +121,28 @@ export const NotificationRuleRow = ({
                   {targetLabels.join(", ")}
                 </span>
               </span>
-              {lastJob && <NotificationLastDelivery job={lastJob} />}
             </span>
-            {nextJob && (
-              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
-                <span className="text-xs text-muted-foreground">
-                  {t("settings.notifications.rows.nextDelivery")}
-                </span>
-                <NotificationJobCountdown scheduledFor={nextJob.scheduledFor} />
-                {nextJob.blockedReason && (
-                  <span className="text-xs text-signal-timer">
-                    {getJobErrorMessage(nextJob.blockedReason, t)}
-                  </span>
-                )}
-              </span>
-            )}
           </span>
+          {(lastJob || nextJob) && (
+            <span className="flex min-w-0 flex-col gap-0.5 xl:max-w-72 xl:items-end">
+              {lastJob && <NotificationLastDelivery job={lastJob} />}
+              {nextJob && (
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
+                  <span className="text-xs text-muted-foreground">
+                    {t("settings.notifications.rows.nextDelivery")}
+                  </span>
+                  <NotificationJobCountdown
+                    scheduledFor={nextJob.scheduledFor}
+                  />
+                  {nextJob.blockedReason && (
+                    <span className="text-xs text-signal-timer">
+                      {getJobErrorMessage(nextJob.blockedReason, t)}
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
+          )}
         </Link>
         <div className={LIST_TILE_ACTIONS_CLASS}>
           <NotificationRuleMenu

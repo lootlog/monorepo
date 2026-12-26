@@ -1,7 +1,6 @@
 import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { hasLegendaryItem } from "@/components/common/legendary-loot/has-legendary-item";
 import { LOOT_ROW_HOVER_CLASS } from "../../loots-list-layout";
-import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
 import type { Loot } from "@/lib/loots/loot-types";
 import { cn } from "cn";
 import { useLootsFilters } from "@/hooks/use-loots-filters";
@@ -14,14 +13,12 @@ import { isLootDrawItem } from "@lootlog/domain/loot-draw";
 
 type Props = {
   loot: Loot;
-  position?: number;
   variant?: "tile" | "embedded";
   showWorld?: boolean;
 };
 
 export const LootsListItem = ({
   loot,
-  position,
   variant = "tile",
   showWorld = false,
 }: Props) => {
@@ -29,17 +26,12 @@ export const LootsListItem = ({
 
   const legendary = hasLegendaryItem(loot.items);
 
-  const legendsOnly =
-    position !== undefined &&
-    filters.rarities.length === 1 &&
-    filters.rarities[0] === DisplayItemRarity.LEGENDARY;
-
   return (
     <LootSurface
       data-testid="loot-list-item"
       data-presentation={variant}
       legendaryId={legendary ? loot.id : undefined}
-      legendPosition={legendsOnly ? position : undefined}
+      decoration="items"
       className={cn(
         "group/loot relative isolate flex h-full flex-col",
         LOOT_ROW_HOVER_CLASS,

@@ -33,3 +33,11 @@ export const getListTileLinkClassName = (
 
 export const LIST_TILE_ACTIONS_CLASS =
   "flex shrink-0 items-center gap-1 pr-3 sm:pr-4";
+
+export const WORKSPACE_LIST_ROW_CLASS = `min-h-16 gap-3 py-3 ${LIST_TILE_INSET_CLASS}`;
+
+export const WORKSPACE_LIST_TITLE_CLASS =
+  "text-sm font-semibold leading-5 wrap-anywhere";
+
+export const WORKSPACE_LIST_META_CLASS =
+  "text-xs text-muted-foreground leading-5";

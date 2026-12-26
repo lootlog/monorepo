@@ -2,7 +2,8 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
-  LIST_TILE_DESCRIPTION_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type {
@@ -89,17 +90,15 @@ export const NotificationChannelRow = ({
           onClick={() => onEdit(target)}
           className={cn(
             getListTileLinkClassName(true),
-            "text-left disabled:cursor-not-allowed",
+            "max-md:flex-col max-md:items-start max-md:gap-0.5 text-left disabled:cursor-not-allowed",
           )}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 max-md:hidden">
             <Hash aria-hidden className="size-4 text-primary" />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="min-w-0 wrap-anywhere text-sm font-semibold">
-                {label}
-              </span>
+              <span className={WORKSPACE_LIST_TITLE_CLASS}>{label}</span>
               {problem && (
                 <span className="flex shrink-0 items-center gap-1 text-xs text-signal-timer">
                   <TriangleAlert aria-hidden className="size-3.5" />
@@ -107,18 +106,22 @@ export const NotificationChannelRow = ({
                 </span>
               )}
             </span>
-            <span className={LIST_TILE_DESCRIPTION_CLASS}>
+            <span className={cn(WORKSPACE_LIST_META_CLASS, "wrap-anywhere")}>
               {ruleNames.length > 0
                 ? t("settings.notifications.rows.usedBy", {
                     rules: ruleNames.join(", "),
                   })
                 : t("settings.notifications.rows.unused")}
             </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {t(`settings.notifications.targetTypes.${target.targetType}`)}
-              {" · "}
-              {target.externalId}
-            </span>
+          </span>
+          <span
+            className={cn(
+              WORKSPACE_LIST_META_CLASS,
+              "wrap-anywhere tabular-nums",
+            )}
+          >
+            {t(`settings.notifications.targetTypes.${target.targetType}`)}
+            {target.externalId !== label && ` · ${target.externalId}`}
           </span>
         </button>
         <div className={LIST_TILE_ACTIONS_CLASS}>

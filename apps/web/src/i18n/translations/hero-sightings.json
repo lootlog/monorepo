@@ -34,6 +34,8 @@
     "CLOSED": "Nieaktualne"
   },
   "staleDescription": "Nikt nie potwierdził herosa od ponad 30 minut. Mógł już zostać zbity.",
+  "details": "Szczegóły wykrycia herosa {{hero}}",
+  "manual": "Dodano ręcznie",
   "lastDetected": "ostatnio wykryty",
   "respawn": "Respawn herosa",
   "noTimer": "Brak timera",

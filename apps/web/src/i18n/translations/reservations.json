@@ -22,7 +22,7 @@
   },
   "card": {
     "occupiedUntil": "Zajęte do {{time}}",
-    "next": "Następna rezerwacja",
+    "next": "Następna",
     "schedule": "Terminy",
     "open": "Terminy expowiska {{name}}",
     "freeNow": "Wolne teraz",

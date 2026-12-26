@@ -89,6 +89,7 @@ export const LootOverviewCards = ({
           <LootSurface
             key={kpi.key}
             data-slot="legend-total"
+            decoration="counter"
             legendaryId={kpi.value}
             className="min-w-0"
           >

@@ -44,9 +44,7 @@ export const LootsList = () => {
     isRefreshing,
     retry,
     viewMode,
-    columns,
     rows,
-    rowHeight,
     hasNextPage,
     t,
     themedKey,
@@ -160,9 +158,8 @@ export const LootsList = () => {
                       "grid",
                       viewMode === "grid" && LOOTS_GRID_CLASS,
                     )}
-                    style={{ minHeight: rowHeight }}
                   >
-                    {rows[row.index]?.map((loot, column) => (
+                    {rows[row.index]?.map((loot) => (
                       <div
                         key={loot.id}
                         className={cn(
@@ -170,11 +167,7 @@ export const LootsList = () => {
                           arrivedLootIds.has(loot.id) && ARRIVAL_CLASS,
                         )}
                       >
-                        <LootsListItem
-                          loot={loot}
-                          position={row.index * columns + column}
-                          showWorld={world === null}
-                        />
+                        <LootsListItem loot={loot} showWorld={world === null} />
                       </div>
                     ))}
                   </div>

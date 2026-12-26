@@ -9,6 +9,7 @@ import {
   TableRow,
   TableCell,
 } from "@lootlog/ui/components/table";
+import { WORKSPACE_LIST_TITLE_CLASS } from "@lootlog/ui/lib/list-tile";
 import { Badge } from "@lootlog/ui/components/badge";
 import { FILTERED_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
 import { TableRowLinkCell } from "@/components/common/table-row-link-cell";
@@ -65,7 +66,7 @@ export function EventListTable({
               key={event.id}
               className="relative h-14 hover:bg-muted/40"
             >
-              <TableCell className="py-0">
+              <TableCell className="py-0 whitespace-normal">
                 <TableRowLinkCell
                   link={{
                     to: "/$guildId/events/$eventId",
@@ -73,7 +74,9 @@ export function EventListTable({
                   }}
                   primary
                 >
-                  <span className="truncate font-medium">{event.name}</span>
+                  <span className={WORKSPACE_LIST_TITLE_CLASS}>
+                    {event.name}
+                  </span>
                 </TableRowLinkCell>
               </TableCell>
               <TableCell>

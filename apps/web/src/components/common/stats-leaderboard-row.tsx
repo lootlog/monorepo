@@ -132,7 +132,7 @@ export const StatsLeaderboardRow = ({
         <LootSurface
           className={cn(className, isViewer && VIEWER_ROW_CLASS)}
           legendaryId={legendaryId}
-          compact
+          decoration="compact"
         >
           {content}
         </LootSurface>

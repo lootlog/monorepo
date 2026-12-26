@@ -1,0 +1,89 @@
+import { Link, type LinkOptions } from "@tanstack/react-router";
+import {
+  LIST_TILE_HOVER_CLASS,
+  LIST_TILE_RULE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+} from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
+import type { LucideIcon } from "lucide-react";
+import { useId, type ReactNode } from "react";
+import { TileChevron } from "./tile-chevron";
+
+type WorkspaceListTileProps = {
+  icon: LucideIcon;
+  title: string;
+  link: LinkOptions;
+  status?: ReactNode;
+  actions?: ReactNode;
+  metadata: ReactNode;
+  children?: ReactNode;
+};
+
+export function WorkspaceListTile({
+  icon: Icon,
+  title,
+  link,
+  status,
+  actions,
+  metadata,
+  children,
+}: WorkspaceListTileProps) {
+  const titleId = useId();
+
+  return (
+    <div
+      data-list-tile
+      className={cn(
+        "group/tile @container/tile relative",
+        LIST_TILE_RULE_CLASS,
+        LIST_TILE_HOVER_CLASS,
+      )}
+    >
+      <Link
+        {...link}
+        aria-labelledby={titleId}
+        className="absolute inset-0 focus-ring-inset"
+      />
+      <div
+        className={cn(
+          WORKSPACE_LIST_ROW_CLASS,
+          "pointer-events-none grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-y-0.5",
+        )}
+      >
+        <span className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground">
+          <Icon aria-hidden className="size-4" />
+        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 id={titleId} className={WORKSPACE_LIST_TITLE_CLASS}>
+            {title}
+          </h3>
+          {status}
+        </div>
+        <div className="relative col-start-3 row-start-1 flex items-center gap-1 self-start @min-[34rem]/tile:row-span-2 @min-[34rem]/tile:self-center">
+          {actions ? (
+            <div className="pointer-events-auto flex items-center gap-1 @max-[34rem]/tile:-my-1.5">
+              {actions}
+            </div>
+          ) : (
+            <TileChevron />
+          )}
+        </div>
+        <div
+          className={cn(
+            WORKSPACE_LIST_META_CLASS,
+            "col-start-2 col-end-4 row-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums @min-[34rem]/tile:col-end-3",
+          )}
+        >
+          {metadata}
+        </div>
+        {children && (
+          <div className="col-start-2 col-end-4 mt-1 min-w-0 space-y-2">
+            {children}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
