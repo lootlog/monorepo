@@ -224,13 +224,15 @@ export function FilterPopover<T extends string = string>({
           className="rounded-lg bg-transparent"
           shouldFilter={shouldFilter}
         >
-          {showSearch && (
+          {showSearch ? (
             <CommandInput
               className="h-9 py-2"
               placeholder={searchPlaceholder}
             />
+          ) : (
+            <CommandInput selectOnly hidden={!open} />
           )}
-          <CommandList className="max-h-52">
+          <CommandList label={chipLabel} className="max-h-52">
             {emptyMessage && <CommandEmpty>{emptyMessage}</CommandEmpty>}
             <CommandGroup>
               {options.map((option) => {

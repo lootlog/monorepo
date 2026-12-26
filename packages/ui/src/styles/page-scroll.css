@@ -121,6 +121,17 @@
   --page-sticky-top: calc(var(--app-bar-sticky-top) + var(--page-tabs-height));
 }
 
+[data-under-top-bar] > [data-slot="scroll-area-viewport"] :focus-visible {
+  scroll-margin-top: max(
+    4px,
+    var(--scroll-area-header-height, 0px) - var(--page-sticky-top, 0px) + 4px
+  );
+  scroll-margin-bottom: max(
+    4px,
+    var(--scroll-area-footer-height, 0px) - var(--tab-bar-offset, 0px) + 4px
+  );
+}
+
 @media (width >= 48rem) {
   [data-page-tabs] ~ * [data-slot="scroll-area-viewport"] {
     --page-sticky-top: 0px;

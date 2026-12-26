@@ -22,7 +22,6 @@
   );
 
   [data-slot="slider-thumb"]:focus-within,
-  [data-slot="switch"]:focus-visible,
   [data-sonner-toast] button:focus-visible {
     box-shadow: 0 0 0 2px var(--background);
     outline: 2px solid var(--ring);

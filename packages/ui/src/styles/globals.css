@@ -91,6 +91,19 @@
   @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
+[data-slot="scroll-area"]:has(
+    > [data-slot="scroll-area-viewport"]:focus-visible
+  )::after {
+  content: "";
+  position: absolute;
+  inset: var(--scroll-area-bar-height, 0px) 0 0;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: inherit;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 @utility toolbar-line {
   content: "";
   position: absolute;

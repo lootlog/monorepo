@@ -34,7 +34,7 @@ const ScrollArea = ({
         data-slot="scroll-area-viewport"
         data-scroll-fade-viewport={scrollFade ? "" : undefined}
         className={cn(
-          "focus-visible:ring-ring/50 focus-visible:ring-[3px] size-full min-h-0 flex-1 rounded-[inherit] transition-[color,box-shadow] outline-none",
+          "size-full min-h-0 flex-1 rounded-[inherit] outline-none",
           scrollFade &&
             (orientation === "horizontal" ? "scroll-fade-x" : "scroll-fade-y"),
         )}
