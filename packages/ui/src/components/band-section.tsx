@@ -13,6 +13,7 @@ type BandSectionProps = {
   count?: ReactNode;
   trailing?: ReactNode;
   wide?: boolean;
+  fill?: boolean;
   tiled?: boolean;
   children: ReactNode;
 };
@@ -24,10 +25,11 @@ export const BandSection = ({
   count,
   trailing,
   wide = false,
+  fill = false,
   tiled = false,
   children,
 }: BandSectionProps) => (
-  <section aria-labelledby={id}>
+  <section aria-labelledby={id} className={cn(fill && "flex grow flex-col")}>
     <ListGroupHeading
       id={id}
       count={count}

@@ -39,6 +39,8 @@ export const EventHeroLoots = ({
   if (!canRead) return null;
   const loots = query.data?.pages.flatMap((page) => page.items) ?? [];
 
+  const isEmpty = !loots.length && !query.isError && !query.isLoading;
+
   return (
     <>
       <BandSection
@@ -46,11 +48,12 @@ export const EventHeroLoots = ({
         title={t(
           killId ? "events.killDetail.matchingLoots" : "events.loots.title",
         )}
+        fill={isEmpty}
         tiled
       >
         {query.isLoading ? (
           <EmbeddedLootRowsSkeleton rows={Math.min(limit, 3)} />
-        ) : !loots.length && !query.isError ? (
+        ) : isEmpty ? (
           <EmptyState
             compact
             scene="loot"

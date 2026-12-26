@@ -11,6 +11,14 @@
     [data-slot="select-content"],
     [data-slot="popover-content"]
   ) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-image: url("./kumiko.svg") 44 / 1.65rem;
+      pointer-events: none;
+      opacity: var(--garden-ink);
+    }
     background-color: var(--popover);
     border-color: var(--popup-rim);
     box-shadow: var(--popup-shadow);
@@ -33,6 +41,15 @@
     [data-slot="select-separator"],
     [data-slot="combobox-separator"]
   ) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.25rem 0;
+      background: url("./mizuhiki.svg") center / auto 100% no-repeat;
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
     background: linear-gradient(
       90deg,
       transparent,
@@ -101,6 +118,14 @@
   :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
     > [data-slot="item-detail-header"]
   ) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-image: url("./kumiko.svg") 44 / 2rem;
+      pointer-events: none;
+      opacity: var(--garden-ink);
+    }
     background: linear-gradient(142deg, var(--popover), var(--background) 78%);
     border-color: color-mix(in srgb, var(--item-rarity) 55%, var(--popup-rim));
     box-shadow: var(--popup-shadow);

@@ -31,6 +31,7 @@
     }
   }
   [data-empty-scene="battle"] {
+    --empty-sketch: url("./katana.svg");
     --empty-art: url("./empty-battle.webp");
   }
   [data-empty-scene="bell"] {
@@ -42,6 +43,7 @@
     --empty-art: url("./empty-bingo.webp");
   }
   [data-empty-scene="calendar"] {
+    --empty-sketch: url("./almanac.svg");
     --empty-art: url("./empty-calendar.webp");
   }
   [data-empty-scene="default"] {
@@ -54,6 +56,7 @@
     --empty-ratio: 780 / 237;
   }
   [data-empty-scene="event"] {
+    --empty-sketch: url("./torii.svg");
     --empty-art: url("./empty-event.webp");
   }
   [data-empty-scene="history"] {
@@ -65,6 +68,7 @@
     --empty-art: url("./empty-hunt.webp");
   }
   [data-empty-scene="loot"] {
+    --empty-sketch: url("./pouch.svg");
     --empty-art: url("./empty-loot.webp");
   }
   [data-empty-scene="map"] {
@@ -76,9 +80,11 @@
     --empty-art: url("./empty-ranking.webp");
   }
   [data-empty-scene="search"] {
+    --empty-sketch: url("./search-lens.svg");
     --empty-art: url("./empty-search.webp");
   }
   [data-empty-scene="timer"] {
+    --empty-sketch: url("./hourglass.svg");
     --empty-art: url("./empty-timer.webp");
   }
 }
