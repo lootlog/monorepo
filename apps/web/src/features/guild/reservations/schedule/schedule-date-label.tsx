@@ -24,11 +24,16 @@ export function ScheduleDateLabel({
       )}
       title={compactTitle}
     >
-      <span className={isCompact ? "max-[400px]:hidden" : undefined}>
+      <span
+        key={label}
+        className={isCompact ? "max-[400px]:hidden" : undefined}
+      >
         {label}
       </span>
       {isCompact && (
-        <span className="hidden max-[400px]:inline">{shortCompactLabel}</span>
+        <span key={shortCompactLabel} className="hidden max-[400px]:inline">
+          {shortCompactLabel}
+        </span>
       )}
     </p>
   );

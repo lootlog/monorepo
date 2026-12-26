@@ -19,11 +19,17 @@ export function WeekScheduleDayHeadings({
     date.setDate(date.getDate() + index);
     const isToday = index === nowDay;
 
+    const style: React.CSSProperties & { "--weekday-index": number } = {
+      top: WEEK_DAY_HEADING_TOP,
+      "--weekday-index": index,
+    };
+
     return (
       <div
         key={date.toISOString()}
+        data-slot="schedule-weekday"
         className="sticky z-30 flex flex-col items-center justify-center gap-0.5 border-b border-r bg-background"
-        style={{ top: WEEK_DAY_HEADING_TOP }}
+        style={style}
       >
         <span
           className={cn(

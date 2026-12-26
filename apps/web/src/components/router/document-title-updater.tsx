@@ -1,10 +1,15 @@
 import { shouldRefreshDocumentTitleFromQueryCacheEvent } from "./document-title-cache-event";
-import type { QueryClient } from "@tanstack/react-query";
-import { useMatches } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import { useMatches, useParams } from "@tanstack/react-router";
+import { useEffect, useSyncExternalStore } from "react";
 import type { Battle } from "@/lib/api/battlelog-types";
 import { getGetBattleQueryKey } from "@lootlog/client/battlelog";
-import { getGetGuildByIdQueryKey } from "@lootlog/client/main";
+import { getReservationSpotName } from "@/lib/reservation-spot-name";
+import {
+  getListReservationSpotsQueryKey,
+  type ReservationSpotsResponseDto,
+  getGetGuildByIdQueryKey,
+} from "@lootlog/client/main";
 import { resolveAppNavigation } from "@/navigation/app-navigation";
 
 type DocumentTitleUpdaterProps = {
@@ -15,105 +20,52 @@ type CachedGuild = {
   name?: string;
 };
 
-function getGuildIdFromMatches(
-  matches: ReturnType<typeof useMatches>,
-): string | undefined {
-  for (let index = matches.length - 1; index >= 0; index -= 1) {
-    const match = matches[index];
-    const guildId = match?.params.guildId;
+function useTitleData<T>(client: QueryClient, key: QueryKey | undefined) {
+  const hash = key ? JSON.stringify(key) : "";
 
-    if (guildId !== undefined) {
-      return guildId;
-    }
-  }
-}
+  return useSyncExternalStore(
+    (notify) => {
+      if (!hash) return () => undefined;
 
-function getBattleIdFromMatches(
-  matches: ReturnType<typeof useMatches>,
-): string | undefined {
-  for (let index = matches.length - 1; index >= 0; index -= 1) {
-    const match = matches[index];
-    const battleId = match?.params.battleId;
-
-    if (battleId !== undefined) {
-      return battleId;
-    }
-  }
+      return client.getQueryCache().subscribe((event) => {
+        if (shouldRefreshDocumentTitleFromQueryCacheEvent(event, hash))
+          notify();
+      });
+    },
+    () => (key ? client.getQueryData<T>(key) : undefined),
+  );
 }
 
 export function DocumentTitleUpdater({
   queryClient,
 }: DocumentTitleUpdaterProps) {
   const matches = useMatches();
-  const guildId = getGuildIdFromMatches(matches);
-  const battleId = getBattleIdFromMatches(matches);
 
-  const guildQueryKey = guildId
-    ? getGetGuildByIdQueryKey({ guildId })
-    : undefined;
+  const { guildId, battleId, reservationId } = useParams({ strict: false });
 
-  const battleQueryKey = battleId
-    ? getGetBattleQueryKey({ battleId })
-    : undefined;
+  const guild = useTitleData<CachedGuild>(
+    queryClient,
+    guildId ? getGetGuildByIdQueryKey({ guildId }) : undefined,
+  );
 
-  const guildQueryKeyHash = guildQueryKey ? JSON.stringify(guildQueryKey) : "";
+  const battle = useTitleData<Battle>(
+    queryClient,
+    battleId ? getGetBattleQueryKey({ battleId }) : undefined,
+  );
 
-  const battleQueryKeyHash = battleQueryKey
-    ? JSON.stringify(battleQueryKey)
-    : "";
-
-  const [, setCacheVersion] = useState(0);
-
-  const cachedGuildName = guildQueryKey
-    ? queryClient.getQueryData<CachedGuild>(guildQueryKey)?.name
-    : undefined;
-
-  const cachedBattle = battleQueryKey
-    ? queryClient.getQueryData<Battle>(battleQueryKey)
-    : undefined;
+  const spots = useTitleData<ReservationSpotsResponseDto>(
+    queryClient,
+    guildId && reservationId
+      ? getListReservationSpotsQueryKey({ guildId })
+      : undefined,
+  );
 
   const title = resolveAppNavigation({
     matches,
-    currentBattle: cachedBattle,
-    organizationName: cachedGuildName,
+    currentBattle: battle,
+    organizationName: guild?.name,
+    currentEntityLabel: getReservationSpotName(spots, reservationId),
   }).documentTitle;
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- query cache subscription that refreshes the title when the guild query changes
-  useEffect(() => {
-    if (!guildQueryKeyHash) {
-      return undefined;
-    }
-
-    return queryClient.getQueryCache().subscribe((event) => {
-      if (
-        !shouldRefreshDocumentTitleFromQueryCacheEvent(event, guildQueryKeyHash)
-      ) {
-        return;
-      }
-
-      setCacheVersion((version) => version + 1);
-    });
-  }, [guildQueryKeyHash, queryClient]);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- query cache subscription that refreshes the title when the battle query changes
-  useEffect(() => {
-    if (!battleQueryKeyHash) {
-      return undefined;
-    }
-
-    return queryClient.getQueryCache().subscribe((event) => {
-      if (
-        !shouldRefreshDocumentTitleFromQueryCacheEvent(
-          event,
-          battleQueryKeyHash,
-        )
-      ) {
-        return;
-      }
-
-      setCacheVersion((version) => version + 1);
-    });
-  }, [battleQueryKeyHash, queryClient]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- writes the document title
   useEffect(() => {

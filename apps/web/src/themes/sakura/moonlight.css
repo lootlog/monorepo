@@ -1,8 +1,10 @@
+@import "./almanac.css";
 @import "./stories.css";
 @import "./ornaments.css";
 @import "./controls.css";
 @import "./navigation.css";
 @import "./statistics.css";
+@import "./festival.css";
 
 :root[data-theme="sakura"],
 .sakura-preview {

@@ -1,0 +1,118 @@
+:root[data-theme="sakura"] {
+  [data-schedule-month] {
+    --almanac: url("./almanac-winter.webp");
+    &:is(
+      [data-schedule-month="3"],
+      [data-schedule-month="4"],
+      [data-schedule-month="5"]
+    ) {
+      --almanac: url("./almanac-spring.webp");
+    }
+    &:is(
+      [data-schedule-month="6"],
+      [data-schedule-month="7"],
+      [data-schedule-month="8"]
+    ) {
+      --almanac-horizon: 74%;
+      --almanac: url("./almanac-summer.webp");
+    }
+    &:is(
+      [data-schedule-month="9"],
+      [data-schedule-month="10"],
+      [data-schedule-month="11"]
+    ) {
+      --almanac-horizon: 40%;
+      --almanac: url("./almanac-autumn.webp");
+    }
+  }
+
+  [data-slot="schedule-weekday"] {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--almanac) calc(var(--weekday-index) * 100% / 6)
+        var(--almanac-horizon, 60%) / 700% auto no-repeat;
+      mask-image: radial-gradient(
+        ellipse 42% 100%,
+        #0001 32%,
+        #0008 63%,
+        black
+      );
+      opacity: var(--garden-ink);
+    }
+    span {
+      text-shadow: 0 1px 3px var(--background);
+    }
+    [aria-current="date"] {
+      text-shadow: none;
+      outline: 1px solid var(--sakura-lantern);
+      outline-offset: 2px;
+      border-radius: 42% 53% 45% 51%;
+    }
+  }
+
+  [data-schedule-layout="compact"] [data-slot="schedule-date-navigation"] > p {
+    position: relative;
+    isolation: isolate;
+    line-height: 3rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--almanac) center / cover no-repeat;
+      opacity: var(--garden-ink);
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black 10%,
+        black 90%,
+        transparent
+      );
+    }
+    span {
+      position: relative;
+      background: var(--background);
+      box-shadow: 0 0 12px 12px var(--background);
+    }
+    span::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 0.75rem);
+      margin-top: -0.6rem;
+      width: 1.2rem;
+      height: 1.2rem;
+      background: url("./seal.svg?no-inline") center/contain no-repeat;
+      pointer-events: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"][data-interactions="true"] {
+    [data-schedule-layout="compact"]
+      [data-slot="schedule-date-navigation"]
+      > p
+      span::after,
+    [data-slot="schedule-weekday"] [aria-current="date"] {
+      animation: almanac-seal 460ms ease-out;
+    }
+  }
+}
+
+@keyframes almanac-seal {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-12deg);
+  }
+  42% {
+    transform: scale(0.92) rotate(3deg);
+  }
+  68% {
+    transform: scale(1.04);
+  }
+}

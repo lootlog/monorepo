@@ -255,10 +255,18 @@ const renderSchedule = async (
   return { requests, writes, gateway, router };
 };
 
-const action = () =>
-  screen.getByRole<HTMLButtonElement>("button", {
-    name: "reservations.schedule.header.findNearestSlot",
-  });
+const openSlotSearch = async () => {
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: "reservations.schedule.header.more",
+    }),
+  );
+  fireEvent.click(
+    await screen.findByRole("menuitem", {
+      name: "reservations.schedule.header.findNearestSlot",
+    }),
+  );
+};
 
 const swipe = async (direction: -1 | 1) => {
   const grid = document.querySelector(
@@ -302,7 +310,7 @@ describe("ReservationsSchedule nearest free slot", () => {
       interval(new Date(2026, 0, 1, 12, 30), new Date(2026, 0, 1, 13)),
     ]);
 
-    fireEvent.click(action());
+    await openSlotSearch();
     await screen.findByRole("button", { name: /czwartek.*13:00.*15:00/i });
     expect(requests[requests.length - 1]?.searchParams.get("from")).toBe(
       new Date(2026, 0, 1, 12, 15).toISOString(),
@@ -346,7 +354,7 @@ describe("ReservationsSchedule nearest free slot", () => {
         ? [interval(new Date(2026, 0, 4, 18), new Date(2026, 0, 4, 20))]
         : [],
     );
-    fireEvent.click(action());
+    await openSlotSearch();
     fireEvent.click(await screen.findByRole("button", { name: "90 min" }));
     fireEvent.click(screen.getByRole("button", { name: /^niedziela$/i }));
     fireEvent.click(
@@ -356,7 +364,7 @@ describe("ReservationsSchedule nearest free slot", () => {
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     booked = true;
-    fireEvent.click(action());
+    await openSlotSearch();
     await screen.findByRole("button", { name: /niedziela.*20:00.*21:30/i });
     expect(
       screen.queryByRole("button", { name: /czwartek.*18:00/i }),
@@ -376,7 +384,7 @@ describe("ReservationsSchedule nearest free slot", () => {
         ? Response.json({ message: "offline" }, { status: 503 })
         : [interval(now, new Date(2026, 0, 8, 13))],
     );
-    fireEvent.click(action());
+    await openSlotSearch();
     await screen.findByText("reservations.schedule.nearestFreeSlot.error");
     fireEvent.click(
       screen.getByRole("button", {
