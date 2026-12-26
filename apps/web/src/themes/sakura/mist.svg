@@ -1,4 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .birds { animation: glide 8s ease-in-out infinite; }
+    :target .mist { animation: drift 8s ease-in-out infinite; }
+    @keyframes glide {
+      0%, 7%, 70%, 100% { transform: none; }
+      38% { transform: translate(8px, -4px); }
+    }
+    @keyframes drift {
+      0%, 70%, 100% { transform: none; }
+      40% { transform: translateX(-6px); opacity: .35; }
+    }
+  </style>
   <defs>
     <linearGradient id="ridge" x2="0" y2="1">
       <stop stop-color="#df9cae" stop-opacity=".54"/>
@@ -10,7 +22,8 @@
   <path d="M49 32 79 9 85 12 94 23 84 17 87 23 78 15 72 22 73 18Z" fill="#fadccc"/>
   <path d="M13 44 43 33 60 39 70 33 84 37 112 26 145 44Z" fill="url(#ridge)"/>
   <g stroke="#efb2b6" fill="none" stroke-linecap="round">
-    <path d="M18 45H66M52 48H105M91 44H141M74 51H86M28 27H55M42 24H60" opacity=".62"/>
-    <path d="M113 15Q117 14 119 17Q120 14 125 13M123 21Q126 20 128 22Q129 20 132 19"/>
+    <path d="M18 45H66M52 48H105M91 44H141M74 51H86" opacity=".62"/>
+    <path class="mist" d="M28 27H55M42 24H60" opacity=".62"/>
+    <path class="birds" d="M113 15Q117 14 119 17Q120 14 125 13M123 21Q126 20 128 22Q129 20 132 19"/>
   </g>
 </svg>

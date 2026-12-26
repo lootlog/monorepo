@@ -1,8 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .prayers { transform-origin: 75px 27px; animation: sway 8.4s ease-in-out infinite; }
+    :target .reflection { animation: drift 8.4s .35s ease-in-out infinite; }
+    @keyframes sway {
+      0%, 9%, 60%, 100% { transform: none; }
+      20% { transform: skewX(-24deg); }
+      33% { transform: skewX(14deg); }
+      46% { transform: skewX(-6deg); }
+    }
+    @keyframes drift {
+      0%, 63%, 100% { transform: none; }
+      30% { transform: translateX(5px); opacity: .5; }
+    }
+  </style>
   <circle cx="99" cy="21" r="16" fill="#efb78e" opacity=".7"/>
   <path d="M14 43L50 21L75 40L98 32L118 23L145 44" fill="#8c5c81" opacity=".55"/>
   <path d="M47 6Q70 12 103 6L99 12Q70 18 51 12ZM54 19H96V22H54ZM61 12H66L64 43H59ZM84 12H89L91 43H86Z" fill="#e38997"/>
   <path d="M44 4Q75 10 106 4L102 8Q70 13 48 8ZM72 13H78V21H72ZM57 43H66V39H57ZM84 43H93V39H84Z" fill="#efc799"/>
-  <path d="M61 24Q74 31 88 24M69 27L68 31M75 28V33M81 27L82 31" fill="none" stroke="#fed196"/>
-  <path d="M15 44H135M34 48H85M93 48H118M51 51H79" stroke="#efb3be" opacity=".65"/>
+  <path d="M61 24Q74 31 88 24" fill="none" stroke="#fed196"/>
+  <g class="prayers">
+    <path d="M69 27L68 31M75 28V33M81 27L82 31" fill="none" stroke="#fed196"/>
+  </g>
+  <g class="reflection">
+    <path d="M15 44H135M34 48H85M93 48H118M51 51H79" stroke="#efb3be" opacity=".65"/>
+  </g>
 </svg>

@@ -8,9 +8,19 @@ import {
   EmptyTitle,
 } from "./empty";
 import { cn } from "cn";
-import { useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+  type RefCallback,
+} from "react";
 import { useFillRemainingHeight } from "../hooks/use-fill-remaining-height";
 import type { LucideIcon } from "lucide-react";
+
+export const EmptyArtworkContext = createContext<
+  RefCallback<HTMLDivElement> | undefined
+>(undefined);
 
 type EmptyStateProps = {
   scene?:
@@ -51,6 +61,7 @@ export const EmptyState = ({
   compact = false,
   action,
 }: EmptyStateProps) => {
+  const artworkRef = useContext(EmptyArtworkContext);
   const [element, setElement] = useState<HTMLDivElement | null>(null);
 
   const fillHeight = useFillRemainingHeight(
@@ -73,7 +84,7 @@ export const EmptyState = ({
         className,
       )}
     >
-      <EmptyHeader>
+      <EmptyHeader ref={scene ? artworkRef : undefined}>
         {media ??
           (icon ? (
             <EmptyMedia variant="icon">

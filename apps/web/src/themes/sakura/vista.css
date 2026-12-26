@@ -96,13 +96,10 @@
   .app-content-frame [data-slot="chart"] {
     background-color: var(--background);
   }
-  .app-content-frame:has(> .garden-horizon) [data-slot="empty"] {
-    isolation: isolate;
-    [data-slot="empty-header"],
-    [data-slot="empty-content"] {
-      background: var(--background);
-      box-shadow: 0 0 1.8rem 1rem var(--background);
-      border-radius: 1rem;
+  .app-content-frame:has(> .garden-horizon) [data-slot="empty-header"] {
+    text-shadow: 0 1px 3px var(--background);
+    [data-slot="empty-description"] {
+      color: var(--text-supporting);
     }
   }
   .app-content-frame [data-list-tile]:has(> [data-timer-phase]) {

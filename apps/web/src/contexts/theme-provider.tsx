@@ -1,5 +1,7 @@
 /* oxlint-disable react-doctor/jsx-no-constructed-context-values -- Vite React Compiler output caches this provider value and its callbacks by their actual dependencies; verified through the running Vite module transform. */
 import { useInteractiveTheme } from "@/hooks/api/user/use-interactive-theme";
+import { EmptyArtworkContext } from "@lootlog/ui/components/empty-state";
+import { createSketchMotion } from "@/themes/sakura/sketch-motion";
 import { useGardenPalette } from "@/themes/sakura/use-garden-palette";
 import type { useWorkspaceLayout } from "@/themes/use-workspace-layout";
 import { ThemeContext } from "./theme-context";
@@ -90,6 +92,7 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children, layout }) => {
 
   const { theme, customTheme } = look;
   useGardenPalette(garden);
+  const [sketchMotion] = useState(createSketchMotion);
 
   const resolvedTheme = useThemeSync({
     selection,
@@ -124,7 +127,11 @@ export const ThemeProvider: FC<ThemeProviderProps> = ({ children, layout }) => {
         isLoading,
       }}
     >
-      {children}
+      <EmptyArtworkContext.Provider
+        value={garden?.animated ? sketchMotion : undefined}
+      >
+        {children}
+      </EmptyArtworkContext.Provider>
     </ThemeContext.Provider>
   );
 };

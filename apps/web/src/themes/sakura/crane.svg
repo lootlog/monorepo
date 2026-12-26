@@ -1,12 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .wing { transform-origin: 78px 44px; animation: unfold 8s ease-in-out infinite; }
+    :target .star { transform-origin: 105px 16px; animation: gleam 8s .5s ease-in-out infinite; }
+    @keyframes unfold {
+      0%, 9%, 58%, 100% { transform: none; }
+      26% { transform: scale(.91, 1.10); }
+      43% { transform: scale(1.025, .97); }
+    }
+    @keyframes gleam {
+      0%, 10%, 54%, 100% { transform: none; }
+      25% { transform: scale(.35); }
+      36% { transform: scale(1.1); }
+    }
+  </style>
   <g fill="none" stroke="#cf89a3" stroke-width=".9">
     <path d="M15 37H55M32 40H62M102 32H145M96 35H133M58 48H102M72 51H90"/>
     <circle cx="79" cy="26" r="21" opacity=".4"/>
   </g>
-  <path fill="#f3bdd0" d="M36 15 65 21 82 32 118 6 93 37 78 44 67 34 48 32Z"/>
-  <path fill="#a8678b" d="M36 15 73 29 78 44 53 24ZM78 44 118 6 93 37Z"/>
+  <g class="wing">
+    <path fill="#f3bdd0" d="M36 15 65 21 82 32 118 6 93 37 78 44 67 34 48 32Z"/>
+    <path fill="#a8678b" d="M36 15 73 29 78 44 53 24ZM78 44 118 6 93 37Z"/>
+  </g>
   <path fill="#f0c28f" d="M78 44 82 25 88 34 112 23 99 39Z"/>
   <path fill="#ffdfc8" d="M78 44 59 12 49 17 57 8 68 13 81 33ZM78 44 112 23 92 39Z"/>
   <path fill="#a46081" d="M59 12 68 13 78 44Z"/>
-  <path fill="#ffce96" d="M105 11 106 15 110 16 106 17 105 21 104 17 100 16 104 15Z"/>
+  <g class="star">
+    <path fill="#ffce96" d="M105 11 106 15 110 16 106 17 105 21 104 17 100 16 104 15Z"/>
+  </g>
 </svg>

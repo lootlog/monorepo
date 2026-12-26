@@ -1,13 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .doll { transform-origin: 76px 45px; animation: balance 8.5s ease-in-out infinite; }
+    @keyframes balance {
+      0%, 10%, 59%, 100% { transform: none; }
+      20% { transform: rotate(-6deg); }
+      30% { transform: rotate(4deg); }
+      40% { transform: rotate(-2deg); }
+      49% { transform: rotate(.8deg); }
+    }
+  </style>
   <path d="M25 43Q81 36 137 44L87 48Z" fill="#946080" opacity=".42"/>
   <path d="M55 41L48 25L33 30L40 44ZM96 41L101 18L121 23L114 43Z" fill="#71435e" stroke="#dc96ad"/>
   <path d="M107 20L101 42M114 22L108 42M99 25L119 30M98 32L117 37M40 36L44 33L48 36L44 40Z" fill="none" stroke="#f3bd9e"/>
-  <path d="M52 34Q50 6 76 5Q99 6 100 33Q100 45 76 45Q53 45 52 34" fill="#c86482"/>
-  <path d="M54 26Q57 11 76 10Q94 11 96 26Q74 35 54 26" fill="#ffdbb0"/>
-  <path d="M56 19Q60 10 72 17Q62 15 56 19M80 17Q91 10 96 19Q90 15 80 17M68 26Q76 22 84 26Q75 25 68 26" fill="#47243f"/>
-  <circle cx="66" cy="21" r="3" fill="#452139"/>
-  <circle cx="86" cy="21" r="3" fill="#fff5df" stroke="#78415b"/>
-  <path d="M66 33L61 39M59 33L57 36M86 33L91 39M93 33L95 36M76 32L80 37L76 42L72 37Z" stroke="#ffcd90" stroke-width="1.5" fill="none"/>
+  <g class="doll">
+    <path d="M52 34Q50 6 76 5Q99 6 100 33Q100 45 76 45Q53 45 52 34" fill="#c86482"/>
+    <path d="M54 26Q57 11 76 10Q94 11 96 26Q74 35 54 26" fill="#ffdbb0"/>
+    <path d="M56 19Q60 10 72 17Q62 15 56 19M80 17Q91 10 96 19Q90 15 80 17M68 26Q76 22 84 26Q75 25 68 26" fill="#47243f"/>
+    <circle cx="66" cy="21" r="3" fill="#452139"/>
+    <circle cx="86" cy="21" r="3" fill="#fff5df" stroke="#78415b"/>
+    <path d="M66 33L61 39M59 33L57 36M86 33L91 39M93 33L95 36M76 32L80 37L76 42L72 37Z" stroke="#ffcd90" stroke-width="1.5" fill="none"/>
+  </g>
   <path d="M108 12L111 4L114 12L119 14L113 15L111 18L109 15L104 14Z" fill="#ffd08b"/>
   <path d="M17 46H70M80 46H140M44 50H100" stroke="#edb4b3" opacity=".5"/>
 </svg>
