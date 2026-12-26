@@ -18,6 +18,7 @@ type WorkspaceListTileProps = {
   status?: ReactNode;
   actions?: ReactNode;
   metadata: ReactNode;
+  summary?: ReactNode;
   children?: ReactNode;
 };
 
@@ -28,6 +29,7 @@ export function WorkspaceListTile({
   status,
   actions,
   metadata,
+  summary,
   children,
 }: WorkspaceListTileProps) {
   const titleId = useId();
@@ -50,9 +52,14 @@ export function WorkspaceListTile({
         className={cn(
           WORKSPACE_LIST_ROW_CLASS,
           "pointer-events-none grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-y-0.5",
+          summary &&
+            "@min-[62rem]/tile:grid-cols-[2.25rem_minmax(0,1fr)_26rem_auto]",
         )}
       >
-        <span className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground">
+        <span
+          data-slot="workspace-tile-icon"
+          className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground"
+        >
           <Icon aria-hidden className="size-4" />
         </span>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -61,7 +68,13 @@ export function WorkspaceListTile({
           </h3>
           {status}
         </div>
-        <div className="relative col-start-3 row-start-1 flex items-center gap-1 self-start @min-[34rem]/tile:row-span-2 @min-[34rem]/tile:self-center">
+        <div
+          className={cn(
+            "relative col-start-3 row-start-1 flex items-center gap-1 self-start @min-[34rem]/tile:row-span-2 @min-[34rem]/tile:self-center",
+            summary &&
+              "@min-[62rem]/tile:col-start-4 @min-[62rem]/tile:row-span-3",
+          )}
+        >
           {actions ? (
             <div className="pointer-events-auto flex items-center gap-1 @max-[34rem]/tile:-my-1.5">
               {actions}
@@ -79,8 +92,18 @@ export function WorkspaceListTile({
           {metadata}
         </div>
         {children && (
-          <div className="col-start-2 col-end-4 mt-1 min-w-0 space-y-2">
+          <div
+            className={cn(
+              "col-start-2 col-end-4 mt-1 min-w-0 space-y-2",
+              summary && "@min-[62rem]/tile:col-end-3",
+            )}
+          >
             {children}
+          </div>
+        )}
+        {summary && (
+          <div className="col-span-full min-w-0 mt-2 @min-[62rem]/tile:col-start-3 @min-[62rem]/tile:col-end-4 @min-[62rem]/tile:row-start-1 @min-[62rem]/tile:row-span-3 @min-[62rem]/tile:mt-0">
+            {summary}
           </div>
         )}
       </div>

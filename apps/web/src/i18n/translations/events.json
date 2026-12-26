@@ -1085,7 +1085,7 @@
     "pairs": "Odstępy między kolejnymi biciami tego samego potwora. Pomijamy pary rozdzielone innym rozliczeniem.",
     "intervals": "Pary {{count}} · Najkrócej {{min}} · Mediana {{median}} · Najdłużej {{max}}",
     "noPairs": "Brak kolejnych potwierdzonych bić w próbie. Nie można obliczyć odstępów.",
-    "daily": "Rozliczenia dzienne według czasu w Polsce",
+    "daily": "Rozliczenia dzienne (czas polski)",
     "partial": "Dane częściowe. Zestawienie obejmuje tylko {{count}} wczytanych rozliczeń. Przewiń historię w dół, żeby zobaczyć starsze dni.",
     "dailyCount": "Rozliczenia {{count}} · Bez bicia {{effort}}",
     "timeMissing": "Brak pełnego czasu",
@@ -1131,7 +1131,7 @@
     "targets": "Potwory",
     "windows": "Okna respu",
     "gaps": "Puste mapy",
-    "members": "Zapisani gracze",
+    "members": "Zapisani",
     "place": "Moje miejsce",
     "unranked": "Poza rankingiem",
     "others": "Pozostałe eventy"

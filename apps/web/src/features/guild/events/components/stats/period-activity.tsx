@@ -105,7 +105,7 @@ export function PeriodActivity({
           />
         ) : (
           <>
-            <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+            <StatsTileGrid layout="summary">
               <StatsTile
                 icon={Users}
                 label={t("events.participants.title")}
@@ -159,7 +159,7 @@ export function PeriodActivity({
           {(expanded ? rows : rows.slice(0, 5)).map((row) => (
             <div
               key={row.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-4"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-[minmax(0,1fr)_8rem_15rem_8rem]"
             >
               <ChevronLink
                 className="min-w-0"
@@ -170,17 +170,19 @@ export function PeriodActivity({
                   />
                 }
               >
-                <span className="truncate">{row.name}</span>
+                <span className="whitespace-normal wrap-anywhere">
+                  {row.name}
+                </span>
               </ChevronLink>
-              <span className="max-xl:text-right max-xl:font-semibold">
+              <span className="text-right font-semibold">
                 {t("events.statistics.points", {
                   points: formatPoints(row.points),
                 })}
               </span>
-              <span className="max-xl:text-xs max-xl:text-muted-foreground">
+              <span className="text-xs text-muted-foreground xl:text-right">
                 {t("events.statistics.shifts")} · {row.shifts}
               </span>
-              <span className="max-xl:text-right max-xl:text-xs max-xl:text-muted-foreground">
+              <span className="text-right text-xs text-muted-foreground">
                 {formatDuration(row.seconds, "human")}
               </span>
             </div>

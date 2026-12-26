@@ -53,12 +53,21 @@ export const EventListCard = ({
   const pinActionLabel = pinAction && t(pinAction);
 
   const showStats = isEventActive || pinned;
+
+  const hasMetrics = [
+    event.activeWindows,
+    event.gapCount,
+    event.memberCount,
+    event.myPlace,
+  ].some((value) => value !== undefined);
+
   const targets = event.heroNpcs.slice(0, 3);
   const remaining = event.heroNpcs.length - targets.length;
 
   return (
     <WorkspaceListTile
       title={event.name}
+      summary={showStats && hasMetrics && <EventCardMetrics event={event} />}
       icon={Trophy}
       link={{
         to: "/$guildId/events/$eventId",
@@ -111,7 +120,7 @@ export const EventListCard = ({
                 aria-pressed={pinned}
                 title={pinActionLabel}
                 loading={isPinPending(event.id)}
-                aria-label={pinActionLabel}
+                aria-label={`${pinActionLabel} · ${event.name}`}
                 disabled={isPinPending(event.id)}
                 onClick={() => togglePin(event)}
               >
@@ -133,30 +142,23 @@ export const EventListCard = ({
         )
       }
     >
-      {showStats && (
-        <>
-          {targets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {targets.map((hero) => (
-                <span
-                  key={hero.id}
-                  className="flex min-w-0 items-center gap-1.5 text-xs font-medium"
-                >
-                  {hero.npcIcon && (
-                    <NpcSearchTile icon={hero.npcIcon} className="max-h-8" />
-                  )}
-                  <span className="wrap-anywhere">{hero.npcName}</span>
-                </span>
-              ))}
-              {remaining > 0 && (
-                <span className="text-xs text-muted-foreground">
-                  +{remaining}
-                </span>
+      {showStats && targets.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {targets.map((hero) => (
+            <span
+              key={hero.id}
+              className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-text-supporting"
+            >
+              {hero.npcIcon && (
+                <NpcSearchTile icon={hero.npcIcon} className="max-h-8" />
               )}
-            </div>
+              <span className="wrap-anywhere">{hero.npcName}</span>
+            </span>
+          ))}
+          {remaining > 0 && (
+            <span className="text-xs text-muted-foreground">+{remaining}</span>
           )}
-          <EventCardMetrics event={event} />
-        </>
+        </div>
       )}
     </WorkspaceListTile>
   );

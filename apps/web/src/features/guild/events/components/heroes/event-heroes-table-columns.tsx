@@ -79,7 +79,7 @@ export const createEventHeroesTableColumns = ({
             <HeroAvatar passive hero={hero} />
 
             <div className="min-w-0 flex-1">
-              <span className="block whitespace-normal wrap-anywhere text-sm font-semibold leading-tight">
+              <span className="block text-balance whitespace-normal wrap-anywhere text-sm font-semibold leading-tight">
                 {hero.npcName}
                 {npcLevel ? (
                   <span className="ml-1.5 inline-block whitespace-nowrap text-xs font-normal text-muted-foreground">

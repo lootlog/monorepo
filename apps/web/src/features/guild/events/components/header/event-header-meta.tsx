@@ -31,8 +31,12 @@ export const EventHeaderMeta = ({
   eventStatusLabel,
   eventDateRangeLabel,
 }: EventHeaderMetaProps) => (
-  <DetailBarFacts className="gap-y-1.5">
-    <DetailBarFact wrap label={t("events.header.status")}>
+  <DetailBarFacts className="gap-y-1 @max-[36rem]/detail-bar:flex @max-[36rem]/detail-bar:flex-wrap @max-[36rem]/detail-bar:gap-x-3">
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:[&>span:first-child]:sr-only"
+      wrap
+      label={t("events.header.status")}
+    >
       <span
         className={cn(
           "flex items-center gap-1.5",
@@ -43,11 +47,19 @@ export const EventHeaderMeta = ({
         {eventStatusLabel}
       </span>
     </DetailBarFact>
-    <DetailBarFact wrap label={t("events.header.world")}>
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:[&>span:first-child]:sr-only"
+      wrap
+      label={t("events.header.world")}
+    >
       {upperFirst(event.world)}
     </DetailBarFact>
     {event.heroNpcs.some((hero) => hero.guardMode !== "AUTOMATIC") && (
-      <DetailBarFact wrap="row" label={t("events.header.assignmentTimeout")}>
+      <DetailBarFact
+        className="@max-[36rem]/detail-bar:w-full"
+        wrap="row"
+        label={t("events.header.assignmentTimeout")}
+      >
         <Tooltip>
           <TooltipTrigger
             render={
@@ -73,7 +85,11 @@ export const EventHeaderMeta = ({
         </Tooltip>
       </DetailBarFact>
     )}
-    <DetailBarFact wrap="row" label={t("events.header.dates")}>
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:w-full"
+      wrap="row"
+      label={t("events.header.dates")}
+    >
       {eventDateRangeLabel}
     </DetailBarFact>
   </DetailBarFacts>

@@ -84,10 +84,10 @@ export function EventListTable({
                   {t(labelKey)}
                 </Badge>
               </TableCell>
-              <TableCell className="truncate">
+              <TableCell className="whitespace-normal wrap-anywhere">
                 {upperFirst(event.world)}
               </TableCell>
-              <TableCell>
+              <TableCell className="text-muted-foreground tabular-nums whitespace-normal">
                 {formatDateRange(
                   new Date(event.startsAt ?? event.createdAt),
                   event.endsAt ? new Date(event.endsAt) : null,
