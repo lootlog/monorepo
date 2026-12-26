@@ -727,7 +727,6 @@
       "variableExample": "Przykład: {{value}}",
       "hint": "Obsługiwany jest Markdown. Wpisz {{variable}}, aby wybrać zmienną, albo {{mention}}, aby wspomnieć rolę.",
       "placeholder": "Napisz treść powiadomienia...",
-      "emptySuggestions": "Brak pasujących sugestii.",
       "previewLabel": "Podgląd wiadomości",
       "previewNotice": "Zmienne zostały zastąpione przykładowymi danymi. Wygląd może się nieznacznie różnić od wiadomości na Discordzie.",
       "templates": {

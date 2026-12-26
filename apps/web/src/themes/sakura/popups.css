@@ -30,6 +30,7 @@
       [data-slot="dropdown-menu-sub-content"],
       [data-slot="context-menu-content"],
       [data-slot="context-menu-sub-content"],
+      [data-slot="editor-suggestions"],
       [data-slot="combobox-content"],
       [data-slot="select-content"],
       [data-slot="popover-content"]
@@ -50,6 +51,7 @@
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"],
     [data-slot="context-menu-sub-content"],
+    [data-slot="editor-suggestions"],
     [data-slot="combobox-content"],
     [data-slot="select-content"],
     [data-slot="popover-content"]
@@ -71,16 +73,34 @@
     background-position: bottom right;
     background-size:
       100% 100%,
-      12rem auto;
+      auto min(5.333rem, 76%);
     background-repeat: no-repeat;
   }
+  [data-slot="dropdown-menu-content"]:has([data-slot="item-detail-header"]) {
+    --popup-landscape: none;
+  }
+  [data-slot="combobox-content"]:not(.rounded-none) {
+    box-shadow:
+      var(--popup-shadow),
+      0 0 0 1px var(--popup-rim);
+  }
+  [data-slot="editor-suggestions"],
   [data-slot="popover-content"]:has(> [data-slot="command"]) {
     --popup-landscape: url("./rooftops.svg");
     background-size:
       100% 100%,
       auto min(5.333rem, 55%);
   }
-  [data-slot="popover-content"] > [data-slot="command"] {
+  [data-slot="editor-suggestions"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./crane.svg?no-inline");
+    background-position: center bottom;
+    background-size:
+      100% 100%,
+      auto min(2.375rem, 45%);
+    --muted-foreground: var(--text-supporting, var(--foreground));
+  }
+  :is([data-slot="popover-content"], [data-slot="editor-suggestions"])
+    > [data-slot="command"] {
     background-color: transparent;
 
     [data-slot="command-input"]:placeholder-shown {
@@ -126,9 +146,14 @@
       [data-slot="combobox-item"],
       [data-slot="select-item"]
     ):not([data-variant="destructive"])[data-highlighted],
+  [data-slot="editor-suggestions"] [role="option"][aria-selected="true"],
   [data-slot="command-item"][data-selected="true"] {
     color: var(--accent-foreground);
-    background-color: var(--sidebar-accent);
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar-accent) 84%,
+      transparent
+    );
     background-image: linear-gradient(
       112deg,
       var(--sakura-petal-light),
@@ -236,6 +261,12 @@
     )[data-highlighted]::after {
     content: "";
   }
+  [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+    > :first-child::after {
+    content: "";
+    max-width: 3.75rem;
+    margin-inline-start: auto;
+  }
   [data-slot="dropdown-menu-item"]::after {
     margin-inline-start: -0.5rem;
   }
@@ -243,6 +274,8 @@
   :is(
     [data-slot="dropdown-menu-item"],
     [data-slot="context-menu-item"],
+    [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+      > :first-child,
     [data-slot="sidebar-navigation"]
       a
       > div:has(> [data-slot="sidebar-nav-label"])
