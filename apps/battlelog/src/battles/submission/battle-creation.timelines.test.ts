@@ -105,6 +105,33 @@ describe("battle creation storage and timelines", () => {
         Schema.Unknown,
         404,
       );
+
+    const readAsOtherUser = (status: number) =>
+      requestJson(
+        app.handler,
+        "GET",
+        `/battles/${body.battleId}`,
+        Schema.Unknown,
+        status,
+        undefined,
+        "user-2",
+      );
+
+    await readAsOtherUser(403);
+    await databaseRuntime.runPromise(
+      sharedDatabase.update(battles).set({ public: true }),
+    );
+
+    const shared = await getBattle(
+      app.handler,
+      `/battles/public/${body.battleId}`,
+    );
+
+    expect(shared.body).toEqual({ ...battle.body, public: true });
+    expect((await readAsOtherUser(200)).body).toMatchObject({
+      id: body.battleId,
+      public: true,
+    });
   });
 
   it("only lets the owner publish or delete a battle", async () => {
