@@ -18,18 +18,6 @@
     background-color: #ffabbc;
   }
 
-  [data-slot="stats-tile-grid"] {
-    position: relative;
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0 1px 0 0;
-      border-image: url("./kumiko.svg") 44 / 2.5rem;
-      pointer-events: none;
-      opacity: calc(0.82 * var(--garden-ink));
-    }
-  }
-
   [data-slot="stats-tile"] {
     --tile-print: url("./mountains.svg");
     position: relative;

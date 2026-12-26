@@ -18,6 +18,7 @@ export const LiveFeedEmptyState = ({
 
   return isFiltered ? (
     <EmptyState
+      scene="search"
       icon={SearchX}
       title={t("statistics.feedNoResults")}
       description={t("statistics.feedNoResultsDescription")}
@@ -31,6 +32,7 @@ export const LiveFeedEmptyState = ({
     />
   ) : (
     <EmptyState
+      scene="history"
       icon={Radio}
       title={t("statistics.feedEmpty")}
       fill={isWide}

@@ -3,6 +3,49 @@
   --popup-shadow: 0 10px 28px #08041280, inset 0 1px #ffdae810;
 
   :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="drawer-popup"]
+  ):not([data-garden-preview]) {
+    --corner-size: 2rem;
+    &[data-swipe-direction="down"] {
+      --corner-size: 2rem 2rem 0;
+    }
+    &[data-swipe-direction="up"] {
+      --corner-size: 0 2rem 2rem;
+    }
+  }
+
+  [data-slot="stats-tile-grid"] {
+    position: relative;
+    --corner-size: 1.875rem;
+  }
+
+  :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="drawer-popup"],
+      [data-slot="stats-tile-grid"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="popover-content"]
+    ):not([data-garden-preview])::after,
+  :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
+      > [data-slot="item-detail-header"]
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("./petal-corners.svg") 44 / var(--corner-size, 1.5rem);
+    pointer-events: none;
+    opacity: var(--garden-ink);
+  }
+
+  :is(
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
     [data-slot="context-menu-content"],
@@ -11,13 +54,9 @@
     [data-slot="select-content"],
     [data-slot="popover-content"]
   ) {
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-image: url("./kumiko.svg") 44 / 1.65rem;
-      pointer-events: none;
-      opacity: var(--garden-ink);
+    isolation: isolate;
+    &::after {
+      z-index: -1;
     }
     background-color: var(--popover);
     border-color: var(--popup-rim);
@@ -42,6 +81,14 @@
     [data-slot="combobox-separator"]
   ) {
     position: relative;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--popup-rim) calc(50% - 2.5rem),
+      transparent calc(50% - 2rem) calc(50% + 2rem),
+      var(--popup-rim) calc(50% + 2.5rem),
+      transparent
+    );
     &::after {
       content: "";
       position: absolute;
@@ -50,13 +97,6 @@
       opacity: var(--garden-ink);
       pointer-events: none;
     }
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--popup-rim) 28%,
-      var(--popup-rim) 72%,
-      transparent
-    );
   }
   :is(
       [role="menuitem"],
@@ -118,14 +158,7 @@
   :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
     > [data-slot="item-detail-header"]
   ) {
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-image: url("./kumiko.svg") 44 / 2rem;
-      pointer-events: none;
-      opacity: var(--garden-ink);
-    }
+    --corner-size: 1.65rem;
     background: linear-gradient(142deg, var(--popover), var(--background) 78%);
     border-color: color-mix(in srgb, var(--item-rarity) 55%, var(--popup-rim));
     box-shadow: var(--popup-shadow);
@@ -142,14 +175,18 @@
     text-shadow: 0 1px 3px var(--background);
   }
   [data-slot="item-detail-divider"] {
-    position: relative;
+    > span:not(:first-child, :last-child) {
+      display: none;
+    }
+    > span:last-child {
+      order: 2;
+    }
     &::after {
       content: "";
-      position: absolute;
-      left: 50%;
-      translate: -50% 0;
+      order: 1;
       width: 1rem;
       height: 1rem;
+      margin-block: -0.3125rem;
       background: var(--sakura-blossom) center/contain no-repeat;
     }
   }

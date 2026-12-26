@@ -8,83 +8,56 @@
     }
     [data-slot="empty-header"]::before {
       content: "";
-      width: min(100%, var(--empty-width, 17rem));
-      aspect-ratio: var(--empty-ratio, 2);
+      width: min(100%, 8.5rem);
+      aspect-ratio: 2;
       background: var(--empty-art) center / contain no-repeat;
-      mix-blend-mode: screen;
-      mask-image: radial-gradient(ellipse 66% 70%, black 70%, transparent);
       opacity: var(--garden-ink);
       pointer-events: none;
     }
     &[data-empty-compact] {
       padding-block: 1.125rem;
     }
-    &[data-empty-compact] [data-slot="empty-header"]::before {
-      width: min(100%, 8.5rem);
-      aspect-ratio: 2;
-      background-image: var(--empty-sketch, var(--empty-art));
-    }
-    @media (width < 48rem) {
-      &:not([data-empty-compact]) [data-slot="empty-header"]::before {
-        max-height: min(11dvh, 6rem);
-      }
-    }
   }
   [data-empty-scene="battle"] {
-    --empty-sketch: url("./katana.svg");
-    --empty-art: url("./empty-battle.webp");
+    --empty-art: url("./katana.svg");
   }
   [data-empty-scene="bell"] {
-    --empty-art: url("./bell.webp");
-    --empty-width: 22rem;
-    --empty-ratio: 780 / 281;
+    --empty-art: url("./furin.svg");
   }
   [data-empty-scene="bingo"] {
-    --empty-art: url("./empty-bingo.webp");
+    --empty-art: url("./daruma.svg");
   }
   [data-empty-scene="calendar"] {
-    --empty-sketch: url("./almanac.svg");
-    --empty-art: url("./empty-calendar.webp");
+    --empty-art: url("./almanac.svg");
   }
   [data-empty-scene="default"] {
-    --empty-sketch: url("./skiff.svg");
-    --empty-art: url("./empty-default.webp");
+    --empty-art: url("./skiff.svg");
   }
   [data-empty-scene="documents"] {
-    --empty-art: url("./scribe.webp");
-    --empty-width: 22rem;
-    --empty-ratio: 780 / 237;
+    --empty-art: url("./fox-scroll.svg");
   }
   [data-empty-scene="event"] {
-    --empty-sketch: url("./torii.svg");
-    --empty-art: url("./empty-event.webp");
+    --empty-art: url("./torii.svg");
   }
   [data-empty-scene="history"] {
-    --empty-sketch: url("./inkwell.svg");
-    --empty-art: url("./empty-history.webp");
+    --empty-art: url("./inkwell.svg");
   }
   [data-empty-scene="hunt"] {
-    --empty-sketch: url("./mist.svg");
-    --empty-art: url("./empty-hunt.webp");
+    --empty-art: url("./mist.svg");
   }
   [data-empty-scene="loot"] {
-    --empty-sketch: url("./pouch.svg");
-    --empty-art: url("./empty-loot.webp");
+    --empty-art: url("./pouch.svg");
   }
   [data-empty-scene="map"] {
-    --empty-sketch: url("./star-chart.svg");
-    --empty-art: url("./empty-map.webp");
+    --empty-art: url("./star-chart.svg");
   }
   [data-empty-scene="ranking"] {
-    --empty-sketch: url("./crane.svg");
-    --empty-art: url("./empty-ranking.webp");
+    --empty-art: url("./crane.svg");
   }
   [data-empty-scene="search"] {
-    --empty-sketch: url("./search-lens.svg");
-    --empty-art: url("./empty-search.webp");
+    --empty-art: url("./search-lens.svg");
   }
   [data-empty-scene="timer"] {
-    --empty-sketch: url("./hourglass.svg");
-    --empty-art: url("./empty-timer.webp");
+    --empty-art: url("./hourglass.svg");
   }
 }

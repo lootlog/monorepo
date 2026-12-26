@@ -74,6 +74,7 @@ export function MyReservationsCard() {
           </ul>
         ) : (
           <EmptyState
+            scene="calendar"
             icon={CalendarX2}
             title={t("reservations.my.emptyUpcoming")}
             compact
