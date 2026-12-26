@@ -102,7 +102,11 @@ export const LootSearchCommand = (
       <div className="relative">
         <CommandInput
           ref={inputRef}
-          placeholder={t("loots.searchCommand.placeholder")}
+          placeholder={t(
+            isMobile
+              ? "layout.navigation.searchPlaceholder"
+              : "loots.searchCommand.placeholder",
+          )}
           value={searchQuery}
           onValueChange={setSearchQuery}
           className="pr-14 md:text-base"

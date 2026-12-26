@@ -129,7 +129,7 @@ export const WatchedItemsSection = ({
             action={<ClearFiltersButton onClear={clear} />}
           />
         ) : (
-          <ListTileEmpty icon={Package}>
+          <ListTileEmpty icon={Package} className="watched-items-empty">
             {t("settings.userNotifications.empty.watchedItems")}{" "}
             {t("settings.userNotifications.description")}
             {!canAddWatch &&

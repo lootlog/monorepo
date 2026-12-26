@@ -25,6 +25,7 @@ export const GuildSearchPages = ({
         return (
           <CommandItem
             key={page.id}
+            data-search-page=""
             value={`page-${page.id}`}
             onSelect={() => onSelect(page)}
             className={SEARCH_ROW_CLASS_NAME}

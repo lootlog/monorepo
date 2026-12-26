@@ -119,6 +119,7 @@ export const GuildDocsListPage = () => {
           <EmptyState
             fill
             icon={FileText}
+            className="documents-empty"
             title={t("docs.list.emptyTitle")}
             description={t("docs.list.emptyDescription")}
             action={
