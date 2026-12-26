@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { StatsResultsSurface } from "./components/stats-results-surface";
 import { cn } from "cn";
@@ -67,12 +68,7 @@ export const StatsNpcsList = () => {
       header: () => t("kills.npcsList.npc"),
       cell: ({ row: { original: npc } }) => (
         <StatsNpcCell
-          npc={{
-            id: npc.npcId,
-            name: npc.npcName,
-            lvl: npc.npcLvl,
-            icon: npc.npcIcon,
-          }}
+          npc={npcTileData(npc)}
           name={
             <TextLink
               className="text-sm"
@@ -162,12 +158,8 @@ export const StatsNpcsList = () => {
                 <RankBadge rank={cursor + index + 1} />
                 <span className="min-w-0 flex-1">
                   <StatsNpcCell
-                    npc={{
-                      id: npc.npcId,
-                      name: npc.npcName,
-                      lvl: npc.npcLvl,
-                      icon: npc.npcIcon,
-                    }}
+                    passive
+                    npc={npcTileData(npc)}
                     name={npc.npcName}
                     subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl) })}`}
                   />

@@ -363,7 +363,7 @@
       transition: rotate 200ms ease-out;
     }
     [data-slot="radio-group-indicator"] > span {
-      animation: sakura-open 300ms ease-out;
+      animation: sakura-radio-open 300ms ease-out;
       transform-origin: center;
     }
     [data-slot="slider-thumb"]::before {
@@ -381,7 +381,7 @@
   }
 }
 
-@keyframes sakura-open {
+@keyframes sakura-radio-open {
   from {
     transform: rotate(-52deg) scale(0.55);
   }

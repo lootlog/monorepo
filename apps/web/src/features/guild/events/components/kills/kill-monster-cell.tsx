@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -13,7 +14,10 @@ type KillMonsterCellProps = {
   alwaysShowsDate?: boolean;
   linksTile?: boolean;
   kill: {
-    heroNpc: Pick<KillHistoryEntryHeroNpc, "npcIcon" | "npcId" | "npcName">;
+    heroNpc: Pick<
+      KillHistoryEntryHeroNpc,
+      "npcIcon" | "npcId" | "npcName" | "npcLvl"
+    >;
     heroNpcId: string;
     id: string;
     killedAt: string;
@@ -37,12 +41,7 @@ export const KillMonsterCell = ({
     <div className="flex min-w-0 items-center gap-2">
       <span className="flex h-10 w-8 shrink-0 items-center justify-center">
         {kill.heroNpc.npcIcon ? (
-          <NpcTile
-            npc={{
-              name: kill.heroNpc.npcName,
-              icon: kill.heroNpc.npcIcon,
-            }}
-          />
+          <NpcTile passive={linksTile} npc={npcTileData(kill.heroNpc)} />
         ) : (
           <Skull className="size-4 text-muted-foreground" />
         )}

@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { maxBy, upperFirst } from "es-toolkit";
 import { Crown, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -74,13 +75,7 @@ export function StatisticsOverview({ data, search }: StatisticsTabProps) {
               media={
                 favourite.npcIcon ? (
                   <span className="w-10 shrink-0">
-                    <NpcTile
-                      npc={{
-                        name: favourite.npcName,
-                        lvl: favourite.npcLvl,
-                        icon: favourite.npcIcon,
-                      }}
-                    />
+                    <NpcTile npc={npcTileData(favourite)} />
                   </span>
                 ) : undefined
               }

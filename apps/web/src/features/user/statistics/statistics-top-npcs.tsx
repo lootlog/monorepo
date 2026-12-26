@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { upperFirst } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -40,15 +41,7 @@ export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
           key={`${npc.world}:${npc.npcId}`}
           rank={index + 1}
           media={
-            npc.npcIcon && (
-              <StatsLeaderboardNpcMedia
-                npc={{
-                  name: npc.npcName,
-                  lvl: npc.npcLvl,
-                  icon: npc.npcIcon,
-                }}
-              />
-            )
+            npc.npcIcon && <StatsLeaderboardNpcMedia npc={npcTileData(npc)} />
           }
           title={npc.npcName}
           subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })} · ${upperFirst(npc.world)}`}

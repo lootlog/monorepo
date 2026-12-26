@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import type { KilledNpcType } from "@/constants/npc";
 import { formatLevel } from "@lootlog/domain/profession";
@@ -81,13 +82,7 @@ export const TopNpcsCard = ({
           rank={index + 1}
           media={
             npc.npcIcon && (
-              <StatsLeaderboardNpcMedia
-                npc={{
-                  name: npc.npcName,
-                  lvl: npc.npcLvl,
-                  icon: npc.npcIcon,
-                }}
-              />
+              <StatsLeaderboardNpcMedia passive npc={npcTileData(npc)} />
             )
           }
           title={npc.npcName}

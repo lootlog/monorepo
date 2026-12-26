@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { cn } from "cn";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
@@ -91,12 +92,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
 
   const npcCell = (npc: Npc, subtitle: string) => (
     <StatsNpcCell
-      npc={{
-        id: npc.npcId,
-        name: npc.npcName,
-        lvl: npc.npcLvl,
-        icon: npc.npcIcon,
-      }}
+      npc={npcTileData(npc)}
       name={npc.npcName}
       subtitle={subtitle}
     />

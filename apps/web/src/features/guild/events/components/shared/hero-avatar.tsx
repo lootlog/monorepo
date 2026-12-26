@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { NpcTile } from "@/components/tiles/npc-tile";
 import { cn } from "cn";
 import { Swords } from "lucide-react";
@@ -11,12 +12,20 @@ type HeroAvatarProps = {
   hero: {
     npcId?: number | null;
     npcName: string;
+    npcLvl?: number | null;
+    npcType?: string | null;
+    policy?: { npcType: string };
     npcIcon?: string | null;
   };
+  passive?: boolean;
   size?: "default" | "portrait";
 };
 
-export const HeroAvatar = ({ hero, size = "default" }: HeroAvatarProps) => (
+export const HeroAvatar = ({
+  hero,
+  passive,
+  size = "default",
+}: HeroAvatarProps) => (
   <div
     className={cn(
       "flex shrink-0 items-center justify-center",
@@ -30,13 +39,14 @@ export const HeroAvatar = ({ hero, size = "default" }: HeroAvatarProps) => (
   >
     {hero.npcIcon ? (
       <NpcTile
+        passive={passive}
         imageClassName={cn(
           size === "portrait" &&
             "max-h-14 max-w-14 rounded-none drop-shadow-[0_4px_6px_rgb(0_0_0/0.45)]",
         )}
         npc={{
-          name: hero.npcName,
-          icon: hero.npcIcon,
+          ...npcTileData(hero),
+          type: hero.npcType ?? hero.policy?.npcType,
         }}
       />
     ) : (

@@ -48,6 +48,7 @@ export const KillStatsOverview = ({
       <div className="flex min-w-0 flex-col justify-center border-b border-sidebar-border px-3 pb-3 lg:pt-3">
         <div
           role="group"
+          data-slot="kill-types"
           aria-label={t(
             selectedType
               ? "kills.overview.chooseRanking"
@@ -66,6 +67,8 @@ export const KillStatsOverview = ({
             return (
               <button
                 key={type}
+                data-npc-type={type}
+                data-empty={!kills || undefined}
                 type="button"
                 aria-pressed={selectedType ? selected : undefined}
                 disabled={!onSelectType}
@@ -107,7 +110,10 @@ export const KillStatsOverview = ({
                 {isLoading ? (
                   <Skeleton className="h-6 w-16 2xl:h-7" />
                 ) : (
-                  <span className="flex flex-wrap items-baseline justify-between gap-x-1">
+                  <span
+                    data-slot="kill-count"
+                    className="flex flex-wrap items-baseline justify-between gap-x-1"
+                  >
                     <span className="text-lg leading-6 font-semibold tabular-nums min-[100rem]:text-xl min-[100rem]:leading-7">
                       {formatNumber(kills)}
                     </span>
@@ -119,6 +125,7 @@ export const KillStatsOverview = ({
                   </span>
                 )}
                 <span
+                  data-slot="kill-share"
                   aria-hidden
                   className="mt-1 h-1 overflow-hidden rounded-full bg-foreground/10"
                 >
