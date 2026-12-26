@@ -34,7 +34,7 @@ import {
   roleTable,
 } from "#src/database/drizzle/organization.schema";
 import { toLootVisibilityRoles } from "#src/loots/loot-visibility";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";
 import { groupBy } from "es-toolkit";
 import type { BingoBoardRow, BingoTileRow } from "./bingo-progress-writer.js";
@@ -499,7 +499,7 @@ export const getBingoBoardDetail = Effect.fn("bingo.getBoard")(function* (
           .select()
           .from(bingoProgressEventTable)
           .where(eq(bingoProgressEventTable.boardId, board.id))
-          .orderBy(desc(bingoProgressEventTable.createdAt))
+          .orderBy(sql`${bingoProgressEventTable.createdAt} desc nulls last`)
           .limit(RECENT_ACTIVITY_LIMIT),
       ),
       canManageBoard
