@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChartSection } from "@/components/common/chart-section";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 
@@ -6,7 +7,7 @@ export function KillAnalyticsTrendSkeleton({
   description,
 }: {
   title: string;
-  description?: string;
+  description?: ReactNode;
 }) {
   return (
     <ChartSection

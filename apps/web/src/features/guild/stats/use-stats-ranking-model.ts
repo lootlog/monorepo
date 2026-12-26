@@ -38,6 +38,7 @@ export const useStatsRankingModel = () => {
   const query = useGetGuildKillStats({ guildId }, killStatsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 

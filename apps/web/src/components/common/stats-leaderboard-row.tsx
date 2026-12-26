@@ -6,7 +6,7 @@ import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
 import { useId, type ReactNode } from "react";
 import { RankBadge } from "@/components/common/rank-badge";
 import { RankChangeIndicator } from "@/components/common/rank-change-indicator";
-import { useRankChange } from "@/components/common/use-rank-change";
+import { LiveRankChange } from "./live-rank-change";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
@@ -17,6 +17,7 @@ import { formatNumber } from "@lootlog/domain/locale";
 
 type StatsLeaderboardRowProps = {
   rank: number;
+  movement?: number | "new";
   legendaryId?: number;
   media?: ReactNode;
   title: ReactNode;
@@ -33,6 +34,7 @@ type StatsLeaderboardRowProps = {
 
 export const StatsLeaderboardRow = ({
   rank,
+  movement,
   legendaryId,
   media,
   title,
@@ -43,11 +45,10 @@ export const StatsLeaderboardRow = ({
   formatValue = formatNumber,
   link,
   isViewer = false,
-  pinned = false,
-  live = false,
+  pinned,
+  live,
 }: StatsLeaderboardRowProps) => {
   const contentId = useId();
-  const rankChange = useRankChange(rank);
   const valueChangeCount = useChangeCount(value);
 
   const content = (
@@ -73,14 +74,21 @@ export const StatsLeaderboardRow = ({
           </span>
         )}
       </span>
-      {live && rankChange !== 0 && (
-        <RankChangeIndicator key={rankChange} places={rankChange} />
+      {live ? (
+        <LiveRankChange rank={rank} />
+      ) : (
+        movement !== undefined && (
+          <span className="inline-flex -mx-1 min-w-9 shrink-0 justify-center">
+            <RankChangeIndicator places={movement} />
+          </span>
+        )
       )}
       <span
         data-slot="rank-value"
         key={live ? valueChangeCount : undefined}
         className={cn(
           "shrink-0 text-sm font-semibold tabular-nums",
+          movement !== undefined && "min-w-[7ch] text-right",
           live &&
             valueChangeCount > 0 &&
             "-mx-1 animate-arrival rounded-sm px-1 motion-reduce:animate-none",

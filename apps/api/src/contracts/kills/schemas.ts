@@ -103,13 +103,20 @@ const GuildKillStatsBody = Schema.Struct({
       member: MemberSummary,
       totalParticipations: FiniteNumber,
       participationsByType: KillCountsByNpcType,
+      previousRanks: Schema.optionalKey(
+        Schema.Record(Schema.String, FiniteNumber),
+      ),
     }),
   ),
   timeline: Schema.Struct({
     unit: Schema.Literals(["hour", "day"]),
     untimedKills: FiniteNumber,
     points: Schema.Array(
-      Schema.Struct({ date: Schema.String, kills: FiniteNumber }),
+      Schema.Struct({
+        date: Schema.String,
+        kills: FiniteNumber,
+        killsByType: Schema.optionalKey(KillCountsByNpcType),
+      }),
     ),
   }),
   hourlyWeekday: Schema.Array(

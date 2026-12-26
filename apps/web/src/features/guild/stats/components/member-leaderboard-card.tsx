@@ -57,6 +57,7 @@ export const MemberLeaderboardCard = ({
     <StatsLeaderboardRow
       key={member.member.id}
       rank={member.rank}
+      movement={member.movement}
       title={
         <MemberIdentity
           member={{ memberId: member.member.id }}

@@ -1,9 +1,10 @@
 import { statisticsTableSorting } from "@/components/common/statistics-sort";
 import { RankingColumnHeader } from "./ranking-column-header";
-import type { RankingSort } from "../utils/filter-ranked-members";
+import type { rankMembers, RankingSort } from "../utils/filter-ranked-members";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
 import { MemberIdentity } from "@/components/common/member-identity";
+import { RankChangeIndicator } from "@/components/common/rank-change-indicator";
 import { RankBadge } from "@/components/common/rank-badge";
 import { StatsCountCell } from "@/components/common/stats-count-cell";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
@@ -11,6 +12,7 @@ import { StatsNpcCell } from "@/components/common/stats-npc-cell";
 import {
   STATS_TABLE_COUNT_COLUMN_ID,
   STATS_TABLE_POSITION_COLUMN_ID,
+  STATS_TABLE_MOVEMENT_COLUMN_ID,
   STATS_TABLE_TYPE_COLUMN_ID,
   StatsTable,
 } from "@/components/common/stats-table";
@@ -19,7 +21,6 @@ import type { KilledNpcType } from "@/constants/npc";
 import { useIsViewer } from "@/hooks/auth/use-is-viewer";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import type {
-  GuildKillStatsResponseDtoMemberRankingItem,
   GuildTopNpcsResponseDtoTopNpcsItem,
   MemberKillsResponseDtoNpcsItem,
   NpcKillersResponseDtoKillersItem,
@@ -32,10 +33,9 @@ import { useTranslation } from "react-i18next";
 import type { StatsSettings } from "../hooks/use-stats-settings";
 import { StatsNpcType } from "./stats-npc-type";
 
-type RankedMember = (
-  | GuildKillStatsResponseDtoMemberRankingItem
-  | NpcKillersResponseDtoKillersItem
-) & { rank: number };
+type RankedMember =
+  | ReturnType<typeof rankMembers>[number]
+  | (NpcKillersResponseDtoKillersItem & { rank: number });
 
 type RankedNpc =
   | GuildTopNpcsResponseDtoTopNpcsItem
@@ -84,6 +84,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
           return {
             id: member.id,
             rank,
+            movement: "movement" in entry ? entry.movement : undefined,
             link: memberStatsLink(
               guildId,
               member.id,
@@ -123,6 +124,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
           return {
             id: npc.npcId,
             rank: props.offset + index + 1,
+            movement: undefined,
             link: npcStatsLink(guildId, npc.npcId, settings.period),
             name: npc.npcName,
             viewer: false,
@@ -164,6 +166,18 @@ export function StatsRankingList(props: StatsRankingListProps) {
         </>
       ),
     },
+    ...(rows.some((entry) => entry.movement !== undefined)
+      ? [
+          {
+            id: STATS_TABLE_MOVEMENT_COLUMN_ID,
+            header: t("common.leaderboard.movement"),
+            cell: ({ row: { original: entry } }) =>
+              entry.movement !== undefined && (
+                <RankChangeIndicator places={entry.movement} />
+              ),
+          } satisfies RankingColumn,
+        ]
+      : []),
     {
       id: "identity",
       header: () =>
@@ -233,6 +247,7 @@ export function StatsRankingList(props: StatsRankingListProps) {
         <StatsLeaderboardRow
           key={entry.id}
           rank={entry.rank}
+          movement={entry.movement}
           title={entry.title}
           value={field === "total" ? entry.value : (entry.counts?.[field] ?? 0)}
           isViewer={entry.viewer}

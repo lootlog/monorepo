@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StatsFilterActions } from "./components/stats-filter-actions";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { useStatsNpcType } from "./hooks/use-stats-npc-type";
@@ -42,10 +43,24 @@ export const KillStats = () => {
   const query = useGetGuildKillStats({ guildId }, killStatsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 
   const { data, isPending: isLoading } = query;
+  const [allTypes, setAllTypes] = useState(false);
+
+  const useScoped =
+    !allTypes &&
+    Boolean(data?.timeline.points.some((point) => !point.killsByType));
+
+  const scoped = useGetGuildKillStats(
+    { guildId },
+    { ...killStatsParams, npcTypes: [npcType] },
+    {
+      query: { enabled: useScoped, placeholderData: undefined },
+    },
+  );
 
   const filterProps: KillStatsFiltersProps = {
     period: settings.period,
@@ -70,7 +85,10 @@ export const KillStats = () => {
         }))}
         isLoading={isLoading}
         selectedType={npcType}
-        onSelectType={setNpcType}
+        onSelectType={(type) => {
+          setAllTypes(false);
+          setNpcType(type);
+        }}
       />
 
       <div className="ranking-previews kill-rankings">
@@ -92,7 +110,15 @@ export const KillStats = () => {
         />
       </div>
 
-      <KillStatsTimeline data={data?.timeline} isLoading={isLoading} />
+      <KillStatsTimeline
+        data={useScoped ? scoped.data?.timeline : data?.timeline}
+        total={data?.overview.killsByType[npcType] ?? 0}
+        npcType={npcType}
+        allTypes={allTypes}
+        onAllTypesChange={setAllTypes}
+        isLoading={isLoading || (useScoped && scoped.isPending)}
+        failed={useScoped && scoped.isError}
+      />
     </>
   );
 

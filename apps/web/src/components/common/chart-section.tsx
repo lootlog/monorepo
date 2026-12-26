@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react";
 
 type ChartSectionProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   isLoading?: boolean;
   loadingDescription?: boolean;

@@ -26,16 +26,27 @@ export function rankMembers(
   search: string,
   { field, asc }: RankingSort,
 ) {
-  const ordered =
+  const score = (entry: GuildKillStatsResponseDtoMemberRankingItem) =>
     field === "total"
-      ? entries
-      : sortStatisticsRows(
-          entries,
-          (entry) => entry.participationsByType[field] ?? 0,
-          false,
-        );
+      ? entry.totalParticipations
+      : (entry.participationsByType[field] ?? 0);
 
-  const ranked = filterRankedMembers(ordered, search);
+  const ordered =
+    field === "total" ? entries : sortStatisticsRows(entries, score, false);
+
+  const ranked = filterRankedMembers(ordered, search).map((entry) => {
+    const previous = entry.previousRanks;
+    const place = previous?.[field === "total" ? "TOTAL" : field];
+
+    const movement =
+      !previous || score(entry) === 0
+        ? undefined
+        : place === undefined
+          ? ("new" as const)
+          : place - entry.rank;
+
+    return { ...entry, movement };
+  });
 
   return asc ? ranked.reverse() : ranked;
 }

@@ -18,7 +18,7 @@ export function RankingColumnHeader({ column }: RankingColumnHeaderProps) {
     <SortableColumnHeader
       column={column}
       align="end"
-      className="[&>svg]:order-first [th:not([aria-sort])_&:not(:hover,:focus-visible)>svg]:invisible"
+      className="max-[85rem]:pl-0.5 max-[85rem]:gap-0.5 [&>svg]:order-first [th:not([aria-sort])_&:not(:hover,:focus-visible)>svg]:invisible"
     >
       {type ? (
         <StatsNpcType type={type} />

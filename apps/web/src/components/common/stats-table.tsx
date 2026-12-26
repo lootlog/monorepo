@@ -9,6 +9,8 @@ import { cn } from "cn";
 
 export const STATS_TABLE_POSITION_COLUMN_ID = "position";
 
+export const STATS_TABLE_MOVEMENT_COLUMN_ID = "movement";
+
 export const STATS_TABLE_TYPE_COLUMN_ID = "type";
 
 export const STATS_TABLE_COUNT_COLUMN_ID = "count";
@@ -17,6 +19,8 @@ const getHeadClassName = (columnId: string, ranked: boolean) => {
   if (columnId === STATS_TABLE_POSITION_COLUMN_ID) {
     return "w-14 text-center";
   }
+
+  if (columnId === STATS_TABLE_MOVEMENT_COLUMN_ID) return "w-12 text-center";
 
   if (columnId === "identity") return "min-w-40";
 
@@ -32,7 +36,10 @@ const getHeadClassName = (columnId: string, ranked: boolean) => {
 };
 
 const getCellClassName = (columnId: string) => {
-  if (columnId === STATS_TABLE_POSITION_COLUMN_ID) {
+  if (
+    columnId === STATS_TABLE_POSITION_COLUMN_ID ||
+    columnId === STATS_TABLE_MOVEMENT_COLUMN_ID
+  ) {
     return "text-center";
   }
 

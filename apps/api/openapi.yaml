@@ -21705,6 +21705,10 @@ components:
                   EVENT_HERO:
                     type: number
                 additionalProperties: false
+              previousRanks:
+                type: object
+                additionalProperties:
+                  type: number
             required:
               - member
               - totalParticipations
@@ -21729,6 +21733,28 @@ components:
                     type: string
                   kills:
                     type: number
+                  killsByType:
+                    type: object
+                    properties:
+                      COMMON:
+                        type: number
+                      ELITE:
+                        type: number
+                      ELITE2:
+                        type: number
+                      ELITE3:
+                        type: number
+                      HERO:
+                        type: number
+                      TITAN:
+                        type: number
+                      COLOSSUS:
+                        type: number
+                      NPC:
+                        type: number
+                      EVENT_HERO:
+                        type: number
+                    additionalProperties: false
                 required:
                   - date
                   - kills

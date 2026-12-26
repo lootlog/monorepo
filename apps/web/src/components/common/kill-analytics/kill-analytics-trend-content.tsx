@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type ColumnDef,
   type SortingState,
@@ -42,7 +42,8 @@ type KillAnalyticsTrendPoint = {
 
 type KillAnalyticsTrendProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
+  emptyMessage?: string;
   data: KillAnalyticsTrendPoint[];
   peakKills?: number;
   granularity?: "day" | "hour";
@@ -51,6 +52,7 @@ type KillAnalyticsTrendProps = {
 export function KillAnalyticsTrend({
   title,
   description,
+  emptyMessage,
   data,
   peakKills,
   granularity = "day",
@@ -141,8 +143,13 @@ export function KillAnalyticsTrend({
     <ChartSection
       title={title}
       description={description}
-      flush={view === "table"}
-      actions=<StatisticsViewToggle value={view} onValueChange={setView} />
+      emptyMessage={emptyMessage}
+      flush={!emptyMessage && view === "table"}
+      actions={
+        emptyMessage ? undefined : (
+          <StatisticsViewToggle value={view} onValueChange={setView} />
+        )
+      }
     >
       {view === "chart" ? (
         <ChartContainer

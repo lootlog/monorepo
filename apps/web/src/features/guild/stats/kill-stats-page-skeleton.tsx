@@ -2,7 +2,7 @@ import { PREVIEW_SIZE } from "@/components/common/leaderboard-preview";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
-import { KillStatsTimeline } from "./components/kill-stats-timeline";
+import { KillAnalyticsTrendSkeleton } from "@/components/common/kill-analytics/kill-analytics-trend-skeleton";
 import { useStatsNpcType } from "./hooks/use-stats-npc-type";
 import "@/components/common/ranking-previews.css";
 import { useTranslation } from "react-i18next";
@@ -53,7 +53,7 @@ export const KillStatsPageSkeleton = () => {
           {null}
         </StatsLeaderboardSection>
       </div>
-      <KillStatsTimeline isLoading />
+      <KillAnalyticsTrendSkeleton title={t("statistics.daily")} />
     </div>
   );
 };

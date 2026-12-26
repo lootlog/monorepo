@@ -48,6 +48,7 @@ export const useStatsNpcsListModel = () => {
   const query = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 

@@ -31,10 +31,10 @@
     "viewAll": "Cały ranking",
     "participants": "Osoby z udziałem w biciach: {{count}}",
     "tie": "Masz ten sam wynik",
-    "gap_one": "Do remisu brakuje Ci {{value}} bicia",
-    "gap_few": "Do remisu brakuje Ci {{value}} bić",
-    "gap_many": "Do remisu brakuje Ci {{value}} bić",
-    "gap_other": "Do remisu brakuje Ci {{value}} bicia"
+    "gap_one": "{{value}} bicie do remisu",
+    "gap_few": "{{value}} bicia do remisu",
+    "gap_many": "{{value}} bić do remisu",
+    "gap_other": "{{value}} bicie do remisu"
   },
   "home": {
     "filters": {
@@ -106,8 +106,17 @@
   },
   "level": "Poziom {{level}}",
   "timeline": {
-    "peak": "Wszystkie typy · Najwięcej bić {{date}} ({{kills}})",
-    "untimed": "Historia godzinowa zaczyna się {{date}}. Wykres pomija wcześniejsze bicia ({{kills}}).",
+    "scope": "Typ potwora na wykresie i w tabeli",
+    "all": "Wszystkie typy",
+    "failed": "Nie udało się pobrać historii bić.",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "hours_one": "{{count}} godzina",
+    "hours_few": "{{count}} godziny",
+    "hours_many": "{{count}} godzin",
+    "peak": "Najwięcej bić · {{date}}",
+    "untimed": "Historia od {{date}}. Bicia bez daty poza wykresem ({{kills}}).",
     "unavailable": "Zapisane bicia nie mają daty. Nie można ich pokazać na wykresie."
   },
   "records": {
