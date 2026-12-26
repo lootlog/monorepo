@@ -22,7 +22,7 @@
     --empty-art: url("./katana.svg");
   }
   [data-empty-scene="bell"] {
-    --empty-art: url("./furin.svg");
+    --empty-art: url("./furin.svg?no-inline");
   }
   [data-empty-scene="bingo"] {
     --empty-art: url("./daruma.svg");
@@ -31,16 +31,16 @@
     --empty-art: url("./almanac.svg");
   }
   [data-empty-scene="default"] {
-    --empty-art: url("./skiff.svg");
+    --empty-art: url("./skiff.svg?no-inline");
   }
   [data-empty-scene="documents"] {
-    --empty-art: url("./fox-scroll.svg");
+    --empty-art: url("./fox-scroll.svg?no-inline");
   }
   [data-empty-scene="event"] {
     --empty-art: url("./torii.svg");
   }
   [data-empty-scene="history"] {
-    --empty-art: url("./inkwell.svg");
+    --empty-art: url("./inkwell.svg?no-inline");
   }
   [data-empty-scene="hunt"] {
     --empty-art: url("./mist.svg");
@@ -49,7 +49,7 @@
     --empty-art: url("./pouch.svg");
   }
   [data-empty-scene="map"] {
-    --empty-art: url("./star-chart.svg");
+    --empty-art: url("./star-chart.svg?no-inline");
   }
   [data-empty-scene="ranking"] {
     --empty-art: url("./crane.svg");
@@ -58,6 +58,31 @@
     --empty-art: url("./search-lens.svg");
   }
   [data-empty-scene="timer"] {
-    --empty-art: url("./hourglass.svg");
+    --empty-art: url("./hourglass.svg?no-inline");
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"]:not(
+      [data-decoration-paused]
+    ) {
+    [data-empty-scene="documents"] {
+      --empty-art: url("./fox-scroll.svg?no-inline#motion");
+    }
+    [data-empty-scene="bell"] {
+      --empty-art: url("./furin.svg?no-inline#motion");
+    }
+    [data-empty-scene="history"] {
+      --empty-art: url("./inkwell.svg?no-inline#motion");
+    }
+    [data-empty-scene="default"] {
+      --empty-art: url("./skiff.svg?no-inline#motion");
+    }
+    [data-empty-scene="map"] {
+      --empty-art: url("./star-chart.svg?no-inline#motion");
+    }
+    [data-empty-scene="timer"] {
+      --empty-art: url("./hourglass.svg?no-inline#motion");
+    }
   }
 }

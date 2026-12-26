@@ -1,12 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .needle { transform-origin: 80px 27px; animation: north 9s ease-in-out infinite; }
+    @keyframes north {
+      0%, 14%, 60%, 100% { transform: none; }
+      25% { transform: rotate(12deg); }
+      37% { transform: rotate(-5deg); }
+      48% { transform: rotate(2deg); }
+    }
+  </style>
   <g fill="none" stroke="#e297b0">
     <path d="M12 41H64M35 45H72M102 36H149M95 40H129M55 50H104" opacity=".45"/>
     <circle cx="80" cy="27" r="19"/>
     <circle cx="80" cy="27" r="16" stroke-dasharray="1 3"/>
     <path d="M22 29 38 19 51 28 61 24M99 23 113 20 122 24 141 12"/>
   </g>
-  <path d="M84 23 96 10 84 30 63 45 76 24Z" fill="#c67b96"/>
-  <path d="M80 27 96 10 84 30 63 45Z" fill="#ffe2c1"/>
+  <g class="needle">
+    <path d="M84 23 96 10 84 30 63 45 76 24Z" fill="#c67b96"/>
+    <path d="M80 27 96 10 84 30 63 45Z" fill="#ffe2c1"/>
+  </g>
   <g fill="#f8c892">
     <circle cx="38" cy="19" r="2"/><circle cx="113" cy="20" r="2"/>
     <path d="M141 7 142 11 146 12 142 13 141 17 140 13 136 12 140 11Z"/>

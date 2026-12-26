@@ -1,12 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56">
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .brush { transform-origin: 59px 37px; animation: paint 8s ease-in-out infinite; }
+    .ink { opacity: 0; }
+    :target .ink { animation: trace 8s ease-in-out infinite; }
+    @keyframes paint {
+      0%, 8%, 58%, 100% { transform: none; }
+      17% { transform: translate(-15px, -2px) rotate(5deg); }
+      22% { transform: translate(-20px, 3px) rotate(6deg); }
+      42% { transform: translate(13px, 5px) rotate(-3deg); }
+      48% { transform: translate(14px, 1px) rotate(-4deg); }
+    }
+    @keyframes trace {
+      0%, 22% { stroke-dashoffset: 1; opacity: 1; }
+      42%, 52% { stroke-dashoffset: 0; opacity: 1; }
+      78%, 100% { stroke-dashoffset: 0; opacity: 0; }
+    }
+  </style>
   <path d="M35 42Q78 34 130 44Q80 52 35 42" fill="#ad799b" opacity=".2"/>
   <path d="M22 44Q46 35 69 40T115 40Q85 43 67 43T22 44" fill="#ebb7bb"/>
-  <path d="M59 37Q64 36 66 29L74 33Q70 38 59 37" fill="#e1a1b9"/>
-  <path d="M67 28 117 5Q122 4 120 8L75 33Z" fill="#cc818d"/>
-  <path d="M68 28 117 5 78 25 82 29 75 33Z" fill="#ffdb9c"/>
+  <path class="ink" d="M39 40Q56 40 72 42" pathLength="1" stroke-dasharray="1" stroke="#ffd99f" stroke-width="2.6" fill="none"/>
+  <g class="brush">
+    <path d="M59 37Q64 36 66 29L74 33Q70 38 59 37" fill="#e1a1b9"/>
+    <path d="M67 28 117 5Q122 4 120 8L75 33Z" fill="#cc818d"/>
+    <path d="M68 28 117 5 78 25 82 29 75 33Z" fill="#ffdb9c"/>
+  </g>
   <g fill="none" stroke="#f6b8bf">
-    <path d="M88 34Q90 26 108 31L115 38Q109 42 94 40ZM94 34Q101 31 108 34Q104 37 94 34"/>
-    <path d="M50 30Q42 29 41 22Q49 22 50 30ZM55 25Q53 20 58 16Q61 21 55 25Z"/>
+    <path transform="translate(11)" d="M88 34Q90 26 108 31L115 38Q109 42 94 40ZM94 34Q101 31 108 34Q104 37 94 34"/>
+    <path transform="translate(-13)" d="M50 30Q42 29 41 22Q49 22 50 30ZM55 25Q53 20 58 16Q61 21 55 25Z"/>
     <path d="M18 47H76M87 47H141M57 50H99" opacity=".42"/>
   </g>
 </svg>
