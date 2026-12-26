@@ -37,7 +37,7 @@ export const HeroSightingsResultsSkeleton = () => (
             <SkeletonLine className="h-3 w-1/2" />
           </div>
         </div>
-        <div className="col-start-2 row-start-2 flex flex-col gap-1 xl:col-start-3 xl:row-start-1">
+        <div className="col-start-2 col-end-4 row-start-2 flex flex-col gap-1 xl:col-start-3 xl:row-start-1">
           <div className="text-sm">
             <SkeletonLine className="h-3.5 w-2/3" />
           </div>
@@ -53,10 +53,10 @@ export const HeroSightingsResultsSkeleton = () => (
             <SkeletonLine className="h-3 w-20" />
           </div>
         </div>
-        <div className="col-span-2 row-start-4 flex min-w-0 flex-wrap items-center gap-1 xl:col-span-1 xl:col-start-5 xl:row-start-1">
+        <div className="col-start-2 col-end-4 row-start-4 flex min-w-0 flex-wrap items-center gap-1 xl:col-end-6 xl:col-start-5 xl:row-start-1">
           <Skeleton className="h-3 w-24" />
-          <Skeleton className="ml-auto size-8 rounded-lg" />
         </div>
+        <Skeleton className="col-start-3 row-start-1 size-8 rounded-lg xl:col-start-6" />
       </div>
     ))}
   </div>

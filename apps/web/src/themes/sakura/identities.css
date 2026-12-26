@@ -38,7 +38,15 @@
   [data-slot="stats-npc-type"] {
     --crest-size: 1.125rem;
   }
+  [data-slot="hero-status"][data-npc-type] {
+    --crest-size: 100%;
+    background-color: transparent;
+    > svg {
+      display: none;
+    }
+  }
   :is(
+    [data-slot="hero-status"][data-npc-type],
     [data-slot="identity-card"],
     [data-slot="kill-types"] > button,
     [data-slot="stats-npc-type"]
