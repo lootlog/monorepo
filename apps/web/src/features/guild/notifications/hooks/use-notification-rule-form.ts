@@ -1,4 +1,7 @@
-import { getNotificationFieldVisibility } from "../utils/notification-field-visibility";
+import {
+  isScheduledTrigger,
+  getNotificationFieldVisibility,
+} from "../utils/notification-field-visibility";
 import { Schema } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -394,7 +397,6 @@ export const useNotificationRuleForm = () => {
   const {
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule,
     isRecurring,
@@ -513,10 +515,7 @@ export const useNotificationRuleForm = () => {
         : undefined;
 
     const buildPayload = () => {
-      if (
-        values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
-        values.triggerType === NotificationTriggerType.PERIODIC_DIGEST
-      ) {
+      if (isScheduledTrigger(values.triggerType)) {
         return {
           ...basePayload,
           ...getScheduledMessagePayload(values, rule?.scheduledUntil),
@@ -612,7 +611,6 @@ export const useNotificationRuleForm = () => {
     isSubmitting,
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule,
     isRecurring,

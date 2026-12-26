@@ -8,24 +8,33 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
 import type { LucideIcon } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import {
+  isValidElement,
+  useId,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { TileChevron } from "./tile-chevron";
 
 type WorkspaceListTileProps = {
-  icon: LucideIcon;
+  icon: LucideIcon | ReactElement;
   title: string;
-  link: LinkOptions;
   status?: ReactNode;
   actions?: ReactNode;
   metadata: ReactNode;
   summary?: ReactNode;
   children?: ReactNode;
-};
+} & (
+  | { link: LinkOptions; onOpen?: never; disabled?: never }
+  | { link?: never; onOpen: () => void; disabled?: boolean }
+);
 
 export function WorkspaceListTile({
   icon: Icon,
   title,
   link,
+  onOpen,
+  disabled,
   status,
   actions,
   metadata,
@@ -33,6 +42,7 @@ export function WorkspaceListTile({
   children,
 }: WorkspaceListTileProps) {
   const titleId = useId();
+  const metadataId = useId();
 
   return (
     <div
@@ -43,11 +53,22 @@ export function WorkspaceListTile({
         LIST_TILE_HOVER_CLASS,
       )}
     >
-      <Link
-        {...link}
-        aria-labelledby={titleId}
-        className="absolute inset-0 focus-ring-inset"
-      />
+      {link ? (
+        <Link
+          {...link}
+          aria-labelledby={titleId}
+          className="absolute inset-0 focus-ring-inset"
+        />
+      ) : (
+        <button
+          type="button"
+          aria-labelledby={titleId}
+          aria-describedby={metadataId}
+          className="absolute inset-0 focus-ring-inset disabled:cursor-not-allowed"
+          disabled={disabled}
+          onClick={onOpen}
+        />
+      )}
       <div
         className={cn(
           WORKSPACE_LIST_ROW_CLASS,
@@ -60,7 +81,11 @@ export function WorkspaceListTile({
           data-slot="workspace-tile-icon"
           className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground"
         >
-          <Icon aria-hidden className="size-4" />
+          {isValidElement(Icon) ? (
+            Icon
+          ) : (
+            <Icon aria-hidden className="size-4" />
+          )}
         </span>
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <h3 id={titleId} className={WORKSPACE_LIST_TITLE_CLASS}>
@@ -84,6 +109,7 @@ export function WorkspaceListTile({
           )}
         </div>
         <div
+          id={metadataId}
           className={cn(
             WORKSPACE_LIST_META_CLASS,
             "col-start-2 col-end-4 row-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums @min-[34rem]/tile:col-end-3",

@@ -4,17 +4,18 @@ import {
   CreateNotificationRuleDtoScheduleIntervalType as NotificationScheduleIntervalType,
 } from "@lootlog/client/main";
 
+export const isScheduledTrigger = (
+  triggerType: CreateNotificationRuleDtoTriggerType,
+) =>
+  triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
+  triggerType === NotificationTriggerType.PERIODIC_DIGEST;
+
 export const getNotificationFieldVisibility = (
   triggerType: CreateNotificationRuleDtoTriggerType,
   intervalType: NotificationScheduleIntervalType | undefined,
 ) => {
-  const isScheduledMessage =
-    triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
-    triggerType === NotificationTriggerType.PERIODIC_DIGEST;
-
+  const isScheduledMessage = isScheduledTrigger(triggerType);
   const isHeroSighting = triggerType === NotificationTriggerType.HERO_SIGHTED;
-
-  const isLootDraw = triggerType === NotificationTriggerType.LOOT_DRAW_RESOLVED;
 
   const isGuildLoot =
     triggerType === NotificationTriggerType.GUILD_LOOT_DROPPED;
@@ -27,7 +28,6 @@ export const getNotificationFieldVisibility = (
   return {
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule: triggerType === NotificationTriggerType.TIMER_BEFORE_SPAWN,
     isRecurring,

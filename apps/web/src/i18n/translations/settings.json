@@ -431,7 +431,7 @@
   },
   "notifications": {
     "title": "Powiadomienia",
-    "historyFilterPlaceholder": "Nazwa reguły…",
+    "historyFilterPlaceholder": "Nazwa reguły, typ lub kanał…",
     "historyFilterLabel": "Filtry historii",
     "statusFilter": "Status",
     "historyStatusesLabel": "Statusy wysyłek",
@@ -458,7 +458,8 @@
     "rows": {
       "nextDelivery": "Następna wysyłka",
       "lastDelivery": "{{status}} {{time}}",
-      "usedBy": "Wysyłają tu: {{rules}}",
+      "usedBy": "Reguły: {{rules}}",
+      "channelId": "ID kanału: {{id}}",
       "unused": "Żadna reguła tu nie wysyła"
     },
     "info": {
@@ -596,8 +597,7 @@
     },
     "jobDetail": {
       "title": "Szczegóły wysyłki",
-      "rule": "Reguła",
-      "trigger": "Typ wyzwalacza",
+      "trigger": "Typ powiadomienia",
       "target": "Kanał docelowy",
       "status": "Status",
       "kind": "Rodzaj",
@@ -610,7 +610,6 @@
       "attemptCount": "Liczba prób",
       "providerMessageId": "ID wiadomości",
       "sourceEntity": "Źródło",
-      "sectionOverview": "Przegląd",
       "sectionContent": "Podgląd treści",
       "sectionDelivery": "Szczegóły dostarczenia",
       "blockedReason": "Powód blokady",
@@ -844,25 +843,21 @@
         "content": "Treść wiadomości"
       },
       "triggerOptions": {
-        "timerBeforeSpawn": "Gdy zbliża się respawn potwora z ustawionym timerem.",
-        "scheduledMessage": "O wybranej porze, jednorazowo lub cyklicznie.",
-        "heroSighted": "Gdy ktoś z Lootloga wykryje, gdzie pojawi się heros.",
-        "lootDrawResolved": "Gdy ktoś zakręci kołem o legendę albo unieważni jego wynik.",
-        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
-        "guildLootDropped": "Gdy w organizacji wypadnie nowy łup (np. na kanał #legendy).",
-        "partyGatheringCreated": "Gdy ktoś otworzy nową zbiórkę w grze.",
-        "periodicDigest": "Cykliczne podsumowanie aktywności organizacji."
+        "TIMER_BEFORE_SPAWN": "Wybierz potwory i ustaw, ile minut przed respawnem wysłać przypomnienie.",
+        "SCHEDULED_MESSAGE": "Wybierz termin jednorazowej wiadomości lub ustaw cykliczną wysyłkę.",
+        "HERO_SIGHTED": "Powiadomienie trafi na kanał, gdy wykrywacz wskaże miejsce pojawienia się herosa. Nie dotyczy herosów, którzy już grasują.",
+        "LOOT_DRAW_RESOLVED": "Na kanał trafi wynik losowania legendy z obrazkiem koła oraz informacja o ewentualnym unieważnieniu. Każdy z dostępem do kanału zobaczy też łupy ukryte przed jego rolą w Lootlogu.",
+        "BINGO_MILESTONE": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
+        "GUILD_LOOT_DROPPED": "Gdy w organizacji wypadnie łup spełniający wybrane warunki.",
+        "PARTY_GATHERING_CREATED": "Gdy ktoś otworzy nową zbiórkę w grze.",
+        "PERIODIC_DIGEST": "Wybierz, kiedy wysyłać podsumowanie aktywności organizacji."
       },
-      "whenTimer": "Lootlog wyśle przypomnienie, gdy ktoś z Lootloga ustawi timer wybranego potwora.",
-      "whenHeroSighting": "Lootlog wyśle wiadomość, gdy wykrywacz pokaże, gdzie na wybranym świecie pojawi się heros. O grasującym herosie nie wysyła nic.",
-      "whenLootDraw": "Lootlog wyśle wiadomość z obrazkiem koła, gdy ktoś zakręci kołem o legendę z wybranego świata, i drugą, gdy wynik zostanie unieważniony. Kanał zobaczy każdy, kto ma do niego dostęp, także loot ukryty przed częścią ról.",
-      "whenScheduledMessage": "Lootlog wyśle wiadomość w wybranym terminie, a przy harmonogramie w każdym kolejnym.",
-      "unsavedNewRule": "Nowa reguła nie jest jeszcze zapisana",
-      "targetsDescription": "Wybierz jeden lub więcej kanałów docelowych. Możesz też dodać nowy bez opuszczania formularza."
+      "unsavedNewRule": "Nowa reguła",
+      "targetsDescription": "Możesz wybrać kilka kanałów."
     },
     "manualNpcEntry": {
-      "checkbox": "Mój potwór nie pojawia się w wyszukiwarce lub ma błędne ID",
-      "hint": "Przełącz na ręczne wpisanie ID NPC jako alternatywę dla wyszukiwarki.",
+      "checkbox": "Wpisz ID potworów ręcznie",
+      "hint": "Użyj, gdy brakuje potwora lub ma błędne ID.",
       "fieldHint": "Wpisz jedno lub wiele ID NPC. Możesz rozdzielać je przecinkami, spacjami albo nowymi liniami. Potwora oznaczonego „każdy spawn” wpisz jako template:ID, np. template:75381."
     },
     "npcOption": {

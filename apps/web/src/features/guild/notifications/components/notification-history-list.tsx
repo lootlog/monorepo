@@ -48,6 +48,8 @@ export const NotificationHistoryList = ({
     searchText: (job) =>
       [
         job.rule.name,
+        job.target.displayName,
+        job.target.externalId,
         t(getNotificationTriggerTranslationKey(job.rule.triggerType)),
         getJobKindLabel(job.jobKind, t),
       ].join(" "),

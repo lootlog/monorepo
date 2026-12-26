@@ -32,11 +32,11 @@ export function NotificationTriggerIcon({
   type: CreateNotificationRuleDtoTriggerType;
 }) {
   return (
-    <span
+    <ThemedIcon
       aria-hidden
-      className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary max-md:hidden"
-    >
-      <ThemedIcon icon={icons[type]} className="size-4" />
-    </span>
+      data-slot="notification-trigger"
+      icon={icons[type]}
+      className="size-4"
+    />
   );
 }
