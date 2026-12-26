@@ -56,7 +56,22 @@
     }
   }
   &[data-slot="loot-details-header"] {
-    --legend-offset: min(21%, 6rem);
+    --legend-offset: 7rem;
+
+    @container (width < 34rem) {
+      --legend-offset: 0px;
+      --legend-edge: black;
+
+      &::before,
+      &::after,
+      .ember-sparks::before {
+        width: 9rem;
+        height: min(4.5rem, 55%);
+        mask-image:
+          linear-gradient(to right, transparent 12%, black 70%),
+          linear-gradient(to bottom, transparent, black 35%);
+      }
+    }
   }
 
   &::before,

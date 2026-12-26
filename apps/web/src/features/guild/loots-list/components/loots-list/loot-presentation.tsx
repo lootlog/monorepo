@@ -10,7 +10,7 @@ import {
 } from "./build-loot-presentation";
 import { LootNpcs, type LootNpcsProps } from "./loot-npcs";
 
-import { LootFooter } from "./loot-footer";
+import { LootMetadata } from "./loot-metadata";
 
 const EMPTY_NAMES: string[] = [];
 
@@ -68,12 +68,11 @@ export const LootPresentation = ({
         />
       }
       footer={
-        <LootFooter
+        <LootMetadata
           world={showWorld ? loot.world : undefined}
           location={loot.location}
           date={timestampToDate(loot.createdAt)}
-          playersCount={loot.players.length}
-          itemsCount={loot.items.length}
+          counts={{ players: loot.players.length, items: loot.items.length }}
         />
       }
     />

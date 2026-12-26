@@ -9,7 +9,6 @@ import {
 import { Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
-import { Button } from "@lootlog/ui/components/button";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import {
   Tooltip,
@@ -33,13 +32,7 @@ const COUNT_ROLL: Variants = {
 
 type Pop = { key: number; liked: boolean };
 
-export const LootLikeButton = ({
-  loot,
-  appearance = "link",
-}: {
-  loot: Loot;
-  appearance?: "link" | "button";
-}) => {
+export const LootLikeButton = ({ loot }: { loot: Loot }) => {
   const { t } = useTranslation();
   const { liked, likes, toggle } = useLootLike(loot);
   const reduceMotion = useReducedMotion();
@@ -76,32 +69,17 @@ export const LootLikeButton = ({
     <Tooltip>
       <TooltipTrigger
         render={
-          appearance === "button" ? (
-            <Button
-              variant="outline"
-              size="sm"
-              aria-pressed={liked}
-              aria-label={t("loots.list.likeLabel", { count })}
-              onClick={onClick}
-              className={cn(
-                "gap-1.5 tabular-nums hover:border-pink-500/60 hover:text-pink-500",
-                liked &&
-                  "border-pink-500/50 bg-pink-500/10 text-pink-500 hover:bg-pink-500/15",
-              )}
-            />
-          ) : (
-            <TextLink
-              render={<button type="button" />}
-              aria-pressed={liked}
-              aria-label={t("loots.list.likeLabel", { count })}
-              onClick={onClick}
-              className={cn(
-                "inline-flex h-8 items-center gap-1 tabular-nums hover:text-pink-500",
-                count > 0 && "text-foreground",
-                liked && "text-pink-500",
-              )}
-            />
-          )
+          <TextLink
+            render={<button type="button" />}
+            aria-pressed={liked}
+            aria-label={t("loots.list.likeLabel", { count })}
+            onClick={onClick}
+            className={cn(
+              "inline-flex h-8 min-w-6 items-center gap-1 tabular-nums hover:text-pink-500",
+              count > 0 && "text-foreground",
+              liked && "text-pink-500",
+            )}
+          />
         }
       >
         <span

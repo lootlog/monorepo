@@ -14,6 +14,7 @@ import { LootItemLine } from "./loot-item-line";
 
 export const LootRecipientRow = ({
   player,
+  showUnassignedLabel,
   watchContext,
   catchChances,
   onShowLoots,
@@ -21,6 +22,7 @@ export const LootRecipientRow = ({
   renderItemAction,
 }: {
   player?: LootRosterPlayer;
+  showUnassignedLabel?: boolean;
   watchContext: WatchedItemScope;
   catchChances?: CatchChances;
   onShowLoots?: () => void;
@@ -30,20 +32,32 @@ export const LootRecipientRow = ({
   const { t } = useTranslation();
 
   return (
-    <li className={cn(LOOT_ROSTER_COLUMNS, "py-1", LOOT_ROW_HOVER_CLASS)}>
+    <li
+      className={cn(
+        LOOT_ROSTER_COLUMNS,
+        "py-2",
+        LOOT_ROW_HOVER_CLASS,
+        !player && "grid-cols-1 @[34rem]:grid-cols-1",
+      )}
+    >
       {player ? (
         <LootRosterPlayerInfo
           player={player}
           world={watchContext.world}
           onShowLoots={onShowLoots}
         />
-      ) : (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      ) : showUnassignedLabel ? (
+        <div className="flex items-center gap-2 text-sm font-medium">
           <PackageOpen aria-hidden className="size-4 shrink-0" />
           {t("loots.list.unassignedItems")}
         </div>
-      )}
-      <div className="flex min-w-0 flex-col gap-2 py-1">
+      ) : null}
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-1 gap-x-6 gap-y-2.5",
+          !player && "@[40rem]:grid-cols-2",
+        )}
+      >
         {groupIdenticalItems(items).map((entry) => (
           <LootItemLine
             key={entry.item.hid}

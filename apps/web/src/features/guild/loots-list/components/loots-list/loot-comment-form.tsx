@@ -24,12 +24,18 @@ export const LootCommentForm = ({
       }}
     >
       <Textarea
-        className="min-h-16 resize-y"
+        className="min-h-16 resize-y scroll-mb-12"
         aria-label={t("loots.details.comments.submit")}
         placeholder={t("loots.details.comments.placeholder")}
         maxLength={LOOT_COMMENT_MAX_LENGTH}
         value={value}
         onChange={(event) => setValue(event.target.value)}
+        onFocus={(event) =>
+          event.currentTarget.scrollIntoView({
+            block: "center",
+            inline: "nearest",
+          })
+        }
         onKeyDown={(event) => {
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();

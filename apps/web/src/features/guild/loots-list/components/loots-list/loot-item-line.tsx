@@ -20,10 +20,10 @@ export const LootItemLine = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 @md:gap-x-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
       <WatchableItemTile item={item} watchContext={watchContext} />
-      <div className="min-w-0 flex-1 basis-20">
-        <p className="min-w-0 wrap-anywhere text-sm font-medium leading-tight">
+      <div className="min-w-0 flex-1 basis-28">
+        <p className="min-w-0 wrap-anywhere text-sm font-medium leading-5">
           {item.name}
           {hids.length > 1 && (
             <span className="ml-1.5 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-semibold tabular-nums text-foreground">
@@ -45,8 +45,10 @@ export const LootItemLine = ({
           </p>
         )}
       </div>
-      {action}
-      <LootItemIdButton hids={hids} world={watchContext.world} />
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+        {action}
+        <LootItemIdButton hids={hids} world={watchContext.world} />
+      </div>
     </div>
   );
 };
