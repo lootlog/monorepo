@@ -49,7 +49,7 @@ export function PeriodFilter({
             <ChevronLeft />
           </Button>
           <span
-            className="text-center text-xs font-medium tabular-nums text-muted-foreground"
+            className="text-center text-xs font-medium tabular-nums text-muted-foreground max-[23rem]:max-w-24"
             aria-live="polite"
           >
             {periodDate.format(new Date(bounds.from))} –{" "}

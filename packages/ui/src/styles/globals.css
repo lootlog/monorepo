@@ -91,13 +91,24 @@
   @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
+@utility toolbar-line {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0.125rem;
+  height: 2px;
+  background: var(--toolbar-line, var(--primary));
+  clip-path: var(--toolbar-clip, none);
+  pointer-events: none;
+}
+
 @utility toolbar-filter {
   position: relative;
 
-  &:nth-child(
-      n + 2 of [data-toolbar-filter],
-      :has(> [data-toolbar-filter])
-    )::before {
+  &:nth-child(n + 2 of [data-toolbar-filter])::before,
+  [data-slot="inline-search"]
+    ~ [data-toolbar-filter]
+    + [data-toolbar-meta]
+    > &:first-child::before {
     content: "";
     position: absolute;
     inset: 0.45rem auto 0.45rem -0.125rem;
@@ -107,24 +118,21 @@
   }
 
   &::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0.5rem;
-    bottom: 0.125rem;
-    height: 2px;
-    background: var(--primary);
+    @apply toolbar-line;
     transform: scaleX(0);
-    pointer-events: none;
   }
 
   &[aria-expanded="true"] [data-slot="filter-chevron"] {
     rotate: 180deg;
   }
 
-  &:is([aria-expanded="true"], [data-active], :hover, :focus-visible):not(
-      :disabled,
-      [aria-disabled="true"]
-    ) {
+  &:is(
+      [aria-expanded="true"],
+      [aria-pressed="true"],
+      [data-active],
+      :hover,
+      :focus-visible
+    ):not(:disabled, [aria-disabled="true"]) {
     background-color: transparent;
     color: var(--primary);
 

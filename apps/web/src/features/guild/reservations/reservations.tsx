@@ -144,7 +144,7 @@ export function Reservations() {
                   value={filter}
                   onValueChange={setFilter}
                   options={options}
-                  size="sm"
+                  size="lg"
                 />
                 <ViewModeToggle
                   value={viewMode}

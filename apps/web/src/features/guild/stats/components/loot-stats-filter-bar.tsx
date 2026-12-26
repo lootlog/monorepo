@@ -1,5 +1,5 @@
 import { StatsFilterActions } from "./stats-filter-actions";
-import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
+import { TOOLBAR_TOGGLE } from "@/components/common/toolbar-button";
 import { Period } from "@lootlog/schema/http-scalars";
 import { DEFAULT_LOOT_STATS_PERIOD } from "../hooks/use-loot-stats-settings";
 import { FilterBar } from "@/components/common/filter-bar";
@@ -47,9 +47,8 @@ export const LootStatsFilterBar = ({
         />
         <Button
           type="button"
-          {...TOOLBAR_BUTTON}
+          {...TOOLBAR_TOGGLE}
           aria-pressed={props.excludeColossus}
-          data-active={props.excludeColossus || undefined}
           onClick={() => props.onExcludeColossusChange(!props.excludeColossus)}
         >
           {props.excludeColossus ? (

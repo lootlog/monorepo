@@ -74,10 +74,7 @@
         url("./tab-petals.svg") center bottom / min(100%, 64px) auto no-repeat;
     }
   }
-  [data-slot="tabs-list"]:is(
-    [data-variant="vertical"],
-    [data-variant="chips"]
-  ) {
+  [data-slot="tabs-list"][data-variant="vertical"] {
     [data-slot="tabs-indicator"] {
       background-color: var(--sidebar-accent);
       box-shadow: inset 0 0 0 1px var(--popup-rim);

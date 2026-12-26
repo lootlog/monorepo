@@ -43,7 +43,7 @@ export const HeroRuns = () => {
         scrollResetKey={`${view}:${week}:${search}`}
         filters={
           <AnimatedToggleGroup
-            size="sm"
+            size="lg"
             className="max-md:w-full"
             label={t("heroRuns.views.label")}
             value={view}
@@ -57,7 +57,7 @@ export const HeroRuns = () => {
         search={
           view === "ranking" ? (
             <AnimatedToggleGroup
-              size="sm"
+              size="lg"
               className="max-md:w-full"
               label={t("heroRuns.ranking.weekLabel")}
               value={week}

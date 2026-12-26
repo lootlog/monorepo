@@ -103,7 +103,7 @@
     background-repeat: no-repeat;
     color: var(--accent-foreground);
   }
-  [data-slot="toggle-group-indicator"] {
+  [data-slot="toggle-group-indicator"]:not([data-inline-search-bar] *) {
     box-shadow: inset 0 0 0 1px var(--popup-rim);
   }
   [data-slot="empty-content"] [data-slot="button"].text-primary:not(:hover) {
