@@ -5,10 +5,8 @@ import { BookOpen } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { wikiNpcUrl } from "@lootlog/domain/wiki-links";
-import {
-  DATE_TIME_WITH_SECONDS_FORMAT,
-  timestampToDate,
-} from "@/utils/date/parse-timestamp-to-date";
+import { TimerSpawnTimes } from "./timer-spawn-times";
+import { WORKSPACE_LIST_TITLE_CLASS } from "@lootlog/ui/lib/list-tile";
 
 type TimerDetailsProps = {
   timer: TimerResponseDto;
@@ -20,35 +18,14 @@ export const TimerDetails: FC<TimerDetailsProps> = ({ timer, phase }) => {
 
   return (
     <>
-      {phase === "entrance" && timer.entranceClosesAt && (
-        <div>
-          <span className="block text-xs text-muted-foreground">
-            {t("timers.details.entranceClosesAt")}
-          </span>
-          <span className="block text-sm font-semibold tabular-nums">
-            {timestampToDate(
-              timer.entranceClosesAt,
-              DATE_TIME_WITH_SECONDS_FORMAT,
-            )}
-          </span>
-        </div>
-      )}
-      <div>
-        <span className="block text-xs text-muted-foreground">
-          {t("timers.details.minSpawnTime")}
-        </span>
-        <span className="block text-sm font-semibold tabular-nums">
-          {timestampToDate(timer.minSpawnTime, DATE_TIME_WITH_SECONDS_FORMAT)}
-        </span>
-      </div>
-      <div>
-        <span className="block text-xs text-muted-foreground">
-          {t("timers.details.maxSpawnTime")}
-        </span>
-        <span className="block text-sm font-semibold tabular-nums">
-          {timestampToDate(timer.maxSpawnTime, DATE_TIME_WITH_SECONDS_FORMAT)}
-        </span>
-      </div>
+      <h3 className={WORKSPACE_LIST_TITLE_CLASS}>
+        {timer.npc?.name ?? timer.timerKey}
+      </h3>
+      <TimerSpawnTimes
+        minSpawnTime={timer.minSpawnTime}
+        maxSpawnTime={timer.maxSpawnTime}
+        entranceClosesAt={phase === "entrance" ? timer.entranceClosesAt : null}
+      />
       {timer.npc && (
         <div className="border-t border-border pt-1">
           <TextLink

@@ -22,22 +22,6 @@
   [data-rank="3"]::before {
     filter: sepia(0.48) brightness(0.83);
   }
-  @container (width >= 28rem) {
-    [data-slot="timer-clock"] {
-      position: relative;
-      margin-left: 2rem;
-      &::before {
-        content: "";
-        position: absolute;
-        right: calc(100% + 0.5rem);
-        top: 50%;
-        translate: 0 -50%;
-        width: 1.35rem;
-        height: 1.35rem;
-        background: url("./watch.svg") center/contain no-repeat;
-      }
-    }
-  }
 }
 
 :root[data-theme="sakura"] {

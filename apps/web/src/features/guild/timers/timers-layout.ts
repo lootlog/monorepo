@@ -3,7 +3,7 @@ import {
   LIST_TILE_GRID_CELL_CLASS,
   LIST_TILE_GRID_CLASS,
   LIST_TILE_RULE_CLASS,
-  LIST_TILE_INSET_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { cn } from "cn";
 
@@ -23,6 +23,6 @@ export const getTimerCellClassName = (viewMode: ViewMode) =>
   );
 
 export const TIMER_ROW_CLASS = cn(
-  "flex min-h-13 w-full items-center gap-2 py-1.5 @md:gap-3",
-  LIST_TILE_INSET_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
+  "flex min-h-14 w-full items-center py-2 @max-md:gap-2",
 );
