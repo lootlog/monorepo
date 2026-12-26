@@ -342,7 +342,7 @@ export const ServerVisibilitySettings = () => {
             {t("settings.servers.showAll")}
           </Button>
         }
-        filtersLabel={t("settings.servers.visibilityFilterLabel")}
+        filtersLabel={t("common.filters.title")}
         chips={
           visibilityFilter === "all"
             ? []

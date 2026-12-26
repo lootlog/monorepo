@@ -27,7 +27,9 @@ export const BattleWorldFilter = ({
       placeholder={t("battlePanel.filters.world")}
       icon={Globe}
       width="w-full"
-      variant="toolbar"
+      renderTriggerLabel={(count) =>
+        count && value ? upperFirst(value) : t("kills.home.filters.allWorlds")
+      }
       active={Boolean(value)}
       searchPlaceholder={t("battlePanel.filters.worldSearchPlaceholder")}
       emptyMessage={t("battlePanel.filters.noWorlds")}

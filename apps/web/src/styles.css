@@ -43,7 +43,46 @@
     display: none;
   }
 
+  [data-slot="filter-panel-fields"] {
+    [data-slot="select-trigger"] {
+      @apply h-10;
+    }
+    :is([role="combobox"], [data-slot="input"]):not(
+        [aria-invalid="true"]
+      ):focus-visible {
+      border-color: var(--ring);
+      box-shadow: inset 0 0 0 1px var(--ring);
+    }
+    [data-slot="label"]:has(+ [data-slot="select-trigger"]) {
+      @apply text-xs text-muted-foreground;
+    }
+  }
+
   [data-inline-search-bar] {
+    :is(
+      [data-toolbar-filter],
+      [data-slot="tabs-trigger"],
+      [data-slot="toggle-group-item"]
+    ):focus-visible {
+      box-shadow: inset 0 -4px var(--ring);
+      border-radius: 0;
+      background-color: transparent;
+      background-image: linear-gradient(
+        transparent,
+        color-mix(in srgb, var(--ring) 14%, transparent)
+      );
+      &::after {
+        display: none;
+      }
+    }
+
+    :is([data-slot="tabs-list"], [data-slot="toggle-group"]):has(
+        > :focus-visible:is([aria-pressed="true"], [data-active])
+      )
+      :is([data-slot="tabs-indicator"], [data-slot="toggle-group-indicator"]) {
+      visibility: hidden;
+    }
+
     &:has(> [data-slot="inline-search"] ~ [data-toolbar-filter]) {
       @apply gap-x-1;
 

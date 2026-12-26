@@ -22,7 +22,7 @@ export function BattleExtraFilters({
   return (
     <>
       <FilterPanelField label={t("battlePanel.filters.levelRange")}>
-        <LevelRangeFilter variant="filled" {...levels} />
+        <LevelRangeFilter {...levels} />
       </FilterPanelField>
       {onPhChange && (
         <FilterPanelField>

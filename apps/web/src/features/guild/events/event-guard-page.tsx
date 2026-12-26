@@ -184,7 +184,7 @@ export function EventGuardPage() {
       <EventHeader tab="guard" />
       <OrganizationPresenceStatus guildId={event.guildId} />
       <EventResultsSurface
-        filtersLabel={t("events.guard.filter")}
+        filtersLabel={t("common.filters.title")}
         search={
           <KillStatsSearch
             value={search}
