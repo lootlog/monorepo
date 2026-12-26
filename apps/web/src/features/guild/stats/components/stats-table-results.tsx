@@ -1,9 +1,7 @@
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { SearchX, Skull, Users } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { useMediaQuery } from "usehooks-ts";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 
 type StatsTableEmptyState =
@@ -20,7 +18,6 @@ type StatsTableResultsProps = {
   rowContent?: ComponentProps<typeof TableRowsSkeleton>["rowContent"];
   emptyState?: StatsTableEmptyState;
   mobileSkeleton?: ReactNode;
-  tiles: ReactNode;
   children: ReactNode;
 };
 
@@ -29,11 +26,8 @@ export const StatsTableResults = ({
   rowContent,
   emptyState,
   mobileSkeleton,
-  tiles,
   children,
 }: StatsTableResultsProps) => {
-  const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
-
   if (isLoading) {
     return (
       <div aria-busy="true">
@@ -71,5 +65,5 @@ export const StatsTableResults = ({
     );
   }
 
-  return usesTable ? children : tiles;
+  return children;
 };

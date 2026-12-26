@@ -66,6 +66,8 @@
     "kills": "Bicia"
   },
   "fullRanking": {
+    "breakdown": "Bicia według typu potwora – {{name}}",
+    "details": "Statystyki – {{name}}",
     "title": "Ranking członków",
     "searchPlaceholder": "Szukaj członka…",
     "total": "Członków: {{count}}"

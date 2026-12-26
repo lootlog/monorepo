@@ -1,12 +1,9 @@
 import { findKilledNpcType } from "@/constants/npc";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
-import {
-  useGetGuildTopNpcs,
-  type GuildTopNpcsResponseDtoTopNpcsItem,
-} from "@lootlog/client/main";
+import { useGetGuildTopNpcs } from "@lootlog/client/main";
 
 import { useStatsSettings } from "./hooks/use-stats-settings";
 import {
@@ -23,8 +20,6 @@ export const useStatsNpcsListModel = () => {
   const { guildId } = useParams({
     from: "/_authenticated/$guildId/stats/npcs/",
   });
-
-  const navigate = useNavigate();
 
   const {
     settings,
@@ -66,13 +61,6 @@ export const useStatsNpcsListModel = () => {
 
   const paginatedData = topNpcs.slice(cursor, cursor + ITEMS_PER_PAGE);
 
-  const handleRowClick = (npc: GuildTopNpcsResponseDtoTopNpcsItem) => {
-    navigate({
-      to: "/$guildId/stats/npcs/$npcId",
-      params: { guildId, npcId: String(npc.npcId) },
-    });
-  };
-
   const handleNpcTypeChange = (value: string | null) => {
     if (value === null) return;
     const npcType = findKilledNpcType(value);
@@ -94,7 +82,6 @@ export const useStatsNpcsListModel = () => {
     query,
     paginatedData,
     hasActiveFilters,
-    handleRowClick,
     cursor,
     guildId,
     total,

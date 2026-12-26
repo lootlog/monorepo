@@ -35,7 +35,14 @@
   [data-profession="t"] {
     --crest: 12;
   }
-  :is([data-slot="identity-card"], [data-slot="kill-types"] > button)::before {
+  [data-slot="stats-npc-type"] {
+    --crest-size: 1.125rem;
+  }
+  :is(
+    [data-slot="identity-card"],
+    [data-slot="kill-types"] > button,
+    [data-slot="stats-npc-type"]
+  )::before {
     content: "";
     width: var(--crest-size, 2.5rem);
     aspect-ratio: 1;

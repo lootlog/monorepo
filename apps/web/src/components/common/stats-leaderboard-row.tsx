@@ -1,5 +1,6 @@
 import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { StatsLeaderboardLink } from "./stats-leaderboard-link";
+import type { LinkProps } from "@tanstack/react-router";
 import * as m from "framer-motion/m";
 import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
 import { useId, type ReactNode } from "react";
@@ -9,7 +10,6 @@ import { useRankChange } from "@/components/common/use-rank-change";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
-  LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { VIEWER_ROW_CLASS } from "@/components/common/viewer-row";
 import { cn } from "cn";
@@ -20,6 +20,8 @@ type StatsLeaderboardRowProps = {
   legendaryId?: number;
   media?: ReactNode;
   title: ReactNode;
+  fullList?: boolean;
+  detail?: { label: string; content: ReactNode };
   subtitle?: ReactNode;
   value: number;
   formatValue?: (value: number) => string;
@@ -34,6 +36,8 @@ export const StatsLeaderboardRow = ({
   legendaryId,
   media,
   title,
+  fullList,
+  detail,
   subtitle,
   value,
   formatValue = formatNumber,
@@ -55,7 +59,12 @@ export const StatsLeaderboardRow = ({
       <RankBadge rank={rank} />
       {media}
       <span data-slot="rank-title" className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium leading-tight">
+        <span
+          className={cn(
+            "text-sm font-medium leading-tight",
+            !fullList && "truncate",
+          )}
+        >
           {title}
         </span>
         {subtitle && (
@@ -84,6 +93,7 @@ export const StatsLeaderboardRow = ({
 
   const className = cn(
     "flex min-h-12 min-w-0 items-center py-1.5",
+    fullList && "min-h-14 gap-2 py-2",
     LIST_TILE_INSET_CLASS,
   );
 
@@ -95,27 +105,21 @@ export const StatsLeaderboardRow = ({
       aria-current={isViewer || undefined}
       className={cn(
         LIST_TILE_RULE_CLASS,
+        detail && "scroll-mt-(--filter-bar-height) scroll-mb-15",
         pinned && "sticky bottom-0 z-10 bg-background",
       )}
     >
       {link ? (
-        <div
-          className={cn(
-            className,
-            "relative",
-            LIST_TILE_HOVER_CLASS,
-            isViewer && VIEWER_ROW_CLASS,
-          )}
+        <StatsLeaderboardLink
+          link={link}
+          className={className}
+          contentId={contentId}
+          isViewer={isViewer}
+          fullList={fullList}
+          detail={detail}
         >
-          <Link
-            {...link}
-            aria-labelledby={contentId}
-            className="absolute inset-0 focus-ring-inset"
-          />
-          <span className="pointer-events-none relative flex min-w-0 flex-1">
-            {content}
-          </span>
-        </div>
+          {content}
+        </StatsLeaderboardLink>
       ) : (
         <LootSurface
           className={cn(className, isViewer && VIEWER_ROW_CLASS)}

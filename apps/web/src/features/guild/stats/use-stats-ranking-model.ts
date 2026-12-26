@@ -1,5 +1,5 @@
 import { filterRankedMembers } from "./utils/filter-ranked-members";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
@@ -17,8 +17,6 @@ export const useStatsRankingModel = () => {
   const { guildId } = useParams({
     from: "/_authenticated/$guildId/stats/ranking",
   });
-
-  const navigate = useNavigate();
 
   const {
     settings,
@@ -58,16 +56,6 @@ export const useStatsRankingModel = () => {
     ),
   );
 
-  const handleRowClick = (memberId: number) => {
-    navigate({
-      to: "/$guildId/stats/members/$memberId",
-      params: {
-        guildId,
-        memberId: memberId.toString(),
-      },
-    });
-  };
-
   return {
     t,
     search: searchDraft,
@@ -81,7 +69,6 @@ export const useStatsRankingModel = () => {
     paginatedData,
     hasActiveFilters,
     cursor,
-    handleRowClick,
     activeNpcTypes,
     guildId,
     total,
