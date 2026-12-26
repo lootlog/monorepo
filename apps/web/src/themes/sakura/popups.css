@@ -67,12 +67,33 @@
         var(--popover) 15%,
         color-mix(in srgb, var(--popover) 67%, transparent)
       ),
-      url("./mountains.svg");
+      var(--popup-landscape, url("./mountains.svg"));
     background-position: bottom right;
     background-size:
       100% 100%,
       12rem auto;
     background-repeat: no-repeat;
+  }
+  [data-slot="popover-content"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./rooftops.svg");
+    background-size:
+      100% 100%,
+      auto min(5.333rem, 55%);
+  }
+  [data-slot="popover-content"] > [data-slot="command"] {
+    background-color: transparent;
+
+    [data-slot="command-input"]:placeholder-shown {
+      --sprig-width: clamp(0rem, 100% - 10.5rem, 4.5rem);
+      min-width: 0;
+      padding-inline-end: var(--sprig-width);
+      background: var(--sakura-sprig) right center / var(--sprig-width) auto
+        no-repeat;
+    }
+
+    [data-slot="command-empty"] {
+      background-color: color-mix(in srgb, var(--popover) 45%, transparent);
+    }
   }
   :is(
     [data-slot="dropdown-menu-separator"],
