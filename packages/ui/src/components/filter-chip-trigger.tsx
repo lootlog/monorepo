@@ -33,7 +33,11 @@ export function FilterChipTrigger({
       size={compact ? "icon-lg" : "lg"}
       data-toolbar-filter
       data-active={active || undefined}
-      className={cn("max-w-80 min-w-0", compact && "shrink-0", className)}
+      className={cn(
+        "toolbar-filter max-w-[min(100%,20rem)] min-w-0 gap-[0.45rem] px-2 has-[>svg]:px-2",
+        compact && "shrink-0",
+        className,
+      )}
       {...props}
     >
       {media ??
@@ -48,8 +52,7 @@ export function FilterChipTrigger({
           data-slot="filter-label"
           className={cn(
             compact && "sr-only",
-            "shrink-0 font-normal max-sm:sr-only",
-            active ? "text-primary/75" : "text-muted-foreground",
+            "shrink-0 font-normal text-muted-foreground max-sm:sr-only",
           )}
         >
           {label}
@@ -61,7 +64,7 @@ export function FilterChipTrigger({
       <ChevronDown
         data-slot="filter-chevron"
         className={cn(
-          "opacity-60",
+          "size-3.5",
           compact && "hidden",
           !active && "text-muted-foreground",
         )}

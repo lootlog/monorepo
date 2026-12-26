@@ -56,6 +56,9 @@
       }
     }
   }
+  [data-page-tabs] > [data-scroll-fade-viewport] {
+    height: calc(100% + 1px);
+  }
   [data-page-tabs] li[role="presentation"],
   [data-slot="tabs-list"][data-variant="underline"]
     [data-slot="tabs-indicator"] {
@@ -64,7 +67,7 @@
     &::before {
       content: "";
       position: absolute;
-      inset: auto 0 0;
+      inset: auto 0 -1px;
       height: 12px;
       background:
         var(--sakura-blossom) center bottom / 12px 12px no-repeat,

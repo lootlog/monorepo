@@ -33,6 +33,7 @@
 
   :is(
       [data-slot="inline-search"],
+      [data-toolbar-filter],
       [data-slot="command-input-wrapper"],
       [data-app-top-bar]
     )
@@ -86,38 +87,36 @@
     }
   }
 
-  [data-toolbar-filter] {
-    background-color: color-mix(in srgb, var(--primary) 6%, var(--background));
-    background-image: var(--sakura-blossom);
-    background-size: 0 0;
-    background-position: right 2px top 2px;
-    background-repeat: no-repeat;
-    &:is([aria-expanded="true"], [data-active], :hover, :focus-visible):not(
-        :disabled,
-        [aria-disabled="true"]
-      ) {
-      background-color: color-mix(
-        in srgb,
-        var(--primary) 16%,
-        var(--background)
-      );
-      color: var(--accent-foreground);
-    }
-    &[data-active] {
-      background-size: 10px 10px;
-      [data-slot="filter-label"] {
-        color: var(--primary);
-      }
-    }
-    > svg:first-child {
+  button[data-toolbar-filter] {
+    --toolbar-separator: linear-gradient(
+      transparent,
+      var(--popup-rim),
+      transparent
+    );
+    > svg:first-child:not(.lucide-search) {
       color: var(--primary);
     }
     [data-slot="filter-chevron"] {
       color: var(--sakura-lantern);
-      opacity: 1;
     }
-    &[aria-expanded="true"] [data-slot="filter-chevron"] {
-      rotate: 180deg;
+    &::after {
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--primary) 36%,
+        var(--sakura-lantern) 70%,
+        transparent
+      );
+      clip-path: polygon(0 60%, 32% 5%, 68% 0, 100% 40%, 83% 75%, 18% 100%);
+    }
+    &:not(:disabled, [aria-disabled="true"]) {
+      &:is([aria-expanded="true"], :hover, :focus-visible) {
+        background-image: radial-gradient(
+          ellipse at 50% 100%,
+          var(--sakura-petal-light),
+          transparent 70%
+        );
+      }
     }
   }
 }
@@ -127,6 +126,7 @@
       [data-decoration-paused]
     ) {
     --sakura-field-motion: sakura-flower-in 260ms ease-out;
+    button[data-toolbar-filter]::after,
     [data-inline-search-bar]::after {
       transition: transform 340ms ease-out;
     }

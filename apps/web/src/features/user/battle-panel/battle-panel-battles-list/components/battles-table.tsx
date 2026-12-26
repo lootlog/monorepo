@@ -250,14 +250,18 @@ export const BattlesTable = ({
             ) : (
               <TanStackTableBody
                 table={table}
-                getRowClassName={(row) =>
-                  cn(
-                    "h-14 border-b border-border hover:bg-muted/40",
-                    isRefreshing && "opacity-60",
-                    selectedBattleIds.has(row.original.id) &&
-                      "bg-primary/10 hover:bg-primary/15",
-                  )
-                }
+                getRowProps={(row) => {
+                  const selected = selectedBattleIds.has(row.original.id);
+
+                  return {
+                    "aria-selected": selected,
+                    className: cn(
+                      "h-14 border-b border-border hover:bg-muted/40",
+                      isRefreshing && "opacity-60",
+                      selected && "bg-primary/10 hover:bg-primary/15",
+                    ),
+                  };
+                }}
                 getCellClassName={(cell) =>
                   cn(
                     "whitespace-nowrap align-middle",

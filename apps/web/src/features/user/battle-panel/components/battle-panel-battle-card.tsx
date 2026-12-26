@@ -39,6 +39,7 @@ export const BattlePanelBattleCard = ({
   return (
     <article
       data-list-tile
+      data-state={isChecked ? "selected" : undefined}
       className={cn(
         "relative py-3",
         LIST_TILE_HOVER_CLASS,

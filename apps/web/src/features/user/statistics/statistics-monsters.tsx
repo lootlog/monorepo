@@ -69,7 +69,7 @@ export function StatisticsMonsters({ data, search }: StatisticsTabProps) {
     lootStats.data ? (
       <StatsCountCell value={drops(npc)?.[field] ?? 0} />
     ) : (
-      <span className="block text-right text-muted-foreground/50">—</span>
+      <span className="block text-right text-muted-foreground">—</span>
     );
 
   const { sort, onSortChange } = useStatisticsSort("monsters", search);

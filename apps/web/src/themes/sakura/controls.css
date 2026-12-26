@@ -348,9 +348,6 @@
       ):not(:disabled, [aria-disabled="true"]) {
       transition-property:
         background-color, border-color, color, scale, translate;
-      &[data-toolbar-filter] {
-        transition-property: background-color, color, scale, background-size;
-      }
       &:active {
         scale: 0.97;
       }

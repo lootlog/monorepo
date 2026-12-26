@@ -101,41 +101,13 @@
 :root[data-theme="sakura"] {
   [data-slot="stats-tile-grid"]:has([data-slot="kill-types"]) {
     --corner-size: 1.25rem;
-    @media (64rem <= width < 78rem) {
-      grid-template-columns: minmax(0, 1fr);
-      > [data-slot="stats-tile"] {
-        border-right: 0;
-      }
-    }
-    > div:has(> [data-slot="kill-types"]) {
-      padding: 0;
-      container-type: inline-size;
-    }
   }
 
   [data-slot="kill-types"] {
-    gap: 0;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    &:has(> :nth-child(6)) {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-
+    --kill-divider: var(--popup-rim);
+    --kill-rows: 4;
     > button {
       --crest-size: 2rem;
-      position: relative;
-      padding: 0.5rem 0.875rem 0.75rem;
-      align-items: center;
-      border-radius: 0;
-      background: transparent;
-      grid-column: auto;
-      gap: 0.125rem;
-      & + button::after {
-        content: "";
-        position: absolute;
-        inset: 12% auto 12% 0;
-        width: 1px;
-        background: linear-gradient(transparent, var(--popup-rim), transparent);
-      }
       &[data-empty]::before {
         opacity: 0.58;
       }
@@ -150,70 +122,8 @@
           transparent
         );
       }
-      > span:first-child > svg {
-        position: absolute;
-        top: 0.875rem;
-        right: 0.625rem;
-      }
-    }
-
-    [data-slot="kill-count"] {
-      width: 100%;
-      justify-content: center;
-      column-gap: 0.5rem;
-      overflow-wrap: anywhere;
-    }
-    [data-slot="kill-share"] {
-      width: 100%;
-      height: 2px;
-      background-color: var(--separator);
-      > span {
-        background: linear-gradient(90deg, var(--primary), #ffdaac);
-        clip-path: polygon(0 25%, 100% 0, 98% 90%, 2% 100%);
-      }
-    }
-
-    @container (43rem <= width < 53rem) {
-      > button {
-        padding-inline: 0.375rem;
-      }
-      [data-slot="kill-count"] {
-        column-gap: 0.25rem;
-        > span:first-child {
-          font-size: 1rem;
-        }
-      }
-    }
-
-    @container (width < 43rem) {
-      &,
-      &:has(> :nth-child(6)) {
-        grid-template-columns: 1fr;
-      }
-      > button {
-        display: grid;
-        grid-template-columns: 2rem minmax(5rem, 1fr) minmax(
-            0,
-            max-content
-          ) 1rem;
-        column-gap: 0.625rem;
-        padding: 0.375rem 1rem;
-        min-height: 2.875rem;
-        & + button::after {
-          inset: 0 1rem auto;
-          width: auto;
-          height: 1px;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            var(--separator) 16% 84%,
-            transparent
-          );
-        }
-        > span:first-child > svg {
-          top: calc(50% - 0.5rem);
-          right: 1rem;
-        }
+      @container (width < 43rem) {
+        --share-inset: 3.625rem;
         &[aria-pressed="true"] {
           background: linear-gradient(
             90deg,
@@ -223,19 +133,23 @@
           );
         }
       }
-      [data-slot="kill-count"] {
-        justify-content: end;
-        text-align: right;
-        > span + span {
-          min-width: 3rem;
+      @container (width >= 43rem) {
+        > span:first-child {
+          --kill-arrow-space: 0px;
+        }
+        > span:first-child::before {
+          content: none;
+        }
+        > span:first-child > svg {
+          position: absolute;
+          top: 0.875rem;
+          right: 0.625rem;
         }
       }
-      [data-slot="kill-share"] {
-        position: absolute;
-        inset: auto 2.625rem 0.25rem 3.625rem;
-        width: auto;
-        background: none;
-      }
+    }
+    [data-slot="kill-share"] > span {
+      background: linear-gradient(90deg, var(--primary), #ffdaac);
+      clip-path: polygon(0 25%, 100% 0, 98% 90%, 2% 100%);
     }
   }
 }

@@ -91,6 +91,49 @@
   @apply outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
 }
 
+@utility toolbar-filter {
+  position: relative;
+
+  &:nth-child(
+      n + 2 of [data-toolbar-filter],
+      :has(> [data-toolbar-filter])
+    )::before {
+    content: "";
+    position: absolute;
+    inset: 0.45rem auto 0.45rem -0.125rem;
+    width: 1px;
+    background: var(--toolbar-separator, var(--separator));
+    pointer-events: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.5rem;
+    bottom: 0.125rem;
+    height: 2px;
+    background: var(--primary);
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  &[aria-expanded="true"] [data-slot="filter-chevron"] {
+    rotate: 180deg;
+  }
+
+  &:is([aria-expanded="true"], [data-active], :hover, :focus-visible):not(
+      :disabled,
+      [aria-disabled="true"]
+    ) {
+    background-color: transparent;
+    color: var(--primary);
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
 @theme inline {
   /*
    * The smallest text: badges, tab labels, dense captions. Nothing in the

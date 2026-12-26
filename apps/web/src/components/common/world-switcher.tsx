@@ -1,6 +1,7 @@
 import { upperFirst } from "es-toolkit";
 import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useInFilterBar } from "@lootlog/ui/components/filter-bar-context";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { cn } from "cn";
 import { useGuildId } from "@/hooks/context/use-guild-id";
@@ -48,6 +49,7 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
 }) => {
   const { t } = useTranslation();
   const guildId = useGuildId();
+  const inFilterBar = useInFilterBar();
 
   const { data: fetchedWorlds } = useGetWorldsByGuildId(
     {
@@ -113,7 +115,7 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
 
   return (
     <div className="relative">
-      <ThemeSurfaceOverlay subtle />
+      {!inFilterBar && <ThemeSurfaceOverlay subtle />}
       <FilterPopover
         icon={Globe}
         options={options}

@@ -1,3 +1,4 @@
+import "./kill-stats-overview.css";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import type { KilledNpcType } from "@/constants/npc";
@@ -31,12 +32,12 @@ export const KillStatsOverview = ({
     <StatsTileGrid
       layout="summary"
       className={cn(
-        "grid-cols-1 lg:grid-cols-[minmax(13rem,1fr)_3fr]",
+        "grid-cols-1 lg:grid-cols-1 min-[78rem]:grid-cols-[minmax(13rem,1fr)_3fr]",
         types.length === 6 && "min-[89rem]:grid-cols-[minmax(13rem,1fr)_5fr]",
       )}
     >
       <StatsTile
-        className="max-lg:border-b-0"
+        className="max-[78rem]:border-r-0 max-lg:border-b-0"
         icon={Swords}
         label={t("kills.overview.totalKills")}
         value={
@@ -45,7 +46,7 @@ export const KillStatsOverview = ({
         detail={totalDetail ?? t("kills.overview.chooseRanking")}
       />
 
-      <div className="flex min-w-0 flex-col justify-center border-b border-sidebar-border px-3 pb-3 lg:pt-3">
+      <div className="@container flex min-w-0 border-b border-sidebar-border">
         <div
           role="group"
           data-slot="kill-types"
@@ -54,12 +55,7 @@ export const KillStatsOverview = ({
               ? "kills.overview.chooseRanking"
               : "kills.overview.openMonsters",
           )}
-          className={cn(
-            "grid grid-cols-2 gap-1.5",
-            types.length === 6 && "sm:grid-cols-3 min-[89rem]:grid-cols-6",
-            types.length === 5 && "xl:grid-cols-5",
-            types.length === 4 && "sm:grid-cols-4",
-          )}
+          className="grid w-full grid-cols-1 @[43rem]:grid-flow-col @[43rem]:auto-cols-fr @[43rem]:grid-cols-none"
         >
           {types.map(({ type, kills }) => {
             const selected = type === selectedType;
@@ -73,17 +69,11 @@ export const KillStatsOverview = ({
                 aria-pressed={selectedType ? selected : undefined}
                 disabled={!onSelectType}
                 onClick={() => onSelectType?.(type)}
-                className={cn(
-                  "group/type flex min-w-0 flex-col justify-center gap-0.5 rounded-lg px-2.5 py-2.5 text-left focus-ring-inset transition-colors motion-reduce:transition-none enabled:cursor-pointer xl:px-3",
-                  types.length % 2 !== 0 && "max-xl:last:col-span-2",
-                  selected
-                    ? "bg-primary/15 enabled:hover:bg-primary/20"
-                    : "bg-foreground/5 enabled:hover:bg-foreground/10",
-                )}
+                className="group/type relative flex min-w-0 items-center text-left focus-ring-inset transition-colors motion-reduce:transition-none enabled:cursor-pointer enabled:hover:bg-muted/40 aria-pressed:bg-primary/10 aria-pressed:enabled:hover:bg-primary/15"
               >
                 <span
                   className={cn(
-                    "flex items-center justify-between gap-1 text-xs font-semibold",
+                    "flex items-center justify-center gap-1 text-xs font-semibold",
                     selected
                       ? "text-primary"
                       : "text-muted-foreground group-hover/type:text-foreground",
@@ -112,7 +102,7 @@ export const KillStatsOverview = ({
                 ) : (
                   <span
                     data-slot="kill-count"
-                    className="flex flex-wrap items-baseline justify-between gap-x-1"
+                    className="flex flex-wrap items-baseline justify-center gap-x-2 wrap-anywhere"
                   >
                     <span className="text-lg leading-6 font-semibold tabular-nums min-[100rem]:text-xl min-[100rem]:leading-7">
                       {formatNumber(kills)}
@@ -127,7 +117,7 @@ export const KillStatsOverview = ({
                 <span
                   data-slot="kill-share"
                   aria-hidden
-                  className="mt-1 h-1 overflow-hidden rounded-full bg-foreground/10"
+                  className="mt-1 h-0.5 overflow-hidden rounded-full bg-foreground/10"
                 >
                   <span
                     className={cn(

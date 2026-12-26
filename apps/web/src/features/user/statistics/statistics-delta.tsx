@@ -28,8 +28,7 @@ export function StatisticsDelta({
   return (
     <span
       className={cn(
-        "flex items-center gap-1 tabular-nums",
-        delta === 0 ? "text-muted-foreground/50" : "text-muted-foreground",
+        "flex items-center gap-1 tabular-nums text-muted-foreground",
         className,
       )}
     >
