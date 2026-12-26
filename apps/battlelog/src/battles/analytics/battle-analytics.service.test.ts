@@ -55,6 +55,7 @@ const createDatabaseFixture = () => {
           where: mock(),
         }),
       }),
+      selectDistinctOn: mock(),
     },
   };
 

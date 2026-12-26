@@ -601,6 +601,134 @@ it("breaks duration ties by battle ID and reports the latest duel result", async
   ]);
 });
 
+it("takes duel results, levels and PH from the right participants for battle records", async () => {
+  const warrior = (originalId: string, team: number, lvl = 100, ph = 0) => ({
+    originalId,
+    team,
+    lvl,
+    ph,
+  });
+
+  const duels = [
+    {
+      id: "duel-own-recorder",
+      characterId: "hero-2",
+      duration: 10,
+      winningTeam: 2,
+      warriors: [warrior("hero-1", 1, 100, 5), warrior("hero-2", 2)],
+    },
+    {
+      id: "duel-own-outside-recorder",
+      characterId: "outsider",
+      duration: 20,
+      winningTeam: 1,
+      warriors: [warrior("hero-1", 1), warrior("hero-2", 2)],
+    },
+    {
+      id: "duel-extra-opponent",
+      characterId: "outsider",
+      duration: 30,
+      winningTeam: 2,
+      warriors: [
+        warrior("first-opponent", 2, 50),
+        warrior("hero-1", 1),
+        warrior("second-opponent", 2, 300, 5),
+      ],
+    },
+    {
+      id: "duel-without-owner",
+      characterId: "outsider",
+      duration: 5,
+      winningTeam: 1,
+      warriors: [warrior("first-opponent", 1), warrior("second-opponent", 2)],
+    },
+    {
+      id: "duel-draw",
+      characterId: "hero-1",
+      duration: 40,
+      winningTeam: 0,
+      warriors: [warrior("hero-1", 1), warrior("second-opponent", 2, 300)],
+    },
+    {
+      id: "duel-unfinished",
+      characterId: "hero-1",
+      duration: 1,
+      winningTeam: 0,
+      unfinished: true,
+      warriors: [warrior("hero-1", 1), warrior("second-opponent", 2, 300)],
+    },
+  ];
+
+  await runtime.runPromise(
+    db.insert(battles).values(
+      duels.map(({ id, warriors: _warriors, ...battle }, index) => ({
+        ...battle,
+        ...namedBattle(id, new Date(Date.UTC(2025, 7, index + 1))),
+        losingTeam: battle.winningTeam === 0 ? 0 : 3 - battle.winningTeam,
+        userId: "owner",
+        accountId: "account",
+        world: "duel-participants",
+        type: "1v1",
+        winner: "Winner",
+        loser: "Loser",
+      })),
+    ),
+  );
+  await runtime.runPromise(
+    db.insert(battleWarriors).values(
+      duels.flatMap(({ id, warriors }) =>
+        warriors.map((participant) => ({
+          ...participant,
+          battleId: idOf(id),
+          name: participant.originalId,
+          icon: "",
+          prof: "w",
+          turns: 1,
+        })),
+      ),
+    ),
+  );
+  await runtime.runPromise(syncBattleWarriorFilters(db));
+
+  const records = (filters: Partial<HeadToHeadQuery>) =>
+    runtime.runPromise(
+      reads.getBattleRecords(
+        "owner",
+        query({ world: "duel-participants", ...filters }),
+        characters,
+      ),
+    );
+
+  expect(await records({})).toEqual({
+    streak: {
+      current: { type: "losses", count: 2 },
+      longest: { wins: 2, losses: 2 },
+    },
+    duration: {
+      avgWinDuration: 15,
+      avgLossDuration: 35,
+      fastest: { battleId: idOf("duel-own-recorder"), duration: 10 },
+      longest: { battleId: idOf("duel-draw"), duration: 40 },
+    },
+  });
+
+  expect(await records({ minLevel: 40, maxLevel: 60 })).toMatchObject({
+    streak: { longest: { wins: 0, losses: 1 } },
+    duration: {
+      fastest: { battleId: idOf("duel-extra-opponent"), duration: 30 },
+      longest: { battleId: idOf("duel-extra-opponent"), duration: 30 },
+    },
+  });
+
+  expect(await records({ ph: true })).toMatchObject({
+    streak: { longest: { wins: 1, losses: 0 } },
+    duration: {
+      fastest: { battleId: idOf("duel-own-recorder"), duration: 10 },
+      longest: { battleId: idOf("duel-own-recorder"), duration: 10 },
+    },
+  });
+});
+
 it("keeps both battles across UTC midnight on the same Warsaw day in save order", async () => {
   const filters = {
     startDate: "2024-01-05T00:00:00Z",
