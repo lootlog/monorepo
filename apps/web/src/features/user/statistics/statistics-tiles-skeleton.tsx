@@ -2,6 +2,7 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { useTranslation } from "react-i18next";
+import { PLAY_TIME_COLUMNS } from "./statistics-play-time-tiles";
 
 export function StatisticsTilesSkeleton() {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ export function StatisticsTilesSkeleton() {
   ];
 
   return (
-    <StatsTileGrid aria-busy className="sm:grid-cols-3">
+    <StatsTileGrid aria-busy layout="summary" className={PLAY_TIME_COLUMNS}>
       {labels.map((label) => (
         <StatsTile
           key={label}

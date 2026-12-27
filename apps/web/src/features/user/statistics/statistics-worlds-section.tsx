@@ -28,7 +28,7 @@ export function StatisticsWorldsSection({
           rank={index + 1}
           title={upperFirst(world.world)}
           subtitle={
-            <span className="flex items-center gap-2">
+            <span className="flex flex-wrap items-center gap-x-2">
               {formatShare(world.share / 100)}
               {canCompare && (
                 <StatisticsDelta

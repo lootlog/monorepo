@@ -31,11 +31,11 @@ export const KillStatsActivity = ({
       id={id}
       title={title}
       description={
-        isLoading
+        isLoading || !topHour?.kills || !topWeekday?.kills
           ? undefined
           : t("kills.activity.summary", {
-              weekday: formatIsoWeekday(topWeekday?.weekday ?? 1),
-              hour: `${topHour?.hour ?? 0}:00`,
+              weekday: formatIsoWeekday(topWeekday.weekday),
+              hour: `${topHour.hour}:00`,
             })
       }
       wide

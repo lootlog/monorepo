@@ -21,7 +21,7 @@ export const StatsNpcCell = ({
         <NpcTile passive={passive} npc={npc} />
       </span>
     )}
-    <span className="flex min-w-0 flex-col">
+    <span className="flex min-w-0 flex-col whitespace-normal">
       <span className="wrap-anywhere text-sm font-medium leading-tight">
         {name}
       </span>

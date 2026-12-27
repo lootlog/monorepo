@@ -13,6 +13,8 @@ import { StatisticsTopLegends } from "./statistics-top-legends";
 import { StatisticsWorldsSection } from "./statistics-worlds-section";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 
+export const OVERVIEW_COLUMNS = "xl:grid-cols-[4fr_4fr_3fr]";
+
 export function StatisticsOverview({
   data,
   search,
@@ -79,12 +81,17 @@ export function StatisticsOverview({
           })
         }
       />
+      <KillAnalyticsTrend title={t("statistics.daily")} data={data.daily} />
       <StatsSectionColumns
-        className={
-          worlds.length > 1 ? "xl:grid-cols-3 xl:*:first:col-span-2" : undefined
-        }
+        fill
+        className={worlds.length > 1 ? OVERVIEW_COLUMNS : "xl:grid-cols-2"}
       >
-        <KillAnalyticsTrend title={t("statistics.daily")} data={data.daily} />
+        <StatisticsTopNpcs
+          canCompare={canCompare}
+          npcs={data.npcs}
+          search={search}
+        />
+        <StatisticsTopLegends search={search} />
         {worlds.length > 1 && (
           <StatisticsWorldsSection
             canCompare={canCompare}
@@ -92,14 +99,6 @@ export function StatisticsOverview({
             search={search}
           />
         )}
-      </StatsSectionColumns>
-      <StatsSectionColumns fill className="xl:grid-cols-2">
-        <StatisticsTopNpcs
-          canCompare={canCompare}
-          npcs={data.npcs}
-          search={search}
-        />
-        <StatisticsTopLegends search={search} />
       </StatsSectionColumns>
     </>
   );

@@ -2,7 +2,7 @@ import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { StatsLeaderboardLink } from "./stats-leaderboard-link";
 import type { LinkProps } from "@tanstack/react-router";
 import * as m from "framer-motion/m";
-import { useChangeCount } from "@lootlog/ui/hooks/use-change-count";
+import { StatsLeaderboardValue } from "./stats-leaderboard-value";
 import { useId, type ReactNode } from "react";
 import { RankBadge } from "@/components/common/rank-badge";
 import { RankChangeIndicator } from "@/components/common/rank-change-indicator";
@@ -25,6 +25,7 @@ type StatsLeaderboardRowProps = {
   detail?: { label: string; content: ReactNode };
   subtitle?: ReactNode;
   value: number;
+  valueDetail?: ReactNode;
   formatValue?: (value: number) => string;
   link?: LinkProps;
   isViewer?: boolean;
@@ -42,6 +43,7 @@ export const StatsLeaderboardRow = ({
   detail,
   subtitle,
   value,
+  valueDetail,
   formatValue = formatNumber,
   link,
   isViewer = false,
@@ -49,7 +51,8 @@ export const StatsLeaderboardRow = ({
   live,
 }: StatsLeaderboardRowProps) => {
   const contentId = useId();
-  const valueChangeCount = useChangeCount(value);
+
+  const textFlow = fullList || valueDetail ? "wrap-anywhere" : "truncate";
 
   const content = (
     <span
@@ -60,16 +63,11 @@ export const StatsLeaderboardRow = ({
       <RankBadge rank={rank} />
       {media}
       <span data-slot="rank-title" className="flex min-w-0 flex-1 flex-col">
-        <span
-          className={cn(
-            "text-sm font-medium leading-tight",
-            !fullList && "truncate",
-          )}
-        >
+        <span className={cn("text-sm font-medium leading-tight", textFlow)}>
           {title}
         </span>
         {subtitle && (
-          <span className="truncate text-xs text-muted-foreground">
+          <span className={cn("text-xs text-muted-foreground", textFlow)}>
             {subtitle}
           </span>
         )}
@@ -83,19 +81,14 @@ export const StatsLeaderboardRow = ({
           </span>
         )
       )}
-      <span
-        data-slot="rank-value"
-        key={live ? valueChangeCount : undefined}
-        className={cn(
-          "shrink-0 text-sm font-semibold tabular-nums",
-          movement !== undefined && "min-w-[7ch] text-right",
-          live &&
-            valueChangeCount > 0 &&
-            "-mx-1 animate-arrival rounded-sm px-1 motion-reduce:animate-none",
-        )}
+      <StatsLeaderboardValue
+        value={value}
+        detail={valueDetail}
+        aligned={movement !== undefined}
+        live={live}
       >
         {formatValue(value)}
-      </span>
+      </StatsLeaderboardValue>
     </span>
   );
 

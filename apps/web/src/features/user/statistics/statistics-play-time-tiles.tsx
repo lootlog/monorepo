@@ -19,6 +19,8 @@ type StatisticsPlayTimeTilesProps = {
   formatDuration: (seconds: number) => string;
 };
 
+export const PLAY_TIME_COLUMNS = "lg:grid-cols-3 max-lg:*:first:col-span-2";
+
 export function StatisticsPlayTimeTiles({
   playTime,
   available,
@@ -34,7 +36,7 @@ export function StatisticsPlayTimeTiles({
       : EMPTY_VALUE;
 
   return (
-    <StatsTileGrid className="sm:grid-cols-3">
+    <StatsTileGrid layout="summary" className={PLAY_TIME_COLUMNS}>
       <StatsTile
         icon={Clock}
         label={t("statistics.onlineTotal")}

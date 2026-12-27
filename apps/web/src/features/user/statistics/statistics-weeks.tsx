@@ -34,7 +34,10 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
       title={t("statistics.weeks")}
       description={
         totals
-          ? t("statistics.weeksSummary", { count: totals.current })
+          ? t("statistics.weeksSummary", {
+              count: totals.current,
+              previous: t("statistics.count", { count: totals.previous }),
+            })
           : weeks && weeks.isMonday
             ? t("statistics.weeksMonday")
             : weeks

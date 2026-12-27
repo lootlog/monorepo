@@ -3,10 +3,9 @@ import {
   statisticsTableSorting,
 } from "@/components/common/statistics-sort";
 import { npcTileData } from "@/components/tiles/npc-tile-data";
-import { cn } from "cn";
+import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
-import { formatLevel } from "@lootlog/domain/profession";
 import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { SearchX, Skull } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -24,10 +23,6 @@ import {
   STATS_TABLE_POSITION_COLUMN_ID,
   StatsTable,
 } from "@/components/common/stats-table";
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_RULE_CLASS,
-} from "@lootlog/ui/lib/list-tile";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import type { StatisticsTabProps } from "./statistics-content";
 import { StatisticsDelta } from "./statistics-delta";
@@ -39,7 +34,8 @@ import type {
   StatisticsSortColumn,
   StatisticsSortValue,
 } from "./statistics-sort";
-import { formatNumber } from "@lootlog/domain/locale";
+import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
+import { StatisticsNpcDetails } from "./statistics-npc-details";
 
 type Npc = UserKillAnalyticsResponseDto["npcs"][number];
 
@@ -93,17 +89,6 @@ export function StatisticsMonsters({
     sort.asc,
   );
 
-  const describe = (npc: Npc) =>
-    `${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })}`;
-
-  const npcCell = (npc: Npc, subtitle: string) => (
-    <StatsNpcCell
-      npc={npcTileData(npc)}
-      name={npc.npcName}
-      subtitle={subtitle}
-    />
-  );
-
   const columns: ColumnDef<typeof coreTableFeatures, Npc>[] = [
     {
       id: STATS_TABLE_POSITION_COLUMN_ID,
@@ -115,7 +100,13 @@ export function StatisticsMonsters({
       id: "npc",
       enableSorting: false,
       header: () => t("statistics.npc"),
-      cell: ({ row: { original: npc } }) => npcCell(npc, describe(npc)),
+      cell: ({ row: { original: npc } }) => (
+        <StatsNpcCell
+          npc={npcTileData(npc)}
+          name={npc.npcName}
+          subtitle={<StatisticsNpcDetails npc={npc} />}
+        />
+      ),
     },
     {
       id: "world",
@@ -222,49 +213,52 @@ export function StatisticsMonsters({
   return (
     <ResultsSurface>
       {usesTable ? (
-        <StatsTable table={table} className="border-b" />
+        <StatsTable
+          table={table}
+          rowHeaderColumnId="npc"
+          className="border-b"
+        />
       ) : (
         <ul>
-          {sorted.map((npc, index) => (
-            <li
-              key={`${npc.world}:${npc.npcId}`}
-              data-list-tile
-              className={cn(
-                "flex min-w-0 items-center gap-3 py-3",
-                LIST_TILE_RULE_CLASS,
-                LIST_TILE_INSET_CLASS,
-              )}
-            >
-              <RankBadge rank={index + 1} />
-              <span className="min-w-0 flex-1">
-                {npcCell(
-                  npc,
-                  [
-                    describe(npc),
-                    upperFirst(npc.world),
-                    drops(npc)?.legends
+          {sorted.map((npc, index) => {
+            const drop = drops(npc);
+
+            return (
+              <StatsLeaderboardRow
+                key={`${npc.world}:${npc.npcId}`}
+                fullList
+                rank={index + 1}
+                media={
+                  npc.npcIcon && (
+                    <StatsLeaderboardNpcMedia npc={npcTileData(npc)} />
+                  )
+                }
+                title={npc.npcName}
+                subtitle={
+                  <>
+                    <span className="block">
+                      <StatisticsNpcDetails npc={npc} showWorld />
+                    </span>
+                    {drop?.legends
                       ? t("statistics.monsterLegends", {
-                          legends: drops(npc)?.legends,
-                          caught: drops(npc)?.caught,
+                          legends: drop.legends,
+                          caught: drop.caught,
                         })
-                      : undefined,
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
-                )}
-              </span>
-              <span className="flex shrink-0 flex-col items-end">
-                <span className="text-sm font-semibold tabular-nums">
-                  {formatNumber(npc.totalKills)}
-                </span>
-                <StatisticsDelta
-                  className="text-xs"
-                  delta={canCompare ? npc.deltaKills : null}
-                  percent={npc.deltaPercent}
-                />
-              </span>
-            </li>
-          ))}
+                      : null}
+                  </>
+                }
+                value={npc.totalKills}
+                valueDetail={
+                  canCompare && (
+                    <StatisticsDelta
+                      delta={npc.deltaKills}
+                      percent={npc.deltaPercent}
+                    />
+                  )
+                }
+              />
+            );
+          })}
         </ul>
       )}
     </ResultsSurface>

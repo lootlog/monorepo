@@ -1,9 +1,9 @@
 import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsDelta } from "./statistics-delta";
-import { maxBy, upperFirst } from "es-toolkit";
+import { maxBy } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { formatLevel } from "@lootlog/domain/profession";
+import { StatisticsNpcDetails } from "./statistics-npc-details";
 import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
@@ -51,8 +51,8 @@ export function StatisticsTopNpcs({
             npc.npcIcon && <StatsLeaderboardNpcMedia npc={npcTileData(npc)} />
           }
           title={
-            <span className="flex items-center gap-2">
-              <span className="truncate">{npc.npcName}</span>
+            <span className="flex items-center gap-2 whitespace-normal">
+              <span className="wrap-anywhere">{npc.npcName}</span>
               {npc === growth && npc.deltaKills > 0 && (
                 <span className="shrink-0" title={t("statistics.topGrowth")}>
                   <span className="sr-only">{t("statistics.topGrowth")} </span>
@@ -65,7 +65,7 @@ export function StatisticsTopNpcs({
               )}
             </span>
           }
-          subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })} · ${upperFirst(npc.world)}`}
+          subtitle={<StatisticsNpcDetails npc={npc} showWorld />}
           value={npc.totalKills}
         />
       ))}
