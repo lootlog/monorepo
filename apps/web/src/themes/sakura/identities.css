@@ -35,6 +35,7 @@
   [data-profession="t"] {
     --crest: 12;
   }
+  [data-slot="battle-profession"][data-profession],
   [data-slot="npc-type-label"] {
     --crest-size: 1.125rem;
   }
@@ -58,6 +59,7 @@
   :is(
     [data-slot="hero-status"][data-npc-type],
     [data-slot="feed-npc"][data-npc-type],
+    [data-slot="battle-profession"][data-profession],
     [data-slot="identity-card"],
     [data-slot="kill-types"] > button,
     [data-slot="npc-type-label"]

@@ -133,7 +133,7 @@
   },
   "abyss": {
     "title": "Otchłań",
-    "latestSeason": "Najnowszy sezon",
+    "latestSeason": "Najnowszy",
     "emptyTitle": "Brak walk w Otchłani",
     "emptyDescription": "Ta postać nie ma zapisanych walk w Otchłani. Wybierz inną postać.",
     "tabs": {
@@ -250,8 +250,7 @@
       "error": "Nie udało się wczytać ostatnich walk.",
       "openDialog": "Pokaż ostatnie walki",
       "viewAll": "Wszystkie",
-      "viewAllAria": "Zobacz wszystkie walki z {{opponent}}",
-      "noRating": "Brak ratingu"
+      "viewAllAria": "Zobacz wszystkie walki z {{opponent}}"
     },
     "flags": {
       "kill": "Zgon",
@@ -374,7 +373,7 @@
       "tooltipValue": "Rating: {{value}} ({{delta}})"
     },
     "professionWinRate": {
-      "title": "Skuteczność przeciwko profesjom",
+      "title": "Skuteczność wg profesji",
       "empty": "Brak danych o walkach",
       "tooltipBattles_one": "{{profession}} ({{count}} walka)",
       "tooltipBattles_few": "{{profession}} ({{count}} walki)",
@@ -392,12 +391,12 @@
     "playerVsPlayer": {
       "characterFallback": "Twoja postać",
       "opponentFallback": "Przeciwnik",
-      "subtitle": "Poziom {{level}} • Historia walk rankingowych",
+      "subtitle": "Poziom {{level}} · Historia pojedynków",
       "emptyTitle": "Brak walk z tym przeciwnikiem",
       "emptyDescription": "Nie znaleziono walk dla wybranego pojedynku i filtrów."
     },
     "columns": {
-      "name": "Nazwa",
+      "name": "Przeciwnik",
       "total": "Łącznie",
       "result": "Wynik",
       "ratingDelta": "Rating Δ",

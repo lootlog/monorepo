@@ -62,6 +62,9 @@
     }
   }
   [data-slot="chart"] {
+    &[data-battle-growth] {
+      --color-value: var(--primary);
+    }
     &[data-loot-timeline] {
       --color-LEGENDARY: #ffb677;
       --color-HEROIC: #a9a4f6;

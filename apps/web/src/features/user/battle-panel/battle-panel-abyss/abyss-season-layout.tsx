@@ -1,6 +1,6 @@
 import { usePresentedPathname } from "@/lib/router/use-presented-location";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { battleRatingClass } from "../components/battle-rating-class";
 import {
   formatBattleMetric,
   formatSignedBattleMetric,
@@ -20,7 +20,7 @@ import { Outlet } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AbyssSeasonRecord } from "./abyss-season-record";
+import { BattleRecord } from "../components/battle-record";
 import {
   formatOptionalBattleMetric,
   getAbyssSeasonRangeLabel,
@@ -59,16 +59,14 @@ export function AbyssSeasonLayout() {
     season ? value : <SkeletonLine className="h-3 w-14" />;
 
   const meta = (
-    <DetailBarFacts>
-      <DetailBarFact label={t("battlePanel.filters.character")}>
-        {character ? (
-          <span className="truncate">{character.name}</span>
-        ) : (
-          <SkeletonLine className="h-3 w-20" />
-        )}
+    <DetailBarFacts className="min-w-0 grid-cols-[1fr_auto_1fr] gap-x-3 gap-y-2 @min-[36rem]/detail-bar:[&>:not(:first-child)]:shrink-0">
+      <DetailBarFact wrap label={t("battlePanel.filters.character")}>
+        {character ? character.name : <SkeletonLine className="h-3 w-20" />}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.record")}>
-        {fact(season && <AbyssSeasonRecord season={season} />)}
+        {fact(
+          season && <BattleRecord wins={season.wins} losses={season.losses} />,
+        )}
       </DetailBarFact>
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.winRate")}>
         {fact(season && `${formatBattleMetric(season.winRate)}%`)}
@@ -76,13 +74,7 @@ export function AbyssSeasonLayout() {
       <DetailBarFact label={t("battlePanel.abyss.seasonsTable.ratingDelta")}>
         {fact(
           season && (
-            <span
-              className={
-                season.totalRatingDelta >= 0
-                  ? BATTLE_TEXT_COLORS.result.won
-                  : BATTLE_TEXT_COLORS.result.lost
-              }
-            >
+            <span className={battleRatingClass(season.totalRatingDelta)}>
               {formatSignedBattleMetric(season.totalRatingDelta)}
             </span>
           ),
@@ -114,7 +106,6 @@ export function AbyssSeasonLayout() {
           <DetailBar meta={meta} />
           {season ? (
             <>
-              {" "}
               <AbyssSeasonTabs
                 seasonId={season.id}
                 characterId={characterId}

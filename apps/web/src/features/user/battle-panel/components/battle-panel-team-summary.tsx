@@ -1,5 +1,4 @@
-import { BattleDamageTags } from "@/components/battle/battle-damage-tags";
-import { formatLevel } from "@lootlog/domain/profession";
+import { BattlePanelPvpWarriorSummary } from "./battle-panel-pvp-warrior-summary";
 import { PlayerTile } from "@/components/tiles/player-tile";
 import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content";
 import type { BattleListWarrior } from "@/lib/api/battlelog-types";
@@ -49,30 +48,12 @@ export const BattlePanelTeamSummary = ({
 
   if (team.length === 1 && soloWarrior) {
     return (
-      <div className={cn("flex min-w-0 items-center gap-2", className)}>
-        {renderSprite(soloWarrior, false)}
-        <div className="flex min-w-0 flex-col leading-tight">
-          <span
-            className="truncate text-sm font-semibold"
-            title={soloWarrior.name}
-          >
-            {soloWarrior.name}
-          </span>
-          <div className="flex min-h-5 flex-wrap items-center gap-x-1.5">
-            <span className="text-xs tabular-nums text-muted-foreground">
-              {formatLevel(soloWarrior.lvl, soloWarrior.prof)}
-            </span>
-            {opponent && (
-              <BattleDamageTags
-                warrior={soloWarrior}
-                opposingTeam={[opponent]}
-                className="relative z-1 max-w-full flex-wrap"
-                badgeProps={{ tabIndex: -1 }}
-              />
-            )}
-          </div>
-        </div>
-      </div>
+      <BattlePanelPvpWarriorSummary
+        warrior={soloWarrior}
+        opposingWarrior={opponent}
+        className={className}
+        sprite={renderSprite(soloWarrior, false)}
+      />
     );
   }
 
