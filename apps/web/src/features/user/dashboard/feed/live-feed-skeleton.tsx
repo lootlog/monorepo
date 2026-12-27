@@ -55,6 +55,7 @@ export function LiveFeedSkeleton() {
                   <Skeleton className="size-9" />
                 </div>
               )}
+              <Skeleton className="hidden @2xl:block @2xl:col-start-4 @2xl:row-start-1 h-3 w-20 justify-self-end" />
               <Skeleton
                 className={cn(FEED_ORGANIZATIONS_CLASS, "size-6 rounded-md")}
               />

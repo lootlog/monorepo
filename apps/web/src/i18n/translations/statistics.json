@@ -210,7 +210,7 @@
   "today": {
     "title": "Dzisiaj",
     "kills": "Bicia dziś",
-    "versusAverage": "vs średnia dnia gry",
+    "versusAverage": "vs średnia",
     "averageOnline": "śr. {{duration}} na dzień gry",
     "online": "W grze dziś",
     "onlineNow": "Teraz w grze",

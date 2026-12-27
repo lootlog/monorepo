@@ -3,7 +3,7 @@ import { AppErrorBoundary } from "@/components/router/app-error-boundary";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import { InlineEmptyState } from "@/components/common/inline-empty-state";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { ROUTES } from "@/config/routes";
@@ -230,14 +230,9 @@ export const AppearanceSettings: FC = () => {
             ))}
           </ul>
         ) : (
-          <p
-            className={cn(
-              "py-3 text-sm text-muted-foreground",
-              LIST_TILE_INSET_CLASS,
-            )}
-          >
+          <InlineEmptyState>
             {t("settings.appearance.customSection.empty")}
-          </p>
+          </InlineEmptyState>
         )}
       </BandSection>
 

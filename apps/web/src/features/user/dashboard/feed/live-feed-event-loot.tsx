@@ -41,7 +41,7 @@ export function LiveFeedEventLoot({ loots }: { loots: FeedLoot[] }) {
 
   return (
     <ul
-      className="flex shrink-0 items-center gap-1"
+      className="flex min-w-0 flex-wrap items-center gap-1"
       aria-label={t("statistics.feedItems")}
     >
       {visible.map((item, index) => (
@@ -51,7 +51,10 @@ export function LiveFeedEventLoot({ loots }: { loots: FeedLoot[] }) {
       ))}
       {hidden > 0 && (
         <li className="px-1 text-xs font-medium tabular-nums text-muted-foreground">
-          {t("statistics.feedMoreItems", { count: hidden })}
+          <span aria-hidden>+{hidden}</span>
+          <span className="sr-only">
+            {t("statistics.feedMoreItems", { count: hidden })}
+          </span>
         </li>
       )}
     </ul>

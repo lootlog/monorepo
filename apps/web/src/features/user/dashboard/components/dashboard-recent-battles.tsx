@@ -1,10 +1,10 @@
-import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { InlineEmptyState } from "@/components/common/inline-empty-state";
 import { useBattleTableActions } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-actions";
 import { BattleTableDeleteDialogs } from "@/features/user/battle-panel/battle-panel-battles-list/components/battle-table-delete-dialogs";
 import { DashboardRecentBattleActions } from "./dashboard-recent-battle-actions";
 import { useGetDashboardBattles } from "@lootlog/client/battlelog";
 import { Link } from "@tanstack/react-router";
-import { Swords } from "lucide-react";
+
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DashboardRecentBattlesSkeleton } from "./dashboard-recent-battles-skeleton";
 import { useTranslation } from "react-i18next";
@@ -54,12 +54,9 @@ export function DashboardRecentBattles() {
         }
       >
         {query.data?.battles.length === 0 ? (
-          <EmptyState
-            scene="battle"
-            icon={Swords}
-            title={t("statistics.recentBattles.empty")}
-            compact
-          />
+          <InlineEmptyState>
+            {t("statistics.recentBattles.empty")}
+          </InlineEmptyState>
         ) : (
           <ul>
             {query.data?.battles.map((battle) => (

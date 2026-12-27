@@ -48,7 +48,7 @@
     box-shadow: inset 0 0 0 1px
       color-mix(in srgb, currentColor 20%, transparent);
   }
-  [data-slot="hero-status"][data-npc-type] {
+  :is([data-slot="hero-status"], [data-slot="feed-npc"])[data-npc-type] {
     --crest-size: 100%;
     background-color: transparent;
     > svg {
@@ -57,6 +57,7 @@
   }
   :is(
     [data-slot="hero-status"][data-npc-type],
+    [data-slot="feed-npc"][data-npc-type],
     [data-slot="identity-card"],
     [data-slot="kill-types"] > button,
     [data-slot="npc-type-label"]

@@ -11,6 +11,7 @@ import { cn } from "cn";
 import {
   getListTileLinkClassName,
   LIST_TILE_RULE_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelog";
@@ -58,18 +59,26 @@ export function DashboardRecentBattle({
           result={getBattleResult(battle)}
         />
         <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5">
-          <div className="flex min-w-0 items-center gap-1.5 @max-[26rem]:col-span-2">
-            <span
-              className="truncate text-sm font-semibold"
-              title={opponentName}
-            >
-              {opponentName}
-            </span>
-            {soloOpponent && (
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {formatLevel(soloOpponent.lvl, soloOpponent.prof)}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 @max-[26rem]:col-span-2">
+            <span className="min-w-0">
+              <span
+                className={cn(
+                  WORKSPACE_LIST_TITLE_CLASS,
+                  !soloOpponent && "line-clamp-2",
+                )}
+                title={opponentName}
+              >
+                {opponentName}
               </span>
-            )}
+              {soloOpponent && (
+                <>
+                  {" "}
+                  <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                    {formatLevel(soloOpponent.lvl, soloOpponent.prof)}
+                  </span>
+                </>
+              )}
+            </span>
             {userDuelWarrior && opponentDuelWarrior && (
               <BattleDamageTags
                 warrior={opponentDuelWarrior}
@@ -81,8 +90,11 @@ export function DashboardRecentBattle({
           </div>
           <div className="row-start-2 flex min-h-5 min-w-0 @max-[26rem]:col-span-2 items-center gap-1 text-xs text-muted-foreground">
             {userWarrior && (
-              <div className="flex min-w-0 items-center gap-1">
-                <span className="truncate font-medium" title={userWarrior.name}>
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-1">
+                <span
+                  className="wrap-anywhere font-medium"
+                  title={userWarrior.name}
+                >
                   {userWarrior.name}
                 </span>
                 <span className="shrink-0 tabular-nums">
@@ -99,11 +111,11 @@ export function DashboardRecentBattle({
               </div>
             )}
           </div>
-          <span className="col-start-2 row-start-2 text-right text-xs text-muted-foreground @max-[26rem]:col-start-1 @max-[26rem]:row-start-3 @max-[26rem]:text-left">
+          <span className="col-start-2 row-start-2 wrap-anywhere text-right text-xs text-muted-foreground @max-[26rem]:col-start-1 @max-[26rem]:row-start-3 @max-[26rem]:text-left">
             {upperFirst(battle.world)}
           </span>
           <RelativeTime
-            className="col-start-2 row-start-1 text-right @max-[26rem]:row-start-3"
+            className="col-start-2 row-start-1 text-right tabular-nums @max-[26rem]:row-start-3"
             at={battle.createdAt}
             now={now}
           />

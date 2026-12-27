@@ -61,7 +61,7 @@ const summarizeWeek = (
 
   return {
     todayKills: data.daily.find((day) => day.date === today)?.kills ?? null,
-    average: data.overview.averagePerDay ?? 0,
+    average: data.overview.averagePerDay,
     favourite: data.npcs[0],
     streak: data.overview.currentStreak,
     longestStreak: data.overview.longestStreak,
@@ -137,9 +137,11 @@ export function DashboardToday() {
           )}
           detail={
             summary &&
-            summary.todayKills !== null && (
-              <span className="flex items-center gap-1">
+            summary.todayKills !== null &&
+            summary.average !== null && (
+              <span className="flex flex-wrap items-center gap-x-1">
                 <StatisticsDelta
+                  className="shrink-0 whitespace-nowrap"
                   delta={Math.round(summary.todayKills - summary.average)}
                   percent={null}
                 />
@@ -201,10 +203,10 @@ export function DashboardToday() {
             ) : undefined
           }
           label={t("statistics.today.weekMonster")}
-          value={loading(favourite?.npcName)}
-          detail={
-            favourite && t("statistics.count", { count: favourite.totalKills })
-          }
+          value={loading(
+            favourite && t("statistics.count", { count: favourite.totalKills }),
+          )}
+          detail={favourite?.npcName}
         />
       </StatsTileGrid>
       {failed.map(({ query, message }) => (
