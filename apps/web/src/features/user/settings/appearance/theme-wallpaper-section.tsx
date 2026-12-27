@@ -119,7 +119,7 @@ export const ThemeWallpaperSection = () => {
                     <span
                       aria-hidden
                       className={cn(
-                        "relative block aspect-[2/1] w-full overflow-hidden rounded-md border bg-cover bg-center bg-no-repeat transition-[border-color,box-shadow] peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                        "relative block aspect-[2/1] w-full overflow-hidden rounded-md border bg-cover bg-center bg-no-repeat transition-[border-color,box-shadow] motion-reduce:transition-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
                         isChecked
                           ? "border-primary ring-1 ring-primary"
                           : "border-border group-hover/wallpaper:border-primary/50",
@@ -137,7 +137,7 @@ export const ThemeWallpaperSection = () => {
                         </span>
                       )}
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="wrap-anywhere text-xs text-muted-foreground">
                       {option.label}
                     </span>
                   </label>

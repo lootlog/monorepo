@@ -44,6 +44,7 @@ export const ThemeRow = ({
   return (
     <li
       data-list-tile
+      data-state={isActive ? "selected" : undefined}
       className={cn(
         "@container/theme flex items-center transition-colors motion-reduce:transition-none",
         LIST_TILE_RULE_CLASS,

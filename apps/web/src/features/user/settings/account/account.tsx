@@ -65,8 +65,8 @@ export const AccountSettings: FC = () => {
             cancelButtonLabel={t("common.cancel")}
             disabled={isDeleteDisabled}
             trigger={
-              <Button variant="destructive" disabled={isDeleteDisabled}>
-                <Trash2 className="size-4" />
+              <Button variant="outline" disabled={isDeleteDisabled}>
+                <Trash2 className="size-4 text-destructive" />
                 {t("settings.account.dangerZone.deleteAccount")}
               </Button>
             }

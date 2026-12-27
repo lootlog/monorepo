@@ -206,3 +206,20 @@
       var(--muted);
   }
 }
+
+:root[data-theme="sakura"]
+  [data-slot="garden-selection"]
+  [aria-pressed="true"] {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: min(25%, 9rem);
+    height: 1.25rem;
+    pointer-events: none;
+    opacity: 0.32;
+    background: url("./control-waves.svg") bottom right / auto 100% no-repeat;
+  }
+}

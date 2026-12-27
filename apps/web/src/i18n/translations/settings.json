@@ -1146,7 +1146,7 @@
     "title": "Konto",
     "session": {
       "title": "Sesja",
-      "description": "Wylogujesz się tylko w tej przeglądarce. Pozostałe sesje będą nadal aktywne.",
+      "description": "Wylogowanie dotyczy tylko tej przeglądarki.",
       "logout": "Wyloguj się"
     },
     "dangerZone": {
@@ -1206,8 +1206,9 @@
     "customSection": {
       "title": "Twoje motywy",
       "create": "Stwórz motyw",
-      "empty": "Nie masz jeszcze własnych motywów. Dostosuj wbudowany albo stwórz nowy.",
-      "limitReached": "Masz już {{limit}} motywów. Usuń jeden, aby dodać kolejny."
+      "empty": "Tutaj pojawią się Twoje własne motywy.",
+      "limitReached": "Masz już {{limit}} motywów. Usuń jeden, aby dodać kolejny.",
+      "loadError": "Nie udało się wczytać Twoich motywów."
     },
     "builtInSection": {
       "title": "Wbudowane"
@@ -1226,12 +1227,9 @@
     "createError": "Nie udało się utworzyć motywu.",
     "create": {
       "title": "Nowy motyw",
-      "randomTitle": "Losowy motyw",
-      "randomDescription": "Wylosuj gotowy motyw: bazę, kolory, tapetę, czcionkę i zaokrąglenia. Potem dopracujesz go w edytorze.",
-      "randomAction": "Wylosuj motyw",
+      "randomAction": "Losuj motyw",
       "randomName": "Losowy motyw",
-      "sectionTitle": "Wybierz bazę",
-      "description": "Zacznij od motywu, który jest najbliżej tego, czego szukasz. Potem zmienisz kolory, tapetę, czcionkę i zaokrąglenia."
+      "sectionTitle": "Wybierz bazę"
     },
     "editor": {
       "loadError": "Nie udało się wczytać motywu.",
@@ -1250,11 +1248,11 @@
         "accent": "Akcent",
         "accentDescription": "Przyciski, zaznaczenia i aktywne elementy.",
         "background": "Tło",
-        "backgroundDescription": "Tło stron, kart i paska bocznego. Kolor tekstu dobiera się sam, żeby zawsze był czytelny.",
-        "separatorDescription": "Linie między sekcjami, kolumnami, wierszami i kartami.",
+        "backgroundDescription": "Tekst dopasuje się do koloru tła.",
+        "separatorDescription": "Linie między elementami interfejsu.",
         "hexLabel": "Kod koloru: {{name}}",
         "transparency": "Przezroczystość",
-        "transparencyDescription": "Jak mocno tapeta prześwituje przez tło, listy i karty. Tekst zawsze zostaje czytelny.",
+        "transparencyDescription": "Widoczność tapety pod listami i kartami.",
         "transparencyNone": "Wybierz tapetę, żeby ustawić przezroczystość.",
         "more": "Więcej kolorów",
         "moreDescription": "każdy kolor aplikacji osobno"

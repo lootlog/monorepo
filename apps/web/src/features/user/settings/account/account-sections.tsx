@@ -33,14 +33,14 @@ export const AccountSections = ({
           description: t("settings.account.session.description"),
           action: logout,
           media: user ? (
-            <Avatar className="size-11">
+            <Avatar className="size-9">
               <AvatarImage alt="" src={user.image ?? undefined} />
               <AvatarFallback>
                 {user.name.slice(0, 1).toUpperCase()}
               </AvatarFallback>
             </Avatar>
           ) : (
-            <Skeleton className="size-11 rounded-full" />
+            <Skeleton className="size-9 rounded-full" />
           ),
         },
         {
@@ -51,28 +51,30 @@ export const AccountSections = ({
           media: (
             <span
               aria-hidden
-              className="grid size-11 shrink-0 place-items-center rounded-lg bg-destructive/10 text-destructive"
+              className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/10 text-destructive"
             >
-              <ThemedIcon icon={TriangleAlert} className="size-5" />
+              <ThemedIcon icon={TriangleAlert} className="size-4" />
             </span>
           ),
         },
       ].map(({ id, title, description, media, action }) => (
         <BandSection key={id} id={id} title={title}>
           <div className="@container">
-            <div className="flex flex-col gap-4 @min-[34rem]:flex-row @min-[34rem]:items-center">
-              <div className="flex min-w-0 flex-1 items-start gap-3">
+            <div className="flex flex-col gap-3 @min-[34rem]:flex-row @min-[34rem]:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 {media}
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 space-y-0.5">
                   {id === "account-session" &&
                     (user ? (
-                      <p className="text-base font-semibold wrap-anywhere">
+                      <p className="text-sm leading-5 font-semibold wrap-anywhere">
                         {user.name}
                       </p>
                     ) : (
-                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-5 w-32" />
                     ))}
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  <p className="text-sm leading-5 text-pretty text-muted-foreground">
+                    {description}
+                  </p>
                 </div>
               </div>
               {action ?? placeholder}

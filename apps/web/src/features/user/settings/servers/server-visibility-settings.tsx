@@ -11,6 +11,9 @@ import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_HOVER_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
@@ -223,11 +226,11 @@ export const ServerVisibilitySettings = () => {
               key={guild.id}
               data-list-tile
               className={cn(
-                "flex items-center gap-3 py-3 focus-within:bg-muted/40",
+                "relative flex items-center focus-within:bg-muted/40",
+                WORKSPACE_LIST_ROW_CLASS,
                 LIST_TILE_HOVER_CLASS,
                 isHidden && "bg-muted/20",
                 LIST_TILE_RULE_CLASS,
-                LIST_TILE_INSET_CLASS,
               )}
             >
               <Avatar
@@ -238,11 +241,14 @@ export const ServerVisibilitySettings = () => {
                   {guild.name.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-sm font-semibold wrap-anywhere">
-                  {guild.name}
-                </span>
-                <span className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={WORKSPACE_LIST_TITLE_CLASS}>{guild.name}</span>
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    WORKSPACE_LIST_META_CLASS,
+                  )}
+                >
                   {isHidden ? (
                     <EyeOff aria-hidden className="size-3.5 shrink-0" />
                   ) : (
@@ -254,6 +260,7 @@ export const ServerVisibilitySettings = () => {
                 </span>
               </span>
               <Switch
+                className="after:absolute after:inset-0"
                 checked={!isHidden}
                 disabled={updatePreferences.isPending}
                 aria-label={t("settings.servers.switchLabel", {
