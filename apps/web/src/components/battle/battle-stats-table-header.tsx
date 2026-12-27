@@ -25,26 +25,33 @@ export const BattleStatsTableHeader = ({
   ref,
 }: BattleStatsTableHeaderProps) => (
   <div ref={ref} className={cn("min-w-0", className)}>
-    <ListGroupHeading
-      id={id}
-      className={LIST_BAND_HEADING_CLASS}
-      trailing={
-        actions && <div className="flex items-center gap-1">{actions}</div>
-      }
-    >
-      {title}
-    </ListGroupHeading>
+    {toolbar ? (
+      <h2 className="sr-only" id={id}>
+        {title}
+      </h2>
+    ) : (
+      <ListGroupHeading
+        id={id}
+        className={LIST_BAND_HEADING_CLASS}
+        trailing={
+          actions && <div className="flex items-center gap-1">{actions}</div>
+        }
+      >
+        {title}
+      </ListGroupHeading>
+    )}
     {toolbar && (
       <div
         data-list-tile
         data-inline-search-bar
         className={cn(
-          "relative flex min-h-12 items-center bg-background py-2 transition-colors has-[input:focus-visible]:border-primary motion-reduce:transition-none",
+          "relative flex min-h-12 items-center gap-2 bg-background py-2 transition-colors has-[input:focus-visible]:border-primary motion-reduce:transition-none",
           LIST_TILE_RULE_CLASS,
           LIST_TILE_INSET_CLASS,
         )}
       >
         {toolbar}
+        {actions && <div className="flex items-center gap-1">{actions}</div>}
       </div>
     )}
   </div>

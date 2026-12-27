@@ -7,6 +7,7 @@ import type { FC, ReactNode } from "react";
 export type BattleStatsExpandButtonProps = {
   children: ReactNode;
   className?: string;
+  label?: string;
   dense?: boolean;
   expanded: boolean;
   onToggle: () => void;
@@ -15,6 +16,7 @@ export type BattleStatsExpandButtonProps = {
 export const BattleStatsExpandButton: FC<BattleStatsExpandButtonProps> = ({
   children,
   className,
+  label,
   dense = false,
   expanded,
   onToggle,
@@ -23,17 +25,18 @@ export const BattleStatsExpandButton: FC<BattleStatsExpandButtonProps> = ({
 
   return (
     <Button
+      aria-label={label}
       aria-expanded={expanded}
       onClick={onToggle}
       className={cn(
-        "gap-1 rounded-sm bg-transparent px-1 tabular-nums",
+        "gap-1 rounded-sm px-1 tabular-nums",
         DENSE_TEXT_CLASS,
         dense &&
           "underline decoration-muted-foreground/60 decoration-dotted underline-offset-4",
         expanded && "bg-secondary",
         className,
       )}
-      variant="secondary"
+      variant="ghost"
       size="sm"
     >
       {children}

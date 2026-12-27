@@ -14,12 +14,12 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { cn } from "cn";
-import { Swords } from "lucide-react";
+import { Button } from "@lootlog/ui/components/button";
+import { FilterPopover } from "@lootlog/ui/components/filter-popover";
+import { Swords, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { SCROLLER_STICKY_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
 import { Fragment, type ReactNode, useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import * as m from "framer-motion/m";
 import { DamageBreakdown } from "./damage-breakdown";
 import { LegendaryBonusesBreakdown } from "./legendary-bonuses-breakdown";
 import { TurnsBreakdown } from "./turns-breakdown";
@@ -32,7 +32,6 @@ import { sortedTableFeatures } from "@/lib/tanstack-table-features";
 import { getColumnAriaSort } from "@/components/ui/get-column-aria-sort";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
 import type { BattleStatsExpansionType } from "./battle-stats-table-columns-full";
-import { EASE_EMPHASIZED, MOTION_DURATION } from "@/lib/motion";
 
 interface ExpandableDataTableProps<TData extends Warrior> {
   columns: ColumnDef<typeof sortedTableFeatures, TData>[];
@@ -79,6 +78,8 @@ export function ExpandableDataTable<TData extends Warrior>({
   });
 
   const rows = table.getRowModel().rows;
+  const sort = sorting[0];
+  const Direction = sort?.desc ? ArrowDown : ArrowUp;
 
   if (rows.length === 0) {
     return (
@@ -92,139 +93,153 @@ export function ExpandableDataTable<TData extends Warrior>({
   }
 
   return (
-    <Table className={cn("min-w-[700px]", DENSE_TEXT_CLASS)}>
-      <TableHeader className={cn(SCROLLER_STICKY_TABLE_HEADER_CLASS, "z-20")}>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id} className="hover:bg-transparent">
-            {headerGroup.headers.map((header, headerIndex) => {
-              const canSort = header.column.getCanSort();
-              let headerContent: ReactNode = null;
+    <div className="@container">
+      <div className="flex items-center border-b px-2 py-1 @[44rem]:hidden">
+        <FilterPopover<string>
+          options={table.getAllLeafColumns().map((column) => ({
+            value: column.id,
+            label: String(column.columnDef.header),
+          }))}
+          value={sort?.id}
+          onValueChange={(id) =>
+            table.getColumn(id)?.toggleSorting(id !== "name")
+          }
+          placeholder={t("statistics.sort.by")}
+          icon={ArrowUpDown}
+          variant="ghost"
+          size="sm"
+          showSearch={false}
+          align="start"
+        />
+        {sort && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t(
+              sort.id === "name"
+                ? sort.desc
+                  ? "statistics.sort.nameAsc"
+                  : "statistics.sort.nameDesc"
+                : sort.desc
+                  ? "statistics.sort.asc"
+                  : "statistics.sort.desc",
+            )}
+            onClick={() => table.getColumn(sort.id)?.toggleSorting(!sort.desc)}
+          >
+            <Direction aria-hidden />
+          </Button>
+        )}
+      </div>
+      <Table className={cn("@max-[44rem]:block", DENSE_TEXT_CLASS)}>
+        <TableHeader
+          className={cn(
+            SCROLLER_STICKY_TABLE_HEADER_CLASS,
+            "z-20 @max-[44rem]:hidden",
+          )}
+        >
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+              {headerGroup.headers.map((header, headerIndex) => {
+                const canSort = header.column.getCanSort();
+                let headerContent: ReactNode = null;
 
-              if (!header.isPlaceholder && canSort) {
-                headerContent = (
-                  <SortableColumnHeader
-                    column={header.column}
-                    align={headerIndex === 0 ? "start" : "end"}
-                    showUnsortedIcon={false}
+                if (!header.isPlaceholder && canSort) {
+                  headerContent = (
+                    <SortableColumnHeader
+                      column={header.column}
+                      align={headerIndex === 0 ? "start" : "end"}
+                      showUnsortedIcon={false}
+                      className={cn(
+                        "px-1 py-1 leading-tight",
+                        headerIndex === 0 ? "ml-0" : "mr-0",
+                      )}
+                    >
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </SortableColumnHeader>
+                  );
+                } else if (!header.isPlaceholder) {
+                  headerContent = (
+                    <div className="flex items-center gap-2 px-1.5">
+                      {flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <TableHead
+                    key={header.id}
+                    aria-sort={getColumnAriaSort(header.column)}
                     className={cn(
-                      "px-1 py-1 leading-tight",
-                      headerIndex === 0 ? "ml-0" : "mr-0",
+                      "h-auto whitespace-normal px-0.5 py-1.5 align-bottom text-xs",
+                      headerIndex === 0 && "w-40 align-middle",
                     )}
                   >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                  </SortableColumnHeader>
+                    {headerContent}
+                  </TableHead>
                 );
-              } else if (!header.isPlaceholder) {
-                headerContent = (
-                  <div className="flex items-center gap-2 px-1.5">
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                  </div>
-                );
-              }
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody className="@max-[44rem]:block">
+          {rows.map((row) => {
+            const warrior = row.original;
+            const expansionType = expandedRows.get(warrior.originalId);
 
-              return (
-                <TableHead
-                  key={header.id}
-                  aria-sort={getColumnAriaSort(header.column)}
-                  className={cn(
-                    "h-auto whitespace-normal px-0.5 py-1.5 align-bottom text-xs",
-                    headerIndex === 0 &&
-                      "sticky left-0 z-10 w-40 bg-sidebar align-middle",
-                  )}
-                >
-                  {headerContent}
-                </TableHead>
-              );
-            })}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => {
-          const warrior = row.original;
-          const expansionType = expandedRows.get(warrior.originalId);
-
-          return (
-            <Fragment key={row.id}>
-              <TableRow className="group/row">
-                {row.getVisibleCells().map((cell, cellIndex) => (
-                  <TableCell
-                    key={cell.id}
-                    className={cn(
-                      "h-10 px-0.5 py-0.5",
-                      cellIndex === 0 &&
-                        "sticky left-0 z-10 max-w-40 bg-background group-hover/row:bg-[color-mix(in_oklab,var(--accent)_35%,var(--background))]",
-                    )}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-              <AnimatePresence>
-                {expansionType ? (
-                  <m.tr
-                    key={`${row.id}-expanded`}
-                    layout
+            return (
+              <Fragment key={row.id}>
+                <TableRow className="@max-[44rem]:grid @max-[44rem]:grid-cols-3 @max-[44rem]:gap-x-1 @max-[44rem]:gap-y-2 @max-[44rem]:px-2 @max-[44rem]:py-2 @max-[44rem]:[&_td:last-child]:pr-0 @max-[44rem]:[&_td:first-child]:pl-0 @max-[44rem]:hover:bg-transparent">
+                  {row.getVisibleCells().map((cell, cellIndex) => (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        "h-10 px-0.5 py-0.5 @max-[44rem]:flex @max-[44rem]:min-w-0 @max-[44rem]:flex-col @max-[44rem]:justify-end @max-[44rem]:h-auto @max-[44rem]:whitespace-normal",
+                        cellIndex === 0 &&
+                          "@[44rem]:max-w-40 @max-[44rem]:col-span-full @max-[44rem]:items-start",
+                      )}
+                    >
+                      {cellIndex > 0 && (
+                        <span
+                          className={cn(
+                            "pl-1 text-left text-xs leading-tight text-muted-foreground wrap-anywhere @[44rem]:hidden",
+                            sort?.id === cell.column.id &&
+                              "font-medium text-primary",
+                          )}
+                        >
+                          {String(cell.column.columnDef.header)}
+                        </span>
+                      )}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+                {expansionType && (
+                  <TableRow
                     data-state="expanded-detail"
-                    className="border-b transition-colors"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      layout: {
-                        duration: MOTION_DURATION.long,
-                        ease: EASE_EMPHASIZED,
-                      },
-                      opacity: {
-                        duration: MOTION_DURATION.medium,
-                        ease: EASE_EMPHASIZED,
-                      },
-                    }}
+                    className="@max-[44rem]:block hover:bg-transparent"
                   >
                     <TableCell
                       colSpan={columns.length}
-                      className="p-0 overflow-hidden"
+                      className="h-auto p-0! whitespace-normal @max-[44rem]:block"
                     >
-                      <m.div
-                        initial={{ opacity: 0, scaleY: 0.96 }}
-                        animate={{ opacity: 1, scaleY: 1 }}
-                        exit={{ opacity: 0, scaleY: 0.96 }}
-                        style={{ transformOrigin: "top" }}
-                        transition={{
-                          duration: MOTION_DURATION.long,
-                          ease: EASE_EMPHASIZED,
-                        }}
-                        layout
-                      >
-                        <AnimatePresence mode="wait">
-                          <m.div
-                            key={`${warrior.originalId}-${expansionType}`}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{
-                              duration: MOTION_DURATION.medium,
-                              ease: EASE_EMPHASIZED,
-                            }}
-                          >
-                            {renderExpandedContent(expansionType, warrior)}
-                          </m.div>
-                        </AnimatePresence>
-                      </m.div>
+                      {renderExpandedContent(expansionType, warrior)}
                     </TableCell>
-                  </m.tr>
-                ) : null}
-              </AnimatePresence>
-            </Fragment>
-          );
-        })}
-      </TableBody>
-    </Table>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

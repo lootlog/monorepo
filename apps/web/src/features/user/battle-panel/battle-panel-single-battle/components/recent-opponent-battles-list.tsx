@@ -104,9 +104,8 @@ export function RecentOpponentBattlesList({
                   void openBattle(event, recentBattle.battleId)
                 }
                 className={cn(
-                  "grid min-h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-1 px-3 py-1 text-left sm:px-4 transition-colors hover:bg-muted/40 focus-ring focus-visible:ring-offset-0",
-                  isCurrentBattle &&
-                    "relative z-10 bg-primary/10 ring-1 ring-inset ring-primary/45",
+                  "grid min-h-14 grid-cols-[32px_minmax(0,1fr)_76px] items-center gap-1 px-3 py-1 text-left sm:px-4 transition-colors hover:bg-muted/40 focus-ring-inset motion-reduce:transition-none",
+                  isCurrentBattle && "bg-primary/10",
                   isPending && "bg-muted/40",
                 )}
               >

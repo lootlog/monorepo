@@ -1,4 +1,7 @@
 :root[data-theme="sakura"] {
+  [data-slot="battle-detail"] {
+    --battle-enemy: var(--primary);
+  }
   .activity-level-unknown {
     border-color: var(--muted-foreground);
   }

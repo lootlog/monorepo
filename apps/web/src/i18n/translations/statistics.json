@@ -57,6 +57,8 @@
     "order": "Kolejność",
     "desc": "Od największych",
     "asc": "Od najmniejszych",
+    "nameAsc": "Od A do Z",
+    "nameDesc": "Od Z do A",
     "fields": {
       "monsters": {
         "kills": "Bicia",
