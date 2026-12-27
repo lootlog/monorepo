@@ -1,4 +1,12 @@
 :root[data-theme="sakura"] {
+  [data-slot="battle-replay-stage"] {
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--background) 72%, transparent),
+        var(--background)
+      ),
+      url("./pass.webp") center / cover;
+  }
   [data-slot="battle-detail"] {
     --battle-enemy: var(--primary);
   }
