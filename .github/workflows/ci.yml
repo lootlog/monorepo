@@ -99,6 +99,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: node --test 'tools/oxlint/lootlog/*.node-test.ts'
+      - run: bun run --cwd tools/oxlint/anti-slop test
       - run: bun run format:check
       - run: bun run knip
       - run: bun run lint:ratchet

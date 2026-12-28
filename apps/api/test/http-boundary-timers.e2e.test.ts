@@ -13,7 +13,10 @@ import { Schema } from "effect";
 import { eq } from "drizzle-orm";
 import { TimerResponse } from "#src/contracts/timers/schemas";
 import { memberTable } from "../src/database/drizzle/organization.schema.js";
-import { timerTable } from "../src/database/drizzle/timer.schema.js";
+import {
+  timerTable,
+  timerHistoryEntryTable,
+} from "../src/database/drizzle/timer.schema.js";
 import { playerSnapshotTable } from "../src/database/drizzle/loot.schema.js";
 import {
   authorizedGuildId,
@@ -47,7 +50,7 @@ describe("API HTTP boundary timers", () => {
 
   afterAll(fixture.close);
 
-  it("creates, reads and deletes a timer through the real router and database", async () => {
+  it("creates, reads, deletes and restores a timer only once", async () => {
     const actorCharacter = {
       accountId: "123",
       characterId: "456",
@@ -95,7 +98,16 @@ describe("API HTTP boundary timers", () => {
       npc: { name: "Test boss" },
       actorCharacter: expectedActor,
     });
-    expect(await countTimers()).toBe(1);
+    expect(created.npc.id).toBeGreaterThanOrEqual(1_000_000_000);
+    expect(created.npc.id).toBeLessThan(2_147_483_647);
+    expect(created.timerKey).toBe(`${created.npc.id}:test boss`);
+    expect(
+      await databaseRuntime.runPromise(
+        database
+          .select({ npcId: timerTable.npcId, timerKey: timerTable.timerKey })
+          .from(timerTable),
+      ),
+    ).toEqual([{ npcId: created.npc.id, timerKey: created.timerKey }]);
 
     const listedResponse = await request(
       `/guilds/${authorizedGuildId}/timers?world=${world}`,
@@ -140,6 +152,27 @@ describe("API HTTP boundary timers", () => {
 
     expect(await afterDeleteResponse.json()).toEqual([]);
     expect(await (await request(`/timers?world=${world}`)).json()).toEqual([]);
+
+    const [deletion] = await databaseRuntime.runPromise(
+      database
+        .select({ id: timerHistoryEntryTable.id })
+        .from(timerHistoryEntryTable)
+        .where(eq(timerHistoryEntryTable.timerKey, created.timerKey)),
+    );
+
+    if (!deletion) throw new Error("Missing timer deletion");
+
+    const restore = () =>
+      request(
+        `/guilds/${authorizedGuildId}/timers/history/${deletion.id}/restore`,
+        { method: "POST" },
+      );
+
+    expect((await restore()).status).toBe(201);
+    const duplicate = await restore();
+    expect(duplicate.status).toBe(409);
+    expect(await duplicate.json()).toMatchObject({ code: "EXISTING_TIMER" });
+    expect(await countTimers()).toBe(1);
   });
 
   it("rejects a cross-Organization mutation and leaves persistence unchanged", async () => {

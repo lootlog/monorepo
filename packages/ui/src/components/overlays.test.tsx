@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { expect, it } from "vitest";
 import { Sheet, SheetContent, SheetTitle } from "./sheet";
 
@@ -11,10 +17,11 @@ it("uses the supplied accessible label for the sheet close action", async () => 
     </Sheet>,
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Zamknij nawigację" }));
+  const dialog = screen.getByRole("dialog", { name: "Nawigacja" });
+  fireEvent.click(
+    within(dialog).getByRole("button", { name: "Zamknij nawigację" }),
+  );
   await waitFor(() =>
-    expect(
-      screen.queryByRole("dialog", { name: "Nawigacja" }),
-    ).not.toBeInTheDocument(),
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
 });

@@ -66,8 +66,6 @@ describe("API HTTP boundary notifications", () => {
       ({ routingKey }) => routingKey === "guilds.notifications.send",
     );
 
-    expect(event).toBeDefined();
-
     if (!event) throw new Error("Notification was not published");
 
     const payload: unknown = JSON.parse(
