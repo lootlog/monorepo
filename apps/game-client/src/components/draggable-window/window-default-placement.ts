@@ -90,7 +90,7 @@ type PlacedRect = Rect & { zone: StackZone };
 
 type WindowLayoutSizes = (id: WindowId) => WindowSize;
 
-const overlaps = (first: Rect, second: Rect) =>
+export const overlaps = (first: Rect, second: Rect) =>
   first.x < second.x + second.width &&
   second.x < first.x + first.width &&
   first.y < second.y + second.height &&

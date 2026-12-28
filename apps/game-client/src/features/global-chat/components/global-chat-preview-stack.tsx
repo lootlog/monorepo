@@ -12,21 +12,23 @@ export const GlobalChatPreviewStack = ({
   channel: GlobalChatChannel;
   dismiss: (id: string) => void;
 }) => {
-  const placement = useGlobalChatPreviewPlacement();
+  const { anchorRef, style } = useGlobalChatPreviewPlacement();
 
   return (
-    <div
-      style={placement}
-      className="ll-global-preview-text ll:flex ll:flex-col ll:gap-1 ll:text-right ll:text-[14px] ll:leading-[18px] ll:font-bold ll:text-white"
-    >
-      {messages.map((message) => (
-        <GlobalChatPreviewLine
-          key={message.id}
-          message={message}
-          channel={channel}
-          onClose={() => dismiss(message.id)}
-        />
-      ))}
+    <div ref={anchorRef} style={style}>
+      <div
+        style={{ translate: "0 var(--ll-message-offset, 0px)" }}
+        className="ll-global-preview-text ll:flex ll:flex-col ll:gap-1 ll:text-right ll:text-[14px] ll:leading-[18px] ll:font-bold ll:text-white"
+      >
+        {messages.map((message) => (
+          <GlobalChatPreviewLine
+            key={message.id}
+            message={message}
+            channel={channel}
+            onClose={() => dismiss(message.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 };
