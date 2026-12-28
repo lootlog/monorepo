@@ -1,5 +1,6 @@
 import type { HeroRunResponseDto } from "@lootlog/client/main";
 import { comparePolish } from "@lootlog/domain/locale";
+import { planLongRoute } from "./hero-run-long-route";
 
 type HeroMap = HeroRunResponseDto["maps"][number];
 
@@ -16,6 +17,8 @@ type Position = {
 
 const EXACT_LIMIT = 10;
 
+const ROUTE_LIMIT = 32;
+
 const pathsFrom = (
   start: number,
   targets: readonly HeroMap[],
@@ -26,7 +29,7 @@ const pathsFrom = (
   const queue = [start];
   paths.set(start, { distance: 0, first: start });
   pending.delete(start);
-  const nearestOnly = pending.size > EXACT_LIMIT;
+  const nearestOnly = pending.size > ROUTE_LIMIT;
   let stopAt = Infinity;
 
   for (const id of queue) {
@@ -121,7 +124,7 @@ const planRemaining = (
 
     if (!reachable.length) break;
 
-    if (remaining.length <= EXACT_LIMIT) {
+    if (remaining.length <= ROUTE_LIMIT) {
       const costs = (from: typeof paths) =>
         reachable.map((map) => from.get(map.mapId)?.distance ?? Infinity);
 
@@ -131,7 +134,10 @@ const planRemaining = (
 
       matrix.push(costs(paths));
 
-      for (const index of shortestOrder(matrix, reachable.length)) {
+      const order =
+        reachable.length <= EXACT_LIMIT ? shortestOrder : planLongRoute;
+
+      for (const index of order(matrix, reachable.length)) {
         const map = reachable[index];
 
         if (map) route.push(map);

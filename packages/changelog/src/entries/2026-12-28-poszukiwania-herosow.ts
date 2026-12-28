@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client", "web"],
   title: "Krótsze trasy podczas poszukiwań herosów",
   summary:
-    "W grze i panelu znajdziesz teraz zakładkę „Poszukiwania”. Dodatek układa mapy według znanych przejść i podpowiada, przez którą mapę ruszyć do celu.",
+    "W grze i panelu znajdziesz teraz zakładkę „Poszukiwania”. Dodatek podpowiada, przez którą mapę ruszyć do celu. Przy dłuższych poszukiwaniach porównuje różne trasy, żeby ograniczyć powroty przez te same mapy.",
   docs: "heroes",
 } satisfies ChangelogEntry;

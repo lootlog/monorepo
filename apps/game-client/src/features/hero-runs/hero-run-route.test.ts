@@ -73,7 +73,7 @@ it("keeps local directions when the atlas is unavailable", () => {
   ).toBe(2);
 });
 
-it("heads to the nearest target on a long route before planning the final ten", () => {
+it("keeps one-way exits in the right direction when ordering a long route", () => {
   const maps = Array.from({ length: 11 }, (_, i) => target(i + 1));
 
   const chain = Array.from({ length: 12 }, (_, i) =>
@@ -86,4 +86,22 @@ it("heads to the nearest target on a long route before planning the final ten", 
   });
 
   expect(route.maps).toEqual(maps.toReversed());
+});
+
+it("takes the farther short branch first to avoid retracing a long corridor", () => {
+  const edges = Array.from({ length: 13 }, (_, id) => [id - 1, id + 1]);
+  edges[0] = [1, 12];
+  edges[10] = [9];
+  edges[11] = [12];
+  edges[12] = [0, 11];
+  const maps = Array.from({ length: 11 }, (_, i) => target(i + 1));
+
+  const route = planHeroRunRoute(maps, {
+    currentMapId: 0,
+    atlas: atlas(edges),
+  });
+
+  expect(route.next?.mapId).toBe(11);
+  expect(route.via).toBe("Mapa 12");
+  expect(route.maps.slice(1)).toEqual(maps.slice(0, 10));
 });
