@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { GlobalChatMessage, GlobalChatStats } from "@lootlog/schema/chat";
 import { useSocket } from "@/contexts/socket-context";
@@ -20,6 +20,12 @@ import {
 import { useGlobalChatChannel } from "./use-global-chat-channel";
 import { getGlobalChatMessagesQueryKey } from "./use-global-chat";
 
+const MAX_VISIBLE_PREVIEWS = 2;
+
+const PREVIEW_WINDOW_MS = 30_000;
+
+const MAX_PREVIEWS_PER_WINDOW = 3;
+
 export const useGlobalChatSync = () => {
   const { socket } = useSocket();
   const queryClient = useQueryClient();
@@ -36,6 +42,7 @@ export const useGlobalChatSync = () => {
 
   const [messages, setMessages] = useState<GlobalChatMessage[]>([]);
 
+  const recentPreviews = useRef<{ id: string; at: number }[]>([]);
   const [first] = messages;
 
   if (first && getGlobalChatChannel(first.world) !== previewChannel) {
@@ -48,13 +55,23 @@ export const useGlobalChatSync = () => {
 
   const onArrival = useEffectEvent((message: GlobalChatMessage) => {
     if (windowOpen || getGlobalChatChannel(message.world) !== channel) return;
+    const now = performance.now();
+
+    const recent = recentPreviews.current.filter(
+      ({ at }) => now - at < PREVIEW_WINDOW_MS,
+    );
+
+    if (recent.some(({ id }) => id === message.id)) return;
     useGlobalChatStore.getState().addUnread();
 
-    if (previewChannel === null) return;
+    if (previewChannel === null || recent.length >= MAX_PREVIEWS_PER_WINDOW)
+      return;
+
+    recentPreviews.current = [...recent, { id: message.id, at: now }];
     setMessages((current) =>
-      current.some((entry) => entry.id === message.id)
-        ? current
-        : [...current, message].slice(-3),
+      [...current.filter((entry) => entry.id !== message.id), message].slice(
+        -MAX_VISIBLE_PREVIEWS,
+      ),
     );
   });
 

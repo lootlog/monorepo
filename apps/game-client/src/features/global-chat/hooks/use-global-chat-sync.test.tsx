@@ -84,13 +84,13 @@ it("bounds the preview, removes moderated messages and pauses expiry without mar
     });
 
   await deliver("first");
+  await deliver("first");
   await deliver("second");
   await deliver("third");
   await deliver("fourth");
-  await deliver("fourth");
   expect(screen.queryByText("first")).not.toBeInTheDocument();
   expect(screen.getByText("second")).toBeInTheDocument();
-  expect(screen.getByText("fourth")).toBeInTheDocument();
+  expect(screen.queryByText("fourth")).not.toBeInTheDocument();
   await test.receive({
     v: 1,
     type: "global-chat.deleted",
@@ -98,15 +98,22 @@ it("bounds the preview, removes moderated messages and pauses expiry without mar
   });
   expect(screen.queryByText("second")).not.toBeInTheDocument();
   const preview = screen.getByText("third");
-  act(() => vi.advanceTimersByTime(9000));
-  fireEvent.mouseOver(preview);
+  const reply = screen.getByRole("button", { name: /Global/ });
+  act(() => vi.advanceTimersByTime(3000));
+  fireEvent.mouseOver(reply);
   act(() => vi.advanceTimersByTime(15000));
   expect(preview).toBeInTheDocument();
-  fireEvent.mouseOut(preview);
+  fireEvent.mouseOut(reply);
   act(() => vi.advanceTimersByTime(3000));
   act(() => vi.advanceTimersByTime(500));
   expect(preview).not.toBeInTheDocument();
-  expect(useGlobalChatStore.getState().unread).toBeGreaterThan(0);
+  await deliver("still limited");
+  expect(screen.queryByText("still limited")).not.toBeInTheDocument();
+  expect(useGlobalChatStore.getState().unread).toBe(5);
+  act(() => vi.advanceTimersByTime(8500));
+  await deliver("resumed");
+  expect(screen.getByText("resumed")).toBeInTheDocument();
+  expect(screen.queryByText("fourth")).not.toBeInTheDocument();
 });
 
 it("discards previews on opt-out and focuses the selected channel only after a click", async () => {
@@ -152,6 +159,8 @@ it("discards previews on opt-out and focuses the selected channel only after a c
   await deliver("visible", "luvia");
   expect(document.body).toHaveFocus();
   fireEvent.click(screen.getByText("visible"));
+  expect(useWindowsStore.getState()["global-chat"].open).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: /Global/ }));
   expect(await screen.findByRole("textbox", { name: /luvia/i })).toHaveFocus();
   expect(screen.queryByText("visible")).not.toBeInTheDocument();
 });

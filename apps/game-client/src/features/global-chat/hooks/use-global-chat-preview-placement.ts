@@ -11,7 +11,7 @@ export const useGlobalChatPreviewPlacement = () => {
   const placement = useWindowsStore(
     useShallow((windows) =>
       resolveBottomRightPlacement(
-        { width: legacy ? 242 : 300, height: 200 },
+        { width: legacy ? 280 : 320, height: 84 },
         viewport,
         legacy,
         windows,
@@ -20,6 +20,7 @@ export const useGlobalChatPreviewPlacement = () => {
   );
 
   return {
+    pointerEvents: "none",
     position: "absolute",
     translate: "0 -100%",
     zIndex: 0,

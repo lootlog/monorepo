@@ -85,7 +85,7 @@
   "chat": {
     "globalPreview": {
       "label": "Podgląd wiadomości z Globala",
-      "description": "Gdy okno Globala jest zamknięte, nowe wiadomości pojawiają się na chwilę w rogu ekranu. Kliknij podgląd, żeby odpowiedzieć."
+      "description": "Gdy okno Globala jest zamknięte, nowe wiadomości pojawiają się na chwilę w rogu ekranu. Kliknij napis „Global”, żeby odpowiedzieć."
     },
     "preset": {
       "section": "Gotowe ustawienia",
