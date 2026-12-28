@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { beforeEach, expect, it, onTestFinished } from "vitest";
 import {
@@ -55,6 +56,8 @@ async function openRuns(
       fetch: async (input, init) => {
         const request = new Request(input, init);
         const { pathname } = new URL(request.url);
+
+        if (pathname.endsWith("/spot-visits")) return Response.json([]);
 
         if (pathname === "/maps/atlas")
           return Response.json([
@@ -228,6 +231,50 @@ it("shows who already runs a hero and joins that run without counting maps for a
       },
     ]),
   );
+});
+
+it("lets a teammate inspect maps checked by a departed runner separately from the remaining route", async () => {
+  const visitedAt = "2026-03-21T17:23:00Z";
+
+  const test = await openRuns(
+    createHeroRun({
+      startedAt: visitedAt,
+      lastActivityAt: visitedAt,
+      endedAt: visitedAt,
+      outcome: "INTERRUPTED",
+      members: [
+        {
+          member: createHeroSightingMember({
+            userId: "other",
+            memberId: 7,
+            displayName: "Kora",
+          }),
+          leftAt: visitedAt,
+        },
+      ],
+      maps: [
+        { mapId: 42, name: "Ithan", visitedAt: null, visitedById: null },
+        { mapId: 43, name: "Torneg", visitedAt, visitedById: 7 },
+      ],
+    }),
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: /Zoons/ }));
+  const checked = screen.getByRole("list", { name: "Sprawdzone mapy" });
+  expect(within(checked).getByText("Torneg")).toBeVisible();
+  expect(within(checked).getByText("Kora")).toBeVisible();
+  expect(within(checked).getByRole("time")).toHaveAttribute(
+    "datetime",
+    visitedAt,
+  );
+  expect(within(checked).queryByText("Ithan")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: /Do sprawdzenia/ }));
+  const pending = screen.getByRole("list", { name: "Mapy do sprawdzenia" });
+  expect(await within(pending).findByText("(50, 50)")).toBeVisible();
+  expect(within(pending).queryByText("Torneg")).toBeNull();
+  expect(within(pending).queryByRole("button")).toBeNull();
+  expect(test.posted).toEqual([]);
 });
 
 it("shows and refreshes the last visitor of a spawn without starting a search", async () => {

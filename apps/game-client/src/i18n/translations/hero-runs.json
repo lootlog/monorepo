@@ -45,6 +45,12 @@
   },
   "mapsAfterStart": "Trasa pojawi się po rozpoczęciu poszukiwań.",
   "map": {
+    "group": "Mapy z poszukiwań",
+    "visited": "Sprawdzone ({{count}})",
+    "remaining": "Do sprawdzenia ({{count}})",
+    "visitedList": "Sprawdzone mapy",
+    "remainingList": "Mapy do sprawdzenia",
+    "unknown": "Nieznany gracz",
     "checked": "Sprawdzona",
     "unchecked": "Do sprawdzenia"
   },

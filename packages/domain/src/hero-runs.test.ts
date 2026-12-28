@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { getHeroRunState, upsertNewestHeroRun } from "./hero-runs.js";
+import {
+  getHeroRunState,
+  getHeroRunVisits,
+  upsertNewestHeroRun,
+} from "./hero-runs.js";
 
 const at = (minute: number) =>
   new Date(Date.UTC(2026, 11, 22, 12, minute)).toISOString();
@@ -61,4 +65,20 @@ it("keeps the newest run when updates arrive out of order", () => {
   expect(
     upsertNewestHeroRun([latest], { ...base, id: 1, revision: 9 }),
   ).toEqual([latest]);
+});
+
+it("keeps checked maps in reverse visit order when a runner leaves or their identity is missing", () => {
+  const member = { memberId: 7, displayName: "Kora" };
+  const members = [{ member, leftAt: at(23) }];
+
+  const maps = [
+    { mapId: 1, name: "Las", visitedAt: at(21), visitedById: 7 },
+    { mapId: 2, name: "Gaj", visitedAt: null, visitedById: null },
+    { mapId: 3, name: "Grota", visitedAt: at(22), visitedById: 8 },
+  ];
+
+  expect(getHeroRunVisits({ members, maps })).toEqual([
+    { mapId: 3, name: "Grota", visitedAt: at(22), visitor: undefined },
+    { mapId: 1, name: "Las", visitedAt: at(21), visitor: member },
+  ]);
 });

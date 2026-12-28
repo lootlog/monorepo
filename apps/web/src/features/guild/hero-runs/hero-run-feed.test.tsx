@@ -1,5 +1,14 @@
 // @vitest-environment happy-dom
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   getGetHeroSpotVisitsQueryKey,
@@ -16,6 +25,10 @@ import {
   createTestAccessPolicy,
   createTestGateway,
 } from "@/lib/testing/gateway";
+import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
+import translations from "@/i18n/translations/hero-runs.json";
+import { initializeTestTranslations } from "@/lib/testing/i18n";
+import { HeroRunRow } from "./hero-run-row";
 import { HERO_RUN_FEED } from "./hero-run-feed";
 
 const run: HeroRunResponseDto = {
@@ -213,4 +226,64 @@ it("purges cached spawn visits under the guild alias when only location access i
 
   update(retained);
   expect(client.getQueryData(visits)).toBeUndefined();
+});
+
+it("keeps the maps checked by a departed runner accessible after an interruption", async () => {
+  await initializeTestTranslations({
+    "heroRuns.checked": translations.checked,
+    "heroRuns.left": translations.left,
+  });
+
+  const interrupted: HeroRunResponseDto = {
+    ...finished,
+    outcome: "INTERRUPTED",
+    scored: false,
+    maps: [
+      ...run.maps,
+      { mapId: 2, name: "Torneg", visitedAt: run.startedAt, visitedById: 1 },
+    ],
+    members: [
+      ...run.members.map((participant) => ({
+        ...participant,
+        leftAt: finished.endedAt,
+      })),
+      {
+        member: {
+          memberId: 2,
+          userId: "user-2",
+          displayName: "Kora",
+          avatarUrl: null,
+        },
+        leftAt: null,
+      },
+    ],
+  };
+
+  render(
+    <HeroRunRow
+      hero={run.hero}
+      world={run.world}
+      showWorld={false}
+      status="interrupted"
+      run={interrupted}
+      now={Date.parse(finished.endedAt ?? run.lastActivityAt)}
+    />,
+    { wrapper: await createMemberDirectoryTestWrapper([]) },
+  );
+  fireEvent.click(await screen.findByRole("button", { name: /Zoons/ }));
+
+  const checked = within(screen.getByRole("list", { name: /Sprawdzone/ }));
+
+  expect(checked.getByText("Torneg")).toBeTruthy();
+  expect(checked.getByText("smj")).toBeTruthy();
+  expect(checked.getByRole("time").getAttribute("datetime")).toBe(
+    run.startedAt,
+  );
+  expect(checked.queryByText("Ithan")).toBeNull();
+
+  const remaining = within(
+    screen.getByRole("list", { name: /Do sprawdzenia/ }),
+  );
+
+  expect(remaining.getByText("Ithan")).toBeTruthy();
 });

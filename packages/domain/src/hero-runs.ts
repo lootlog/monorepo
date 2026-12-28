@@ -134,3 +134,35 @@ export const getActiveHeroRunners = <
 
   return present.length > 0 ? present : [...run.members];
 };
+
+export const getHeroRunVisits = <
+  Member extends { readonly memberId: number },
+>(run: {
+  readonly members: readonly { readonly member: Member }[];
+  readonly maps: readonly {
+    readonly mapId: number;
+    readonly name: string;
+    readonly visitedAt: string | null;
+    readonly visitedById: number | null;
+  }[];
+}) => {
+  const members = new Map(
+    run.members.map(({ member }) => [member.memberId, member]),
+  );
+
+  return run.maps
+    .flatMap(({ mapId, name, visitedAt, visitedById }) =>
+      visitedAt === null
+        ? []
+        : [
+            {
+              mapId,
+              name,
+              visitedAt,
+              visitor:
+                visitedById === null ? undefined : members.get(visitedById),
+            },
+          ],
+    )
+    .sort((a, b) => Date.parse(b.visitedAt) - Date.parse(a.visitedAt));
+};

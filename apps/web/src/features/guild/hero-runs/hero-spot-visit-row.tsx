@@ -11,7 +11,7 @@ import { RelativeTime } from "@/components/common/relative-time";
 import { HeroRowDetails } from "@/features/guild/hero-sightings/hero-row-details";
 import { HeroSightingHero } from "@/features/guild/hero-sightings/hero-sighting-hero";
 import { HeroRunDetailsTrigger } from "./hero-run-details-trigger";
-import { HeroSpotVisitDetails } from "./hero-spot-visit-details";
+import { HeroVisitDetails } from "./hero-visit-details";
 import { HERO_RUN_ROW_CLASS } from "./hero-run-layout";
 
 export const HeroSpotVisitRow = ({
@@ -53,7 +53,7 @@ export const HeroSpotVisitRow = ({
             )}
           </div>
           <div className="col-start-2 col-end-4 min-w-0 xl:col-start-3 xl:col-end-6">
-            <HeroSpotVisitDetails visit={latest} />
+            <HeroVisitDetails visit={latest} />
           </div>
         </div>
         {others.length > 0 && (
@@ -64,7 +64,7 @@ export const HeroSpotVisitRow = ({
                   key={`${visit.mapId}:${visit.x}:${visit.y}`}
                   className="py-2"
                 >
-                  <HeroSpotVisitDetails visit={visit} />
+                  <HeroVisitDetails visit={visit} />
                 </li>
               ))}
             </ul>

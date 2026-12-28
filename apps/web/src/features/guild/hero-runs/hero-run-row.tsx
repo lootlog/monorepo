@@ -2,10 +2,10 @@ import { Collapsible } from "@lootlog/ui/components/collapsible";
 import { HeroRowDetails } from "@/features/guild/hero-sightings/hero-row-details";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
 import { getActiveHeroRunners } from "@lootlog/domain/hero-runs";
-import { HeroRunDetailsTrigger } from "./hero-run-details-trigger";
+import { HeroRunMapDetails } from "./hero-run-map-details";
 import { HeroRunProgress } from "./hero-run-progress";
 import { cn } from "cn";
-import { MapPin, Radar, Users } from "lucide-react";
+import { Radar, Users } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -46,11 +46,6 @@ export const HeroRunRow = ({
     tileClassName,
     textClassName,
   } = HERO_RUN_STATUS_APPEARANCE[status];
-
-  const unvisited =
-    status === "running" && run
-      ? run.maps.filter(({ visitedAt }) => visitedAt === null)
-      : [];
 
   const compact = run && status !== "running" && !sightedMap;
   const runners = run ? getActiveHeroRunners(run) : [];
@@ -113,12 +108,6 @@ export const HeroRunRow = ({
             {run && (
               <HeroRunProgress run={run} running={status === "running"} />
             )}
-            {unvisited.length > 0 && (
-              <HeroRunDetailsTrigger
-                label={t("heroRuns.left", { count: unvisited.length })}
-                heroName={hero.name}
-              />
-            )}
             {sightedMap && (
               <span className="flex min-w-0 items-start gap-1.5 text-signal-timer">
                 <Radar aria-hidden="true" className="size-4 shrink-0" />
@@ -160,22 +149,9 @@ export const HeroRunRow = ({
             )}
           </div>
         </div>
-        {unvisited.length > 0 && (
+        {run && run.maps.length > 0 && (
           <HeroRowDetails>
-            <ul className="grid gap-x-6 gap-y-1 text-xs leading-5 sm:grid-cols-2 xl:grid-cols-3">
-              {unvisited.map(({ mapId, name }) => (
-                <li
-                  key={mapId}
-                  className="flex items-start gap-1.5 wrap-anywhere"
-                >
-                  <MapPin
-                    aria-hidden
-                    className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
-                  />
-                  {name}
-                </li>
-              ))}
-            </ul>
+            <HeroRunMapDetails run={run} />
           </HeroRowDetails>
         )}
       </Collapsible>
