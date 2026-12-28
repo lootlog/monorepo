@@ -39,6 +39,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
   showIcon = false,
   size = "sm",
 }) => {
+  const compact = size === "sm";
   const { t } = useTranslation();
 
   const sortedNpcs = [...npcs].sort((left, right) =>
@@ -55,7 +56,12 @@ export const LootNpcs: FC<LootNpcsProps> = ({
 
   return (
     <span
-      className={cn("block min-w-0 text-balance text-sm leading-5", className)}
+      className={cn(
+        compact
+          ? "flex min-w-0 items-center gap-2"
+          : "block min-w-0 text-balance text-sm leading-5",
+        className,
+      )}
     >
       {showIcon && firstNpc?.icon && <NpcTile npc={firstNpc} />}
       {firstNpc && (
@@ -64,18 +70,26 @@ export const LootNpcs: FC<LootNpcsProps> = ({
             render={
               <span
                 data-slot="loot-npc-name"
+                title={compact ? firstNpc.name : undefined}
                 className={cn(
                   "min-w-0 cursor-context-menu text-foreground",
-                  size === "lg"
-                    ? "text-base font-semibold leading-tight wrap-anywhere"
-                    : WORKSPACE_LIST_TITLE_CLASS,
+                  compact
+                    ? cn("flex items-baseline", WORKSPACE_LIST_TITLE_CLASS)
+                    : "text-base font-semibold leading-tight wrap-anywhere",
                 )}
               />
             }
           >
-            {firstNpc.name}{" "}
+            <span className={compact ? "truncate" : undefined}>
+              {firstNpc.name}
+            </span>{" "}
             {firstNpc.lvl ? (
-              <span className="whitespace-nowrap text-xs font-normal text-muted-foreground">
+              <span
+                className={cn(
+                  "whitespace-nowrap text-xs font-normal text-muted-foreground",
+                  compact && "ml-1.5 shrink-0",
+                )}
+              >
                 {formatLevel(firstNpc.lvl, firstNpc.prof)}
               </span>
             ) : null}
@@ -98,7 +112,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
             })}
             onClick={() => typeFilter.toggle(type)}
             className={cn(
-              "relative ml-1 inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-md border border-transparent bg-(--npc-type)/10 px-1 align-middle text-[0.6875rem] font-medium leading-none focus-ring hover:bg-(--npc-type)/20 motion-safe:transition-colors aria-pressed:text-foreground",
+              "relative shrink-0 inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-md border border-transparent bg-(--npc-type)/10 px-1 align-middle text-[0.6875rem] font-medium leading-none focus-ring hover:bg-(--npc-type)/20 motion-safe:transition-colors aria-pressed:text-foreground",
               NPC_TYPE_PILL_CLASS,
             )}
             style={npcTypeColorStyle(type)}
@@ -114,7 +128,8 @@ export const LootNpcs: FC<LootNpcsProps> = ({
         ) : (
           <span
             className={cn(
-              "ml-2 inline-flex h-6 items-center rounded-md border px-2 align-middle text-xs font-medium",
+              compact ? "shrink-0" : "ml-2",
+              "inline-flex h-6 items-center rounded-md border px-2 align-middle text-xs font-medium",
               NPC_TYPE_BADGE_CLASS,
             )}
             style={npcTypeColorStyle(type)}
