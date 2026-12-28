@@ -19,7 +19,6 @@ type HeroRunItemProps = {
   row: ReturnType<typeof useHeroRunRows>["rows"][number];
   now: number;
   canRun: boolean;
-  catching: boolean | undefined;
   expanded: boolean;
   onToggle: () => void;
 };
@@ -28,7 +27,6 @@ export const HeroRunItem = ({
   row,
   now,
   canRun,
-  catching,
   expanded,
   onToggle,
 }: HeroRunItemProps) => {
@@ -83,17 +81,6 @@ export const HeroRunItem = ({
           />
         ) : null}
       </span>
-      {expanded && canRun && !mine && catching !== undefined ? (
-        <span className="ll:font-normal ll:text-muted-foreground">
-          {t(
-            !catching
-              ? "catchingDisabled"
-              : continuing
-                ? "continueHint"
-                : "automaticHint",
-          )}
-        </span>
-      ) : null}
       {sightedMap ? (
         <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1 ll:text-amber-300">
           <Radar aria-hidden="true" className="ll:size-3 ll:shrink-0" />

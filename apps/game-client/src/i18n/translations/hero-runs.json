@@ -45,9 +45,6 @@
     "showAll": "Pokaż wszystkie koordy ({{count}})",
     "showLess": "Pokaż mniej"
   },
-  "catchingDisabled": "Żeby dołączać automatycznie, wybierz tę organizację w Ustawieniach → Zakres zbierania.",
-  "continueHint": "Sprawdź wszystkie koordy na jednej mapie z listy „Do sprawdzenia”. Dołączysz automatycznie.",
-  "automaticHint": "Bez zapisu wystarczy sprawdzić wszystkie koordy na 2 różnych mapach w 5 min.",
   "map": {
     "group": "Mapy z poszukiwań",
     "visited": "Sprawdzone ({{count}})",
