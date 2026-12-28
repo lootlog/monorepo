@@ -1,3 +1,4 @@
+import { observeDecoration } from "./observe-decoration";
 import { cn } from "cn";
 
 const petals = [0, 72, 144, 216, 288];
@@ -11,6 +12,7 @@ export function SakuraSpinner({
 }) {
   return (
     <svg
+      ref={observeDecoration}
       viewBox="0 0 24 24"
       width="24"
       height="24"

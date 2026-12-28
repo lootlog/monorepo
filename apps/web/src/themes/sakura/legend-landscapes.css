@@ -140,7 +140,9 @@
     animation-delay: var(--landscape-delay);
   }
   :root[data-theme="sakura"]:is([data-scrolling], [data-decoration-paused])
-    [data-landscape]::after {
+    [data-landscape]::after,
+  :root[data-theme="sakura"]
+    [data-landscape][data-decoration-offscreen]::after {
     animation-play-state: paused;
   }
 }
@@ -331,6 +333,9 @@
       [data-decoration-paused]
     )
     [data-landscape]
+    .ember-sparks::after,
+  :root[data-theme="sakura"][data-garden-rain]
+    [data-landscape][data-decoration-offscreen]
     .ember-sparks::after {
     animation-play-state: paused;
   }

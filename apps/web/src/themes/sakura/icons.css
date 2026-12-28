@@ -135,6 +135,10 @@
       animation: sakura-breathe 950ms ease-in-out infinite;
     }
 
+    .sakura-spinner[data-decoration-offscreen] path {
+      animation-play-state: paused;
+    }
+
     .sakura-bloom {
       animation: sakura-open 150ms ease-out 100ms backwards;
     }
