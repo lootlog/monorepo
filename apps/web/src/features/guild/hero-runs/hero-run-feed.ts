@@ -32,6 +32,7 @@ export const HERO_RUN_FEED = {
           mapId: Schema.Finite,
           name: Schema.String,
           visitedAt: Schema.NullOr(DateTimeString),
+          visitedById: Schema.NullOr(Schema.Finite),
         }),
       ),
       members: Schema.Array(

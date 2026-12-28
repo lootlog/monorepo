@@ -33,6 +33,8 @@
     "stale": "Ostatnie poszukiwania"
   },
   "progress": "Mapy {{checked}}/{{total}}",
+  "checked": "Sprawdzone ({{count}})",
+  "unknownVisitor": "Nieznany gracz",
   "left": "Do sprawdzenia ({{count}})",
   "sighted": "Wykrywacz: {{map}}",
   "unscored": "Bez punktów",
