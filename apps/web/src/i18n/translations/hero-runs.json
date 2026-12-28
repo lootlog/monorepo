@@ -20,6 +20,7 @@
   },
   "groups": {
     "running": "Trwające poszukiwania",
+    "paused": "Do wznowienia",
     "recent": "Ostatnie wyniki",
     "waiting": "Do sprawdzenia"
   },

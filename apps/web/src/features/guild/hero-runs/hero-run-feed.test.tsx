@@ -28,6 +28,7 @@ import {
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import translations from "@/i18n/translations/hero-runs.json";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
+import { projectHeroRunBoard } from "./hero-run-board";
 import { HeroRunRow } from "./hero-run-row";
 import { HERO_RUN_FEED } from "./hero-run-feed";
 
@@ -259,6 +260,16 @@ it("keeps the maps checked by a departed runner accessible after an interruption
     ],
   };
 
+  const groups = projectHeroRunBoard({
+    userId: "user-2",
+    now: Date.parse(run.startedAt) + 2 * 86400000,
+    runs: [interrupted],
+    timers: [],
+    sightings: [],
+  });
+
+  expect(groups.paused?.map((row) => row.hero.key)).toEqual([run.hero.key]);
+
   render(
     <HeroRunRow
       hero={run.hero}
@@ -286,4 +297,40 @@ it("keeps the maps checked by a departed runner accessible after an interruption
   );
 
   expect(remaining.getByText("Ithan")).toBeTruthy();
+});
+
+it("removes a resumed search from history and ignores delayed updates after a later interruption", async () => {
+  const { result, gateway, responses } = mount();
+
+  const interrupted: HeroRunResponseDto = {
+    ...finished,
+    outcome: "INTERRUPTED",
+    scored: false,
+  };
+
+  responses.history = [interrupted];
+  responses.board = [interrupted];
+  await waitFor(() => expect(result.current.history).toEqual([interrupted]));
+
+  const deliver = (payload: HeroRunResponseDto) =>
+    act(() =>
+      gateway.deliver({
+        v: 1,
+        type: "hero-run.updated",
+        data: { organizationId: "one", payload },
+      }),
+    );
+
+  const resumed = { ...run, revision: 3 };
+  responses.history = [];
+  deliver(resumed);
+  await waitFor(() =>
+    expect(result.current).toEqual({ board: [resumed], history: [] }),
+  );
+  const stopped = { ...interrupted, revision: 4 };
+  responses.history = [stopped];
+  deliver(stopped);
+  await waitFor(() => expect(result.current.history).toEqual([stopped]));
+  deliver(resumed);
+  expect(result.current).toEqual({ board: [stopped], history: [stopped] });
 });

@@ -21678,7 +21678,7 @@ export const getGetAllHeroRunsUrl = (params: GetAllHeroRunsParams,) => {
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const getAllHeroRuns = async (params: GetAllHeroRunsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto[]> => {
@@ -21727,7 +21727,7 @@ export type GetAllHeroRunsQueryError = ErrorType<RequestValidationError | Reauth
 
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21741,7 +21741,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21755,7 +21755,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21763,7 +21763,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21779,7 +21779,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const prefetchGetAllHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21807,7 +21807,7 @@ export const invalidateGetAllHeroRuns = async (
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const useSetGetAllHeroRunsQueryData = () => {
@@ -21818,7 +21818,7 @@ export const useSetGetAllHeroRunsQueryData = () => {
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const useGetGetAllHeroRunsQueryData = () => {
@@ -21846,7 +21846,7 @@ export const getGetHeroRunsUrl = ({ guildId }: GetHeroRunsPathParameters,
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const getHeroRuns = async ({ guildId }: GetHeroRunsPathParameters,
@@ -21898,7 +21898,7 @@ export type GetHeroRunsQueryError = ErrorType<RequestValidationError | Reauthent
 
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21913,7 +21913,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21928,7 +21928,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21937,7 +21937,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21954,7 +21954,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const prefetchGetHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21984,7 +21984,7 @@ export const invalidateGetHeroRuns = async (
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const useSetGetHeroRunsQueryData = () => {
@@ -21996,7 +21996,7 @@ export const useSetGetHeroRunsQueryData = () => {
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const useGetGetHeroRunsQueryData = () => {
@@ -22017,8 +22017,8 @@ export const getStartHeroRunUrl = ({ guildId }: StartHeroRunPathParameters,) => 
 }
 
 /**
- * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
- * @summary Start or join a hero run
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.
+ * @summary Start, join or resume a hero run
  */
 export const startHeroRun = async ({ guildId }: StartHeroRunPathParameters,
     startHeroRunDto: StartHeroRunDto, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto> => {
@@ -22072,8 +22072,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartHeroRunMutationVariables = {pathParams: StartHeroRunPathParameters;data: BodyType<StartHeroRunDto>}
 
     /**
- * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
- * @summary Start or join a hero run
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.
+ * @summary Start, join or resume a hero run
  */
 export const useStartHeroRun = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startHeroRun>>, TError,StartHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}

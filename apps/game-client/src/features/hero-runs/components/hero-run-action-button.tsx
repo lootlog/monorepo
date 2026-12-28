@@ -5,27 +5,25 @@ import { getFixedT } from "@/i18n/translation";
 const t = getFixedT("heroRuns");
 
 type HeroRunActionButtonProps = {
-  mine: boolean;
-  running: boolean;
+  action: "finish" | "join" | "resume" | "start";
   isPending: boolean;
   onClick: () => void;
 };
 
 export const HeroRunActionButton = ({
-  mine,
-  running,
+  action,
   isPending,
   onClick,
 }: HeroRunActionButtonProps) => (
   <Button
     type="button"
-    variant={mine ? "quiet-destructive" : "outline"}
+    variant={action === "finish" ? "quiet-destructive" : "outline"}
     size="xs"
     className="ll:h-5 ll:shrink-0 ll:text-[11px]"
     disabled={isPending}
     onClick={onClick}
   >
-    {mine ? null : <Footprints aria-hidden="true" />}
-    {t(mine ? "actions.finish" : running ? "actions.join" : "actions.start")}
+    {action === "finish" ? null : <Footprints aria-hidden="true" />}
+    {t(`actions.${action}`)}
   </Button>
 );

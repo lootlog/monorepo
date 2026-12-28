@@ -31,7 +31,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       .annotate(OpenApi.Summary, "Get hero runs of every Organization")
       .annotate(
         OpenApi.Description,
-        "The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.",
+        "The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.",
       ),
     HttpApiEndpoint.get("getHeroRuns", "/guilds/:guildId/hero-runs", {
       params: HeroRunOrganizationPath,
@@ -42,7 +42,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       .annotate(OpenApi.Summary, "Get hero runs")
       .annotate(
         OpenApi.Description,
-        "The latest run of each hero from the last day.",
+        "The latest run per hero from the last day plus older unfinished searches with checked maps.",
       ),
     HttpApiEndpoint.get(
       "getHeroRunHistory",
@@ -113,10 +113,10 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       success: HeroRunResponse,
       error: httpErrors(400, 403, 404, 409),
     })
-      .annotate(OpenApi.Summary, "Start or join a hero run")
+      .annotate(OpenApi.Summary, "Start, join or resume a hero run")
       .annotate(
         OpenApi.Description,
-        "Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.",
+        "Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.",
       ),
     HttpApiEndpoint.post(
       "visitHeroRunMap",

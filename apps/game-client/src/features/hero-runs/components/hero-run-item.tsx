@@ -1,3 +1,4 @@
+import { isHeroRunResumable } from "@lootlog/domain/hero-runs";
 import { cn } from "cn";
 import { ChevronRight, Radar } from "lucide-react";
 import { ListRow } from "@/components/list-row";
@@ -31,8 +32,16 @@ export const HeroRunItem = ({
 }: HeroRunItemProps) => {
   const { guildId, world, hero, timer, state, mine, sightedMap } = row;
   const { start, leave, checkMap, isPending } = useHeroRunActions();
-  const running = state.kind === "running";
   const run = state.kind === "none" ? undefined : state.run;
+  const resumable = !!run && isHeroRunResumable(run);
+
+  const action = mine
+    ? "finish"
+    : state.kind === "running"
+      ? "join"
+      : resumable
+        ? "resume"
+        : "start";
 
   return (
     <ListRow
@@ -64,11 +73,10 @@ export const HeroRunItem = ({
         {timer ? <HeroRunTimer timer={timer} /> : null}
       </span>
       <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
-        <HeroRunStatus state={state} now={now} />
+        <HeroRunStatus state={state} now={now} resumable={resumable} />
         {canRun ? (
           <HeroRunActionButton
-            mine={mine}
-            running={running}
+            action={action}
             isPending={isPending}
             onClick={() =>
               mine && run ? leave(run) : start(guildId, world, hero.name)

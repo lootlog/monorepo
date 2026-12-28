@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { settleHeroRun } from "@lootlog/domain/hero-runs";
 import type { HeroRunResponse } from "#src/contracts/hero-runs/schemas";
@@ -25,9 +25,6 @@ export const heroRunScopeCondition = (scope: HeroRunScope) =>
     eq(heroRunTable.world, scope.world),
     eq(heroRunTable.heroKey, scope.heroKey),
   );
-
-export const openHeroRunCondition = (scope: HeroRunScope) =>
-  and(heroRunScopeCondition(scope), isNull(heroRunTable.endedAt));
 
 export const loadHeroRuns = Effect.fnUntraced(function* (
   database: QueryDatabase,
