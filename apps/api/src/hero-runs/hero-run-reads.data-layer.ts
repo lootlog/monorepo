@@ -14,6 +14,8 @@ import {
 import { Clock, Effect } from "effect";
 import { eventRankingPeriod } from "@lootlog/domain/event-ranking-period";
 import {
+  isHeroRunOnBoard,
+  HERO_RUN_BOARD_MS,
   HERO_RUN_HISTORY_LIMIT,
   HERO_RUN_IDLE_MS,
 } from "@lootlog/domain/hero-runs";
@@ -38,8 +40,6 @@ import type {
 import { selectAccessibleGuildRoles } from "#src/members/member-access-query";
 import { loadHeroRuns } from "./hero-run-query.js";
 
-const BOARD_RETENTION_MS = 24 * 60 * 60 * 1000;
-
 type Database = typeof ApiDatabase.Service;
 
 const readBoard = Effect.fnUntraced(function* (
@@ -50,7 +50,7 @@ const readBoard = Effect.fnUntraced(function* (
   if (guildIds.length === 0) return [];
   const now = yield* Clock.currentTimeMillis;
 
-  const latest = yield* database
+  const latest = database
     .selectDistinctOn([heroRunTable.guildId, heroRunTable.heroKey], {
       id: heroRunTable.id,
     })
@@ -59,18 +59,30 @@ const readBoard = Effect.fnUntraced(function* (
       and(
         inArray(heroRunTable.guildId, [...guildIds]),
         eq(heroRunTable.world, world),
-        or(
-          isNull(heroRunTable.endedAt),
-          gte(heroRunTable.endedAt, new Date(now - BOARD_RETENTION_MS)),
-        ),
       ),
     )
     .orderBy(heroRunTable.guildId, heroRunTable.heroKey, desc(heroRunTable.id));
 
-  return yield* loadHeroRuns(
+  const visible = yield* database
+    .select({ id: heroRunTable.id })
+    .from(heroRunTable)
+    .where(
+      and(
+        inArray(heroRunTable.id, latest),
+        or(
+          isNull(heroRunTable.endedAt),
+          gte(heroRunTable.endedAt, new Date(now - HERO_RUN_BOARD_MS)),
+          eq(heroRunTable.outcome, HeroRunOutcome.INTERRUPTED),
+        ),
+      ),
+    );
+
+  const runs = yield* loadHeroRuns(
     database,
-    latest.map(({ id }) => id),
+    visible.map(({ id }) => id),
   );
+
+  return runs.filter((run) => isHeroRunOnBoard(run, now));
 });
 
 export const makeHeroRunReads = (database: Database) => {

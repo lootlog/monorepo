@@ -8,9 +8,11 @@ import {
   guildTable,
   memberTable,
 } from "#src/database/drizzle/organization.schema";
+import { timerTable } from "#src/database/drizzle/timer.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";
+import { buildTimerKey } from "#src/timers/timer-key";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
@@ -218,7 +220,7 @@ it("keeps a run open until its last runner leaves, also by starting another hero
   expect(history).toMatchObject({ id: started.id, scored: false });
 });
 
-it("treats an abandoned run as interrupted and lets the next one start fresh", async () => {
+it("starts fresh after an abandoned run with no checked maps", async () => {
   const { access, boundary, reads, writes } = await setup();
 
   const abandoned = await boundary.run(writes.start(access(1), run));
@@ -241,6 +243,143 @@ it("treats an abandoned run as interrupted and lets the next one start fresh", a
   const next = await boundary.run(writes.start(access(2), run));
   expect(next.id).not.toBe(abandoned.id);
   expect(next.members).toHaveLength(1);
+});
+
+const pausePartialRun = async (
+  reason: "last runner leaves" | "idle timeout",
+) => {
+  const fixtures = await setup();
+  const { access, boundary, writes } = fixtures;
+  const started = await boundary.run(writes.start(access(1), run));
+  await boundary.run(writes.visit(access(1), started.id, 1));
+  minutesLater(1);
+
+  if (reason === "last runner leaves")
+    await boundary.run(writes.finish(access(1), started.id, "INTERRUPTED"));
+  else minutesLater(15);
+
+  return { ...fixtures, started };
+};
+
+it.each(["last runner leaves", "idle timeout"] as const)(
+  "resumes the remaining maps with a different runner after %s",
+  async (interruption) => {
+    const { access, boundary, reads, writes, started } =
+      await pausePartialRun(interruption);
+
+    minutesLater(25 * 60);
+    expect(
+      await boundary.run(reads.getGuildRuns(access(2), world)),
+    ).toMatchObject([
+      {
+        id: started.id,
+        outcome: "INTERRUPTED",
+        maps: [{ visitedById: 1 }, { visitedAt: null }],
+      },
+    ]);
+
+    const resumed = await boundary.run(writes.start(access(2), run));
+    expect(resumed).toMatchObject({
+      id: started.id,
+      endedAt: null,
+      outcome: null,
+      members: [
+        { member: { memberId: 1 }, leftAt: expect.any(String) },
+        { member: { memberId: 2 }, leftAt: null },
+      ],
+    });
+    expect(await boundary.run(reads.getHistory(access(2), world))).toEqual([]);
+
+    const completed = await boundary.run(
+      writes.visit(access(2), resumed.id, 2),
+    );
+
+    expect(completed).toMatchObject({
+      outcome: "EMPTY",
+      maps: [
+        { mapId: 1, visitedById: 1, visitedAt: started.startedAt },
+        { mapId: 2, visitedById: 2 },
+      ],
+    });
+  },
+);
+
+it("keeps both runners on the same lap when they resume together", async () => {
+  const { access, boundary, writes, reads, started } =
+    await pausePartialRun("last runner leaves");
+
+  minutesLater(2);
+
+  const resumed = await Promise.all(
+    [1, 2].map((id) => boundary.run(writes.start(access(id), run))),
+  );
+
+  expect(resumed.map((result) => result.id)).toEqual([started.id, started.id]);
+  expect(
+    await boundary.run(reads.getGuildRuns(access(1), world)),
+  ).toMatchObject([
+    {
+      id: started.id,
+      members: [
+        { member: { memberId: 1 }, leftAt: null },
+        { member: { memberId: 2 }, leftAt: null },
+      ],
+      maps: [{ visitedById: 1 }, { visitedAt: null }],
+    },
+  ]);
+});
+
+it("starts from zero after a kill ends a paused search", async () => {
+  const { access, boundary, database, reads, writes, started } =
+    await pausePartialRun("last runner leaves");
+
+  minutesLater(2);
+  await boundary.run(
+    closeKilledHeroRun(database, {
+      ...run,
+      guildId: "a",
+      killedAt: new Date(),
+    }),
+  );
+  expect(
+    await boundary.run(reads.getGuildRuns(access(2), world)),
+  ).toMatchObject([{ id: started.id, outcome: "KILLED" }]);
+  const next = await boundary.run(writes.start(access(2), run));
+  expect(next.id).not.toBe(started.id);
+  expect(countVisitedMaps(next)).toBe(0);
+});
+
+it("resets on a new timer and never resurfaces an older pause after the latest run ages out", async () => {
+  const { access, boundary, database, reads, writes, started } =
+    await pausePartialRun("last runner leaves");
+
+  minutesLater(2);
+  await boundary.run(
+    database.insert(timerTable).values({
+      guildId: "a",
+      world,
+      timerKey: buildTimerKey(1, run.heroName),
+      npcId: 1,
+      npc: { id: 1, name: run.heroName, lvl: 25, type: "HERO" },
+      createdById: 1,
+      minSpawnTime: new Date(startedAt + 180_000),
+      maxSpawnTime: new Date(startedAt + 240_000),
+      updatedAt: new Date(),
+    }),
+  );
+
+  minutesLater(3);
+  const next = await boundary.run(writes.start(access(2), run));
+  expect(next.id).not.toBe(started.id);
+  expect(countVisitedMaps(next)).toBe(0);
+
+  await boundary.run(writes.finish(access(2), next.id, "FOUND"));
+  minutesLater(25 * 60);
+  expect(await boundary.run(reads.getGuildRuns(access(1), world))).toEqual([]);
+  expect(await boundary.run(reads.getHistory(access(1), world))).toMatchObject([
+    { id: next.id, outcome: "FOUND" },
+    { id: started.id, outcome: "INTERRUPTED" },
+  ]);
 });
 
 it("ends the run when the hero is killed", async () => {

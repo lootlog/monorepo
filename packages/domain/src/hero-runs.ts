@@ -11,6 +11,8 @@ export const HERO_RUN_LATE_FIND_MS = 5 * 60_000;
 
 export const HERO_RUN_HISTORY_LIMIT = 50;
 
+export const HERO_RUN_BOARD_MS = 24 * 60 * 60_000;
+
 type TimedRun = {
   readonly lastActivityAt: string;
   readonly endedAt: string | null;
@@ -38,9 +40,12 @@ export const settleHeroRun = <Run extends FinishedRun>(
       }
     : run;
 
-export const countVisitedMaps = (run: {
+type RunProgress = {
   readonly maps: readonly { readonly visitedAt: string | null }[];
-}): number => run.maps.filter(({ visitedAt }) => visitedAt !== null).length;
+};
+
+export const countVisitedMaps = (run: RunProgress): number =>
+  run.maps.filter(({ visitedAt }) => visitedAt !== null).length;
 
 type RunIdentity = {
   readonly id: number;
@@ -166,3 +171,17 @@ export const getHeroRunVisits = <
     )
     .sort((a, b) => Date.parse(b.visitedAt) - Date.parse(a.visitedAt));
 };
+
+export const isHeroRunResumable = (
+  run: Pick<FinishedRun, "outcome"> & RunProgress,
+): boolean => {
+  if (run.outcome !== HeroRunOutcome.INTERRUPTED) return false;
+  const checked = countVisitedMaps(run);
+
+  return checked > 0 && checked < run.maps.length;
+};
+
+export const isHeroRunOnBoard = (run: FinishedRun & RunProgress, now: number) =>
+  run.endedAt === null ||
+  Date.parse(run.endedAt) >= now - HERO_RUN_BOARD_MS ||
+  isHeroRunResumable(run);

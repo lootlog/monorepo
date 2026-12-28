@@ -105,6 +105,17 @@ async function openRuns(
           posted.push({ path: pathname, body: await request.json() });
           current = { ...current, revision: current.revision + 1 };
 
+          if (pathname.endsWith("/hero-runs")) {
+            const joining = createHeroRun();
+            current = {
+              ...current,
+              members: [...current.members, ...joining.members],
+              outcome: null,
+              endedAt: null,
+              lastActivityAt: joining.lastActivityAt,
+            };
+          }
+
           if (pathname.endsWith("/visits"))
             current = {
               ...current,
@@ -220,7 +231,7 @@ it("shows who already runs a hero and joins that run without counting maps for a
     }),
   );
 
-  expect(await screen.findByText("smj szuka · mapy 0/2")).toBeVisible();
+  expect(await screen.findByText("Mapy 0/2 · smj szuka")).toBeVisible();
   standAt(50, 50);
   fireEvent.click(await screen.findByRole("button", { name: "Dołącz" }));
   await waitFor(() =>
@@ -233,7 +244,7 @@ it("shows who already runs a hero and joins that run without counting maps for a
   );
 });
 
-it("lets a teammate inspect maps checked by a departed runner separately from the remaining route", async () => {
+it("lets a teammate resume an interrupted search and check the remaining maps on the same run", async () => {
   const visitedAt = "2026-03-21T17:23:00Z";
 
   const test = await openRuns(
@@ -275,6 +286,22 @@ it("lets a teammate inspect maps checked by a departed runner separately from th
   expect(within(pending).queryByText("Torneg")).toBeNull();
   expect(within(pending).queryByRole("button")).toBeNull();
   expect(test.posted).toEqual([]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Wznów" }));
+  expect(
+    await screen.findByRole("button", { name: "Przestań szukać" }),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "Sprawdzone (1)" })).toBeEnabled();
+  expect(
+    screen.getByRole("button", { name: /Oznacz mapę „Ithan”/ }),
+  ).toBeEnabled();
+  standAt(50, 50);
+  await waitFor(() =>
+    expect(test.posted.at(-1)).toEqual({
+      path: "/guilds/guild-1/hero-runs/1/visits",
+      body: { mapId: 42 },
+    }),
+  );
 });
 
 it("shows and refreshes the last visitor of a spawn without starting a search", async () => {

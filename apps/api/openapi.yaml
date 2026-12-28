@@ -2706,7 +2706,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+      description: The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
       summary: Get hero runs of every Organization
   /guilds/{guildId}/hero-runs:
     get:
@@ -2773,7 +2773,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest run of each hero from the last day.
+      description: The latest run per hero from the last day plus older unfinished searches with checked maps.
       summary: Get hero runs
     post:
       tags:
@@ -2838,8 +2838,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
-      summary: Start or join a hero run
+      description: Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.
+      summary: Start, join or resume a hero run
       requestBody:
         content:
           application/json:

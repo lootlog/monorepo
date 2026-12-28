@@ -7,16 +7,18 @@
     "pickHeroes": "Wybierz herosów",
     "start": "Szukam",
     "join": "Dołącz",
+    "resume": "Wznów",
     "finish": "Przestań szukać",
     "checkMap": "Oznacz mapę „{{map}}” jako sprawdzoną"
   },
   "status": {
     "none": "Nikt nie szuka",
-    "running_one": "{{names}} szuka · mapy {{checked}}/{{total}}",
-    "running_few": "{{names}} szukają · mapy {{checked}}/{{total}}",
-    "running_many": "{{names}} szukają · mapy {{checked}}/{{total}}",
-    "running_other": "{{names}} szukają · mapy {{checked}}/{{total}}",
+    "running_one": "Mapy {{checked}}/{{total}} · {{names}} szuka",
+    "running_few": "Mapy {{checked}}/{{total}} · {{names}} szukają",
+    "running_many": "Mapy {{checked}}/{{total}} · {{names}} szukają",
+    "running_other": "Mapy {{checked}}/{{total}} · {{names}} szukają",
     "empty": "Nie znaleziono · {{ago}} · {{names}}",
+    "paused": "Sprawdzone mapy {{checked}}/{{total}} · {{ago}}",
     "interrupted": "Przerwano · mapy {{checked}}/{{total}} · {{ago}} · {{names}}",
     "found": "Znaleziono · {{ago}} · {{names}}",
     "stale": "Ostatnie poszukiwania · {{ago}}"

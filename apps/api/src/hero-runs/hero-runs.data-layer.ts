@@ -1,4 +1,6 @@
-import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { timerTable } from "#src/database/drizzle/timer.schema";
+import { heroTimerCondition } from "#src/timers/timer-query";
+import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect } from "effect";
 import {
@@ -38,7 +40,6 @@ import {
   heroRunScopeCondition,
   type HeroRunScope,
   loadHeroRuns,
-  openHeroRunCondition,
 } from "./hero-run-query.js";
 
 type Database = typeof ApiDatabase.Service;
@@ -182,31 +183,95 @@ const leaveOtherRuns = Effect.fnUntraced(function* (
   return ids;
 });
 
-const lockOpenRun = Effect.fnUntraced(function* (
-  transaction: Transaction,
+const lockLatestRun = Effect.fnUntraced(function* (
+  transaction: Pick<Database, "select">,
   scope: HeroRunScope,
 ) {
   const [run] = yield* transaction
     .select()
     .from(heroRunTable)
-    .where(openHeroRunCondition(scope))
+    .where(heroRunScopeCondition(scope))
+    .orderBy(desc(heroRunTable.id))
     .limit(1)
     .for("update");
 
   return run;
 });
 
+const hasNewRespawn = Effect.fnUntraced(function* (
+  transaction: Transaction,
+  run: HeroRun,
+) {
+  const [timer] = yield* transaction
+    .select({ id: timerTable.npcId })
+    .from(timerTable)
+    .where(
+      and(
+        eq(timerTable.guildId, run.guildId),
+        eq(timerTable.world, run.world),
+        isNull(timerTable.deletedAt),
+        gt(timerTable.updatedAt, run.lastActivityAt),
+        heroTimerCondition(),
+        eq(
+          timerTable.timerKey,
+          sql`${timerTable.npcId}::text || ':' || ${run.heroKey}`,
+        ),
+      ),
+    )
+    .limit(1);
+
+  return timer !== undefined;
+});
+
+const resumeRun = Effect.fnUntraced(function* (
+  transaction: Transaction,
+  run: HeroRun,
+) {
+  const [visit] = yield* transaction
+    .select({ id: heroRunVisitTable.mapId })
+    .from(heroRunVisitTable)
+    .where(eq(heroRunVisitTable.runId, run.id))
+    .limit(1);
+
+  if (!visit) return false;
+
+  yield* transaction
+    .update(heroRunMemberTable)
+    .set({ leftAt: run.endedAt ?? run.lastActivityAt })
+    .where(
+      and(
+        eq(heroRunMemberTable.runId, run.id),
+        isNull(heroRunMemberTable.leftAt),
+      ),
+    );
+
+  return true;
+});
+
 const openRun = Effect.fnUntraced(function* (
   transaction: Transaction,
   scope: HeroRunScope,
+  access: HeroSightingsGuildAccess,
   hero: Pick<HeroRun, "heroName" | "heroLvl" | "maps">,
   now: Date,
 ) {
-  const current = yield* lockOpenRun(transaction, scope);
+  const current = yield* lockLatestRun(transaction, scope);
 
-  if (current && isOpen(current, now)) return current.id;
+  if (
+    current &&
+    (current.endedAt === null || current.outcome === HeroRunOutcome.INTERRUPTED)
+  ) {
+    if (!canRead(guildReader(access), { hero: { lvl: current.heroLvl } }))
+      return yield* notFound();
 
-  if (current) yield* interruptIdleRun(transaction, current, now);
+    if (!(yield* hasNewRespawn(transaction, current))) {
+      if (isOpen(current, now) || (yield* resumeRun(transaction, current)))
+        return current.id;
+    }
+
+    if (current.endedAt === null)
+      yield* interruptIdleRun(transaction, current, now);
+  }
 
   const [inserted] = yield* transaction
     .insert(heroRunTable)
@@ -221,9 +286,9 @@ const openRun = Effect.fnUntraced(function* (
     .returning({ id: heroRunTable.id });
 
   if (inserted) return inserted.id;
-  const concurrent = yield* lockOpenRun(transaction, scope);
+  const concurrent = yield* lockLatestRun(transaction, scope);
 
-  if (!concurrent) return yield* ended();
+  if (!concurrent || concurrent.endedAt !== null) return yield* ended();
 
   return concurrent.id;
 });
@@ -391,6 +456,7 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
             world: payload.world,
             heroKey: getHeroSightingKey(payload.heroName),
           },
+          access,
           { heroName: payload.heroName, heroLvl: lvl, maps },
           now,
         );
@@ -404,7 +470,13 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
           });
         yield* transaction
           .update(heroRunTable)
-          .set({ lastActivityAt: now, updatedAt: now, ...nextRevision() })
+          .set({
+            endedAt: null,
+            outcome: null,
+            lastActivityAt: now,
+            updatedAt: now,
+            ...nextRevision(),
+          })
           .where(eq(heroRunTable.id, runId));
 
         return {
@@ -508,7 +580,7 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
 };
 
 export const closeKilledHeroRun = Effect.fnUntraced(function* (
-  transaction: Pick<Database, "update">,
+  transaction: Pick<Database, "select" | "update">,
   options: {
     readonly guildId: string;
     readonly world: string;
@@ -516,6 +588,18 @@ export const closeKilledHeroRun = Effect.fnUntraced(function* (
     readonly killedAt: Date;
   },
 ) {
+  const current = yield* lockLatestRun(transaction, {
+    guildId: options.guildId,
+    world: options.world,
+    heroKey: getHeroSightingKey(options.heroName),
+  });
+
+  if (
+    !current ||
+    (current.endedAt !== null && current.outcome !== HeroRunOutcome.INTERRUPTED)
+  )
+    return [];
+
   const closed = yield* transaction
     .update(heroRunTable)
     .set({
@@ -524,13 +608,7 @@ export const closeKilledHeroRun = Effect.fnUntraced(function* (
       updatedAt: options.killedAt,
       ...nextRevision(),
     })
-    .where(
-      openHeroRunCondition({
-        guildId: options.guildId,
-        world: options.world,
-        heroKey: getHeroSightingKey(options.heroName),
-      }),
-    )
+    .where(eq(heroRunTable.id, current.id))
     .returning({ id: heroRunTable.id });
 
   return closed.map(({ id }) => id);

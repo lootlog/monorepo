@@ -32,7 +32,37 @@ export const writeHeroRunToCache = (
 
   upsertGuildRecord(queryClient, paths.board, run, upsertNewestHeroRun);
 
-  if (run.endedAt === null) return;
+  if (run.endedAt === null) {
+    for (const guildId of organizationIds) {
+      const queryKey = getGetHeroRunHistoryQueryKey(
+        { guildId },
+        { world: run.world },
+      );
+
+      const state = queryClient.getQueryState<HeroRunResponseDto[]>(queryKey);
+      const history = state?.data;
+
+      const reopened = history?.some(
+        (item) => item.id === run.id && item.revision < run.revision,
+      );
+
+      if (!reopened && state?.fetchStatus !== "fetching") continue;
+      const query = { queryKey, exact: true };
+
+      if (state?.fetchStatus === "fetching")
+        void queryClient.cancelQueries(query);
+
+      if (reopened && history)
+        queryClient.setQueryData(
+          queryKey,
+          history.filter((item) => item.id !== run.id),
+        );
+
+      void queryClient.invalidateQueries(query);
+    }
+
+    return;
+  }
 
   void queryClient.invalidateQueries({
     predicate: (query) => isWorldQuery(query, paths.finished, run.world),
