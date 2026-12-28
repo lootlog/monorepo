@@ -11,16 +11,24 @@
   background-repeat: no-repeat;
   display: none;
 }
-:root[data-theme="sakura"]
-  [data-slot="sidebar-navigation"]
-  [data-slot="scroll-area-viewport"]
-  > div:has(> .garden-navigation) {
-  min-height: 100%;
-  padding-bottom: 0;
+[data-slot="sidebar-navigation"]
+  > [data-slot="scroll-area"]:has(+ .garden-navigation) {
+  flex: 0 1 auto;
 }
 .garden-navigation {
-  flex: 1 0 7rem;
+  flex: 1 0 min(7rem, 19dvh);
   container-type: size;
+}
+.garden-fox-trigger {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  left: 50%;
+  bottom: min(46cqh, 91cqw);
+  translate: -50% 50%;
+  width: min(64cqw, 88cqh);
+  height: min(70cqw, 90cqh);
+  border-radius: 50%;
 }
 .garden-navigation .garden-art {
   display: block;
@@ -41,6 +49,9 @@
   );
 }
 @container (height < 17rem) {
+  .garden-fox-trigger {
+    bottom: 50%;
+  }
   .garden-navigation .garden-art {
     width: min(100cqw, 134cqh);
     height: auto;

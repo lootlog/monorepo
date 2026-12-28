@@ -1,4 +1,4 @@
-import { type Guardian, paintGuardian } from "./guardian";
+import { type Guardian, type GuardianAction, paintGuardian } from "./guardian";
 import { paintValley } from "./valley";
 import { paintPond } from "./pond";
 import { paintRain } from "./rain";
@@ -8,7 +8,9 @@ import { windAt } from "./weather";
 
 export type Scene = {
   guardian?: Guardian;
-  rest?: number;
+  rest: number;
+  action: GuardianAction;
+  actionTime: number;
   time: number;
   idle: number;
   drift: number;
@@ -296,13 +298,17 @@ function hangingLantern(c: Brush, w: number, h: number, t: number) {
 
 function watchPetal(
   c: Brush,
-  { time: t, settings, drift, rest = 0 }: Scene,
+  { time: t, settings, drift, rest, action, actionTime }: Scene,
   rare: boolean,
   guardian: Guardian,
 ) {
   const sleep = rest > 0.25;
-  const visit = (t % 47) / 9;
-  const friend = rare && visit < 1 && !sleep;
+  const visit = action === "firefly" ? (actionTime % 9) / 9 : (t % 47) / 9;
+
+  const friend =
+    (action === "firefly" || (action === "auto" && rare)) &&
+    visit < 1 &&
+    !sleep;
 
   if (friend) {
     const x = 355 + 105 * (2 * visit - 1) ** 2 + 15 * sin(t * 2);
@@ -313,7 +319,10 @@ function watchPetal(
   }
 
   const phase = (t % 16) / 7;
-  const follows = phase < 1 && !friend && !sleep && settings.petals > 0;
+
+  const follows =
+    action === "auto" && phase < 1 && !friend && !sleep && settings.petals > 0;
+
   const arc = sin(phase * PI);
 
   const tracking = friend
@@ -330,6 +339,8 @@ function watchPetal(
     tracking,
     windAt(t).gust(1.3, 4.7),
     settings.intensity / 100,
+    action,
+    actionTime,
   );
 
   if (follows) {
