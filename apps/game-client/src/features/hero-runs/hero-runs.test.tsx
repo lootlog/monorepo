@@ -13,6 +13,7 @@ import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
   type HeroRunResponseDto,
+  type StartHeroRunDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { Capability } from "@lootlog/schema/permissions";
@@ -32,7 +33,7 @@ import {
   setTestRuntimeGame,
 } from "@/test/test-runtime-window";
 import { HeroRuns } from "./hero-runs";
-import { useHeroRunsStore } from "./hero-runs.store";
+import { addPickedHero, useHeroRunsStore } from "./hero-runs.store";
 
 const zoons = { key: "zoons", name: "Zoons", lvl: 230 };
 
@@ -55,14 +56,20 @@ beforeEach(() => {
 });
 
 async function openRuns(
-  run: HeroRunResponseDto,
+  run: HeroRunResponseDto | null,
   otherRuns: readonly HeroRunResponseDto[] = [],
+  catalogMaps = run?.maps ?? createHeroRun().maps,
 ) {
   const test = createRealtimeTest();
   test.setSessionDiscordId("discord");
   const posted: { path: string; body: unknown }[] = [];
   const reported: number[] = [];
-  let current = run;
+  let current = run ?? createHeroRun({ members: [] });
+
+  const runs = () =>
+    run || posted.length ? [...otherRuns, current] : otherRuns;
+
+  const guilds = [current.guildId, ...otherRuns.map(({ guildId }) => guildId)];
 
   const restore = configureApiClients({
     main: {
@@ -98,7 +105,7 @@ async function openRuns(
 
         if (pathname === "/maps/world")
           return Response.json(
-            current.maps.map(({ mapId, name }) => ({
+            catalogMaps.map(({ mapId, name }) => ({
               mapId,
               name,
               file: name + ".png",
@@ -121,16 +128,18 @@ async function openRuns(
           );
 
         if (request.method === "POST") {
-          posted.push({ path: pathname, body: await request.json() });
+          const body = await request.json();
+          posted.push({ path: pathname, body });
           current = { ...current, revision: current.revision + 1 };
 
           if (pathname.endsWith("/hero-runs")) {
             const joining = createHeroRun();
+            const { detection }: StartHeroRunDto = body;
             current = {
               ...current,
               members: [...current.members, ...joining.members],
               maps: current.maps.map((map) =>
-                [42, 43].includes(map.mapId)
+                detection?.mapIds.includes(map.mapId)
                   ? { ...map, visitedAt: joining.startedAt, visitedById: 1 }
                   : map,
               ),
@@ -153,7 +162,7 @@ async function openRuns(
           return Response.json(current);
         }
 
-        return Response.json([...otherRuns, current]);
+        return Response.json(runs());
       },
     },
   });
@@ -173,21 +182,18 @@ async function openRuns(
   );
   test.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [run, ...otherRuns].map(({ guildId }) => createTestGuild(guildId, guildId)),
+    guilds.map((guildId) => createTestGuild(guildId, guildId)),
   );
   test.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
     guildsOrder: [],
     hiddenGuildIds: [],
   });
-  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [
-    ...otherRuns,
-    run,
-  ]);
+  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), runs());
   useWindowsStore.getState().setOpen("hero-runs", true);
   standAt(5, 5);
   render(<HeroRuns />, { wrapper: test.wrapper });
   test.open();
-  await test.join([run.guildId, ...otherRuns.map(({ guildId }) => guildId)]);
+  await test.join(guilds);
 
   return { ...test, posted, reported, refreshConfig };
 }
@@ -276,7 +282,7 @@ it("draws the unvisited spawn on the game map before joining and clears it on si
     return context.getImageData(100, 100, 32, 32).data.some(Boolean);
   };
 
-  const test = await openRuns(createHeroRun({ members: [] }), [
+  const test = await openRuns(null, [
     createHeroRun({ id: 2, guildId: "guild-2" }),
   ]);
 
@@ -286,12 +292,34 @@ it("draws the unvisited spawn on the game map before joining and clears it on si
   expect(test.posted).toEqual([]);
 });
 
-it("ignores repeat checks of the same map and pairs more than five minutes apart", async () => {
+it("keeps a map unchecked when its spawn coordinates are missing from the catalog", async () => {
+  const run = createHeroRun();
+  const test = await openRuns(run, [], run.maps.slice(1));
+
+  const toggle = await screen.findByRole("button", { name: /Zoons/ });
+  await act(async () => {
+    fireEvent.click(toggle);
+  });
+  const pending = screen.getByRole("list", { name: "Mapy do sprawdzenia" });
+  expect(await within(pending).findByText("(50, 50)")).toBeVisible();
+  expect(test.posted).toEqual([]);
+  expect(within(pending).getByText("Ithan")).toBeVisible();
+});
+
+it("joins an active search only on the remaining map, even after farming two checked ones", async () => {
+  const visitedAt = new Date().toISOString();
+
   const test = await openRuns(
     createHeroRun({
+      maps: [
+        { mapId: 42, name: "Ithan", visitedAt, visitedById: 7 },
+        { mapId: 43, name: "Torneg", visitedAt, visitedById: 7 },
+        { mapId: 44, name: "Las", visitedAt: null, visitedById: null },
+      ],
       members: [
         {
           member: createHeroSightingMember({
+            memberId: 7,
             userId: "other",
             displayName: "smj",
           }),
@@ -301,8 +329,53 @@ it("ignores repeat checks of the same map and pairs more than five minutes apart
     }),
   );
 
-  expect(await screen.findByText("Mapy 0/2 · smj szuka")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Dołącz" })).toBeNull();
+  expect(await screen.findByText("Mapy 2/3 · smj szuka")).toBeVisible();
+  await waitFor(() => expect(test.reported).toEqual([42]));
+  standAt(50, 50);
+  await waitFor(() => expect(test.reported).toHaveLength(2));
+  standAt(5, 5, 43);
+  await waitFor(() => expect(test.reported).toHaveLength(3));
+  standAt(50, 50, 43);
+  await waitFor(() => expect(test.reported).toEqual([42, 42, 43, 43]));
+  standAt(5, 5, 44);
+  await waitFor(() => expect(test.reported).toHaveLength(5));
+  expect(test.posted).toEqual([]);
+  standAt(50, 50, 44);
+  await waitFor(() =>
+    expect(test.posted).toMatchObject([
+      { body: { detection: { mapIds: [44] } } },
+    ]),
+  );
+});
+
+it("starts a new route after two complete maps even if another hero was picked between them", async () => {
+  const test = await openRuns(null);
+
+  await waitFor(() => expect(test.reported).toEqual([42]));
+  standAt(50, 50);
+  await waitFor(() => expect(test.reported).toHaveLength(2));
+  standAt(5, 5, 43);
+  await waitFor(() => expect(test.reported).toEqual([42, 42, 43]));
+  act(() => addPickedHero({ key: "braciszek", name: "Braciszek", lvl: 215 }));
+  expect(test.posted).toEqual([]);
+  standAt(50, 50, 43);
+  await waitFor(() =>
+    expect(test.posted).toEqual([
+      {
+        path: "/guilds/guild-1/hero-runs",
+        body: {
+          world: "luvia",
+          heroName: "Zoons",
+          detection: { mapIds: [42, 43], accountId: "1", characterId: "1" },
+        },
+      },
+    ]),
+  );
+});
+
+it("ignores repeat checks of the same map and pairs more than five minutes apart", async () => {
+  const test = await openRuns(null);
+
   onTestFinished(() => {
     vi.useRealTimers();
   });
@@ -328,7 +401,7 @@ it("ignores repeat checks of the same map and pairs more than five minutes apart
   expect(test.posted).toEqual([]);
 });
 
-it("resumes a teammate's interrupted search after two complete maps and keeps earlier checks", async () => {
+it("resumes a teammate's interrupted search after one complete map and keeps earlier checks", async () => {
   const visitedAt = "2026-03-21T17:23:00Z";
 
   const test = await openRuns(
@@ -375,11 +448,6 @@ it("resumes a teammate's interrupted search after two complete maps and keeps ea
 
   await waitFor(() => expect(test.reported).toEqual([42]));
   standAt(50, 50);
-  await waitFor(() => expect(test.reported).toEqual([42, 42]));
-  standAt(5, 5, 43);
-  await waitFor(() => expect(test.reported).toEqual([42, 42, 43]));
-  expect(test.posted).toEqual([]);
-  standAt(50, 50, 43);
   expect(
     await screen.findByRole("button", { name: "Przestań szukać" }),
   ).toBeVisible();
@@ -389,15 +457,17 @@ it("resumes a teammate's interrupted search after two complete maps and keeps ea
       body: {
         world: "luvia",
         heroName: "Zoons",
-        detection: { mapIds: [42, 43], accountId: "1", characterId: "1" },
+        detection: { mapIds: [42], accountId: "1", characterId: "1" },
       },
     },
   ]);
-  fireEvent.click(screen.getByRole("button", { name: "Sprawdzone (3)" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Sprawdzone (2)" }));
+  });
   const resumed = screen.getByRole("list", { name: "Sprawdzone mapy" });
   expect(within(resumed).getByText("Kora")).toBeVisible();
   expect(within(resumed).getByText("Ithan")).toBeVisible();
-  expect(within(resumed).getByText("Torneg")).toBeVisible();
+  expect(within(resumed).queryByText("Torneg")).toBeNull();
 });
 
 it("shows and refreshes the last visitor of a spawn without starting a search", async () => {

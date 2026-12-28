@@ -3,8 +3,6 @@ import { catalogSpots, useHeroCatalog } from "./use-hero-catalog";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
 import type { SpawnSpot } from "../spot-check";
 
-const NO_SPOTS: readonly SpawnSpot[] = [];
-
 export const useHeroRunSpots = (
   run: HeroRunResponseDto | undefined,
   mapId: number | undefined,
@@ -16,11 +14,10 @@ export const useHeroRunSpots = (
 
   if (!heroName) return undefined;
 
-  const spots =
+  return (
     (observed && observed.mapId === mapId
       ? catalogSpots(observed, heroName)
       : undefined) ??
-    (area && catalogSpots(area, heroName));
-
-  return spots ?? (catalog.isSuccess ? NO_SPOTS : undefined);
+    (area && catalogSpots(area, heroName))
+  );
 };

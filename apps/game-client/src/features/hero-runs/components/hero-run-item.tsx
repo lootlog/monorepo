@@ -1,4 +1,4 @@
-import { isHeroRunResumable } from "@lootlog/domain/hero-runs";
+import { getContinuableRun } from "../hero-run-maps";
 import { cn } from "cn";
 import { ChevronRight, Radar } from "lucide-react";
 import { ListRow } from "@/components/list-row";
@@ -35,7 +35,8 @@ export const HeroRunItem = ({
   const { leave, checkMap, isPending } = useHeroRunActions();
   const run = state.kind === "none" ? undefined : state.run;
   const ownRun = canRun && mine ? run : undefined;
-  const resumable = !!run && isHeroRunResumable(run);
+  const continuing = getContinuableRun(state);
+  const resumable = !!continuing && state.kind !== "running";
 
   return (
     <ListRow
@@ -83,7 +84,13 @@ export const HeroRunItem = ({
       </span>
       {expanded && canRun && !mine && catching !== undefined ? (
         <span className="ll:font-normal ll:text-muted-foreground">
-          {t(catching ? "automaticHint" : "catchingDisabled")}
+          {t(
+            !catching
+              ? "catchingDisabled"
+              : continuing
+                ? "continueHint"
+                : "automaticHint",
+          )}
         </span>
       ) : null}
       {sightedMap ? (

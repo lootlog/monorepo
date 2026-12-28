@@ -4,12 +4,13 @@ import {
   getHeroSightingKey,
   isSightedHeroTimer,
 } from "@lootlog/domain/hero-sightings";
-import { HERO_RUN_REPEAT_MS } from "@lootlog/domain/hero-runs";
+import { getHeroRunState, HERO_RUN_REPEAT_MS } from "@lootlog/domain/hero-runs";
 import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
 import { isSignedOut } from "@/lib/auth-client";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
+import { getContinuableRun } from "../hero-run-maps";
 import { useHeroRunsStore } from "../hero-runs.store";
 import { dropSeenSpots, type SpawnSpot } from "../spot-check";
 import { useHeroRunActions } from "./use-hero-run-actions";
@@ -33,6 +34,49 @@ const matchesFirstMap = (
 
 type Nearby = ReturnType<typeof usePassiveHeroSpots>;
 
+const searchMap = (
+  runs: readonly HeroRunResponseDto[],
+  timers: ReturnType<typeof useLoadedTimers>,
+  {
+    guildId,
+    world,
+    mapId,
+    key,
+    now,
+  }: {
+    guildId: string;
+    world: string;
+    mapId: number;
+    key: string;
+    now: number;
+  },
+) => {
+  const timer = timers?.find(
+    (item) =>
+      !item.deletedAt &&
+      isSightedHeroTimer(item, { guildId, world, hero: { key } }),
+  );
+
+  const run = runs.find(
+    (item) =>
+      item.guildId === guildId && item.world === world && item.hero.key === key,
+  );
+
+  const state = getHeroRunState(run, timer, now);
+
+  const continuing = getContinuableRun(state);
+
+  const mode = !continuing
+    ? "start"
+    : continuing.maps.some(
+          (map) => map.mapId === mapId && map.visitedAt === null,
+        )
+      ? "continue"
+      : "skip";
+
+  return { timer, state, mode } as const;
+};
+
 export function useAutomaticHeroSearch(
   { guildId, world, mapId, enabled, ready, spawns }: Nearby,
   runs: readonly HeroRunResponseDto[],
@@ -43,6 +87,7 @@ export function useAutomaticHeroSearch(
   const timers = useLoadedTimers(world ?? "");
   const { start } = useHeroRunActions();
   const first = useRef(new Map<string, Observation>());
+  const remaining = useRef(new Map<string, readonly SpawnSpot[]>());
   const sending = useRef(false);
   const [markers, setMarkers] = useState<readonly SpawnSpot[]>([]);
   const watching = enabled && loaded && !active && heroes.length > 0;
@@ -51,7 +96,21 @@ export function useAutomaticHeroSearch(
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- discard movement evidence when the game tracking scope changes
   useEffect(() => {
     first.current.clear();
-  }, [guildId, world, heroes, watching]);
+  }, [guildId, world, watching]);
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keep the current map's observed spots across changes to other hero picks
+  useEffect(() => {
+    remaining.current.clear();
+  }, [guildId, world, watching, mapId, spawns, ready]);
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- forget only the evidence for heroes removed from tracking
+  useEffect(() => {
+    const picked = new Set(heroes.map(({ key }) => key));
+
+    for (const observations of [first.current, remaining.current])
+      for (const key of observations.keys())
+        if (!picked.has(key)) observations.delete(key);
+  }, [heroes]);
 
   const complete = useEffectEvent((heroName: string) => {
     const game = useGameStore.getState().game;
@@ -76,35 +135,37 @@ export function useAutomaticHeroSearch(
       return;
     const key = getHeroSightingKey(heroName);
 
-    const timer = timers?.find(
-      (item) =>
-        !item.deletedAt &&
-        isSightedHeroTimer(item, { guildId, world, hero: { key } }),
-    );
-
     const now = Date.now();
 
-    if (timer && Date.parse(timer.minSpawnTime) > now) return;
+    const { timer, state, mode } = searchMap(runs, timers, {
+      guildId,
+      world,
+      mapId,
+      key,
+      now,
+    });
 
-    const run = runs.find(
-      (item) =>
-        item.guildId === guildId &&
-        item.world === world &&
-        item.hero.key === key,
-    );
-
-    if (
-      run?.endedAt &&
-      run.outcome !== "INTERRUPTED" &&
-      now - Date.parse(run.endedAt) < HERO_RUN_REPEAT_MS
-    )
+    if (mode === "skip" || (timer && Date.parse(timer.minSpawnTime) > now))
       return;
-    const previous = first.current.get(key);
+    const mapIds = [mapId];
 
-    if (!matchesFirstMap(previous, mapId, now, timer?.updatedAt)) {
-      first.current.set(key, { mapId, at: now });
+    if (mode === "start") {
+      if (
+        state.kind !== "none" &&
+        state.run.endedAt &&
+        now - Date.parse(state.run.endedAt) < HERO_RUN_REPEAT_MS
+      )
+        return;
 
-      return;
+      const previous = first.current.get(key);
+
+      if (!matchesFirstMap(previous, mapId, now, timer?.updatedAt)) {
+        first.current.set(key, { mapId, at: now });
+
+        return;
+      }
+
+      mapIds.unshift(previous.mapId);
     }
 
     sending.current = true;
@@ -112,7 +173,7 @@ export function useAutomaticHeroSearch(
     void start(guildId, world, heroName, {
       accountId,
       characterId,
-      mapIds: [previous.mapId, mapId],
+      mapIds,
     })
       .catch(() => undefined)
       .finally(() => {
@@ -122,16 +183,23 @@ export function useAutomaticHeroSearch(
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observe the character moving past the selected heroes' spawn points on this map
   useEffect(() => {
-    if (!watching || !mapId || !spawns || !ready) return;
+    if (!watching || !guildId || !world || !mapId || !spawns || !ready) return;
     const pending = new Map<string, readonly SpawnSpot[]>();
 
+    const progress = remaining.current;
+
     for (const { kind, name, pos } of spawns) {
+      if (kind !== "HERO") continue;
+      const key = getHeroSightingKey(name);
+      const unseen = progress.get(key) ?? pos;
+
       if (
-        kind === "HERO" &&
-        pos.length &&
-        heroes.some((hero) => hero.key === getHeroSightingKey(name))
+        unseen.length &&
+        heroes.some((hero) => hero.key === key) &&
+        searchMap(runs, timers, { guildId, world, mapId, key, now: Date.now() })
+          .mode !== "skip"
       )
-        pending.set(name, pos);
+        pending.set(name, unseen);
     }
 
     if (!pending.size) return;
@@ -155,6 +223,7 @@ export function useAutomaticHeroSearch(
         const left = dropSeenSpots(spots, game.hero, game.map.visibility);
 
         if (left === spots) continue;
+        progress.set(getHeroSightingKey(name), left);
         changed = true;
 
         if (left.length) pending.set(name, left);
@@ -177,5 +246,5 @@ export function useAutomaticHeroSearch(
       unsubscribe();
       setMarkers([]);
     };
-  }, [watching, mapId, world, spawns, ready, heroes, guildId]);
+  }, [watching, mapId, world, spawns, ready, heroes, guildId, runs, timers]);
 }

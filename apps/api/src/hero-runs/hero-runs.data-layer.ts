@@ -85,7 +85,7 @@ const findHeroMaps = Effect.fnUntraced(function* (
       ({ name, kind }) => name === heroName && kind === "HERO",
     );
 
-    return spawn
+    return spawn?.pos.length
       ? [{ lvl: spawn.lvl, map: { mapId: data.mapId, name: data.name } }]
       : [];
   });
@@ -152,6 +152,7 @@ const leaveOtherRuns = Effect.fnUntraced(function* (
   transaction: Transaction,
   options: {
     readonly guildId: string;
+    readonly world: string;
     readonly memberId: number;
     readonly except: number;
     readonly now: Date;
@@ -167,6 +168,7 @@ const leaveOtherRuns = Effect.fnUntraced(function* (
     .where(
       and(
         eq(heroRunTable.guildId, options.guildId),
+        eq(heroRunTable.world, options.world),
         isNull(heroRunTable.endedAt),
         ne(heroRunTable.id, options.except),
         eq(heroRunMemberTable.memberId, options.memberId),
@@ -224,7 +226,7 @@ const hasNewRespawn = Effect.fnUntraced(function* (
   return timer !== undefined;
 });
 
-const resumeRun = Effect.fnUntraced(function* (
+const hasVisits = Effect.fnUntraced(function* (
   transaction: Transaction,
   run: HeroRun,
 ) {
@@ -234,9 +236,11 @@ const resumeRun = Effect.fnUntraced(function* (
     .where(eq(heroRunVisitTable.runId, run.id))
     .limit(1);
 
-  if (!visit) return false;
+  return !!visit;
+});
 
-  yield* transaction
+const closeInactiveMemberships = (transaction: Transaction, run: HeroRun) =>
+  transaction
     .update(heroRunMemberTable)
     .set({ leftAt: run.endedAt ?? run.lastActivityAt })
     .where(
@@ -245,9 +249,6 @@ const resumeRun = Effect.fnUntraced(function* (
         isNull(heroRunMemberTable.leftAt),
       ),
     );
-
-  return true;
-});
 
 const isRecentCompletion = (run: HeroRun, now: Date) =>
   run.endedAt !== null &&
@@ -261,9 +262,9 @@ const openRun = Effect.fnUntraced(function* (
   access: HeroSightingsGuildAccess,
   hero: Pick<HeroRun, "heroName" | "heroLvl" | "maps">,
   now: Date,
-  automatic: boolean,
+  detection: StartHeroRunRequest["detection"],
 ) {
-  if (automatic)
+  if (detection)
     yield* transaction.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext(${`hero-run:${scope.guildId}:${scope.world}:${scope.heroKey}`}))`,
     );
@@ -271,7 +272,7 @@ const openRun = Effect.fnUntraced(function* (
   const current = yield* lockLatestRun(transaction, scope);
 
   const recentCompletion =
-    automatic && current && isRecentCompletion(current, now);
+    detection && current && isRecentCompletion(current, now);
 
   if (
     current &&
@@ -286,7 +287,7 @@ const openRun = Effect.fnUntraced(function* (
       if (
         recentCompletion ||
         isOpen(current, now) ||
-        (yield* resumeRun(transaction, current))
+        (yield* hasVisits(transaction, current))
       )
         return current;
     }
@@ -294,6 +295,11 @@ const openRun = Effect.fnUntraced(function* (
     if (current.endedAt === null)
       yield* interruptIdleRun(transaction, current, now);
   }
+
+  if (detection && new Set(detection.mapIds).size !== 2)
+    return yield* new InvalidRequestError({
+      code: "HERO_RUN_TWO_MAPS_REQUIRED",
+    });
 
   const [inserted] = yield* transaction
     .insert(heroRunTable)
@@ -383,7 +389,7 @@ const validateRunMaps = (run: HeroRun, mapIds: readonly number[]) =>
     ? Effect.void
     : Effect.fail(new InvalidRequestError({ code: "HERO_RUN_OTHER_MAP" }));
 
-const recordVisits = Effect.fnUntraced(function* (
+const insertVisits = Effect.fnUntraced(function* (
   transaction: Transaction,
   run: HeroRun,
   visit: {
@@ -405,18 +411,29 @@ const recordVisits = Effect.fnUntraced(function* (
     .onConflictDoNothing()
     .returning({ mapId: heroRunVisitTable.mapId });
 
-  if (inserted.length > 0)
-    yield* transaction
-      .update(heroRunMemberTable)
-      .set({
-        visitedMaps: sql`${heroRunMemberTable.visitedMaps} + ${inserted.length}`,
-      })
-      .where(
-        and(
-          eq(heroRunMemberTable.runId, run.id),
-          eq(heroRunMemberTable.memberId, visit.memberId),
-        ),
-      );
+  return inserted.length;
+});
+
+const applyVisits = Effect.fnUntraced(function* (
+  transaction: Transaction,
+  run: HeroRun,
+  visit: {
+    readonly memberId: number;
+    readonly at: Date;
+    readonly count: number;
+  },
+) {
+  yield* transaction
+    .update(heroRunMemberTable)
+    .set({
+      visitedMaps: sql`${heroRunMemberTable.visitedMaps} + ${visit.count}`,
+    })
+    .where(
+      and(
+        eq(heroRunMemberTable.runId, run.id),
+        eq(heroRunMemberTable.memberId, visit.memberId),
+      ),
+    );
 
   const visited = yield* transaction.$count(
     heroRunVisitTable,
@@ -499,16 +516,28 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
           access,
           { heroName: payload.heroName, heroLvl: lvl, maps },
           now,
-          Boolean(detection),
+          detection,
         );
 
         const runId = run.id;
+        let count = 0;
 
         if (detection) {
           yield* validateRunMaps(run, detection.mapIds);
 
           if (isRecentCompletion(run, now)) return { runId, left: [] };
+
+          count = yield* insertVisits(transaction, run, {
+            mapIds: detection.mapIds,
+            memberId,
+            at: now,
+          });
+
+          if (!count) return { runId, left: [] };
         }
+
+        if (!isOpen(run, now))
+          yield* closeInactiveMemberships(transaction, run);
 
         yield* transaction
           .insert(heroRunMemberTable)
@@ -519,8 +548,8 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
           });
 
         if (detection)
-          yield* recordVisits(transaction, run, {
-            mapIds: detection.mapIds,
+          yield* applyVisits(transaction, run, {
+            count,
             memberId,
             at: now,
           });
@@ -540,6 +569,7 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
           runId,
           left: yield* leaveOtherRuns(transaction, {
             guildId,
+            world: payload.world,
             memberId,
             except: runId,
             now,
@@ -566,11 +596,14 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
 
         if (!isOpen(run, now)) return yield* ended();
 
-        yield* recordVisits(transaction, run, {
+        const visit = { memberId: access.member.id, at: now };
+
+        const count = yield* insertVisits(transaction, run, {
+          ...visit,
           mapIds: [mapId],
-          memberId: access.member.id,
-          at: now,
         });
+
+        if (count) yield* applyVisits(transaction, run, { ...visit, count });
       }),
     );
 
