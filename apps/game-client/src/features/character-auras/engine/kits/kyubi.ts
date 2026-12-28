@@ -144,9 +144,10 @@ function foxfire(b: Brush, x: number, y: number, phase: number, alpha: number) {
   }
 }
 
-export const kyubi: AuraKit = {
+export const kyubi = {
   burst: { length: 3.5, release: REVEAL },
-  pieces(b, place, front, burst) {
+  springStiffness: [14, 21, 28, 38, 48, 42, 32, 24, 17],
+  pieces(b, place, front, burst, offsets) {
     const { bounds } = place.silhouette;
     const x = place.feetX;
     const y = place.feetY - 5;
@@ -175,8 +176,14 @@ export const kyubi: AuraKit = {
         const reach = 26 + open * 8 + Math.cos(wave) * 2;
         const height = y - top - 4 + open * 24;
         const glow = Math.max(0, 1 - Math.abs(burst - REVEAL - delay) * 12);
-        const dx = Math.sin(angle) * reach + b.lag.x * 0.28;
-        const dy = -Math.cos(angle) * height - Math.sin(wave * 1.4) * 2;
+        const offset = offsets?.[i + 4];
+        const lagX = offset ? 8 * Math.tanh(offset.x / 16) : 0;
+        const lagY = offset ? 10 * Math.tanh(offset.y / 17) : 0;
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        const dx = sin * reach + lagX;
+        const dy = -cos * height - Math.sin(wave * 1.4) * 2 + lagY;
+        const bend = lagX * cos + lagY * sin;
         const spark = (b.time * 0.92 + (i + 4) * 0.35) % 1;
         plot(
           b.lit(),
@@ -191,7 +198,7 @@ export const kyubi: AuraKit = {
           y - 5,
           dx,
           dy,
-          Math.sin(wave) * 8 + i * 2.2,
+          Math.sin(wave) * 8 + i * 2.2 + bend * 0.5,
           4.4 + open,
           glow,
         );
@@ -224,7 +231,7 @@ export const kyubi: AuraKit = {
     if (front && reveal > 0)
       drawMask(b, x, maskY + (1 - reveal) * 5, reveal * b.intensity);
   },
-};
+} satisfies AuraKit;
 
 export function drawTipKyubi({ b, L, T, W, a }: TipFrame) {
   drawMask(b, L + W / 2, T - 10, a);

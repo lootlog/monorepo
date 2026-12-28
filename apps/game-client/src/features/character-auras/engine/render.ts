@@ -16,7 +16,7 @@ import {
   type EmitterSpec,
   type SpawnFrame,
 } from "./particles";
-import { Spring } from "./physics";
+import { Spring, TrailingSprings } from "./physics";
 import {
   bindLightPixels,
   jagged,
@@ -198,6 +198,7 @@ export class Aura {
   private realm = 0;
   private shifted = Infinity;
   private spring: Spring | null = null;
+  private kitSprings?: TrailingSprings;
   private lastCenter: { x: number; y: number } | null = null;
   private motion = { vx: 0, vy: 0 };
   private lastPrint: { x: number; y: number; side: number } | null = null;
@@ -325,6 +326,7 @@ export class Aura {
     this.rgb = colorsOf(this.preset);
     this.bolts = [];
     this.dragon = null;
+    this.kitSprings = undefined;
     this.burst = -1;
     this.trail = [];
     this.frozenAt = null;
@@ -422,8 +424,17 @@ export class Aura {
 
     this.headTarget = head;
 
-    if (!this.spring || teleported) this.spring = new Spring(head.x, head.y);
+    if (!this.spring) this.spring = new Spring(head.x, head.y);
+    else if (teleported) this.spring.snap(head.x, head.y);
     else this.spring.step(head.x, head.y, TICK);
+
+    const stiffness = this.preset.kit && KITS[this.preset.kit].springStiffness;
+
+    if (stiffness && place.ground) {
+      this.kitSprings ??= new TrailingSprings(stiffness);
+      this.kitSprings.step(frame.feet, TICK, teleported);
+    }
+
     frame.motion = this.motion;
     frame.ground = place.ground;
     frame.wind = this.preset.wind ?? 0;
@@ -750,7 +761,14 @@ export class Aura {
 
     if (fx.includes("power-flame") && front) drawPowerStreaks(b, place, burst);
 
-    if (this.preset.kit) KITS[this.preset.kit].pieces(b, place, front, burst);
+    if (this.preset.kit)
+      KITS[this.preset.kit].pieces(
+        b,
+        place,
+        front,
+        burst,
+        this.kitSprings?.offsets,
+      );
 
     if (fx.includes("clockwork") && !front) {
       const clock = this.frozenAt ?? this.time;
