@@ -19,10 +19,16 @@
   padding-bottom: 0;
 }
 .garden-navigation {
-  flex: 1 0 0;
+  flex: 1 0 7rem;
   container-type: size;
 }
 .garden-navigation .garden-art {
+  display: block;
+  --landscape: url("./fox.webp");
+  &[data-guardian] {
+    --landscape: url("./glen.webp");
+  }
+  background-image: var(--landscape);
   inset: auto 0 0;
   height: 200cqw;
   bottom: min(0px, calc((100cqh - 200cqw) * 0.46));
@@ -34,44 +40,14 @@
     #0009
   );
 }
-@container (7rem <= height < 17rem) {
+@container (height < 17rem) {
   .garden-navigation .garden-art {
-    display: block;
-    height: auto;
-    aspect-ratio: 3/2;
-    bottom: min(0px, calc((100cqh - 66.667cqw) * 0.23));
-    --landscape: url("./rest.webp");
-    background-image: var(--landscape);
-    mask-image: linear-gradient(
-      transparent max(0px, calc((66.667cqw - 100cqh) * 0.77)),
-      black max(34%, calc((66.667cqw - 100cqh) * 0.77 + 24px)),
-      black 92%,
-      #0009
-    );
-  }
-}
-@container (height >= 17rem) {
-  .garden-navigation .garden-art {
-    display: block;
-    --landscape: url("./fox.webp");
-    &[data-guardian] {
-      --landscape: url("./glen.webp");
-    }
-    background-image: var(--landscape);
-  }
-}
-@container (9rem <= height < 17rem) {
-  .garden-navigation[data-view="immersive"] .garden-art {
     width: min(100cqw, 134cqh);
     height: auto;
     left: 50%;
     transform: translateX(-50%);
     aspect-ratio: 1/2;
     bottom: calc(50cqh - min(91cqw, 121.94cqh));
-    --landscape: url("./fox.webp");
-    &[data-guardian] {
-      --landscape: url("./glen.webp");
-    }
     mask-image:
       linear-gradient(
         transparent calc(54.5% - 50cqh),

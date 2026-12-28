@@ -20,6 +20,7 @@ import {
   caller,
   forbiddenGuildId,
   makeHttpBoundaryFixture,
+  platformAdminId,
   world,
 } from "./http-boundary-fixtures.js";
 
@@ -40,6 +41,37 @@ describe("API RPC boundary", () => {
   beforeEach(fixture.reset);
 
   afterAll(fixture.close);
+
+  it("closes Wrapped to platform administrators when the operator switches it off", async () => {
+    const setWrapped = (enabled: boolean) =>
+      callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
+        client.setPlatformFeature({
+          operatorUserId: platformAdminId,
+          operatorName: "Operator",
+          change: { feature: "wrapped", enabled },
+        }),
+      );
+
+    const admin = {
+      headers: {
+        "x-auth-user-id": platformAdminId,
+        "x-auth-discord-id": "admin-discord",
+      },
+    };
+
+    const features = async () =>
+      (await request("/users/@me/features", admin)).json();
+
+    const title = () => request("/users/@me/wrapped/2026/title", admin);
+
+    await setWrapped(true);
+    expect(await features()).toEqual({ features: ["wrapped"] });
+    expect(await (await title()).json()).toEqual({ title: null });
+
+    await setWrapped(false);
+    expect(await features()).toEqual({ features: [] });
+    expect((await title()).status).toBe(404);
+  });
 
   it("serves member reads through the HTTP access policy of the acting member", async () => {
     const created = await request(

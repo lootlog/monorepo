@@ -199,7 +199,7 @@ export function animateGarden(
 
     if (!ctx) return;
 
-    if (slot === "navigation" && !wide) updateGuardian(time, idle);
+    if (slot === "navigation") updateGuardian(time, idle);
 
     paintGarden(ctx, {
       time,

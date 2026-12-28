@@ -16885,7 +16885,7 @@ export const getGetUserFeaturesUrl = () => {
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const getUserFeatures = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeaturesResponseDto> => {
@@ -16934,7 +16934,7 @@ export type GetUserFeaturesQueryError = ErrorType<RequestValidationError | Reaut
 
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16948,7 +16948,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16962,7 +16962,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16970,7 +16970,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16986,7 +16986,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const prefetchGetUserFeaturesQuery = async <TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -17014,7 +17014,7 @@ export const invalidateGetUserFeatures = async (
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const useSetGetUserFeaturesQueryData = () => {
@@ -17025,7 +17025,7 @@ export const useSetGetUserFeaturesQueryData = () => {
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const useGetGetUserFeaturesQueryData = () => {

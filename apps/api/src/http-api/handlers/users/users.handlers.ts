@@ -79,12 +79,12 @@ const getCurrentUserLimits = Effect.fn("getCurrentUserLimits")(function* () {
 
 const getCurrentUserFeatures = Effect.fn("getCurrentUserFeatures")(
   function* () {
-    const current = yield* identity;
+    yield* identity;
     const features = yield* PlatformFeaturesData;
 
     return {
       features: yield* Effect.mapError(
-        features.availableTo(current.userId),
+        features.enabled,
         (cause) => new AccountOrganizationOperationError({ cause }),
       ),
     };
