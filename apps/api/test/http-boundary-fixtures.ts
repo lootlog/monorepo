@@ -83,6 +83,7 @@ export const makeHttpBoundaryFixture = () => {
     nack: () => Effect.void,
   };
 
+  const tokenRequests: { userId: string; discordId: string }[] = [];
   let authServiceAnswer: (() => IdpTokenAnswer) | null = null;
 
   const authRpcBoundary = HttpRouter.toWebHandler(
@@ -90,10 +91,13 @@ export const makeHttpBoundaryFixture = () => {
       serviceRpcRoutes({
         group: AuthRpcGroup,
         handlers: AuthRpcGroup.toLayer({
-          getIdpToken: () =>
-            authServiceAnswer
+          getIdpToken: (identity) => {
+            tokenRequests.push(identity);
+
+            return authServiceAnswer
               ? authServiceAnswer()
-              : Effect.fail(new RpcUnavailableError()),
+              : Effect.fail(new RpcUnavailableError());
+          },
           listPlatformRoleHolders: ({ role }) =>
             Effect.succeed({
               userIds: role === "admin" ? [platformAdminId] : [],
@@ -260,6 +264,7 @@ export const makeHttpBoundaryFixture = () => {
   };
 
   const reset = async () => {
+    tokenRequests.length = 0;
     publishedMessages.length = 0;
     authServiceAnswer = null;
     await redisRuntime.runPromise(
@@ -344,6 +349,7 @@ export const makeHttpBoundaryFixture = () => {
 
   return {
     publishedMessages,
+    tokenRequests,
     answerAuthService,
     callRpc,
     callOperatorRpc,

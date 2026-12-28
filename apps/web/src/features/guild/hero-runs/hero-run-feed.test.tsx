@@ -16,11 +16,13 @@ import {
   useGetHeroRuns,
   type HeroRunResponseDto,
   type WorldMapSnapshot,
+  type TimerResponseDto,
+  type HeroSpotVisitDto,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { configureApiClients } from "@lootlog/client/transport";
 import { createElement, type PropsWithChildren } from "react";
-import { afterEach, expect, it, onTestFinished } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useGuildRecordSocket } from "@/hooks/utils/use-guild-record-socket";
 import {
   createTestAccessPolicy,
@@ -31,6 +33,11 @@ import translations from "@/i18n/translations/hero-runs.json";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { projectHeroRunBoard } from "./hero-run-board";
 import { HeroRunRow } from "./hero-run-row";
+import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
+import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { storeGuildWorld } from "@/hooks/context/use-guild-world";
+import { HeroRunsNow } from "./hero-runs-now";
+import { HeroSpotVisits } from "./hero-spot-visits";
 import { HERO_RUN_FEED } from "./hero-run-feed";
 
 const run: HeroRunResponseDto = {
@@ -67,7 +74,47 @@ const finished: HeroRunResponseDto = {
   scored: true,
 };
 
+const visit: HeroSpotVisitDto = {
+  heroName: run.hero.name,
+  heroLvl: run.hero.lvl,
+  world: run.world,
+  mapId: 1,
+  mapName: "Ithan",
+  x: 5,
+  y: 8,
+  visitedAt: run.startedAt,
+  member: {
+    memberId: 1,
+    userId: "user-1",
+    displayName: "smj",
+    avatarUrl: null,
+  },
+};
+
 afterEach(cleanup);
+
+const timer: TimerResponseDto = {
+  guildId: run.guildId,
+  world: run.world,
+  npcId: 1,
+  timerKey: "zoons",
+  wasReset: false,
+  updatedAt: "2026-12-21T09:00:00.000Z",
+  minSpawnTime: "2026-12-21T12:00:00.000Z",
+  maxSpawnTime: "2026-12-21T14:00:00.000Z",
+  npc: {
+    id: 1,
+    templateId: null,
+    name: "Zoons",
+    prof: "w",
+    location: "Ithan",
+    wt: "1",
+    lvl: 230,
+    type: "HERO",
+    icon: null,
+    margonemType: "1",
+  },
+};
 
 const mount = () => {
   const gateway = createTestGateway();
@@ -90,12 +137,40 @@ const mount = () => {
       main: {
         baseUrl: "https://api.test",
         fetch: async (input, init) => {
-          const { pathname } = new URL(new Request(input, init).url);
+          const request = new Request(input, init);
+          const { pathname, search } = new URL(request.url);
           await gate;
 
-          return Response.json(
-            pathname.endsWith("/history") ? responses.history : responses.board,
-          );
+          if (request.method !== "GET")
+            return new Response(null, { status: 405 });
+
+          switch (pathname + search) {
+            case "/guilds/alias/hero-runs?world=tempest":
+              return Response.json(responses.board);
+            case "/guilds/alias/hero-runs/history?world=tempest":
+              return Response.json(responses.history);
+            case "/guilds/alias/hero-runs?world=luvia":
+              return Response.json([
+                {
+                  ...run,
+                  id: 4,
+                  world: "luvia",
+                  hero: { name: "Kozug", key: "kozug", lvl: 50 },
+                  members: [],
+                },
+              ]);
+            case "/guilds/alias/hero-runs/spot-visits?world=tempest":
+              return Response.json([visit]);
+            case "/guilds/alias/timers?world=tempest":
+              return Response.json([timer]);
+            case "/guilds/alias/timers?world=luvia":
+            case "/guilds/alias/hero-sightings?world=tempest":
+            case "/guilds/alias/hero-sightings?world=luvia":
+            case "/guilds/alias/members/references?includeInactive=true":
+              return Response.json([]);
+            default:
+              return new Response(null, { status: 404 });
+          }
         },
       },
     }),
@@ -134,11 +209,65 @@ const mount = () => {
   };
 };
 
-it("moves a lap from the board to the history as soon as it ends", async () => {
-  const { result, gateway, responses } = mount();
-  await waitFor(() =>
-    expect(result.current).toEqual({ board: [run], history: [] }),
+it("shows passive visits separately and moves an early start from running to recent on the alias board", async () => {
+  vi.setSystemTime(new Date("2026-12-21T10:06:00.000Z"));
+  onTestFinished(() => {
+    vi.useRealTimers();
+    storeGuildWorld("alias", null);
+  });
+  storeGuildWorld("alias", "tempest");
+  await initializeTestTranslations({
+    "heroRuns.progress": translations.progress,
+    "heroRuns.runners": translations.runners,
+    "heroRuns.groups.running": translations.groups.running,
+    "heroRuns.groups.waiting": translations.groups.waiting,
+    "heroRuns.groups.recent": translations.groups.recent,
+  });
+  const { result, client, gateway, responses } = mount();
+  responses.board = [];
+  client.setQueryData([...sessionQueryOptions.queryKey], {
+    data: { user: { id: "user-2" } },
+  });
+  client.setQueryData(["/preferences", { domains: "timers,appearance" }], {
+    domains: {},
+  });
+  const Wrapper = await createOrganizationTestWrapper("/alias");
+
+  const { rerender } = render(
+    <HeroSpotVisits search="" onClear={() => undefined} />,
+    {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>
+          <Wrapper>{children}</Wrapper>
+        </QueryClientProvider>
+      ),
+    },
   );
+
+  expect(await screen.findByText("(5, 8)")).toBeTruthy();
+  expect(screen.getByText("smj")).toBeTruthy();
+  expect(screen.queryByRole("list", { name: translations.runners })).toBeNull();
+
+  rerender(<HeroRunsNow search="" onClear={() => undefined} />);
+  const waiting = await screen.findByRole("region", { name: /Do sprawdzenia/ });
+  expect(within(waiting).getByRole("heading", { name: /Zoons/ })).toBeTruthy();
+  expect(screen.queryByText("smj")).toBeNull();
+  expect(result.current.board).toEqual([]);
+
+  act(() =>
+    gateway.deliver({
+      v: 1,
+      type: "hero-run.updated",
+      data: { organizationId: "one", payload: run },
+    }),
+  );
+
+  const running = await screen.findByRole("region", {
+    name: /Trwające poszukiwania/,
+  });
+
+  expect(within(running).getByText("smj")).toBeTruthy();
+  expect(within(running).getByText("Mapy 0/1")).toBeTruthy();
   responses.history = [finished];
 
   act(() =>
@@ -151,6 +280,84 @@ it("moves a lap from the board to the history as soon as it ends", async () => {
 
   await waitFor(() =>
     expect(result.current).toEqual({ board: [finished], history: [finished] }),
+  );
+  expect(
+    within(
+      await screen.findByRole("region", { name: /Ostatnie wyniki/ }),
+    ).getByRole("heading", { name: /Zoons/ }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole("region", { name: /Trwające poszukiwania/ }),
+  ).toBeNull();
+  act(() => storeGuildWorld("alias", "luvia"));
+  expect(await screen.findByRole("heading", { name: /Kozug/ })).toBeTruthy();
+  expect(screen.queryByText("Zoons")).toBeNull();
+  expect(screen.queryByText("smj")).toBeNull();
+});
+
+it("recovers a missed final map and history entry when reconnecting with unchanged access", async () => {
+  const { result, gateway, responses } = mount();
+
+  const join = (connectionId: string) =>
+    act(() =>
+      gateway.deliver({
+        v: 1,
+        type: "session.joined",
+        data: {
+          connectionId,
+          organizationIds: ["one"],
+          subscriptionScopes: [],
+          accessPolicy: createTestAccessPolicy(
+            ["one"],
+            [Capability.LOOTLOG_HERO_SIGHTINGS_READ],
+          ),
+        },
+      }),
+    );
+
+  const maps = Array.from({ length: 32 }, (_, i) => ({
+    mapId: i + 1,
+    name: "Map " + (i + 1),
+    visitedAt: i === 31 ? null : run.startedAt,
+    visitedById: i === 31 ? null : 1,
+  }));
+
+  const inProgress = { ...run, maps };
+  responses.board = [inProgress];
+  join("before");
+  await waitFor(() =>
+    expect(result.current).toEqual({ board: [inProgress], history: [] }),
+  );
+
+  const completed = {
+    ...finished,
+    maps: maps.map((map) => ({
+      ...map,
+      visitedAt: map.visitedAt ?? finished.endedAt,
+      visitedById: map.visitedById ?? 2,
+    })),
+    members: [
+      ...run.members,
+      {
+        member: {
+          ...visit.member,
+          memberId: 2,
+          userId: "user-2",
+          displayName: "Kora",
+        },
+        leftAt: null,
+      },
+    ],
+  };
+
+  responses.history = [completed];
+  responses.board = [completed];
+  join("after");
+  await waitFor(() =>
+    expect(result.current).toEqual({
+      board: [completed],
+      history: [completed],
+    }),
   );
 });
 
@@ -207,24 +414,7 @@ it("purges cached spawn visits under the guild alias when only location access i
     { world: "tempest" },
   );
 
-  client.setQueryData(visits, [
-    {
-      heroName: run.hero.name,
-      heroLvl: run.hero.lvl,
-      world: run.world,
-      mapId: 1,
-      mapName: "Ithan",
-      x: 5,
-      y: 8,
-      visitedAt: run.startedAt,
-      member: {
-        memberId: 1,
-        userId: "user-1",
-        displayName: "smj",
-        avatarUrl: null,
-      },
-    },
-  ]);
+  client.setQueryData(visits, [visit]);
 
   update(retained);
   expect(client.getQueryData(visits)).toBeUndefined();

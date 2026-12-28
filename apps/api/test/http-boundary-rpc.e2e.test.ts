@@ -12,6 +12,8 @@ import { TEST_RPC_TOKEN } from "@lootlog/rpc/testing";
 import { and, eq } from "drizzle-orm";
 import { Effect, Redacted, type Schema } from "effect";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
+import { userWrappedTable } from "../src/database/drizzle/user.schema.js";
+import { payloadWith } from "./wrapped-fixtures.js";
 import { memberTable } from "../src/database/drizzle/organization.schema.js";
 import { USER_PLANS } from "../src/plans/plan-catalog.js";
 import { omit } from "es-toolkit";
@@ -42,7 +44,7 @@ describe("API RPC boundary", () => {
 
   afterAll(fixture.close);
 
-  it("closes Wrapped to platform administrators when the operator switches it off", async () => {
+  it("applies Wrapped switches to administrators, users and shared links", async () => {
     const setWrapped = (enabled: boolean) =>
       callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
         client.setPlatformFeature({
@@ -59,18 +61,41 @@ describe("API RPC boundary", () => {
       },
     };
 
-    const features = async () =>
-      (await request("/users/@me/features", admin)).json();
+    const shareToken = "public-wrapped-token";
+    await databaseRuntime.runPromise(
+      database.insert(userWrappedTable).values({
+        userId: "wrapped-owner",
+        year: 2026,
+        computedAt: new Date("2026-12-01T12:00:00.000Z"),
+        shareToken,
+        payload: { ...payloadWith({ online: null, pvp: null }), year: 2026 },
+      }),
+    );
 
-    const title = () => request("/users/@me/wrapped/2026/title", admin);
+    const shared = () =>
+      fixture.boundary.handler(
+        new Request(`http://api.test/public/wrapped/${shareToken}`),
+      );
 
-    await setWrapped(true);
-    expect(await features()).toEqual({ features: ["wrapped"] });
-    expect(await (await title()).json()).toEqual({ title: null });
+    for (const enabled of [true, false]) {
+      await setWrapped(enabled);
 
-    await setWrapped(false);
-    expect(await features()).toEqual({ features: [] });
-    expect((await title()).status).toBe(404);
+      for (const identity of [admin, undefined]) {
+        const features = await request("/users/@me/features", identity);
+        expect(await features.json()).toEqual({
+          features: enabled ? ["wrapped"] : [],
+        });
+        const title = await request("/users/@me/wrapped/2026/title", identity);
+        expect(title.status).toBe(enabled ? 200 : 404);
+
+        if (enabled) expect(await title.json()).toEqual({ title: null });
+      }
+
+      const anonymous = await shared();
+      expect(anonymous.status).toBe(enabled ? 200 : 404);
+
+      if (enabled) expect(await anonymous.json()).toMatchObject({ year: 2026 });
+    }
   });
 
   it("serves member reads through the HTTP access policy of the acting member", async () => {

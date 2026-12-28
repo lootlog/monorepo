@@ -117,8 +117,19 @@ describe("API HTTP boundary reauthentication", () => {
       { method: "POST" },
     );
 
-    expect(response.status).not.toBe(401);
-    expect(response.status).toBeLessThan(500);
+    expect(fixture.tokenRequests).toEqual([other]);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      userId: other.discordId,
+      lastDiscordStatus: "UNAUTHORIZED",
+    });
+
+    const me = await request(`/guilds/${authorizedGuildId}/members/@me`);
+    expect(me.status).toBe(200);
+    expect(await me.json()).toMatchObject({
+      userId: caller.discordId,
+      active: true,
+    });
   });
 
   it("lets the browser reuse the in-game title list but not a rejected sign-in", async () => {

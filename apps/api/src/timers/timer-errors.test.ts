@@ -15,9 +15,15 @@ describe("timer failure classification", () => {
       details: { timerId: "timer-1" },
     });
 
-    expect(toTimersDataFailure(failure)).toBe(failure);
+    expect(toTimersDataFailure(failure)).toMatchObject({
+      kind: "conflict",
+      body: { code: "EXISTING_TIMER", details: { timerId: "timer-1" } },
+    });
     const invalid = new InvalidRequestError({ code: "SPAWN_TIME_IN_PAST" });
-    expect(toTimersDataFailure(invalid)).toBe(invalid);
+    expect(toTimersDataFailure(invalid)).toMatchObject({
+      kind: "invalid-request",
+      body: { code: "SPAWN_TIME_IN_PAST" },
+    });
   });
 
   it("wraps dependency failures as infrastructure failures", () => {

@@ -350,8 +350,6 @@ describe("Discord OAuth identity", () => {
       ({ accountId }) => accountId === DISCORD_B,
     );
 
-    expect(activeAccount).toBeDefined();
-
     if (!second.session || !activeAccount) {
       throw new Error("Expected an active Discord session and account");
     }

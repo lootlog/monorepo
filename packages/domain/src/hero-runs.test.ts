@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   getHeroRunState,
+  isHeroRunResumable,
   getHeroRunVisits,
   upsertNewestHeroRun,
 } from "./hero-runs.js";
@@ -32,19 +33,34 @@ describe("what the last run says about a hero", () => {
     expect(getHeroRunState(run(at(25), "EMPTY"), nextRespawn, now).kind).toBe(
       "none",
     );
+    expect(
+      getHeroRunState(
+        { ...run(null, null), lastActivityAt: at(26) },
+        nextRespawn,
+        now,
+      ).kind,
+    ).toBe("running");
     expect(getHeroRunState(run(at(26), "KILLED"), nextRespawn, now).kind).toBe(
       "none",
     );
   });
 
   it("treats a run nobody touched for fifteen minutes as interrupted", () => {
-    expect(
-      getHeroRunState(
-        { lastActivityAt: at(14), endedAt: null, outcome: null },
-        undefined,
-        now,
-      ).kind,
-    ).toBe("stale");
+    const maps = [
+      { mapId: 7, visitedAt: at(15), visitedById: 42 },
+      { mapId: 8, visitedAt: null, visitedById: null },
+    ];
+
+    const idle = { lastActivityAt: at(15), endedAt: null, outcome: null, maps };
+
+    const settled = getHeroRunState(idle, undefined, now);
+    expect(settled.kind !== "none" && isHeroRunResumable(settled.run)).toBe(
+      true,
+    );
+    expect(settled).toMatchObject({
+      kind: "stale",
+      run: { ...idle, endedAt: at(15), outcome: "INTERRUPTED" },
+    });
     expect(
       getHeroRunState(
         { lastActivityAt: at(16), endedAt: null, outcome: null },
@@ -59,6 +75,16 @@ it("keeps the newest run when updates arrive out of order", () => {
   const base = { guildId: "g", world: "luvia", hero: { key: "zoons" } };
   const latest = { ...base, id: 2, revision: 3 };
 
+  const otherWorld = { ...base, world: "tempest", id: 3, revision: 1 };
+  const otherOrganization = { ...base, guildId: "other", id: 4, revision: 1 };
+
+  expect(
+    upsertNewestHeroRun(
+      [otherWorld, otherOrganization, { ...latest, revision: 2 }],
+      latest,
+    ),
+  ).toEqual([otherWorld, otherOrganization, latest]);
+  expect(upsertNewestHeroRun([latest], { ...latest })).toEqual([latest]);
   expect(
     upsertNewestHeroRun([latest], { ...base, id: 2, revision: 2 }),
   ).toEqual([latest]);
