@@ -25,6 +25,7 @@ import { createTestGuild } from "@/test/guild-preferences-test";
 import { createHeroRun } from "@/test/hero-run-fixtures";
 import { createHeroSightingMember } from "@/test/hero-sighting-fixtures";
 import { ownerAccessPolicy } from "@/test/realtime-wire";
+import { createTimerFixture } from "@/test/timer-fixtures";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { installTestCanvas } from "@/test/canvas";
 import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
@@ -348,8 +349,76 @@ it("joins an active search only on the remaining map, even after farming two che
   );
 });
 
-it("starts a new route after two complete maps even if another hero was picked between them", async () => {
+async function openBeforeRespawn() {
   const test = await openRuns(null);
+  const timer = createTimerFixture();
+
+  act(() => {
+    test.queryClient.setQueryData(queryKeys.timers("luvia"), [
+      {
+        ...timer,
+        npc: { ...timer.npc, name: zoons.name, lvl: zoons.lvl },
+        updatedAt: new Date(Date.now() - 60_000).toISOString(),
+        minSpawnTime: new Date(Date.now() + 60_000).toISOString(),
+        maxSpawnTime: new Date(Date.now() + 120_000).toISOString(),
+      },
+    ]);
+  });
+  await screen.findByTitle("Czas do najwcześniejszego respu");
+
+  return test;
+}
+
+it.each(["Szukam", "Dołącz", "Wznów"])(
+  "lets a player sign up with %s without claiming any map",
+  async (action) => {
+    const visitedAt = new Date().toISOString();
+    const paused = action === "Wznów";
+
+    const test =
+      action === "Szukam"
+        ? await openBeforeRespawn()
+        : await openRuns(
+            createHeroRun({
+              members: [
+                {
+                  member: createHeroSightingMember({
+                    memberId: 7,
+                    userId: "other",
+                  }),
+                  leftAt: paused ? visitedAt : null,
+                },
+              ],
+              endedAt: paused ? visitedAt : null,
+              outcome: paused ? "INTERRUPTED" : null,
+              maps: [
+                {
+                  mapId: 42,
+                  name: "Ithan",
+                  visitedAt: null,
+                  visitedById: null,
+                },
+                { mapId: 43, name: "Torneg", visitedAt, visitedById: 7 },
+              ],
+            }),
+          );
+
+    fireEvent.click(await screen.findByRole("button", { name: action }));
+    expect(
+      await screen.findByRole("button", { name: "Przestań szukać" }),
+    ).toBeVisible();
+    expect(await screen.findByText("Koordy 1/2")).toBeVisible();
+    expect(test.posted).toEqual([
+      {
+        path: "/guilds/guild-1/hero-runs",
+        body: { world: "luvia", heroName: "Zoons" },
+      },
+    ]);
+  },
+);
+
+it("starts automatically before the earliest respawn after two complete maps even if another hero was picked between them", async () => {
+  const test = await openBeforeRespawn();
 
   await waitFor(() => expect(test.reported).toEqual([42]));
   standAt(50, 50);

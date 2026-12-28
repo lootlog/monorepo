@@ -145,8 +145,7 @@ export function useAutomaticHeroSearch(
       now,
     });
 
-    if (mode === "skip" || (timer && Date.parse(timer.minSpawnTime) > now))
-      return;
+    if (mode === "skip") return;
     const mapIds = [mapId];
 
     if (mode === "start") {
@@ -174,11 +173,9 @@ export function useAutomaticHeroSearch(
       accountId,
       characterId,
       mapIds,
-    })
-      .catch(() => undefined)
-      .finally(() => {
-        sending.current = false;
-      });
+    }).finally(() => {
+      sending.current = false;
+    });
   });
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observe the character moving past the selected heroes' spawn points on this map

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
 import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
 import { useHeroRunActions } from "../hooks/use-hero-run-actions";
+import { HeroRunActionButton } from "./hero-run-action-button";
 import { HeroRunMaps } from "./hero-run-maps";
 import { HeroRunStatus } from "./hero-run-status";
 import { HeroSpotVisits } from "./hero-spot-visits";
@@ -32,7 +33,7 @@ export const HeroRunItem = ({
   onToggle,
 }: HeroRunItemProps) => {
   const { guildId, world, hero, timer, state, mine, sightedMap } = row;
-  const { leave, checkMap, isPending } = useHeroRunActions();
+  const { start, leave, checkMap, isPending } = useHeroRunActions();
   const run = state.kind === "none" ? undefined : state.run;
   const ownRun = canRun && mine ? run : undefined;
   const continuing = getContinuableRun(state);
@@ -69,17 +70,17 @@ export const HeroRunItem = ({
       </span>
       <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
         <HeroRunStatus state={state} now={now} resumable={resumable} />
-        {ownRun ? (
-          <Button
-            type="button"
-            variant="quiet-destructive"
-            size="xs"
-            className="ll:h-5 ll:shrink-0 ll:px-1 ll:text-[11px]"
-            disabled={isPending}
-            onClick={() => leave(ownRun)}
-          >
-            {t("actions.finish")}
-          </Button>
+        {canRun ? (
+          <HeroRunActionButton
+            mine={mine}
+            running={state.kind === "running"}
+            resumable={resumable}
+            isPending={isPending}
+            onClick={() => {
+              if (ownRun) leave(ownRun);
+              else void start(guildId, world, hero.name);
+            }}
+          />
         ) : null}
       </span>
       {expanded && canRun && !mine && catching !== undefined ? (
