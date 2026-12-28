@@ -120,6 +120,8 @@ jobs:
             echo "::error::A schema change has no committed migration. Run db:generate in the listed app and commit the result."
             exit 1
           fi
+      - name: Check live hero search delivery
+        run: bun run test:hero-search
       - name: Check workflow syntax
         uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         # actionlint 1.7.12 does not recognize GitHub's documented concurrency queue key.
