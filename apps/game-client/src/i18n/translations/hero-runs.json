@@ -30,7 +30,7 @@
   "nextVia": "{{map}} przez {{via}}",
   "unknownRoute": "Brak znanej trasy do pozostałych map.",
   "checkHere": "Sprawdź tę mapę: {{map}}",
-  "spots": "Miejsca {{seen}}/{{total}}",
+  "spots": "Koordy {{seen}}/{{total}}",
   "visits": {
     "title": "Ostatnie wizyty na respach",
     "refresh": "Odśwież wizyty",
@@ -38,7 +38,7 @@
     "loadError": "Nie udało się wczytać wizyt.",
     "empty": "Brak zapisanych wizyt.",
     "coordinates": "({{x}}, {{y}})",
-    "showAll": "Pokaż wszystkie ({{count}})",
+    "showAll": "Pokaż wszystkie koordy ({{count}})",
     "showLess": "Pokaż mniej"
   },
   "mapsAfterStart": "Trasa pojawi się po rozpoczęciu poszukiwań.",

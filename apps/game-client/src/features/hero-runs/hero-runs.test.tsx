@@ -149,7 +149,7 @@ async function openRuns(
 it("checks a map off only after every spawn spot was in sight, then reports the hero it meets", async () => {
   const test = await openRuns(createHeroRun());
 
-  expect(await screen.findByText("Miejsca 1/2")).toBeVisible();
+  expect(await screen.findByText("Koordy 1/2")).toBeVisible();
   expect(test.posted).toEqual([]);
 
   standAt(50, 50);
