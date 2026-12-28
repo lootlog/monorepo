@@ -53,7 +53,7 @@ export const noticeText: Record<UserAction["action"], string> = {
   plan: "Zapisano plan i limity.",
   "grant-personal-aura":
     "Użytkownik może teraz wybrać aurę osobistą w ustawieniach Lootloga.",
-  "revoke-personal-auras": "Odebrano aury osobiste.",
+  "revoke-personal-auras": "Cofnięto indywidualne nadania aur.",
 };
 
 export const planText: Record<Plan, string> = {
@@ -347,19 +347,20 @@ export const text = {
     "Administrator: wybiera każdą aurę bez nadania, a odebranie nadań nie zdejmuje jego aur.",
   aurasGeneral: (allowed: boolean) =>
     allowed
-      ? "Może wybrać każdą aurę poza aurami administratorów i osobistymi. Wybór aur daje plan albo nadpisanie w sekcji Plan."
-      : "Nie może wybierać aur ogólnych. Wybór aur daje plan Premium albo nadpisanie w sekcji Plan.",
+      ? "Plan lub nadpisanie daje dostęp do aur ogólnych."
+      : "Plan i nadpisania nie dają dostępu do aur ogólnych.",
   aurasGranted: "Nadane",
   aurasNotGranted: "Brak",
   aurasPersonalHeading: "Aury osobiste",
-  aurasPersonalDescription: "Każdą nadaje się osobno i nie zależy od planu.",
+  aurasPersonalDescription:
+    "Lista pokazuje tylko indywidualne nadania. Dostęp do aur ogólnych lub nadanie dowolnej aury osobistej odblokowuje też Kyubi, Sąd ostrzy i Lewiatana.",
   aurasGrantPersonal: "Nadaj",
   aurasGrantPersonalLabel: (aura: string) => `Nadaj aurę osobistą: ${aura}`,
-  aurasRevoke: "Odbierz aury osobiste",
+  aurasRevoke: "Cofnij nadania aur osobistych",
   aurasRevokeConfirmTitle: (name: string) =>
-    `Odebrać aury osobiste użytkownikowi ${name}?`,
+    `Cofnąć nadania aur osobistych użytkownikowi ${name}?`,
   aurasRevokeConfirmDescription:
-    "Postacie użytkownika od razu przestaną nosić aury osobiste. Aury ogólne zależą od planu i zostają.",
+    "Cofniesz wszystkie indywidualne nadania. Użytkownik z dostępem do aur ogólnych zachowa też Kyubi, Sąd ostrzy i Lewiatana. Administrator zachowa wszystkie aury.",
 
   planHeading: "Plan",
   planUserDescription:

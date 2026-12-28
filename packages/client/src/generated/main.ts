@@ -44886,7 +44886,7 @@ export const getGetOwnAuraUrl = (params?: GetOwnAuraParams,) => {
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const getOwnAura = async (params?: GetOwnAuraParams, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
@@ -44935,7 +44935,7 @@ export type GetOwnAuraQueryError = ErrorType<RequestValidationError | Reauthenti
 
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -44949,7 +44949,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -44963,7 +44963,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -44971,7 +44971,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -44987,7 +44987,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const prefetchGetOwnAuraQuery = async <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -45015,7 +45015,7 @@ export const invalidateGetOwnAura = async (
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const useSetGetOwnAuraQueryData = () => {
@@ -45026,7 +45026,7 @@ export const useSetGetOwnAuraQueryData = () => {
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const useGetGetOwnAuraQueryData = () => {
@@ -45053,7 +45053,7 @@ export const getUpdateOwnAuraUrl = (params?: UpdateOwnAuraParams,) => {
 }
 
 /**
- * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
  * @summary Update own character aura
  */
 export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto,
@@ -45108,7 +45108,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>;params?: UpdateOwnAuraParams}
 
     /**
- * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
  * @summary Update own character aura
  */
 export const useUpdateOwnAura = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
