@@ -41,11 +41,19 @@ export const useHeroRunActions = () => {
       guildId: string,
       world: string,
       heroName: string,
-      detection: StartHeroRunDtoDetection,
+      detection?: StartHeroRunDtoDetection,
     ) =>
-      mutateAsync(() => startHeroRun(guildId, { world, heroName, detection }), {
-        onError: showFailure,
-      }),
+      mutateAsync(
+        () =>
+          startHeroRun(guildId, {
+            world,
+            heroName,
+            ...(detection && { detection }),
+          }),
+        {
+          onError: showFailure,
+        },
+      ).catch(() => undefined),
     leave: (run: HeroRunResponseDto) =>
       mutate(() => finishHeroRun(run, "INTERRUPTED"), { onError: showFailure }),
     checkMap: (run: HeroRunResponseDto, mapId: number) =>
