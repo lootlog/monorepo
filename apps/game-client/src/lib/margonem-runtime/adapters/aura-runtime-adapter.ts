@@ -1,6 +1,16 @@
 import type { CharacterTipUpdate } from "@lootlog/margonem/tooltip";
 
-export type RuntimeCharacterFrame = {
+const FACING_BY_ROW = ["down", "left", "right", "up"] as const;
+
+export type CharacterFacing = (typeof FACING_BY_ROW)[number];
+
+export function spriteFacing(sy: number, frameHeight: number): CharacterFacing {
+  const row = Math.round(sy / frameHeight) % FACING_BY_ROW.length;
+
+  return FACING_BY_ROW[row] ?? "down";
+}
+
+type RuntimeCharacterFrame = {
   image: CanvasImageSource;
   sx: number;
   sy: number;
@@ -12,6 +22,7 @@ export type RuntimeCharacterFrame = {
 
 export type RuntimeAuraCharacter = {
   frame: RuntimeCharacterFrame;
+  facing: CharacterFacing;
   order: number;
   feetHeight: number;
 };
@@ -164,10 +175,13 @@ function toAuraCharacter(
   const order =
     character.getOrder?.() ?? (character.ry ?? character.d?.y ?? 0) + 0.5;
 
+  const feetHeight = character.fh ?? frame.sh;
+
   return {
     frame,
+    facing: spriteFacing(frame.sy, feetHeight),
     order: Number.isFinite(order) ? order : 0,
-    feetHeight: character.fh ?? frame.sh,
+    feetHeight,
   };
 }
 

@@ -1,6 +1,6 @@
-import type {
-  RuntimeAuraCharacter,
-  RuntimeCharacterFrame,
+import {
+  type RuntimeAuraCharacter,
+  spriteFacing,
 } from "./aura-runtime-adapter";
 import {
   getLegacyOtherElement,
@@ -56,7 +56,7 @@ function modulo(value: number, size: number): number {
   return ((value % size) + size) % size;
 }
 
-function readFrame(element: HTMLElement): RuntimeCharacterFrame | null {
+function readFrame(element: HTMLElement) {
   const { style } = element;
 
   if (!element.isConnected || style.display === "none") return null;
@@ -100,6 +100,7 @@ function toAuraCharacter(
   return {
     element,
     frame,
+    facing: spriteFacing(frame.sy, frame.image.naturalHeight / 4),
     order: Number.isFinite(order) ? order : 0,
     feetHeight: frame.sh,
   };

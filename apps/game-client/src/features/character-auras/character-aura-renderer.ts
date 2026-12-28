@@ -335,7 +335,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
   }
 
   private placement(
-    { frame, feetHeight }: RuntimeAuraCharacter,
+    { frame, feetHeight, facing }: RuntimeAuraCharacter,
     [viewX, viewY]: readonly [number, number],
     last: AuraPlacement | null,
   ): AuraPlacement | null {
@@ -352,6 +352,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
 
     return {
       silhouette,
+      facing,
       x: frame.dx,
       y: frame.dy,
       viewX,

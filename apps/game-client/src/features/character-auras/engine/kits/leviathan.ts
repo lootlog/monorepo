@@ -11,6 +11,7 @@ import {
   plot,
   spritePose,
 } from "../paint";
+import { restingPose, type TrailingSprings } from "../physics";
 import { span, type AuraKit } from "./kit";
 
 const JADE: Rgb = [27, 249, 198];
@@ -30,6 +31,8 @@ const CREST = (BREACH + DIVE) / 2;
 const LENGTH = 5;
 
 const SEGMENTS = 38;
+
+const RADIUS = 24;
 
 const TAIL_DELAY = 0.22;
 
@@ -151,12 +154,13 @@ function pearlChase(
   y: number,
   height: number,
   burst: number,
+  direction: number,
 ) {
   if (burst <= 0 || burst >= CREST + 0.075) return;
   const lit = b.lit();
   const rise = smoothstep(0, 0.32, burst);
   const py = y - rise * (height + 1);
-  const px = x - Math.sin(Math.PI * rise) * 16;
+  const px = x - direction * Math.sin(Math.PI * rise) * 16;
 
   if (burst < CREST) drawPearl(b, px, py);
   const flash = Math.max(0, 1 - Math.abs(burst - CREST) / 0.075);
@@ -171,13 +175,127 @@ function pearlChase(
   pixelGlint(lit, px, py, 7 * flash, MINT, AMBER, flash * b.intensity);
 }
 
+function swim(
+  b: Brush,
+  x: number,
+  y: number,
+  front: boolean,
+  underwater: number,
+  facing: ReturnType<typeof restingPose>,
+  offsets?: TrailingSprings["offsets"],
+) {
+  const phase = (b.time * TAU) / LENGTH;
+  const surface = 1 - underwater;
+  const alpha = surface * b.intensity;
+
+  for (let i = SEGMENTS; i >= 0; i--) {
+    const s = i / SEGMENTS;
+    const offset = offsets?.[i] ?? facing;
+    const { side, profile, back, stride } = offset;
+    const angle = phase - s * Math.PI;
+    const z = Math.sin(angle);
+
+    const depth =
+      z * (1 - profile) + back * 0.8 - profile * Math.cos(s * Math.PI);
+
+    if (depth > 0 !== front) continue;
+
+    const wave = b.time * 3.6 - s * 7.8;
+    const coil = Math.cos(angle);
+    const sway = Math.sin(wave) * (4 + 5 * s);
+    const behind = 22 + s * (5 + 6 * stride) + Math.sin(s * TAU) * 5 + sway;
+    const lift = (1 - s) * (37 - stride * 6) + Math.cos(wave) * 3;
+    const circle = 14 - z * 14 + Math.sin(angle * 3 + b.time * 2) * 4;
+    const rise = (circle - back * 16) * (1 - profile) + lift * profile;
+    const dx = (1 - profile) * RADIUS * coil + side * behind;
+    const lagX = 6 * offset.lagX;
+    const lagY = 7 * offset.lagY;
+    const px = x + dx + lagX;
+    const py = y - surface * (rise - lagY);
+
+    if (i === 0) {
+      const tilt = Math.atan2(14 * coil, RADIUS * Math.abs(z));
+      const direction = profile > 0.5 ? -Math.sign(side) : z > 0 ? -1 : 1;
+
+      maw(
+        b,
+        px,
+        py,
+        tilt * (1 - profile) - profile * (0.25 + 0.2 * Math.sin(wave)),
+        direction,
+        0.2,
+        alpha,
+      );
+    } else {
+      drawScale(
+        b,
+        px,
+        py,
+        i,
+        coil * (1 - profile) + side,
+        z * (1 - profile) - Math.cos(wave) * profile * 0.7,
+        alpha,
+        Math.max(0, 1 - Math.abs((b.tick % 32) * 2 - i) / 2),
+      );
+    }
+  }
+}
+
+function leap(
+  b: Brush,
+  x: number,
+  y: number,
+  front: boolean,
+  height: number,
+  burst: number,
+  direction: number,
+  offsets?: TrailingSprings["offsets"],
+) {
+  if (burst < BREACH || burst > DIVE + TAIL_DELAY) return;
+
+  for (let i = SEGMENTS; i >= 0; i--) {
+    const t = burst - (i * TAIL_DELAY) / SEGMENTS;
+
+    if (t < BREACH || t > DIVE) continue;
+    const u = span(t, BREACH, DIVE);
+    const angle = u * Math.PI;
+
+    if ((u < 0.15 || u > 0.85) !== front) continue;
+    const arc = Math.sin(angle);
+    const trail = offsets?.[i];
+    const follow = (arc * i) / SEGMENTS;
+
+    const px =
+      x +
+      direction * (Math.sin(angle * 4) * 3 - RADIUS * Math.cos(angle)) +
+      follow * 6 * (trail?.lagX ?? 0);
+
+    const py = y - height * arc + follow * 6 * (trail?.lagY ?? 0);
+
+    const alpha = envelope(u, 0.042, 0.042) * b.intensity;
+
+    if (i === 0) {
+      const bite = smoothstep(0.2, 0.44, u) * (1 - smoothstep(0.46, 0.51, u));
+
+      maw(b, px, py, (u - 0.5) * 2.7, direction, bite, alpha);
+    } else {
+      const shine = Math.max(0, 1 - Math.abs(t - CREST + i * 0.002) * 55);
+      drawScale(b, px, py, i, -direction * Math.cos(angle), -arc, alpha, shine);
+    }
+  }
+}
+
 export const leviathan: AuraKit = {
   burst: { length: LENGTH, release: CREST },
-  pieces(b, place, front, burst) {
+  springStiffness: Array.from(
+    { length: SEGMENTS + 1 },
+    (_, i) => 56 - (44 * i) / SEGMENTS,
+  ),
+  pieces(b, place, front, burst, offsets, burstFacing) {
+    const direction = burstFacing === "left" ? -1 : 1;
     const x = place.feetX;
     const y = place.feetY - 2;
     const height = y - place.y - place.silhouette.bounds.y + 14;
-    const radius = 24;
     const phase = (b.time * TAU) / LENGTH;
     const lit = b.lit();
 
@@ -188,7 +306,7 @@ export const leviathan: AuraKit = {
       lit,
       x,
       y,
-      radius,
+      RADIUS,
       7,
       JADE,
       (0.32 + surge * 0.5) * b.intensity,
@@ -214,87 +332,20 @@ export const leviathan: AuraKit = {
     }
 
     if (front) {
-      splash(b, x - radius, y, (burst - BREACH) * LENGTH, JADE);
-      splash(b, x + radius, y, (burst - DIVE) * LENGTH, JADE);
+      splash(b, x - direction * RADIUS, y, (burst - BREACH) * LENGTH, JADE);
+      splash(b, x + direction * RADIUS, y, (burst - DIVE) * LENGTH, JADE);
     }
 
     const underwater =
       smoothstep(0, 0.15, burst) *
       (1 - smoothstep(DIVE + TAIL_DELAY, 1, burst));
 
-    for (let i = SEGMENTS; i >= 0; i--) {
-      const t = burst - (i * TAIL_DELAY) / SEGMENTS;
+    if (underwater < 1)
+      swim(b, x, y, front, underwater, restingPose(place.facing), offsets);
 
-      if (t >= BREACH && t <= DIVE) {
-        const u = span(t, BREACH, DIVE);
-        const angle = u * Math.PI;
+    if (!front) pearlChase(b, x, y, height, burst, direction);
 
-        if ((u < 0.15 || u > 0.85) !== front) continue;
-        const px = x - radius * Math.cos(angle) + Math.sin(angle * 4) * 3;
-        const py = y - height * Math.sin(angle);
-        const alpha = envelope(u, 0.042, 0.042) * b.intensity;
-
-        if (i === 0) {
-          const bite =
-            smoothstep(0.2, 0.44, u) * (1 - smoothstep(0.46, 0.51, u));
-
-          maw(b, px, py, (u - 0.5) * 2.7, 1, bite, alpha);
-        } else {
-          const shine = Math.max(0, 1 - Math.abs(t - CREST + i * 0.002) * 55);
-          drawScale(
-            b,
-            px,
-            py,
-            i,
-            -Math.cos(angle),
-            -Math.sin(angle),
-            alpha,
-            shine,
-          );
-        }
-
-        continue;
-      }
-
-      if (underwater === 1) continue;
-
-      const angle = phase - (i * Math.PI) / SEGMENTS;
-      const z = Math.sin(angle);
-
-      if (z > 0 !== front) continue;
-
-      const px = x + radius * Math.cos(angle);
-
-      const py =
-        y -
-        (1 - underwater) * (14 - z * 14 + Math.sin(angle * 3 + b.time * 2) * 4);
-
-      const alpha = (1 - underwater) * b.intensity;
-
-      if (i === 0)
-        maw(
-          b,
-          px,
-          py,
-          Math.atan2(14 * Math.cos(angle), radius * Math.abs(z)),
-          z > 0 ? -1 : 1,
-          0.2,
-          alpha,
-        );
-      else
-        drawScale(
-          b,
-          px,
-          py,
-          i,
-          Math.cos(angle),
-          z,
-          alpha,
-          Math.max(0, 1 - Math.abs((b.tick % 32) * 2 - i) / 2),
-        );
-    }
-
-    if (!front) pearlChase(b, x, y, height, burst);
+    leap(b, x, y, front, height, burst, direction, offsets);
   },
 };
 

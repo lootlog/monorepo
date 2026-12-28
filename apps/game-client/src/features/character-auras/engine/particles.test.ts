@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { kyubi } from "./kits/kyubi";
 import { heartbeat, mulberry32, ramp } from "./math";
+import { Spring, TrailingSprings } from "./physics";
 import {
   MAX_PARTICLES,
   ParticleField,
@@ -272,8 +274,7 @@ describe("physics", () => {
 });
 
 describe("Spring", () => {
-  test("follows its target, overshoots a little and settles", async () => {
-    const { Spring } = await import("./physics");
+  test("follows its target, overshoots a little and settles", () => {
     const spring = new Spring(0, 0);
     let overshoot = 0;
 
@@ -284,5 +285,45 @@ describe("Spring", () => {
 
     expect(overshoot).toBeGreaterThan(0);
     expect(Math.abs(spring.x - 10)).toBeLessThan(0.1);
+  });
+
+  test("Kyubi's nine tails trail a vertical step independently and turn at different times", () => {
+    const tails = new TrailingSprings(kyubi.springStiffness);
+
+    for (let y = 100; y <= 148; y += 8) tails.step({ x: 100, y }, 0.1, false);
+
+    const heights = tails.offsets.map((tail) => tail.y);
+    expect(Math.max(...heights)).toBeLessThan(0);
+    expect(new Set(heights).size).toBe(9);
+
+    tails.step({ x: 100, y: 140 }, 0.1, false);
+    expect(tails.offsets[4]?.y).toBeGreaterThan(0);
+    expect(tails.offsets[0]?.y).toBeLessThan(0);
+    expect(tails.offsets[8]?.y).toBeLessThan(0);
+  });
+
+  test("a reversal keeps the head and the slower tail turning around the same side", () => {
+    const body = new TrailingSprings([56, 12]);
+    body.step(frame.feet, 0.1, false, "up");
+
+    for (let i = 0; i < 9; i++) body.step(frame.feet, 0.1, false, "left");
+
+    body.step(frame.feet, 0.1, false, "right");
+    const [head, tail] = body.offsets;
+    expect(head!.turn * tail!.turn).toBeGreaterThan(0);
+  });
+
+  test("teleporting clears both the displacement and momentum of Kyubi's tails", () => {
+    const tails = new TrailingSprings(kyubi.springStiffness);
+    tails.step({ x: 32, y: 64 }, 0.1, false);
+    tails.step({ x: 40, y: 64 }, 0.1, false);
+    expect(tails.offsets.every((tail) => tail.x < 0)).toBe(true);
+
+    const destination = { x: 800, y: 400 };
+    tails.step(destination, 0.1, true);
+    tails.step(destination, 0.1, false);
+    expect(tails.offsets.every((tail) => tail.x === 0 && tail.y === 0)).toBe(
+      true,
+    );
   });
 });
