@@ -10,7 +10,9 @@ export default defineConfig({
   ...baseConfig,
   define: {
     ...baseConfig.define,
-    "import.meta.env.VITE_AUTH_SERVICE_URL": JSON.stringify(url),
+    "import.meta.env.VITE_AUTH_SERVICE_URL": JSON.stringify(
+      process.env.HERO_SEARCH_PLAYER === "partner" ? url + "/partner" : url,
+    ),
     "import.meta.env.VITE_API_URL": JSON.stringify(url),
   },
   test: {

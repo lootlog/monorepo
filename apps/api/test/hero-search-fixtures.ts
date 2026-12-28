@@ -51,18 +51,32 @@ export const createHeroSearchFixture = (rabbit?: RabbitMessagingService) => {
                   name: heroName,
                   lvl: 25,
                   kind: "HERO" as const,
-                  pos: [[1, 1]],
+                  pos:
+                    mapId === 2
+                      ? [
+                          [1, 1],
+                          [28, 1],
+                        ]
+                      : [[1, 1]],
                 },
               ],
             },
           })),
         );
-        yield* database.insert(userCharactersLootlogSettingsTable).values({
-          ...character,
-          userId: caller.discordId,
-          catchingGuildIds: [authorizedGuildId],
-          updatedAt: new Date(),
-        });
+        yield* database.insert(userCharactersLootlogSettingsTable).values(
+          [
+            { ...character, userId: caller.discordId },
+            {
+              accountId: "3",
+              characterId: "4",
+              userId: partner["x-auth-discord-id"],
+            },
+          ].map((player) => ({
+            ...player,
+            catchingGuildIds: [authorizedGuildId],
+            updatedAt: new Date(),
+          })),
+        );
       }),
     );
   };
@@ -91,6 +105,7 @@ export const createHeroSearchFixture = (rabbit?: RabbitMessagingService) => {
           updatedAt: new Date(),
           permissions: [
             Capability.LOOTLOG_ACCESS,
+            Capability.LOOTLOG_LOOTS_WRITE,
             Capability.LOOTLOG_TIMERS_READ,
             Capability.LOOTLOG_HERO_SIGHTINGS_READ,
             Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
