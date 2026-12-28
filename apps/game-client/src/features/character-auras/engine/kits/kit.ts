@@ -3,9 +3,7 @@ import type { Rgb } from "../math";
 import type { AuraPlacement } from "../placement";
 import type { MapScene } from "../sky";
 
-export interface AuraKit {
-  gloom: number;
-  veil: Rgb;
+export type AuraKit = {
   burst: { length: number; release: number };
   pieces: (
     b: Brush,
@@ -13,7 +11,6 @@ export interface AuraKit {
     front: boolean,
     burst: number,
   ) => void;
-  sky: (scene: MapScene) => void;
   doubles?: (
     ctx: CanvasRenderingContext2D,
     place: AuraPlacement,
@@ -22,7 +19,10 @@ export interface AuraKit {
     burst: number,
     intensity: number,
   ) => void;
-}
+} & (
+  | { sky?: never }
+  | { sky: (scene: MapScene) => void; gloom: number; veil: Rgb }
+);
 
 export function span(burst: number, from: number, to: number): number {
   if (burst < from) return 0;
