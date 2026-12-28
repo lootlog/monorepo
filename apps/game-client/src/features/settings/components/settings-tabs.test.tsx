@@ -59,7 +59,7 @@ describe("SettingsTabs", () => {
     expect(screen.getByText("Głośność główna")).toBeInTheDocument();
   });
 
-  it("saves a first personal aura for the active hero without unlocking the rest of the catalog", async () => {
+  it("offers the shared trio to a personal holder and saves a choice without unlocking general auras", async () => {
     const user = userEvent.setup();
     setTestRuntimeGame({ hero: { accountId: "7", characterId: "42" } });
 
@@ -67,7 +67,7 @@ describe("SettingsTabs", () => {
       auras: [],
       canChange: false,
       canGrant: false,
-      personalAuraIds: ["kyubi"],
+      personalAuraIds: ["kyubi", "bladecourt", "leviathan"],
     };
 
     const key = queryKeys.ownAura();
@@ -89,7 +89,9 @@ describe("SettingsTabs", () => {
     await user.click(screen.getByRole("tab", { name: "Aura postaci" }));
 
     expect(screen.getByRole("radio", { name: "Brak" })).toBeChecked();
-    expect(screen.getAllByRole("radio")).toHaveLength(2);
+    expect(screen.getAllByRole("radio")).toHaveLength(4);
+    expect(screen.getByRole("radio", { name: "Sąd ostrzy" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "Lewiatan" })).toBeEnabled();
     await user.click(screen.getByRole("radio", { name: "Kyubi" }));
     await waitFor(() =>
       expect(
