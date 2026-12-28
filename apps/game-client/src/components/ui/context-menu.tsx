@@ -1,18 +1,13 @@
-import { ChevronRight } from "lucide-react";
 import * as React from "react";
 import { cn } from "cn";
-import type {
-  FloatingAlign,
-  FloatingAnchor,
-  FloatingSide,
-} from "./primitives/floating";
+import type { FloatingAnchor } from "./primitives/floating";
 import {
   FloatingPopup,
   type FloatingPopupProps,
 } from "./primitives/floating-popup";
 import type { OpenChangeHandler } from "./primitives/open-change";
 import { focusRovingItem, rovingItemProps } from "./primitives/roving";
-import { applyRefs, Slot, type SlotProps } from "./primitives/slot";
+import { Slot, type SlotProps } from "./primitives/slot";
 
 const LONG_PRESS_MS = 500;
 
@@ -22,29 +17,15 @@ const CURSOR_ALIGN_OFFSET = 2;
 
 const MENU_ITEM_SELECTOR = '[role="menuitem"]:not([data-disabled])';
 
-type ActiveSubmenu = { trigger: HTMLElement; close: () => void };
-
 type MenuPoint = { clientX: number; clientY: number };
 
 type MenuState = {
   open: boolean;
-  side: FloatingSide;
-  align: FloatingAlign;
-  sideOffset: number;
-  alignOffset: number;
   getAnchor: () => FloatingAnchor | null;
-  getTrigger: () => HTMLElement | null;
   setOpen: (open: boolean, event: Event, point?: MenuPoint) => void;
-  closeTree: (event: Event) => void;
 };
 
 const MenuContext = React.createContext<MenuState | null>(null);
-
-const ActiveSubmenuContext =
-  React.createContext<React.RefObject<ActiveSubmenu | null> | null>(null);
-
-const SubmenuTriggerRefContext =
-  React.createContext<React.RefObject<HTMLElement | null> | null>(null);
 
 const useMenu = () => {
   const menu = React.useContext(MenuContext);
@@ -52,15 +33,6 @@ const useMenu = () => {
   if (!menu) throw new Error("Menu parts must be inside <ContextMenu>");
 
   return menu;
-};
-
-const closeOtherSubmenu = (
-  activeSubmenuRef: React.RefObject<ActiveSubmenu | null> | null,
-  item: HTMLElement,
-) => {
-  const active = activeSubmenuRef?.current;
-
-  if (active && active.trigger !== item) active.close();
 };
 
 type ContextMenuProps = {
@@ -91,10 +63,6 @@ const ContextMenu = ({ open, onOpenChange, children }: ContextMenuProps) => {
       // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
       value={{
         open: open ?? ownOpen,
-        side: "bottom",
-        align: "start",
-        sideOffset: CURSOR_SIDE_OFFSET,
-        alignOffset: CURSOR_ALIGN_OFFSET,
         getAnchor: () => {
           const { x, y } = point;
 
@@ -109,9 +77,7 @@ const ContextMenu = ({ open, onOpenChange, children }: ContextMenuProps) => {
             }),
           };
         },
-        getTrigger: () => null,
         setOpen,
-        closeTree: (event) => setOpen(false, event),
       }}
     >
       {children}
@@ -218,19 +184,17 @@ const ContextMenuContent = ({
   ...props
 }: ContextMenuContentProps) => {
   const menu = useMenu();
-  const activeSubmenuRef = React.useRef<ActiveSubmenu>(null);
 
   return (
     <FloatingPopup
       open={menu.open}
       getAnchor={menu.getAnchor}
-      getTrigger={menu.getTrigger}
       onDismiss={(_reason, event) => menu.setOpen(false, event)}
       positionerClassName="ll:z-[500]"
-      side={menu.side}
-      align={menu.align}
-      sideOffset={menu.sideOffset}
-      alignOffset={menu.alignOffset}
+      side="bottom"
+      align="start"
+      sideOffset={CURSOR_SIDE_OFFSET}
+      alignOffset={CURSOR_ALIGN_OFFSET}
       collisionPadding={collisionPadding}
       initialFocus={() => null}
       role="menu"
@@ -242,20 +206,10 @@ const ContextMenuContent = ({
       onKeyDown={(event) => {
         onKeyDown?.(event);
 
-        if (event.defaultPrevented) return;
-
-        if (focusRovingItem(event, MENU_ITEM_SELECTOR)) return;
-
-        if (event.key === "ArrowLeft" && menu.getTrigger()) {
-          event.preventDefault();
-          event.stopPropagation();
-          menu.setOpen(false, event.nativeEvent);
-        }
+        if (!event.defaultPrevented) focusRovingItem(event, MENU_ITEM_SELECTOR);
       }}
     >
-      <ActiveSubmenuContext.Provider value={activeSubmenuRef}>
-        {children}
-      </ActiveSubmenuContext.Provider>
+      {children}
     </FloatingPopup>
   );
 };
@@ -285,7 +239,6 @@ const ContextMenuItem = ({
   ...props
 }: ContextMenuItemProps) => {
   const menu = useMenu();
-  const activeSubmenuRef = React.useContext(ActiveSubmenuContext);
 
   return (
     <div
@@ -295,9 +248,6 @@ const ContextMenuItem = ({
       className={cn(contextMenuItemClassName, inset && "ll:pl-8", className)}
       {...rovingItemProps}
       {...props}
-      onMouseEnter={(event) =>
-        closeOtherSubmenu(activeSubmenuRef, event.currentTarget)
-      }
       onKeyDown={activateOnKey}
       onClick={(event) => {
         if (disabled) return;
@@ -305,109 +255,9 @@ const ContextMenuItem = ({
         onClick?.(event);
         onSelect?.(event);
 
-        if (!event.defaultPrevented) menu.closeTree(event.nativeEvent);
+        if (!event.defaultPrevented) menu.setOpen(false, event.nativeEvent);
       }}
     />
-  );
-};
-
-const ContextMenuSub = ({ children }: { children?: React.ReactNode }) => {
-  const parent = useMenu();
-  const activeSubmenuRef = React.useContext(ActiveSubmenuContext);
-  const [open, setOpen] = React.useState(false);
-  const triggerRef = React.useRef<HTMLElement>(null);
-
-  const isOpen = open && parent.open;
-
-  const setSubmenuOpen = (next: boolean) => {
-    const trigger = triggerRef.current;
-
-    if (activeSubmenuRef && trigger) {
-      if (next) {
-        closeOtherSubmenu(activeSubmenuRef, trigger);
-        activeSubmenuRef.current = { trigger, close: () => setOpen(false) };
-      } else if (activeSubmenuRef.current?.trigger === trigger) {
-        activeSubmenuRef.current = null;
-      }
-    }
-
-    setOpen(next);
-  };
-
-  return (
-    <SubmenuTriggerRefContext.Provider value={triggerRef}>
-      <MenuContext.Provider
-        // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
-        value={{
-          open: isOpen,
-          side: "right",
-          align: "start",
-          sideOffset: 0,
-          alignOffset: 0,
-          getAnchor: () => triggerRef.current,
-          getTrigger: () => triggerRef.current,
-          setOpen: setSubmenuOpen,
-          closeTree: parent.closeTree,
-        }}
-      >
-        {children}
-      </MenuContext.Provider>
-    </SubmenuTriggerRefContext.Provider>
-  );
-};
-
-type ContextMenuSubTriggerProps = React.ComponentProps<"div"> & {
-  disabled?: boolean;
-};
-
-const ContextMenuSubTrigger = ({
-  className,
-  children,
-  disabled,
-  ref,
-  ...props
-}: ContextMenuSubTriggerProps) => {
-  const menu = useMenu();
-  const triggerRef = React.useContext(SubmenuTriggerRefContext);
-
-  const open = (event: React.SyntheticEvent<HTMLElement>) => {
-    if (!disabled && !menu.open) menu.setOpen(true, event.nativeEvent);
-  };
-
-  return (
-    <div
-      ref={(element) =>
-        applyRefs<HTMLElement>(element, ref, triggerRef ?? undefined)
-      }
-      role="menuitem"
-      aria-haspopup="menu"
-      aria-expanded={menu.open}
-      aria-disabled={disabled || undefined}
-      data-disabled={disabled ? "" : undefined}
-      data-popup-open={menu.open ? "" : undefined}
-      className={cn(
-        contextMenuItemClassName,
-        "ll:data-[popup-open]:bg-muted",
-        className,
-      )}
-      {...rovingItemProps}
-      {...props}
-      onMouseEnter={open}
-      onClick={open}
-      onKeyDown={(event) => {
-        if (
-          event.key === "ArrowRight" ||
-          event.key === "Enter" ||
-          event.key === " "
-        ) {
-          event.preventDefault();
-          open(event);
-        }
-      }}
-    >
-      {children}
-      <ChevronRight aria-hidden className="ll:ml-auto ll:size-3 ll:shrink-0" />
-    </div>
   );
 };
 
@@ -438,7 +288,5 @@ export {
   ContextMenuTrigger,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSub,
-  ContextMenuSubTrigger,
   openContextMenuOnKeyDown,
 };

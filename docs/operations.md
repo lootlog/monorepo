@@ -212,13 +212,11 @@ which the edge must clear on incoming requests and copy from `/auth/verify`
 like the identity headers beside it. Deploy the Traefik change before or with
 the auth service; until then no role is forwarded and role checks refuse.
 
-The API cannot learn role holders from the caller alone: it marks other Users'
-messages and shows their auras. Every minute it asks the auth service
-(`listPlatformRoleHolders` over internal RPC) for the holders of `global-chat-admin`, who moderate the global chat, and of `admin`,
-the only Users who choose any aura without a grant and wear the admin auras. The platform roles are the only source of both; no
-environment variable adds a chat or aura admin. While the auth service cannot
-be reached the last answer stands. Deploy the auth service before the API;
-without a valid `RPC_TOKEN_API_TO_AUTH` the API knows no chat or aura admin.
+The API refreshes the list of `admin` role holders every minute through
+`listPlatformRoleHolders` on the auth service. These Users can choose any
+aura without a grant and wear administrator auras. During an outage the API
+keeps the last answer. Without a valid `RPC_TOKEN_API_TO_AUTH` it starts
+with no aura administrators.
 
 A role change, a revoked session, and a ban reach a signed-in browser within
 five minutes, when its session cookie cache expires; a bearer token issued
@@ -228,3 +226,16 @@ refused immediately.
 The Better Auth admin plugin still enforces bans at sign-in, but its HTTP
 endpoints (`/idp/admin/*`) answer 404: holding the `admin` role must not allow
 impersonating Users.
+
+## Global chat retirement
+
+1. Ship the updated Game client, including the extension. Older clients
+   lose access to `/global-chat/*` and their chat subscriptions when the
+   corresponding services roll out. Organization chat remains available.
+2. Replace all API replicas before removing the gateway consumers. Allow
+   pending messages and retries to drain. Retire the obsolete
+   `gateway-global-chat-send-message` and `gateway-global-chat-channel-update`
+   queues only after checking their retry and dead-letter queues.
+3. Deploy auth and the admin panel together after the old API stops querying
+   chat roles. Auth ignores stored `global-chat-admin` assignments and keeps
+   other roles. Leave the mute table and stored chat history intact.

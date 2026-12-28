@@ -198,9 +198,7 @@ test("moderators alone see the queue, most reported page first, under its curren
   expect(await failure((module) => module.list(alice, {}))).toBe("FORBIDDEN");
 
   expect(
-    await failure((module) =>
-      module.list({ ...alice, roles: ["global-chat-admin"] }, {}),
-    ),
+    await failure((module) => module.list({ ...alice, roles: ["tester"] }, {})),
   ).toBe("FORBIDDEN");
 
   for (const role of ["wiki-moderator", "admin"] as const) {

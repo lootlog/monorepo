@@ -53,8 +53,7 @@ without inventing values.
 
 ### Dragonfly and Redis layouts
 
-- **`APPEND_SCRIPT`** (`apps/api/src/runtime/features/global-chat.ts`): global chat scores messages by an incrementing counter, not time, so a page cursor keeps pointing at the same message while new ones arrive and old ones are trimmed, and messages sent in the same millisecond keep their order.
-- **`REPLACE_SCRIPT`** (`apps/api/src/runtime/features/chat.ts`) and **`FIND_SCRIPT`** (`apps/api/src/runtime/features/global-chat.ts`): moderation scans the bounded kept messages instead of maintaining an id index, because moderation is rare.
+- **`REPLACE_SCRIPT`** (`apps/api/src/runtime/features/chat.ts`): moderation scans the bounded kept messages instead of maintaining an id index, because moderation is rare.
 - **Dragonfly flags** (`apps/api/test/bun.e2e.global-setup.ts`): Dragonfly runs with `--cluster_mode=emulated` and `--lock_on_hashtags` in production and tests, because BullMQ scripts touch undeclared `{bull}` keys.
 
 ### Retention and account deletion
