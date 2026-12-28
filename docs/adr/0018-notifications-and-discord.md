@@ -64,7 +64,7 @@ so a lost entry would strand a job unless something recovers it.
 
 ### Avatars and display
 
-- **Member sync** (`apps/api/src/members/member-sync.operations.ts`) and **`getDiscordServerAvatarUrl`** (`packages/domain/src/discord-avatar.ts`): a Member stores the full per-server avatar URL, because a guild avatar cannot be rebuilt from the user id and hash. Sync also stores the global display name for the global chat.
+- **Member sync** (`apps/api/src/members/member-sync.operations.ts`) and **`getDiscordServerAvatarUrl`** (`packages/domain/src/discord-avatar.ts`): a Member stores the full per-server avatar URL, because a guild avatar cannot be rebuilt from the user id and hash. Sync also stores the global display name for member search and statistics.
 - **Reservation authors** (`apps/api/src/reservations/reservation-presentation.ts`): an avatar starting with `http` is a stored per-server URL used as is; otherwise the CDN URL is built from the user id and hash.
 - **`getDiscordAvatarUrl`** (`packages/domain/src/discord-avatar.ts`): appends `?size=` only to URLs starting with `${DISCORD_CDN_URL}/`, so a look-alike host is never treated as Discord's CDN. `imageExtension` picks `gif` for `a_` hashes because Discord serves animated images only under that extension.
 - **`getMemberDisplayRole`** (`packages/domain/src/member-display-role.ts`): mirrors Discord: the name colour comes from the highest role with a non-zero colour, ignoring colourless roles.

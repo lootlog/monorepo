@@ -27,11 +27,6 @@ export const roleText: Record<
     description:
       "Przegląda zgłoszenia błędów na stronach wiki: zatwierdza je, odrzuca i otwiera ponownie.",
   },
-  "global-chat-admin": {
-    name: "Administrator czatu globalnego",
-    description:
-      "Usuwa i przypina wiadomości, wycisza graczy i pisze ogłoszenia na wszystkie światy. Zmiana działa w ciągu minuty.",
-  },
   tester: {
     name: "Tester",
     description:

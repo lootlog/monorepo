@@ -1,18 +1,15 @@
 import { diffAccessPolicies } from "@lootlog/protocol/realtime/access-policy";
 import type {
   ClientCommand,
-  ServerEvent,
   SubscriptionScope,
 } from "@lootlog/protocol/realtime";
 import { Effect, Exit } from "effect";
 import type { AirTagService } from "#src/realtime/air-tag-service";
 import type { CommandAdmission } from "#src/realtime/command-admission";
 import type { CommandRoutes } from "#src/realtime/command-routes";
-import { getGlobalChatStats } from "#src/realtime/gateway-metrics";
 import type { NpcPresenceService } from "#src/realtime/npc-presence-service";
 import type { PresenceStore } from "#src/realtime/presence-store";
 import type { RealtimeHub } from "#src/realtime/realtime-hub";
-import { isGlobalChatTopic } from "#src/realtime/global-chat-scope";
 import {
   JoinCapacityExceeded,
   OrganizationAccessDenied,
@@ -29,14 +26,11 @@ import {
   type SessionJoinDependencies,
 } from "#src/realtime/session-join";
 import type { GatewaySocket } from "#src/realtime/session";
-import { canReadSourceEvent } from "#src/realtime/source-event-visibility";
 import { canSubscribe } from "#src/realtime/subscription-policy";
 
 type Command = ClientCommand;
 
 type Scope = SubscriptionScope;
-
-type Event = ServerEvent;
 
 export type SessionCommand =
   | "session.join"
@@ -57,7 +51,6 @@ export interface SessionRouteDependencies extends Pick<
   >;
   readonly hub: Pick<
     RealtimeHub,
-    | "globalChatCounts"
     | "sendEvent"
     | "replaceSubscriptions"
     | "setPresence"
@@ -261,22 +254,6 @@ export const sessionRoutes = (
             scope.topic === "map.air-tags"
               ? sessionFeatures.airTags.registerInterest(scope)
               : Effect.void,
-          ),
-          Effect.tap(() =>
-            Effect.sync(() => {
-              const counts = hub.globalChatCounts;
-
-              if (!counts || !isGlobalChatTopic(scope.topic)) return;
-
-              const event: Event = {
-                v: 1,
-                type: "global-chat.stats",
-                data: getGlobalChatStats(counts, scope.world),
-              };
-
-              if (canReadSourceEvent(socket.data, event))
-                hub.sendEvent(socket, event);
-            }),
           ),
         );
       },

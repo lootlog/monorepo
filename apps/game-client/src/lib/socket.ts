@@ -35,10 +35,6 @@ import {
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
 import {
-  GLOBAL_CHAT_SHARED_CHANNEL,
-  type GlobalChatChannel,
-} from "@/store/global-chat.store";
-import {
   isOrganizationAccessDenied,
   type CommandData,
   type CommandType,
@@ -105,7 +101,6 @@ export type AppSocketEvents = {
   readonly disconnect: undefined;
   readonly join: JoinResult;
   readonly "access.updated": AccessUpdate;
-  readonly "global-chat.subscribed": GlobalChatChannel;
   readonly "presence.published": {
     readonly organizationIds: readonly string[];
   };
@@ -139,7 +134,6 @@ export class AppSocket {
     promise: Promise<SessionJoined>;
     cancel: () => void;
   } | null = null;
-  private globalChatChannel: GlobalChatChannel | undefined;
   id: string | undefined;
 
   constructor() {
@@ -224,41 +218,6 @@ export class AppSocket {
       organizationId,
       world,
     });
-  }
-
-  followGlobalChat(channel: GlobalChatChannel | undefined): void {
-    const previous = this.globalChatChannel;
-
-    if (previous === channel) return;
-    this.globalChatChannel = channel;
-
-    if (this.connectionState !== "ready") return;
-
-    if (previous !== undefined)
-      void this.requestGlobalChatSubscription(previous, false);
-
-    if (channel !== undefined)
-      void this.requestGlobalChatSubscription(channel, true);
-  }
-
-  private async requestGlobalChatSubscription(
-    channel: GlobalChatChannel,
-    subscribed: boolean,
-  ): Promise<void> {
-    try {
-      await this.realtime.request(
-        subscribed ? "subscription.subscribe" : "subscription.unsubscribe",
-        channel === GLOBAL_CHAT_SHARED_CHANNEL
-          ? { topic: "global.chat" }
-          : { topic: "global.chat.world", world: channel },
-      );
-
-      if (subscribed && this.globalChatChannel === channel)
-        this.listeners.emit("global-chat.subscribed", channel);
-    } catch {
-      if (import.meta.env.DEV)
-        console.warn("[Gateway] Failed to update the global chat subscription");
-    }
   }
 
   getAccessPolicy(): AccessPolicySnapshot | undefined {
@@ -431,11 +390,6 @@ export class AppSocket {
     void this.publishPresence();
 
     this.dispatchJoin(response, data);
-
-    const channel = this.globalChatChannel;
-
-    if (channel !== undefined)
-      void this.requestGlobalChatSubscription(channel, true);
 
     return response;
   }

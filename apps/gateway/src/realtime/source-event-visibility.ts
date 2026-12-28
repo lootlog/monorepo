@@ -110,10 +110,6 @@ const GAME_CLIENT_EVENTS: ReadonlySet<Event["type"]> = new Set([
   "loot-split.received",
   "loot-split.auto-accepted",
   "air-tag.map-threat-updated",
-  "global-chat.created",
-  "global-chat.deleted",
-  "global-chat.pinned",
-  "global-chat.stats",
 ]);
 
 const GAME_CLIENT_NPC_EVENTS: ReadonlySet<Event["type"]> = new Set([

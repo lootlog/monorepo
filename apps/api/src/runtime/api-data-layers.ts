@@ -36,7 +36,6 @@ import {
   ScheduledJobs,
 } from "#src/runtime/background/background-layers";
 import { chatData } from "#src/runtime/features/chat";
-import { globalChatData } from "#src/runtime/features/global-chat";
 import { characterAurasData } from "#src/runtime/features/character-auras";
 import { userPlansDataLayer } from "#src/plans/user-plans";
 
@@ -86,7 +85,6 @@ const coreDataLayers = Layer.mergeAll(
   messagingData,
   readyRoomData,
   chatData,
-  globalChatData,
   characterAurasData,
   userPlansData,
   organizationOperatorData,
