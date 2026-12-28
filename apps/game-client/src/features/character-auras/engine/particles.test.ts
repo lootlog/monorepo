@@ -302,6 +302,17 @@ describe("Spring", () => {
     expect(tails.offsets[8]?.y).toBeLessThan(0);
   });
 
+  test("a reversal keeps the head and the slower tail turning around the same side", () => {
+    const body = new TrailingSprings([56, 12]);
+    body.step(frame.feet, 0.1, false, "up");
+
+    for (let i = 0; i < 9; i++) body.step(frame.feet, 0.1, false, "left");
+
+    body.step(frame.feet, 0.1, false, "right");
+    const [head, tail] = body.offsets;
+    expect(head!.turn * tail!.turn).toBeGreaterThan(0);
+  });
+
   test("teleporting clears both the displacement and momentum of Kyubi's tails", () => {
     const tails = new TrailingSprings(kyubi.springStiffness);
     tails.step({ x: 32, y: 64 }, 0.1, false);

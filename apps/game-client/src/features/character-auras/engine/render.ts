@@ -189,6 +189,7 @@ export class Aura {
   private nextBolt = 0.3;
   private beatIndex = -1;
   private burst = -1;
+  private burstFacing: AuraPlacement["facing"];
   private nextBurst = 2.5;
   private age = 0;
   private quakeSeed = 1;
@@ -432,7 +433,7 @@ export class Aura {
 
     if (stiffness && place.ground) {
       this.kitSprings ??= new TrailingSprings(stiffness);
-      this.kitSprings.step(frame.feet, TICK, teleported);
+      this.kitSprings.step(frame.feet, TICK, teleported, place.facing);
     }
 
     frame.motion = this.motion;
@@ -768,6 +769,7 @@ export class Aura {
         front,
         burst,
         this.kitSprings?.offsets,
+        this.burstFacing,
       );
 
     if (fx.includes("clockwork") && !front) {
@@ -1218,6 +1220,7 @@ export class Aura {
     if (this.nextBurst > 0) return;
     this.nextBurst = 4.5 + this.rng() * 3;
     this.burst = 0;
+    this.burstFacing = place.facing;
     this.startBurst(kind, place, frame, k);
   }
 

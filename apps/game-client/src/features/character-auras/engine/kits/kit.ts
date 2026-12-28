@@ -1,6 +1,6 @@
 import type { Brush } from "../decor";
 import type { Rgb } from "../math";
-import type { Spring } from "../physics";
+import type { TrailingSprings } from "../physics";
 import type { AuraPlacement } from "../placement";
 import type { MapScene } from "../sky";
 
@@ -12,7 +12,8 @@ export type AuraKit = {
     place: AuraPlacement,
     front: boolean,
     burst: number,
-    offsets: readonly Spring[] | undefined,
+    offsets: TrailingSprings["offsets"] | undefined,
+    burstFacing: AuraPlacement["facing"],
   ) => void;
   doubles?: (
     ctx: CanvasRenderingContext2D,

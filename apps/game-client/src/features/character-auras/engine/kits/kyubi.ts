@@ -8,6 +8,8 @@ import {
   plot,
   spritePose,
 } from "../paint";
+import { restingPose, type TrailingSprings } from "../physics";
+import type { AuraPlacement } from "../placement";
 import type { AuraKit } from "./kit";
 
 const GOLD: Rgb = [255, 164, 34];
@@ -73,6 +75,7 @@ function tail(
   y: number,
   dx: number,
   dy: number,
+  root: number,
   curl: number,
   width: number,
   glow: number,
@@ -86,8 +89,8 @@ function tail(
   ctx.globalAlpha = b.intensity;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.bezierCurveTo(-curl, -mid * 0.6, curl - width * 1.8, -mid, 0, -h);
-  ctx.bezierCurveTo(curl + width * 1.8, -mid, -curl, -mid * 0.6, 0, 0);
+  ctx.bezierCurveTo(root, -mid * 0.6, curl - width * 1.8, -mid, 0, -h);
+  ctx.bezierCurveTo(curl + width * 1.8, -mid, root, -mid * 0.6, 0, 0);
   ctx.closePath();
   ctx.fillStyle = "#b50935";
   ctx.strokeStyle = "#640e36";
@@ -99,9 +102,9 @@ function tail(
   ctx.fillStyle = "#ff4620";
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.quadraticCurveTo(-width, -mid, -width, -h);
+  ctx.bezierCurveTo(root - width, -mid * 0.6, curl - width, -mid, 0, -h);
   ctx.lineTo(width * 2, -h);
-  ctx.quadraticCurveTo(curl * 0.55 + width * 0.28, -mid, 0, 0);
+  ctx.bezierCurveTo(curl + width * 0.48, -mid, root, -mid * 0.6, 0, 0);
   ctx.fill();
   ctx.fillStyle = "#ffb532";
   ctx.beginPath();
@@ -144,6 +147,97 @@ function foxfire(b: Brush, x: number, y: number, phase: number, alpha: number) {
   }
 }
 
+function drawTails(
+  b: Brush,
+  place: AuraPlacement,
+  phase: number,
+  burst: number,
+  offsets?: TrailingSprings["offsets"],
+) {
+  const facing = restingPose(place.facing);
+  const x = place.feetX + facing.side * 5;
+  const y = place.feetY - (facing.angle === 0 ? 10 : 16);
+  const height = place.feetY - place.y - place.silhouette.bounds.y;
+
+  for (let i = -4; i <= 4; i++) {
+    const delay = Math.abs(i) * 0.035;
+
+    const open =
+      smoothstep(0.2 + delay, 0.39 + delay, burst) *
+      (1 - smoothstep(0.7 + delay, 0.86 + delay, burst));
+
+    const glow = Math.max(0, 1 - Math.abs(burst - REVEAL - delay) * 12);
+    const wave = phase * 1.6 + i * 0.79;
+    const offset = offsets?.[i + 4] ?? facing;
+    const { angle: heading, side, profile, back, turn } = offset;
+    const stride = offset.stride * (1 - open * 0.7);
+    const lagX = 8 * offset.lagX;
+    const lagY = 10 * offset.lagY;
+
+    const ripple = phase * 3.2 + i * 0.26;
+
+    const tilt =
+      heading -
+      side * (0.43 - 0.16 * stride) +
+      Math.sin(ripple) * stride * 0.12;
+
+    const spread =
+      0.41 - 0.049 * open - profile * (0.19 - 0.08 * open) - back * 0.09;
+
+    const angle =
+      tilt + i * spread * (1 - 0.42 * stride) + Math.sin(wave) * 0.058;
+
+    const length = 26 + open * 8 + Math.cos(wave) * 2;
+
+    const reach =
+      length +
+      profile * (6 + stride * 3) -
+      (i % 2 === 0 ? 0 : (profile + back) * (2 + stride * 4));
+
+    const rise = height - 9 + open * 24;
+    const drop = 29 + open * 5;
+
+    const vertical =
+      rise + (drop - rise) * back + profile * profile * (34 + open * 6 - rise);
+
+    const sin = Math.sin(angle);
+    const cos = Math.cos(angle);
+    const dx = sin * reach + lagX;
+    const dy = -cos * vertical - Math.sin(wave * 1.4) * 2 + lagY;
+    const bend = lagX * cos + lagY * sin;
+    const sway = Math.sin(wave) * 8 + i * 2.2;
+
+    const root =
+      -sway + turn * 18 + stride * (Math.sin(ripple + 2.2) * 12 - side * 4);
+
+    const curl =
+      sway +
+      bend * 0.5 +
+      side * (5 + stride * 6) +
+      Math.sin(ripple + 1.1) * stride * 9;
+
+    const spark = (b.time * 0.92 + (i + 4) * 0.35) % 1;
+    plot(
+      b.lit(),
+      x + dx * (1 + 0.12 * spark),
+      y + dy - spark * 10,
+      GOLD,
+      b.intensity * (1 - spark),
+    );
+    tail(
+      b,
+      x,
+      y,
+      dx,
+      dy,
+      root,
+      curl,
+      4.4 + open - profile * stride * 0.6,
+      glow,
+    );
+  }
+}
+
 export const kyubi = {
   burst: { length: 3.5, release: REVEAL },
   springStiffness: [14, 21, 28, 38, 48, 42, 32, 24, 17],
@@ -162,48 +256,8 @@ export const kyubi = {
 
     const maskY = top - 13 + Math.sin(phase * 2) * 1.5;
 
-    if (!front) {
-      for (let i = -4; i <= 4; i++) {
-        const rank = Math.abs(i);
-        const delay = rank * 0.035;
-
-        const open =
-          smoothstep(0.2 + delay, 0.39 + delay, burst) *
-          (1 - smoothstep(0.7 + delay, 0.86 + delay, burst));
-
-        const wave = phase * 1.6 + i * 0.79;
-        const angle = i * (0.41 - 0.049 * open) + Math.sin(wave) * 0.064;
-        const reach = 26 + open * 8 + Math.cos(wave) * 2;
-        const height = y - top - 4 + open * 24;
-        const glow = Math.max(0, 1 - Math.abs(burst - REVEAL - delay) * 12);
-        const offset = offsets?.[i + 4];
-        const lagX = offset ? 8 * Math.tanh(offset.x / 16) : 0;
-        const lagY = offset ? 10 * Math.tanh(offset.y / 17) : 0;
-        const sin = Math.sin(angle);
-        const cos = Math.cos(angle);
-        const dx = sin * reach + lagX;
-        const dy = -cos * height - Math.sin(wave * 1.4) * 2 + lagY;
-        const bend = lagX * cos + lagY * sin;
-        const spark = (b.time * 0.92 + (i + 4) * 0.35) % 1;
-        plot(
-          b.lit(),
-          x + dx * (1 + 0.12 * spark),
-          y - 5 + dy - spark * 10,
-          GOLD,
-          b.intensity * (1 - spark),
-        );
-        tail(
-          b,
-          x,
-          y - 5,
-          dx,
-          dy,
-          Math.sin(wave) * 8 + i * 2.2 + bend * 0.5,
-          4.4 + open,
-          glow,
-        );
-      }
-    }
+    if (front === (place.facing === "up"))
+      drawTails(b, place, phase, burst, offsets);
 
     for (let i = 0; i < 3; i++) {
       const angle = phase + (i * TAU) / 3 + gather * Math.PI;
