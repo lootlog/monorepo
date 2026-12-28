@@ -51,7 +51,6 @@ export const LootsListPageSkeleton = () => {
         </div>
         {!isMobile && (
           <div
-            data-top-bar-inset
             className={cn(
               "h-full shrink-0 overflow-hidden border-l border-sidebar-border bg-sidebar",
               lootFilterPanelWidth(isPanelDocked),

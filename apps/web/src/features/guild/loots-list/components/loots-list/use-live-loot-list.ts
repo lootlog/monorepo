@@ -75,8 +75,6 @@ const getCurrentGuildId = (
   guildId: string | undefined,
 ) => findGuildByRouteId(guilds, guildId)?.id ?? guildId;
 
-const getLootPages = (loots: LootsInfiniteData | undefined) => loots?.pages;
-
 const hasInitialLoots = (loots: LootsInfiniteData | undefined) =>
   (loots?.pages?.[0]?.items.length ?? 0) > 0;
 
@@ -109,18 +107,25 @@ const useLootViewport = () => {
   return { scrollElement, setScrollElement, listWidth };
 };
 
-const useStableLootCollections = (
+const useLootRows = (
   pages: LootPageResponseDto[] | undefined,
-  columns: number,
-  rowHeight: number,
+  listWidth: number,
 ) => {
+  const { viewMode } = useViewMode(
+    LOOTS_VIEW_MODE_KEY,
+    "grid",
+    RESULTS_TABLE_MEDIA_QUERY,
+  );
+
+  const columns = viewMode === "grid" ? GRID_COLUMNS : 1;
+  const rowHeight = lootRowHeight(listWidth / columns);
   const allLoots = pages?.flatMap((page) => page.items) ?? EMPTY_LOOTS;
   const rows = chunk(allLoots, columns);
 
   const getItemKey = (index: number) =>
     `${rowHeight}:${rows[index]?.map((loot) => loot.id).join(":")}`;
 
-  return { allLoots, rows, getItemKey };
+  return { viewMode, columns, rowHeight, allLoots, rows, getItemKey };
 };
 
 export const useLiveLootList = () => {
@@ -417,21 +422,10 @@ export const useLiveLootList = () => {
     queryIdentity,
   ]);
 
-  const { viewMode } = useViewMode(
-    LOOTS_VIEW_MODE_KEY,
-    "grid",
-    RESULTS_TABLE_MEDIA_QUERY,
-  );
-
   const listRef = useRef<HTMLDivElement>(null);
-  const columns = viewMode === "grid" ? GRID_COLUMNS : 1;
-  const rowHeight = lootRowHeight(listWidth / columns);
 
-  const { allLoots, rows, getItemKey } = useStableLootCollections(
-    getLootPages(loots),
-    columns,
-    rowHeight,
-  );
+  const { viewMode, columns, rowHeight, allLoots, rows, getItemKey } =
+    useLootRows(loots?.pages, listWidth);
 
   const virtualizer = usePageVirtualizer<HTMLDivElement>({
     count: rows.length,
@@ -460,13 +454,16 @@ export const useLiveLootList = () => {
   };
 
   const handleListChange = useEffectEvent(placePendingLoots);
+  const hasPendingLoots = pendingLoots.length > 0;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scroll listener and query cache subscription that re-place the live list
   useEffect(() => {
+    if (!hasPendingLoots) return;
+
     const target = getPageScroller(scrollElement, scrollsDocument)?.eventTarget;
     let placementFrame = 0;
 
-    const onScroll = () => {
+    const schedulePlacement = () => {
       cancelAnimationFrame(placementFrame);
       placementFrame = requestAnimationFrame(() => handleListChange());
     };
@@ -481,14 +478,21 @@ export const useLiveLootList = () => {
         handleListChange();
     });
 
-    target?.addEventListener("scroll", onScroll, { passive: true });
+    schedulePlacement();
+    target?.addEventListener("scroll", schedulePlacement, { passive: true });
 
     return () => {
       cancelAnimationFrame(placementFrame);
       unsubscribe();
-      target?.removeEventListener("scroll", onScroll);
+      target?.removeEventListener("scroll", schedulePlacement);
     };
-  }, [queryClient, queryIdentity, scrollElement, scrollsDocument]);
+  }, [
+    hasPendingLoots,
+    queryClient,
+    queryIdentity,
+    scrollElement,
+    scrollsDocument,
+  ]);
 
   const resumeReconciliation = () => reconciliationRef.current?.resume();
 

@@ -1,14 +1,10 @@
+import { cn } from "cn";
 import { useLayoutEffect, useRef } from "react";
 import { getVirtualListPadding } from "@lootlog/ui/hooks/use-page-scroll";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { LootsListItem } from "@/features/guild/loots-list/components/loots-list/loots-list-item";
+import { LootListRow } from "./loot-list-row";
 import { LootsListSkeleton } from "@/features/guild/loots-list/components/loots-list/loots-list-skeleton";
 import { InfiniteListStatusRow } from "@/components/common/infinite-list-status-row";
-import {
-  LOOTS_GRID_CELL_CLASS,
-  LOOTS_GRID_CLASS,
-} from "@/features/guild/loots-list/loots-list-layout";
-import { cn } from "cn";
 import { SharedTooltipProvider } from "@lootlog/ui/components/shared-tooltip-provider";
 
 import { ThemeEmptyStateIcon } from "@/themes/adapters";
@@ -29,8 +25,6 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 
 const REFRESHABLE_LIST_CLASS =
   "relative w-full transition-opacity duration-200 motion-reduce:transition-none";
-
-const ARRIVAL_CLASS = "animate-arrival motion-reduce:animate-none";
 
 export const LootsList = () => {
   "use no memo";
@@ -199,32 +193,16 @@ export const LootsList = () => {
                 }}
               >
                 {virtualItems.map((row) => (
-                  <div
+                  <LootListRow
                     key={row.key}
-                    data-index={row.index}
-                    ref={virtualizer.measureElement}
-                    className={cn(
-                      "grid",
-                      viewMode === "grid" && LOOTS_GRID_CLASS,
-                    )}
-                    style={{ minHeight: rowHeight }}
-                  >
-                    {rows[row.index]?.map((loot, column) => (
-                      <div
-                        key={loot.id}
-                        className={cn(
-                          viewMode === "grid" && LOOTS_GRID_CELL_CLASS,
-                          arrivedLootIds.has(loot.id) && ARRIVAL_CLASS,
-                        )}
-                      >
-                        <LootsListItem
-                          loot={loot}
-                          position={row.index * columns + column}
-                          showWorld={world === null}
-                        />
-                      </div>
-                    ))}
-                  </div>
+                    index={row.index}
+                    measureElement={virtualizer.measureElement}
+                    minHeight={rowHeight}
+                    loots={rows[row.index] ?? []}
+                    columns={columns}
+                    arrivedLootIds={arrivedLootIds}
+                    showWorld={world === null}
+                  />
                 ))}
               </div>
               <InfiniteListStatusRow
