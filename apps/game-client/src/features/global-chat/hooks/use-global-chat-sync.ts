@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { GlobalChatMessage, GlobalChatStats } from "@lootlog/schema/chat";
 import { useSocket } from "@/contexts/socket-context";
@@ -8,6 +8,7 @@ import {
   useGlobalChatStore,
   type GlobalChatChannel,
 } from "@/store/global-chat.store";
+import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import {
   appendGlobalChatMessage,
@@ -19,6 +20,12 @@ import {
 import { useGlobalChatChannel } from "./use-global-chat-channel";
 import { getGlobalChatMessagesQueryKey } from "./use-global-chat";
 
+const MAX_VISIBLE_PREVIEWS = 2;
+
+const PREVIEW_WINDOW_MS = 30_000;
+
+const MAX_PREVIEWS_PER_WINDOW = 3;
+
 export const useGlobalChatSync = () => {
   const { socket } = useSocket();
   const queryClient = useQueryClient();
@@ -27,9 +34,48 @@ export const useGlobalChatSync = () => {
   const windowOpen = useWindowOpen("global-chat");
   const clearUnread = useGlobalChatStore((state) => state.clearUnread);
 
-  const countUnread = useEffectEvent(() => {
-    if (!windowOpen) useGlobalChatStore.getState().addUnread();
+  const enabled = useGlobalChatStore((state) => state.previewEnabled);
+  const { isMobile } = useMobileMode();
+
+  const previewChannel =
+    isMember && enabled && !windowOpen && !isMobile ? channel : null;
+
+  const [messages, setMessages] = useState<GlobalChatMessage[]>([]);
+
+  const recentPreviews = useRef<{ id: string; at: number }[]>([]);
+  const [first] = messages;
+
+  if (first && getGlobalChatChannel(first.world) !== previewChannel) {
+    setMessages([]);
+  }
+
+  const dismiss = (id: string) => {
+    setMessages((current) => current.filter((entry) => entry.id !== id));
+  };
+
+  const onArrival = useEffectEvent((message: GlobalChatMessage) => {
+    if (windowOpen || getGlobalChatChannel(message.world) !== channel) return;
+    const now = performance.now();
+
+    const recent = recentPreviews.current.filter(
+      ({ at }) => now - at < PREVIEW_WINDOW_MS,
+    );
+
+    if (recent.some(({ id }) => id === message.id)) return;
+    useGlobalChatStore.getState().addUnread();
+
+    if (previewChannel === null || recent.length >= MAX_PREVIEWS_PER_WINDOW)
+      return;
+
+    recentPreviews.current = [...recent, { id: message.id, at: now }];
+    setMessages((current) =>
+      [...current.filter((entry) => entry.id !== message.id), message].slice(
+        -MAX_VISIBLE_PREVIEWS,
+      ),
+    );
   });
+
+  const onRemoval = useEffectEvent(dismiss);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the unread counter in its store while the chat window is open
   useEffect(() => {
@@ -56,11 +102,13 @@ export const useGlobalChatSync = () => {
         appendGlobalChatMessage(data, fromDeliveredGlobalChatMessage(message)),
       );
 
-      if (getGlobalChatChannel(message.world) === channel) countUnread();
+      onArrival(message);
     };
 
     const onDeleted = ({ world, id }: { world?: string; id: string }) => {
       update(world, (data) => removeGlobalChatMessage(data, id));
+
+      if (getGlobalChatChannel(world) === channel) onRemoval(id);
     };
 
     const onPinned = ({
@@ -100,4 +148,6 @@ export const useGlobalChatSync = () => {
       socket.off("global-chat.subscribed", onSubscribed);
     };
   }, [socket, queryClient, channel, isMember]);
+
+  return { messages, channel, dismiss };
 };

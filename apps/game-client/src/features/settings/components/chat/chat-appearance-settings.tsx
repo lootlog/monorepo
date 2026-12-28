@@ -7,6 +7,7 @@ import { SettingsSliderField } from "@/features/settings/components/shared/setti
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useGlobalChatStore } from "@/store/global-chat.store";
 import { useSettingsStore } from "@/store/settings.store";
 import {
   CHAT_FONT_SCALE_MAX_PERCENT,
@@ -32,6 +33,12 @@ const METADATA_KEYS = [
 type ChatPresetChoice = "readable" | "compact";
 
 export const ChatAppearanceSettingsForm = () => {
+  const previewEnabled = useGlobalChatStore((state) => state.previewEnabled);
+
+  const setPreviewEnabled = useGlobalChatStore(
+    (state) => state.setPreviewEnabled,
+  );
+
   const allowWorldSelection = useSettingsStore(
     (state) => state.allowWorldSelection ?? false,
   );
@@ -178,6 +185,21 @@ export const ChatAppearanceSettingsForm = () => {
             />
           </SettingsRow>
         ))}
+      </SettingsSection>
+
+      <SettingsSection title={t("globalChat.window.title")}>
+        <SettingsRow
+          controlId="global-chat-preview"
+          htmlFor="global-chat-preview"
+          label={t("settings.chat.globalPreview.label")}
+          description={t("settings.chat.globalPreview.description")}
+        >
+          <Switch
+            id="global-chat-preview"
+            checked={previewEnabled}
+            onCheckedChange={setPreviewEnabled}
+          />
+        </SettingsRow>
       </SettingsSection>
     </SettingsTabLayout>
   );

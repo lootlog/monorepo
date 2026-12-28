@@ -18,7 +18,10 @@ export const getGlobalChatWorld = (channel: GlobalChatChannel) =>
   channel === GLOBAL_CHAT_SHARED_CHANNEL ? undefined : channel;
 
 interface GlobalChatState {
+  previewEnabled: boolean;
+  setPreviewEnabled: (enabled: boolean) => void;
   selectedChannel: GlobalChatChannel | null;
+  replyChannel: GlobalChatChannel | null;
   selectChannel: (channel: GlobalChatChannel) => void;
   recentWorlds: string[];
   stats:
@@ -33,7 +36,10 @@ interface GlobalChatState {
 export const useGlobalChatStore = create<GlobalChatState>()(
   persist(
     (set) => ({
+      previewEnabled: true,
+      setPreviewEnabled: (previewEnabled) => set({ previewEnabled }),
       selectedChannel: null,
+      replyChannel: null,
       selectChannel: (channel) =>
         set((state) => ({
           selectedChannel: channel,
@@ -57,6 +63,7 @@ export const useGlobalChatStore = create<GlobalChatState>()(
     {
       name: STORAGE_KEY,
       partialize: (state) => ({
+        ...(!state.previewEnabled && { previewEnabled: false }),
         selectedChannel: state.selectedChannel,
         recentWorlds: state.recentWorlds,
       }),

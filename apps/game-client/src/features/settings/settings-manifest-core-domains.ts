@@ -257,6 +257,12 @@ export const CORE_SETTINGS_DOMAINS = [
               "appearance.chat.showNpcLocationAndCoordinates",
             ],
           },
+          {
+            id: "global-chat-preview",
+            labelKey: "settings.chat.globalPreview.label",
+            descriptionKey: "settings.chat.globalPreview.description",
+            aliases: ["global", "czat globalny", "powiadomienia"],
+          },
         ],
       },
       {

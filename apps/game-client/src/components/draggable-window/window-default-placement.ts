@@ -1,5 +1,5 @@
 import type { WindowPosition, WindowSize } from "@/hooks/ui/window-viewport";
-import type { WindowId } from "@/store/windows.store";
+import type { WindowEntries, WindowId } from "@/store/windows.store";
 import { recordKeys } from "@/utils/record-keys";
 
 const GAME_TOP_BAR_HEIGHT = 60;
@@ -90,7 +90,7 @@ type PlacedRect = Rect & { zone: StackZone };
 
 type WindowLayoutSizes = (id: WindowId) => WindowSize;
 
-const overlaps = (first: Rect, second: Rect) =>
+export const overlaps = (first: Rect, second: Rect) =>
   first.x < second.x + second.width &&
   second.x < first.x + first.width &&
   first.y < second.y + second.height &&
@@ -196,6 +196,57 @@ const placePrompt = (
         ? aboveHero
         : Math.round((viewport.height - size.height) / 2) + offset,
   };
+};
+
+export const resolveBottomRightPlacement = (
+  size: WindowSize,
+  viewport: WindowSize,
+  legacy: boolean,
+  windows: WindowEntries,
+) => {
+  const map = resolveMapBounds(viewport);
+  const bottomEdge = legacy ? viewport.height - WINDOW_GAP : map.bottom;
+
+  const width = Math.min(
+    size.width,
+    Math.max(0, viewport.width - 2 * WINDOW_GAP),
+  );
+
+  const rightEdge = legacy ? viewport.width - WINDOW_GAP : map.right;
+
+  const preview = {
+    x: Math.max(WINDOW_GAP, rightEdge - width),
+    y: bottomEdge - size.height,
+    width,
+    height: size.height,
+  };
+
+  const pinned: PlacedRect[] = [];
+
+  for (const { id, zone } of STACKED_WINDOWS) {
+    if (zone !== "pinned") continue;
+    const panel = windows[id];
+    const position = placeInStack(zone, panel.size, pinned, viewport);
+    pinned.push({ ...position, ...panel.size, zone });
+
+    if (!panel.open) continue;
+
+    const rect = {
+      ...(panel.hasDefinedPosition ? panel.position : position),
+      ...panel.size,
+    };
+
+    if (!overlaps(preview, rect)) continue;
+
+    const edge = rect.x - WINDOW_GAP;
+    const available = edge - (legacy ? WINDOW_GAP : map.left);
+
+    if (available < Math.min(width, 240)) continue;
+    preview.width = Math.min(width, available);
+    preview.x = edge - preview.width;
+  }
+
+  return { left: preview.x, top: bottomEdge, width: preview.width };
 };
 
 export const resolveDefaultWindowPosition = (

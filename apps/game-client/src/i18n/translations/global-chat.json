@@ -1,4 +1,5 @@
 {
+  "previewReply": "Global – odpowiedz na wiadomość od {{author}}",
   "window": {
     "title": "Global"
   },
