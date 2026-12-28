@@ -95,12 +95,6 @@ export class UserThemesData extends Context.Service<
         (millis) => new Date(millis),
       );
 
-      const granted = (userId: string) =>
-        and(
-          eq(userSettingsTable.userId, userId),
-          eq(userSettingsTable.premium, true),
-        );
-
       const interactiveFields = {
         active: userSettingsTable.interactiveThemeActive,
         settings: userSettingsTable.interactiveThemeSettings,
@@ -110,25 +104,39 @@ export class UserThemesData extends Context.Service<
         interactive: (userId, change) =>
           persisted(
             Effect.gen(function* () {
-              const [theme] = change
-                ? yield* database
-                    .update(userSettingsTable)
-                    .set({
-                      interactiveThemeActive: change.active,
-                      interactiveThemeSettings:
-                        change.settings === null
-                          ? null
-                          : sql`coalesce(${interactiveFields.settings}, '{}'::jsonb) || ${sql.param(change.settings, interactiveFields.settings)}::jsonb`,
-                      updatedAt: yield* now,
-                    })
-                    .where(granted(userId))
-                    .returning(interactiveFields)
-                : yield* database
-                    .select(interactiveFields)
-                    .from(userSettingsTable)
-                    .where(granted(userId));
+              if (!change) {
+                const [theme] = yield* database
+                  .select(interactiveFields)
+                  .from(userSettingsTable)
+                  .where(eq(userSettingsTable.userId, userId));
 
-              return theme;
+                return theme ?? { active: false, settings: null };
+              }
+
+              const updatedAt = yield* now;
+
+              const [saved] = yield* database
+                .insert(userSettingsTable)
+                .values({
+                  userId,
+                  interactiveThemeActive: change.active,
+                  interactiveThemeSettings: change.settings,
+                  updatedAt,
+                })
+                .onConflictDoUpdate({
+                  target: userSettingsTable.userId,
+                  set: {
+                    interactiveThemeActive: change.active,
+                    interactiveThemeSettings:
+                      change.settings === null
+                        ? null
+                        : sql`coalesce(${interactiveFields.settings}, '{}'::jsonb) || ${sql.param(change.settings, interactiveFields.settings)}::jsonb`,
+                    updatedAt,
+                  },
+                })
+                .returning(interactiveFields);
+
+              return saved;
             }),
           ),
         findMany: (userId) =>

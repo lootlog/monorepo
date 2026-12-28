@@ -181,7 +181,7 @@ describe("API RPC boundary", () => {
     expect(state).toEqual({ granted: false, history: [] });
   });
 
-  it("restricts interactive themes to audited, independent grants and retains private settings after revocation", async () => {
+  it("keeps trial theme settings private and independent of audited Premium changes", async () => {
     const path = "/users/@me/interactive-theme";
     const target = { userId: caller.userId };
     const grant = { ...target, operatorUserId: "operator-1", granted: true };
@@ -219,12 +219,23 @@ describe("API RPC boundary", () => {
         client.setUserPremium(grant).pipe(Effect.flip),
       ),
     ).toBeInstanceOf(RpcCallerRejectedError);
-    expect(await read()).toEqual(target);
-    expect((await save()).status).toBe(404);
+    const inactive = { active: false, settings: null };
+    expect(await read()).toEqual({ ...target, interactiveTheme: inactive });
+    expect((await save()).status).toBe(200);
+    expect(await read()).toEqual({ ...target, interactiveTheme: selection });
+    expect(
+      await callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
+        client.getUserPremium(target),
+      ),
+    ).toEqual({ granted: false, history: [] });
     expect((await updatePreferences("sakura")).status).toBe(400);
     expect((await updatePreferences("rias")).status).toBe(200);
 
     await setPremium(true);
+    expect(await read()).toEqual({
+      ...target,
+      interactiveTheme: { active: false, settings },
+    });
     expect(
       await (await request("/users/@me/character-aura")).json(),
     ).toMatchObject({ canChange: false });
@@ -274,11 +285,10 @@ describe("API RPC boundary", () => {
       await (
         await request(path, { headers: { "x-auth-user-id": "stranger" } })
       ).json(),
-    ).toEqual({ userId: "stranger" });
+    ).toEqual({ userId: "stranger", interactiveTheme: inactive });
 
     await setPremium(false);
-    expect(await read()).toEqual(target);
-    expect((await save({ active: false, settings: null })).status).toBe(404);
+    expect(await read()).toEqual({ ...target, interactiveTheme: selection });
     expect(
       await (await request("/users/@me/preferences")).json(),
     ).toMatchObject({ theme: "rias" });
@@ -293,17 +303,15 @@ describe("API RPC boundary", () => {
     ]);
 
     await setPremium(true);
-    expect(await read()).toEqual({
-      ...target,
-      interactiveTheme: { active: false, settings },
-    });
-    await save();
+    expect(await read()).toEqual({ ...target, interactiveTheme: selection });
     await updatePreferences("default");
     expect(await read()).toEqual({
       ...target,
       interactiveTheme: { active: false, settings },
     });
     await setPremium(false);
+    expect((await save(inactive)).status).toBe(200);
+    expect(await read()).toEqual({ ...target, interactiveTheme: inactive });
   });
 
   it("resolves a member identity only for an active member of that Organization", async () => {

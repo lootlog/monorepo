@@ -51,9 +51,10 @@ export const useInteractiveTheme = (
       refetchOnMount: "always",
       refetchOnWindowFocus: "always",
       refetchOnReconnect: "always",
-      staleTime: 90_000,
+      staleTime: ({ state }) =>
+        state.data?.interactiveTheme?.active === false ? Infinity : 90_000,
       refetchInterval: ({ state }) =>
-        state.data?.interactiveTheme || inGallery ? 60_000 : false,
+        state.data?.interactiveTheme?.active || inGallery ? 60_000 : false,
     },
   });
 
