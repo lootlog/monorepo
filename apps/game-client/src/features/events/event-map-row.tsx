@@ -1,6 +1,8 @@
 import { Predicate } from "effect";
 import {
   ChevronDown,
+  Clock3,
+  UserRound,
   Circle,
   CircleHelp,
   MapPin,
@@ -157,17 +159,21 @@ export function EventMapRow(props: Props) {
 
     const renewal = deadline ? t("renew", { at: deadline }) : undefined;
 
-    const quickText = mine
-      ? renewal
-        ? "needRenew"
-        : request
-          ? "requestPending"
-          : "assignmentOptions"
-      : needsChange
-        ? "urgentChange"
-        : full
-          ? "smallFull"
-          : "smallJoin";
+    function actionLabel() {
+      return mine
+        ? renewal
+          ? "needRenew"
+          : request
+            ? "requestPending"
+            : "assignmentOptions"
+        : needsChange
+          ? "urgentChange"
+          : full
+            ? "smallFull"
+            : "smallJoin";
+    }
+
+    const quickText = actionLabel();
 
     return (
       <Button
@@ -199,7 +205,9 @@ export function EventMapRow(props: Props) {
       >
         {t(quickText)}
         {quickText === "assignmentOptions" && (
-          <ChevronDown className="ll:size-2.5" />
+          <ChevronDown
+            className={cn("ll:size-2.5", expanded && "ll:rotate-180")}
+          />
         )}
       </Button>
     );
@@ -240,7 +248,7 @@ export function EventMapRow(props: Props) {
     return (
       <span
         className={cn(
-          "ll:text-center ll:text-[11px] ll:tabular-nums ll:truncate",
+          "ll:text-left ll:text-[11px] ll:tabular-nums ll:truncate",
           asOf && visited !== undefined && asOf - visited >= freshMs
             ? "ll:text-amber-300"
             : "ll:text-muted-foreground",
@@ -258,14 +266,17 @@ export function EventMapRow(props: Props) {
       className={cn(
         "ll:border-b ll:border-border/60 ll:last:border-b-0",
         current && "ll:bg-selected/10",
-        expanded && "ll:bg-accent/50",
+        expanded && "ll:bg-white/5",
       )}
     >
       <div
-        className={cn(grid, "ll:h-[26px] ll:mobile:h-10 ll:hover:bg-white/5")}
+        className={cn(
+          grid,
+          "ll:min-h-[26px] ll:mobile:min-h-10 ll:hover:bg-white/5",
+        )}
       >
         <Button
-          className="ll:col-span-3 ll:grid ll:grid-cols-subgrid ll:gap-x-0.5 ll:min-w-0 ll:h-full ll:px-0 ll:text-left ll:active:scale-100"
+          className="ll:col-span-3 ll:grid ll:grid-cols-subgrid ll:gap-x-0.5 ll:min-w-0 ll:h-auto ll:min-h-[26px] ll:px-0 ll:text-left ll:active:scale-100"
           variant="ghost"
           size="xs"
           aria-expanded={expanded}
@@ -279,7 +290,9 @@ export function EventMapRow(props: Props) {
             )}
           >
             {current && <MapPin aria-label={t("here")} className="ll:size-3" />}
-            <span className="ll:truncate">{name}</span>
+            <span className="ll:whitespace-normal ll:wrap-anywhere ll:leading-[14px] ll:py-1">
+              {name}
+            </span>
           </span>
           {guardCell()}
           {visitCell()}
@@ -289,28 +302,41 @@ export function EventMapRow(props: Props) {
       {expanded && (
         <div
           ref={revealControl}
-          className="ll:space-y-1 ll:px-2 ll:py-1.5 ll:bg-white/5 ll:break-words"
+          className="ll:flex ll:flex-col ll:gap-1 ll:px-1.5 ll:pb-1.5 ll:pt-0.5 ll:text-[11px]"
         >
-          <strong>
-            {name}
-            {current && " · " + t("here")}
-          </strong>
-          <div>
-            {!automatic && count
-              ? t("guardDetails", {
-                  guard: assignmentLabel(map, showNames),
-                  status: t(status),
-                })
-              : t(status)}
+          <div className="ll:flex ll:items-center ll:gap-1 ll:leading-4 ll:text-muted-foreground">
+            <UserRound className="ll:size-3 ll:shrink-0" />
+            <span className="ll:min-w-0 ll:wrap-anywhere">
+              {!automatic && count
+                ? t("guardDetails", {
+                    guard: assignmentLabel(map, showNames),
+                    status: t(status),
+                  })
+                : t(status)}
+              {current && " · " + t("here")}
+            </span>
+            <span className="ll:grow" />
+            <span
+              className={cn(
+                "ll:flex ll:shrink-0 ll:items-center ll:gap-1",
+                asOf && !confirmed && "ll:text-amber-300",
+              )}
+              title={
+                asOf
+                  ? t(confirmed ? "checkedRecently" : "needsCheck", {
+                      minutes: freshMs / 60000,
+                    })
+                  : visit
+              }
+            >
+              <Clock3 className="ll:size-3" />
+              {asOf && visited !== undefined
+                ? elapsed(asOf - visited)
+                : asOf
+                  ? t("noVisit")
+                  : t("noVisitData")}
+            </span>
           </div>
-          <div>{visit}</div>
-          {Boolean(asOf) && (
-            <div>
-              {t(confirmed ? "checkedRecently" : "needsCheck", {
-                minutes: freshMs / 60_000,
-              })}
-            </div>
-          )}
           <EventAssignmentActions {...props} />
         </div>
       )}

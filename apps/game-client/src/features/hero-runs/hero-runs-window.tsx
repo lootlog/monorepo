@@ -6,8 +6,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { EmptyState } from "@/components/empty-state";
-import { GuildSwitcher } from "@/components/guild-switcher";
-import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
+import { GuildSwitcherStrip } from "@/components/guild-switcher-strip";
 import { IconButton } from "@/components/ui/icon-button";
 import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
@@ -71,9 +70,7 @@ export const HeroRunsWindow = ({
       }
     >
       <div className="ll:relative ll:flex ll:h-full ll:flex-col">
-        <div className={toolbarStripClassName}>
-          <GuildSwitcher />
-        </div>
+        <GuildSwitcherStrip />
         <div className="ll:min-h-0 ll:flex-1">
           {guildId ? (
             <AsyncContent

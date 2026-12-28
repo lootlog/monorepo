@@ -244,6 +244,34 @@ it("shows and refreshes the last visitor of a spawn without starting a search", 
         const { pathname, searchParams } = new URL(request.url);
 
         if (
+          pathname === "/maps/world" &&
+          searchParams.get("npcName") === zoons.name
+        )
+          return Response.json([
+            {
+              mapId: 42,
+              name: "Ithan",
+              file: "ithan.png",
+              width: 64,
+              height: 64,
+              gateways: [],
+              revision: "1",
+              spawns: [
+                {
+                  kind: "HERO",
+                  lvl: 230,
+                  name: zoons.name,
+                  pos: [
+                    [5, 7],
+                    [6, 7],
+                    [5, 8],
+                  ],
+                },
+              ],
+            },
+          ]);
+
+        if (
           request.method === "GET" &&
           pathname === "/guilds/guild-1/hero-runs/spot-visits" &&
           searchParams.get("heroName") === zoons.name &&
@@ -275,7 +303,9 @@ it("shows and refreshes the last visitor of a spawn without starting a search", 
   await test.join();
   fireEvent.click(await screen.findByRole("button", { name: /Zoons/ }));
   expect(await screen.findByText("Lidia")).toBeVisible();
-  expect(screen.getByText("Ithan")).toBeVisible();
+  expect(await screen.findByText("(6, 7)")).toBeVisible();
+  expect(screen.getByText("(5, 8)")).toBeVisible();
+  expect(screen.getAllByText("Brak wizyty")).toHaveLength(2);
   expect(screen.getByText("(5, 7)")).toBeVisible();
   visitor = "Sowa";
   fireEvent.click(screen.getByRole("button", { name: "Odśwież wizyty" }));
