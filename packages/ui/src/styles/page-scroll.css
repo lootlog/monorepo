@@ -136,13 +136,6 @@
   [data-page-tabs] ~ * [data-slot="scroll-area-viewport"] {
     --page-sticky-top: 0px;
   }
-
-  [data-under-top-bar]:has(
-      > [data-slot="scroll-area-viewport"] > [data-page-tabs]
-    )
-    > [data-slot="scroll-area-viewport"] {
-    scroll-padding-top: calc(3.5rem + var(--page-tabs-height));
-  }
 }
 
 /*
@@ -179,6 +172,11 @@
     scroll-padding-top: 3.5rem;
   }
 
+  [data-under-top-bar]
+    > [data-slot="scroll-area-viewport"]:has(> [data-page-tabs]) {
+    scroll-padding-top: calc(3.5rem + var(--page-tabs-height));
+  }
+
   [data-slot="scroll-area"] {
     --scroll-area-header-height: 0px;
     --scroll-area-footer-height: 0px;
@@ -202,7 +200,7 @@
     height: auto;
   }
 
-  .app-content-frame > main:has([data-under-top-bar]) [data-top-bar-inset] {
+  .app-content-frame > main [data-top-bar-inset] {
     padding-top: 3.5rem;
   }
 }

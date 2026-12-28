@@ -30,7 +30,7 @@ const BATTLE_DETAIL_COLUMN_CLASS_NAME =
 export const BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME = `${BATTLE_DETAIL_COLUMN_CLASS_NAME} border-r border-border`;
 
 export const BATTLE_DETAIL_CENTER_CLASS_NAME =
-  "flex h-full min-h-0 min-w-0 flex-col [&>*+*]:border-t [&>*+*]:border-border";
+  "flex h-full min-h-0 min-w-0 flex-col [&>:where(:not(:first-child))]:border-t [&>:where(:not(:first-child))]:border-border";
 
 export const BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME =
   "min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]]:isolate";
