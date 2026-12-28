@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
 import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
 import { useHeroRunActions } from "../hooks/use-hero-run-actions";
-import { HeroRunActionButton } from "./hero-run-action-button";
 import { HeroRunMaps } from "./hero-run-maps";
 import { HeroRunStatus } from "./hero-run-status";
 import { HeroSpotVisits } from "./hero-spot-visits";
@@ -19,6 +18,7 @@ type HeroRunItemProps = {
   row: ReturnType<typeof useHeroRunRows>["rows"][number];
   now: number;
   canRun: boolean;
+  catching: boolean | undefined;
   expanded: boolean;
   onToggle: () => void;
 };
@@ -27,21 +27,15 @@ export const HeroRunItem = ({
   row,
   now,
   canRun,
+  catching,
   expanded,
   onToggle,
 }: HeroRunItemProps) => {
   const { guildId, world, hero, timer, state, mine, sightedMap } = row;
-  const { start, leave, checkMap, isPending } = useHeroRunActions();
+  const { leave, checkMap, isPending } = useHeroRunActions();
   const run = state.kind === "none" ? undefined : state.run;
+  const ownRun = canRun && mine ? run : undefined;
   const resumable = !!run && isHeroRunResumable(run);
-
-  const action = mine
-    ? "finish"
-    : state.kind === "running"
-      ? "join"
-      : resumable
-        ? "resume"
-        : "start";
 
   return (
     <ListRow
@@ -74,16 +68,24 @@ export const HeroRunItem = ({
       </span>
       <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
         <HeroRunStatus state={state} now={now} resumable={resumable} />
-        {canRun ? (
-          <HeroRunActionButton
-            action={action}
-            isPending={isPending}
-            onClick={() =>
-              mine && run ? leave(run) : start(guildId, world, hero.name)
-            }
-          />
+        {ownRun ? (
+          <Button
+            type="button"
+            variant="quiet-destructive"
+            size="xs"
+            className="ll:h-5 ll:shrink-0 ll:px-1 ll:text-[11px]"
+            disabled={isPending}
+            onClick={() => leave(ownRun)}
+          >
+            {t("actions.finish")}
+          </Button>
         ) : null}
       </span>
+      {expanded && canRun && !mine && catching !== undefined ? (
+        <span className="ll:font-normal ll:text-muted-foreground">
+          {t(catching ? "automaticHint" : "catchingDisabled")}
+        </span>
+      ) : null}
       {sightedMap ? (
         <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1 ll:text-amber-300">
           <Radar aria-hidden="true" className="ll:size-3 ll:shrink-0" />
@@ -103,9 +105,10 @@ export const HeroRunItem = ({
         <HeroRunMaps
           expanded={expanded}
           run={run}
+          heroName={hero.name}
           sightedMap={sightedMap}
           disabled={isPending}
-          onCheck={mine && run ? (mapId) => checkMap(run, mapId) : undefined}
+          onCheck={ownRun ? (mapId) => checkMap(ownRun, mapId) : undefined}
         />
       ) : null}
     </ListRow>

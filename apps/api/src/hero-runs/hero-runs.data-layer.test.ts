@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { countVisitedMaps } from "@lootlog/domain/hero-runs";
 import { Capability } from "@lootlog/schema/permissions";
-import type { HeroRunResponse } from "#src/contracts/hero-runs/schemas";
+import {
+  type HeroRunResponse,
+  StartHeroRunRequest,
+} from "#src/contracts/hero-runs/schemas";
 import {
   guildTable,
   memberTable,
@@ -448,6 +451,119 @@ const setupSpots = async () => {
 
   return fixtures;
 };
+
+const detection = { ...character, mapIds: [1, 2] };
+
+it("requires exactly two distinct map IDs for automatic searches", () => {
+  const valid = Schema.is(StartHeroRunRequest);
+
+  expect(valid({ ...run, detection })).toBe(true);
+
+  for (const mapIds of [[1], [1, 1], [1, 2, 3]])
+    expect(valid({ ...run, detection: { ...character, mapIds } })).toBe(false);
+});
+
+it("rejects unlisted characters and unrelated maps without opening a search", async () => {
+  const { access, boundary, reads, writes, published } = await setupSpots();
+
+  const rejected = (input: typeof detection) =>
+    boundary.run(
+      Effect.flip(writes.start(access(1), { ...run, detection: input })),
+    );
+
+  expect(await rejected({ ...detection, characterId: "3" })).toMatchObject({
+    body: { code: "NOT_ON_CATCHING_WHITELIST" },
+  });
+  expect(await rejected({ ...detection, mapIds: [1, 3] })).toMatchObject({
+    body: { code: "HERO_RUN_OTHER_MAP" },
+  });
+  expect(await boundary.run(reads.getGuildRuns(access(2), world))).toEqual([]);
+  expect(published).toEqual([]);
+});
+
+it("shows the runner and both maps to the team while the remaining route stays open", async () => {
+  const { access, boundary, database, writes, reads } = await setupSpots();
+  await boundary.run(
+    database.insert(worldMapTable).values(spawnMap(4, run.heroName, 25)),
+  );
+
+  const started = await boundary.run(
+    writes.start(access(1), { ...run, detection }),
+  );
+
+  expect(
+    await boundary.run(reads.getGuildRuns(access(2), world)),
+  ).toMatchObject([
+    {
+      id: started.id,
+      endedAt: null,
+      members: [{ member: { memberId: 1 }, leftAt: null }],
+      maps: [
+        { mapId: 1, visitedById: 1 },
+        { mapId: 2, visitedById: 1 },
+        { mapId: 4, visitedById: null },
+      ],
+    },
+  ]);
+  expect(
+    await boundary.run(writes.visit(access(1), started.id, 4)),
+  ).toMatchObject({
+    outcome: "EMPTY",
+    scored: true,
+  });
+});
+
+it("publishes both detected maps together and ignores retries of a completed search", async () => {
+  const { access, boundary, writes, published, reads } = await setupSpots();
+
+  const detect = () =>
+    boundary.run(writes.start(access(1), { ...run, detection }));
+
+  const first = await detect();
+
+  expect(published).toMatchObject([
+    {
+      outcome: "EMPTY",
+      scored: true,
+      maps: [
+        { mapId: 1, visitedById: 1 },
+        { mapId: 2, visitedById: 1 },
+      ],
+    },
+  ]);
+  minutesLater(1);
+  expect(await detect()).toEqual(first);
+  expect(await boundary.run(reads.getHistory(access(2), world))).toHaveLength(
+    1,
+  );
+});
+
+it("automatically resumes a partial search and preserves the first checker", async () => {
+  const { access, boundary, writes, reads } = await setupSpots();
+  const started = await boundary.run(writes.start(access(1), run));
+  await boundary.run(writes.visit(access(1), started.id, 1));
+  await boundary.run(writes.finish(access(1), started.id, "INTERRUPTED"));
+  minutesLater(1);
+
+  const resumed = await boundary.run(
+    writes.start(access(2), { ...run, detection }),
+  );
+
+  expect(resumed).toMatchObject({
+    id: started.id,
+    outcome: "EMPTY",
+    maps: [
+      { mapId: 1, visitedById: 1 },
+      { mapId: 2, visitedById: 2 },
+    ],
+  });
+  expect(
+    (await boundary.run(reads.getRanking(access(1), world))).entries,
+  ).toMatchObject([
+    { member: { memberId: 1 }, laps: 1 },
+    { member: { memberId: 2 }, laps: 1 },
+  ]);
+});
 
 it("keeps the most recent observer per confirmed spawn without joining a run", async () => {
   const { access, boundary, spots, reads } = await setupSpots();

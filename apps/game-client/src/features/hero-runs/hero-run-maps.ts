@@ -16,11 +16,7 @@ export const findTrackedHeroRun = (
     readonly now: number;
   },
 ): HeroRunResponseDto | undefined => {
-  const candidates = runs.toSorted(
-    (a, b) =>
-      Number(b.guildId === selectedGuildId) -
-      Number(a.guildId === selectedGuildId),
-  );
+  const candidates = runs.filter((run) => run.guildId === selectedGuildId);
 
   return (
     candidates.find((run) => isRunningHero(run, userId, now)) ??

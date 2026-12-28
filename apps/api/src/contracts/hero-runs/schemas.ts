@@ -94,11 +94,26 @@ export const HeroRunRankingResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "HeroRunRankingResponseDto" });
 
+const characterIdentity = {
+  accountId: NonEmptyString,
+  characterId: NonEmptyString,
+};
+
 export type StartHeroRunRequest = typeof StartHeroRunRequest.Type;
 
 export const StartHeroRunRequest = Schema.Struct({
   world: WorldParam,
   heroName: NonEmptyString.check(Schema.isMaxLength(100)),
+  detection: Schema.optionalKey(
+    Schema.Struct({
+      ...characterIdentity,
+      mapIds: Schema.Array(WorldMapObservation.fields.mapId).check(
+        Schema.isMinLength(2),
+        Schema.isMaxLength(2),
+        Schema.isUnique(),
+      ),
+    }),
+  ),
 }).annotate({ identifier: "StartHeroRunDto" });
 
 export const VisitHeroRunMapRequest = Schema.Struct({
@@ -136,8 +151,7 @@ export type HeroSpotVisitsQuery = typeof HeroSpotVisitsQuery.Type;
 
 export const ReportHeroSpotVisitsRequest = Schema.Struct({
   world: WorldParam,
-  accountId: NonEmptyString,
-  characterId: NonEmptyString,
+  ...characterIdentity,
   mapId: WorldMapObservation.fields.mapId,
   spots: Schema.Array(heroSpot).check(
     Schema.isMinLength(1),

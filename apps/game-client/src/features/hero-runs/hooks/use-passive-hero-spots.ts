@@ -148,4 +148,6 @@ export const usePassiveHeroSpots = () => {
 
     return useGameStore.subscribe(check);
   }, [enabled, guildId, world, mapId, ready, spawns, client]);
+
+  return { spawns, enabled, world, mapId, guildId, ready };
 };

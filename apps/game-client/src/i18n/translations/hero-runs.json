@@ -5,9 +5,6 @@
   "actions": {
     "showSpots": "Pokazuj na mapie miejsca do sprawdzenia",
     "pickHeroes": "Wybierz herosów",
-    "start": "Szukam",
-    "join": "Dołącz",
-    "resume": "Wznów",
     "finish": "Przestań szukać",
     "checkMap": "Oznacz mapę „{{map}}” jako sprawdzoną"
   },
@@ -45,7 +42,8 @@
     "showAll": "Pokaż wszystkie koordy ({{count}})",
     "showLess": "Pokaż mniej"
   },
-  "mapsAfterStart": "Trasa pojawi się po rozpoczęciu poszukiwań.",
+  "catchingDisabled": "Żeby ekipa widziała Twoje poszukiwania, wybierz tę organizację w Ustawieniach → Zakres zbierania.",
+  "automaticHint": "Po otwarciu respu sprawdź wszystkie koordy na 2 różnych mapach w 5 min. Dołączysz automatycznie.",
   "map": {
     "group": "Mapy z poszukiwań",
     "visited": "Sprawdzone ({{count}})",

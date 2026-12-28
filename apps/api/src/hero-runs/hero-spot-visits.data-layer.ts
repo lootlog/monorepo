@@ -13,7 +13,7 @@ import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import { toHeroSightingsDataFailure } from "#src/hero-sightings/hero-sighting-errors";
 import { presentMember } from "#src/hero-sightings/hero-sighting-query";
 import { canRead, guildReader } from "#src/hero-sightings/hero-sighting-reader";
-import { selectCharacterCatchingGuildIds } from "#src/members/character-catching-guilds";
+import { requireHeroCatching } from "./hero-run-query.js";
 import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";
 
 export const makeHeroSpotVisits = (database: typeof ApiDatabase.Service) => {
@@ -24,9 +24,9 @@ export const makeHeroSpotVisits = (database: typeof ApiDatabase.Service) => {
     const visitedAt = new Date(yield* Clock.currentTimeMillis);
     const { world, mapId, spots } = payload;
 
-    const [catching, [map]] = yield* Effect.all(
+    const [, [map]] = yield* Effect.all(
       [
-        selectCharacterCatchingGuildIds(database, access.discordId, payload),
+        requireHeroCatching(database, access, payload),
         database
           .select({ data: worldMapTable.data })
           .from(worldMapTable)
@@ -34,11 +34,6 @@ export const makeHeroSpotVisits = (database: typeof ApiDatabase.Service) => {
       ],
       { concurrency: "unbounded" },
     );
-
-    if (!catching.includes(access.guild.id))
-      return yield* new PermissionDeniedError({
-        code: "NOT_ON_CATCHING_WHITELIST",
-      });
 
     if (!map) return;
     const reader = guildReader(access);
