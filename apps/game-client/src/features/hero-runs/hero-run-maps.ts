@@ -4,38 +4,6 @@ import {
   isRunningHero,
 } from "@lootlog/domain/hero-runs";
 
-type HeroRunMap = HeroRunResponseDto["maps"][number];
-
-export const orderHeroRunMaps = (
-  maps: readonly HeroRunMap[],
-  sightedMap: string | undefined,
-): HeroRunMap[] =>
-  maps.toSorted(
-    (a, b) => Number(b.name === sightedMap) - Number(a.name === sightedMap),
-  );
-
-export const getNextHeroRunMap = (
-  maps: readonly HeroRunMap[],
-  {
-    sightedMap,
-    currentMapId,
-    nearbyMapIds,
-  }: {
-    readonly sightedMap: string | undefined;
-    readonly currentMapId: number | undefined;
-    readonly nearbyMapIds: readonly number[];
-  },
-): HeroRunMap | undefined => {
-  const left = maps.filter(({ visitedAt }) => visitedAt === null);
-
-  return (
-    left.find(({ name }) => name === sightedMap) ??
-    left.find(({ mapId }) => mapId === currentMapId) ??
-    left.find(({ mapId }) => nearbyMapIds.includes(mapId)) ??
-    left[0]
-  );
-};
-
 export const findTrackedHeroRun = (
   runs: readonly HeroRunResponseDto[],
   {
