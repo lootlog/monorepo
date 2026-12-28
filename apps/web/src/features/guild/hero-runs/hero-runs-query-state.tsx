@@ -6,10 +6,12 @@ import { HeroRunsSkeleton } from "./hero-runs-skeleton";
 type HeroRunsQueryStateProps = {
   query: Parameters<typeof StatisticsQueryState>[0]["query"];
   children: ReactNode;
+  errorMessage?: string;
 };
 
 export const HeroRunsQueryState = ({
   query,
+  errorMessage,
   children,
 }: HeroRunsQueryStateProps) => {
   const { t } = useTranslation();
@@ -17,7 +19,7 @@ export const HeroRunsQueryState = ({
   return (
     <StatisticsQueryState
       query={query}
-      errorMessage={t("heroRuns.loadError")}
+      errorMessage={errorMessage ?? t("heroRuns.loadError")}
       loading={<HeroRunsSkeleton />}
     >
       {children}

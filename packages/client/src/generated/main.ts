@@ -12916,6 +12916,83 @@ export interface StartHeroRunDto {
   heroName: string;
 }
 
+export type ReportHeroSpotVisitsDtoSpotsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  heroName: string;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+};
+
+export interface ReportHeroSpotVisitsDto {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  world: string;
+  /** @minLength 1 */
+  accountId: string;
+  /** @minLength 1 */
+  characterId: string;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minItems 1
+     * @maxItems 64
+     */
+  spots: ReportHeroSpotVisitsDtoSpotsItem[];
+}
+
+export interface HeroSpotVisitDto {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  heroName: string;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  world: string;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  mapName: string;
+  heroLvl: number;
+  member: HeroSightingMemberDto;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  visitedAt: string;
+}
+
 export type HeroRunRankingResponseDtoEntriesItem = {
   member: HeroSightingMemberDto;
   laps: number;
@@ -14630,6 +14707,25 @@ export const GetHeroRunRankingWeek = {
   PREVIOUS: 'PREVIOUS',
 } as const;
 
+export type GetHeroSpotVisitsPathParameters = {
+ guildId: string,
+ }
+export type GetHeroSpotVisitsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  heroName?: string;
+};
+
+export type ReportHeroSpotVisitsPathParameters = {
+ guildId: string,
+ }
 export type VisitHeroRunMapPathParameters = {
  guildId: string,
     runId: string,
@@ -22347,6 +22443,263 @@ export const useGetGetHeroRunRankingQueryData = () => {
 }
 
 
+
+export const getGetHeroSpotVisitsUrl = ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/hero-runs/spot-visits?${stringifiedParams}` : `/guilds/${guildId}/hero-runs/spot-visits`
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const getHeroSpotVisits = async ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroSpotVisitDto[]> => {
+
+  return mainFetch<HeroSpotVisitDto[]>(getGetHeroSpotVisitsUrl({ guildId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroSpotVisitDto[] => responds_GetHeroSpotVisits(v)
+);}
+
+
+
+
+
+export const getGetHeroSpotVisitsQueryKey = ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params?: GetHeroSpotVisitsParams,) => {
+    return [
+    `/guilds/${guildId}/hero-runs/spot-visits`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHeroSpotVisitsQueryOptions = <TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHeroSpotVisitsQueryKey({ guildId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeroSpotVisits>>> = ({ signal }) => getHeroSpotVisits({ guildId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHeroSpotVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroSpotVisits>>>
+export type GetHeroSpotVisitsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroSpotVisits>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroSpotVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroSpotVisits>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroSpotVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHeroSpotVisitsQueryOptions({ guildId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const prefetchGetHeroSpotVisitsQuery = async <TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetHeroSpotVisitsQueryOptions({ guildId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetHeroSpotVisits} query
+ */
+export const invalidateGetHeroSpotVisits = async (
+ queryClient: QueryClient, { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetHeroSpotVisitsQueryKey({ guildId },params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const useSetGetHeroSpotVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams | undefined,updater: Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined | ((old: Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined) => Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeroSpotVisits>>>({ exact: $exactMatch, queryKey: getGetHeroSpotVisitsQueryKey({ guildId },params) }, updater);
+  };
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const useGetGetHeroSpotVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeroSpotVisits>>>(getGetHeroSpotVisitsQueryKey({ guildId },params));
+}
+
+
+
+export const getReportHeroSpotVisitsUrl = ({ guildId }: ReportHeroSpotVisitsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/hero-runs/spot-visits`
+}
+
+/**
+ * Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+ * @summary Record visible hero spawn spots on one map
+ */
+export const reportHeroSpotVisits = async ({ guildId }: ReportHeroSpotVisitsPathParameters,
+    reportHeroSpotVisitsDto: ReportHeroSpotVisitsDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getReportHeroSpotVisitsUrl({ guildId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportHeroSpotVisitsDto)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getReportHeroSpotVisitsMutationKey = () => ['reportHeroSpotVisits'] as const;
+
+export const getReportHeroSpotVisitsMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext> => {
+
+const mutationKey = getReportHeroSpotVisitsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportHeroSpotVisits>>, ReportHeroSpotVisitsMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  reportHeroSpotVisits(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportHeroSpotVisitsMutationResult = NonNullable<Awaited<ReturnType<typeof reportHeroSpotVisits>>>
+    export type ReportHeroSpotVisitsMutationBody = BodyType<ReportHeroSpotVisitsDto>
+    export type ReportHeroSpotVisitsMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type ReportHeroSpotVisitsMutationVariables = {pathParams: ReportHeroSpotVisitsPathParameters;data: BodyType<ReportHeroSpotVisitsDto>}
+
+    /**
+ * Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+ * @summary Record visible hero spawn spots on one map
+ */
+export const useReportHeroSpotVisits = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportHeroSpotVisits>>,
+        TError,
+        ReportHeroSpotVisitsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportHeroSpotVisitsMutationOptions(options), queryClient);
+    }
 
 export const getVisitHeroRunMapUrl = ({ guildId, runId }: VisitHeroRunMapPathParameters,) => {
 
@@ -46693,6 +47046,8 @@ const responds_GetAllHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is
 const responds_GetHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
 const responds_GetHeroRunHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
 const matches_HeroRunRankingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"from": is_string, "to": is_string, "entries": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "laps": Number.isFinite, "finds": Number.isFinite, "points": Number.isFinite}))}));
+const matches_HeroSpotVisitDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"heroName": is_string, "x": Number.isInteger, "y": Number.isInteger, "world": is_string, "mapId": Number.isInteger, "mapName": is_string, "heroLvl": Number.isFinite, "member": matches_HeroSightingMemberDto, "visitedAt": is_string}));
+const responds_GetHeroSpotVisits: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSpotVisitDto));
 const matches_CreateHeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string}, {"sighting": matches_HeroSightingResponseDto})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_25}))}));
 const matches_HeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "world": is_string, "hero": is_object({"key": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_any_of(one_of_4, is_null)}), "state": one_of_23, "mapName": is_string, "manual": is_boolean, "firstSeenAt": is_string, "lastSeenAt": is_string, "spawnedAt": is_any_of(is_string, is_null), "closedAt": is_any_of(is_string, is_null), "closeReason": is_any_of(one_of_24, is_null), "detectedBy": matches_HeroSightingMemberDto, "detectorCharacter": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "lastSeenBy": matches_HeroSightingMemberDto, "claims": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "character": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "createdAt": is_string}))}));
 const responds_GetAllHeroSightings: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSightingResponseDto));

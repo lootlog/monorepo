@@ -31,7 +31,17 @@
   "unknownRoute": "Brak znanej trasy do pozostałych map.",
   "checkHere": "Sprawdź tę mapę: {{map}}",
   "spots": "Miejsca {{seen}}/{{total}}",
-  "mapsAfterStart": "Lista map pojawi się po rozpoczęciu poszukiwań.",
+  "visits": {
+    "title": "Ostatnie wizyty na respach",
+    "refresh": "Odśwież wizyty",
+    "loading": "Wczytywanie wizyt",
+    "loadError": "Nie udało się wczytać wizyt.",
+    "empty": "Brak zapisanych wizyt.",
+    "coordinates": "({{x}}, {{y}})",
+    "showAll": "Pokaż wszystkie ({{count}})",
+    "showLess": "Pokaż mniej"
+  },
+  "mapsAfterStart": "Trasa pojawi się po rozpoczęciu poszukiwań.",
   "map": {
     "checked": "Sprawdzona",
     "unchecked": "Do sprawdzenia"

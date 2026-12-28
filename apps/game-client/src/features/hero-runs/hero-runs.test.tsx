@@ -18,6 +18,7 @@ import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { createHeroRun } from "@/test/hero-run-fixtures";
 import { createHeroSightingMember } from "@/test/hero-sighting-fixtures";
+import { ownerAccessPolicy } from "@/test/realtime-wire";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { HeroRuns } from "./hero-runs";
@@ -215,4 +216,69 @@ it("shows who already runs a hero and joins that run without counting maps for a
       },
     ]),
   );
+});
+
+it("shows and refreshes the last visitor of a spawn without starting a search", async () => {
+  const test = createRealtimeTest();
+  test.setSessionDiscordId("discord");
+  let visitor = "Lidia";
+  const visitedAt = "2026-12-28T00:01:00Z";
+
+  const restore = configureApiClients({
+    main: {
+      baseUrl: "https://api.example.test",
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        const { pathname, searchParams } = new URL(request.url);
+
+        if (
+          request.method === "GET" &&
+          pathname === "/guilds/guild-1/hero-runs/spot-visits" &&
+          searchParams.get("heroName") === zoons.name &&
+          searchParams.get("world") === "luvia"
+        )
+          return Response.json([
+            {
+              heroName: zoons.name,
+              heroLvl: zoons.lvl,
+              world: "luvia",
+              mapName: "Ithan",
+              mapId: 42,
+              x: 5,
+              y: 7,
+              visitedAt,
+              member: createHeroSightingMember({ displayName: visitor }),
+            },
+          ]);
+
+        return Response.json([]);
+      },
+    },
+  });
+
+  onTestFinished(restore);
+  useWindowsStore.getState().setOpen("hero-runs", true);
+  render(<HeroRuns />, { wrapper: test.wrapper });
+  test.open();
+  await test.join();
+  fireEvent.click(await screen.findByRole("button", { name: /Zoons/ }));
+  expect(await screen.findByText("Lidia")).toBeVisible();
+  expect(screen.getByText("Ithan")).toBeVisible();
+  expect(screen.getByText("(5, 7)")).toBeVisible();
+  visitor = "Sowa";
+  fireEvent.click(screen.getByRole("button", { name: "Odśwież wizyty" }));
+  expect(await screen.findByText("Sowa")).toBeVisible();
+  expect(screen.queryByText("Lidia")).not.toBeInTheDocument();
+
+  await test.receive({
+    v: 1,
+    type: "permissions.updated",
+    data: {
+      changes: [],
+      organizationIds: [],
+      subscriptionScopes: [],
+      accessPolicy: ownerAccessPolicy([]),
+    },
+  });
+  expect(screen.queryByText("Sowa")).not.toBeInTheDocument();
 });

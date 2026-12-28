@@ -6,8 +6,17 @@
   "views": {
     "label": "Widok poszukiwań",
     "now": "Teraz",
+    "spots": "Respy",
     "history": "Historia",
     "ranking": "Ranking"
+  },
+  "spots": {
+    "title": "Ostatnie wizyty",
+    "refresh": "Odśwież wizyty",
+    "empty": "Brak wizyt",
+    "description": "Dodatek zapisuje, kto ostatnio widział miejsce respu, nawet jeśli nie dołączył do poszukiwań.",
+    "loadError": "Nie udało się wczytać wizyt w miejscach respu.",
+    "more": "Pozostałe miejsca ({{count}})"
   },
   "groups": {
     "running": "Trwające poszukiwania",

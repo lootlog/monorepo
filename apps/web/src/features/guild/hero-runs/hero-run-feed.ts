@@ -7,6 +7,7 @@ import type { GatewayClient } from "@/lib/gateway-client";
 import { heroRunQueries, writeHeroRunToCache } from "./hero-run-cache";
 
 export const HERO_RUN_FEED = {
+  readsPresence: true,
   subscribe: (
     socket: GatewayClient,
     listener: (run: HeroRunResponseDto) => void,
