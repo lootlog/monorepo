@@ -58,7 +58,7 @@ export const LootNpcs: FC<LootNpcsProps> = ({
     <span
       className={cn(
         compact
-          ? "flex min-w-0 items-center gap-2"
+          ? "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
           : "block min-w-0 text-balance text-sm leading-5",
         className,
       )}
