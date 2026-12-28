@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { Loader2, Megaphone } from "lucide-react";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
@@ -17,8 +17,10 @@ import { toWorldOption } from "@/components/world-combobox";
 import { useGameStore } from "@/store/game.store";
 import {
   getGlobalChatWorld,
+  useGlobalChatStore,
   type GlobalChatChannel,
 } from "@/store/global-chat.store";
+import { useWindowsStore } from "@/store/windows.store";
 import { format } from "@/utils/local-date";
 
 const t = getFixedT("globalChat");
@@ -53,6 +55,24 @@ export const GlobalChatInput = ({
   const message = draft.trim();
   const muted = viewer?.muted ?? false;
   const isAdmin = viewer?.isAdmin ?? false;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const replyChannel = useGlobalChatStore((state) => state.replyChannel);
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- focuses the reply field once if the player is still entering this dialog after channel loading
+  useLayoutEffect(() => {
+    if (replyChannel === null) return;
+    useGlobalChatStore.setState({ replyChannel: null });
+    const input = inputRef.current;
+
+    if (!input || input.disabled || replyChannel !== channel) return;
+
+    if (
+      useWindowsStore.getState().focusRequest?.windowId === "global-chat" ||
+      input.closest('[role="dialog"]') === document.activeElement
+    ) {
+      input.focus({ preventScroll: true });
+    }
+  }, [channel, replyChannel]);
 
   const { mutate, isPending } = useSendGlobalChatMessage({
     mutation: {
@@ -100,6 +120,7 @@ export const GlobalChatInput = ({
     >
       <WindowFooter className="ll:relative" rowClassName="ll:pl-1 ll:pr-0.5">
         <Input
+          ref={inputRef}
           variant="borderless"
           value={draft}
           readOnly={isPending}

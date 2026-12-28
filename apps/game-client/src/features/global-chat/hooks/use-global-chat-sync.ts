@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { GlobalChatMessage, GlobalChatStats } from "@lootlog/schema/chat";
 import { useSocket } from "@/contexts/socket-context";
@@ -8,6 +8,7 @@ import {
   useGlobalChatStore,
   type GlobalChatChannel,
 } from "@/store/global-chat.store";
+import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
 import {
   appendGlobalChatMessage,
@@ -27,9 +28,37 @@ export const useGlobalChatSync = () => {
   const windowOpen = useWindowOpen("global-chat");
   const clearUnread = useGlobalChatStore((state) => state.clearUnread);
 
-  const countUnread = useEffectEvent(() => {
-    if (!windowOpen) useGlobalChatStore.getState().addUnread();
+  const enabled = useGlobalChatStore((state) => state.previewEnabled);
+  const { isMobile } = useMobileMode();
+
+  const previewChannel =
+    isMember && enabled && !windowOpen && !isMobile ? channel : null;
+
+  const [messages, setMessages] = useState<GlobalChatMessage[]>([]);
+
+  const [first] = messages;
+
+  if (first && getGlobalChatChannel(first.world) !== previewChannel) {
+    setMessages([]);
+  }
+
+  const dismiss = (id: string) => {
+    setMessages((current) => current.filter((entry) => entry.id !== id));
+  };
+
+  const onArrival = useEffectEvent((message: GlobalChatMessage) => {
+    if (windowOpen || getGlobalChatChannel(message.world) !== channel) return;
+    useGlobalChatStore.getState().addUnread();
+
+    if (previewChannel === null) return;
+    setMessages((current) =>
+      current.some((entry) => entry.id === message.id)
+        ? current
+        : [...current, message].slice(-3),
+    );
   });
+
+  const onRemoval = useEffectEvent(dismiss);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the unread counter in its store while the chat window is open
   useEffect(() => {
@@ -56,11 +85,13 @@ export const useGlobalChatSync = () => {
         appendGlobalChatMessage(data, fromDeliveredGlobalChatMessage(message)),
       );
 
-      if (getGlobalChatChannel(message.world) === channel) countUnread();
+      onArrival(message);
     };
 
     const onDeleted = ({ world, id }: { world?: string; id: string }) => {
       update(world, (data) => removeGlobalChatMessage(data, id));
+
+      if (getGlobalChatChannel(world) === channel) onRemoval(id);
     };
 
     const onPinned = ({
@@ -100,4 +131,6 @@ export const useGlobalChatSync = () => {
       socket.off("global-chat.subscribed", onSubscribed);
     };
   }, [socket, queryClient, channel, isMember]);
+
+  return { messages, channel, dismiss };
 };

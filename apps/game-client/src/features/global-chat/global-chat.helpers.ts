@@ -160,7 +160,7 @@ const GLOBAL_CHAT_ADMIN_COLOR = "#ff6b6b";
 export const getGlobalChatSenderColor = ({
   displayName,
   isAdmin,
-}: Pick<GlobalChatMessageResponse, "displayName" | "isAdmin">) =>
+}: Pick<GlobalChatMessage, "displayName" | "isAdmin">) =>
   isAdmin ? GLOBAL_CHAT_ADMIN_COLOR : getGlobalChatColor(displayName);
 
 export const getGlobalChatRows = (
