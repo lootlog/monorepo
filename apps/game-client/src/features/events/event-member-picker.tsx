@@ -17,7 +17,6 @@ const t = getFixedT("events");
 type Props = {
   map: EventMapResponseDto;
   targetRef: EventTargetRef;
-  manage: boolean;
   relief: boolean;
   submit: (action: () => Promise<void>) => void;
   pending: boolean;
@@ -26,33 +25,84 @@ type Props = {
 export function EventMemberPicker({
   map,
   targetRef,
-  manage,
   relief,
   submit,
   pending,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(relief ? "all" : "");
   const { guildId, eventId } = targetRef;
 
   const members = useGuildMembersSummary(
     { guildId },
-    { query: { enabled: open } },
+    { query: { enabled: open || relief } },
   );
 
-  const items = (members.data ?? []).map((member) => ({
-    id: String(member.id),
-    name: member.name,
-  }));
+  const items = (members.data ?? [])
+    .filter(
+      (member) =>
+        !relief || !map.assignedMembers.some((item) => item.id === member.id),
+    )
+    .map((member) => ({
+      id: String(member.id),
+      name: member.name,
+    }));
 
   const memberId = Number(selected);
   const assigned = map.assignedMembers.some((member) => member.id === memberId);
   const params = { guildId, eventId, mapId: map.id };
 
+  if (relief) {
+    const everyone = selected === "all";
+    const choices = [{ id: "all", name: t("everyone") }, ...items];
+
+    return (
+      <>
+        <div className="ll:min-w-0 ll:flex-1">
+          <EventSelect
+            label={t("pickMember")}
+            value={selected}
+            items={choices}
+            onChange={setSelected}
+          />
+        </div>
+        {members.isError && (
+          <Button
+            size="xs"
+            variant="quiet"
+            onClick={() => void members.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        )}
+        <Button
+          size="xs"
+          variant="outline"
+          className="ll:text-[11px]"
+          title={t("requestHint")}
+          disabled={
+            pending ||
+            (!everyone && !items.some((item) => item.id === selected))
+          }
+          onClick={() =>
+            submit(() =>
+              requestEventRelief(
+                params,
+                everyone ? {} : { toMemberId: memberId },
+              ),
+            )
+          }
+        >
+          {t("help")}
+        </Button>
+      </>
+    );
+  }
+
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="ll-custom-cursor-pointer ll:text-selected">
-        {t(manage ? "manage" : "pickMember")}
+        {t("manage")}
       </summary>
       {open &&
         (members.isError ? (
@@ -69,36 +119,21 @@ export function EventMemberPicker({
               value={selected}
               onChange={setSelected}
             />
-            {manage && (
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={!memberId || pending}
-                onClick={() =>
-                  submit(() =>
-                    assigned
-                      ? unassignEventMember(params, { memberId })
-                      : assignEventMember(params, { memberId }),
-                  )
-                }
-              >
-                {t(assigned ? "unassign" : "assign")}
-              </Button>
-            )}
-            {relief && (
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={!memberId || assigned || pending}
-                onClick={() =>
-                  submit(() =>
-                    requestEventRelief(params, { toMemberId: memberId }),
-                  )
-                }
-              >
-                {t("direct")}
-              </Button>
-            )}
+
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={!memberId || pending}
+              onClick={() =>
+                submit(() =>
+                  assigned
+                    ? unassignEventMember(params, { memberId })
+                    : assignEventMember(params, { memberId }),
+                )
+              }
+            >
+              {t(assigned ? "unassign" : "assign")}
+            </Button>
           </div>
         ))}
     </details>

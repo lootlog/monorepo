@@ -12,6 +12,7 @@ import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
 import { planHeroRunRoute } from "../hero-run-route";
+import { catalogSpots, useHeroCatalog } from "../hooks/use-hero-catalog";
 import { HeroRunNextMap } from "./hero-run-next-map";
 
 const indexAtlas = (areas: WorldAtlasArea[]) =>
@@ -44,12 +45,16 @@ export const HeroRunMaps: FC<{
     },
   });
 
+  const catalog = useHeroCatalog(expanded ? run?.hero.name : undefined);
+
   if (!run)
     return (
       <span className="ll:font-normal ll:text-muted-foreground">
         {t("mapsAfterStart")}
       </span>
     );
+
+  const areas = new Map(catalog.data?.map((area) => [area.mapId, area]));
 
   const route = planHeroRunRoute(run.maps, {
     currentMapId,
@@ -72,6 +77,8 @@ export const HeroRunMaps: FC<{
       {expanded ? (
         <ul className="ll:m-0 ll:flex ll:list-none ll:flex-col ll:p-0">
           {route.maps.map(({ mapId, name, visitedAt }) => {
+            const area = areas.get(mapId);
+            const spots = area && catalogSpots(area, run.hero.name);
             const checked = visitedAt !== null;
             const Icon = checked ? Check : Circle;
 
@@ -100,7 +107,14 @@ export const HeroRunMaps: FC<{
                     className="ll:mx-1.5 ll:size-3 ll:shrink-0"
                   />
                 )}
-                <TruncatedText>{name}</TruncatedText>
+                <TruncatedText className="ll:flex-1">{name}</TruncatedText>
+                <span className="ll:flex ll:max-w-[55%] ll:flex-wrap ll:justify-end ll:gap-x-1 ll:tabular-nums">
+                  {spots?.map(([x, y]) => (
+                    <span key={`${x}:${y}`} className="ll:whitespace-nowrap">
+                      {t("visits.coordinates", { x, y })}
+                    </span>
+                  ))}
+                </span>
               </li>
             );
           })}

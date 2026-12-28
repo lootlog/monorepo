@@ -1,3 +1,4 @@
+import { format, isSameLocalDay } from "@/utils/local-date";
 import { useState } from "react";
 import { ChevronsUpDown, ArrowUp, Clock3, UserRound } from "lucide-react";
 import { cn } from "cn";
@@ -195,7 +196,7 @@ export function EventMapList({
       aria-pressed={sort === key}
       disabled={key === "visitColumn" && !asOf}
       title={t(key === "map" ? "sortMaps" : "sortByAge")}
-      className="ll:h-full ll:gap-0.5 ll:px-0 ll:justify-start ll:text-[11px]"
+      className="ll:h-full ll:gap-0.5 ll:px-0 ll:justify-self-start ll:text-[11px]"
       onClick={() => {
         setSort(sort === key ? "urgency" : key);
         setExpanded(undefined);
@@ -216,24 +217,31 @@ export function EventMapList({
   const grid = cn(
     "ll:grid ll:items-center ll:gap-x-0.5 ll:px-1.5",
     canJoin
-      ? "ll:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)_51px_55px]"
-      : "ll:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)_51px]",
+      ? "ll:grid-cols-[minmax(0,1fr)_minmax(60px,21%)_44px_55px]"
+      : "ll:grid-cols-[minmax(0,1fr)_minmax(60px,21%)_44px]",
   );
 
   function spawnWindow() {
+    const start = timer && new Date(timer.minSpawnTime);
+    const end = timer && new Date(timer.maxSpawnTime);
+
+    const sameDay = !start || !end || isSameLocalDay(start, end);
+
     return (
       <span
         className={cn(
-          "ll:flex ll:items-center ll:min-w-0 ll:gap-1 ll:font-semibold ll:tabular-nums",
-          timer && Date.parse(timer.maxSpawnTime) < now && "ll:text-amber-300",
+          "ll:flex ll:items-center ll:whitespace-nowrap ll:gap-1 ll:text-[11px] ll:font-semibold ll:tabular-nums",
+          end && end.getTime() < now && "ll:text-amber-300",
         )}
       >
-        <Clock3 className="ll:size-3 ll:shrink-0" />
-        <span className="ll:truncate">
-          {timer
+        {sameDay && <Clock3 className="ll:size-3 ll:shrink-0" />}
+        <span>
+          {start && end
             ? t("guardWindow", {
-                start: eventClock.format(new Date(timer.minSpawnTime)),
-                end: eventClock.format(new Date(timer.maxSpawnTime)),
+                start: format(start, "dd.MM") + " " + eventClock.format(start),
+                end: sameDay
+                  ? eventClock.format(end)
+                  : format(end, "dd.MM") + " " + eventClock.format(end),
               })
             : t("closed")}
         </span>
@@ -243,10 +251,12 @@ export function EventMapList({
 
   return (
     <>
-      <div className="ll:flex ll:shrink-0 ll:h-[31px] ll:mobile:h-11 ll:items-center ll:gap-1 ll:px-1">
-        {values.showTime && spawnWindow()} <span className="ll:grow" />
-        {filterButton("onlyGaps", gaps)}
-        {!automatic && filterButton("onlyMine", personal)}
+      <div className="ll:flex ll:shrink-0 ll:flex-wrap ll:min-h-6 ll:mobile:min-h-11 ll:items-center ll:px-1">
+        {values.showTime && spawnWindow()}
+        <div className="ll:ml-auto ll:flex">
+          {filterButton("onlyGaps", gaps)}
+          {!automatic && filterButton("onlyMine", personal)}
+        </div>
       </div>
       {canJoin && signupNotice && (
         <div className="ll:shrink-0 ll:px-1.5 ll:pb-1 ll:text-[11px] ll:text-muted-foreground">

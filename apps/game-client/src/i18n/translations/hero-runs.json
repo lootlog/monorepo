@@ -37,6 +37,8 @@
     "loading": "Wczytywanie wizyt",
     "loadError": "Nie udało się wczytać wizyt.",
     "empty": "Brak zapisanych wizyt.",
+    "catalogError": "Nie udało się wczytać wszystkich koordów.",
+    "unvisited": "Brak wizyty",
     "coordinates": "({{x}}, {{y}})",
     "showAll": "Pokaż wszystkie koordy ({{count}})",
     "showLess": "Pokaż mniej"
