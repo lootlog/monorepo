@@ -2,6 +2,8 @@ import type { HeroRunResponseDto } from "@lootlog/client/main";
 import {
   HERO_RUN_LATE_FIND_MS,
   isRunningHero,
+  isHeroRunResumable,
+  type HeroRunState,
 } from "@lootlog/domain/hero-runs";
 
 export const findTrackedHeroRun = (
@@ -31,4 +33,12 @@ export const findTrackedHeroRun = (
         ),
     )
   );
+};
+
+export const getContinuableRun = (state: HeroRunState<HeroRunResponseDto>) => {
+  if (state.kind === "none") return undefined;
+
+  return state.kind === "running" || isHeroRunResumable(state.run)
+    ? state.run
+    : undefined;
 };

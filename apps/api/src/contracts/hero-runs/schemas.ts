@@ -108,7 +108,7 @@ export const StartHeroRunRequest = Schema.Struct({
     Schema.Struct({
       ...characterIdentity,
       mapIds: Schema.Array(WorldMapObservation.fields.mapId).check(
-        Schema.isMinLength(2),
+        Schema.isMinLength(1),
         Schema.isMaxLength(2),
         Schema.isUnique(),
       ),
