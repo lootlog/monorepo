@@ -1,5 +1,6 @@
 {
   "title": "Poszukiwania herosów",
+  "catalogError": "Nie udało się wczytać koordów herosa.",
   "searchPlaceholder": "Szukaj herosa…",
   "filtersLabel": "Filtry poszukiwań",
   "runners": "Uczestnicy poszukiwań",

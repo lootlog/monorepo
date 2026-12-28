@@ -9,7 +9,7 @@ import { TruncatedText } from "@/components/truncated-text";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
-import { catalogSpots } from "../hooks/use-hero-catalog";
+import { catalogSpots } from "@lootlog/domain/hero-runs";
 import { planHeroRunRoute } from "../hero-run-route";
 import { HeroRunMapList } from "./hero-run-map-list";
 import { HeroRunNextMap } from "./hero-run-next-map";

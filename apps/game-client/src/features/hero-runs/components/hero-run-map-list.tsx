@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cn } from "cn";
 import { Check, Circle } from "lucide-react";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
-import { getHeroRunVisits } from "@lootlog/domain/hero-runs";
+import { catalogSpots, getHeroRunVisits } from "@lootlog/domain/hero-runs";
 import { TruncatedText } from "@/components/truncated-text";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/segmented-control";
 import { getFixedT } from "@/i18n/translation";
 import { format } from "@/utils/local-date";
-import { catalogSpots, useHeroCatalog } from "../hooks/use-hero-catalog";
+import { useHeroCatalog } from "../hooks/use-hero-catalog";
 
 const t = getFixedT("heroRuns");
 

@@ -185,3 +185,16 @@ export const isHeroRunOnBoard = (run: FinishedRun & RunProgress, now: number) =>
   run.endedAt === null ||
   Date.parse(run.endedAt) >= now - HERO_RUN_BOARD_MS ||
   isHeroRunResumable(run);
+
+export const catalogSpots = (
+  area: {
+    readonly spawns: readonly {
+      readonly name: string;
+      readonly kind: string;
+      readonly pos: readonly (readonly number[])[];
+    }[];
+  },
+  heroName: string,
+) =>
+  area.spawns.find((spawn) => spawn.name === heroName && spawn.kind === "HERO")
+    ?.pos;

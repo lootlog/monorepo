@@ -15,6 +15,7 @@ import {
   useGetHeroRunHistory,
   useGetHeroRuns,
   type HeroRunResponseDto,
+  type WorldMapSnapshot,
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -235,6 +236,65 @@ it("keeps the maps checked by a departed runner accessible after an interruption
     "heroRuns.left": translations.left,
   });
 
+  const requests: string[] = [];
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.test",
+        fetch: async (input, init) => {
+          const { pathname, searchParams } = new URL(
+            new Request(input, init).url,
+          );
+
+          requests.push(pathname);
+
+          if (
+            pathname !== "/maps/world" ||
+            searchParams.get("npcName") !== "Zoons"
+          )
+            return new Response(null, { status: 404 });
+
+          const map = {
+            file: "map.png",
+            width: 64,
+            height: 64,
+            gateways: [],
+            revision: "1",
+          };
+
+          return Response.json([
+            {
+              ...map,
+              mapId: 2,
+              name: "Torneg",
+              spawns: [
+                { lvl: 230, kind: "HERO", name: "Other", pos: [[4, 9]] },
+                { lvl: 230, kind: "HERO", name: "Zoons", pos: [[18, 30]] },
+              ],
+            },
+            {
+              ...map,
+              mapId: 1,
+              name: "Ithan",
+              spawns: [
+                { lvl: 230, kind: "TITAN", name: "Zoons", pos: [[5, 6]] },
+                {
+                  lvl: 230,
+                  kind: "HERO",
+                  name: "Zoons",
+                  pos: [
+                    [0, 7],
+                    [14, 33],
+                  ],
+                },
+              ],
+            },
+          ] satisfies WorldMapSnapshot[]);
+        },
+      },
+    }),
+  );
+
   const interrupted: HeroRunResponseDto = {
     ...finished,
     outcome: "INTERRUPTED",
@@ -281,7 +341,10 @@ it("keeps the maps checked by a departed runner accessible after an interruption
     />,
     { wrapper: await createMemberDirectoryTestWrapper([]) },
   );
-  fireEvent.click(await screen.findByRole("button", { name: /Zoons/ }));
+  const trigger = await screen.findByRole("button", { name: /Zoons/ });
+
+  expect(requests).toEqual([]);
+  fireEvent.click(trigger);
 
   const checked = within(screen.getByRole("list", { name: /Sprawdzone/ }));
 
@@ -297,6 +360,12 @@ it("keeps the maps checked by a departed runner accessible after an interruption
   );
 
   expect(remaining.getByText("Ithan")).toBeTruthy();
+  expect(await remaining.findByText("(0, 7)")).toBeTruthy();
+  expect(remaining.getByText("(14, 33)")).toBeTruthy();
+  expect(checked.getByText("(18, 30)")).toBeTruthy();
+  expect(remaining.queryByText("(5, 6)")).toBeNull();
+  expect(checked.queryByText("(4, 9)")).toBeNull();
+  expect(requests).toEqual(["/maps/world"]);
 });
 
 it("removes a resumed search from history and ignores delayed updates after a later interruption", async () => {

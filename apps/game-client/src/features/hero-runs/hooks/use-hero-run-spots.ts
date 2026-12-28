@@ -1,5 +1,6 @@
+import { catalogSpots } from "@lootlog/domain/hero-runs";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
-import { catalogSpots, useHeroCatalog } from "./use-hero-catalog";
+import { useHeroCatalog } from "./use-hero-catalog";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
 import type { SpawnSpot } from "../spot-check";
 
