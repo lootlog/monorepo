@@ -56,6 +56,9 @@
 }
 :root[data-theme="sakura"]:is([data-animated="false"], [data-decoration-paused])
   .loot-legendary
+  .ember-spark,
+:root[data-theme="sakura"]
+  .loot-legendary[data-decoration-offscreen]
   .ember-spark {
   animation-play-state: paused;
 }

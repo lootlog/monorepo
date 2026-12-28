@@ -1,3 +1,4 @@
+import { observeDecoration } from "@/themes/sakura/observe-decoration";
 import { EmberSparks } from "@lootlog/ui/components/ember-sparks";
 import { cn } from "cn";
 import type { ComponentPropsWithoutRef, CSSProperties } from "react";
@@ -41,6 +42,7 @@ export function LootSurface({
   return (
     <Tag
       {...props}
+      ref={legendary ? observeDecoration : undefined}
       data-legendary={legendary || undefined}
       data-landscape={
         legendary && landscape
