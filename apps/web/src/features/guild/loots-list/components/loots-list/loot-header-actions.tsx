@@ -22,7 +22,7 @@ export const LootHeaderActions = ({ loot }: { loot: Loot }) => {
   const commentsLabel = t("loots.list.commentsCount", { count: commentsCount });
 
   return (
-    <div className="flex shrink-0 items-center gap-3 @max-[27rem]/entry:gap-2">
+    <div className="flex shrink-0 items-center gap-3">
       <LootLikeButton loot={loot} />
       <TextLink
         render={renderLootDetailsLink(lootId)}

@@ -62,8 +62,13 @@ const GRID_COLUMNS = 2;
 
 const EMPTY_LOOTS: Loot[] = [];
 
-const estimateLootHeight = (width: number) =>
-  width >= 736 ? 128 : width < 368 ? 220 : 184;
+const lootRowHeight = (width: number) => {
+  if (width >= 736) return 148;
+
+  if (width < 368) return 232;
+
+  return width < 411 ? 196 : 208;
+};
 
 const EMPTY_LOOT_IDS: ReadonlySet<Loot["id"]> = new Set();
 
@@ -426,7 +431,7 @@ export const useLiveLootList = () => {
 
   const listRef = useRef<HTMLDivElement>(null);
   const columns = viewMode === "grid" ? GRID_COLUMNS : 1;
-  const rowHeight = estimateLootHeight(listWidth / columns);
+  const rowHeight = lootRowHeight(listWidth / columns);
 
   const { allLoots, rows, getItemKey } = useStableLootCollections(
     getLootPages(loots),
@@ -539,6 +544,7 @@ export const useLiveLootList = () => {
     viewMode,
     columns,
     rows,
+    rowHeight,
     hasNextPage,
     t,
     themedKey,

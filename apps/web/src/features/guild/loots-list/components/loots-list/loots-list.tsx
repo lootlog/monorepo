@@ -47,6 +47,7 @@ export const LootsList = () => {
     viewMode,
     columns,
     rows,
+    rowHeight,
     hasNextPage,
     t,
     themedKey,
@@ -206,6 +207,7 @@ export const LootsList = () => {
                       "grid",
                       viewMode === "grid" && LOOTS_GRID_CLASS,
                     )}
+                    style={{ minHeight: rowHeight }}
                   >
                     {rows[row.index]?.map((loot, column) => (
                       <div
