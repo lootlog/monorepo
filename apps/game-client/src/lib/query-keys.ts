@@ -11,7 +11,7 @@ import {
 } from "@lootlog/client/main";
 import type { Timer } from "@/api/timers.api";
 
-export const AURA_CATALOG = { auraCatalog: "2" } as const;
+export const AURA_CATALOG = { auraCatalog: "3" } as const;
 
 export const queryKeys = {
   auras: () => getGetAurasQueryKey(AURA_CATALOG),

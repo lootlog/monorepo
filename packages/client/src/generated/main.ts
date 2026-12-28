@@ -652,6 +652,9 @@ export const OwnCharacterAuraResponseDtoPersonalAuraIdsItem = {
   kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
+  oni: 'oni',
+  cranes: 'cranes',
+  stormwolf: 'stormwolf',
 } as const;
 
 export type CharacterAuraResponseDtoGameVersion = typeof CharacterAuraResponseDtoGameVersion[keyof typeof CharacterAuraResponseDtoGameVersion];
@@ -723,6 +726,9 @@ export const CharacterAuraResponseDtoAuraId = {
   kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
+  oni: 'oni',
+  cranes: 'cranes',
+  stormwolf: 'stormwolf',
 } as const;
 
 export interface CharacterAuraResponseDto {
@@ -808,6 +814,9 @@ export const UpdateOwnCharacterAuraDtoAuraId = {
   kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
+  oni: 'oni',
+  cranes: 'cranes',
+  stormwolf: 'stormwolf',
 } as const;
 
 export interface UpdateOwnCharacterAuraDto {
@@ -14314,7 +14323,7 @@ export type GetGameClientBootstrapParams = {
   gameAccountId: string;
   /** @minLength 1 */
   characterId?: string;
-  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  /** Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog. */
   auraCatalog?: GetGameClientBootstrapAuraCatalog;
 };
 
@@ -14323,6 +14332,7 @@ export type GetGameClientBootstrapAuraCatalog = typeof GetGameClientBootstrapAur
 
 export const GetGameClientBootstrapAuraCatalog = {
   NUMBER_2: '2',
+  NUMBER_3: '3',
 } as const;
 
 export type GetCurrentMemberPathParameters = {
@@ -16072,7 +16082,7 @@ export type DeleteEquipmentSetPathParameters = {
  setId: string,
  }
 export type GetAurasParams = {
-  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  /** Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog. */
   auraCatalog?: GetAurasAuraCatalog;
 };
 
@@ -16081,10 +16091,11 @@ export type GetAurasAuraCatalog = typeof GetAurasAuraCatalog[keyof typeof GetAur
 
 export const GetAurasAuraCatalog = {
   NUMBER_2: '2',
+  NUMBER_3: '3',
 } as const;
 
 export type GetOwnAuraParams = {
-  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  /** Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog. */
   auraCatalog?: GetOwnAuraAuraCatalog;
 };
 
@@ -16093,10 +16104,11 @@ export type GetOwnAuraAuraCatalog = typeof GetOwnAuraAuraCatalog[keyof typeof Ge
 
 export const GetOwnAuraAuraCatalog = {
   NUMBER_2: '2',
+  NUMBER_3: '3',
 } as const;
 
 export type UpdateOwnAuraParams = {
-  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  /** Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog. */
   auraCatalog?: UpdateOwnAuraAuraCatalog;
 };
 
@@ -16105,6 +16117,7 @@ export type UpdateOwnAuraAuraCatalog = typeof UpdateOwnAuraAuraCatalog[keyof typ
 
 export const UpdateOwnAuraAuraCatalog = {
   NUMBER_2: '2',
+  NUMBER_3: '3',
 } as const;
 
 export type ListBingoBoardsPathParameters = {
@@ -45053,7 +45066,7 @@ export const getUpdateOwnAuraUrl = (params?: UpdateOwnAuraParams,) => {
 }
 
 /**
- * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks all shared auras. An unavailable choice returns 403.
  * @summary Update own character aura
  */
 export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto,
@@ -45108,7 +45121,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>;params?: UpdateOwnAuraParams}
 
     /**
- * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks all shared auras. An unavailable choice returns 403.
  * @summary Update own character aura
  */
 export const useUpdateOwnAura = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
@@ -45798,8 +45811,8 @@ const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("USER", "GAME_ACCOUNT",
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("DEFAULT");
 const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_13: ResponseCheck = /*#__PURE__*/ is_one_of("en", "pl");
-const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
-const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
+const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan", "oni", "cranes", "stormwolf");
+const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan", "oni", "cranes", "stormwolf");
 const one_of_16: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "USER", "BOT");
 const one_of_17: ResponseCheck = /*#__PURE__*/ is_one_of("resolved", "missing_snapshot", "invalid_character_ref");
 const one_of_18: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "COMPLETED", "FAILED");

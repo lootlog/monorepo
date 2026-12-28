@@ -146,7 +146,7 @@ it("draws the hero's personal Leviathan without general aura access or a map lay
   expect(game.drawnOrders()).toEqual([0]);
 });
 
-it.each(["kyubi", "bladecourt", "leviathan"] as const)(
+it.each(["kyubi", "bladecourt", "leviathan", "oni", "stormwolf"] as const)(
   "keeps %s behind a character who turns in place without taking a step",
   (auraId) => {
     let now = 0;

@@ -1,6 +1,8 @@
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
 import { installTestCanvas } from "@/test/canvas";
 import { installLegacyMap, installLegacySprites } from "@/test/legacy-map";
+import { HERO_AURA_KEY } from "./character-aura-renderer";
+import { CharacterAuraTooltip } from "./engine/tooltip";
 import { legacyAuraRenderer } from "./legacy-aura-surface";
 
 let map: ReturnType<typeof installLegacyMap>;
@@ -95,6 +97,105 @@ it("stops its frame loop once no character wears an aura", () => {
 
   expect(pendingFrame).toBeNull();
   expect(map.base.querySelector("canvas")).toBeNull();
+});
+
+function installLegacyTip() {
+  const tip = document.createElement("div");
+  map.base.append(tip);
+  vi.spyOn(tip, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(30, 30, 96, 44),
+  );
+
+  return (target: HTMLElement | null) =>
+    vi.stubGlobal("Tip", { tip: [tip], target: target ? [target] : null });
+}
+
+function tipLayer(): HTMLCanvasElement {
+  const layer = document.body.querySelector(":scope > canvas");
+
+  if (!(layer instanceof HTMLCanvasElement))
+    throw new Error("Missing SI tip overlay");
+
+  return layer;
+}
+
+it("isolates an unavailable canvas on an open SI tip and recovers on the next hover", () => {
+  const setTarget = installLegacyTip();
+  const other = document.getElementById("other42");
+  setTarget(other);
+  const overlay = new CharacterAuraTooltip("legacy");
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce(null);
+
+  try {
+    overlay.setLegacyTargets({
+      byCharacter: new Map([["42", "cranes"]]),
+      byKey: new Map([["7:42", "cranes"]]),
+    });
+    playFrame();
+    expect(pendingFrame).toBeNull();
+    expect(tipLayer().hidden).toBe(true);
+    other?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    playFrame();
+    expect(painted(tipLayer())).toBe(true);
+  } finally {
+    overlay.dispose();
+  }
+});
+
+it("follows the owner of the reused SI tip and stops when the game hides it without a mouseout", () => {
+  const setTarget = installLegacyTip();
+
+  const hero = map.addHero({
+    sprite: { url: "blob:hero", width: 128, height: 192 },
+    rx: 1,
+    ry: 1,
+  });
+
+  const other = document.getElementById("other42");
+
+  setTarget(other);
+  const overlay = new CharacterAuraTooltip("legacy");
+
+  const byCharacter = new Map([
+    [HERO_AURA_KEY, "oni"],
+    ["42", "cranes"],
+  ] as const);
+
+  try {
+    overlay.setLegacyTargets({
+      byCharacter,
+      byKey: new Map([["8:42", "cranes"]]),
+    });
+    expect(pendingFrame).toBeNull();
+    overlay.setLegacyTargets({
+      byCharacter,
+      byKey: new Map([["7:42", "cranes"]]),
+    });
+    playFrame();
+    const layer = tipLayer();
+    expect(painted(layer)).toBe(true);
+
+    setTarget(null);
+    playFrame();
+    expect(pendingFrame).toBeNull();
+    expect(layer.hidden).toBe(true);
+
+    setTarget(hero);
+    hero.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    playFrame();
+    expect(layer.hidden).toBe(false);
+    setTarget(map.base);
+    map.base.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    expect(layer.hidden).toBe(true);
+    expect(pendingFrame).toBeNull();
+  } finally {
+    overlay.dispose();
+  }
+
+  setTarget(other);
+  window.dispatchEvent(new MouseEvent("mouseover"));
+  expect(pendingFrame).toBeNull();
 });
 
 it("repaints an SI aura between its ticks only once the player moves", () => {

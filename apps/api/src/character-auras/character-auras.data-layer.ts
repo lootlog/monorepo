@@ -17,8 +17,8 @@ import {
   CharacterAuraIdSchema,
   isAdminCharacterAuraId,
   isPersonalCharacterAuraId,
-  PERSONAL_AURA_CATALOG_V2,
   PERSONAL_CHARACTER_AURA_IDS,
+  SHARED_PERSONAL_AURA_IDS,
   type CharacterAurasChanged,
 } from "@lootlog/schema/character-aura";
 import { GameVersionSchema } from "@lootlog/schema/game-version";
@@ -45,7 +45,7 @@ import {
 const isCharacterAuraId = Schema.is(CharacterAuraIdSchema);
 
 const sharedAuras: ReadonlySet<PersonalCharacterAuraId> = new Set(
-  PERSONAL_AURA_CATALOG_V2,
+  SHARED_PERSONAL_AURA_IDS,
 );
 
 const canWear = (

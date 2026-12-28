@@ -219,4 +219,31 @@ export const PERSONAL_AURAS = {
     tip: "leviathan",
     cycle: 5,
   }),
+  oni: kitAura("oni", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Rogaty strażnik zmienia gardę przy każdym zwrocie. Po dwóch ciosach składa pieczęć i uderza pięściami w ziemię, wzniecając krąg żaru.",
+    particles: ["#fff2bf", "#ffae34", "#ff4221"],
+    tones: ["#ffdc90", "#fa5727", "#601627"],
+    tip: "oni",
+    cycle: 5,
+  }),
+  cranes: kitAura("cranes", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Pięć papierowych żurawi kreśli wokół Ciebie ósemki tuszem. Na tle czerwonego słońca łączą się w jednego wielkiego ptaka.",
+    particles: ["#fff8df", "#ffae69", "#ff4636"],
+    tones: ["#fff6dd", "#f34832", "#371e35"],
+    tip: "cranes",
+    cycle: 6,
+  }),
+  stormwolf: kitAura("stormwolf", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Kobaltowy wilk biegnie przy Tobie. Odbija się od błyskawic, przeskakuje przez obręcz i ląduje wśród iskier.",
+    particles: ["#f1ffff", "#83e3ff", "#377bff"],
+    tones: ["#c2faff", "#438fff", "#172b9b"],
+    tip: "stormwolf",
+    cycle: 5,
+  }),
 } satisfies Record<PersonalCharacterAuraId, AuraPreset>;

@@ -9,7 +9,11 @@ import type {
   CharacterAurasResponse,
   OwnCharacterAuraResponse,
 } from "#src/contracts/character-auras/schemas";
-import { PERSONAL_AURA_CATALOG_V2 } from "@lootlog/schema/character-aura";
+import {
+  type CharacterAuraId,
+  PERSONAL_AURA_CATALOG_V2,
+  PERSONAL_AURA_CATALOG_V3,
+} from "@lootlog/schema/character-aura";
 import { Context, Effect } from "effect";
 import { GameVersion } from "@lootlog/schema/game-version";
 import { HttpApiBuilder } from "effect/http-api";
@@ -35,26 +39,31 @@ const withUser = <A, E>(
     return yield* operation(data, userId);
   });
 
-const addedAuras: ReadonlySet<string> = new Set(PERSONAL_AURA_CATALOG_V2);
+const addedInV2: ReadonlySet<CharacterAuraId> = new Set(
+  PERSONAL_AURA_CATALOG_V2,
+);
+
+const addedInV3: ReadonlySet<CharacterAuraId> = new Set(
+  PERSONAL_AURA_CATALOG_V3,
+);
 
 const forCatalog =
   ({ auraCatalog }: CharacterAuraQuery) =>
   <A extends CharacterAurasResponse | OwnCharacterAuraResponse>(
     response: A,
   ): A => {
-    if (auraCatalog === "2") return response;
+    if (auraCatalog === "3") return response;
 
-    const auras = response.auras.filter(
-      ({ auraId }) => !addedAuras.has(auraId),
-    );
+    const supported = (id: CharacterAuraId) =>
+      !addedInV3.has(id) && (auraCatalog === "2" || !addedInV2.has(id));
+
+    const auras = response.auras.filter(({ auraId }) => supported(auraId));
 
     return "personalAuraIds" in response
       ? {
           ...response,
           auras,
-          personalAuraIds: response.personalAuraIds.filter(
-            (id) => !addedAuras.has(id),
-          ),
+          personalAuraIds: response.personalAuraIds.filter(supported),
         }
       : { ...response, auras };
   };

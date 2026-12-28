@@ -9,9 +9,9 @@ const MargonemId = Schema.String.check(Schema.isPattern(/^[1-9]\d{0,19}$/));
 
 export const CharacterAuraQuery = Schema.Struct({
   auraCatalog: Schema.optionalKey(
-    Schema.Literal("2").annotate({
+    Schema.Literals(["2", "3"]).annotate({
       description:
-        "Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.",
+        "Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.",
     }),
   ),
 });
