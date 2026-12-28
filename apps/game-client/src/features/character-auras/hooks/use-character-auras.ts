@@ -14,6 +14,7 @@ import type {
 import { useSocket } from "@/contexts/socket-context";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
+import { subscribeAuraMenu } from "@/lib/margonem-runtime/adapters/aura-menu-runtime-adapter";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { legacyAuraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/legacy-aura-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -197,6 +198,15 @@ export const useCharacterAuras = () => {
 
     auraRuntimeAdapter.refreshTips(changed, heroChanged);
   }, [renderer, canvas, targets, mapAuras, heroKey, heroAura]);
+
+  const ownWolf = mapAuras !== "off" && heroAura === "stormwolf";
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- synchronizes the hero's wolf with the native menu
+  useEffect(() => {
+    if (!renderer || !ownWolf) return;
+
+    return subscribeAuraMenu(canvas, (event) => renderer.reactToMenu(event));
+  }, [canvas, ownWolf, renderer]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the aura renderer targets on unmount
   useEffect(() => {

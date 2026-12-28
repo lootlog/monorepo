@@ -7,7 +7,7 @@ export const PERSONAL_AURA_CATALOG_V2 = [
   "leviathan",
 ] as const;
 
-export const PERSONAL_AURA_CATALOG_V3 = ["oni", "cranes", "stormwolf"] as const;
+export const PERSONAL_AURA_CATALOG_V3 = ["cranes", "stormwolf"] as const;
 
 export const SHARED_PERSONAL_AURA_IDS = [
   ...PERSONAL_AURA_CATALOG_V2,

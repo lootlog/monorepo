@@ -219,15 +219,6 @@ export const PERSONAL_AURAS = {
     tip: "leviathan",
     cycle: 5,
   }),
-  oni: kitAura("oni", {
-    ...LOCAL_EFFECTS,
-    description:
-      "Rogaty strażnik zmienia gardę przy każdym zwrocie. Po dwóch ciosach składa pieczęć i uderza pięściami w ziemię, wzniecając krąg żaru.",
-    particles: ["#fff2bf", "#ffae34", "#ff4221"],
-    tones: ["#ffdc90", "#fa5727", "#601627"],
-    tip: "oni",
-    cycle: 5,
-  }),
   cranes: kitAura("cranes", {
     ...LOCAL_EFFECTS,
     description:
@@ -240,7 +231,7 @@ export const PERSONAL_AURAS = {
   stormwolf: kitAura("stormwolf", {
     ...LOCAL_EFFECTS,
     description:
-      "Kobaltowy wilk biegnie przy Tobie. Odbija się od błyskawic, przeskakuje przez obręcz i ląduje wśród iskier.",
+      "Wilk biegnie Twoim tropem. Na zakrętach krzesze iskry, a na postoju skacze przez obręcz z błyskawic. Otwórz menu kontekstowe gry i zobacz, jak zareaguje.",
     particles: ["#f1ffff", "#83e3ff", "#377bff"],
     tones: ["#c2faff", "#438fff", "#172b9b"],
     tip: "stormwolf",

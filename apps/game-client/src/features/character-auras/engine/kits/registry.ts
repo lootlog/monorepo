@@ -8,7 +8,6 @@ import { kyubi } from "./kyubi";
 import { leviathan } from "./leviathan";
 import { nightowl } from "./nightowl";
 import { ninepins } from "./ninepins";
-import { oni } from "./oni";
 import { skyborne } from "./skyborne";
 import { stormwolf } from "./stormwolf";
 import { sunder } from "./sunder";
@@ -31,7 +30,6 @@ export const KITS: Record<PersonalCharacterAuraId, AuraKit> = {
   kyubi,
   bladecourt,
   leviathan,
-  oni,
   cranes,
   stormwolf,
 };

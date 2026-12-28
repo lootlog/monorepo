@@ -1,3 +1,4 @@
+import type { AuraMenuEvent } from "@/lib/margonem-runtime/adapters/aura-menu-runtime-adapter";
 import {
   isAdminCharacterAuraId,
   type CharacterAuraId,
@@ -84,6 +85,12 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     if (this.unsubscribe || this.broken) return;
     this.last = performance.now();
     this.unsubscribe = this.surface.subscribeFrame(this.onFrame);
+  }
+
+  reactToMenu(event: AuraMenuEvent): void {
+    const id = this.targets.get(HERO_AURA_KEY);
+
+    if (id) this.drawnAura(HERO_AURA_KEY, id).aura.reactToMenu(event);
   }
 
   setOthersLimit(limit: number | null): void {

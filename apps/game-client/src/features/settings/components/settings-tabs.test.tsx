@@ -71,7 +71,6 @@ describe("SettingsTabs", () => {
         "kyubi",
         "bladecourt",
         "leviathan",
-        "oni",
         "cranes",
         "stormwolf",
       ],

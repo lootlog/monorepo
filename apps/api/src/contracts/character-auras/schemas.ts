@@ -11,7 +11,7 @@ export const CharacterAuraQuery = Schema.Struct({
   auraCatalog: Schema.optionalKey(
     Schema.Literals(["2", "3"]).annotate({
       description:
-        "Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.",
+        "Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.",
     }),
   ),
 });

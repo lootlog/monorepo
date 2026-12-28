@@ -1,23 +1,11 @@
 import type { Brush, TipFrame } from "../decor";
-import { smoothstep, TAU, type Rgb } from "../math";
-import { drawDot, pixelGlint, pixelLine, spritePose } from "../paint";
-import { restingPose } from "../physics";
+import { smoothstep, TAU } from "../math";
+import { drawDot, pixelGlint, pixelLine, plot } from "../paint";
+import { restingPose, type Pursuit, type TrailingSprings } from "../physics";
+import type { AuraPlacement } from "../placement";
 import { span, type AuraKit } from "./kit";
 
-const BLUE: Rgb = [44, 104, 255];
-
-const ICE: Rgb = [87, 220, 255];
-
-const WHITE: Rgb = [238, 255, 255];
-
-const FUR = {
-  x: [6, 14, 53],
-  n: [17, 39, 114],
-  c: [31, 74, 199],
-  b: BLUE,
-  i: ICE,
-  w: WHITE,
-} satisfies Record<string, Rgb>;
+import { drawWolf, wolfEcho, BLUE, WHITE, ICE, WOLF_STRIDE } from "./wolf";
 
 const APPROACH = { start: 0.16, end: 0.3, from: -2, to: -15, lift: 6, side: 1 };
 
@@ -71,43 +59,6 @@ function pitchAt(bound: Bound, phase: number) {
 
 const SIDES = [-1, 1] as const;
 
-const torso = spritePose(
-  [
-    "           ii    ix ",
-    "         iicbiibbix ",
-    "   iiiiiiiicccbiwwix",
-    "  iwbbicccbbbcniiwix",
-    " ibcccbbiibicxnbiwix",
-    "ibcnnnciwibcnxnciwwx",
-    "icnnniwinccnnncbiwix",
-    "xnnbinnnnnnnccniwix ",
-    "xcnnnccbbiccnniwix  ",
-    " xnccixxx xbiiwix   ",
-    "  xxx      xxxxx    ",
-  ],
-  FUR,
-);
-
-const profile = spritePose(
-  [
-    "   ix   ix       ",
-    "   iix  ibx      ",
-    "   ibix ibix     ",
-    "   icnxiibiix    ",
-    " iiicncbcccbix   ",
-    "  icccbbiincix   ",
-    "iibncnccxwwxbixxx",
-    " ibnnnbicxxxiwixx",
-    "  xnbbiwwiiwwwwx ",
-    " icbiiwwwxxxxxx  ",
-    "xbiwinwwiwwwix   ",
-    " iinbiiwixxxx    ",
-    " xciwixxx        ",
-    "  iix            ",
-  ],
-  FUR,
-);
-
 function arcFlash(
   b: Brush,
   x: number,
@@ -131,167 +82,6 @@ function arcFlash(
     pixelLine(lit, px, py, tx, ty, i % 2 ? ICE : WHITE, alpha, alpha);
     px = tx;
     py = ty;
-  }
-}
-
-function brushTail(
-  ctx: CanvasRenderingContext2D,
-  wave: number,
-  bend: number,
-  speed: number,
-) {
-  for (let i = 0; i <= 13; i++) {
-    const t = i / 13;
-    const x = -7 - i;
-
-    const y = Math.round(
-      t * (bend + 1 - speed * 2 + 5 * Math.sin(wave - 3 * t)) +
-        3 * Math.sin(t * Math.PI * 1.5),
-    );
-
-    const r = Math.round((1 - t) * 2 + Math.sin(t * Math.PI) * 3.2);
-    ctx.fillStyle = "#07103c";
-    ctx.fillRect(x, y - r, 1, r * 2 + 2);
-    ctx.fillStyle = i > 10 ? "#68eaff" : "#2554d8";
-    ctx.fillRect(x, y - r, 1, r * 2);
-    ctx.fillStyle = i > 8 ? "#ecffff" : "#54dfff";
-    ctx.fillRect(x, y - r, 1, i % 4 === 2 ? 3 : 1);
-  }
-}
-
-function leg(
-  ctx: CanvasRenderingContext2D,
-  front: boolean,
-  near: boolean,
-  step: number,
-  floor: number,
-  reach: number,
-  drift: number,
-) {
-  const x = front ? 6 : -6;
-  const dx = (front ? 1 : -1) * reach + step * 4 + drift + (near ? -1 : 1);
-  const px = x + Math.round(dx);
-  const py = Math.round(floor);
-  const knee = Math.round(x + dx * 0.45 + (front ? -1 : 2));
-  const joint = Math.round(py * 0.54);
-  ctx.strokeStyle = "#081443";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(x, 1);
-  ctx.lineTo(knee, joint);
-
-  if (!front) ctx.lineTo(px - 1, py - 2);
-  ctx.lineTo(px, py);
-  ctx.stroke();
-  ctx.strokeStyle = near ? "#3264e7" : "#172b88";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = near ? "#bafaff" : "#58b4f1";
-  ctx.fillRect(px - 1, py - 1, 3, 1);
-  ctx.fillRect(px, py - 2, 1, 1);
-}
-
-function wolf(
-  b: Brush,
-  x: number,
-  y: number,
-  facing: number,
-  run: number,
-  crouch = 0,
-  flight = 0,
-  bend = 0,
-  drift = 0,
-  look = 0,
-  vertical = 0,
-  pitch = 0,
-) {
-  const ctx = b.dim();
-  const stride = b.time * TAU * 2;
-  const lift = Math.sin(stride) * run;
-  const glide = Math.sin(flight * Math.PI);
-
-  const height =
-    10 +
-    Math.abs(lift) * 2 -
-    4 * crouch -
-    run * 1.5 +
-    0.52 * Math.sin(b.time * 4);
-
-  const floor = height - glide * 6;
-  const reach = 8 * glide + 2 * crouch;
-  const step = Math.cos(stride) * run;
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.globalAlpha = b.intensity;
-  ctx.translate(Math.round(x), Math.round(y - 1.3 * height));
-  ctx.scale(facing * 1.23, 1.3);
-  ctx.rotate(pitch + drift * 0.038);
-  ctx.scale(1 - 0.1 * Math.abs(vertical), 1);
-  brushTail(ctx, b.time * 4, bend, run + glide);
-
-  for (const phase of SIDES) {
-    const near = phase > 0;
-    const stepHeight = phase * lift * 4;
-    const advance = step * phase;
-    leg(
-      ctx,
-      true,
-      near,
-      advance,
-      floor - Math.max(0, stepHeight) + vertical,
-      reach,
-      drift,
-    );
-    leg(
-      ctx,
-      false,
-      near,
-      -advance,
-      floor - Math.max(0, -stepHeight) - vertical,
-      reach,
-      drift,
-    );
-
-    if (!near) torso(ctx, 0, 5);
-  }
-
-  const chin = Math.round(
-    1 + 2 * crouch + 3 * glide + lift + Math.sin(b.time * 3) + look * 2,
-  );
-
-  ctx.translate(
-    9 + Math.round(Math.min(0, look) * 3),
-    chin + Math.round(2 * vertical),
-  );
-  ctx.rotate(look - pitch * 0.8);
-  ctx.fillStyle = "#09153f";
-  ctx.beginPath();
-  ctx.ellipse(-1, -6, 6, 6, 0, 0, TAU);
-  ctx.fill();
-  profile(ctx, 0, 0);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(1, -8, 2, 1);
-  ctx.fillStyle = "#ffcf49";
-  ctx.fillRect(0, -9, 2, 1);
-  ctx.restore();
-  drawDot(b.lit(), x, y - height, 24, BLUE, 0.18 * b.intensity);
-
-  if (glide > 0.1) {
-    for (let i = 0; i < 3; i++) {
-      const age = (b.time * 2 + i * 0.33) % 1;
-      const pawX = x - facing * (6 + i * 5 + 12 * age);
-      const pawY = y - i * 3 - age * 5;
-      pixelLine(
-        b.lit(),
-        pawX,
-        pawY,
-        pawX - facing * 8,
-        pawY - 2,
-        i === 0 ? WHITE : ICE,
-        b.intensity * glide * (1 - age),
-        0,
-      );
-    }
   }
 }
 
@@ -406,7 +196,6 @@ function echoes(
   direction: number,
 ) {
   if (phase <= 0 || phase >= 1) return;
-  const ctx = b.dim();
   const leadX = leapX(bound, phase, direction);
   const leadY = leapY(bound, phase);
 
@@ -414,15 +203,14 @@ function echoes(
     const t = Math.max(0, phase - i * 0.2);
     const dx = leapX(bound, t, direction);
     const dy = leapY(bound, t);
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = b.intensity * (0.63 - i * 0.18);
-    ctx.translate(x + dx, y + dy - 12);
-    ctx.scale(direction * bound.side * 1.22, 1.3);
-    ctx.rotate(pitchAt(bound, t));
-    torso(ctx, 0, 5);
-    profile(ctx, 9, 2);
-    ctx.restore();
+    wolfEcho(
+      b,
+      x + dx,
+      y + dy,
+      direction * bound.side,
+      pitchAt(bound, t),
+      0.63 - i * 0.18,
+    );
 
     if (i === 2) arcFlash(b, x + dx, y + dy - 10, leadX - dx, leadY - dy, 0.82);
   }
@@ -464,71 +252,184 @@ function pawCharge(
     smoothstep(0.72, DIVE.end, burst);
 
   const ctx = b.dim();
-  ctx.fillStyle = "#091343";
-  ctx.globalAlpha = b.intensity * shadow * 0.65;
-  ctx.fillRect(Math.round(wx) - 12, Math.round(wy) - 1, 24, 2);
-  ctx.fillRect(Math.round(wx) - 9, Math.round(wy) - 2, 18, 4);
+  ctx.fillStyle = "#050b21";
+  ctx.globalAlpha = b.intensity * shadow * 0.83;
+  ctx.fillRect(Math.round(wx) - 12, Math.round(wy) - 1, 24, 3);
+  ctx.fillRect(Math.round(wx) - 9, Math.round(wy) - 2, 18, 5);
   ctx.globalAlpha = 1;
   const charge = Math.max(0, Math.sin(b.time * 6));
 
   if (shadow > 0.7) {
-    arcFlash(b, wx - 9, wy + 1, 18, 0, charge * 0.5 + run * 0.28);
+    arcFlash(b, wx - 9, wy + 1, 18, 0, charge * 0.32 + brake * 0.35);
     drawDot(
       b.lit(),
       wx,
       wy - 1,
       15,
       BLUE,
-      b.intensity * (0.28 + charge * 0.32),
+      b.intensity * (0.13 + charge * 0.23),
     );
-    skid(b, wx, wy, facing, Math.max(brake, run * 0.72));
+    skid(b, wx, wy, facing, Math.max(brake, run * 0.45));
   }
 }
 
-function facingAt(
-  burst: number,
-  bound: Bound,
-  lock: number,
-  direction: number,
-  followX: number,
+function heading(burst: number, direction: number, lag: number) {
+  const turn =
+    smoothstep(0.28 + lag, 0.39 + lag, burst) -
+    smoothstep(0.54 + lag, 0.65 + lag, burst) +
+    smoothstep(0.79 + lag, 0.9 + lag, burst);
+
+  return direction * Math.PI * (turn - 0.5);
+}
+
+const positions = {
+  down: { x: -30, y: -6 },
+  up: { x: 24, y: 10 },
+  left: { x: 24, y: 5 },
+  right: { x: -24, y: 5 },
+};
+
+function chain(
+  offsets: TrailingSprings["offsets"] | undefined,
+  facing: keyof typeof positions | undefined,
 ) {
-  if (burst >= 0.82 && burst < 0.96) return -direction;
+  const [
+    lead = restingPose(facing),
+    chest = lead,
+    hips = chest,
+    tail = hips,
+    tip = tail,
+  ] = offsets ?? [];
 
-  if (lock > 0.5) return direction * bound.side;
+  return { lead, chest, hips, tail, tip };
+}
 
-  return followX > 0 ? -1 : 1;
+function pawTracks(b: Brush, place: AuraPlacement, pursuit: Pursuit) {
+  for (const track of pursuit.tracks) {
+    const x = track.x - place.viewX;
+    const y = track.y - place.viewY;
+
+    if (Math.hypot(x - place.feetX, y - place.feetY) > 61) continue;
+    const a = (1 - track.age / 0.35) * b.intensity;
+    const dx = -Math.sin(track.angle);
+    const dy = Math.cos(track.angle);
+    pixelLine(b.dim(), x - 1, y + 1, x + 1, y + 1, BLUE, a, a);
+    pixelLine(b.lit(), x - 1, y, x + 1, y, ICE, a, a);
+
+    for (let i = -1; i <= 1; i++)
+      plot(b.lit(), x + dx * 2 + i * dy * 2, y + dy * 2 - i * dx * 2, WHITE, a);
+  }
+
+  const turn = pursuit.turn;
+
+  if (!turn) return;
+  const x = turn.x - place.viewX;
+  const y = turn.y - place.viewY;
+
+  if (Math.hypot(x - place.feetX, y - place.feetY) > 58) return;
+  const dx = -Math.sin(turn.angle);
+  const dy = Math.cos(turn.angle);
+  const age = turn.age / 0.48;
+  const power = turn.strength * (1 - age);
+
+  for (const side of SIDES) {
+    const px = x + dy * side * 4;
+    const py = y - dx * side * 4;
+    const slip = 6 + 9 * age;
+    pixelLine(
+      b.dim(),
+      px,
+      py + 1,
+      px + slip * dx,
+      py + 1 + slip * dy,
+      BLUE,
+      power,
+      0,
+    );
+    pixelLine(b.lit(), px, py, px + slip * dx, py + slip * dy, ICE, power, 0);
+  }
+
+  discharge(b, x, y, age);
+}
+
+function howlRings(b: Brush, x: number, y: number, pursuit: Pursuit) {
+  if (!pursuit.howl) return;
+  const side = pursuit.side;
+  const sx = x + side * 14;
+  const sy = y - 25;
+
+  for (let i = 0; i < 3; i++) {
+    const t = (1 - pursuit.howl) * 1.65 - i * 0.25;
+
+    if (t <= 0 || t >= 1) continue;
+    const a = (1 - t) * b.intensity;
+    const r = 3 + t * 17;
+
+    for (let j = -8; j <= 8; j++) {
+      const angle = j * 0.083 - 0.94;
+      const px = sx + side * Math.cos(angle) * r;
+      const py = sy + Math.sin(angle) * r;
+      plot(b.dim(), px, py + 1, BLUE, a);
+      plot(b.lit(), px, py, j % 3 ? WHITE : ICE, a);
+    }
+
+    pixelGlint(b.lit(), sx, sy, 3, WHITE, ICE, a);
+  }
+}
+
+function turnToward(angle: number, to: number, amount: number) {
+  const turn = to - angle;
+
+  return angle + (turn - TAU * Math.round(turn / TAU)) * amount;
+}
+
+function leapDirection(facing?: keyof typeof positions) {
+  return facing === "left" || facing === "up" ? -1 : 1;
+}
+
+function boundAt(burst: number) {
+  return burst < 0.34 ? APPROACH : burst < 0.6 ? VAULT : DIVE;
+}
+
+function airborne(burst: number) {
+  return smoothstep(0, 0.14, burst) * (1 - smoothstep(0.82, 1, burst));
 }
 
 export const stormwolf: AuraKit = {
-  burst: { length: 5, release: APEX },
-  springStiffness: [38, 24, 10],
-  pieces(b, place, front, burst, offsets, burstFacing) {
-    const lead = offsets?.[0] ?? restingPose(place.facing);
-    const paws = offsets?.[1] ?? lead;
-    const tail = offsets?.[2] ?? lead;
-    const direction = burstFacing === "left" || burstFacing === "up" ? -1 : 1;
-    const tilt = Math.cos(lead.angle);
-    const prepare = smoothstep(0, 0.14, burst);
-    const retreat = smoothstep(0.82, 1, burst);
-    const lock = prepare * (1 - retreat);
-    const wave = (b.time * TAU) / 5;
-    const path = (lead.side - tilt) / (1 + 0.8 * Math.abs(lead.side * tilt));
-    const followX = path * (RANGE + Math.sin(wave * 2) * 1.3) + lead.lagX * 2;
-    const followY = 3 - tilt * 7 + lead.lagY * 6 + Math.sin(wave) * 2;
-    const bound = burst < 0.34 ? APPROACH : burst < 0.6 ? VAULT : DIVE;
+  companion: {
+    positions,
+    stride: WOLF_STRIDE,
+    leap(burst, facing, start) {
+      const bound = boundAt(burst);
+      const flight = span(burst, bound.start, bound.end);
+      const lock = airborne(burst);
+      const retreat = smoothstep(0.82, 1, burst);
+
+      return {
+        x:
+          start.x * (1 - lock) +
+          leapX(bound, flight, leapDirection(facing)) * lock,
+        y:
+          start.y * (1 - lock) +
+          leapY(bound, flight) * lock +
+          10 * Math.sin(retreat * Math.PI),
+      };
+    },
+  },
+  burst: { length: 3.8, release: APEX },
+  springStiffness: [43, 21, 10, 4, 1.8],
+  scenery(b, place, front, burst, burstFacing, pursuit) {
+    if (burst < 0) {
+      if (!front) pawTracks(b, place, pursuit);
+
+      return;
+    }
+
+    const direction = leapDirection(burstFacing);
+    const bound = boundAt(burst);
     const flight = span(burst, bound.start, bound.end);
-    const x = place.feetX + lead.lagX * 3 * lock;
-    const y = place.feetY + lead.lagY * 2 * lock;
-
-    const wx =
-      x + followX * (1 - lock) + leapX(bound, flight, direction) * lock;
-
-    const wy =
-      y +
-      followY * (1 - lock) +
-      leapY(bound, flight) * lock +
-      10 * Math.sin(retreat * Math.PI);
-
+    const x = place.feetX;
+    const y = place.feetY;
     const gateY = y + GATE_HEIGHT;
 
     if (!front) {
@@ -551,67 +452,103 @@ export const stormwolf: AuraKit = {
       );
       echoes(b, x, y, bound, flight, direction);
       discharge(b, x - direction * RANGE, y, (burst - APPROACH.start) / 0.11);
-    }
-
-    const clearOfFace =
-      Math.abs(wx - place.feetX) > 29 || wy > place.feetY + 11;
-
-    const ahead = clearOfFace && wy > place.feetY;
-
-    if (front === ahead) {
-      const brake = Math.abs(paws.turn);
-
-      const run = Math.min(
-        1,
-        (paws.stride + brake) * (1 - lock) + Math.sin(retreat * Math.PI),
-      );
-
-      const facing = facingAt(burst, bound, lock, direction, followX);
-
-      const crouch = Math.max(
-        smoothstep(0.05, APPROACH.start, burst) *
-          (1 - smoothstep(APPROACH.start, 0.2, burst)),
-        Math.max(0, 1 - Math.abs(burst - APPROACH.end) * 14),
-        Math.max(0, 1 - Math.abs(burst - VAULT.end) * 14),
-        Math.max(0, 1 - Math.abs(burst - DIVE.end) * 12),
-        brake * (1 - lock) * 0.65,
-      );
-
-      const bend = tail.lagY * 4 + tail.turn * 5 + tail.lagX * facing * 3;
-      const drift = (paws.turn * 2 + paws.lagX * 2) * facing;
-      const vertical = (1 - lock) * tilt;
-      const howl = Math.max(0, Math.sin(wave) - 0.55) * (1 - run) * (1 - lock);
-
-      const look =
-        (0.17 * tilt - lead.lagY * 0.2) * (1 - lock) -
-        0.24 * crouch -
-        howl * 1.7;
-
-      pawCharge(b, wx, wy, burst, facing, brake, run);
-      wolf(
-        b,
-        wx,
-        wy,
-        facing,
-        run,
-        crouch,
-        flight,
-        bend,
-        drift,
-        look,
-        vertical,
-        pitchAt(bound, flight),
-      );
-    }
-
-    if (!front) lightningGate(b, x, gateY, burst, true, -direction);
-    else
+      lightningGate(b, x, gateY, burst, true, -direction);
+    } else
       discharge(
         b,
         x + direction * RANGE,
         y + DIVE.to,
         (burst - DIVE.end) / 0.18,
       );
+  },
+  pieces(b, place, front, burst, offsets, burstFacing, pursuit) {
+    if (!pursuit || front !== pursuit.offsetY > 10) return;
+
+    const { lead, chest, hips, tail, tip } = chain(offsets, place.facing);
+    const direction = leapDirection(burstFacing);
+    const retreat = smoothstep(0.82, 1, burst);
+    const lock = airborne(burst);
+    const bound = boundAt(burst);
+    const flight = span(burst, bound.start, bound.end);
+    const depth = Math.cos(hips.angle);
+    const pivot = Math.abs(Math.sin((lead.angle - hips.angle) * 0.5));
+
+    const brake = Math.min(
+      1,
+      pivot * 1.6 + Math.max(0, hips.stride - lead.stride) * 1.6,
+    );
+
+    const { plant, kick } = pursuit;
+
+    const run =
+      Math.min(1, pursuit.speed / 80 + Math.sin(retreat * Math.PI)) *
+      (1 - lock) *
+      (1 - plant * 0.85);
+
+    const stride = pursuit.stride + Math.sin(retreat * Math.PI) * 4;
+    const wx = place.feetX;
+    const wy = place.feetY;
+
+    const wave = (b.time * TAU) / 5;
+    const idle = (1 - run) * (1 - lock);
+    const ready = depth * idle;
+
+    const aim = (angle: number, delay: number) =>
+      turnToward(angle, heading(burst, direction, delay), lock);
+
+    const watch = pursuit.attention * (1 - run * 0.75);
+    const sniff = Math.sin(Math.PI * pursuit.sniff);
+
+    const faceMenu = (angle: number, amount: number) =>
+      turnToward(angle, (-pursuit.side * Math.PI) / 2, watch * amount);
+
+    const gaze = faceMenu(aim(lead.angle - 0.49 * ready, -0.025), 1);
+    const spine = faceMenu(aim(chest.angle - 0.8 * ready, 0), 0.85);
+    const facing = -Math.sin(spine);
+
+    const crouch =
+      Math.max(
+        smoothstep(0.05, APPROACH.start, burst) *
+          (1 - smoothstep(APPROACH.start, 0.2, burst)),
+        Math.max(0, 1 - Math.abs(burst - APPROACH.end) * 14),
+        Math.max(0, 1 - Math.abs(burst - VAULT.end) * 14),
+        Math.max(0, 1 - Math.abs(burst - DIVE.end) * 12),
+      ) +
+      Math.max(plant, brake * 0.58, sniff * 0.62) * (1 - lock);
+
+    const howl =
+      Math.max(0, Math.sin(wave) - 0.55) * idle * (1 - watch) +
+      Math.sin(Math.PI * pursuit.howl) * 0.52;
+
+    const look =
+      0.17 * depth * (1 - lock) +
+      0.24 * run -
+      0.24 * crouch -
+      howl * 1.7 -
+      watch * 0.35 +
+      sniff * 0.82;
+
+    const glide = Math.sin(flight * Math.PI) * lock;
+    pawCharge(b, wx, wy, burst, facing, brake, run);
+    drawWolf(b, wx, wy, {
+      gaze,
+      spine,
+      hips: faceMenu(aim(hips.angle - 0.92 * ready, 0.025), 0.64),
+      tail: faceMenu(aim(tail.angle - 0.89 * ready, 0.05), 0.6),
+      tip:
+        faceMenu(aim(tip.angle - 0.7 * ready, 0.08), 0.56) +
+        sniff * Math.sin(pursuit.sniff * TAU * 2),
+      plant,
+      kick,
+      run,
+      stride,
+      crouch,
+      glide,
+      pitch: pitchAt(bound, flight) * direction * bound.side * lock,
+      brake,
+      look,
+    });
+    howlRings(b, wx, wy, pursuit);
   },
 };
 
@@ -626,7 +563,23 @@ export function drawTipStormwolf({ b, T, L, W, a }: TipFrame) {
   ctx.translate(Math.round(x), Math.round(y));
   ctx.scale(0.62, 0.62);
   ctx.translate(-Math.round(x), -Math.round(y));
-  wolf(b, x, y, side, 1);
+  const angle = (-side * Math.PI) / 2;
+  drawWolf(b, x, y, {
+    gaze: angle,
+    spine: angle,
+    hips: angle,
+    tail: angle,
+    tip: angle,
+    plant: 0,
+    kick: 0,
+    run: 1,
+    stride: phase * TAU * 4,
+    crouch: 0,
+    glide: 0,
+    pitch: 0,
+    brake: 0,
+    look: 0,
+  });
   ctx.restore();
   arcFlash(b, x, y, -side * 19, 0, 0.7);
   pixelGlint(b.lit(), x + side * 13, y - 5, 3, WHITE, ICE, a);

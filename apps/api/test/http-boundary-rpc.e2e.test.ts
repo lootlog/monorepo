@@ -225,10 +225,10 @@ describe("API RPC boundary", () => {
     const target = { userId: caller.userId };
     const own = "/users/@me/character-aura";
     const account = { gameVersion: "pl", gameAccountId: "101" };
-    const oni = { ...account, characterId: "1", auraId: "oni" };
+    const wolf = { ...account, characterId: "1", auraId: "stormwolf" };
     const kyubi = { ...account, characterId: "2", auraId: "kyubi" };
 
-    const equip = async (version: string, choice: typeof oni) =>
+    const equip = async (version: string, choice: typeof wolf) =>
       (
         await request(`${own}?auraCatalog=${version}`, {
           method: "PUT",
@@ -248,13 +248,13 @@ describe("API RPC boundary", () => {
     );
 
     try {
-      expect(await equip("3", oni)).toMatchObject({ auras: [oni] });
+      expect(await equip("3", wolf)).toMatchObject({ auras: [wolf] });
       expect(await equip("2", kyubi)).toMatchObject({
         auras: [kyubi],
         personalAuraIds: ["kyubi", "bladecourt", "leviathan"],
       });
       expect(await list("2")).toEqual({ auras: [kyubi] });
-      expect(await list("3")).toEqual({ auras: [oni, kyubi] });
+      expect(await list("3")).toEqual({ auras: [wolf, kyubi] });
     } finally {
       await callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
         client.revokePersonalCharacterAuras(target),

@@ -40,7 +40,6 @@ const SHARED_AURAS = [
   "kyubi",
   "bladecourt",
   "leviathan",
-  "oni",
   "cranes",
   "stormwolf",
 ] as const;

@@ -92,7 +92,6 @@ export const personalAuraText: Record<PersonalCharacterAuraId, string> = {
   kyubi: "Kyubi",
   bladecourt: "Sąd ostrzy",
   leviathan: "Lewiatan",
-  oni: "Strażnik Oni",
   cranes: "Papierowe żurawie",
   stormwolf: "Wilk burzy",
 };

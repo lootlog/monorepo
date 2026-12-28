@@ -489,7 +489,7 @@ paths:
             enum:
               - "2"
               - "3"
-            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16138,7 +16138,7 @@ paths:
             enum:
               - "2"
               - "3"
-            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16190,7 +16190,7 @@ paths:
             enum:
               - "2"
               - "3"
-            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16241,7 +16241,7 @@ paths:
             enum:
               - "2"
               - "3"
-            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Oni Guardian, Paper Cranes and Storm Wolf. Omit for the original catalog.
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -18094,7 +18094,6 @@ components:
               - kyubi
               - bladecourt
               - leviathan
-              - oni
               - cranes
               - stormwolf
         canGrant:
@@ -18177,7 +18176,6 @@ components:
             - kyubi
             - bladecourt
             - leviathan
-            - oni
             - cranes
             - stormwolf
       required:
@@ -18259,7 +18257,6 @@ components:
                 - kyubi
                 - bladecourt
                 - leviathan
-                - oni
                 - cranes
                 - stormwolf
             - type: "null"

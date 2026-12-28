@@ -11,7 +11,6 @@ import {
   sprite,
 } from "./paint";
 import { drawTipCranes } from "./kits/cranes";
-import { drawTipOni } from "./kits/oni";
 import { drawTipStormwolf } from "./kits/stormwolf";
 import { drawTipKyubi } from "./kits/kyubi";
 import { drawTipBlades } from "./kits/bladecourt";
@@ -640,7 +639,6 @@ const TIP_DECO_PAINTERS: Record<
   kyubi: { front: [drawTipKyubi] },
   bladecourt: { front: [drawTipBlades] },
   leviathan: { front: [drawTipLeviathan] },
-  oni: { front: [drawTipOni] },
   cranes: { front: [drawTipCranes] },
   stormwolf: { front: [drawTipStormwolf] },
   nightbloom: { front: [drawTipNightbloom] },

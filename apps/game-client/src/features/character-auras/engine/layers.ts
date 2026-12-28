@@ -137,10 +137,11 @@ export function blitSnapshot(
   snap: Snapshot,
   place: AuraPlacement,
   which: "lit" | "dim",
+  shift?: { offsetX: number; offsetY: number },
 ): void {
   const mode = which === "lit" ? "lighter" : "source-over";
-  const bodyX = Math.round(place.x) - snap.x;
-  const bodyY = Math.round(place.y) - snap.y;
+  const bodyX = Math.round(place.x) - snap.x + (shift?.offsetX ?? 0);
+  const bodyY = Math.round(place.y) - snap.y + (shift?.offsetY ?? 0);
   const worldX = snap.viewX - Math.round(place.viewX);
   const worldY = snap.viewY - Math.round(place.viewY);
 

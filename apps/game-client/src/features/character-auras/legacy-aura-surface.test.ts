@@ -158,7 +158,7 @@ it("follows the owner of the reused SI tip and stops when the game hides it with
   const overlay = new CharacterAuraTooltip("legacy");
 
   const byCharacter = new Map([
-    [HERO_AURA_KEY, "oni"],
+    [HERO_AURA_KEY, "stormwolf"],
     ["42", "cranes"],
   ] as const);
 
@@ -198,9 +198,9 @@ it("follows the owner of the reused SI tip and stops when the game hides it with
   expect(pendingFrame).toBeNull();
 });
 
-it("repaints an SI aura between its ticks only once the player moves", () => {
+function showAura(id: "storm" | "stormwolf") {
   const element = document.getElementById("other42");
-  legacyAuraRenderer.setTargets(new Map([["42", "storm"]]));
+  legacyAuraRenderer.setTargets(new Map([["42", id]]));
 
   for (let frame = 0; frame < 5; frame++) playFrame();
 
@@ -212,11 +212,19 @@ it("repaints an SI aura between its ticks only once the player moves", () => {
 
   const context = back.getContext("2d");
 
-  const cornerMarkSurvives = () =>
-    context?.getImageData(0, 0, 1, 1).data[3] === 255;
+  if (!context) throw new Error("Missing SI aura canvas");
 
-  context?.setTransform(1, 0, 0, 1, 0, 0);
-  context?.fillRect(0, 0, 1, 1);
+  return { element, back, context };
+}
+
+it("repaints an SI aura between its ticks only once the player moves", () => {
+  const { element, back, context } = showAura("storm");
+
+  const cornerMarkSurvives = () =>
+    context.getImageData(0, 0, 1, 1).data[3] === 255;
+
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.fillRect(0, 0, 1, 1);
 
   playFrame(FRAME_MS);
   playFrame(FRAME_MS);
@@ -228,4 +236,26 @@ it("repaints an SI aura between its ticks only once the player moves", () => {
 
   expect(cornerMarkSurvives()).toBe(false);
   expect(painted(back)).toBe(true);
+});
+
+it("keeps the wolf moving between SI aura ticks when its player stops", () => {
+  const { element, back, context } = showAura("stormwolf");
+  const start = Number.parseFloat(element.style.top);
+
+  for (let step = 1; step <= 4; step++) {
+    element.style.top = `${start + 8 * step}px`;
+    playFrame();
+  }
+
+  const wolfPixels = () =>
+    context.getImageData(0, 0, back.width / 2 - 16, back.height).data;
+
+  let previous = wolfPixels();
+
+  for (let frame = 0; frame < 2; frame++) {
+    playFrame(3 * FRAME_MS);
+    const current = wolfPixels();
+    expect(current.some((value, i) => value !== previous[i])).toBe(true);
+    previous = current;
+  }
 });

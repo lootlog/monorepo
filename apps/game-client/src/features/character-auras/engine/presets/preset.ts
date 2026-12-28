@@ -113,7 +113,6 @@ export type TipDeco =
   | "kyubi"
   | "bladecourt"
   | "leviathan"
-  | "oni"
   | "cranes"
   | "stormwolf"
   | "sigils"
