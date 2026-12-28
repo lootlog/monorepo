@@ -5,6 +5,7 @@ import {
 } from "#src/contracts/api-shared";
 import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import {
+  CharacterAuraQuery,
   CharacterAurasResponse,
   OwnCharacterAuraResponse,
   UpdateOwnCharacterAuraRequest,
@@ -13,6 +14,7 @@ import {
 export class CharacterAurasGroup extends apiGroup("character-auras")
   .add(
     HttpApiEndpoint.get("getAuras", "/character-auras", {
+      query: CharacterAuraQuery,
       success: CharacterAurasResponse,
     })
       .annotate(OpenApi.Summary, "Get character auras")
@@ -21,6 +23,7 @@ export class CharacterAurasGroup extends apiGroup("character-auras")
         "List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user",
       ),
     HttpApiEndpoint.get("getOwnAura", "/users/@me/character-aura", {
+      query: CharacterAuraQuery,
       success: OwnCharacterAuraResponse,
     })
       .annotate(OpenApi.Summary, "Get own character aura")
@@ -29,6 +32,7 @@ export class CharacterAurasGroup extends apiGroup("character-auras")
         "Retrieve the auras the characters of the authenticated user wear and whether they may choose one",
       ),
     HttpApiEndpoint.put("updateOwnAura", "/users/@me/character-aura", {
+      query: CharacterAuraQuery,
       payload: UpdateOwnCharacterAuraRequest,
       success: OwnCharacterAuraResponse,
       error: httpErrors(403),

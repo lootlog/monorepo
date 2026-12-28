@@ -14,6 +14,7 @@ import {
   UserLootlogConfigOperationError,
 } from "#src/lootlog-config/user-lootlog-config-data";
 import type { AccountLootlogConfigResponse } from "#src/contracts/user-lootlog-config/schemas";
+import type { CharacterAuraQuery } from "#src/contracts/character-auras/schemas";
 import { UserLootlogConfigIdentity } from "../user-lootlog-config/user-lootlog-config.handlers.js";
 import { CharacterAurasData } from "#src/character-auras/character-auras-data";
 import { CharacterAurasIdentity } from "../character-auras/character-auras.handlers.js";
@@ -56,11 +57,21 @@ const failure = (cause: string) => Effect.fail(new Error(cause));
 const notReadAtStartup = () => Effect.die(new Error("not read at startup"));
 
 type StartupReads = {
+  readonly auraQuery?: CharacterAuraQuery;
   readonly accessibleGuilds?: Effect.Effect<(typeof accessibleGuild)[], Error>;
   readonly lootlogConfig?: Effect.Effect<AccountLootlogConfigResponse, Error>;
   readonly guildPreferenceQueries?: unknown[];
   readonly announcementQueries?: ReadonlyArray<string>[];
 };
+
+const original = {
+  gameVersion: "pl",
+  gameAccountId: "202",
+  characterId: "7",
+  auraId: "skyborne",
+} as const;
+
+const kitsune = { ...original, characterId: "8", auraId: "kitsune" } as const;
 
 const announcement = {
   text: "Zbiórka na Tytana o 20:00",
@@ -69,13 +80,18 @@ const announcement = {
 };
 
 const run = ({
+  auraQuery,
   accessibleGuilds = Effect.succeed([accessibleGuild]),
   lootlogConfig = Effect.succeed({}),
   guildPreferenceQueries = [],
   announcementQueries = [],
 }: StartupReads = {}) =>
   Effect.runPromise(
-    getGameClientBootstrap({ gameAccountId: "202", characterId: "7" }).pipe(
+    getGameClientBootstrap({
+      gameAccountId: "202",
+      characterId: "7",
+      ...auraQuery,
+    }).pipe(
       Effect.provide([
         Layer.succeed(ForwardAuthIdentity, {
           userId: "user",
@@ -168,12 +184,12 @@ const run = ({
         Layer.succeed(
           CharacterAurasData,
           CharacterAurasData.of({
-            getAuras: Effect.succeed({ auras: [] }),
+            getAuras: Effect.succeed({ auras: [original, kitsune] }),
             getOwnAura: () =>
               Effect.succeed({
-                auras: [],
+                auras: [original, kitsune],
                 canChange: false,
-                personalAuraIds: [],
+                personalAuraIds: ["skyborne", "kitsune"],
                 canGrant: false,
               }),
             updateOwnAura: notReadAtStartup,
@@ -189,6 +205,22 @@ const run = ({
   );
 
 describe("getGameClientBootstrap", () => {
+  it("limits both equipped auras and personal grants to the client's catalog", async () => {
+    const legacy = await run();
+    const current = await run({ auraQuery: { auraCatalog: "2" } });
+
+    expect(legacy.characterAuras?.auras).toEqual([original]);
+    expect(legacy.characterAura).toMatchObject({
+      auras: [original],
+      personalAuraIds: ["skyborne"],
+    });
+    expect(current.characterAuras?.auras).toEqual([original, kitsune]);
+    expect(current.characterAura).toMatchObject({
+      auras: [original, kitsune],
+      personalAuraIds: ["skyborne", "kitsune"],
+    });
+  });
+
   it("reads the timer documents of exactly the accessible guilds", async () => {
     const guildPreferenceQueries: unknown[] = [];
 

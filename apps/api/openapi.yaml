@@ -482,6 +482,14 @@ paths:
             type: string
             minLength: 1
           required: false
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16121,7 +16129,15 @@ paths:
       tags:
         - character-auras
       operationId: getAuras
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16164,7 +16180,15 @@ paths:
       tags:
         - character-auras
       operationId: getOwnAura
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16206,7 +16230,15 @@ paths:
       tags:
         - character-auras
       operationId: updateOwnAura
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -18055,6 +18087,9 @@ components:
               - threefaces
               - twineyes
               - tulipwind
+              - kitsune
+              - bladecourt
+              - leviathan
         canGrant:
           type: boolean
       required:
@@ -18132,6 +18167,9 @@ components:
             - threefaces
             - twineyes
             - tulipwind
+            - kitsune
+            - bladecourt
+            - leviathan
       required:
         - gameVersion
         - gameAccountId
@@ -18208,6 +18246,9 @@ components:
                 - threefaces
                 - twineyes
                 - tulipwind
+                - kitsune
+                - bladecourt
+                - leviathan
             - type: "null"
       required:
         - gameAccountId

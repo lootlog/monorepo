@@ -1,4 +1,7 @@
-import type { CharacterAuraId } from "@lootlog/schema/character-aura";
+import type {
+  CharacterAuraId,
+  PersonalCharacterAuraId,
+} from "@lootlog/schema/character-aura";
 import type { EmitterSpec } from "../particles";
 import type { PowerFire } from "../ascend";
 import type { DragonScales } from "../dragon";
@@ -44,18 +47,6 @@ export type MapEffectKind =
   | "timestop"
   | "wireframe"
   | "power";
-
-export type AuraKitId =
-  | "skyborne"
-  | "joker"
-  | "nightowl"
-  | "sunder"
-  | "fortyfour"
-  | "thirteenth"
-  | "ninepins"
-  | "threefaces"
-  | "twineyes"
-  | "tulipwind";
 
 export type BurstKind =
   | "descend"
@@ -119,6 +110,9 @@ export type TipDeco =
   | "nightbloom"
   | "shadowcat"
   | "koi"
+  | "kitsune"
+  | "bladecourt"
+  | "leviathan"
   | "sigils"
   | "curtain"
   | "cracks"
@@ -167,7 +161,7 @@ export interface AuraPreset {
   herald?: boolean;
   sky?: MapEffectKind;
   realms?: readonly CharacterAuraId[];
-  kit?: AuraKitId;
+  kit?: PersonalCharacterAuraId;
   fire?: PowerFire;
   dragonScales?: DragonScales;
 }

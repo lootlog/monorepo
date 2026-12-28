@@ -649,6 +649,9 @@ export const OwnCharacterAuraResponseDtoPersonalAuraIdsItem = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kitsune: 'kitsune',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export type CharacterAuraResponseDtoGameVersion = typeof CharacterAuraResponseDtoGameVersion[keyof typeof CharacterAuraResponseDtoGameVersion];
@@ -717,6 +720,9 @@ export const CharacterAuraResponseDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kitsune: 'kitsune',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export interface CharacterAuraResponseDto {
@@ -799,6 +805,9 @@ export const UpdateOwnCharacterAuraDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kitsune: 'kitsune',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export interface UpdateOwnCharacterAuraDto {
@@ -14305,7 +14314,16 @@ export type GetGameClientBootstrapParams = {
   gameAccountId: string;
   /** @minLength 1 */
   characterId?: string;
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetGameClientBootstrapAuraCatalog;
 };
+
+export type GetGameClientBootstrapAuraCatalog = typeof GetGameClientBootstrapAuraCatalog[keyof typeof GetGameClientBootstrapAuraCatalog];
+
+
+export const GetGameClientBootstrapAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
 
 export type GetCurrentMemberPathParameters = {
  guildId: string,
@@ -16053,6 +16071,42 @@ export type UpdateEquipmentSetPathParameters = {
 export type DeleteEquipmentSetPathParameters = {
  setId: string,
  }
+export type GetAurasParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetAurasAuraCatalog;
+};
+
+export type GetAurasAuraCatalog = typeof GetAurasAuraCatalog[keyof typeof GetAurasAuraCatalog];
+
+
+export const GetAurasAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
+export type GetOwnAuraParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetOwnAuraAuraCatalog;
+};
+
+export type GetOwnAuraAuraCatalog = typeof GetOwnAuraAuraCatalog[keyof typeof GetOwnAuraAuraCatalog];
+
+
+export const GetOwnAuraAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
+export type UpdateOwnAuraParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: UpdateOwnAuraAuraCatalog;
+};
+
+export type UpdateOwnAuraAuraCatalog = typeof UpdateOwnAuraAuraCatalog[keyof typeof UpdateOwnAuraAuraCatalog];
+
+
+export const UpdateOwnAuraAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
 export type ListBingoBoardsPathParameters = {
  guildId: string,
  }
@@ -44649,21 +44703,28 @@ export const useDeleteEquipmentSet = <TError = ErrorType<RequestValidationError 
       return useMutation(getDeleteEquipmentSetMutationOptions(options), queryClient);
     }
 
-export const getGetAurasUrl = () => {
+export const getGetAurasUrl = (params?: GetAurasParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/character-auras`
+  return stringifiedParams.length > 0 ? `/character-auras?${stringifiedParams}` : `/character-auras`
 }
 
 /**
  * List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user
  * @summary Get character auras
  */
-export const getAuras = async ( options?: Parameters<typeof mainFetch>[1]): Promise<CharacterAurasResponseDto> => {
+export const getAuras = async (params?: GetAurasParams, options?: Parameters<typeof mainFetch>[1]): Promise<CharacterAurasResponseDto> => {
 
-  return mainFetch<CharacterAurasResponseDto>(getGetAurasUrl(),
+  return mainFetch<CharacterAurasResponseDto>(getGetAurasUrl(params),
   {
     ...options,
     method: 'GET'
@@ -44677,23 +44738,23 @@ export const getAuras = async ( options?: Parameters<typeof mainFetch>[1]): Prom
 
 
 
-export const getGetAurasQueryKey = () => {
+export const getGetAurasQueryKey = (params?: GetAurasParams,) => {
     return [
-    `/character-auras`
+    `/character-auras`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetAurasQueryOptions = <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getGetAurasQueryOptions = <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAurasQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetAurasQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuras>>> = ({ signal }) => getAuras({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuras>>> = ({ signal }) => getAuras(params, { signal, ...requestOptions });
 
 
 
@@ -44711,7 +44772,7 @@ export type GetAurasQueryError = ErrorType<RequestValidationError | Reauthentica
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
+ params: undefined |  GetAurasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAuras>>,
           TError,
@@ -44725,7 +44786,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAuras>>,
           TError,
@@ -44739,7 +44800,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -44747,11 +44808,11 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetAurasQueryOptions(options)
+  const queryOptions = getGetAurasQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -44763,11 +44824,11 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export const prefetchGetAurasQuery = async <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetAurasQueryOptions(options)
+  const queryOptions = getGetAurasQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -44778,10 +44839,10 @@ export const prefetchGetAurasQuery = async <TData = Awaited<ReturnType<typeof ge
  * @summary Invalidates the {@link useGetAuras} query
  */
 export const invalidateGetAuras = async (
- queryClient: QueryClient,  options?: InvalidateOptions
+ queryClient: QueryClient, params?: GetAurasParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getGetAurasQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetAurasQueryKey(params) }, options);
 
   return queryClient;
 }
@@ -44792,8 +44853,8 @@ export const invalidateGetAuras = async (
  */
 export const useSetGetAurasQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getAuras>> | undefined | ((old: Awaited<ReturnType<typeof getAuras>> | undefined) => Awaited<ReturnType<typeof getAuras>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getAuras>>>({ exact: $exactMatch, queryKey: getGetAurasQueryKey() }, updater);
+  return (params: GetAurasParams | undefined,updater: Awaited<ReturnType<typeof getAuras>> | undefined | ((old: Awaited<ReturnType<typeof getAuras>> | undefined) => Awaited<ReturnType<typeof getAuras>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getAuras>>>({ exact: $exactMatch, queryKey: getGetAurasQueryKey(params) }, updater);
   };
 }
 
@@ -44803,27 +44864,34 @@ export const useSetGetAurasQueryData = () => {
  */
 export const useGetGetAurasQueryData = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getAuras>>>(getGetAurasQueryKey());
+  return (params?: GetAurasParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getAuras>>>(getGetAurasQueryKey(params));
 }
 
 
 
-export const getGetOwnAuraUrl = () => {
+export const getGetOwnAuraUrl = (params?: GetOwnAuraParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/users/@me/character-aura`
+  return stringifiedParams.length > 0 ? `/users/@me/character-aura?${stringifiedParams}` : `/users/@me/character-aura`
 }
 
 /**
  * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
  * @summary Get own character aura
  */
-export const getOwnAura = async ( options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
+export const getOwnAura = async (params?: GetOwnAuraParams, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
 
-  return mainFetch<OwnCharacterAuraResponseDto>(getGetOwnAuraUrl(),
+  return mainFetch<OwnCharacterAuraResponseDto>(getGetOwnAuraUrl(params),
   {
     ...options,
     method: 'GET'
@@ -44837,23 +44905,23 @@ export const getOwnAura = async ( options?: Parameters<typeof mainFetch>[1]): Pr
 
 
 
-export const getGetOwnAuraQueryKey = () => {
+export const getGetOwnAuraQueryKey = (params?: GetOwnAuraParams,) => {
     return [
-    `/users/@me/character-aura`
+    `/users/@me/character-aura`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetOwnAuraQueryOptions = <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getGetOwnAuraQueryOptions = <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetOwnAuraQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnAuraQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnAura>>> = ({ signal }) => getOwnAura({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnAura>>> = ({ signal }) => getOwnAura(params, { signal, ...requestOptions });
 
 
 
@@ -44871,7 +44939,7 @@ export type GetOwnAuraQueryError = ErrorType<RequestValidationError | Reauthenti
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
+ params: undefined |  GetOwnAuraParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOwnAura>>,
           TError,
@@ -44885,7 +44953,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOwnAura>>,
           TError,
@@ -44899,7 +44967,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -44907,11 +44975,11 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetOwnAuraQueryOptions(options)
+  const queryOptions = getGetOwnAuraQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -44923,11 +44991,11 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  * @summary Get own character aura
  */
 export const prefetchGetOwnAuraQuery = async <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetOwnAuraQueryOptions(options)
+  const queryOptions = getGetOwnAuraQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -44938,10 +45006,10 @@ export const prefetchGetOwnAuraQuery = async <TData = Awaited<ReturnType<typeof 
  * @summary Invalidates the {@link useGetOwnAura} query
  */
 export const invalidateGetOwnAura = async (
- queryClient: QueryClient,  options?: InvalidateOptions
+ queryClient: QueryClient, params?: GetOwnAuraParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getGetOwnAuraQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetOwnAuraQueryKey(params) }, options);
 
   return queryClient;
 }
@@ -44952,8 +45020,8 @@ export const invalidateGetOwnAura = async (
  */
 export const useSetGetOwnAuraQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getOwnAura>> | undefined | ((old: Awaited<ReturnType<typeof getOwnAura>> | undefined) => Awaited<ReturnType<typeof getOwnAura>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getOwnAura>>>({ exact: $exactMatch, queryKey: getGetOwnAuraQueryKey() }, updater);
+  return (params: GetOwnAuraParams | undefined,updater: Awaited<ReturnType<typeof getOwnAura>> | undefined | ((old: Awaited<ReturnType<typeof getOwnAura>> | undefined) => Awaited<ReturnType<typeof getOwnAura>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getOwnAura>>>({ exact: $exactMatch, queryKey: getGetOwnAuraQueryKey(params) }, updater);
   };
 }
 
@@ -44963,27 +45031,35 @@ export const useSetGetOwnAuraQueryData = () => {
  */
 export const useGetGetOwnAuraQueryData = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getOwnAura>>>(getGetOwnAuraQueryKey());
+  return (params?: GetOwnAuraParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getOwnAura>>>(getGetOwnAuraQueryKey(params));
 }
 
 
 
-export const getUpdateOwnAuraUrl = () => {
+export const getUpdateOwnAuraUrl = (params?: UpdateOwnAuraParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/users/@me/character-aura`
+  return stringifiedParams.length > 0 ? `/users/@me/character-aura?${stringifiedParams}` : `/users/@me/character-aura`
 }
 
 /**
  * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
  * @summary Update own character aura
  */
-export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
+export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto,
+    params?: UpdateOwnAuraParams, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
 
-  return mainFetch<OwnCharacterAuraResponseDto>(getUpdateOwnAuraUrl(),
+  return mainFetch<OwnCharacterAuraResponseDto>(getUpdateOwnAuraUrl(params),
   {
     ...options,
     method: 'PUT',
@@ -45014,9 +45090,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOwnAura>>, UpdateOwnAuraMutationVariables> = (props) => {
-          const {data} = props ?? {};
+          const {data,params} = props ?? {};
 
-          return  updateOwnAura(data,requestOptions)
+          return  updateOwnAura(data,params,requestOptions)
         }
 
 
@@ -45029,7 +45105,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOwnAuraMutationResult = NonNullable<Awaited<ReturnType<typeof updateOwnAura>>>
     export type UpdateOwnAuraMutationBody = BodyType<UpdateOwnCharacterAuraDto>
     export type UpdateOwnAuraMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>}
+    export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>;params?: UpdateOwnAuraParams}
 
     /**
  * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
@@ -45722,8 +45798,8 @@ const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("USER", "GAME_ACCOUNT",
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("DEFAULT");
 const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_13: ResponseCheck = /*#__PURE__*/ is_one_of("en", "pl");
-const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
-const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
+const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kitsune", "bladecourt", "leviathan");
+const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kitsune", "bladecourt", "leviathan");
 const one_of_16: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "USER", "BOT");
 const one_of_17: ResponseCheck = /*#__PURE__*/ is_one_of("resolved", "missing_snapshot", "invalid_character_ref");
 const one_of_18: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "COMPLETED", "FAILED");

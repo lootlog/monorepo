@@ -233,7 +233,9 @@ export class Aura {
   mapEffect(): { gloom: number; veil: Rgb } | null {
     if (this.preset.sky) return MAP_EFFECTS[this.preset.sky];
 
-    if (this.preset.kit) return KITS[this.preset.kit];
+    const kit = this.preset.kit && KITS[this.preset.kit];
+
+    if (kit?.sky) return kit;
 
     return this.host.realms ? DOMINION_ONLY : null;
   }
@@ -246,7 +248,9 @@ export class Aura {
   ): void {
     const p = this.preset;
 
-    if (!place.ground || !(p.sky || p.kit || this.host.realms)) return;
+    const sky = p.kit && KITS[p.kit].sky;
+
+    if (!place.ground || !(p.sky || sky || this.host.realms)) return;
     const [light, mid, dark] = this.rgb.tones;
     const { bounds } = place.silhouette;
     ctx.save();
@@ -278,7 +282,7 @@ export class Aura {
 
       if (p.sky) MAP_EFFECTS[p.sky].draw(scene);
 
-      if (p.kit) KITS[p.kit].sky(scene);
+      sky?.(scene);
 
       if (this.host.realms) drawDominion(scene, this.shifted);
     } finally {
@@ -1373,6 +1377,8 @@ export class Aura {
       crossed(KITS[this.preset.kit].burst.release)
     ) {
       this.flash = 1;
+
+      if (!KITS[this.preset.kit].sky) return;
       this.field.emit(
         {
           kind: "spark",

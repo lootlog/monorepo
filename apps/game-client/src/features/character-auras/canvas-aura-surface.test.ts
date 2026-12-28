@@ -1,8 +1,15 @@
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
+import { renderHook } from "@testing-library/react";
+import { queryKeys } from "@/lib/query-keys";
 import { installTestCanvas } from "@/test/canvas";
-import { testRuntimeWindow } from "@/test/test-runtime-window";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
+import {
+  setTestRuntimeGame,
+  testRuntimeWindow,
+} from "@/test/test-runtime-window";
 import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { canvasAuraRenderer } from "./canvas-aura-surface";
+import { useCharacterAuras } from "./hooks/use-character-auras";
 
 const DRAW_EVENT = "call-draw-add-to-renderer";
 
@@ -96,6 +103,29 @@ afterEach(() => {
   vi.restoreAllMocks();
   delete testRuntimeWindow.API;
   delete testRuntimeWindow.Engine;
+});
+
+it("draws the hero's personal Leviathan without general aura access or a map layer", () => {
+  const game = setGame();
+  const { wrapper, queryClient } = createGuildPreferencesTest();
+  setTestRuntimeGame({ hero: { accountId: "7", characterId: "42" } });
+  queryClient.setQueryData(queryKeys.auras(), { auras: [] });
+  queryClient.setQueryData(queryKeys.ownAura(), {
+    auras: [
+      {
+        gameVersion: "pl",
+        gameAccountId: "7",
+        characterId: "42",
+        auraId: "leviathan",
+      },
+    ],
+    personalAuraIds: ["leviathan"],
+    canGrant: false,
+    canChange: false,
+  });
+  renderHook(useCharacterAuras, { wrapper });
+  game.playFrame(game.canvas.create(800, 600).context);
+  expect(game.drawnOrders()).toEqual([0]);
 });
 
 it("stops drawing an aura whose drawing keeps failing although its update succeeds", () => {
