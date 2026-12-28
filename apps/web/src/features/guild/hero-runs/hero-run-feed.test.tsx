@@ -2,10 +2,12 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  getGetHeroSpotVisitsQueryKey,
   useGetHeroRunHistory,
   useGetHeroRuns,
   type HeroRunResponseDto,
 } from "@lootlog/client/main";
+import { Capability } from "@lootlog/schema/permissions";
 import { configureApiClients } from "@lootlog/client/transport";
 import { createElement, type PropsWithChildren } from "react";
 import { afterEach, expect, it, onTestFinished } from "vitest";
@@ -108,6 +110,7 @@ const mount = () => {
 
   return {
     result,
+    client,
     gateway,
     responses,
     holdRequests: () => {
@@ -157,4 +160,57 @@ it("drops runs from the screen when access changes, before the API answers again
   await waitFor(() =>
     expect(result.current).toEqual({ board: undefined, history: undefined }),
   );
+});
+
+it("purges cached spawn visits under the guild alias when only location access is lost", async () => {
+  const { result, client, gateway } = mount();
+
+  const update = (permissions: Capability[]) =>
+    act(() =>
+      gateway.deliver({
+        v: 1,
+        type: "permissions.updated",
+        data: {
+          changes: [],
+          organizationIds: ["one"],
+          subscriptionScopes: [],
+          accessPolicy: createTestAccessPolicy(["one"], permissions),
+        },
+      }),
+    );
+
+  const retained = [
+    Capability.LOOTLOG_HERO_SIGHTINGS_READ,
+    Capability.LOOTLOG_ONLINE_PLAYERS_READ,
+  ];
+
+  update([...retained, Capability.LOOTLOG_PRESENCE_LOCATION_READ]);
+  await waitFor(() => expect(result.current.board).toEqual([run]));
+
+  const visits = getGetHeroSpotVisitsQueryKey(
+    { guildId: "alias" },
+    { world: "tempest" },
+  );
+
+  client.setQueryData(visits, [
+    {
+      heroName: run.hero.name,
+      heroLvl: run.hero.lvl,
+      world: run.world,
+      mapId: 1,
+      mapName: "Ithan",
+      x: 5,
+      y: 8,
+      visitedAt: run.startedAt,
+      member: {
+        memberId: 1,
+        userId: "user-1",
+        displayName: "smj",
+        avatarUrl: null,
+      },
+    },
+  ]);
+
+  update(retained);
+  expect(client.getQueryData(visits)).toBeUndefined();
 });

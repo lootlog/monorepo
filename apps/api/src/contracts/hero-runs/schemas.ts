@@ -1,3 +1,7 @@
+import {
+  WorldMapObservation,
+  mapCoordinate,
+} from "#src/contracts/maps/schemas";
 import * as Schema from "effect/Schema";
 import { HeroRunOutcomeSchema } from "@lootlog/schema/hero-runs";
 import {
@@ -116,3 +120,42 @@ export const HeroRunPath = Schema.Struct({
   ...HeroSightingOrganizationPath.fields,
   runId: Schema.String.check(Schema.isPattern(/^[1-9]\d{0,8}$/)),
 });
+
+const heroSpot = Schema.Struct({
+  heroName: WorldMapObservation.fields.name,
+  x: mapCoordinate,
+  y: mapCoordinate,
+});
+
+export const HeroSpotVisitsQuery = Schema.Struct({
+  world: WorldParam,
+  heroName: Schema.optionalKey(heroSpot.fields.heroName),
+});
+
+export type HeroSpotVisitsQuery = typeof HeroSpotVisitsQuery.Type;
+
+export const ReportHeroSpotVisitsRequest = Schema.Struct({
+  world: WorldParam,
+  accountId: NonEmptyString,
+  characterId: NonEmptyString,
+  mapId: WorldMapObservation.fields.mapId,
+  spots: Schema.Array(heroSpot).check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(64),
+  ),
+}).annotate({ identifier: "ReportHeroSpotVisitsDto" });
+
+export type ReportHeroSpotVisitsRequest =
+  typeof ReportHeroSpotVisitsRequest.Type;
+
+export const HeroSpotVisit = Schema.Struct({
+  ...heroSpot.fields,
+  world: WorldParam,
+  mapId: WorldMapObservation.fields.mapId,
+  mapName: WorldMapObservation.fields.name,
+  heroLvl: FiniteNumber,
+  member: HeroSightingMember,
+  visitedAt: DateTimeString,
+}).annotate({ identifier: "HeroSpotVisitDto" });
+
+export type HeroSpotVisit = typeof HeroSpotVisit.Type;

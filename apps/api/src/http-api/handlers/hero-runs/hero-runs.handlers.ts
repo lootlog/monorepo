@@ -59,6 +59,20 @@ export const HeroRunsHandlers = HttpApiBuilder.group(
           ),
         ),
       )
+      .handle("getHeroSpotVisits", ({ params, query }) =>
+        toHttpResponse(
+          Effect.flatMap(readable(params.guildId), (access) =>
+            data((service) => service.getSpotVisits(access, query)),
+          ),
+        ),
+      )
+      .handle("reportHeroSpotVisits", ({ params, payload }) =>
+        toHttpResponse(
+          Effect.flatMap(writable(params.guildId), (access) =>
+            data((service) => service.reportSpotVisits(access, payload)),
+          ),
+        ),
+      )
       .handle("startHeroRun", ({ params, payload }) =>
         toHttpResponse(
           Effect.flatMap(writable(params.guildId), (access) =>

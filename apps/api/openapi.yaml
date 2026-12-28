@@ -2993,6 +2993,139 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
       summary: Get the weekly hero run ranking
+  /guilds/{guildId}/hero-runs/spot-visits:
+    get:
+      tags:
+        - hero-runs
+      operationId: getHeroSpotVisits
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+        - name: heroName
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+          required: false
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroSpotVisitDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+      summary: Get the latest visit to each visible hero spawn spot
+    post:
+      tags:
+        - hero-runs
+      operationId: reportHeroSpotVisits
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: <No Content>
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+      summary: Record visible hero spawn spots on one map
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportHeroSpotVisitsDto"
+        required: true
   /guilds/{guildId}/hero-runs/{runId}/visits:
     post:
       tags:
@@ -37867,6 +38000,100 @@ components:
       required:
         - world
         - heroName
+      additionalProperties: false
+    ReportHeroSpotVisitsDto:
+      type: object
+      properties:
+        world:
+          type: string
+          minLength: 1
+          maxLength: 64
+        accountId:
+          type: string
+          minLength: 1
+        characterId:
+          type: string
+          minLength: 1
+        mapId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        spots:
+          type: array
+          items:
+            type: object
+            properties:
+              heroName:
+                type: string
+                minLength: 1
+                maxLength: 160
+              x:
+                type: integer
+                minimum: 0
+                maximum: 1023
+              y:
+                type: integer
+                minimum: 0
+                maximum: 1023
+            required:
+              - heroName
+              - x
+              - y
+            additionalProperties: false
+          minItems: 1
+          maxItems: 64
+      required:
+        - world
+        - accountId
+        - characterId
+        - mapId
+        - spots
+      additionalProperties: false
+    HeroSpotVisitDto:
+      type: object
+      properties:
+        heroName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        x:
+          type: integer
+          minimum: 0
+          maximum: 1023
+        y:
+          type: integer
+          minimum: 0
+          maximum: 1023
+        world:
+          type: string
+          minLength: 1
+          maxLength: 64
+        mapId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        mapName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        heroLvl:
+          type: number
+        member:
+          $ref: "#/components/schemas/HeroSightingMemberDto"
+        visitedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+      required:
+        - heroName
+        - x
+        - y
+        - world
+        - mapId
+        - mapName
+        - heroLvl
+        - member
+        - visitedAt
       additionalProperties: false
     HeroRunRankingResponseDto:
       type: object

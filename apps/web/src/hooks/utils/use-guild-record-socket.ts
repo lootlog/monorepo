@@ -13,6 +13,7 @@ const decodeOrganizationId = Schema.decodeUnknownOption(
 );
 
 type GuildRecordFeed<Record> = {
+  readsPresence?: boolean;
   subscribe: (
     socket: GatewayClient,
     listener: (record: Record) => void,
@@ -33,9 +34,6 @@ type Options<Record> = {
   guilds: readonly { id: string; vanityUrl?: string | null }[] | undefined;
   feed: GuildRecordFeed<Record>;
 };
-
-const touchesHeroes = (change: AccessPolicyChange) =>
-  change.areas.includes("timers") || change.areas.includes("organization");
 
 export const useGuildRecordSocket = <Record extends { guildId: string }>({
   socket,
@@ -79,6 +77,11 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
         Option.isSome(guild) ? organizationIds(guild.value.guildId) : undefined,
       );
     };
+
+    const touchesHeroes = ({ areas }: AccessPolicyChange) =>
+      areas.includes("timers") ||
+      areas.includes("organization") ||
+      (feed.readsPresence && areas.includes("presence"));
 
     const onPolicyChanges = (changes?: readonly AccessPolicyChange[]) => {
       if (!changes) {

@@ -1,13 +1,11 @@
-import {
-  Collapsible,
-  CollapsibleTrigger,
-} from "@lootlog/ui/components/collapsible";
+import { Collapsible } from "@lootlog/ui/components/collapsible";
 import { HeroRowDetails } from "@/features/guild/hero-sightings/hero-row-details";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
 import { getActiveHeroRunners } from "@lootlog/domain/hero-runs";
+import { HeroRunDetailsTrigger } from "./hero-run-details-trigger";
 import { HeroRunProgress } from "./hero-run-progress";
 import { cn } from "cn";
-import { ChevronDown, MapPin, Radar, Users } from "lucide-react";
+import { MapPin, Radar, Users } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -116,14 +114,10 @@ export const HeroRunRow = ({
               <HeroRunProgress run={run} running={status === "running"} />
             )}
             {unvisited.length > 0 && (
-              <CollapsibleTrigger className="group/maps -mx-1.5 px-1.5 flex min-h-7 cursor-pointer items-center gap-1.5 self-start rounded-sm focus-ring hover:text-foreground">
-                <ChevronDown
-                  aria-hidden
-                  className="size-3.5 shrink-0 group-data-panel-open/maps:rotate-180"
-                />
-                {t("heroRuns.left", { count: unvisited.length })}
-                <span className="sr-only">{hero.name}</span>
-              </CollapsibleTrigger>
+              <HeroRunDetailsTrigger
+                label={t("heroRuns.left", { count: unvisited.length })}
+                heroName={hero.name}
+              />
             )}
             {sightedMap && (
               <span className="flex min-w-0 items-start gap-1.5 text-signal-timer">

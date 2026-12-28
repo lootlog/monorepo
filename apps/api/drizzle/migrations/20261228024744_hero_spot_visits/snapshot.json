@@ -1,0 +1,317 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7ead498b-9ecb-4b96-8ba7-a9a860d1410d",
+  "prevIds": ["73bc470b-0cdc-448d-b941-701c6cf87885"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "HeroSpotVisit"],
+      "writes": [
+        "s|tbl|public.HeroSpotVisit",
+        "n|tbl|public.HeroSpotVisit",
+        "e|tbl|public.HeroSpotVisit",
+        "n|rel|public.HeroSpotVisit",
+        "n|type|public.HeroSpotVisit",
+        "n|rel|public.HeroSpotVisit_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "HeroSpotVisit",
+        "HeroSpotVisit_memberId_idx"
+      ],
+      "writes": [
+        "s|idx|public.HeroSpotVisit_memberId_idx",
+        "n|idx|public.HeroSpotVisit_memberId_idx",
+        "e|idx|public.HeroSpotVisit_memberId_idx",
+        "n|rel|public.HeroSpotVisit_memberId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.HeroSpotVisit",
+        "n|sch|public",
+        "n|col|public.HeroSpotVisit.memberId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "HeroSpotVisit"],
+      "writes": [
+        "s|fk|public.HeroSpotVisit.HeroSpotVisit_guildId_fkey",
+        "n|fk|public.HeroSpotVisit.HeroSpotVisit_guildId_fkey",
+        "e|fk|public.HeroSpotVisit.HeroSpotVisit_guildId_fkey",
+        "n|con|public.HeroSpotVisit.HeroSpotVisit_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.HeroSpotVisit",
+        "n|sch|public",
+        "n|tbl|public.Guild",
+        "n|sch|public",
+        "n|col|public.HeroSpotVisit.guildId",
+        "n|col|public.Guild.id",
+        "e|uniqueness|public.Guild.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "HeroSpotVisit"],
+      "writes": [
+        "s|fk|public.HeroSpotVisit.HeroSpotVisit_memberId_fkey",
+        "n|fk|public.HeroSpotVisit.HeroSpotVisit_memberId_fkey",
+        "e|fk|public.HeroSpotVisit.HeroSpotVisit_memberId_fkey",
+        "n|con|public.HeroSpotVisit.HeroSpotVisit_memberId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.HeroSpotVisit",
+        "n|sch|public",
+        "n|tbl|public.Member",
+        "n|sch|public",
+        "n|col|public.HeroSpotVisit.memberId",
+        "n|col|public.Member.id",
+        "e|uniqueness|public.Member.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "HeroSpotVisit",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "guildId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "world",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "heroName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "heroLvl",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "mapId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "mapName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "x",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "y",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "memberId",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "visitedAt",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "HeroSpotVisit_memberId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "memberId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "HeroSpotVisit_guildId_fkey",
+        "nameExplicit": true,
+        "columns": ["guildId"],
+        "schemaTo": "public",
+        "tableTo": "Guild",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "HeroSpotVisit_memberId_fkey",
+        "nameExplicit": true,
+        "columns": ["memberId"],
+        "schemaTo": "public",
+        "tableTo": "Member",
+        "columnsTo": ["id"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "HeroSpotVisit",
+        "name": "HeroSpotVisit_pkey",
+        "columns": ["guildId", "world", "heroName", "mapId", "x", "y"],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

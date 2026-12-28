@@ -5,6 +5,7 @@ import { useGameStore } from "@/store/game.store";
 import { HeroRunsWindow } from "./hero-runs-window";
 import { useHeroRunsStore } from "./hero-runs.store";
 import { useHeroRunTracker } from "./hooks/use-hero-run-tracker";
+import { usePassiveHeroSpots } from "./hooks/use-passive-hero-spots";
 import { useHeroRunsSocket } from "./hooks/use-hero-runs-socket";
 
 export const HeroRuns = () => {
@@ -17,6 +18,7 @@ export const HeroRuns = () => {
   const { query, runs } = useHeroRuns(world, open || hasPicks);
 
   useHeroRunTracker(runs);
+  usePassiveHeroSpots();
 
   return shouldRender && world ? (
     <HeroRunsWindow isOpen={open} world={world} query={query} runs={runs} />

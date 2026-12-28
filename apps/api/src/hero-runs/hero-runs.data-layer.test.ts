@@ -8,6 +8,7 @@ import {
   guildTable,
   memberTable,
 } from "#src/database/drizzle/organization.schema";
+import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
@@ -15,6 +16,7 @@ import {
   createGuildFixture,
   createMemberFixture,
 } from "../../test/organization-fixtures.js";
+import { makeHeroSpotVisits } from "./hero-spot-visits.data-layer.js";
 import { makeHeroRunReads } from "./hero-run-reads.data-layer.js";
 import {
   closeKilledHeroRun,
@@ -127,6 +129,7 @@ const setup = async () => {
     database,
     access,
     published,
+    spots: makeHeroSpotVisits(database),
     reads: makeHeroRunReads(database),
     writes: makeHeroRunWrites(database, {
       publish: (changed) => Effect.sync(() => published.push(changed)),
@@ -286,4 +289,135 @@ it("hides runs and points of heroes above the reader's level and of other Organi
   );
 
   expect(foreign).toMatchObject({ code: "HERO_RUN_NOT_FOUND" });
+});
+
+const character = { accountId: "1", characterId: "2" };
+
+const setupSpots = async () => {
+  const fixtures = await setup();
+  const { database, boundary } = fixtures;
+  await boundary.run(
+    database.insert(userCharactersLootlogSettingsTable).values(
+      [1, 2].map((id) => ({
+        ...character,
+        userId: `discord-${id}`,
+        catchingGuildIds: ["a"],
+        updatedAt: new Date(startedAt),
+      })),
+    ),
+  );
+
+  return fixtures;
+};
+
+it("keeps the most recent observer per confirmed spawn without joining a run", async () => {
+  const { access, boundary, spots, reads } = await setupSpots();
+  const spot = { heroName: run.heroName, x: 1, y: 1 };
+
+  const report = {
+    ...character,
+    world,
+    mapId: 1,
+    spots: [
+      spot,
+      spot,
+      { ...spot, x: 2 },
+      { ...spot, heroName: "Zły Przewodnik" },
+    ],
+  };
+
+  expect(
+    await boundary.run(
+      Effect.flip(
+        spots.reportSpotVisits(access(1), { ...report, characterId: "3" }),
+      ),
+    ),
+  ).toMatchObject({ body: { code: "NOT_ON_CATCHING_WHITELIST" } });
+  await boundary.run(spots.reportSpotVisits(access(1), report));
+  await boundary.run(
+    spots.reportSpotVisits(access(1), { ...report, mapId: 2 }),
+  );
+  minutesLater(1);
+  await boundary.run(spots.reportSpotVisits(access(2), report));
+  expect(await boundary.run(spots.getSpotVisits(access(1), run))).toMatchObject(
+    [
+      {
+        mapId: 1,
+        mapName: "Mapa 1",
+        heroName: run.heroName,
+        heroLvl: 25,
+        x: 1,
+        y: 1,
+        member: { displayName: "Runner 2" },
+        visitedAt: "2026-12-02T12:01:00.000Z",
+      },
+      {
+        mapId: 2,
+        member: { displayName: "Runner 1" },
+        visitedAt: "2026-12-02T12:00:00.000Z",
+      },
+    ],
+  );
+  expect(await boundary.run(reads.getGuildRuns(access(2), world))).toEqual([]);
+  expect(
+    await boundary.run(spots.getSpotVisits(access(2), { world: "zorza" })),
+  ).toEqual([]);
+  expect(
+    await boundary.run(
+      spots.getSpotVisits(access(2, { guildId: "b" }), { world }),
+    ),
+  ).toEqual([]);
+});
+
+it("keeps passive sightings behind both precise location and hero visibility", async () => {
+  const { access, boundary, spots } = await setupSpots();
+
+  const report = {
+    ...character,
+    world,
+    mapId: 3,
+    spots: [{ heroName: "Zły Przewodnik", x: 1, y: 1 }],
+  };
+
+  const limited = access(2, { maxLvl: 100 });
+
+  const reader = {
+    ...limited,
+    accessPolicy: createAccessPolicy({
+      capabilities: [
+        Capability.LOOTLOG_HERO_SIGHTINGS_READ,
+        Capability.LOOTLOG_HERO_SIGHTINGS_WRITE,
+        Capability.LOOTLOG_ONLINE_PLAYERS_READ,
+        Capability.LOOTLOG_PRESENCE_LOCATION_READ,
+      ],
+    }),
+  };
+
+  await boundary.run(spots.reportSpotVisits(reader, report));
+  expect(await boundary.run(spots.getSpotVisits(access(1), { world }))).toEqual(
+    [],
+  );
+  await boundary.run(spots.reportSpotVisits(access(1), report));
+  expect(
+    await boundary.run(spots.getSpotVisits(access(1), { world })),
+  ).toHaveLength(1);
+  expect(await boundary.run(spots.getSpotVisits(reader, { world }))).toEqual(
+    [],
+  );
+
+  const withoutLocation = {
+    ...access(2),
+    accessPolicy: createAccessPolicy({
+      capabilities: [
+        Capability.LOOTLOG_ONLINE_PLAYERS_READ,
+        Capability.LOOTLOG_HERO_SIGHTINGS_READ,
+      ],
+    }),
+  };
+
+  expect(
+    await boundary.run(
+      Effect.flip(spots.getSpotVisits(withoutLocation, { world })),
+    ),
+  ).toMatchObject({ body: { code: "INSUFFICIENT_PERMISSIONS" } });
 });

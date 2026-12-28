@@ -1,21 +1,21 @@
 import { cn } from "cn";
-import { ChevronRight, Footprints, Radar } from "lucide-react";
+import { ChevronRight, Radar } from "lucide-react";
 import { ListRow } from "@/components/list-row";
 import { TruncatedText } from "@/components/truncated-text";
 import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
 import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
 import { useHeroRunActions } from "../hooks/use-hero-run-actions";
+import { HeroRunActionButton } from "./hero-run-action-button";
 import { HeroRunMaps } from "./hero-run-maps";
 import { HeroRunStatus } from "./hero-run-status";
+import { HeroSpotVisits } from "./hero-spot-visits";
 import { HeroRunTimer } from "./hero-run-timer";
 
 const t = getFixedT("heroRuns");
 
 type HeroRunItemProps = {
   row: ReturnType<typeof useHeroRunRows>["rows"][number];
-  guildId: string;
-  world: string;
   now: number;
   canRun: boolean;
   expanded: boolean;
@@ -24,14 +24,12 @@ type HeroRunItemProps = {
 
 export const HeroRunItem = ({
   row,
-  guildId,
-  world,
   now,
   canRun,
   expanded,
   onToggle,
 }: HeroRunItemProps) => {
-  const { hero, timer, state, mine, sightedMap } = row;
+  const { guildId, world, hero, timer, state, mine, sightedMap } = row;
   const { start, leave, checkMap, isPending } = useHeroRunActions();
   const running = state.kind === "running";
   const run = state.kind === "none" ? undefined : state.run;
@@ -68,25 +66,14 @@ export const HeroRunItem = ({
       <span className="ll:flex ll:min-w-0 ll:items-center ll:gap-1">
         <HeroRunStatus state={state} now={now} />
         {canRun ? (
-          <Button
-            type="button"
-            variant={mine ? "quiet-destructive" : "outline"}
-            size="xs"
-            className="ll:h-5 ll:shrink-0 ll:text-[11px]"
-            disabled={isPending}
+          <HeroRunActionButton
+            mine={mine}
+            running={running}
+            isPending={isPending}
             onClick={() =>
               mine && run ? leave(run) : start(guildId, world, hero.name)
             }
-          >
-            {mine ? null : <Footprints aria-hidden="true" />}
-            {t(
-              mine
-                ? "actions.finish"
-                : running
-                  ? "actions.join"
-                  : "actions.start",
-            )}
-          </Button>
+          />
         ) : null}
       </span>
       {sightedMap ? (
@@ -94,6 +81,15 @@ export const HeroRunItem = ({
           <Radar aria-hidden="true" className="ll:size-3 ll:shrink-0" />
           <TruncatedText>{t("sighted", { map: sightedMap })}</TruncatedText>
         </span>
+      ) : null}
+      {expanded ? (
+        <HeroSpotVisits
+          guildId={guildId}
+          world={world}
+          heroName={hero.name}
+          heroLvl={hero.lvl}
+          now={now}
+        />
       ) : null}
       {mine || expanded ? (
         <HeroRunMaps

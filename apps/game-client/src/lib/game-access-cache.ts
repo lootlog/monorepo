@@ -3,6 +3,7 @@ import { Schema } from "effect";
 import type { QueryClient, Query } from "@tanstack/react-query";
 import {
   getGetGuildPermissionsQueryKey,
+  getGetHeroSpotVisitsQueryKey,
   type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import {
@@ -335,20 +336,29 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       reconcilePermissions(queryClient, policy, changes, initial);
 
       for (const change of changes) {
-        const wholeEvents =
-          change.areas.includes("events") ||
-          change.areas.includes("organization");
+        const organization = change.areas.includes("organization");
+        const wholeEvents = organization || change.areas.includes("events");
+        const presence = change.areas.includes("presence");
 
-        if (!wholeEvents && !change.areas.includes("presence")) continue;
+        const heroVisits =
+          organization || presence || change.areas.includes("timers");
+
+        if (!wholeEvents && !heroVisits) continue;
         const prefix = `/guilds/${change.organizationId}/events`;
+
+        const [spotVisits] = getGetHeroSpotVisitsQueryKey({
+          guildId: change.organizationId,
+        });
 
         const predicate = (query: Query) => {
           const path = query.queryKey[0];
 
+          if (path === spotVisits) return heroVisits;
+
           return (
             isQueryPath(path) &&
             (path === prefix || path.startsWith(prefix + "/")) &&
-            (wholeEvents || path.endsWith("/map-visits"))
+            (wholeEvents || (presence && path.endsWith("/map-visits")))
           );
         };
 
