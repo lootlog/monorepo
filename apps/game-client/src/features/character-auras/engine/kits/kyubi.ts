@@ -144,7 +144,7 @@ function foxfire(b: Brush, x: number, y: number, phase: number, alpha: number) {
   }
 }
 
-export const kitsune: AuraKit = {
+export const kyubi: AuraKit = {
   burst: { length: 3.5, release: REVEAL },
   pieces(b, place, front, burst) {
     const { bounds } = place.silhouette;
@@ -226,7 +226,7 @@ export const kitsune: AuraKit = {
   },
 };
 
-export function drawTipKitsune({ b, L, T, W, a }: TipFrame) {
+export function drawTipKyubi({ b, L, T, W, a }: TipFrame) {
   drawMask(b, L + W / 2, T - 10, a);
 
   for (const side of [-1, 1])

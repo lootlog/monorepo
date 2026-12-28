@@ -3,7 +3,7 @@ import { bladecourt } from "./bladecourt";
 import { fortyfour } from "./fortyfour";
 import { joker } from "./joker";
 import type { AuraKit } from "./kit";
-import { kitsune } from "./kitsune";
+import { kyubi } from "./kyubi";
 import { leviathan } from "./leviathan";
 import { nightowl } from "./nightowl";
 import { ninepins } from "./ninepins";
@@ -25,7 +25,7 @@ export const KITS: Record<PersonalCharacterAuraId, AuraKit> = {
   threefaces,
   tulipwind,
   twineyes,
-  kitsune,
+  kyubi,
   bladecourt,
   leviathan,
 };

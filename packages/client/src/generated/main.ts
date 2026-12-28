@@ -649,7 +649,7 @@ export const OwnCharacterAuraResponseDtoPersonalAuraIdsItem = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
-  kitsune: 'kitsune',
+  kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
 } as const;
@@ -720,7 +720,7 @@ export const CharacterAuraResponseDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
-  kitsune: 'kitsune',
+  kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
 } as const;
@@ -805,7 +805,7 @@ export const UpdateOwnCharacterAuraDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
-  kitsune: 'kitsune',
+  kyubi: 'kyubi',
   bladecourt: 'bladecourt',
   leviathan: 'leviathan',
 } as const;
@@ -45798,8 +45798,8 @@ const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("USER", "GAME_ACCOUNT",
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("DEFAULT");
 const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_13: ResponseCheck = /*#__PURE__*/ is_one_of("en", "pl");
-const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kitsune", "bladecourt", "leviathan");
-const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kitsune", "bladecourt", "leviathan");
+const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
+const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
 const one_of_16: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "USER", "BOT");
 const one_of_17: ResponseCheck = /*#__PURE__*/ is_one_of("resolved", "missing_snapshot", "invalid_character_ref");
 const one_of_18: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "COMPLETED", "FAILED");

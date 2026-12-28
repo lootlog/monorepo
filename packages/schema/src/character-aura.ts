@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { GameVersionSchema } from "./game-version.js";
 
 export const PERSONAL_AURA_CATALOG_V2 = [
-  "kitsune",
+  "kyubi",
   "bladecourt",
   "leviathan",
 ] as const;

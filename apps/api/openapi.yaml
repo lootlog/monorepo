@@ -18087,7 +18087,7 @@ components:
               - threefaces
               - twineyes
               - tulipwind
-              - kitsune
+              - kyubi
               - bladecourt
               - leviathan
         canGrant:
@@ -18167,7 +18167,7 @@ components:
             - threefaces
             - twineyes
             - tulipwind
-            - kitsune
+            - kyubi
             - bladecourt
             - leviathan
       required:
@@ -18246,7 +18246,7 @@ components:
                 - threefaces
                 - twineyes
                 - tulipwind
-                - kitsune
+                - kyubi
                 - bladecourt
                 - leviathan
             - type: "null"

@@ -86,7 +86,7 @@ export const personalAuraText: Record<PersonalCharacterAuraId, string> = {
   threefaces: "Trzy twarze",
   twineyes: "Dwoje oczu",
   tulipwind: "Tulipanowy wiatr",
-  kitsune: "Kitsune",
+  kyubi: "Kyubi",
   bladecourt: "Sąd ostrzy",
   leviathan: "Lewiatan",
 };

@@ -67,7 +67,7 @@ describe("SettingsTabs", () => {
       auras: [],
       canChange: false,
       canGrant: false,
-      personalAuraIds: ["kitsune"],
+      personalAuraIds: ["kyubi"],
     };
 
     const key = queryKeys.ownAura();
@@ -90,7 +90,7 @@ describe("SettingsTabs", () => {
 
     expect(screen.getByRole("radio", { name: "Brak" })).toBeChecked();
     expect(screen.getAllByRole("radio")).toHaveLength(2);
-    await user.click(screen.getByRole("radio", { name: "Kitsune" }));
+    await user.click(screen.getByRole("radio", { name: "Kyubi" }));
     await waitFor(() =>
       expect(
         harness.queryClient.getQueryData<OwnCharacterAuraResponseDto>(key)
@@ -100,7 +100,7 @@ describe("SettingsTabs", () => {
           gameVersion: "pl",
           gameAccountId: "7",
           characterId: "42",
-          auraId: "kitsune",
+          auraId: "kyubi",
         },
       ]),
     );

@@ -192,13 +192,13 @@ export const PERSONAL_AURAS = {
     ],
     wind: -22,
   }),
-  kitsune: kitAura("kitsune", {
+  kyubi: kitAura("kyubi", {
     ...LOCAL_EFFECTS,
     description:
-      "Wokół postaci tańczą lisie ogniki. Gdy spotykają się nad głową, ukazuje się maska Kitsune, a za plecami rozkłada się dziewięć ogonów.",
+      "Wokół postaci tańczą lisie ogniki. Gdy spotykają się nad głową, ukazuje się maska Kyubi, a za plecami rozkłada się dziewięć ogonów.",
     particles: ["#fff4c9", "#ffac3a", "#ff354e"],
     tones: ["#ffdeb0", "#ff6335", "#8d1038"],
-    tip: "kitsune",
+    tip: "kyubi",
     cycle: 4,
   }),
   bladecourt: kitAura("bladecourt", {

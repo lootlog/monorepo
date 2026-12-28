@@ -71,7 +71,7 @@ const original = {
   auraId: "skyborne",
 } as const;
 
-const kitsune = { ...original, characterId: "8", auraId: "kitsune" } as const;
+const kyubi = { ...original, characterId: "8", auraId: "kyubi" } as const;
 
 const announcement = {
   text: "Zbiórka na Tytana o 20:00",
@@ -184,12 +184,12 @@ const run = ({
         Layer.succeed(
           CharacterAurasData,
           CharacterAurasData.of({
-            getAuras: Effect.succeed({ auras: [original, kitsune] }),
+            getAuras: Effect.succeed({ auras: [original, kyubi] }),
             getOwnAura: () =>
               Effect.succeed({
-                auras: [original, kitsune],
+                auras: [original, kyubi],
                 canChange: false,
-                personalAuraIds: ["skyborne", "kitsune"],
+                personalAuraIds: ["skyborne", "kyubi"],
                 canGrant: false,
               }),
             updateOwnAura: notReadAtStartup,
@@ -214,10 +214,10 @@ describe("getGameClientBootstrap", () => {
       auras: [original],
       personalAuraIds: ["skyborne"],
     });
-    expect(current.characterAuras?.auras).toEqual([original, kitsune]);
+    expect(current.characterAuras?.auras).toEqual([original, kyubi]);
     expect(current.characterAura).toMatchObject({
-      auras: [original, kitsune],
-      personalAuraIds: ["skyborne", "kitsune"],
+      auras: [original, kyubi],
+      personalAuraIds: ["skyborne", "kyubi"],
     });
   });
 

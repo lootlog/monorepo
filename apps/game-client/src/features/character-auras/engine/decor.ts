@@ -10,7 +10,7 @@ import {
   RUNES,
   sprite,
 } from "./paint";
-import { drawTipKitsune } from "./kits/kitsune";
+import { drawTipKyubi } from "./kits/kyubi";
 import { drawTipBlades } from "./kits/bladecourt";
 import { drawTipLeviathan } from "./kits/leviathan";
 import { drawTipClock, drawTipGear } from "./chrono";
@@ -634,7 +634,7 @@ const TIP_DECO_PAINTERS: Record<
   sand: { front: [drawSand] },
   "skull-corners": { front: [drawSkullCorners] },
   koi: { front: [drawTipKoi] },
-  kitsune: { front: [drawTipKitsune] },
+  kyubi: { front: [drawTipKyubi] },
   bladecourt: { front: [drawTipBlades] },
   leviathan: { front: [drawTipLeviathan] },
   nightbloom: { front: [drawTipNightbloom] },

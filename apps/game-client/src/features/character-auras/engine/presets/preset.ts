@@ -110,7 +110,7 @@ export type TipDeco =
   | "nightbloom"
   | "shadowcat"
   | "koi"
-  | "kitsune"
+  | "kyubi"
   | "bladecourt"
   | "leviathan"
   | "sigils"
