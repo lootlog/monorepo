@@ -35,7 +35,7 @@ export const LootsListItemSkeleton: React.FC<Props> = ({ index = 0 }) => {
         actions={
           <div className="flex shrink-0 items-center gap-1">
             <Skeleton className="h-8 w-11 rounded-lg" />
-            <Skeleton className="h-8 w-24 rounded-lg @[23rem]/entry:@max-[27rem]/entry:w-8" />
+            <Skeleton className="h-8 w-24 rounded-lg @max-[27rem]/entry:w-8" />
           </div>
         }
         players={Array.from({ length: playersCount }, (_, playerIndex) => (

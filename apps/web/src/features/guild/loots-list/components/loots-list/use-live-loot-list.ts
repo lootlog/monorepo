@@ -62,13 +62,7 @@ const GRID_COLUMNS = 2;
 
 const EMPTY_LOOTS: Loot[] = [];
 
-const lootRowHeight = (width: number) => {
-  if (width >= 736) return 148;
-
-  if (width < 368) return 232;
-
-  return width < 411 ? 196 : 208;
-};
+const lootRowHeight = (width: number) => (width < 411 ? 196 : 208);
 
 const EMPTY_LOOT_IDS: ReadonlySet<Loot["id"]> = new Set();
 
