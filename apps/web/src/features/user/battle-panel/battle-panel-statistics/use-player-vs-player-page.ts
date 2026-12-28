@@ -22,7 +22,7 @@ import { createBattlePanelCursorActions } from "../components/battle-panel-curso
 import { useResetRejectedBattlePanelCursor } from "../components/use-reset-rejected-battle-panel-cursor";
 
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
-import { playerVsPlayerColumns } from "./components/player-vs-player-columns";
+import { getPlayerVsPlayerColumns } from "./components/player-vs-player-columns";
 import {
   BATTLE_PANEL_PAGE_SIZE,
   buildPlayerVsPlayerParams,
@@ -187,7 +187,7 @@ export function usePlayerVsPlayerPage() {
   const table = useTable({
     features: coreTableFeatures,
     data: battles,
-    columns: playerVsPlayerColumns,
+    columns: getPlayerVsPlayerColumns(battles),
   });
 
   const filterState = {

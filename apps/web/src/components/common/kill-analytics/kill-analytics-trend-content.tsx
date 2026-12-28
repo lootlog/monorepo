@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type ColumnDef,
   type SortingState,
@@ -7,7 +7,10 @@ import {
 import { Table } from "@lootlog/ui/components/table";
 import { SCROLLER_STICKY_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
+import {
+  StatisticsViewToggle,
+  type StatisticsView,
+} from "../statistics-view-toggle";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
@@ -39,15 +42,19 @@ type KillAnalyticsTrendPoint = {
 
 type KillAnalyticsTrendProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
+  emptyMessage?: string;
   data: KillAnalyticsTrendPoint[];
+  peakKills?: number;
   granularity?: "day" | "hour";
 };
 
 export function KillAnalyticsTrend({
   title,
   description,
+  emptyMessage,
   data,
+  peakKills,
   granularity = "day",
 }: KillAnalyticsTrendProps) {
   const { t } = useTranslation();
@@ -57,7 +64,15 @@ export function KillAnalyticsTrend({
       ? [formatStatisticsDateHour, formatStatisticsHour]
       : [formatStatisticsDate, formatStatisticsDay];
 
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [view, setView] = useState<StatisticsView>("chart");
+
+  const chartData = peakKills
+    ? data.map((point) =>
+        point.kills === peakKills
+          ? { ...point, fill: "var(--kill-peak, var(--chart-2))" }
+          : point,
+      )
+    : data;
 
   const partialDates = new Set(
     data.flatMap((point) => (point.partial ? [point.date] : [])),
@@ -128,17 +143,13 @@ export function KillAnalyticsTrend({
     <ChartSection
       title={title}
       description={description}
-      flush={view === "table"}
-      actions=<AnimatedToggleGroup
-        size="xs"
-        label={t("statistics.view")}
-        value={view}
-        onValueChange={setView}
-        options={[
-          { value: "chart", label: t("statistics.chart") },
-          { value: "table", label: t("statistics.table") },
-        ]}
-      />
+      emptyMessage={emptyMessage}
+      flush={!emptyMessage && view === "table"}
+      actions={
+        emptyMessage ? undefined : (
+          <StatisticsViewToggle value={view} onValueChange={setView} />
+        )
+      }
     >
       {view === "chart" ? (
         <ChartContainer
@@ -149,7 +160,7 @@ export function KillAnalyticsTrend({
             kills: { label: t("statistics.kills"), color: "var(--primary)" },
           }}
         >
-          <BarChart data={data} accessibilityLayer>
+          <BarChart data={chartData} accessibilityLayer>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"

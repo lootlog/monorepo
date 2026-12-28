@@ -54,7 +54,7 @@ export const BattleMetadata: FC<BattleMetadataProps> = ({
     {
       key: "duration",
       icon: Clock,
-      label: formatDuration(battle.duration, "minutesSeconds"),
+      label: formatDuration(Math.floor(battle.duration), "compact"),
       tooltip: t("battleUi.metadata.duration"),
     },
     {
@@ -100,7 +100,12 @@ export const BattleMetadata: FC<BattleMetadataProps> = ({
   return items.map((item) => (
     <Tooltip key={item.key}>
       <TooltipTrigger
-        render={<button type="button" className="flex cursor-help" />}
+        render={
+          <button
+            type="button"
+            className="focus-ring flex min-h-6 items-center rounded-sm cursor-help"
+          />
+        }
       >
         <MetaItem
           icon={item.icon}

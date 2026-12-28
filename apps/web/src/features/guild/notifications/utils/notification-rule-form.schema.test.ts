@@ -46,6 +46,22 @@ const createBaseTimerFormValues = () => ({
 });
 
 describe("ruleFormSchema", () => {
+  it("requires a delivery time for a daily digest and accepts the corrected schedule", () => {
+    const digest = {
+      ...createBaseTimerFormValues(),
+      triggerType: NotificationTriggerType.PERIODIC_DIGEST,
+      scheduleIntervalType: "DAILY",
+      npcIds: [],
+    };
+
+    expect(validate(5, digest).issues ?? []).toContainEqual(
+      expect.objectContaining({ path: ["scheduleTimeOfDay"] }),
+    );
+    expect(
+      validate(5, { ...digest, scheduleTimeOfDay: "20:30" }).issues,
+    ).toBeUndefined();
+  });
+
   it("reports missing content and targets alongside an invalid level", () => {
     const result = validate(5, {
       ...createBaseTimerFormValues(),

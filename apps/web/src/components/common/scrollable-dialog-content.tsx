@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 
 type ScrollableDialogContentProps = Pick<
   ComponentProps<typeof DialogContent>,
-  "children" | "finalFocus" | "aria-describedby"
+  "children" | "initialFocus" | "finalFocus" | "aria-describedby"
 > & {
   width?: "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 };

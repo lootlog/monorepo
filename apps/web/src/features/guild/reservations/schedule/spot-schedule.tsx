@@ -31,10 +31,7 @@ import { MobileDaySchedule } from "./mobile-day-schedule";
 import { normalizeReservation } from "./normalize-reservation";
 import { ReservationDetails } from "./reservation-details";
 import { ReservationFormDialog } from "./reservation-form-dialog";
-import {
-  ceilDateToReservationStep,
-  isReservationStartSelectable,
-} from "./reservation-settings";
+import { isReservationStartSelectable } from "./reservation-settings";
 import { ScheduleHeader } from "./schedule-header";
 import { ScheduleStatus } from "./schedule-status";
 import type { ReservationRange } from "./types";
@@ -66,7 +63,10 @@ export function SpotSchedule({
   const { data: accessPolicy } = useGuildPermissions();
   const { socket } = useGateway();
   const queryClient = useQueryClient();
-  const [createRange, setCreateRange] = useState<ReservationRange | null>(null);
+
+  const [createRange, setCreateRange] = useState<
+    ReservationRange | "nearest" | null
+  >(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -163,16 +163,6 @@ export function SpotSchedule({
     };
   }, [organizationId, guildId, queryClient, socket, spotId]);
 
-  const openDefaultRange = () => {
-    const startsAt = ceilDateToReservationStep(new Date(), settings);
-    setCreateRange({
-      startsAt,
-      endsAt: new Date(
-        startsAt.getTime() + settings.reservationMinDurationMinutes * 60_000,
-      ),
-    });
-  };
-
   const openSelectedRange = (range: ReservationRange) => {
     if (!canReserve) {
       toast.info(t("reservations.schedule.readOnly"));
@@ -202,7 +192,7 @@ export function SpotSchedule({
       onNext={() => setDate((current) => addDays(current, isCompact ? 1 : 7))}
       onToday={() => setDate(new Date())}
       onFindNearestFreeSlot={() => setSearchOpen(true)}
-      onAddReservation={openDefaultRange}
+      onAddReservation={() => setCreateRange("nearest")}
     />
   );
 
@@ -272,14 +262,12 @@ export function SpotSchedule({
         />
       )}
       <ReservationFormDialog
-        open={createRange !== null}
+        initialRange={createRange}
         onOpenChange={(open) => !open && setCreateRange(null)}
         guildId={guildId}
         spotId={spotId}
         spotName={spotName}
         settings={settings}
-        initialStartsAt={createRange?.startsAt}
-        initialEndsAt={createRange?.endsAt}
       />
       <ReservationDetails
         reservation={selectedReservation}

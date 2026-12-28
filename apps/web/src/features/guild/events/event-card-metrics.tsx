@@ -21,19 +21,34 @@ export function EventCardMetrics({
     [
       t("events.list.place"),
       event.myPlace === null ? t("events.list.unranked") : event.myPlace,
-      "text-primary",
+      event.myPlace === null
+        ? "text-muted-foreground text-xs font-normal"
+        : "text-primary",
+      event.myPlace === null,
     ],
   ] as const;
 
   return (
-    <dl className="grid grid-cols-2 gap-1.5 text-xs @min-[34rem]/event:grid-cols-4">
-      {metrics.map(([label, value, tone]) => (
+    <dl
+      data-slot="event-metrics"
+      className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs @min-[23rem]/tile:grid-cols-[1fr_1fr_1fr_1.35fr] @min-[23rem]/tile:gap-x-0 @min-[30rem]/tile:grid-cols-4"
+    >
+      {metrics.map(([label, value, tone, unranked]) => (
         <div
           key={label}
-          className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-1 rounded-control bg-foreground/5 px-3 py-2"
+          className="flex min-w-0 items-center justify-between gap-1 @min-[23rem]/tile:flex-col @min-[23rem]/tile:justify-start @min-[23rem]/tile:text-center @min-[23rem]/tile:not-first:border-s"
         >
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className={cn("text-sm font-semibold tabular-nums", tone)}>
+          <dt
+            className={cn(
+              "text-muted-foreground",
+              unranked && "@max-[23rem]/tile:sr-only",
+            )}
+          >
+            {label}
+          </dt>
+          <dd
+            className={cn("text-sm leading-5 font-semibold tabular-nums", tone)}
+          >
             {value ?? EMPTY_VALUE}
           </dd>
         </div>

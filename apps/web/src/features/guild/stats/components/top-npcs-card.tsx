@@ -1,18 +1,16 @@
+import { npcStatsLink } from "../utils/stats-detail-links";
 import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import type { KilledNpcType } from "@/constants/npc";
 import { formatLevel } from "@lootlog/domain/profession";
 import { StatsLeaderboardNpcMedia } from "@/components/common/stats-leaderboard-npc-media";
 import { useGetGuildTopNpcs } from "@lootlog/client/main";
-import { FullRankingLink } from "./full-ranking-link";
+import { KillRanking } from "./kill-ranking";
 import { useTranslation } from "react-i18next";
 
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
 import { buildGuildTopNpcsParams } from "../utils/build-stats-query-params";
-import {
-  LEADERBOARD_SIZE,
-  StatsLeaderboardSection,
-} from "@/components/common/stats-leaderboard-section";
+import { LEADERBOARD_SIZE } from "@/components/common/stats-leaderboard-section";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 
 type TopNpcsCardProps = {
@@ -46,6 +44,7 @@ export const TopNpcsCard = ({
   const query = useGetGuildTopNpcs({ guildId }, topNpcsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 
@@ -59,22 +58,13 @@ export const TopNpcsCard = ({
     (period !== undefined && period !== "all");
 
   const content = (
-    <StatsLeaderboardSection
-      emptyScene="hunt"
-      title={t("kills.topNpcs.title", {
-        type: t(`npcType.${npcType}`),
-      })}
+    <KillRanking
+      key={npcType}
+      guildId={guildId}
+      npcType={npcType}
+      target="npcs"
       isLoading={isLoading}
-      emptyMessage={
-        topNpcs.length === 0
-          ? t(
-              hasActiveFilters
-                ? "kills.topNpcs.filteredNoData"
-                : "kills.topNpcs.noData",
-            )
-          : undefined
-      }
-      actions={<FullRankingLink guildId={guildId} target="npcs" />}
+      hasActiveFilters={hasActiveFilters}
     >
       {topNpcs.map((npc, index) => (
         <StatsLeaderboardRow
@@ -88,13 +78,10 @@ export const TopNpcsCard = ({
           title={npc.npcName}
           subtitle={t("kills.level", { level: formatLevel(npc.npcLvl) })}
           value={npc.uniqueKills}
-          link={{
-            to: "/$guildId/stats/npcs/$npcId",
-            params: { guildId, npcId: String(npc.npcId) },
-          }}
+          link={npcStatsLink(guildId, npc.npcId, period)}
         />
       ))}
-    </StatsLeaderboardSection>
+    </KillRanking>
   );
 
   return (

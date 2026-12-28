@@ -41,13 +41,13 @@ export const BingoDetailSkeleton = () => {
           tiled
         >
           <div
-            className={cn(
-              "grid grid-cols-2 gap-2 py-4 lg:grid-cols-5",
-              LIST_TILE_INSET_CLASS,
-            )}
+            className={cn("grid grid-cols-5 gap-2 py-4", LIST_TILE_INSET_CLASS)}
           >
-            {Array.from({ length: 10 }, (_, index) => (
-              <Skeleton key={index} className="h-32 rounded-lg" />
+            {Array.from({ length: 25 }, (_, index) => (
+              <Skeleton
+                key={index}
+                className="aspect-square max-h-32 rounded-lg"
+              />
             ))}
           </div>
         </BandSection>

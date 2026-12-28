@@ -37,26 +37,7 @@ export const HeroSightingsResultsSkeleton = () => (
             <SkeletonLine className="h-3 w-1/2" />
           </div>
         </div>
-        <div className="col-start-2 row-start-2 flex flex-col gap-1 xl:col-start-3 xl:row-start-1">
-          <div className="text-sm">
-            <SkeletonLine className="h-3.5 w-2/3" />
-          </div>
-          <div className="text-xs">
-            <SkeletonLine className="h-3 w-1/3" />
-          </div>
-        </div>
-        <div className="col-start-2 row-start-3 flex flex-col items-start gap-0.5 xl:col-start-4 xl:row-start-1">
-          <div className="text-sm">
-            <SkeletonLine className="h-3.5 w-16" />
-          </div>
-          <div className="text-xs">
-            <SkeletonLine className="h-3 w-20" />
-          </div>
-        </div>
-        <div className="col-span-2 row-start-4 flex min-w-0 flex-wrap items-center gap-1 xl:col-span-1 xl:col-start-5 xl:row-start-1">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="ml-auto size-8 rounded-lg" />
-        </div>
+        <Skeleton className="col-start-3 row-start-1 size-8 justify-self-end rounded-lg xl:col-start-5" />
       </div>
     ))}
   </div>

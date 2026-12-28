@@ -39,6 +39,7 @@ export const ReservationNumberField = ({
           <FormControl
             render=<Input
               type="number"
+              className="tabular-nums"
               min={min}
               max={max}
               step={step}
@@ -47,7 +48,9 @@ export const ReservationNumberField = ({
               onChange={(event) => field.onChange(event.target.valueAsNumber)}
             />
           />
-          {description && <FormDescription>{description}</FormDescription>}
+          {description && (
+            <FormDescription className="text-xs">{description}</FormDescription>
+          )}
           <FormMessage />
         </FormItem>
       )}

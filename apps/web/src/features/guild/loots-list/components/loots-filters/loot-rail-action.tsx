@@ -45,25 +45,22 @@ export function LootRailAction({
       aria-pressed={applied}
       onClick={onClick}
       className={cn(
-        "group/rail data-popup-open:bg-primary/10 data-popup-open:text-primary relative h-auto min-h-14 w-full flex-col gap-1 px-0.5 py-1.5 text-[0.6875rem] leading-3.5 focus-ring-inset",
+        "group/rail data-popup-open:bg-primary/10 data-popup-open:text-primary relative h-10 w-full shrink-0 focus-ring-inset",
         QUICK_FILTER_COLORS[color],
         active
           ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary"
           : "text-muted-foreground hover:text-foreground",
       )}
     >
-      <LootRailContent
-        icon={Icon}
-        label={label}
-        count={count}
-        applied={applied}
-      />
+      <LootRailContent icon={Icon} count={count} applied={applied} />
     </Button>
   );
 
-  return onClick ? (
-    <LootFiltersIconTooltip label={name} detail={detail} trigger={trigger} />
-  ) : (
-    <PopoverTrigger render={trigger} />
+  return (
+    <LootFiltersIconTooltip
+      label={name}
+      detail={detail}
+      trigger={onClick ? trigger : <PopoverTrigger render={trigger} />}
+    />
   );
 }

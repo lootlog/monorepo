@@ -24,7 +24,7 @@
     "stale": "Dawno nikt nie biegł"
   },
   "progress": "{{checked}}/{{total}} map",
-  "left": "Zostały: {{maps}}",
+  "left": "Do sprawdzenia ({{count}})",
   "sighted": "Wykrywacz: {{map}}",
   "unscored": "Bez punktu",
   "unscoredDescription": "Kółko zaraz po innym pustym kółku nie daje punktu.",
@@ -35,6 +35,7 @@
   "emptyDescription": "Bieg zaczyna się w grze, w okienku „Bieganie”. Dodatek sam liczy sprawdzone mapy, a wynik pojawia się tutaj.",
   "ranking": {
     "title": "Ranking tygodnia",
+    "rules": "Zasady punktacji",
     "description": "Punkt za pełne kółko i punkt za znalezienie herosa. Ranking zeruje się w poniedziałek.",
     "weekLabel": "Tydzień",
     "week": {

@@ -84,12 +84,14 @@ export const HeroRunsNow = ({
                     sightedMap={sightedMap}
                     now={now}
                   >
-                    <HeroSightingTimer
-                      timer={timer}
-                      lastTimer={undefined}
-                      countdownMode={countdownMode}
-                      removeTimerAfterMs={removeTimerAfterMs}
-                    />
+                    {timer && (
+                      <HeroSightingTimer
+                        timer={timer}
+                        lastTimer={undefined}
+                        countdownMode={countdownMode}
+                        removeTimerAfterMs={removeTimerAfterMs}
+                      />
+                    )}
                   </HeroRunRow>
                 </li>
               ))}

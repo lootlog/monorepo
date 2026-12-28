@@ -47,8 +47,8 @@ export const BingoActivityFeed = ({ items }: BingoActivityFeedProps) => {
             LIST_TILE_INSET_CLASS,
           )}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-sm font-medium">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 wrap-anywhere text-sm font-medium">
               {item.member.name}
               <span className="text-muted-foreground"> · </span>
               <span className="text-primary">{item.tileTitle}</span>
@@ -61,8 +61,8 @@ export const BingoActivityFeed = ({ items }: BingoActivityFeedProps) => {
             </time>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span className="min-w-0 truncate">{item.summary}</span>
-            <span className="flex items-center gap-1.5">
+            <span className="min-w-0 wrap-anywhere">{item.summary}</span>
+            <span className="flex flex-wrap items-center gap-1.5">
               <span className="tabular-nums">
                 {item.previousCount} → {item.newCount}
               </span>

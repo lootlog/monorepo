@@ -5,11 +5,7 @@ export const LootTimelineChartSkeleton = () => {
   const { t } = useTranslation();
 
   return (
-    <ChartSection
-      title={t("loots.stats.timeline.title")}
-      description={t("loots.stats.timeline.description")}
-      isLoading
-    >
+    <ChartSection title={t("loots.stats.timeline.title")} isLoading>
       {null}
     </ChartSection>
   );

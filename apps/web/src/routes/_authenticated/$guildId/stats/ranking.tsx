@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/stats/ranking")({
   pendingComponent: () => (
     <StatsTablePageSkeleton
       rowContent="text"
-      mobileSkeleton={<StatsMobileListSkeleton media="avatar" withTypeCounts />}
+      mobileSkeleton={<StatsMobileListSkeleton media="name" />}
     />
   ),
 });

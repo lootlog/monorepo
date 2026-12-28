@@ -38,7 +38,7 @@ export const RoleTile = ({ guildId, role }: RoleTileProps) => {
           title={<span style={{ color }}>{role.name}</span>}
           marks={
             activeCategories.length > 0 && (
-              <span className="flex shrink-0 items-center gap-1 max-sm:hidden">
+              <span className="flex max-w-[40%] flex-wrap justify-end items-center gap-1 max-sm:hidden">
                 {activeCategories.map(({ category, activePermissions }) => (
                   <PermissionCategoryTooltip
                     key={category.groupKey}

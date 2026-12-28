@@ -12,7 +12,7 @@ const Content = lazy(() =>
 export function KillAnalyticsTrend(props: ComponentProps<typeof Content>) {
   const { t } = useTranslation();
 
-  if (!props.data.length)
+  if (!props.data.length && !props.emptyMessage)
     return (
       <ChartSection
         title={props.title}

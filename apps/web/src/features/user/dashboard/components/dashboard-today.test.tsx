@@ -113,14 +113,14 @@ function renderToday({
   );
 }
 
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Warsaw",
+}).format(fixedNow);
+
 const killsTile = () =>
   screen.getByText("Bicia dziś").parentElement?.textContent ?? "";
 
 it("shows failed kill statistics as unknown with a retry, not as zero kills", async () => {
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Warsaw",
-  }).format(fixedNow);
-
   renderToday({
     analytics: [
       undefined,
@@ -139,6 +139,7 @@ it("shows failed kill statistics as unknown with a retry, not as zero kills", as
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
 
   expect(await screen.findByText("12")).toBeTruthy();
+  expect(killsTile()).toContain("+2");
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
@@ -149,4 +150,23 @@ it("marks stale online collection instead of presenting it as current", async ()
   });
 
   expect(await screen.findByText("Dane mogą być niepełne")).toBeTruthy();
+});
+
+it("keeps a known zero without reporting a zero difference against a missing average", async () => {
+  renderToday({
+    analytics: [
+      {
+        ...analyticsDefaults,
+        overview: {
+          totalKills: 0,
+          averagePerDay: null,
+          currentStreak: 0,
+          longestStreak: 0,
+        },
+        daily: [{ date: today, kills: 0, partial: false }],
+      },
+    ],
+  });
+
+  expect(await screen.findAllByText("0")).toHaveLength(1);
 });

@@ -1,8 +1,9 @@
+import { RankChangeIndicator } from "./rank-change-indicator";
 import { useEffect, useState } from "react";
 
 const RANK_CHANGE_SHOWN_MS = 4000;
 
-export function useRankChange(rank: number) {
+export function LiveRankChange({ rank }: { rank: number }) {
   const [change, setChange] = useState({ rank, places: 0 });
 
   if (change.rank !== rank) {
@@ -21,5 +22,7 @@ export function useRankChange(rank: number) {
     return () => clearTimeout(timeout);
   }, [change]);
 
-  return change.places;
+  return change.places === 0 ? null : (
+    <RankChangeIndicator key={change.places} places={change.places} live />
+  );
 }

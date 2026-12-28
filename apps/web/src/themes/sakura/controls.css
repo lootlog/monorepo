@@ -283,6 +283,21 @@
         var(--background)
       );
     }
+    &[data-slot="drawer-popup"]:has(> [data-slot="drawer-swipe-handle"]):has(
+        [data-slot="loot-details-header"][data-legendary]
+      ) {
+      --grip-space: 1.5rem;
+
+      > [data-slot="drawer-swipe-handle"] {
+        position: relative;
+        z-index: 1;
+        margin-block-end: calc(-1 * var(--grip-space));
+      }
+
+      [data-slot="loot-details-header"] {
+        padding-top: calc(var(--grip-space) + 0.75rem);
+      }
+    }
     [data-slot="drawer-swipe-handle"] {
       background-color: var(--border);
     }

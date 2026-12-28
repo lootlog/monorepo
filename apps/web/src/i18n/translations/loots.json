@@ -20,24 +20,20 @@
     },
     "timeline": {
       "title": "Łupy w czasie",
-      "description": "Legendarne i heroiczne przedmioty w wybranym okresie",
       "noData": "Brak legend i heroików w tym okresie"
     },
     "topNpcs": {
       "title": "Łupy z potworów",
-      "description": "Do 10 potworów według liczby legend, przy remisie decydują heroiki",
-      "total": "Razem {{value}}",
+      "counts": "Legendy: {{legendary}} · Heroiki: {{heroic}}",
       "noData": "Brak legend i heroików w tym okresie"
     },
     "topContributors": {
-      "title": "Kto zapisuje najwięcej",
-      "description": "Liczba łupów dodanych przez członka",
-      "noData": "Nikt jeszcze nie dodał łupu"
+      "title": "Łupy według graczy",
+      "noData": "Brak łupów w tym okresie"
     },
     "topItems": {
-      "title": "Najczęstsze legendy",
-      "description": "Legendarne przedmioty, które wypadały najczęściej",
-      "noData": "Żadna legenda jeszcze nie wypadła"
+      "title": "Najczęściej zdobywane legendy",
+      "noData": "Brak legend w tym okresie"
     }
   },
   "filtersPanel": {
@@ -242,6 +238,7 @@
       "showOnWiki": "Pokaż przedmiot na wiki"
     },
     "npcActions": {
+      "filterType": "Filtruj według typu: {{type}}",
       "showOnWiki": "Pokaż potwora na wiki"
     }
   },
@@ -250,7 +247,9 @@
     "copyError": "Nie udało się skopiować ID. Spróbuj ponownie.",
     "copyId": "Kopiuj identyfikator przedmiotu",
     "notFound": "Nie znaleziono łupu",
-    "obtainedAt": "Zdobyto {{date}}",
+    "obtainedAt": "Zdobyto",
+    "unassignedCount": "Przedmioty bez podziału ({{count}})",
+    "participants": "Uczestnicy ({{count}})",
     "comments": {
       "title": "Komentarze ({{count}})",
       "placeholder": "Dodaj komentarz...",
@@ -261,7 +260,7 @@
     "title": "Szczegóły łupu",
     "players": "Gracze ({{count}})",
     "items": "Przedmioty ({{count}})",
-    "bystanders": "Pozostali na mapie w chwili dropu ({{count}})",
+    "bystanders": "Pozostali na mapie ({{count}})",
     "mapPlayersUnavailable": "Brak danych o graczach na mapie w chwili dropu",
     "playersWithoutItems": "Bez przedmiotów ({{count}})",
     "itemCopy": "Egzemplarz {{index}}",

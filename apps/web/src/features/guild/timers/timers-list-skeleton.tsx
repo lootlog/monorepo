@@ -26,15 +26,17 @@ export const TimersListSkeleton = ({ viewMode }: { viewMode: ViewMode }) => (
               <div
                 key={index}
                 data-list-tile
-                className={cn(getTimerCellClassName(viewMode), TIMER_ROW_CLASS)}
+                className={getTimerCellClassName(viewMode)}
               >
-                <Skeleton className="h-10 w-8 shrink-0 rounded-lg" />
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <Skeleton className="h-4 w-1/2" />
-                  <Skeleton className="h-3 w-1/3" />
+                <div className={TIMER_ROW_CLASS}>
+                  <Skeleton className="h-10 w-8 shrink-0 rounded-lg" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                  <Skeleton className="h-8 w-20 shrink-0" />
+                  <Skeleton className="size-8 shrink-0 rounded-lg" />
                 </div>
-                <Skeleton className="h-8 w-20 shrink-0" />
-                <Skeleton className="size-8 shrink-0 rounded-lg" />
               </div>
             ))}
           </div>

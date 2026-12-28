@@ -14,14 +14,14 @@ export const getBattleDetailGridClassName = ({
   hasRail: boolean;
 }) => {
   if (hasOverviewRail && hasRail) {
-    return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)_minmax(24rem,30%)]`;
+    return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)_minmax(24rem,34%)]`;
   }
 
   if (hasOverviewRail) {
     return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)]`;
   }
 
-  return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[minmax(0,1fr)_minmax(22rem,34%)]`;
+  return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[minmax(0,1fr)_minmax(22rem,37%)]`;
 };
 
 const BATTLE_DETAIL_COLUMN_CLASS_NAME =

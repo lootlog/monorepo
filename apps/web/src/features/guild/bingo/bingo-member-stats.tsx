@@ -25,7 +25,8 @@ export const BingoMemberStats = ({
 
   return (
     <StatsTileGrid
-      className="sm:grid-cols-3"
+      layout="summary"
+      className="grid-cols-3 lg:grid-cols-3 max-sm:[&_[data-slot=stats-tile]>div>div:first-child]:hidden"
       data-bingo-lines={completedLineCount}
       data-bingo-complete={completedTileCount === totalTileCount}
       style={progressStyle}

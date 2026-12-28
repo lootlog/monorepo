@@ -85,8 +85,8 @@ export const NotificationNpcFields = ({
               control={form.control}
               name="manualNpcEntry"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between border-b border-border/70 py-3">
-                  <div className="pr-3">
+                <FormItem className="flex flex-row items-center justify-between gap-4">
+                  <div className="min-w-0">
                     <FormLabel className="text-sm font-medium">
                       {t("settings.notifications.manualNpcEntry.checkbox")}
                     </FormLabel>

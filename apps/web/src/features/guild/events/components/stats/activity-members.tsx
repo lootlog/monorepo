@@ -11,22 +11,21 @@ import type {
 } from "@lootlog/client/main";
 import { formatDuration } from "@/utils/date/format-duration";
 import { EMPTY_VALUE } from "@/constants/empty-value";
-import { EventSelect } from "../shared/event-select";
 import {
-  memberMeasures,
   measurement,
   type MemberMeasure,
 } from "../../utils/activity-projection";
 
 export function ActivityMembers({
   report,
+  metric,
   params,
 }: {
   report: EventActivityReport;
+  metric: MemberMeasure;
   params: GetEventActivityReportPathParameters;
 }) {
   const { t } = useTranslation();
-  const [metric, setMetric] = useState<MemberMeasure>("windows");
   const [expanded, setExpanded] = useState(false);
   const legacy = report.unknownReliefs > 0;
 
@@ -54,18 +53,11 @@ export function ActivityMembers({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <EventSelect
-          label={t("events.period.metric")}
-          values={memberMeasures}
-          value={metric}
-          onChange={setMetric}
-          describe={(measure) => t("events.contributions." + measure)}
-        />
-        <p className="min-w-48 max-w-2xl flex-1 text-muted-foreground">
+      {metric !== "windows" && (
+        <p className="text-xs leading-5 text-muted-foreground">
           {t("events.contributions.memberHelp")}
         </p>
-      </div>
+      )}
       {legacy && (
         <p role="status" className="text-muted-foreground">
           {t("events.contributions.unknownReliefs", {
@@ -73,12 +65,12 @@ export function ActivityMembers({
           })}
         </p>
       )}
-      <ol className="divide-y">
+      <ol className="divide-y border-y">
         {(expanded ? ordered : ordered.slice(0, 5)).map(
           ({ row, samples, value }) => (
             <li
               key={row.memberId}
-              className="grid items-center gap-2 py-2 tabular-nums sm:grid-cols-3"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 tabular-nums"
             >
               <ChevronLink
                 render={
@@ -88,10 +80,14 @@ export function ActivityMembers({
                   />
                 }
               >
-                <span className="truncate">{row.name}</span>
+                <span className="whitespace-normal wrap-anywhere">
+                  {row.name}
+                </span>
               </ChevronLink>
-              <span>
-                {t("events.contributions." + metric)} ·{" "}
+              <span className="text-right">
+                <span className="sr-only">
+                  {t("events.contributions." + metric)}{" "}
+                </span>
                 <strong>
                   {value === null
                     ? EMPTY_VALUE
@@ -100,14 +96,16 @@ export function ActivityMembers({
                       : value}
                 </strong>
               </span>
-              <span className="text-muted-foreground">
-                {samples === null
-                  ? t("events.statistics.windows", { count: row.windows })
-                  : t("events.contributions.recorded", {
-                      count: samples,
-                      windows: row.windows,
-                    })}
-              </span>
+              {metric !== "windows" && (
+                <span className="col-span-full text-xs text-muted-foreground">
+                  {samples === null
+                    ? t("events.statistics.windows", { count: row.windows })
+                    : t("events.contributions.recorded", {
+                        count: samples,
+                        windows: row.windows,
+                      })}
+                </span>
+              )}
             </li>
           ),
         )}

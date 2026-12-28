@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StatsFilterActions } from "./components/stats-filter-actions";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { useStatsNpcType } from "./hooks/use-stats-npc-type";
@@ -7,15 +8,13 @@ import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
+import "@/components/common/ranking-previews.css";
 import {
   KillStatsFilters,
   type KillStatsFiltersProps,
 } from "@/features/kills/components/kill-stats-filters";
 import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
-import { KillStatsActivity } from "@/components/common/kill-analytics/kill-stats-activity";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
-import { KillStatsRecords } from "./components/kill-stats-records";
 import { KillStatsTimeline } from "./components/kill-stats-timeline";
 import { MemberLeaderboardCard } from "./components/member-leaderboard-card";
 import { TopNpcsCard } from "./components/top-npcs-card";
@@ -44,10 +43,24 @@ export const KillStats = () => {
   const query = useGetGuildKillStats({ guildId }, killStatsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 
   const { data, isPending: isLoading } = query;
+  const [allTypes, setAllTypes] = useState(false);
+
+  const useScoped =
+    !allTypes &&
+    Boolean(data?.timeline.points.some((point) => !point.killsByType));
+
+  const scoped = useGetGuildKillStats(
+    { guildId },
+    { ...killStatsParams, npcTypes: [npcType] },
+    {
+      query: { enabled: useScoped, placeholderData: undefined },
+    },
+  );
 
   const filterProps: KillStatsFiltersProps = {
     period: settings.period,
@@ -72,11 +85,15 @@ export const KillStats = () => {
         }))}
         isLoading={isLoading}
         selectedType={npcType}
-        onSelectType={setNpcType}
+        onSelectType={(type) => {
+          setAllTypes(false);
+          setNpcType(type);
+        }}
       />
 
-      <StatsSectionColumns className="xl:grid-cols-2">
+      <div className="ranking-previews kill-rankings">
         <MemberLeaderboardCard
+          settings={settings}
           data={data?.memberRanking}
           npcType={npcType}
           isLoading={isLoading}
@@ -91,16 +108,17 @@ export const KillStats = () => {
           maxLvl={parseKillStatsLevel(settings.maxLvl)}
           period={settings.period}
         />
-      </StatsSectionColumns>
+      </div>
 
-      <KillStatsTimeline data={data?.timeline} isLoading={isLoading} />
-
-      {data && data.hourlyWeekday.length > 0 && (
-        <>
-          <KillStatsRecords data={data} />
-          <KillStatsActivity cells={data.hourlyWeekday} />
-        </>
-      )}
+      <KillStatsTimeline
+        data={useScoped ? scoped.data?.timeline : data?.timeline}
+        total={data?.overview.killsByType[npcType] ?? 0}
+        npcType={npcType}
+        allTypes={allTypes}
+        onAllTypesChange={setAllTypes}
+        isLoading={isLoading || (useScoped && scoped.isPending)}
+        failed={useScoped && scoped.isError}
+      />
     </>
   );
 

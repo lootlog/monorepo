@@ -26,6 +26,14 @@
     }
   }
 
+  .reservation-card[data-mine] {
+    background-image: linear-gradient(
+      120deg,
+      var(--sakura-petal-light),
+      transparent 68%
+    );
+  }
+
   [data-slot="schedule-weekday"] {
     &::before {
       content: "";
@@ -36,7 +44,7 @@
       background: var(--almanac) calc(var(--weekday-index) * 100% / 6)
         var(--almanac-horizon, 60%) / 700% auto no-repeat;
       mask-image: radial-gradient(
-        ellipse 42% 100%,
+        ellipse 48% 100%,
         #0001 32%,
         #0008 63%,
         black
@@ -69,14 +77,17 @@
         90deg,
         transparent,
         black 10%,
+        #0009 30%,
+        #0002 45%,
+        #0002 55%,
+        #0009 70%,
         black 90%,
         transparent
       );
     }
     span {
       position: relative;
-      background: var(--background);
-      box-shadow: 0 0 12px 12px var(--background);
+      text-shadow: 0 1px 3px var(--background);
     }
     span::after {
       content: "";

@@ -1,11 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type DurationStyle =
-  | "human"
-  | "compact"
-  | "minutesSeconds"
-  | "clock"
-  | "countdown";
+export type DurationStyle = "human" | "compact" | "clock" | "countdown";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -37,12 +32,6 @@ const formatCompact = (seconds: number) => {
   return `${minutes}:${pad(seconds % 60)}`;
 };
 
-const formatMinutesSeconds = (seconds: number) => {
-  const wholeSeconds = Math.max(0, Math.floor(seconds));
-
-  return `${Math.floor(wholeSeconds / 60)}m ${wholeSeconds % 60}s`;
-};
-
 const formatClock = (seconds: number) => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -66,7 +55,6 @@ const formatCountdown = (seconds: number) => {
 const FORMATTERS: Record<DurationStyle, (seconds: number) => string> = {
   human: formatHuman,
   compact: formatCompact,
-  minutesSeconds: formatMinutesSeconds,
   clock: formatClock,
   countdown: formatCountdown,
 };

@@ -1,4 +1,3 @@
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
@@ -32,7 +31,7 @@ export function BattleRecordsSection({
   const headingId = useId();
   const pending = isLoading || !streak || !duration;
   const loadingValue = <Skeleton className="h-7 w-20" />;
-  const loadingDetail = <Skeleton className="h-4 w-24" />;
+  const loadingDetail = <Skeleton className="h-4 w-24 max-w-full" />;
 
   const battleLink = (
     battle: { battleId: string } | null | undefined,
@@ -41,7 +40,7 @@ export function BattleRecordsSection({
       <Link
         to="/@me/battle-panel/battles/$battleId"
         params={{ battleId: battle.battleId }}
-        className="rounded-sm underline decoration-muted-foreground/60 underline-offset-4 focus-ring hover:text-foreground"
+        className="inline-flex min-h-6 items-center rounded-sm underline decoration-muted-foreground/60 underline-offset-4 focus-ring-inset hover:text-foreground"
       >
         {t("battlePanel.statistics.records.openBattle")}
       </Link>
@@ -53,7 +52,7 @@ export function BattleRecordsSection({
       title={t("battlePanel.statistics.records.title")}
       tiled
     >
-      <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <StatsTileGrid layout="summary" className="lg:grid-cols-2 xl:grid-cols-4">
         <BattleStreakTile
           streak={pending ? undefined : streak}
           loadingValue={loadingValue}
@@ -66,15 +65,15 @@ export function BattleRecordsSection({
             pending ? (
               loadingValue
             ) : (
-              <>
-                <span className={BATTLE_TEXT_COLORS.result.won}>
+              <span className="@max-[11rem]:text-base">
+                <span className="whitespace-nowrap text-signal-ready">
                   {formatAverage(duration.avgWinDuration)}
                 </span>
-                <span className="px-1.5 text-muted-foreground">/</span>
-                <span className={BATTLE_TEXT_COLORS.result.lost}>
+                <span className="px-1 text-muted-foreground">/</span>
+                <span className="whitespace-nowrap text-destructive">
                   {formatAverage(duration.avgLossDuration)}
                 </span>
-              </>
+              </span>
             )
           }
           detail={

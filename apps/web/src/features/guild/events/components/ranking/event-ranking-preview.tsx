@@ -45,7 +45,7 @@ export const EventRankingPreview = ({
   return (
     <BandSection
       id="event-ranking-preview"
-      title={t("events.ranking.title")}
+      title={t("events.tabs.ranking")}
       tiled
       trailing={
         <div className="flex items-center gap-3">

@@ -1,23 +1,20 @@
-import { formatSignedBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
+import {
+  formatSignedBattleMetric,
+  formatBattleMetric,
+} from "@lootlog/battle-ui/lib/value-utils";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { BattlePanelH2hOpponentSummary } from "@/features/user/battle-panel/components/battle-panel-h2h-opponent-summary";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
-import { BattleResultStatus } from "@/components/battle/battle-result-status";
+import { BattleLastResult } from "@/features/user/battle-panel/components/battle-last-result";
+import { battleRatingClass } from "@/features/user/battle-panel/components/battle-rating-class";
+import { BattleRecord } from "./battle-record";
 import type { HeadToHeadRecord } from "@/lib/api/battlelog-types";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type BattlePanelH2hCardProps = {
   record: HeadToHeadRecord;
@@ -31,7 +28,6 @@ export const BattlePanelH2hCard = ({
   link,
 }: BattlePanelH2hCardProps) => {
   const { t } = useTranslation();
-  const exactTime = timestampToDate(record.lastBattleDate);
   const totalRatingDelta = record.totalRatingDelta ?? 0;
 
   const className = cn(
@@ -42,86 +38,36 @@ export const BattlePanelH2hCard = ({
   );
 
   const content = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <BattleResultStatus result={record.lastBattleResult} showLabel />
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span className="text-right text-xs font-medium text-muted-foreground">
-                {getRelativeTime(record.lastBattleDate)}
-              </span>
-            }
-          />
-          <TooltipContent>{exactTime}</TooltipContent>
-        </Tooltip>
-      </div>
-
-      <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
-        <BattlePanelH2hOpponentSummary
-          record={record}
-          className="max-w-[min(100%,280px)]"
-        />
-        <div className="shrink-0 text-right">
-          <p
-            className={cn(
-              "text-sm font-semibold tabular-nums",
-              record.winRate >= 50
-                ? BATTLE_TEXT_COLORS.result.won
-                : BATTLE_TEXT_COLORS.result.lost,
-            )}
-          >
-            {record.winRate.toFixed(1)}%
-          </p>
-          <p className="text-xs text-muted-foreground">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+      <BattlePanelH2hOpponentSummary record={record} />
+      <div className="text-right font-semibold text-sm tabular-nums">
+        <BattleRecord wins={record.wins} losses={record.losses} />
+        <div className="text-xs text-muted-foreground font-normal">
+          <span className="sr-only">
             {t("battlePanel.statistics.columns.winRate")}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="p-2">
-          <p className={cn("font-semibold", BATTLE_TEXT_COLORS.result.won)}>
-            {record.wins}
-          </p>
-          <p className="text-muted-foreground">
-            {t("battlePanel.filters.results.won")}
-          </p>
-        </div>
-        <div className="p-2">
-          <p className={cn("font-semibold", BATTLE_TEXT_COLORS.result.lost)}>
-            {record.losses}
-          </p>
-          <p className="text-muted-foreground">
-            {t("battlePanel.filters.results.lost")}
-          </p>
-        </div>
-        <div className="p-2">
-          <p className="font-semibold">{record.totalBattles}</p>
-          <p className="text-muted-foreground">
-            {t("battlePanel.statistics.columns.total")}
-          </p>
-        </div>
-      </div>
-
-      {showRatingDelta && (
-        <div className="mt-2 p-2 text-xs">
-          <span className="text-muted-foreground">
-            {t("battlePanel.statistics.columns.totalRatingDelta")}:
-          </span>{" "}
-          <span
-            className={cn(
-              "font-semibold tabular-nums",
-              totalRatingDelta >= 0
-                ? BATTLE_TEXT_COLORS.result.won
-                : BATTLE_TEXT_COLORS.result.lost,
-            )}
-          >
-            {formatSignedBattleMetric(totalRatingDelta)}
           </span>
+          {formatBattleMetric(record.winRate)}% ·{" "}
+          {t("battlePanel.abyss.stats.totalBattles", {
+            count: record.totalBattles,
+          })}
         </div>
+      </div>
+      <div className="pl-8">
+        <BattleLastResult record={record} />
+      </div>
+      {showRatingDelta && (
+        <span
+          className={cn(
+            "text-xs text-right font-medium tabular-nums",
+            battleRatingClass(totalRatingDelta),
+          )}
+        >
+          {t("battlePanel.abyss.ratingValue", {
+            value: formatSignedBattleMetric(totalRatingDelta),
+          })}
+        </span>
       )}
-    </>
+    </div>
   );
 
   return link ? (

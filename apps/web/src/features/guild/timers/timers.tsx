@@ -1,3 +1,4 @@
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
 import { CreateButton } from "@/components/common/create-button";
 import {
@@ -258,7 +259,7 @@ export const Timers = () => {
           id={`timers-group-${key}`}
           count={groupTimers.length}
         >
-          {groupLabel(key)}
+          {findNpcType(key) ? <NpcTypeLabel type={key} /> : groupLabel(key)}
         </ListGroupHeading>
         <div className="overflow-hidden">
           <div className={cn(getTimerGroupClassName(viewMode), "relative")}>

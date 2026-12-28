@@ -1,4 +1,15 @@
 :root[data-theme="sakura"] {
+  [data-slot="battle-replay-stage"] {
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--background) 72%, transparent),
+        var(--background)
+      ),
+      url("./pass.webp") center / cover;
+  }
+  [data-slot="battle-detail"] {
+    --battle-enemy: var(--primary);
+  }
   .activity-level-unknown {
     border-color: var(--muted-foreground);
   }
@@ -19,74 +30,11 @@
   }
 
   [data-slot="stats-tile"] {
-    --tile-print: url("./mountains.svg");
-    position: relative;
-    isolation: isolate;
-    &:nth-child(4n + 2) {
-      --tile-print: url("./river.svg");
-    }
-    &:nth-child(4n + 3) {
-      --tile-print: url("./control-waves.svg");
-    }
-    &:nth-child(4n) {
-      --tile-print: var(--sakura-sprig);
-    }
-    &::before {
-      content: "";
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      opacity: calc(0.37 * var(--garden-ink));
-      background: var(--tile-print) right bottom / auto min(100%, 6rem)
-        no-repeat;
-      mask-image: linear-gradient(90deg, transparent 40%, black 89%);
-    }
-    &:nth-child(4n + 2)::before {
-      background-position: right -2.6rem bottom -0.35rem;
-    }
-    &:nth-child(4n + 3)::before {
-      background-size: auto 3.6rem;
-      opacity: calc(0.19 * var(--garden-ink));
-    }
-    &:nth-child(4n)::before {
-      background-size: auto 3.4rem;
-      bottom: auto;
-      height: 3.4rem;
-      transform: scaleY(-1);
-    }
-    > div:first-child > div:last-child {
-      position: relative;
-      isolation: isolate;
-      &::before {
-        content: "";
-        position: absolute;
-        inset: -0.75rem;
-        pointer-events: none;
-        z-index: -1;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          var(--background) 0.75rem,
-          var(--background) calc(100% - 0.75rem),
-          transparent
-        );
-        mask-image: linear-gradient(
-          transparent,
-          black 0.75rem,
-          black calc(100% - 0.75rem),
-          transparent
-        );
-      }
-    }
     > div:first-child > .bg-primary\/10 {
       background: var(--sidebar-accent);
       color: var(--primary);
     }
     &:is(:hover, :focus-within) {
-      &::before {
-        opacity: calc(0.68 * var(--garden-ink));
-      }
       .tabular-nums {
         color: var(--accent-foreground);
       }
@@ -94,10 +42,6 @@
   }
 
   [data-slot="legend-total"] > [data-slot="stats-tile"] {
-    &::before,
-    > div:first-child > div:last-child::before {
-      content: none;
-    }
     > div:first-child > .bg-primary\/10 {
       background-color: var(--legend-wash);
     }
@@ -129,6 +73,13 @@
     }
   }
   [data-slot="chart"] {
+    &[data-battle-growth] {
+      --color-value: var(--primary);
+    }
+    &[data-loot-timeline] {
+      --color-LEGENDARY: #ffb677;
+      --color-HEROIC: #a9a4f6;
+    }
     --color-previous: #ad8bc2;
     --color-current: #ff95ae;
     .recharts-cartesian-axis-tick-value {
@@ -180,9 +131,6 @@
 @media (prefers-reduced-motion: no-preference) {
   :root[data-theme="sakura"][data-interactions="true"][data-animated="true"] {
     [data-slot="stats-tile"] {
-      &::before {
-        transition: opacity 350ms ease-out;
-      }
       .tabular-nums {
         transition: color 180ms;
       }

@@ -25,7 +25,7 @@ export function StatisticsLegends({
   return (
     <StatsLeaderboardSection
       emptyScene="loot"
-      title={t("loots.stats.topItems.title")}
+      title={t("statistics.legendRanking")}
       actions={actions}
       isLoading={isLoading}
       loadingRows={size}
@@ -38,11 +38,8 @@ export function StatisticsLegends({
           legendaryId={legend.itemId}
           media={<StatisticsLegendItem legend={legend} />}
           title={legend.name}
-          subtitle={[
-            t("statistics.legend.caught", { count: legend.caught }),
-            legend.npc.name,
-            upperFirst(legend.world),
-          ].join(" · ")}
+          subtitle={`${legend.npc.name} · ${upperFirst(legend.world)}`}
+          valueDetail={t("statistics.legend.caught", { count: legend.caught })}
           value={legend.count}
         />
       ))}

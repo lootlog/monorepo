@@ -1,6 +1,6 @@
 import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import { hasLegendaryItem } from "@/components/common/legendary-loot/has-legendary-item";
-import { upperFirst } from "es-toolkit";
+import { LootMetadata } from "./loot-metadata";
 import type { ComponentType, FC, ReactNode } from "react";
 import {
   Dialog,
@@ -19,10 +19,9 @@ import { LootNpcs } from "@/features/guild/loots-list/components/loots-list/loot
 import { LootLikeButton } from "@/features/guild/loots-list/components/loots-list/loot-like-button";
 import { LootDetailsRoster } from "@/features/guild/loots-list/components/loots-list/loot-details-roster";
 import { LootCommentsSection } from "@/features/guild/loots-list/components/loots-list/loot-comments-section";
-import { MetaItem } from "@/components/common/meta-item";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 import { LootDetailsActions } from "@/features/guild/loots-list/components/loots-list/loot-details-actions";
-import { AlertCircle, Calendar, MapPin, Globe, X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
 import { useSelectedLoot } from "@/hooks/use-selected-loot";
 import { lootsSearchParams } from "@/hooks/use-loots-filters";
 import { useLootFromCache } from "./use-loot-from-cache";
@@ -79,50 +78,43 @@ const LootDetailsContent: FC<LootDetailsContentProps> = ({
   onDeleted,
   onShowPlayerLoots,
 }) => {
-  const { t } = useTranslation();
   const date = timestampToDate(loot.createdAt);
   const legendary = hasLegendaryItem(loot.items);
 
   return (
     <>
-      <div className="max-h-[35dvh] shrink-0 overflow-y-auto border-b border-border">
+      <div className="@container max-h-[35dvh] shrink-0 overflow-y-auto border-b border-border">
         <LootSurface
           as="header"
           data-slot="loot-details-header"
+          decoration="items"
           legendaryId={legendary ? loot.id : undefined}
-          className="px-3 py-2.5 text-left sm:px-4"
+          className="space-y-1 px-3 py-3 text-left sm:px-4"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <Title className="px-0 pt-0 text-base leading-tight">
+              <Title className="px-0 pt-1 text-base leading-snug">
                 <LootNpcs npcs={loot.npcs} size="lg" />
               </Title>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <LootLikeButton loot={loot} appearance="button" />
+              <LootLikeButton loot={loot} />
               {canArchive && (
                 <LootDetailsActions loot={loot} onDeleted={onDeleted} />
               )}
               {closeButton}
             </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <MetaItem icon={Globe}>{upperFirst(loot.world)}</MetaItem>
-            <MetaItem
-              icon={MapPin}
-              className="min-w-0 max-w-full whitespace-normal"
-            >
-              <span className="min-w-0 break-words">{loot.location}</span>
-            </MetaItem>
-            <MetaItem icon={Calendar}>
-              {t("loots.details.obtainedAt", { date })}
-            </MetaItem>
-          </div>
+          <LootMetadata
+            world={loot.world}
+            location={loot.location}
+            date={date}
+          />
         </LootSurface>
       </div>
       <div
         data-legendary={legendary || undefined}
-        className="min-h-0 flex-auto scroll-pt-9 overflow-y-auto overscroll-contain group-data-[swipe-axis=y]/drawer-popup:min-h-24"
+        className="flex-auto scroll-pt-9 overflow-y-auto overscroll-contain min-h-0"
       >
         <LootDetailsRoster
           loot={loot}

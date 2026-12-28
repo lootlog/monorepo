@@ -14,11 +14,41 @@ import { createLoot } from "@/lib/testing/loot";
 import { createLootTestWrapper } from "@/lib/testing/loot-wrapper";
 import { LootsListItem } from "./loots-list-item";
 
-await initializeTestTranslations();
+await initializeTestTranslations({
+  "loots.list.npcActions.filterType": "Filter {{type}}",
+});
 
 afterEach(cleanup);
 
 describe("LootsListItem", () => {
+  it("removes one monster type without clearing other selected types", async () => {
+    const hero = createLoot();
+    const titan = createLoot(2);
+    const npc = hero.npcs[0];
+
+    if (!npc) throw new Error("Missing test loot NPC");
+    hero.npcs = [{ ...npc, type: "HERO" }];
+    titan.npcs = [{ ...npc, type: "TITAN" }];
+    render(
+      <>
+        <LootsListItem loot={hero} />
+        <LootsListItem loot={titan} />
+      </>,
+      { wrapper: await createLootTestWrapper() },
+    );
+
+    const filter = (type: string, pressed: boolean) =>
+      screen.findByRole("button", { name: `Filter npcType.${type}`, pressed });
+
+    fireEvent.click(await filter("HERO", false));
+    await filter("HERO", true);
+    fireEvent.click(await filter("TITAN", false));
+    await filter("TITAN", true);
+    fireEvent.click(await filter("HERO", true));
+    await filter("HERO", false);
+    expect(await filter("TITAN", true)).toBeTruthy();
+  });
+
   it("opens and closes item stacks outside a live list", async () => {
     const loot = createLoot();
     const item = loot.items[0];

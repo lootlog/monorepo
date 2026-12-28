@@ -3,6 +3,7 @@ import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { LOOT_ROSTER_COLUMNS } from "./loot-roster-layout";
 import { cn } from "cn";
 import { Package, Users } from "lucide-react";
+import { partition } from "es-toolkit";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { Item, Loot } from "@/lib/loots/loot-types";
@@ -35,7 +36,12 @@ export const LootDetailsRoster = ({
   const showLootsFor = (playerName: string) =>
     onShowPlayerLoots ? () => onShowPlayerLoots(playerName) : undefined;
 
-  const withoutItems = recipients.filter((player) => player.items.length === 0);
+  const [assigned, withoutItems] = partition(
+    recipients,
+    (player) => player.items.length > 0,
+  );
+
+  const unassignedOnly = assigned.length === 0 && unassignedItems.length > 0;
 
   const renderItemAction = (item: Item) => (
     <LootDrawButton loot={loot} item={item} canVoid={canDraw} />
@@ -48,34 +54,42 @@ export const LootDetailsRoster = ({
           id={titleId}
           className={cn(
             LOOT_ROSTER_COLUMNS,
-            "sticky top-0 z-10 min-h-9 border-b border-border bg-popover text-xs font-semibold text-muted-foreground",
+            "sticky top-0 z-10 min-h-9 border-b border-sidebar-border bg-popover text-xs font-semibold text-foreground @max-[34rem]:flex @max-[34rem]:flex-wrap @max-[34rem]:justify-between",
           )}
         >
-          <span className="flex items-center gap-1.5">
-            <Users aria-hidden className="size-3.5" />
-            {t("loots.details.players", { count: recipients.length })}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Package aria-hidden className="size-3.5" />
-            {t("loots.details.items", { count: loot.items.length })}
-          </span>
+          {unassignedOnly ? (
+            <span className="col-span-full flex items-center gap-1.5">
+              <Package aria-hidden className="size-3.5" />
+              {t("loots.details.unassignedCount", { count: loot.items.length })}
+            </span>
+          ) : (
+            <>
+              <span className="flex items-center gap-1.5">
+                <Users aria-hidden className="size-3.5" />
+                {t("loots.details.players", { count: recipients.length })}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Package aria-hidden className="size-3.5" />
+                {t("loots.details.items", { count: loot.items.length })}
+              </span>
+            </>
+          )}
         </h2>
-        <ul className="divide-y divide-border/60">
-          {recipients
-            .filter((player) => player.items.length > 0)
-            .map((player) => (
-              <LootRecipientRow
-                key={player.key}
-                player={player}
-                items={player.items}
-                watchContext={watchContext}
-                catchChances={catchChances}
-                onShowLoots={showLootsFor(player.name)}
-                renderItemAction={renderItemAction}
-              />
-            ))}
+        <ul className="divide-y divide-sidebar-border">
+          {assigned.map((player) => (
+            <LootRecipientRow
+              key={player.key}
+              player={player}
+              items={player.items}
+              watchContext={watchContext}
+              catchChances={catchChances}
+              onShowLoots={showLootsFor(player.name)}
+              renderItemAction={renderItemAction}
+            />
+          ))}
           {unassignedItems.length > 0 && (
             <LootRecipientRow
+              showUnassignedLabel={!unassignedOnly}
               items={unassignedItems}
               watchContext={watchContext}
               renderItemAction={renderItemAction}
@@ -84,9 +98,14 @@ export const LootDetailsRoster = ({
         </ul>
       </div>
       <LootPlayersGrid
-        title={t("loots.details.playersWithoutItems", {
-          count: withoutItems.length,
-        })}
+        title={t(
+          unassignedOnly
+            ? "loots.details.participants"
+            : "loots.details.playersWithoutItems",
+          {
+            count: withoutItems.length,
+          },
+        )}
         players={withoutItems}
         watchContext={watchContext}
         showLootsFor={showLootsFor}
@@ -101,7 +120,7 @@ export const LootDetailsRoster = ({
       {isSnapshotUnavailable && (
         <p
           className={cn(
-            "py-2.5 text-xs text-muted-foreground",
+            "border-t border-sidebar-border py-2.5 text-xs text-muted-foreground",
             LIST_TILE_INSET_CLASS,
           )}
         >

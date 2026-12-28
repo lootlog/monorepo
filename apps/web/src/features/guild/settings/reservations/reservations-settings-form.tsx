@@ -99,7 +99,7 @@ export const ReservationsSettingsForm = ({
           id="reservation-settings-duration"
           title={t("settings.reservations.duration.title")}
         >
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] items-start gap-4">
+          <div className="grid grid-cols-2 items-start gap-3 sm:gap-4">
             <ReservationNumberField
               control={form.control}
               name="reservationMinDurationMinutes"
@@ -116,9 +116,8 @@ export const ReservationsSettingsForm = ({
         <BandSection
           id="reservation-settings-schedule"
           title={t("settings.reservations.schedule.title")}
-          description={t("settings.reservations.schedule.description")}
         >
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] items-start gap-4">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="reservationTimeGranularityMinutes"
@@ -158,7 +157,7 @@ export const ReservationsSettingsForm = ({
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormDescription>
+                  <FormDescription className="text-xs">
                     {t("settings.reservations.fields.granularity.description")}
                   </FormDescription>
                   <FormMessage />
@@ -180,7 +179,7 @@ export const ReservationsSettingsForm = ({
           id="reservation-settings-limits"
           title={t("settings.reservations.limits.title")}
         >
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] items-start gap-4">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <ReservationNumberField
               control={form.control}
               name="reservationActiveLimitPerSpot"

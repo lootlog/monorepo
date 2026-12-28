@@ -112,7 +112,7 @@ export function EventStatisticsPage() {
           .filter(Boolean)
           .join(" ")}
       >
-        <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+        <StatsTileGrid layout="summary">
           <StatsTile
             icon={Users}
             label={t("events.participants.title")}
@@ -221,7 +221,9 @@ export function EventStatisticsPage() {
                 params={{ ...routeParams, heroId: hero.heroNpcId }}
               />
             >
-              <span className="truncate">{hero.npcName}</span>
+              <span className="whitespace-normal wrap-anywhere">
+                {hero.npcName}
+              </span>
             </ChevronLink>
             <span>
               {t("events.kills.kpiKills")}{" "}

@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 type BandSectionProps = {
   id: string;
   title: string;
-  description?: string;
+  description?: ReactNode;
   count?: ReactNode;
   trailing?: ReactNode;
   wide?: boolean;
@@ -44,14 +44,14 @@ export const BandSection = ({
     {tiled ? (
       <>
         {description && (
-          <p
+          <div
             className={cn(
               "border-b border-sidebar-border py-3 text-sm text-muted-foreground",
               LIST_TILE_INSET_CLASS,
             )}
           >
             {description}
-          </p>
+          </div>
         )}
         {children}
       </>
@@ -59,7 +59,7 @@ export const BandSection = ({
       <div className={cn("py-5", LIST_TILE_INSET_CLASS)}>
         <div className={cn("flex flex-col gap-5", !wide && "max-w-3xl")}>
           {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <div className="text-sm text-muted-foreground">{description}</div>
           )}
           {children}
         </div>

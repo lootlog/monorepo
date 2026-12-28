@@ -62,7 +62,7 @@ export const KillMonsterCell = ({
               }}
             />
           >
-            <span className="truncate font-semibold">
+            <span className="whitespace-normal font-semibold wrap-anywhere">
               {kill.heroNpc.npcName}
             </span>
           </TextLink>
@@ -73,8 +73,8 @@ export const KillMonsterCell = ({
         )}
         <div
           className={cn(
-            "mt-0.5 truncate text-xs text-muted-foreground tabular-nums",
-            !alwaysShowsDate && "sm:hidden",
+            "mt-0.5 text-xs text-muted-foreground tabular-nums",
+            !alwaysShowsDate && "truncate sm:hidden",
           )}
         >
           {timestampToDate(kill.killedAt)}

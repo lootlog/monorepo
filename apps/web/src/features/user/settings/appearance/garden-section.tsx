@@ -42,7 +42,7 @@ export default function GardenSection({
       trailing={<GardenPreview settings={settings} />}
       tiled
     >
-      <ul>
+      <ul data-slot="garden-selection">
         <ThemeRow
           title={title}
           description={t("settings.appearance.garden.description")}

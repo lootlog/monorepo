@@ -8,35 +8,34 @@ import { StatisticsDelta } from "./statistics-delta";
 import { formatShare } from "@lootlog/domain/locale";
 
 type StatisticsWorldsSectionProps = {
+  canCompare: boolean;
   worlds: UserKillAnalyticsResponseDto["worlds"];
   search: StatisticsSearch;
 };
 
 export function StatisticsWorldsSection({
   worlds,
+  canCompare,
   search,
 }: StatisticsWorldsSectionProps) {
   const { t } = useTranslation();
-  const played = worlds.filter((world) => world.totalKills > 0);
 
   return (
-    <StatsLeaderboardSection
-      emptyScene="map"
-      title={t("statistics.worlds")}
-      emptyMessage={played.length ? undefined : t("statistics.noData")}
-    >
-      {played.map((world, index) => (
+    <StatsLeaderboardSection title={t("statistics.worlds")}>
+      {worlds.map((world, index) => (
         <StatsLeaderboardRow
           key={world.world}
           rank={index + 1}
           title={upperFirst(world.world)}
           subtitle={
-            <span className="flex items-center gap-2">
+            <span className="flex flex-wrap items-center gap-x-2">
               {formatShare(world.share / 100)}
-              <StatisticsDelta
-                delta={world.deltaKills}
-                percent={world.deltaPercent}
-              />
+              {canCompare && (
+                <StatisticsDelta
+                  delta={world.deltaKills}
+                  percent={world.deltaPercent}
+                />
+              )}
             </span>
           }
           value={world.totalKills}

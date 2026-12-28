@@ -35,7 +35,35 @@
   [data-profession="t"] {
     --crest: 12;
   }
-  :is([data-slot="identity-card"], [data-slot="kill-types"] > button)::before {
+  [data-slot="battle-profession"][data-profession],
+  [data-slot="npc-type-label"] {
+    --crest-size: 1.125rem;
+  }
+  [data-slot="hero-status"]:not([data-npc-type]) {
+    border-radius: 50%;
+    background-image: linear-gradient(
+      145deg,
+      var(--sakura-petal-light),
+      transparent 65%
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, currentColor 20%, transparent);
+  }
+  :is([data-slot="hero-status"], [data-slot="feed-npc"])[data-npc-type] {
+    --crest-size: 100%;
+    background-color: transparent;
+    > svg {
+      display: none;
+    }
+  }
+  :is(
+    [data-slot="hero-status"][data-npc-type],
+    [data-slot="feed-npc"][data-npc-type],
+    [data-slot="battle-profession"][data-profession],
+    [data-slot="identity-card"],
+    [data-slot="kill-types"] > button,
+    [data-slot="npc-type-label"]
+  )::before {
     content: "";
     width: var(--crest-size, 2.5rem);
     aspect-ratio: 1;
@@ -99,13 +127,21 @@
 }
 
 :root[data-theme="sakura"] {
-  [data-slot="stats-tile-grid"]:has([data-slot="kill-types"]) {
-    --corner-size: 1.25rem;
-  }
-
   [data-slot="kill-types"] {
     --kill-divider: var(--popup-rim);
     --kill-rows: 4;
+    @container (20rem <= width < 43rem) {
+      & > button::before {
+        position: absolute;
+        left: 0.5rem;
+        --crest-size: 1.5rem;
+      }
+    }
+    @container (20rem <= width < 23rem) {
+      & > button::before {
+        content: none;
+      }
+    }
     > button {
       --crest-size: 2rem;
       &[data-empty]::before {

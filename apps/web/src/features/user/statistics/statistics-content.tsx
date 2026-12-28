@@ -8,6 +8,8 @@ import { StatisticsMonsters } from "./statistics-monsters";
 import type { StatisticsSearch, StatisticsTab } from "./statistics-search";
 
 export type StatisticsTabProps = {
+  stale: boolean;
+  canCompare: boolean;
   data: UserKillAnalyticsResponseDto;
   search: StatisticsSearch;
 };

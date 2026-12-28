@@ -38,9 +38,9 @@ type EventHeroesTableProps = {
 const getColumnClassName = (columnId: string) => {
   if (columnId === "hero") return "min-w-0";
 
-  if (columnId === "maps" || columnId === "kills") return "w-16 text-right";
+  if (columnId === "maps" || columnId === "kills") return "w-14 text-right";
 
-  if (columnId === "timer") return "w-40 text-right";
+  if (columnId === "timer") return "w-36 text-right";
 
   if (columnId === "mine") return "w-24 text-right";
 

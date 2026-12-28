@@ -22,7 +22,6 @@ export function CheckboxListTile({
   return (
     <FormItem
       data-list-tile
-      data-state={checked ? "selected" : undefined}
       className={cn(
         "relative flex flex-row items-center gap-3 py-3",
         LIST_TILE_HOVER_CLASS,

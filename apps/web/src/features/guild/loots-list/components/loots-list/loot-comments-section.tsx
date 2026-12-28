@@ -31,30 +31,32 @@ export const LootCommentsSection = ({
       className="shrink-0 border-t border-border"
     >
       <Collapsible open={open} onOpenChange={setOpen}>
-        <CollapsibleTrigger
-          render={
-            <button
-              type="button"
+        <h2 id={titleId}>
+          <CollapsibleTrigger
+            render={
+              <button
+                type="button"
+                className={cn(
+                  "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-primary/5 hover:text-primary aria-expanded:text-primary motion-reduce:transition-none focus-ring-inset",
+                  LIST_TILE_INSET_CLASS,
+                )}
+              />
+            }
+          >
+            <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
+            <span className="font-semibold">
+              {t("loots.details.comments.title", { count })}
+            </span>
+            <ChevronDown
+              aria-hidden="true"
               className={cn(
-                "flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary aria-expanded:text-primary motion-reduce:transition-none focus-ring-inset",
-                LIST_TILE_INSET_CLASS,
+                "ml-auto size-4 shrink-0 transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
+                open && "rotate-180",
               )}
             />
-          }
-        >
-          <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
-          <h2 id={titleId} className="font-medium">
-            {t("loots.details.comments.title", { count })}
-          </h2>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn(
-              "ml-auto size-4 shrink-0 transition-[rotate] duration-200 ease-emphasized motion-reduce:transition-none",
-              open && "rotate-180",
-            )}
-          />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="max-h-[38dvh] overflow-y-auto overscroll-contain">
+          </CollapsibleTrigger>
+        </h2>
+        <CollapsibleContent className="max-h-[clamp(5rem,calc(50dvh-7rem),38dvh)] overflow-y-auto overscroll-contain">
           <LootCommentsFeed comments={comments} />
           <div className={cn("bg-card/20 py-3", LIST_TILE_INSET_CLASS)}>
             <LootCommentForm comments={comments} />

@@ -1,4 +1,4 @@
-import { GetHeroRunRankingWeek } from "@lootlog/client/main";
+import type { GetHeroRunRankingWeek } from "@lootlog/client/main";
 import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
@@ -55,19 +55,7 @@ export const HeroRuns = () => {
           />
         }
         search={
-          view === "ranking" ? (
-            <AnimatedToggleGroup
-              size="lg"
-              className="max-md:w-full"
-              label={t("heroRuns.ranking.weekLabel")}
-              value={week}
-              options={Object.values(GetHeroRunRankingWeek).map((value) => ({
-                value,
-                label: t(`heroRuns.ranking.week.${value}`),
-              }))}
-              onValueChange={showWeek}
-            />
-          ) : (
+          view !== "ranking" && (
             <KillStatsSearch
               value={search}
               onChange={setSearch}
@@ -82,7 +70,9 @@ export const HeroRuns = () => {
         {view === "history" && (
           <HeroRunsHistory search={search} onClear={() => setSearch("")} />
         )}
-        {view === "ranking" && <HeroRunsRanking week={week} />}
+        {view === "ranking" && (
+          <HeroRunsRanking week={week} onWeekChange={showWeek} />
+        )}
       </ResultsSurface>
     </>
   );

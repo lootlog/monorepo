@@ -15,16 +15,16 @@ const title = (
 );
 
 const status = (
-  <div className="flex h-5 items-center gap-2">
+  <div className="flex h-5 items-center gap-1">
     <Skeleton className="size-2 rounded-full" />
     <Skeleton className="h-3.5 w-24" />
   </div>
 );
 
 const actions = (
-  <div className="flex shrink-0 items-center gap-2">
+  <div className="flex shrink-0 items-center gap-1">
     <Skeleton className="size-8 rounded-md" />
-    <Skeleton className="h-3.5 w-16 max-sm:w-3" />
+    <Skeleton className="size-6" />
   </div>
 );
 

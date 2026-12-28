@@ -67,6 +67,7 @@ export const BingoLeaderboard = ({
               resetScroll: false,
             }}
             isViewer={entry.member.id === selectedMemberId}
+            fullList
             pinned={isViewer}
             live
           />

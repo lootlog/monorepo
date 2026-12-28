@@ -90,7 +90,7 @@ export const GuildDocHistoryDialog = ({
             />
           </div>
         ) : (
-          <div className="grid min-h-0 flex-1 grid-rows-[min(220px,32dvh)_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)] lg:grid-rows-1">
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[min(12rem,30dvh)_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-1">
             <aside className="flex min-h-0 flex-col border-b border-border/70 bg-card/25 lg:border-b-0 lg:border-r">
               <SectionCardHeader
                 title={t("docs.history.versions")}

@@ -14,15 +14,15 @@ const landscapes = [
 type Props = ComponentPropsWithoutRef<"div"> & {
   legendaryId?: number;
   legendPosition?: number;
-  compact?: boolean;
+  decoration?: "counter" | "compact" | "items";
   as?: "header" | "div";
 };
 
 export function LootSurface({
   as: Tag = "div",
   legendaryId,
+  decoration,
   legendPosition,
-  compact = false,
   className,
   style,
   children,
@@ -30,8 +30,11 @@ export function LootSurface({
 }: Props) {
   const legendary = legendaryId !== undefined;
 
+  const landscape = decoration === "counter" || decoration === "items";
+  const compact = decoration === "compact";
+
   const sceneStyle: CSSProperties & { "--landscape-delay"?: string } =
-    legendary && !compact
+    legendary && landscape
       ? { ...style, "--landscape-delay": `-${(legendaryId % 97) / 10}s` }
       : (style ?? {});
 
@@ -40,7 +43,7 @@ export function LootSurface({
       {...props}
       data-legendary={legendary || undefined}
       data-landscape={
-        legendary && !compact
+        legendary && landscape
           ? landscapes[(legendPosition ?? legendaryId) % landscapes.length]
           : undefined
       }

@@ -1,3 +1,4 @@
+import { formatNumber } from "@lootlog/domain/locale";
 import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { Table } from "@lootlog/ui/components/table";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
@@ -8,7 +9,7 @@ import { coreTableFeatures } from "@/lib/tanstack-table-features";
 
 type BattleBreakdownRow = {
   type: string;
-  value: number | string;
+  value: number;
   color: string;
 };
 
@@ -35,7 +36,7 @@ export const BattleBreakdownTable = ({
       id: VALUE_COLUMN_ID,
       accessorKey: "value",
       header: () => valueLabel,
-      cell: ({ row }) => row.original.value,
+      cell: ({ row }) => formatNumber(row.original.value),
     },
   ];
 
@@ -53,7 +54,7 @@ export const BattleBreakdownTable = ({
         rowClassName="hover:bg-transparent"
         getHeadClassName={(header) =>
           cn(
-            "h-8 text-xs",
+            "h-8 whitespace-normal text-xs",
             header.column.id === VALUE_COLUMN_ID && "text-right",
           )
         }
@@ -63,8 +64,11 @@ export const BattleBreakdownTable = ({
         rowClassName="h-8 hover:bg-transparent"
         getCellClassName={(cell) =>
           cell.column.id === VALUE_COLUMN_ID
-            ? "py-1 text-right font-medium tabular-nums"
-            : cn("py-1", cell.row.original.color)
+            ? "h-9 py-1 text-right font-medium tabular-nums"
+            : cn(
+                "h-9 py-1 whitespace-normal wrap-anywhere",
+                cell.row.original.color,
+              )
         }
       />
     </Table>

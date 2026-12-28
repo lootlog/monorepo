@@ -8,15 +8,16 @@ import {
   buildLootData,
   type LootPresentationData,
 } from "./build-loot-presentation";
-import { LootNpcs } from "./loot-npcs";
+import { LootNpcs, type LootNpcsProps } from "./loot-npcs";
 
-import { LootFooter } from "./loot-footer";
+import { LootMetadata } from "./loot-metadata";
 
 const EMPTY_NAMES: string[] = [];
 
 export const LootPresentation = ({
   loot,
   headerActions,
+  typeFilter,
   onShowPlayerLoots,
   selectedPlayerNames = EMPTY_NAMES,
   selectedItemNames = EMPTY_NAMES,
@@ -25,6 +26,7 @@ export const LootPresentation = ({
 }: {
   loot: LootPresentationData;
   headerActions: ReactNode;
+  typeFilter?: LootNpcsProps["typeFilter"];
   onShowPlayerLoots?: (name: string) => void;
   selectedPlayerNames?: string[];
   selectedItemNames?: string[];
@@ -39,7 +41,7 @@ export const LootPresentation = ({
 
   return (
     <LootEntryLayout
-      title={<LootNpcs npcs={loot.npcs} compact />}
+      title={<LootNpcs npcs={loot.npcs} typeFilter={typeFilter} />}
       actions={headerActions}
       players={sortedPlayers.map((player) => (
         <LootPlayerWithItems
@@ -66,12 +68,11 @@ export const LootPresentation = ({
         />
       }
       footer={
-        <LootFooter
+        <LootMetadata
           world={showWorld ? loot.world : undefined}
           location={loot.location}
           date={timestampToDate(loot.createdAt)}
-          playersCount={loot.players.length}
-          itemsCount={loot.items.length}
+          counts={{ players: loot.players.length, items: loot.items.length }}
         />
       }
     />

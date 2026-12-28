@@ -82,7 +82,7 @@ const getScheduleDateLabels = (date: Date, isCompact: boolean) => {
       upperFirst(timestampToDate(date, "weekdayDayMonthLong")),
       formatWeekRange(weekStart, weekEnd),
     ),
-    shortCompactLabel: timestampToDate(date, "dayMonthShort"),
+    shortCompactLabel: `${upperFirst(timestampToDate(date, "weekdayShort"))} ${timestampToDate(date, "dayMonthShort")}`,
     compactTitle: compactValue(
       isCompact,
       upperFirst(timestampToDate(date, "weekdayDayMonthYearLong")),

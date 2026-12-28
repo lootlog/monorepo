@@ -1,3 +1,4 @@
+import type { ReservationRange } from "./types";
 import { DialogForm } from "@/components/common/dialog-form";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { ReservationFormFields } from "./reservation-form-fields";
@@ -20,8 +21,8 @@ type ReservationFormProps = {
   guildId: string;
   spotId: string;
   settings: ReservationSettings;
-  initialStartsAt?: Date;
-  initialEndsAt?: Date;
+  initialRange?: ReservationRange;
+  notice?: string;
   onCancel: () => void;
   onSuccess: () => void;
 };
@@ -30,31 +31,21 @@ export function ReservationForm({
   guildId,
   spotId,
   settings,
-  initialStartsAt,
-  initialEndsAt,
+  initialRange,
+  notice,
   onCancel,
   onSuccess,
 }: ReservationFormProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [startsAt, setStartsAt] = useState<Date | undefined>(initialStartsAt);
-  const [endsAt, setEndsAt] = useState<Date | undefined>(initialEndsAt);
+
+  const [startsAt, setStartsAt] = useState<Date | undefined>(
+    initialRange?.startsAt,
+  );
+
+  const [endsAt, setEndsAt] = useState<Date | undefined>(initialRange?.endsAt);
   const [comment, setComment] = useState("");
   const [reminder, setReminder] = useState<ReminderValue>("none");
-
-  const [previousRange, setPreviousRange] = useState({
-    initialStartsAt,
-    initialEndsAt,
-  });
-
-  if (
-    previousRange.initialStartsAt !== initialStartsAt ||
-    previousRange.initialEndsAt !== initialEndsAt
-  ) {
-    setPreviousRange({ initialStartsAt, initialEndsAt });
-    setStartsAt(initialStartsAt);
-    setEndsAt(initialEndsAt);
-  }
 
   const createMutation = useCreateReservation({
     mutation: {
@@ -115,6 +106,11 @@ export function ReservationForm({
         submit();
       }}
     >
+      {notice && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {notice}
+        </p>
+      )}
       <ReservationFormFields
         settings={settings}
         startsAt={startsAt}

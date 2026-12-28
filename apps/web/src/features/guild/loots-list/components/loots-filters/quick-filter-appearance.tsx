@@ -145,7 +145,7 @@ export function QuickFilterAppearance({
         aria-label={t("loots.filtersPanel.editor.preview")}
         className={cn(
           !expanded && "max-md:hidden",
-          "grid grid-cols-[minmax(0,1fr)_5.25rem] items-center gap-2 rounded-lg bg-sidebar p-3",
+          "grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-2 rounded-lg bg-sidebar p-3",
           QUICK_FILTER_COLORS[color],
         )}
       >
@@ -165,8 +165,8 @@ export function QuickFilterAppearance({
           <p className="text-xs font-medium">
             {t("loots.filtersPanel.editor.collapsed")}
           </p>
-          <div className="flex w-full flex-col items-center gap-1 px-1.5 text-center text-[0.6875rem] font-semibold leading-3.5">
-            <LootRailContent icon={Icon} label={previewName} applied={false} />
+          <div className="grid size-10 place-items-center">
+            <LootRailContent icon={Icon} applied={false} />
           </div>
         </div>
       </section>

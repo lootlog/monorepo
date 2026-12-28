@@ -91,7 +91,7 @@ export const GuildDocTrashDialog = ({
         />
 
         <ScrollArea className="min-h-0 flex-1">
-          <div className="flex flex-col gap-2 p-3">
+          <div className="flex flex-col p-1">
             {trashQuery.isLoading ? (
               Array.from({ length: 4 }).map((_, index) => (
                 <Skeleton key={index} className="h-20 w-full rounded-md" />
@@ -129,8 +129,8 @@ export const GuildDocTrashDialog = ({
                     className="flex flex-col gap-3 border-b border-border/70 p-3 last:border-b-0 transition-colors hover:bg-card sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <h3 className="truncate text-sm font-semibold">
+                      <div className="flex min-w-0 items-start gap-2">
+                        <h3 className="wrap-anywhere text-sm font-semibold">
                           {document.title}
                         </h3>
                         <Badge variant="outline" size="sm" className="shrink-0">
@@ -139,7 +139,7 @@ export const GuildDocTrashDialog = ({
                           })}
                         </Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs wrap-anywhere text-muted-foreground">
                         <Trans
                           i18nKey="docs.trash.deletedBy"
                           values={{ date: deletedAt }}

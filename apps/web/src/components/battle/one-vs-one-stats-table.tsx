@@ -118,16 +118,11 @@ export function OneVsOneStatsTable({
     statsCustomizationConfig,
   });
 
-  const userWarrior = battle.warriors.find(
-    (w) => w.originalId === battle.characterId,
-  );
+  const user = battle.warriors.find((w) => w.originalId === battle.characterId);
 
-  const opponentWarrior = battle.warriors.find(
+  const opponent = battle.warriors.find(
     (w) => w.originalId !== battle.characterId,
   );
-
-  const user = userWarrior;
-  const opponent = opponentWarrior;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that sets the header height custom property for the scroll fade
   useEffect(() => {
@@ -253,18 +248,11 @@ export function OneVsOneStatsTable({
           scrollClassName,
         )}
       >
-        <Table
-          className={DENSE_TEXT_CLASS}
-          style={{
-            tableLayout: "fixed",
-            width: "100%",
-            minWidth: compact ? "316px" : "420px",
-          }}
-        >
+        <Table className={cn("table-fixed", DENSE_TEXT_CLASS)}>
           <colgroup>
-            <col style={{ width: compact ? "120px" : "180px" }} />
-            <col style={{ width: compact ? "98px" : "120px" }} />
-            <col style={{ width: compact ? "98px" : "120px" }} />
+            <col className="w-2/5" />
+            <col />
+            <col />
           </colgroup>
           <TanStackTableHeader
             table={table}
@@ -273,7 +261,6 @@ export function OneVsOneStatsTable({
             getHeadClassName={(header) =>
               getOneVsOneStatsHeadClassName({
                 columnId: header.column.id,
-                compact,
                 topClassName: columnHeaderTopClassName,
               })
             }

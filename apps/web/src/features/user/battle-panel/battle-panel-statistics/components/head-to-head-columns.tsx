@@ -1,38 +1,16 @@
+import { BattleLastResult } from "@/features/user/battle-panel/components/battle-last-result";
+import { formatBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import type { ColumnDef } from "@tanstack/react-table";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
 import { BattlePanelH2hOpponentSummary } from "@/features/user/battle-panel/components/battle-panel-h2h-opponent-summary";
-import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import type { HeadToHeadRecord } from "@/lib/api/battlelog-types";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
-import { cn } from "cn";
 import i18n from "@/i18n/config";
 import type { coreTableFeatures } from "@/lib/tanstack-table-features";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 export const headToHeadBaseColumns: ColumnDef<
   typeof coreTableFeatures,
   HeadToHeadRecord
 >[] = [
-  {
-    id: "lastBattleResult",
-    header: () => (
-      <div className="text-center">
-        {i18n.t("battlePanel.statistics.columns.result")}
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex justify-center">
-        <BattleResultStatus result={row.original.lastBattleResult} />
-      </div>
-    ),
-    enableSorting: false,
-  },
   {
     accessorKey: "opponentName",
     header: i18n.t("battlePanel.statistics.columns.name"),
@@ -47,13 +25,13 @@ export const headToHeadBaseColumns: ColumnDef<
   {
     accessorKey: "wins",
     header: ({ column }) => (
-      <SortableColumnHeader column={column}>
+      <SortableColumnHeader column={column} align="end">
         {i18n.t("battlePanel.filters.results.won")}
       </SortableColumnHeader>
     ),
     cell: ({ row }) => (
-      <div className="text-center">
-        <span className={cn("font-medium", BATTLE_TEXT_COLORS.result.won)}>
+      <div className="text-right tabular-nums">
+        <span className="text-signal-ready font-medium">
           {row.original.wins}
         </span>
       </div>
@@ -62,13 +40,13 @@ export const headToHeadBaseColumns: ColumnDef<
   {
     accessorKey: "losses",
     header: ({ column }) => (
-      <SortableColumnHeader column={column}>
+      <SortableColumnHeader column={column} align="end">
         {i18n.t("battlePanel.filters.results.lost")}
       </SortableColumnHeader>
     ),
     cell: ({ row }) => (
-      <div className="text-center">
-        <span className={cn("font-medium", BATTLE_TEXT_COLORS.result.lost)}>
+      <div className="text-right tabular-nums">
+        <span className="text-destructive font-medium">
           {row.original.losses}
         </span>
       </div>
@@ -77,32 +55,27 @@ export const headToHeadBaseColumns: ColumnDef<
   {
     accessorKey: "totalBattles",
     header: ({ column }) => (
-      <SortableColumnHeader column={column}>
+      <SortableColumnHeader column={column} align="end">
         {i18n.t("battlePanel.statistics.columns.total")}
       </SortableColumnHeader>
     ),
     cell: ({ row }) => (
-      <div className="text-center font-medium">{row.original.totalBattles}</div>
+      <div className="text-right tabular-nums font-medium">
+        {row.original.totalBattles}
+      </div>
     ),
   },
   {
     accessorKey: "winRate",
     header: ({ column }) => (
-      <SortableColumnHeader column={column}>
+      <SortableColumnHeader column={column} align="end">
         {i18n.t("battlePanel.statistics.columns.winRate")}
       </SortableColumnHeader>
     ),
     cell: ({ row }) => (
-      <div className="text-center">
-        <span
-          className={cn(
-            "font-medium",
-            row.original.winRate >= 50
-              ? BATTLE_TEXT_COLORS.result.won
-              : BATTLE_TEXT_COLORS.result.lost,
-          )}
-        >
-          {row.original.winRate.toFixed(1)}%
+      <div className="text-right tabular-nums">
+        <span className="font-semibold">
+          {formatBattleMetric(row.original.winRate)}%
         </span>
       </div>
     ),
@@ -119,24 +92,7 @@ export const headToHeadLastBattleColumn: ColumnDef<
       {i18n.t("battlePanel.statistics.columns.lastBattle")}
     </SortableColumnHeader>
   ),
-  cell: ({ row }) => {
-    const exactTime = timestampToDate(row.original.lastBattleDate);
-
-    return (
-      <div className="flex min-w-0 justify-end">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <span className="max-w-full truncate text-xs font-medium text-muted-foreground">
-                {getRelativeTime(row.original.lastBattleDate)}
-              </span>
-            }
-          />
-          <TooltipContent>{exactTime}</TooltipContent>
-        </Tooltip>
-      </div>
-    );
-  },
+  cell: ({ row }) => <BattleLastResult record={row.original} />,
 };
 
 export const headToHeadColumns: ColumnDef<

@@ -43,6 +43,8 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
           <NpcTile npc={npc} />
         ) : (
           <span
+            data-slot="feed-npc"
+            data-npc-type={npc?.type ?? undefined}
             className={cn(
               "flex size-10 items-center justify-center rounded-lg",
               appearance.surface,

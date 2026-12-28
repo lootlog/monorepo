@@ -1,9 +1,9 @@
+import { CalendarClock } from "lucide-react";
 import { MemberIdentity } from "@/components/common/member-identity";
-import { MetaItem } from "@/components/common/meta-item";
+import { WORKSPACE_LIST_META_CLASS } from "@lootlog/ui/lib/list-tile";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
 import { cn } from "cn";
-import { CalendarClock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 type ReservationAuthor = NonNullable<
@@ -13,6 +13,10 @@ type ReservationAuthor = NonNullable<
 const authorIdentity = (author: ReservationAuthor) => ({
   member: author.userId ? { userId: author.userId } : undefined,
   fallback: { name: author.displayName, avatarUrl: author.avatarUrl },
+  display: "name" as const,
+  className: "relative z-[2]",
+  nameClassName:
+    "text-xs leading-5 font-normal whitespace-normal wrap-anywhere",
 });
 
 const formatTime = (timestamp: string) => timestampToDate(timestamp, "time");
@@ -38,46 +42,38 @@ export function ReservationCardStatus({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-5 tabular-nums">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "size-2 shrink-0 rounded-full",
-            currentReservation ? "bg-signal-alert" : "bg-signal-ready",
-          )}
-        />
-        <span className="font-medium">{statusTitle}</span>
-        {currentReservation && (
-          <MemberIdentity
-            {...authorIdentity(currentReservation.author)}
-            display="name"
-            className="relative z-[2]"
-            nameClassName="leading-tight font-normal text-muted-foreground"
+    <div className={cn("contents tabular-nums", WORKSPACE_LIST_META_CLASS)}>
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 pl-5">
+        <span className="-ml-5 inline-flex items-center gap-1.5 font-medium text-foreground">
+          <span
+            aria-hidden
+            className={cn(
+              "mx-1 size-1.5 shrink-0 rounded-full",
+              currentReservation ? "bg-signal-alert" : "bg-signal-ready",
+            )}
           />
+          {statusTitle}
+        </span>
+        {currentReservation && (
+          <MemberIdentity {...authorIdentity(currentReservation.author)} />
         )}
       </p>
       {nextReservation && (
-        <MetaItem
-          icon={CalendarClock}
-          label={t("reservations.card.next")}
-          className="min-w-0 pl-0.5"
-        >
-          <span className="flex min-w-0 flex-wrap items-center gap-x-1 whitespace-normal">
-            <MemberIdentity
-              {...authorIdentity(nextReservation.author)}
-              display="name"
-              className="relative z-[2]"
-              nameClassName="text-xs leading-tight font-normal"
-            />
-            <span className="tabular-nums">
-              {timestampToDate(
-                nextReservation.startsAt,
-                "weekdayDayMonthShortTime",
-              )}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 pl-5">
+          <span className="-ml-5 inline-flex items-center gap-1.5">
+            <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+            <span className="lg:max-xl:sr-only">
+              {t("reservations.card.next")}
             </span>
+            <time
+              className="whitespace-nowrap"
+              dateTime={nextReservation.startsAt}
+            >
+              {timestampToDate(nextReservation.startsAt, "dayMonthTime")}
+            </time>
           </span>
-        </MetaItem>
+          <MemberIdentity {...authorIdentity(nextReservation.author)} />
+        </p>
       )}
     </div>
   );

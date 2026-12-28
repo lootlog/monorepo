@@ -1,8 +1,4 @@
-export type MemberDiscordSyncTone =
-  | "success"
-  | "warning"
-  | "danger"
-  | "neutral";
+type MemberDiscordSyncTone = "success" | "warning" | "danger" | "neutral";
 
 type MemberDiscordSyncCopyKey =
   | "success"

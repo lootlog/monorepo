@@ -3,7 +3,8 @@ import { AppErrorBoundary } from "@/components/router/app-error-boundary";
 import { CreateButton } from "@/components/common/create-button";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { InlineEmptyState } from "@/components/common/inline-empty-state";
+import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { ROUTES } from "@/config/routes";
 import { useUserThemes } from "@/hooks/api/user/use-user-themes";
@@ -26,7 +27,6 @@ import { Link, useSearch } from "@tanstack/react-router";
 import { cn } from "cn";
 import {
   Download,
-  Palette,
   Pencil,
   Share2,
   SlidersHorizontal,
@@ -37,6 +37,7 @@ import { useTranslation } from "react-i18next";
 import { DeleteThemeDialog } from "./delete-theme-dialog";
 import { ImportThemeDialog } from "./import-theme-dialog";
 import { ShareThemeDialog } from "./share-theme-dialog";
+import { themeCountLabel } from "./theme-count-label";
 import { ThemeRow } from "./theme-row";
 import { ThemeRowSkeleton } from "./theme-row-skeleton";
 import { useCreateTheme } from "./use-create-theme";
@@ -47,7 +48,15 @@ const GardenSection = lazy(() => import("./garden-section"));
 export const AppearanceSettings: FC = () => {
   const { t } = useTranslation();
   const { selection, setTheme, interactiveTheme } = useTheme();
-  const { data: userThemes, isPending } = useUserThemes();
+
+  const {
+    data: userThemes,
+    isPending,
+    isError,
+    isFetching,
+    refetch,
+  } = useUserThemes();
+
   const { data: limits } = useUserLimits();
   const { create, isPending: isCreating } = useCreateTheme();
 
@@ -73,7 +82,9 @@ export const AppearanceSettings: FC = () => {
   const themeCount = userThemes?.length ?? 0;
 
   const canCreate =
-    !isPending && limits !== undefined && themeCount < limits.customThemes;
+    userThemes !== undefined &&
+    limits !== undefined &&
+    themeCount < limits.customThemes;
 
   const createLabel = t("settings.appearance.customSection.create");
   const importLabel = t("settings.appearance.import.action");
@@ -106,7 +117,7 @@ export const AppearanceSettings: FC = () => {
       <BandSection
         id="appearance-custom-themes"
         title={t("settings.appearance.customSection.title")}
-        count={limits ? `${themeCount}/${limits.customThemes}` : undefined}
+        count={themeCountLabel(userThemes?.length, limits?.customThemes)}
         tiled
         trailing={
           <span className="flex items-center gap-1.5">
@@ -137,6 +148,12 @@ export const AppearanceSettings: FC = () => {
           <ul className={SETTINGS_GRID} aria-hidden>
             <ThemeRowSkeleton action />
           </ul>
+        ) : isError && !userThemes ? (
+          <QueryErrorNotice
+            message={t("settings.appearance.customSection.loadError")}
+            isRetrying={isFetching}
+            onRetry={() => void refetch()}
+          />
         ) : themeCount > 0 ? (
           <ul className={SETTINGS_GRID}>
             {userThemes?.map((userTheme) => (
@@ -213,12 +230,9 @@ export const AppearanceSettings: FC = () => {
             ))}
           </ul>
         ) : (
-          <EmptyState
-            compact
-            scene="default"
-            icon={Palette}
-            title={t("settings.appearance.customSection.empty")}
-          />
+          <InlineEmptyState>
+            {t("settings.appearance.customSection.empty")}
+          </InlineEmptyState>
         )}
       </BandSection>
 

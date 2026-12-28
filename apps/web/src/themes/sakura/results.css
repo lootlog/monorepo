@@ -1,4 +1,14 @@
 :root[data-theme="sakura"] {
+  [data-activity-event="DISCONNECT_EVENT"] {
+    color: var(--sakura-lantern);
+  }
+
+  --kill-peak: var(--sakura-lantern);
+
+  [data-slot="kill-peak"] {
+    color: var(--kill-peak);
+  }
+
   --sakura-drift: url("./drifting-petals.svg");
   [data-slot="results-pagination"]::before {
     content: "";
@@ -59,18 +69,23 @@
       color: var(--accent-foreground);
       box-shadow: inset 0 -1px var(--popup-rim);
       &[aria-sort]:not([aria-sort="none"]) {
-        background-image:
-          url("./ink-rule.svg"),
-          radial-gradient(
-            ellipse at bottom,
-            var(--sakura-petal-light),
-            transparent 80%
-          );
-        background-position: center bottom;
-        background-size:
-          min(96%, 10rem) 0.5rem,
-          100% 100%;
-        background-repeat: no-repeat;
+        &:not(.sticky) {
+          position: relative;
+        }
+        background-image: radial-gradient(
+          ellipse at bottom,
+          var(--sakura-petal-light),
+          transparent 80%
+        );
+        &::after {
+          content: "";
+          position: absolute;
+          inset: auto 0 -2px;
+          height: 8px;
+          pointer-events: none;
+          background: url("./ink-rule.svg") center / min(96%, 10rem) 100%
+            no-repeat;
+        }
         color: var(--foreground);
         button > svg {
           color: var(--sakura-lantern);
@@ -162,5 +177,49 @@
     [data-slot="table-head"][aria-sort]:not([aria-sort="none"]) button > svg {
       animation: sakura-open 280ms ease-out;
     }
+  }
+}
+
+:root[data-theme="sakura"] [data-slot="guild-doc-content"] {
+  :is(h1, h2) {
+    color: color-mix(in oklch, var(--foreground) 76%, var(--primary));
+  }
+
+  th,
+  blockquote {
+    background-color: color-mix(in oklch, var(--primary) 8%, var(--background));
+  }
+
+  li::marker {
+    color: var(--primary);
+  }
+}
+
+:root[data-theme="sakura"] {
+  [data-slot="workspace-tile-icon"]:has([data-slot="settings-icon"]),
+  [data-slot="workspace-tile-icon"]:has([data-slot="notification-trigger"]),
+  [data-slot="workspace-tile-icon"]:has(~ div [data-slot="event-metrics"]) {
+    color: var(--sakura-lantern);
+    background:
+      linear-gradient(to bottom, var(--muted) 30%, transparent),
+      url("./control-waves.svg") center bottom / auto 60% no-repeat,
+      var(--muted);
+  }
+}
+
+:root[data-theme="sakura"]
+  [data-slot="garden-selection"]
+  [aria-pressed="true"] {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: min(25%, 9rem);
+    height: 1.25rem;
+    pointer-events: none;
+    opacity: 0.32;
+    background: url("./control-waves.svg") bottom right / auto 100% no-repeat;
   }
 }

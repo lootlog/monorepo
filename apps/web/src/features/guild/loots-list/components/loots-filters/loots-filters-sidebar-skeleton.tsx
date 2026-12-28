@@ -11,20 +11,20 @@ export const LootsFiltersSidebarSkeleton = () => (
     <div className="flex min-h-(--filter-bar-min-height) shrink-0 border-b border-sidebar-border items-center gap-2 pr-2 pl-4">
       <Skeleton className="h-3 w-28" />
       <Skeleton className="ml-auto size-8 rounded-lg" />
+      <Skeleton className="size-8 rounded-lg" />
     </div>
     <div className="flex flex-wrap gap-1.5 px-4 py-3">
       <Skeleton className="h-8 w-24 rounded-lg" />
       <Skeleton className="h-8 w-16 rounded-lg" />
       <Skeleton className="h-8 w-16 rounded-lg" />
-      <Skeleton className="h-8 w-full rounded-lg" />
     </div>
 
     {PILL_WIDTHS.map((pills, sectionIndex) => (
       <div key={sectionIndex} className="border-t border-sidebar-border">
-        <div className="flex h-9 items-center gap-2 pr-2 pl-4">
+        <div className="flex h-10 items-center gap-2 pr-2 pl-4">
           <Skeleton className="h-4 w-24" />
         </div>
-        <div className="space-y-2.5 px-4 pt-1 pb-3">
+        <div className="space-y-3 px-4 pb-4">
           <Skeleton className="h-9 w-full rounded-lg" />
           {pills.length > 0 && (
             <div className="space-y-2">

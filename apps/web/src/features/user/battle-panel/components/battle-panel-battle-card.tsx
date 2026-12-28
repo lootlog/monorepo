@@ -1,3 +1,4 @@
+import { BattleMatchup } from "./battle-matchup";
 import { getBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import {
   LIST_TILE_INSET_CLASS,
@@ -73,29 +74,23 @@ export const BattlePanelBattleCard = ({
         aria-label={t("battlePanel.list.openBattle")}
         className="absolute inset-0 focus-ring-inset"
       />
-      <div className="mt-2 grid min-w-0 grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">
-            {t("battlePanel.list.columns.yourTeam")}
-          </p>
+      <BattleMatchup
+        team={
           <BattlePanelTeamSummary
             team={leftTeam}
             opponent={duel?.right}
             userWarrior={userWarrior}
             maxVisibleWarriors={5}
           />
-        </div>
-        <div className="min-w-0">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">
-            {t("battlePanel.list.columns.opponents")}
-          </p>
+        }
+        opponents={
           <BattlePanelTeamSummary
             team={rightTeam}
             opponent={duel?.left}
             maxVisibleWarriors={5}
           />
-        </div>
-      </div>
+        }
+      />
     </article>
   );
 };

@@ -56,7 +56,6 @@ export const makeUserPremium = (database: typeof ApiDatabase.Service) => ({
 
         const state = {
           premium: change.granted,
-          interactiveThemeActive: false,
           updatedAt,
         };
 

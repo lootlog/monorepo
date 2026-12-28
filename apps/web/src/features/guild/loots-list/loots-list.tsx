@@ -1,7 +1,4 @@
-import {
-  LOOT_FILTER_CATEGORY_CLASS,
-  lootFilterPanelWidth,
-} from "./components/loots-filters/loot-filter-sections";
+import { lootFilterPanelWidth } from "./components/loots-filters/loot-filter-sections";
 import { LootsList } from "@/features/guild/loots-list/components/loots-list/loots-list";
 import { LootsFiltersSidebar } from "@/features/guild/loots-list/components/loots-filters/loots-filters-sidebar";
 import { LootFiltersRail } from "@/features/guild/loots-list/components/loots-filters/loot-filters-rail";
@@ -81,9 +78,6 @@ export const LootsListPage: React.FC = () => {
           activeFilterCount={filtersState.totalActiveFilterCount}
           onClear={filtersState.clearFilters}
         >
-          <h3 className={cn(LOOT_FILTER_CATEGORY_CLASS, "px-4 pt-3")}>
-            {t("loots.filtersPanel.quickFilters.title")}
-          </h3>
           <LootFilterFields state={filtersState} />
         </FiltersOverlay>
       )}

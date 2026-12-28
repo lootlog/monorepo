@@ -12,7 +12,7 @@ import { StatsFilterActions } from "./stats-filter-actions";
 
 type StatsResultsSurfaceProps = Pick<
   ComponentProps<typeof ResultsSurface>,
-  "children" | "footer" | "scrollResetKey"
+  "children" | "toolbarMeta" | "footer" | "scrollResetKey"
 > & {
   filters: KillStatsFiltersProps;
   search: string;

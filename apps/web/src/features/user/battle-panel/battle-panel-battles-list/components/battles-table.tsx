@@ -264,7 +264,7 @@ export const BattlesTable = ({
                 }}
                 getCellClassName={(cell) =>
                   cn(
-                    "whitespace-nowrap align-middle",
+                    "whitespace-nowrap align-middle py-1.5",
                     BATTLE_TABLE_LINK_COLUMN_IDS.has(cell.column.id) &&
                       "relative",
                     getBattleTableColumnClassName(cell.column.id),

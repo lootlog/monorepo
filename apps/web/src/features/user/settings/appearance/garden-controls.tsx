@@ -75,7 +75,11 @@ export const GardenControls = ({
             if (value !== null) onChange({ ...settings, [key]: value });
           }}
         >
-          <SelectTrigger aria-label={row(key).label} size="sm" className="w-40">
+          <SelectTrigger
+            aria-label={row(key).label}
+            size="sm"
+            className="w-36 sm:w-40"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -129,7 +133,7 @@ export const GardenControls = ({
             {...row(key)}
             labelId={`${labelId}-${key}`}
           >
-            <span className="flex w-40 items-center gap-3">
+            <span className="flex w-36 sm:w-40 items-center gap-3">
               <Slider
                 aria-labelledby={`${labelId}-${key}`}
                 disabled={
@@ -145,7 +149,7 @@ export const GardenControls = ({
                     onChange({ ...settings, [key]: next });
                 }}
               />
-              <span className="w-12 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+              <span className="w-10 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {settings[key]}%
               </span>
             </span>

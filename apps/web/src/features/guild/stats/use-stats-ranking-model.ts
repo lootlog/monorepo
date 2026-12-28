@@ -1,5 +1,5 @@
-import { filterRankedMembers } from "./utils/filter-ranked-members";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { rankMembers } from "./utils/filter-ranked-members";
+import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
@@ -18,9 +18,9 @@ export const useStatsRankingModel = () => {
     from: "/_authenticated/$guildId/stats/ranking",
   });
 
-  const navigate = useNavigate();
-
   const {
+    rankingSort,
+    setRankingSort,
     settings,
     searchDraft,
     hasActiveFilters,
@@ -38,19 +38,11 @@ export const useStatsRankingModel = () => {
   const query = useGetGuildKillStats({ guildId }, killStatsParams, {
     query: {
       enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
   });
 
   const memberRanking = query.data?.memberRanking ?? [];
-
-  const filteredRanking = filterRankedMembers(memberRanking, settings.search);
-
-  const total = filteredRanking.length;
-
-  const { cursor, hasNext, hasPrev, handleNextPage, handlePreviousPage } =
-    getOffsetPagination(pageIndex, total, ITEMS_PER_PAGE, setPageIndex);
-
-  const paginatedData = filteredRanking.slice(cursor, cursor + ITEMS_PER_PAGE);
 
   const activeNpcTypes = NPC_TYPES_STRONGEST_FIRST.filter((type) =>
     memberRanking.some(
@@ -58,15 +50,18 @@ export const useStatsRankingModel = () => {
     ),
   );
 
-  const handleRowClick = (memberId: number) => {
-    navigate({
-      to: "/$guildId/stats/members/$memberId",
-      params: {
-        guildId,
-        memberId: memberId.toString(),
-      },
-    });
-  };
+  const field =
+    activeNpcTypes.find((type) => type === rankingSort.field) ?? "total";
+
+  const sort = { field, asc: rankingSort.asc } as const;
+  const filteredRanking = rankMembers(memberRanking, settings.search, sort);
+
+  const total = filteredRanking.length;
+
+  const { cursor, hasNext, hasPrev, handleNextPage, handlePreviousPage } =
+    getOffsetPagination(pageIndex, total, ITEMS_PER_PAGE, setPageIndex);
+
+  const paginatedData = filteredRanking.slice(cursor, cursor + ITEMS_PER_PAGE);
 
   return {
     t,
@@ -81,8 +76,9 @@ export const useStatsRankingModel = () => {
     paginatedData,
     hasActiveFilters,
     cursor,
-    handleRowClick,
     activeNpcTypes,
+    sort,
+    setRankingSort,
     guildId,
     total,
     hasPrev,

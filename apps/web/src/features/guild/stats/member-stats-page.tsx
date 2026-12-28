@@ -1,39 +1,20 @@
-import { npcTileData } from "@/components/tiles/npc-tile-data";
+import { StatsRankingList } from "./components/stats-ranking-list";
 import { StatsResultsSurface } from "./components/stats-results-surface";
-import { formatLevel } from "@lootlog/domain/profession";
 import { DetailNotFound } from "@/components/common/detail-not-found";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
-import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import type { MemberKillsResponseDto } from "@lootlog/client/main";
-import { TextLink } from "@lootlog/ui/components/text-link";
-import { Link } from "@tanstack/react-router";
-import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { UserX } from "lucide-react";
-import { cn } from "cn";
 import { formatNumber } from "@lootlog/domain/locale";
 import { ROUTES } from "@/config/routes";
-import {
-  LIST_TILE_HOVER_CLASS,
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_RULE_CLASS,
-} from "@lootlog/ui/lib/list-tile";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import {
   NPC_TYPES_STRONGEST_FIRST,
   TRACKABLE_NPC_TYPES,
 } from "@lootlog/domain/npc-type";
-import { StatsCountCell } from "@/components/common/stats-count-cell";
 import { StatsDetailMeta } from "./components/stats-detail-meta";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
-import { StatsNpcCell } from "@/components/common/stats-npc-cell";
-import { RankBadge } from "@/components/common/rank-badge";
-import {
-  STATS_TABLE_COUNT_COLUMN_ID,
-  STATS_TABLE_POSITION_COLUMN_ID,
-  StatsTable,
-} from "@/components/common/stats-table";
 import { StatsTableResults } from "./components/stats-table-results";
 import { DetailPage } from "@/components/common/detail-page";
 import { StatsDetailPageSkeleton } from "./stats-detail-page-skeleton";
@@ -74,42 +55,6 @@ export const MemberStatsPage = () => {
   const { npcs, total, hasNext, totalParticipations } =
     getMemberStatsResponseView(data);
 
-  const columns: ColumnDef<typeof coreTableFeatures, (typeof npcs)[number]>[] =
-    [
-      {
-        id: STATS_TABLE_POSITION_COLUMN_ID,
-        header: () => t("kills.memberRanking.position"),
-        cell: ({ row }) => <RankBadge rank={firstRank + row.index + 1} />,
-      },
-      {
-        id: "npc",
-        header: () => t("kills.memberStats.npc"),
-        cell: ({ row: { original: npc } }) => (
-          <StatsNpcCell
-            npc={npcTileData(npc)}
-            name={
-              <TextLink
-                render=<Link
-                  to="/$guildId/stats/npcs/$npcId"
-                  params={{ guildId, npcId: String(npc.npcId) }}
-                />
-              >
-                {npc.npcName}
-              </TextLink>
-            }
-            subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })}`}
-          />
-        ),
-      },
-      {
-        id: STATS_TABLE_COUNT_COLUMN_ID,
-        header: () => t("kills.memberStats.killCount"),
-        cell: ({ row: { original: npc } }) => (
-          <StatsCountCell value={npc.totalKills} emphasized />
-        ),
-      },
-    ];
-
   const filterProps: KillStatsFiltersProps = {
     period: settings.period,
     onPeriodChange: handlePeriodChange,
@@ -125,13 +70,6 @@ export const MemberStatsPage = () => {
       onValueChange: handleNpcTypeChange,
     },
   };
-
-  const table = useTable({
-    features: coreTableFeatures,
-    data: npcs,
-    columns,
-    getRowId: (npc) => String(npc.npcId),
-  });
 
   if (!member) {
     if (isLoading) {
@@ -229,42 +167,14 @@ export const MemberStatsPage = () => {
                   }
               : undefined
           }
-          tiles={
-            <ul>
-              {npcs.map((npc, index) => (
-                <li
-                  key={npc.npcId}
-                  data-list-tile
-                  className={LIST_TILE_RULE_CLASS}
-                >
-                  <Link
-                    to="/$guildId/stats/npcs/$npcId"
-                    params={{ guildId, npcId: String(npc.npcId) }}
-                    className={cn(
-                      "flex min-w-0 items-center gap-3 py-3 focus-ring-inset",
-                      LIST_TILE_HOVER_CLASS,
-                      LIST_TILE_INSET_CLASS,
-                    )}
-                  >
-                    <RankBadge rank={firstRank + index + 1} />
-                    <span className="min-w-0 flex-1">
-                      <StatsNpcCell
-                        passive
-                        npc={npcTileData(npc)}
-                        name={npc.npcName}
-                        subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })}`}
-                      />
-                    </span>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums">
-                      {formatNumber(npc.totalKills)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          }
         >
-          <StatsTable table={table} className="border-b" />
+          <StatsRankingList
+            guildId={guildId}
+            settings={settings}
+            kind="monsters"
+            entries={npcs}
+            offset={firstRank}
+          />
         </StatsTableResults>
       </StatsResultsSurface>
     </DetailPage>

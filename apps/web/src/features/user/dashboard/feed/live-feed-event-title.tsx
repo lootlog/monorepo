@@ -1,4 +1,6 @@
 import { formatLevel } from "@lootlog/domain/profession";
+import { WORKSPACE_LIST_TITLE_CLASS } from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
 import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -33,7 +35,7 @@ export function LiveFeedEventTitle({ loot, kill, npc }: Props) {
   return (
     <TextLink
       data-slot="loot-npc-name"
-      className="min-w-0 truncate text-sm font-semibold text-foreground"
+      className={cn("min-w-0 text-foreground", WORKSPACE_LIST_TITLE_CLASS)}
       aria-label={t(loot ? "statistics.feedLootOf" : "statistics.feedKill", {
         name,
       })}
@@ -41,9 +43,12 @@ export function LiveFeedEventTitle({ loot, kill, npc }: Props) {
     >
       {name}
       {npc?.lvl !== null && npc?.lvl !== undefined && (
-        <span className="ml-1 font-medium text-muted-foreground">
-          ({formatLevel(npc.lvl, npc.prof)})
-        </span>
+        <>
+          {" "}
+          <span className="whitespace-nowrap text-xs font-medium tabular-nums text-muted-foreground">
+            {formatLevel(npc.lvl, npc.prof)}
+          </span>
+        </>
       )}
     </TextLink>
   );
