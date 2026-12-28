@@ -6,8 +6,7 @@ import {
   expect,
   it,
 } from "bun:test";
-import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { Effect, Schema } from "effect";
+import { Schema } from "effect";
 import {
   HeroRunResponse,
   type StartHeroRunRequest,
@@ -15,93 +14,28 @@ import {
   type VisitHeroRunMapRequest,
 } from "#src/contracts/hero-runs/schemas";
 import {
-  memberTable,
-  memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
-import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
-import { worldMapTable } from "#src/database/drizzle/world-map.schema";
-import {
-  authorizedGuildId,
-  caller,
-  makeHttpBoundaryFixture,
-  world,
-} from "./http-boundary-fixtures.js";
+  createHeroSearchFixture,
+  heroName,
+  character,
+  partner,
+  mapIds,
+} from "./hero-search-fixtures.js";
+import { authorizedGuildId, caller, world } from "./http-boundary-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
-let database: ApiDatabaseValue;
-
-const fixture = makeHttpBoundaryFixture();
+const fixture = createHeroSearchFixture();
 
 const { request, publishedMessages } = fixture;
 
 const path = `/guilds/${authorizedGuildId}/hero-runs`;
 
-const heroName = "Mietek Żul";
-
-const character = { accountId: "1", characterId: "2" };
-
-const partner = {
-  "x-auth-user-id": "partner",
-  "x-auth-discord-id": "discord-partner",
-};
-
-const mapIds = Array.from({ length: 32 }, (_, i) => i + 1);
-
 beforeAll(async () => {
   setSystemTime(fixedNow);
-  ({ database } = await fixture.connect());
-  await fixture.databaseRuntime.runPromise(
-    Effect.gen(function* () {
-      yield* database.insert(worldMapTable).values(
-        mapIds.map((mapId) => ({
-          mapId,
-          data: {
-            mapId,
-            name: `Mapa ${mapId}`,
-            file: "map.png",
-            width: 32,
-            height: 32,
-            gateways: [],
-            spawns: [
-              { name: heroName, lvl: 25, kind: "HERO" as const, pos: [[1, 1]] },
-            ],
-          },
-        })),
-      );
-      yield* database.insert(userCharactersLootlogSettingsTable).values({
-        ...character,
-        userId: caller.discordId,
-        catchingGuildIds: [authorizedGuildId],
-        updatedAt: fixedNow,
-      });
-    }),
-  );
+  await fixture.connect();
 });
 
-beforeEach(async () => {
-  await fixture.reset();
-  await fixture.databaseRuntime.runPromise(
-    Effect.gen(function* () {
-      const [member] = yield* database
-        .insert(memberTable)
-        .values({
-          userId: partner["x-auth-discord-id"],
-          globalUserId: partner["x-auth-user-id"],
-          guildId: authorizedGuildId,
-          name: "Partner",
-          lastDiscordSyncAt: fixedNow,
-          updatedAt: fixedNow,
-        })
-        .returning();
-
-      if (!member) throw new Error("Missing partner");
-      yield* database
-        .insert(memberToRoleTable)
-        .values({ A: member.id, B: "timer-maintainer" });
-    }),
-  );
-});
+beforeEach(fixture.reset);
 
 afterAll(async () => {
   setSystemTime();

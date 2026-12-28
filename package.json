@@ -91,6 +91,7 @@
     "knip:fix": "POSTGRESQL_CONNECTION_URI=postgresql://knip:knip@127.0.0.1:1/knip knip --fix",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "test:hero-search": "bun --conditions=development test ./e2e/hero-search.e2e.test.ts",
     "test:permissions": "bun check -p apps/gateway/tsconfig.permissions.json && bun --conditions=development test apps/gateway/test/permission-revocation.test.ts",
     "openapi:generate": "turbo run openapi:generate --filter=@lootlog/api --filter=@lootlog/search --filter=@lootlog/catalog --filter=@lootlog/activity --filter=@lootlog/battlelog --filter=@lootlog/auth --filter=@lootlog/gateway --filter=@lootlog/discord-bot",
     "client:check": "turbo run client:check --filter=@lootlog/client --filter=@lootlog/sdk",
