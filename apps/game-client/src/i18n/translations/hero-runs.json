@@ -1,55 +1,57 @@
 {
   "window": {
-    "title": "Bieganie"
+    "title": "Poszukiwania"
   },
   "actions": {
     "showSpots": "Pokazuj na mapie miejsca do sprawdzenia",
     "pickHeroes": "Wybierz herosów",
-    "start": "Biegnę",
+    "start": "Szukam",
     "join": "Dołącz",
-    "finish": "Zakończ",
-    "checkMap": "Oznacz jako sprawdzoną: {{map}}"
+    "finish": "Przestań szukać",
+    "checkMap": "Oznacz mapę „{{map}}” jako sprawdzoną"
   },
   "status": {
-    "none": "nikt jeszcze nie biegł",
-    "running_one": "{{names}} biegnie · {{checked}}/{{total}} map",
-    "running_few": "{{names}} biegną · {{checked}}/{{total}} map",
-    "running_many": "{{names}} biegną · {{checked}}/{{total}} map",
-    "running_other": "{{names}} biegną · {{checked}}/{{total}} map",
-    "empty": "pusto · {{ago}} · {{names}}",
-    "interrupted": "przerwane {{checked}}/{{total}} map · {{ago}} · {{names}}",
-    "found": "znaleziony · {{ago}} · {{names}}",
-    "stale": "ostatni bieg {{ago}}"
+    "none": "Nikt nie szuka",
+    "running_one": "{{names}} szuka · mapy {{checked}}/{{total}}",
+    "running_few": "{{names}} szukają · mapy {{checked}}/{{total}}",
+    "running_many": "{{names}} szukają · mapy {{checked}}/{{total}}",
+    "running_other": "{{names}} szukają · mapy {{checked}}/{{total}}",
+    "empty": "Nie znaleziono · {{ago}} · {{names}}",
+    "interrupted": "Przerwano · mapy {{checked}}/{{total}} · {{ago}} · {{names}}",
+    "found": "Znaleziono · {{ago}} · {{names}}",
+    "stale": "Ostatnie poszukiwania · {{ago}}"
   },
   "timer": {
-    "waiting": "Do początku okna respu",
-    "open": "Do końca okna respu"
+    "waiting": "Czas do najwcześniejszego respu",
+    "open": "Czas do najpóźniejszego respu"
   },
   "sighted": "Wykrywacz: {{map}}",
-  "nextMap": "Następna: {{map}}",
-  "checkHere": "Sprawdź: {{map}}",
-  "spots": "miejsca {{seen}}/{{total}}",
-  "mapsAfterStart": "Listę map zobaczysz po rozpoczęciu biegu.",
+  "nextMap": "Następna mapa: {{map}}",
+  "nextVia": "{{map}} przez {{via}}",
+  "unknownRoute": "Brak znanej trasy do pozostałych map.",
+  "checkHere": "Sprawdź tę mapę: {{map}}",
+  "spots": "Miejsca {{seen}}/{{total}}",
+  "mapsAfterStart": "Lista map pojawi się po rozpoczęciu poszukiwań.",
   "map": {
     "checked": "Sprawdzona",
     "unchecked": "Do sprawdzenia"
   },
   "picker": {
-    "title": "Herosi w okienku",
-    "search": "Szukaj herosa",
-    "empty": "Nie znaleziono herosa.",
+    "title": "Wybierz herosów",
+    "search": "Szukaj herosa…",
+    "empty": "Nie ma herosa o tej nazwie.",
     "done": "Gotowe"
   },
   "emptyState": {
-    "title": "Wybierz herosów, za którymi biegasz",
-    "description": "Zobaczysz ich timery oraz to, kto teraz biegnie i kiedy ostatnio było pusto."
+    "title": "Których herosów szukasz?",
+    "description": "Wybierz herosów, żeby zobaczyć ich timery i sprawdzić, kto już ich szuka."
   },
   "states": {
-    "loading": "Ładowanie biegów",
-    "loadError": "Nie udało się załadować biegów"
+    "loading": "Wczytywanie poszukiwań",
+    "loadError": "Nie udało się wczytać poszukiwań."
   },
   "messages": {
-    "failed": "Nie udało się zapisać biegu. Spróbuj ponownie.",
-    "mapsUnknown": "Lootlog nie zna jeszcze map tego herosa."
+    "failed": "Nie udało się zapisać zmian. Spróbuj ponownie.",
+    "mapsUnknown": "Brakuje informacji o mapach tego herosa."
   }
 }

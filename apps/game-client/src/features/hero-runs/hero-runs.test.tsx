@@ -52,6 +52,24 @@ async function openRuns(
         const request = new Request(input, init);
         const { pathname } = new URL(request.url);
 
+        if (pathname === "/maps/atlas")
+          return Response.json([
+            {
+              mapId: 42,
+              name: "Ithan",
+              width: 64,
+              height: 64,
+              gateways: [{ id: 44, x: 1, y: 1 }],
+            },
+            {
+              mapId: 44,
+              name: "Las",
+              width: 64,
+              height: 64,
+              gateways: [{ id: 43, x: 1, y: 1 }],
+            },
+          ]);
+
         if (pathname === "/maps/world")
           return Response.json([
             {
@@ -119,7 +137,7 @@ async function openRuns(
 it("checks a map off only after every spawn spot was in sight, then reports the hero it meets", async () => {
   const test = await openRuns(createHeroRun());
 
-  expect(await screen.findByText("miejsca 1/2")).toBeVisible();
+  expect(await screen.findByText("Miejsca 1/2")).toBeVisible();
   expect(test.posted).toEqual([]);
 
   standAt(50, 50);
@@ -128,7 +146,9 @@ it("checks a map off only after every spawn spot was in sight, then reports the 
       { path: "/guilds/guild-1/hero-runs/1/visits", body: { mapId: 42 } },
     ]),
   );
-  expect(await screen.findByText("Następna: Torneg")).toBeVisible();
+  expect(
+    await screen.findByText("Następna mapa: Torneg przez Las"),
+  ).toBeVisible();
 
   act(() =>
     useNpcsStore.getState().applyNpcBatch({
@@ -184,7 +204,7 @@ it("shows who already runs a hero and joins that run without counting maps for a
     }),
   );
 
-  expect(await screen.findByText("smj biegnie · 0/2 map")).toBeVisible();
+  expect(await screen.findByText("smj szuka · mapy 0/2")).toBeVisible();
   standAt(50, 50);
   fireEvent.click(await screen.findByRole("button", { name: "Dołącz" }));
   await waitFor(() =>

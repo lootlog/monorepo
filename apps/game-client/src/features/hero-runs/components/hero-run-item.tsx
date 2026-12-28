@@ -7,7 +7,6 @@ import { getFixedT } from "@/i18n/translation";
 import type { useHeroRunRows } from "../hooks/use-hero-run-rows";
 import { useHeroRunActions } from "../hooks/use-hero-run-actions";
 import { HeroRunMaps } from "./hero-run-maps";
-import { HeroRunNextMap } from "./hero-run-next-map";
 import { HeroRunStatus } from "./hero-run-status";
 import { HeroRunTimer } from "./hero-run-timer";
 
@@ -96,11 +95,9 @@ export const HeroRunItem = ({
           <TruncatedText>{t("sighted", { map: sightedMap })}</TruncatedText>
         </span>
       ) : null}
-      {mine && run ? (
-        <HeroRunNextMap run={run} sightedMap={sightedMap} />
-      ) : null}
-      {expanded ? (
+      {mine || expanded ? (
         <HeroRunMaps
+          expanded={expanded}
           run={run}
           sightedMap={sightedMap}
           disabled={isPending}
