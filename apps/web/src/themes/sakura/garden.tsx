@@ -1,31 +1,33 @@
 import { gardenExposure, useGardenLight } from "./use-garden-light";
 import "./daylight.css";
 import type { SakuraSettings } from "@lootlog/schema/interactive-theme";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useEffectEvent, type ReactNode } from "react";
 import "./garden.css";
+import type { GuardianAction } from "./guardian";
 import { animateGarden, type GardenSlot } from "./motion";
 
 export default function Garden({
   settings,
   slot = "preview",
+  action = "auto",
+  children,
 }: {
   settings: SakuraSettings;
   slot?: GardenSlot;
+  action?: GuardianAction;
+  children?: ReactNode;
 }) {
   const light = useGardenLight(settings.timeOfDay);
+  const readAction = useEffectEvent(() => action);
+  const animated = settings.animated && settings.intensity > 0;
   const ref = useRef<HTMLDivElement>(null);
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Attach and release the decorative canvas and its visibility observers
   useEffect(() => {
     const surface = ref.current;
 
-    if (
-      surface &&
-      settings.animated &&
-      settings.intensity > 0 &&
-      (settings.opacity > 0 || slot === "preview")
-    )
-      return animateGarden(surface, settings, slot);
-  }, [settings, slot]);
+    if (surface && animated && (settings.opacity > 0 || slot === "preview"))
+      return animateGarden(surface, settings, slot, () => readAction());
+  }, [animated, settings, slot]);
   const { brightness, opacity } = gardenExposure(settings);
 
   if (opacity === 0 && slot !== "preview") return null;
@@ -43,16 +45,18 @@ export default function Garden({
 
   return (
     <div
-      aria-hidden="true"
+      aria-hidden={slot !== "navigation"}
       className={`garden-slot garden-${slot}`}
       data-light={light}
       data-view={settings.variant}
     >
       <div
+        aria-hidden="true"
         ref={ref}
         className="garden-art"
         style={{ opacity: Math.min(1, exposure[slot]) }}
       />
+      {animated && children}
     </div>
   );
 }

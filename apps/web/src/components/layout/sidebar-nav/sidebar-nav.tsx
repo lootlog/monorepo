@@ -157,9 +157,9 @@ export const SidebarNav = ({
               );
             })}
           </nav>
-          <ThemeScenery slot="navigation" />
         </div>
       </ScrollArea>
+      <ThemeScenery slot="navigation" />
       {footer ? (
         <div className="relative shrink-0 px-2 pt-1.5 pb-2">{footer}</div>
       ) : null}

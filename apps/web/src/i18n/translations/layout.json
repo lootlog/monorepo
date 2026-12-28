@@ -3,6 +3,14 @@
     "breadcrumbsAriaLabel": "Ścieżka nawigacji",
     "userAriaLabel": "Nawigacja konta",
     "guildAriaLabel": "Nawigacja Lootloga",
+    "fox": {
+      "label": "Co robi lisek?",
+      "auto": "Sam wybiera",
+      "look": "Rozgląda się",
+      "groom": "Czyści futerko",
+      "firefly": "Obserwuje świetlika",
+      "sleep": "Śpi"
+    },
     "dashboard": "Dashboard",
     "wrapped": "Lootlog Wrapped",
     "battlePanel": "Panel walk",

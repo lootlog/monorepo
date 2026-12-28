@@ -1,4 +1,4 @@
-import { type Guardian, paintGuardian } from "./guardian";
+import { type Guardian, type GuardianAction, paintGuardian } from "./guardian";
 import { paintValley } from "./valley";
 import { paintPond } from "./pond";
 import { paintRain } from "./rain";
@@ -8,7 +8,9 @@ import { windAt } from "./weather";
 
 export type Scene = {
   guardian?: Guardian;
-  rest?: number;
+  rest: number;
+  action: GuardianAction;
+  actionTime: number;
   time: number;
   idle: number;
   drift: number;
@@ -48,7 +50,7 @@ export function paintGarden(c: Brush, scene: Scene) {
   const { width, height } = c.canvas;
   const sidebar = slot === "navigation";
   const feed = slot === "feed";
-  const w = wide && !sidebar ? 1380 : 512;
+  const w = wide ? 1380 : 512;
   const h = (w * height) / width;
   const wind = windAt(t);
   const depth = settings.intensity / 100;
@@ -61,12 +63,6 @@ export function paintGarden(c: Brush, scene: Scene) {
   const breeze = wind.gust(0.4, 4.6);
 
   paintRain(c, w, h, scene, breeze);
-
-  if (sidebar && wide) {
-    sleepingFox(c, w, h, scene, wake);
-
-    return;
-  }
 
   lightGarden(c, w, h, scene);
 
@@ -302,13 +298,17 @@ function hangingLantern(c: Brush, w: number, h: number, t: number) {
 
 function watchPetal(
   c: Brush,
-  { time: t, settings, drift, rest = 0 }: Scene,
+  { time: t, settings, drift, rest, action, actionTime }: Scene,
   rare: boolean,
   guardian: Guardian,
 ) {
   const sleep = rest > 0.25;
-  const visit = (t % 47) / 9;
-  const friend = rare && visit < 1 && !sleep;
+  const visit = action === "firefly" ? (actionTime % 9) / 9 : (t % 47) / 9;
+
+  const friend =
+    (action === "firefly" || (action === "auto" && rare)) &&
+    visit < 1 &&
+    !sleep;
 
   if (friend) {
     const x = 355 + 105 * (2 * visit - 1) ** 2 + 15 * sin(t * 2);
@@ -319,7 +319,10 @@ function watchPetal(
   }
 
   const phase = (t % 16) / 7;
-  const follows = phase < 1 && !friend && !sleep && settings.petals > 0;
+
+  const follows =
+    action === "auto" && phase < 1 && !friend && !sleep && settings.petals > 0;
+
   const arc = sin(phase * PI);
 
   const tracking = friend
@@ -336,6 +339,8 @@ function watchPetal(
     tracking,
     windAt(t).gust(1.3, 4.7),
     settings.intensity / 100,
+    action,
+    actionTime,
   );
 
   if (follows) {
@@ -344,52 +349,5 @@ function watchPetal(
     c.fillStyle = "#ffadc5";
     petal(c, 342 + 62 * arc + sin(t * 2) * 16, 147 + phase * 670, t * 1.6, 10);
     c.restore();
-  }
-}
-
-function sleepingFox(
-  c: Brush,
-  w: number,
-  h: number,
-  scene: Scene,
-  wake: number,
-) {
-  const { time: t, drift, settings } = scene;
-  const breath = 0.5 + 0.5 * sin(t * 1.65);
-  glow(
-    c,
-    w * 0.15,
-    h * 0.536,
-    78,
-    "#ff9b48",
-    0.31 + 0.17 * sin(t * 2.7) + 0.13 * cos(t * 0.9),
-  );
-  glow(c, w * 0.63, h * 0.57, 98, "#ffdac1", 0.09 + 0.16 * breath, 0.44);
-  const x = w * (0.34 + 0.064 * sin(t * 0.68)) + drift * 5;
-  const y = h * (0.61 + 0.06 * cos(t * 0.96));
-  const power = (0.5 + 0.5 * sin(t * 1.75)) ** 2;
-  glow(c, x, y, 18, "#ffc066", power * 0.7);
-  glow(c, x, y, 5, "#fff9c1", power);
-
-  for (let i = 0; i < 12; i++) {
-    const flicker = sin(t * 1.7 + i * 14);
-    c.fillStyle = i % 2 ? "#ffca9255" : "#ffdfb38c";
-    c.fillRect(
-      46 + sin(i * 4) * 31 + i * 5 + 4 * flicker,
-      h * 0.85 + i * 3,
-      11 + 9 * flicker,
-      1.3,
-    );
-  }
-
-  const gust = windAt(t).gust(0.8, 5);
-
-  for (let i = 0; i < Math.ceil(settings.petals * 0.18); i++) {
-    const phase = (i * 0.618 + t / (8 + sin(i) * 2)) % 1;
-    const px = w * ((i * 0.273) % 1) + 18 * sin(t + i) + gust * 34;
-    c.globalAlpha =
-      (settings.intensity / 100) * Math.min(1, sin(phase * PI) * wake);
-    c.fillStyle = i % 2 ? "#ff98ba" : "#ffc1cd";
-    petal(c, px, h * (phase * 0.77 + 0.17), i + t, 4 + (i % 4));
   }
 }

@@ -327,7 +327,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+      description: Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
       summary: Get the features available to the user
   /users/@me/guilds:
     get:

@@ -2,7 +2,6 @@ import { gardenExposure, useGardenLight } from "./use-garden-light";
 import type { SakuraSettings } from "@lootlog/schema/interactive-theme";
 import { useLayoutEffect } from "react";
 import "./moonlight.css";
-import "./panorama.css";
 
 export const useGardenPalette = (settings: SakuraSettings | undefined) => {
   const light = useGardenLight(settings?.timeOfDay);

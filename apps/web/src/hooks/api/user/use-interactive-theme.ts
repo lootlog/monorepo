@@ -103,6 +103,7 @@ export const useInteractiveTheme = (
 
   return confirmed && userId
     ? {
+        userId,
         active: confirmed.active,
         settings: { ...DEFAULT_SAKURA_SETTINGS, ...confirmed.settings },
         isSaving: mutation.isPending,

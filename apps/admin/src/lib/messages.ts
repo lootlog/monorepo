@@ -179,13 +179,13 @@ export const featureText: Record<
     description:
       "Podsumowanie roku gracza i Lootloga razem z publicznymi linkami i kartą na Discorda.",
     whenEnabled:
-      "Widzą je wszyscy: wejście jest na dashboardzie i w statystykach Lootloga, a publiczne linki działają.",
+      "Każdy widzi własne Wrapped. Osoby z odczytem łupów widzą też podsumowanie Lootloga. Publiczne linki działają.",
     whenDisabled:
-      "Widzą je tylko administratorzy platformy. Pozostali nie mają wejścia, a publiczne linki nie działają.",
+      "Nikt nie ma dostępu do podsumowań. Publiczne linki nie działają.",
     enableConfirm:
-      "Wejście do Wrapped pojawi się wszystkim przy następnym otwarciu aplikacji, a udostępnione linki zaczną działać od razu.",
+      "Wejście do Wrapped pojawi się wszystkim po powrocie do karty lub ponownym otwarciu aplikacji, a udostępnione linki zaczną działać od razu.",
     disableConfirm:
-      "Wejście zniknie wszystkim poza administratorami, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
+      "Wejście zniknie wszystkim po powrocie do karty lub ponownym otwarciu aplikacji, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
   },
   wrappedTitles: {
     name: "Tytuły Wrapped w grze",
@@ -194,9 +194,9 @@ export const featureText: Record<
     whenEnabled:
       "Gracze mogą włączyć pokazywanie tytułu we Wrapped, a dodatek rysuje tytuły przy postaciach.",
     whenDisabled:
-      "Tytuły w grze widzą tylko administratorzy platformy. Przełącznik we Wrapped jest ukryty.",
+      "Nikt nie widzi tytułów w grze. Przełącznik we Wrapped jest ukryty.",
     enableConfirm:
-      "Tytuły pojawią się w grze w ciągu kilku minut u graczy, którzy je włączyli, a przełącznik stanie się widoczny we Wrapped.",
+      "Po odświeżeniu listy w grze pojawią się tytuły graczy, którzy je włączyli. Przełącznik będzie widoczny w dostępnym podsumowaniu.",
     disableConfirm:
       "Tytuły znikną z gry w ciągu kilku minut. Wybory graczy zostają zapisane i wrócą po włączeniu.",
   },
@@ -212,7 +212,7 @@ export const text = {
   navFeatures: "Funkcje",
   featuresHeading: "Funkcje",
   featuresDescription:
-    "Funkcje, które włączasz dla wszystkich dopiero w wybranym momencie. Wyłączoną funkcję widzą tylko administratorzy platformy.",
+    "Przełączniki dotyczą wszystkich, także administratorów platformy.",
   featureEnabled: "Włączona",
   featureDisabled: "Wyłączona",
   featureEnable: "Włącz",

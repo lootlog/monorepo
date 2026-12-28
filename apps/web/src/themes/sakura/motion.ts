@@ -1,4 +1,9 @@
-import { type Guardian, guardianCycle, loadGuardian } from "./guardian";
+import {
+  type Guardian,
+  type GuardianAction,
+  guardianCycle,
+  loadGuardian,
+} from "./guardian";
 import { headingPetals } from "./petals";
 import type { SakuraSettings } from "@lootlog/schema/interactive-theme";
 import { paintGarden } from "./paint";
@@ -123,6 +128,7 @@ export function animateGarden(
   surface: HTMLElement,
   settings: SakuraSettings,
   slot: GardenSlot,
+  readAction: () => GuardianAction,
 ) {
   const light =
     settings.quality === "eco" ||
@@ -140,6 +146,8 @@ export function animateGarden(
   let sprite: Guardian | undefined;
   let disposed = false;
   let rest = 0;
+  let action: GuardianAction = "auto";
+  let actionStart = 0;
 
   const updateGuardian = (time: number, idle: number) => {
     if (!requested) {
@@ -153,7 +161,20 @@ export function animateGarden(
     }
 
     if (sprite && !surface.dataset.guardian) surface.dataset.guardian = "ready";
-    const asleep = settings.rare && idle >= 120 && guardianCycle(time) > 70;
+    const next = readAction();
+
+    if (action !== next || time < actionStart) {
+      action = next;
+      actionStart = time;
+    }
+
+    const asleep =
+      action === "sleep" ||
+      (action === "auto" &&
+        settings.rare &&
+        idle >= 120 &&
+        guardianCycle(time) > 70);
+
     rest = asleep
       ? Math.min(1, rest + 1 / (2.55 * hz))
       : Math.max(0, rest - 1 / (1.7 * hz));
@@ -199,7 +220,7 @@ export function animateGarden(
 
     if (!ctx) return;
 
-    if (slot === "navigation" && !wide) updateGuardian(time, idle);
+    if (slot === "navigation") updateGuardian(time, idle);
 
     paintGarden(ctx, {
       time,
@@ -210,6 +231,8 @@ export function animateGarden(
       wide,
       slot,
       guardian: sprite,
+      action,
+      actionTime: time - actionStart,
       rest,
     });
   };

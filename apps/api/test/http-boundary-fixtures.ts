@@ -45,6 +45,8 @@ export const caller = {
   discordId: "discord-1",
 } as const;
 
+export const platformAdminId = "platform-admin";
+
 export const authorizedGuildId = "guild-authorized";
 
 export const forbiddenGuildId = "guild-forbidden";
@@ -92,7 +94,10 @@ export const makeHttpBoundaryFixture = () => {
             authServiceAnswer
               ? authServiceAnswer()
               : Effect.fail(new RpcUnavailableError()),
-          listPlatformRoleHolders: () => Effect.succeed({ userIds: [] }),
+          listPlatformRoleHolders: ({ role }) =>
+            Effect.succeed({
+              userIds: role === "admin" ? [platformAdminId] : [],
+            }),
           getApiKeyStatuses: () => Effect.succeed({ keys: [] }),
         }),
         callerTokens: { api: TEST_RPC_TOKEN },

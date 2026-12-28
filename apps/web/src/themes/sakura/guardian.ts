@@ -37,6 +37,16 @@ function pulse(time: number, duration: number) {
   return sin((PI * time) / duration) ** 2;
 }
 
+export const guardianActions = [
+  "auto",
+  "look",
+  "groom",
+  "firefly",
+  "sleep",
+] as const;
+
+export type GuardianAction = (typeof guardianActions)[number];
+
 export const guardianCycle = (seconds: number) => seconds % 89;
 
 const bowFrames = [
@@ -74,6 +84,23 @@ function breathPhase(seconds: number) {
   return seconds * 1.86 + 0.41 * sin(seconds * 0.76);
 }
 
+function poseCycle(action: GuardianAction, time: number, elapsed: number) {
+  switch (action) {
+    case "look":
+      return 2 + (elapsed % 6);
+    case "groom":
+      return 9.8 + (elapsed % 7);
+    case "firefly":
+    case "sleep":
+      return 0;
+    case "auto": {
+      const beat = guardianCycle(time);
+
+      return beat > 70 ? 0 : beat >= 54 ? beat - 54 : beat;
+    }
+  }
+}
+
 export function paintGuardian(
   c: Brush,
   { sprite, model }: Guardian,
@@ -82,9 +109,10 @@ export function paintGuardian(
   follow: number,
   breeze: number,
   depth: number,
+  action: GuardianAction,
+  elapsed: number,
 ) {
-  const beat = guardianCycle(time);
-  const cycle = depth === 0 || beat > 70 ? 0 : beat >= 54 ? beat - 54 : beat;
+  const cycle = depth === 0 ? 0 : poseCycle(action, time, elapsed);
 
   const groom = hold(cycle, 10.24, 1.18, 13.2, 14.42);
 
