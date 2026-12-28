@@ -1,6 +1,7 @@
+import { catalogSpots } from "@lootlog/domain/hero-runs";
 import { useState, useSyncExternalStore } from "react";
 import { RefreshCw } from "lucide-react";
-import { catalogSpots, useHeroCatalog } from "../hooks/use-hero-catalog";
+import { useHeroCatalog } from "../hooks/use-hero-catalog";
 import {
   useGetHeroSpotVisits,
   type HeroSpotVisitDto,
