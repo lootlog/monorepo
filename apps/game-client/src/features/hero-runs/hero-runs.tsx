@@ -5,6 +5,7 @@ import { useGameStore } from "@/store/game.store";
 import { HeroRunsWindow } from "./hero-runs-window";
 import { useHeroRunsStore } from "./hero-runs.store";
 import { useHeroRunTracker } from "./hooks/use-hero-run-tracker";
+import { useAutomaticHeroSearch } from "./hooks/use-automatic-hero-search";
 import { usePassiveHeroSpots } from "./hooks/use-passive-hero-spots";
 import { useHeroRunsSocket } from "./hooks/use-hero-runs-socket";
 
@@ -17,8 +18,9 @@ export const HeroRuns = () => {
   const { shouldRender } = useWindowPresence(open);
   const { query, runs } = useHeroRuns(world, open || hasPicks);
 
-  useHeroRunTracker(runs);
-  usePassiveHeroSpots();
+  const active = useHeroRunTracker(runs);
+  const nearby = usePassiveHeroSpots();
+  useAutomaticHeroSearch(nearby, runs, active, query.isSuccess);
 
   return shouldRender && world ? (
     <HeroRunsWindow isOpen={open} world={world} query={query} runs={runs} />

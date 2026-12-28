@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import {
   useGetWorldAtlas,
+  useGetWorldMap,
   type WorldAtlasArea,
   type HeroRunResponseDto,
 } from "@lootlog/client/main";
@@ -8,6 +9,7 @@ import { TruncatedText } from "@/components/truncated-text";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
 import { useObservedWorldMap } from "@/processors/world-map-processor";
+import { catalogSpots } from "../hooks/use-hero-catalog";
 import { planHeroRunRoute } from "../hero-run-route";
 import { HeroRunMapList } from "./hero-run-map-list";
 import { HeroRunNextMap } from "./hero-run-next-map";
@@ -19,15 +21,21 @@ const t = getFixedT("heroRuns");
 
 export const HeroRunMaps: FC<{
   run: HeroRunResponseDto | undefined;
+  heroName: string;
   sightedMap: string | undefined;
   expanded: boolean;
   disabled: boolean;
   onCheck: ((mapId: number) => void) | undefined;
-}> = ({ run, sightedMap, expanded, disabled, onCheck }) => {
+}> = ({ run, heroName, sightedMap, expanded, disabled, onCheck }) => {
   const currentMapId = useGameStore((state) => state.game?.map.id);
 
   const gateways = useObservedWorldMap((state) =>
     state.map?.mapId === currentMapId ? state.map?.gateways : undefined,
+  );
+
+  const { data: catalog } = useGetWorldMap(
+    { npcName: heroName },
+    { query: { enabled: false } },
   );
 
   const searching =
@@ -42,23 +50,33 @@ export const HeroRunMaps: FC<{
     },
   });
 
-  if (!run)
-    return (
-      <span className="ll:font-normal ll:text-muted-foreground">
-        {t("mapsAfterStart")}
-      </span>
+  const maps =
+    run?.maps ??
+    catalog?.flatMap((area) =>
+      area.mapId !== currentMapId && catalogSpots(area, heroName)?.length
+        ? [
+            {
+              mapId: area.mapId,
+              name: area.name,
+              visitedAt: null,
+              visitedById: null,
+            },
+          ]
+        : [],
     );
 
-  const route = planHeroRunRoute(run.maps, {
+  if (!maps?.length) return null;
+
+  const route = planHeroRunRoute(maps, {
     currentMapId,
     gateways,
-    atlas: searching ? atlas : undefined,
+    atlas,
     sightedMap,
   });
 
   return (
     <>
-      {searching && route.next ? (
+      {(searching || !run) && route.next ? (
         <HeroRunNextMap
           next={route.next}
           via={route.via}
@@ -67,7 +85,7 @@ export const HeroRunMaps: FC<{
       ) : searching && !isLoading ? (
         <TruncatedText>{t("unknownRoute")}</TruncatedText>
       ) : null}
-      {expanded ? (
+      {expanded && run ? (
         <HeroRunMapList
           key={`${run.guildId}:${run.id}:${!!onCheck}`}
           run={run}

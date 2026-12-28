@@ -10,6 +10,26 @@ import {
 } from "#src/database/drizzle/hero-run.schema";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import { presentMember } from "#src/hero-sightings/hero-sighting-query";
+import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
+import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";
+import { selectCharacterCatchingGuildIds } from "#src/members/character-catching-guilds";
+
+export const requireHeroCatching = Effect.fnUntraced(function* (
+  database: typeof ApiDatabase.Service,
+  access: HeroSightingsGuildAccess,
+  character: { accountId: string; characterId: string },
+) {
+  const catching = yield* selectCharacterCatchingGuildIds(
+    database,
+    access.discordId,
+    character,
+  );
+
+  if (!catching.includes(access.guild.id))
+    return yield* new PermissionDeniedError({
+      code: "NOT_ON_CATCHING_WHITELIST",
+    });
+});
 
 type QueryDatabase = Pick<typeof ApiDatabase.Service, "select">;
 

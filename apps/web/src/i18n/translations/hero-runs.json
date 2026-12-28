@@ -44,7 +44,7 @@
   "loadError": "Nie udało się wczytać poszukiwań.",
   "empty": "Brak poszukiwań",
   "emptyHistory": "Brak zakończonych poszukiwań",
-  "emptyDescription": "W grze otwórz „Poszukiwania”, wybierz herosa i kliknij „Szukam”. Tutaj zobaczysz postępy i wynik poszukiwań.",
+  "emptyDescription": "W grze otwórz „Poszukiwania”, wybierz herosa i sprawdź wszystkie jego respy na dwóch różnych mapach w ciągu 5 minut. Tutaj zobaczysz postępy i wynik poszukiwań.",
   "ranking": {
     "title": "Ranking tygodnia",
     "rules": "Zasady punktacji",

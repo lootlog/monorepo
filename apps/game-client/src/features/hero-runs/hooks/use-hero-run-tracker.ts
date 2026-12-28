@@ -9,6 +9,7 @@ import { useNpcsStore } from "@/store/npcs.store";
 import { findTrackedHeroRun } from "../hero-run-maps";
 import { useHeroRunActions } from "./use-hero-run-actions";
 import { useHeroRunMapCheck } from "./use-hero-run-map-check";
+import { useHeroRunProgressStore } from "../hero-run-progress.store";
 import { useHeroRunSpotMarkers } from "./use-hero-run-spot-markers";
 import { useHeroRunSpots } from "./use-hero-run-spots";
 
@@ -38,7 +39,8 @@ export const useHeroRunTracker = (runs: readonly HeroRunResponseDto[]) => {
         await reportCheckedMap(checking, mapId);
     },
   });
-  useHeroRunSpotMarkers();
+  const progress = useHeroRunProgressStore();
+  useHeroRunSpotMarkers(progress.mapId, progress.unseen);
 
   const heroInSight = useNpcsStore(
     ({ npcsById }) =>
@@ -58,4 +60,6 @@ export const useHeroRunTracker = (runs: readonly HeroRunResponseDto[]) => {
   useEffect(() => {
     if (heroInSight && trackedId !== undefined) announceFind();
   }, [heroInSight, trackedId]);
+
+  return !!run && isHeroRunActive(run, now);
 };

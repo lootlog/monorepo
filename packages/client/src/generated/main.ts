@@ -12903,6 +12903,20 @@ export interface VisitHeroRunMapDto {
   mapId: number;
 }
 
+export type StartHeroRunDtoDetection = {
+  /** @minLength 1 */
+  accountId: string;
+  /** @minLength 1 */
+  characterId: string;
+  /**
+     * @minItems 2
+     * @maxItems 2
+     * @items.minimum 1
+     * @items.maximum 2147483647
+     */
+  mapIds: number[];
+};
+
 export interface StartHeroRunDto {
   /**
      * @minLength 1
@@ -12914,6 +12928,7 @@ export interface StartHeroRunDto {
      * @maxLength 100
      */
   heroName: string;
+  detection?: StartHeroRunDtoDetection;
 }
 
 export type ReportHeroSpotVisitsDtoSpotsItem = {
@@ -22017,7 +22032,7 @@ export const getStartHeroRunUrl = ({ guildId }: StartHeroRunPathParameters,) => 
 }
 
 /**
- * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization. Automatic detection reports two distinct maps fully checked within five minutes and requires the Organization on the character’s catching list. Both maps are recorded together and keep their first visitor.
  * @summary Start, join or resume a hero run
  */
 export const startHeroRun = async ({ guildId }: StartHeroRunPathParameters,
@@ -22072,7 +22087,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartHeroRunMutationVariables = {pathParams: StartHeroRunPathParameters;data: BodyType<StartHeroRunDto>}
 
     /**
- * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization.
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves any other run in the Organization. Automatic detection reports two distinct maps fully checked within five minutes and requires the Organization on the character’s catching list. Both maps are recorded together and keep their first visitor.
  * @summary Start, join or resume a hero run
  */
 export const useStartHeroRun = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
