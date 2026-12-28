@@ -8,6 +8,8 @@ import {
 import { beforeEach, expect, it, onTestFinished } from "vitest";
 import {
   getGetGuildPermissionsQueryKey,
+  getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   type HeroRunResponseDto,
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -16,6 +18,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
+import { createTestGuild } from "@/test/guild-preferences-test";
 import { createHeroRun } from "@/test/hero-run-fixtures";
 import { createHeroSightingMember } from "@/test/hero-sighting-fixtures";
 import { ownerAccessPolicy } from "@/test/realtime-wire";
@@ -122,6 +125,14 @@ async function openRuns(
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
   );
+  test.queryClient.setQueryData(
+    getGetCurrentUserAccessibleGuildsQueryKey(),
+    [run, ...otherRuns].map(({ guildId }) => createTestGuild(guildId, guildId)),
+  );
+  test.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
   test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [
     ...otherRuns,
     run,
@@ -138,7 +149,7 @@ async function openRuns(
 it("checks a map off only after every spawn spot was in sight, then reports the hero it meets", async () => {
   const test = await openRuns(createHeroRun());
 
-  expect(await screen.findByText("Miejsca 1/2")).toBeVisible();
+  expect(await screen.findByText("Koordy 1/2")).toBeVisible();
   expect(test.posted).toEqual([]);
 
   standAt(50, 50);
@@ -178,14 +189,15 @@ it("checks a map off only after every spawn spot was in sight, then reports the 
 });
 
 it("checks maps off in the selected Organization while a run in another one is still open", async () => {
-  const test = await openRuns(createHeroRun(), [
-    createHeroRun({ id: 2, guildId: "guild-2" }),
+  const test = await openRuns(createHeroRun({ id: 2, guildId: "guild-2" }), [
+    createHeroRun(),
   ]);
 
+  fireEvent.click(await screen.findByRole("button", { name: "guild-2" }));
   standAt(50, 50);
   await waitFor(() =>
     expect(test.posted).toEqual([
-      { path: "/guilds/guild-1/hero-runs/1/visits", body: { mapId: 42 } },
+      { path: "/guilds/guild-2/hero-runs/2/visits", body: { mapId: 42 } },
     ]),
   );
 });

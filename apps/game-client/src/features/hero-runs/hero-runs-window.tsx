@@ -6,6 +6,8 @@ import { Capability } from "@lootlog/schema/permissions";
 import { AsyncContent } from "@/components/async-content";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { EmptyState } from "@/components/empty-state";
+import { GuildSwitcher } from "@/components/guild-switcher";
+import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
 import { IconButton } from "@/components/ui/icon-button";
 import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
@@ -69,26 +71,33 @@ export const HeroRunsWindow = ({
       }
     >
       <div className="ll:relative ll:flex ll:h-full ll:flex-col">
-        {guildId ? (
-          <AsyncContent
-            error={query.data ? null : query.error}
-            errorLabel={t("states.loadError")}
-            isLoading={query.data === undefined && !query.error}
-            loadingLabel={t("states.loading")}
-            onRetry={() => void query.refetch()}
-            retryLabel={t("actions.retry", { ns: "common" })}
-          >
-            <HeroRunsList
-              guildId={guildId}
-              world={world}
-              runs={runs}
-              canRun={allowed.has(guildId)}
-              onPick={() => setPicking(true)}
+        <div className={toolbarStripClassName}>
+          <GuildSwitcher />
+        </div>
+        <div className="ll:min-h-0 ll:flex-1">
+          {guildId ? (
+            <AsyncContent
+              error={query.data ? null : query.error}
+              errorLabel={t("states.loadError")}
+              isLoading={query.data === undefined && !query.error}
+              loadingLabel={t("states.loading")}
+              onRetry={() => void query.refetch()}
+              retryLabel={t("actions.retry", { ns: "common" })}
+            >
+              <HeroRunsList
+                guildId={guildId}
+                world={world}
+                runs={runs}
+                canRun={allowed.has(guildId)}
+                onPick={() => setPicking(true)}
+              />
+            </AsyncContent>
+          ) : (
+            <EmptyState
+              title={t("errors.noLootlogSelected", { ns: "common" })}
             />
-          </AsyncContent>
-        ) : (
-          <EmptyState title={t("errors.noLootlogSelected", { ns: "common" })} />
-        )}
+          )}
+        </div>
         {picking && guildId ? (
           <HeroPicker
             guildId={guildId}

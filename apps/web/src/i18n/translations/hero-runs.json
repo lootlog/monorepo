@@ -16,7 +16,7 @@
     "empty": "Brak wizyt",
     "description": "Dodatek zapisuje, kto ostatnio widział miejsce respu, nawet jeśli nie dołączył do poszukiwań.",
     "loadError": "Nie udało się wczytać wizyt w miejscach respu.",
-    "more": "Pozostałe miejsca ({{count}})"
+    "more": "Pozostałe koordy ({{count}})"
   },
   "groups": {
     "running": "Trwające poszukiwania",
