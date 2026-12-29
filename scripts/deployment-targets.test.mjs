@@ -92,7 +92,11 @@ describe("deployment targets", () => {
 
     const sharedPlan = await createDeploymentPlan({
       mode: "ci",
-      affectedPackages: ["@lootlog/domain", "@lootlog/game-client"],
+      affectedPackages: [
+        "@lootlog/domain",
+        "@lootlog/game-client",
+        "@lootlog/wiki",
+      ],
       changedFiles: ["packages/domain/src/index.ts"],
     });
 
@@ -100,6 +104,7 @@ describe("deployment targets", () => {
       "game-client",
       "game-client-test-1-of-2",
       "game-client-test-2-of-2",
+      "wiki",
       "other",
     ]);
 
@@ -107,9 +112,20 @@ describe("deployment targets", () => {
       sharedPlan.workspaceShards.flatMap(({ testShard }) => testShard ?? []),
     ).toEqual(["1/2", "2/2"]);
 
+    expect(sharedPlan.workspaceShards.at(-2)).toEqual({
+      id: "wiki",
+      filters: ["@lootlog/wiki"],
+      tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
+    });
+
     expect(sharedPlan.workspaceShards.at(-1)).toEqual({
       id: "other",
-      filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
+      filters: [
+        "!@lootlog/api",
+        "!@lootlog/game-client",
+        "!@lootlog/web",
+        "!@lootlog/wiki",
+      ],
       tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
     });
 
