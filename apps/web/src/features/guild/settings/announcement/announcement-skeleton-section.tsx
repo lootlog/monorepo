@@ -11,7 +11,7 @@ export const AnnouncementSkeletonSection = () => {
       title={t("settings.announcement.title")}
       description={t("settings.announcement.description")}
     >
-      <div className="flex max-w-2xl items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <span className="text-sm leading-none font-medium">
           {t("settings.announcement.toggleLabel")}
         </span>
@@ -21,7 +21,7 @@ export const AnnouncementSkeletonSection = () => {
         <span className="text-sm leading-none font-medium">
           {t("settings.announcement.label")}
         </span>
-        <Skeleton className="h-28 w-full max-w-2xl rounded-lg" />
+        <Skeleton className="h-28 w-full rounded-lg" />
       </div>
     </BandSection>
   );

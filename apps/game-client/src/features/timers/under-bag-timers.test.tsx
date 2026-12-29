@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { UnderBagTimers } from "./under-bag-timers";
 
 describe("UnderBagTimers", () => {
   afterEach(() => {
-    document.body.className = "";
+    document.body.replaceChildren();
   });
 
   it("renders into the bottom wrapper portal and stops wheel propagation", () => {
@@ -13,7 +13,7 @@ describe("UnderBagTimers", () => {
       <div class="right-column">
         <div class="inner-wrapper">
           <div class="right-main-column-wrapper">
-            <div class="bottom-wrapper"></div>
+            <div class="bottom-wrapper"><span>Inventory</span></div>
           </div>
         </div>
       </div>
@@ -34,13 +34,15 @@ describe("UnderBagTimers", () => {
       { container: lootlogRoot },
     );
 
-    expect(screen.getByText("TimersInPortal")).toBeVisible();
+    const bottom = document.querySelector<HTMLElement>(".bottom-wrapper");
 
-    const timersContainer = screen.getByText("TimersInPortal").parentElement;
-
-    if (!timersContainer) throw new Error("Expected timers portal container");
-    fireEvent.wheel(timersContainer);
-
-    expect(wheelListener).not.toHaveBeenCalled();
+    if (!bottom) throw new Error("Expected inventory wrapper");
+    const inventory = within(bottom);
+    const timers = inventory.getByText("TimersInPortal");
+    expect(timers).toBeVisible();
+    fireEvent.wheel(inventory.getByText("Inventory"));
+    expect(wheelListener).toHaveBeenCalledOnce();
+    fireEvent.wheel(timers);
+    expect(wheelListener).toHaveBeenCalledOnce();
   });
 });

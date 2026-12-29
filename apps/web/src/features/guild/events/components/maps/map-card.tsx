@@ -2,6 +2,7 @@ import { MapRelief } from "./map-relief";
 import { MapCardSelfAssignButton } from "./map-card-self-assign-button";
 import { MapCardManageButton } from "./map-card-manage-button";
 import { MapCardPlayers } from "./map-card-players";
+import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
 import { MapCardStatus } from "./map-card-status";
 import { useMapAssignment } from "../../hooks/use-map-assignment";
 import { MapCardTitle } from "./map-card-title";
@@ -129,7 +130,7 @@ export const MapCard = ({
   return (
     <div
       className={cn(
-        "transition-colors",
+        "@container/map motion-safe:transition-colors",
         windowActive
           ? OCCUPANCY_BACKGROUND_CLASS[occupancy.state]
           : WINDOW_CLOSED_CLASS,
@@ -141,7 +142,8 @@ export const MapCard = ({
       {/* oxlint-disable-next-line react-doctor/no-static-element-interactions -- double-click is a pointer shortcut for the assign button in this row, which stays the accessible control */}
       <div
         className={cn(
-          "flex min-h-14 items-center gap-2 px-3 py-2",
+          "flex min-h-14 items-center gap-2 py-2",
+          LIST_TILE_INSET_CLASS,
           canToggleAssignment && "cursor-pointer",
         )}
         onMouseDown={(event) => {
@@ -158,7 +160,7 @@ export const MapCard = ({
             onCheckedChange={(checked) => onSelectedChange(map.id, checked)}
           />
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 @min-[42rem]/map:grid @min-[42rem]/map:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @min-[42rem]/map:gap-4 @min-[42rem]/map:items-center">
           <div className="flex min-h-5 min-w-0 items-center gap-2">
             <MapCardTitle
               map={map}

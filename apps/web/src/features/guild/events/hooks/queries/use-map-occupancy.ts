@@ -1,5 +1,5 @@
 import { useListEventMapVisits } from "@lootlog/client/main";
-import { Capability } from "@lootlog/schema/permissions";
+import { canViewMemberLocations } from "@/lib/guild-permissions";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
 import type { EventMap } from "@/lib/api/event-types";
@@ -36,9 +36,7 @@ export function useMapOccupancy({
     world,
   });
 
-  const canSeeVisits =
-    access?.allows(Capability.LOOTLOG_ONLINE_PLAYERS_READ) &&
-    access.allows(Capability.LOOTLOG_PRESENCE_LOCATION_READ);
+  const canSeeVisits = canViewMemberLocations(access);
 
   const { data: visits } = useListEventMapVisits(
     { guildId, eventId },

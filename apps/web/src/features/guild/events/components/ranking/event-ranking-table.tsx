@@ -11,7 +11,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { Trophy } from "lucide-react";
-import { Badge } from "@lootlog/ui/components/badge";
 import { Table } from "@lootlog/ui/components/table";
 import { cn } from "cn";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
@@ -42,7 +41,7 @@ type EventRankingTableProps = {
 
 const getColumnClassName = (columnId: string) => {
   if (columnId === "position") {
-    return "w-12";
+    return "w-16 px-0 text-center";
   }
 
   if (columnId === "member") {
@@ -50,7 +49,7 @@ const getColumnClassName = (columnId: string) => {
   }
 
   if (columnId === "kills") {
-    return "w-20 text-right";
+    return "w-24 text-right";
   }
 
   if (columnId === "time") {
@@ -122,7 +121,7 @@ export const EventRankingTable = ({
           ranking={row.original}
           guildId={guildId}
           eventId={eventId}
-          nameClassName="text-sm font-semibold"
+          nameClassName="text-sm font-semibold whitespace-normal wrap-anywhere"
         />
       ),
       enableSorting: false,
@@ -130,9 +129,14 @@ export const EventRankingTable = ({
     {
       accessorKey: "totalKills",
       id: "kills",
-      header: t("events.ranking.kills"),
+      header: t("events.period.totalKills"),
       cell: ({ row }) => (
-        <span className="block text-right text-sm tabular-nums">
+        <span
+          className={cn(
+            "block text-right text-sm tabular-nums",
+            metric === "totalKills" && "font-bold text-primary",
+          )}
+        >
           {row.original.totalKills}
         </span>
       ),
@@ -143,7 +147,12 @@ export const EventRankingTable = ({
       id: "time",
       header: t("events.ranking.time"),
       cell: ({ row }) => (
-        <span className="block text-right text-sm tabular-nums">
+        <span
+          className={cn(
+            "block text-right text-sm tabular-nums",
+            metric === "totalTimeSeconds" && "font-bold text-primary",
+          )}
+        >
           {formatDuration(row.original.totalTimeSeconds, "human")}
         </span>
       ),
@@ -165,10 +174,8 @@ export const EventRankingTable = ({
         }
 
         return (
-          <span className="flex justify-end">
-            <Badge variant="secondary" size="sm" className="tabular-nums">
-              {afkPercentage}%
-            </Badge>
+          <span className="block text-right text-sm text-muted-foreground tabular-nums">
+            {afkPercentage}%
           </span>
         );
       },
@@ -181,10 +188,13 @@ export const EventRankingTable = ({
         <span className="block text-right">{t("events.ranking.points")}</span>
       ),
       cell: ({ row }) => (
-        <EventRankingPoints
-          ranking={row.original}
-          canViewHistory={canViewHistory}
-        />
+        <div className="px-2">
+          <EventRankingPoints
+            highlighted={metric === "totalPoints"}
+            ranking={row.original}
+            canViewHistory={canViewHistory}
+          />
+        </div>
       ),
       enableSorting: false,
     },
@@ -211,25 +221,27 @@ export const EventRankingTable = ({
     getRowId: (ranking) => ranking.id,
   });
 
-  const renderRankings = () => {
-    if (rankings.length === 0) {
-      return (
-        <div className="p-3">
-          <EmptyState
-            fill
-            icon={Trophy}
-            title={t("events.ranking.noRanking")}
-            action={
-              onClearFilters && <ClearFiltersButton onClear={onClearFilters} />
-            }
-          />
-        </div>
-      );
-    }
+  if (rankings.length === 0) {
+    return (
+      <div className="p-3">
+        <EmptyState
+          fill
+          scene={onClearFilters ? "search" : "ranking"}
+          icon={Trophy}
+          title={t("events.ranking.noRanking")}
+          action={
+            onClearFilters && <ClearFiltersButton onClear={onClearFilters} />
+          }
+        />
+      </div>
+    );
+  }
 
+  const renderRankings = () => {
     if (!usesTable) {
       return (
         <EventRankingTiles
+          metric={metric}
           rankings={placedRankings}
           guildId={guildId}
           eventId={eventId}
@@ -251,7 +263,7 @@ export const EventRankingTable = ({
           getHeadClassName={(header) =>
             cn(
               "whitespace-nowrap align-middle",
-              header.column.id === "position" && "pl-4",
+
               getColumnClassName(header.column.id),
             )
           }

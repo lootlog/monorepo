@@ -28,8 +28,69 @@ import {
   fillKillTimeline,
   currentStatsPeriodStart,
   getKillTimelineUnit,
+  getStatsPeriodStart,
   resolveKillStatsPeriod,
 } from "./kill-stats-period.js";
+
+type MemberStat = {
+  member: MemberSummary;
+  npcType: string;
+  memberKills: number;
+};
+
+const rankParticipations = (stats: readonly MemberStat[]) => {
+  const members = new Map<
+    number,
+    {
+      member: MemberSummary;
+      totalParticipations: number;
+      participationsByType: Record<string, number>;
+    }
+  >();
+
+  for (const { member, npcType, memberKills } of stats) {
+    const entry = members.get(member.id) ?? {
+      member,
+      totalParticipations: 0,
+      participationsByType: {},
+    };
+
+    entry.totalParticipations += memberKills;
+    entry.participationsByType[npcType] = memberKills;
+    members.set(member.id, entry);
+  }
+
+  return Array.from(members.values()).sort(
+    (left, right) =>
+      right.totalParticipations - left.totalParticipations ||
+      left.member.id - right.member.id,
+  );
+};
+
+const previousPlaces = (stats: readonly MemberStat[]) => {
+  const ranked = rankParticipations(stats);
+  const places = new Map<number, Record<string, number>>();
+  ranked.forEach(({ member }, index) =>
+    places.set(member.id, { TOTAL: index + 1 }),
+  );
+
+  for (const type of new Set(stats.map((stat) => stat.npcType))) {
+    ranked
+      .filter((entry) => (entry.participationsByType[type] ?? 0) > 0)
+      .sort(
+        (left, right) =>
+          (right.participationsByType[type] ?? 0) -
+          (left.participationsByType[type] ?? 0),
+      )
+      .forEach(({ member }, index) => {
+        const positions = places.get(member.id);
+
+        if (positions) positions[type] = index + 1;
+      });
+  }
+
+  return places;
+};
 
 export const makeGuildKillQueries = (
   persistence: KillStatsPersistence,
@@ -71,7 +132,7 @@ export const makeGuildKillQueries = (
         "kills.guild-overview",
         cachedStaleKillQuery({
           cache,
-          key: buildKillQueryCacheKey("guild-overview", guildId, {
+          key: buildKillQueryCacheKey("guild-overview:v2", guildId, {
             query: { ...query, period },
             visibility: visibility.cacheScope,
           }),
@@ -79,17 +140,37 @@ export const makeGuildKillQueries = (
           load: Effect.gen(function* () {
             const timelineUnit = getKillTimelineUnit(period);
 
-            const [memberStats, guildSummary, { timeline, hourlyWeekday }] =
-              yield* Effect.all(
-                [
-                  persistence.groupMemberStats(filter),
-                  persistence.groupGuildSummaries(filter),
-                  persistence.guildKillCharts(filter, timelineUnit),
-                ],
-                { concurrency: "unbounded" },
-              );
+            const [
+              memberStats,
+              previousStats,
+              guildSummary,
+              { timeline, hourlyWeekday },
+            ] = yield* Effect.all(
+              [
+                persistence.groupMemberStats(filter),
+                periodStart
+                  ? persistence.groupMemberStats(
+                      {
+                        ...filter,
+                        periodStart: getStatsPeriodStart(period, periodStart),
+                      },
+                      periodStart,
+                    )
+                  : Effect.succeed([]),
+                persistence.groupGuildSummaries(filter),
+                persistence.guildKillCharts(filter, timelineUnit),
+              ],
+              { concurrency: "unbounded" },
+            );
 
             const now = yield* DateTime.nowAsDate;
+
+            const points = fillKillTimeline(
+              timeline,
+              timelineUnit,
+              periodStart,
+              now,
+            );
 
             const killsByType: Record<string, number> = {};
             let guildUniqueKills = 0;
@@ -104,32 +185,14 @@ export const makeGuildKillQueries = (
             const participationsByType: Record<string, number> = {};
             let totalMemberParticipations = 0;
 
-            const ranking = new Map<
-              number,
-              {
-                member: MemberSummary;
-                totalParticipations: number;
-                participationsByType: Record<string, number>;
-              }
-            >();
-
-            for (const stat of memberStats) {
-              const memberKills = stat.memberKills;
-              participationsByType[stat.npcType] =
-                (participationsByType[stat.npcType] ?? 0) + memberKills;
+            for (const { npcType, memberKills } of memberStats) {
+              participationsByType[npcType] =
+                (participationsByType[npcType] ?? 0) + memberKills;
               totalMemberParticipations += memberKills;
-              const { member } = stat;
-
-              const entry = ranking.get(member.id) ?? {
-                member,
-                totalParticipations: 0,
-                participationsByType: {},
-              };
-
-              entry.totalParticipations += memberKills;
-              entry.participationsByType[stat.npcType] = memberKills;
-              ranking.set(member.id, entry);
             }
+
+            const ranking = rankParticipations(memberStats);
+            const previous = previousPlaces(previousStats);
 
             return {
               overview: {
@@ -138,22 +201,22 @@ export const makeGuildKillQueries = (
                 killsByType,
                 participationsByType,
               },
-              memberRanking: Array.from(ranking.values()).sort(
-                (left, right) =>
-                  right.totalParticipations - left.totalParticipations ||
-                  left.member.id - right.member.id,
-              ),
+              memberRanking: previous.size
+                ? ranking.map((entry) => ({
+                    ...entry,
+                    previousRanks: previous.get(entry.member.id) ?? {},
+                  }))
+                : ranking,
               timeline: {
                 unit: timelineUnit,
                 untimedKills: periodStart
                   ? 0
-                  : Math.max(0, guildUniqueKills - sum([...timeline.values()])),
-                points: fillKillTimeline(
-                  timeline,
-                  timelineUnit,
-                  periodStart,
-                  now,
-                ),
+                  : Math.max(
+                      0,
+                      guildUniqueKills -
+                        sum(points.map((point) => point.kills)),
+                    ),
+                points,
               },
               hourlyWeekday,
             };

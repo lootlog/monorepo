@@ -1,106 +1,52 @@
 import type { LootStatsResponseDtoTopNpcsItem } from "@lootlog/client/main";
 import { formatNumber } from "@lootlog/domain/locale";
 import { formatLevel } from "@lootlog/domain/profession";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { Skeleton } from "@lootlog/ui/components/skeleton";
-import {
-  Table,
-  TableHeader,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@lootlog/ui/components/table";
 import { useTranslation } from "react-i18next";
-import { ChartSection } from "@/components/common/chart-section";
-import { SCROLLER_STICKY_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
+import { LeaderboardPreview } from "@/components/common/leaderboard-preview";
+import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 
 type LootTopNpcsProps = {
   data?: LootStatsResponseDtoTopNpcsItem[];
   isLoading?: boolean;
 };
 
-export function LootTopNpcs({ data, isLoading }: LootTopNpcsProps) {
+export function LootTopNpcs({ data = [], isLoading }: LootTopNpcsProps) {
   const { t } = useTranslation();
-  const title = t("loots.stats.topNpcs.title");
-  const rows = isLoading ? Array.from({ length: 5 }, () => null) : data;
 
   return (
-    <ChartSection
-      title={title}
-      description={t("loots.stats.topNpcs.description")}
-      emptyMessage={rows?.length ? undefined : t("loots.stats.topNpcs.noData")}
+    <LeaderboardPreview
+      title={t("loots.stats.topNpcs.title")}
+      emptyScene="map"
+      isLoading={isLoading}
+      emptyMessage={t("loots.stats.topNpcs.noData")}
     >
-      <ScrollArea className="h-64" orientation="vertical" scrollFade>
-        <Table aria-label={title} aria-busy={isLoading} className="table-fixed">
-          <TableHeader className={SCROLLER_STICKY_TABLE_HEADER_CLASS}>
-            <TableRow>
-              <TableHead scope="col">{t("statistics.npc")}</TableHead>
-              <TableHead scope="col" className="w-21 text-right">
-                {t("loots.stats.rarity.legendary")}
-              </TableHead>
-              <TableHead scope="col" className="w-21 text-right">
-                {t("loots.stats.rarity.heroic")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows?.map((npc, index) => (
-              <TableRow
-                // oxlint-disable-next-line react-doctor/no-array-index-as-key -- the index only keys the placeholder rows shown while loading
-                key={
-                  npc
-                    ? JSON.stringify([
-                        npc.npcId,
-                        npc.name,
-                        npc.lvl,
-                        npc.type,
-                        npc.icon,
-                      ])
-                    : index
-                }
-              >
-                <TableCell
-                  as="th"
-                  scope="row"
-                  className="text-left font-medium whitespace-normal wrap-anywhere"
-                >
-                  {npc ? (
-                    <>
-                      {npc.name}
-                      <span className="block text-xs text-muted-foreground">
-                        {npc.lvl !== null && (
-                          <>
-                            {t("kills.level", { level: formatLevel(npc.lvl) })}{" "}
-                            ·{" "}
-                          </>
-                        )}
-                        {t("loots.stats.topNpcs.total", {
-                          value: formatNumber(npc.count),
-                        })}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Skeleton className="h-5 w-4/5" />
-                      <Skeleton className="h-4 w-1/2" />
-                    </>
-                  )}
-                </TableCell>
-                {(["LEGENDARY", "HEROIC"] as const).map((rarity) => (
-                  <TableCell key={rarity} className="text-right tabular-nums">
-                    {npc ? (
-                      formatNumber(npc.byRarity[rarity] ?? 0)
-                    ) : (
-                      <Skeleton className="ml-auto h-4 w-8" />
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </ScrollArea>
-    </ChartSection>
+      {data.map((npc, index) => (
+        <StatsLeaderboardRow
+          key={JSON.stringify([
+            npc.npcId,
+            npc.name,
+            npc.lvl,
+            npc.type,
+            npc.icon,
+          ])}
+          rank={index + 1}
+          title={
+            <>
+              {npc.name}
+              {npc.lvl !== null && (
+                <span className="ml-1 text-xs text-muted-foreground">
+                  ({formatLevel(npc.lvl)})
+                </span>
+              )}
+            </>
+          }
+          subtitle={t("loots.stats.topNpcs.counts", {
+            legendary: formatNumber(npc.byRarity.LEGENDARY ?? 0),
+            heroic: formatNumber(npc.byRarity.HEROIC ?? 0),
+          })}
+          value={npc.count}
+        />
+      ))}
+    </LeaderboardPreview>
   );
 }

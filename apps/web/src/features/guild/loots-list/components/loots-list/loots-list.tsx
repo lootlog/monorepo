@@ -1,18 +1,19 @@
+import { cn } from "cn";
+import { useLayoutEffect, useRef } from "react";
+import { getVirtualListPadding } from "@lootlog/ui/hooks/use-page-scroll";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { LootsListItem } from "@/features/guild/loots-list/components/loots-list/loots-list-item";
+import { LootListRow } from "./loot-list-row";
 import { LootsListSkeleton } from "@/features/guild/loots-list/components/loots-list/loots-list-skeleton";
 import { InfiniteListStatusRow } from "@/components/common/infinite-list-status-row";
-import {
-  LOOTS_GRID_CELL_CLASS,
-  LOOTS_GRID_CLASS,
-} from "@/features/guild/loots-list/loots-list-layout";
-import { cn } from "cn";
 import { SharedTooltipProvider } from "@lootlog/ui/components/shared-tooltip-provider";
 
 import { ThemeEmptyStateIcon } from "@/themes/adapters";
 import { AnimatePresence } from "framer-motion";
 import { EmptyMedia } from "@lootlog/ui/components/empty";
-import { ScrollArea } from "@lootlog/ui/components/scroll-area";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+} from "@lootlog/ui/components/scroll-area";
 import { AlertCircle, PackageOpen, SearchX } from "lucide-react";
 
 import { useLiveLootList } from "./use-live-loot-list";
@@ -24,8 +25,6 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 
 const REFRESHABLE_LIST_CLASS =
   "relative w-full transition-opacity duration-200 motion-reduce:transition-none";
-
-const ARRIVAL_CLASS = "animate-arrival motion-reduce:animate-none";
 
 export const LootsList = () => {
   "use no memo";
@@ -40,9 +39,9 @@ export const LootsList = () => {
     isRefreshing,
     retry,
     viewMode,
-    gridVirtualizer,
-    gridVirtualItems,
-    gridRows,
+    columns,
+    rows,
+    rowHeight,
     hasNextPage,
     t,
     themedKey,
@@ -51,7 +50,6 @@ export const LootsList = () => {
     showNewLoots,
     virtualizer,
     virtualItems,
-    totalCount,
     allLoots,
     arrivedLootIds,
     world,
@@ -59,6 +57,48 @@ export const LootsList = () => {
     clearFilters,
     queryIdentity,
   } = useLiveLootList();
+
+  const focusFromQuery = useRef<string | null>(null);
+  const firstRow = virtualItems[0]?.index;
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- restores keyboard focus after a type filter replaces the virtual list
+  useLayoutEffect(() => {
+    if (
+      focusFromQuery.current === null ||
+      focusFromQuery.current === queryIdentity ||
+      isPending ||
+      isRefreshing
+    )
+      return;
+
+    if (!isEmpty && !isFailed && firstRow !== 0) return;
+
+    focusFromQuery.current = null;
+
+    if (document.activeElement !== document.body) return;
+
+    const content = listRef.current;
+
+    const target = content?.querySelector<HTMLElement>(
+      "[data-loot-type], button, a[href]",
+    );
+
+    (target ?? content)?.focus({ preventScroll: true });
+  }, [
+    queryIdentity,
+    firstRow,
+    isPending,
+    isRefreshing,
+    isEmpty,
+    isFailed,
+    listRef,
+  ]);
+
+  const padding = getVirtualListPadding(
+    virtualItems,
+    virtualizer.getTotalSize(),
+    virtualizer.options.scrollMargin,
+  );
 
   const renderEmptyState = () => {
     if (isFailed) {
@@ -77,6 +117,7 @@ export const LootsList = () => {
       return (
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("loots.list.noResults")}
           description={t("loots.list.noResultsDescription")}
@@ -88,9 +129,10 @@ export const LootsList = () => {
     return (
       <EmptyState
         fill
+        scene="loot"
         media={
           <EmptyMedia variant="icon">
-            <ThemeEmptyStateIcon fallback=<PackageOpen /> />
+            <ThemeEmptyStateIcon icon={PackageOpen} />
           </EmptyMedia>
         }
         title={t(themedKey("loots.list.empty"))}
@@ -119,111 +161,61 @@ export const LootsList = () => {
             )}
           </AnimatePresence>
         </div>
-        <div ref={listRef}>
+        <ScrollAreaContent
+          ref={listRef}
+          tabIndex={-1}
+          onClickCapture={(event) => {
+            if (
+              event.detail === 0 &&
+              event.target instanceof Element &&
+              event.target.closest("[data-loot-type]")
+            ) {
+              focusFromQuery.current = queryIdentity;
+            }
+          }}
+          style={{ minWidth: 0, overflowAnchor: "none" }}
+        >
           {isFailed || isEmpty ? (
             <div className="p-3">{renderEmptyState()}</div>
           ) : isPending ? (
             <LootsListSkeleton viewMode={viewMode} />
-          ) : viewMode === "grid" ? (
-            <div
-              aria-busy={isRefreshing}
-              className={cn(
-                REFRESHABLE_LIST_CLASS,
-                isRefreshing && "opacity-60",
-              )}
-              style={{ height: `${gridVirtualizer.getTotalSize()}px` }}
-            >
-              {gridVirtualItems.map((virtualRow) => {
-                const isLoaderRow = virtualRow.index >= gridRows.length;
-                const rowLoots = gridRows[virtualRow.index];
-
-                return (
-                  <div
-                    key={virtualRow.key}
-                    data-index={virtualRow.index}
-                    ref={gridVirtualizer.measureElement}
-                    className="absolute inset-x-0 top-0"
-                    style={{
-                      transform: `translateY(${virtualRow.start - gridVirtualizer.options.scrollMargin}px)`,
-                    }}
-                  >
-                    {isLoaderRow ? (
-                      <InfiniteListStatusRow
-                        hasNextPage={hasNextPage}
-                        hasError={isError}
-                        onRetry={retry}
-                        loadingLabel={t(themedKey("loots.list.loadingMore"))}
-                        endLabel={t(themedKey("loots.list.end"))}
-                        errorLabel={t("loots.list.loadError")}
-                      />
-                    ) : rowLoots ? (
-                      <div className={cn(LOOTS_GRID_CLASS, "items-stretch")}>
-                        {rowLoots.map((loot) => (
-                          <div
-                            key={loot.id}
-                            data-list-tile
-                            className={cn(
-                              LOOTS_GRID_CELL_CLASS,
-                              arrivedLootIds.has(loot.id) && ARRIVAL_CLASS,
-                            )}
-                          >
-                            <LootsListItem
-                              loot={loot}
-                              showWorld={world === null}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
           ) : (
-            <div
-              aria-busy={isRefreshing}
-              className={cn(
-                REFRESHABLE_LIST_CLASS,
-                isRefreshing && "opacity-60",
-              )}
-              style={{ height: `${virtualizer.getTotalSize()}px` }}
-            >
-              {virtualItems.map((virtualItem) => {
-                const isLoaderRow = virtualItem.index > totalCount - 1;
-                const loot = allLoots[virtualItem.index];
-
-                return (
-                  <div
-                    key={virtualItem.key}
-                    data-index={virtualItem.index}
-                    ref={virtualizer.measureElement}
-                    data-list-tile={isLoaderRow ? undefined : ""}
-                    className={cn(
-                      "absolute inset-x-0 top-0",
-                      loot && arrivedLootIds.has(loot.id) && ARRIVAL_CLASS,
-                    )}
-                    style={{
-                      transform: `translateY(${virtualItem.start - virtualizer.options.scrollMargin}px)`,
-                    }}
-                  >
-                    {isLoaderRow ? (
-                      <InfiniteListStatusRow
-                        hasNextPage={hasNextPage}
-                        hasError={isError}
-                        onRetry={retry}
-                        loadingLabel={t(themedKey("loots.list.loadingMore"))}
-                        endLabel={t(themedKey("loots.list.end"))}
-                        errorLabel={t("loots.list.loadError")}
-                      />
-                    ) : loot ? (
-                      <LootsListItem loot={loot} showWorld={world === null} />
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
+            <>
+              <div
+                aria-busy={isRefreshing}
+                className={cn(
+                  REFRESHABLE_LIST_CLASS,
+                  isRefreshing && "opacity-60",
+                )}
+                style={{
+                  paddingTop: padding.top,
+                  paddingBottom: padding.bottom,
+                }}
+              >
+                {virtualItems.map((row) => (
+                  <LootListRow
+                    key={row.key}
+                    index={row.index}
+                    measureElement={virtualizer.measureElement}
+                    minHeight={rowHeight}
+                    loots={rows[row.index] ?? []}
+                    columns={columns}
+                    arrivedLootIds={arrivedLootIds}
+                    showWorld={world === null}
+                  />
+                ))}
+              </div>
+              <InfiniteListStatusRow
+                hasNextPage={hasNextPage}
+                hasError={isError}
+                onRetry={retry}
+                loadingLabel={t(themedKey("loots.list.loadingMore"))}
+                endLabel={t(themedKey("loots.list.end"))}
+                errorLabel={t("loots.list.loadError")}
+              />
+            </>
           )}
-        </div>
+        </ScrollAreaContent>
         <div aria-hidden="true" className="h-20 md:hidden" />
       </ScrollArea>
     </SharedTooltipProvider>

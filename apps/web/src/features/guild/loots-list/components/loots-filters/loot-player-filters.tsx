@@ -69,6 +69,7 @@ export const LootPlayerFilters = ({
       />
 
       <LootLevelRangeFilter
+        debounceMs={levelRanges.debounceMs}
         min={levelRanges.player.min}
         max={levelRanges.player.max}
         onChange={({ min, max }) =>

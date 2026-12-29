@@ -134,9 +134,9 @@ export const SearchCombobox = ({
         >
           <ThemeInteractiveFrame isHovered={isHovered} isActive={hasSelection}>
             <ComboboxTrigger
-              render={<Button variant="outline" />}
+              render={<Button variant="ghost" />}
               aria-label={placeholder}
-              className="w-full justify-between gap-2 px-3 font-normal hover:border-foreground/20 hover:bg-foreground/[0.04] hover:text-foreground data-popup-open:border-ring"
+              className="w-full justify-between gap-2 bg-foreground/[0.07] px-3 font-normal hover:bg-foreground/10 hover:text-foreground dark:hover:bg-foreground/10 data-popup-open:bg-primary/10"
             >
               <Search
                 className="size-4 shrink-0 text-muted-foreground"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   type ColumnDef,
   type SortingState,
@@ -7,21 +7,22 @@ import {
 import { Table } from "@lootlog/ui/components/table";
 import { SCROLLER_STICKY_TABLE_HEADER_CLASS } from "@/components/common/page-sticky-table-header";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { AnimatedToggleGroup } from "@lootlog/ui/components/animated-toggle-group";
+import {
+  StatisticsViewToggle,
+  type StatisticsView,
+} from "../statistics-view-toggle";
 import { TanStackTableBody } from "@/components/ui/tanstack-table-body";
 import { TanStackTableHeader } from "@/components/ui/tanstack-table-header";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { orderBy } from "es-toolkit";
 // oxlint-disable-next-line react-doctor/prefer-dynamic-import -- This chart implementation is loaded only by its lazy wrapper; Recharts stays inside that async boundary.
+import { CartesianGrid, BarChart, Bar, XAxis, YAxis } from "recharts";
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@lootlog/ui/components/chart";
 import { useTranslation } from "react-i18next";
 import { ChartSection } from "@/components/common/chart-section";
 import {
@@ -41,15 +42,19 @@ type KillAnalyticsTrendPoint = {
 
 type KillAnalyticsTrendProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
+  emptyMessage?: string;
   data: KillAnalyticsTrendPoint[];
+  peakKills?: number;
   granularity?: "day" | "hour";
 };
 
 export function KillAnalyticsTrend({
   title,
   description,
+  emptyMessage,
   data,
+  peakKills,
   granularity = "day",
 }: KillAnalyticsTrendProps) {
   const { t } = useTranslation();
@@ -59,7 +64,15 @@ export function KillAnalyticsTrend({
       ? [formatStatisticsDateHour, formatStatisticsHour]
       : [formatStatisticsDate, formatStatisticsDay];
 
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [view, setView] = useState<StatisticsView>("chart");
+
+  const chartData = peakKills
+    ? data.map((point) =>
+        point.kills === peakKills
+          ? { ...point, fill: "var(--kill-peak, var(--chart-2))" }
+          : point,
+      )
+    : data;
 
   const partialDates = new Set(
     data.flatMap((point) => (point.partial ? [point.date] : [])),
@@ -130,50 +143,55 @@ export function KillAnalyticsTrend({
     <ChartSection
       title={title}
       description={description}
-      flush={view === "table"}
-      actions=<AnimatedToggleGroup
-        size="sm"
-        label={t("statistics.view")}
-        value={view}
-        onValueChange={setView}
-        options={[
-          { value: "chart", label: t("statistics.chart") },
-          { value: "table", label: t("statistics.table") },
-        ]}
-      />
+      emptyMessage={emptyMessage}
+      flush={!emptyMessage && view === "table"}
+      actions={
+        emptyMessage ? undefined : (
+          <StatisticsViewToggle value={view} onValueChange={setView} />
+        )
+      }
     >
       {view === "chart" ? (
-        <div className="h-64 min-w-0" role="img" aria-label={title}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} accessibilityLayer>
-              <XAxis
-                dataKey="date"
-                tickFormatter={formatTick}
-                minTickGap={36}
-                tick={{ fontSize: 11 }}
-              />
-              <YAxis width={42} tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip
-                cursor={{ fill: "var(--primary)", fillOpacity: 0.12 }}
+        <ChartContainer
+          className="h-64 min-w-0"
+          role="img"
+          aria-label={title}
+          config={{
+            kills: { label: t("statistics.kills"), color: "var(--primary)" },
+          }}
+        >
+          <BarChart data={chartData} accessibilityLayer>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickFormatter={formatTick}
+              minTickGap={36}
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              width={42}
+              fontSize={11}
+              tickLine={false}
+              axisLine={false}
+              allowDecimals={false}
+            />
+            <ChartTooltip
+              content=<ChartTooltipContent
                 labelFormatter={(date) =>
                   `${formatLabel(String(date))}${partialDates.has(String(date)) ? ` · ${t("statistics.partial")}` : ""}`
                 }
-                contentStyle={{
-                  background: "var(--card)",
-                  color: "var(--card-foreground)",
-                  borderColor: "var(--border)",
-                }}
               />
-              <Bar
-                {...CHART_SERIES_ANIMATION}
-                dataKey="kills"
-                name={t("statistics.kills")}
-                fill="var(--primary)"
-                radius={[3, 3, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+            />
+            <Bar
+              {...CHART_SERIES_ANIMATION}
+              dataKey="kills"
+              fill="var(--color-kills)"
+              radius={[3, 3, 0, 0]}
+            />
+          </BarChart>
+        </ChartContainer>
       ) : (
         <ScrollArea className="h-[280px]">
           <Table aria-label={title}>

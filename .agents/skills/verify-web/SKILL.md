@@ -72,7 +72,7 @@ Take `<org>` from a sidebar link whose path is a Discord server identifier.
 | --- | --- | --- | --- |
 | Loot list | `/<org>` | Open the page, switch between `Widok listy` and `Widok siatki` | `h1` is `Lista łupów`; both views show the same loots; restore the original view |
 | Timers | `/<org>/timers` | Type in `Filtruj timery…`, then clear it | `h1` is `Timery`; the list narrows and returns, or the empty state offers `Dodaj timer` |
-| Activity log | `/<org>/activity-logs` | Type `zzzz-verify` in `Wpisz nazwę…`, then press `Wyczyść filtry` | The URL gains `?name=zzzz-verify`, `Brak pasujących aktywności` appears, and clearing restores the URL and the rows |
+| Activity log | `/<org>/activity-logs` | Type `zzzz-verify` in `Szukaj postaci…`, then press `Wyczyść filtry` | The URL gains `?name=zzzz-verify`, `Brak pasujących aktywności` appears, and clearing restores the URL and the rows |
 | Battle panel | `/@me/battle-panel` | Open a battle from the table | `h1` is `Walki`; the battle opens at `/@me/battle-panel/battles/<id>` |
 | Sign-in | `/signin` in a signed-out browser | Open the page without signing in | The Discord sign-in button is visible and enabled |
 

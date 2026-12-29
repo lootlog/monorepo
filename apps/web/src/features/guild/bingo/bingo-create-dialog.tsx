@@ -8,19 +8,19 @@ import {
 import { BINGO_DEFAULT_BOARD_SIZE } from "@lootlog/schema/bingo";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { Dialog } from "@lootlog/ui/components/dialog";
-import { Input } from "@lootlog/ui/components/input";
+import { BingoGeneralFields } from "./bingo-general-fields";
 import { Label } from "@lootlog/ui/components/label";
-import { OptionCardGroup } from "@lootlog/ui/components/option-card-group";
+import { BingoModeField } from "./bingo-mode-field";
 import { Switch } from "@lootlog/ui/components/switch";
-import { Textarea } from "@lootlog/ui/components/textarea";
+
 import { toast } from "@lootlog/ui/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { Grid3x3 } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoBoardSizeField } from "./bingo-board-size-field";
-import { BINGO_POINT_FIELDS, type BingoPoints } from "./bingo-points";
-import { BingoPointsField } from "./bingo-points-field";
+import type { BingoPoints } from "./bingo-points";
+import { BingoPointsFields } from "./bingo-points-fields";
 
 const DEFAULT_POINTS: BingoPoints = {
   pointsPerTile: 1,
@@ -54,12 +54,7 @@ export const BingoCreateDialog = ({
   const [points, setPoints] = useState<BingoPoints>(DEFAULT_POINTS);
   const [populateStarterTiles, setPopulateStarterTiles] = useState(true);
 
-  const modeId = useId();
-  const nameId = useId();
-  const descId = useId();
-  const worldId = useId();
   const starterId = useId();
-  const pointsId = useId();
 
   const reset = () => {
     setName("");
@@ -130,85 +125,40 @@ export const BingoCreateDialog = ({
           confirmDisabled={!name.trim()}
           isPending={createBoard.isPending}
         >
-          <div className="space-y-1.5">
-            <Label htmlFor={nameId}>{t("bingo.createDialog.name")}</Label>
-            <Input
-              id={nameId}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("bingo.createDialog.namePlaceholder")}
-              maxLength={100}
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={descId}>
-              {t("bingo.createDialog.descriptionLabel")}
-            </Label>
-            <Textarea
-              id={descId}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder={t("bingo.createDialog.descriptionPlaceholder")}
-              maxLength={500}
-              rows={2}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor={worldId}>{t("bingo.createDialog.world")}</Label>
-            <Input
-              id={worldId}
-              value={world}
-              onChange={(event) => setWorld(event.target.value)}
-              placeholder={t("bingo.createDialog.worldPlaceholder")}
-              maxLength={64}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label id={modeId}>{t("bingo.createDialog.mode")}</Label>
-            <OptionCardGroup
-              aria-labelledby={modeId}
-              value={mode}
-              onChange={setMode}
-              options={[
-                {
-                  value: "RACE",
-                  title: t("bingo.mode.RACE"),
-                  description: t("bingo.modeDescription.RACE"),
-                },
-                {
-                  value: "LOCKOUT",
-                  title: t("bingo.mode.LOCKOUT"),
-                  description: t("bingo.modeDescription.LOCKOUT"),
-                },
-              ]}
-            />
-          </div>
-
+          <BingoGeneralFields
+            name={{
+              value: name,
+              onChange: (event) => setName(event.target.value),
+              required: true,
+            }}
+            world={{
+              value: world,
+              onChange: (event) => setWorld(event.target.value),
+            }}
+            description={{
+              value: description,
+              onChange: (event) => setDescription(event.target.value),
+            }}
+          />
+          <BingoModeField value={mode} onChange={setMode} />
           <BingoBoardSizeField value={size} onChange={setSize} />
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {BINGO_POINT_FIELDS.map((field) => (
-              <BingoPointsField
-                key={field}
-                id={`${pointsId}-${field}`}
-                label={t(`bingo.createDialog.${field}`)}
-                value={points[field]}
-                onChange={(event) =>
-                  setPoints((previous) => ({
-                    ...previous,
-                    [field]: Math.max(0, Number(event.target.value) || 0),
-                  }))
-                }
-              />
-            ))}
-          </div>
+          <BingoPointsFields
+            inputFor={(field) => ({
+              value: points[field],
+              onChange: (event) =>
+                setPoints((previous) => ({
+                  ...previous,
+                  [field]: Math.max(0, Number(event.target.value) || 0),
+                })),
+            })}
+          />
 
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 p-3">
-            <Label htmlFor={starterId} className="cursor-pointer text-sm">
+          <div className="flex items-center justify-between gap-3 border-t pt-4">
+            <Label
+              htmlFor={starterId}
+              className="cursor-pointer text-sm leading-5"
+            >
               {t("bingo.createDialog.populateStarter")}
             </Label>
             <Switch

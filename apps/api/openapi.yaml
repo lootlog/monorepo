@@ -327,7 +327,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+      description: Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
       summary: Get the features available to the user
   /users/@me/guilds:
     get:
@@ -481,6 +481,14 @@ paths:
           schema:
             type: string
             minLength: 1
+          required: false
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
           required: false
       security:
         - bearer: []
@@ -2706,7 +2714,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+      description: The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
       summary: Get hero runs of every Organization
   /guilds/{guildId}/hero-runs:
     get:
@@ -2773,7 +2781,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest run of each hero from the last day.
+      description: The latest run per hero from the last day plus older unfinished searches with checked maps.
       summary: Get hero runs
     post:
       tags:
@@ -2838,8 +2846,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
-      summary: Start or join a hero run
+      description: Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Organization and world. Automatic detection requires the Organization on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.
+      summary: Start, join or resume a hero run
       requestBody:
         content:
           application/json:
@@ -2993,6 +3001,139 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
       summary: Get the weekly hero run ranking
+  /guilds/{guildId}/hero-runs/spot-visits:
+    get:
+      tags:
+        - hero-runs
+      operationId: getHeroSpotVisits
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+        - name: world
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          required: true
+        - name: heroName
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+          required: false
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroSpotVisitDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+      summary: Get the latest visit to each visible hero spawn spot
+    post:
+      tags:
+        - hero-runs
+      operationId: reportHeroSpotVisits
+      parameters:
+        - name: guildId
+          in: path
+          schema:
+            type: string
+            examples:
+              - guild_123
+          required: true
+      security:
+        - bearer: []
+      responses:
+        "204":
+          description: <No Content>
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      description: Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+      summary: Record visible hero spawn spots on one map
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportHeroSpotVisitsDto"
+        required: true
   /guilds/{guildId}/hero-runs/{runId}/visits:
     post:
       tags:
@@ -5953,556 +6094,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
       summary: Delete chat message
-  /global-chat/worlds:
-    get:
-      tags:
-        - globalChat
-      operationId: getGlobalChatWorlds
-      parameters: []
-      security:
-        - bearer: []
-      responses:
-        "200":
-          description: GlobalChatWorldsResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatWorldsResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: List the worlds that have their own global chat channel
-      summary: Get global chat worlds
-  /global-chat/messages:
-    get:
-      tags:
-        - globalChat
-      operationId: getGlobalChatMessages
-      parameters:
-        - name: world
-          in: query
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 64
-          required: false
-        - name: before
-          in: query
-          schema:
-            type: string
-          required: false
-      security:
-        - bearer: []
-      responses:
-        "200":
-          description: GlobalChatMessagesResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatMessagesResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Read one page of a global chat channel shared by every Member of any Organization
-      summary: Get global chat messages
-    post:
-      tags:
-        - globalChat
-      operationId: sendGlobalChatMessage
-      parameters: []
-      security:
-        - bearer: []
-      responses:
-        "201":
-          description: GlobalChatMessageResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatMessageResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-      description: Send a plain-text message to a global chat channel; muted senders are refused, and only global chat admins may send it to every channel at once
-      summary: Send global chat message
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SendGlobalChatMessageRequest"
-        required: true
-  /global-chat/messages/{messageId}:
-    delete:
-      tags:
-        - globalChat
-      operationId: deleteGlobalChatMessage
-      parameters:
-        - name: messageId
-          in: path
-          schema:
-            type: string
-            minLength: 1
-          required: true
-        - name: world
-          in: query
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 64
-          required: false
-      security:
-        - bearer: []
-      responses:
-        "204":
-          description: <No Content>
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Remove a message from a global chat channel; global chat admins only
-      summary: Delete global chat message
-  /global-chat/pinned-message:
-    put:
-      tags:
-        - globalChat
-      operationId: pinGlobalChatMessage
-      parameters: []
-      security:
-        - bearer: []
-      responses:
-        "200":
-          description: GlobalChatMessageResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatMessageResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Pin one message above a global chat channel, replacing any pinned one; global chat admins only
-      summary: Pin global chat message
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PinGlobalChatMessageRequest"
-        required: true
-    delete:
-      tags:
-        - globalChat
-      operationId: unpinGlobalChatMessage
-      parameters:
-        - name: world
-          in: query
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 64
-          required: false
-      security:
-        - bearer: []
-      responses:
-        "204":
-          description: <No Content>
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Remove the pinned message of a global chat channel; global chat admins only
-      summary: Unpin global chat message
-  /global-chat/mutes:
-    get:
-      tags:
-        - globalChat
-      operationId: getGlobalChatMutes
-      parameters: []
-      security:
-        - bearer: []
-      responses:
-        "200":
-          description: GlobalChatMutesResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatMutesResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: List senders who may not write in the global chat; global chat admins only
-      summary: Get global chat mutes
-    post:
-      tags:
-        - globalChat
-      operationId: muteGlobalChatSender
-      parameters: []
-      security:
-        - bearer: []
-      responses:
-        "201":
-          description: GlobalChatMuteResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GlobalChatMuteResponse"
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Stop the sender of a kept message from writing in every global chat channel; global chat admins only
-      summary: Mute global chat sender
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MuteGlobalChatSenderRequest"
-        required: true
-  /global-chat/mutes/{muteId}:
-    delete:
-      tags:
-        - globalChat
-      operationId: unmuteGlobalChatSender
-      parameters:
-        - name: muteId
-          in: path
-          schema:
-            type: string
-            minLength: 1
-          required: true
-      security:
-        - bearer: []
-      responses:
-        "204":
-          description: <No Content>
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Lift a global chat mute; global chat admins only
-      summary: Unmute global chat sender
-  /global-chat/messages/{messageId}/sender-mute:
-    delete:
-      tags:
-        - globalChat
-      operationId: unmuteGlobalChatMessageSender
-      parameters:
-        - name: messageId
-          in: path
-          schema:
-            type: string
-            minLength: 1
-          required: true
-        - name: world
-          in: query
-          schema:
-            type: string
-            minLength: 1
-            maxLength: 64
-          required: false
-      security:
-        - bearer: []
-      responses:
-        "204":
-          description: <No Content>
-        "400":
-          description: RequestValidationError
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RequestValidationError"
-        "401":
-          description: ReauthenticationRequired | HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "403":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                anyOf:
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-                  - $ref: "#/components/schemas/HttpErrorResponse"
-        "404":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-        "429":
-          description: HttpErrorResponse
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HttpErrorResponse"
-      description: Lift the mute of the sender of a kept message; 404 when the sender is not muted; global chat admins only
-      summary: Unmute global chat message sender
   /guilds/{guildId}/reservation-spots:
     get:
       tags:
@@ -15808,6 +15399,101 @@ paths:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: Fails with 409 when the document is not in trash.
       summary: Permanently delete guild document
+  /users/@me/interactive-theme:
+    get:
+      tags:
+        - user-themes
+      operationId: getInteractiveTheme
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: InteractiveThemeResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractiveThemeResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      summary: Read the current user's interactive theme
+    put:
+      tags:
+        - user-themes
+      operationId: updateInteractiveTheme
+      parameters: []
+      security:
+        - bearer: []
+      responses:
+        "200":
+          description: InteractiveThemeResponseDto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractiveThemeResponseDto"
+        "400":
+          description: RequestValidationError
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestValidationError"
+        "401":
+          description: ReauthenticationRequired | HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ReauthenticationRequiredEncoded"
+                  - $ref: "#/components/schemas/HttpErrorResponse"
+        "403":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "404":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+        "429":
+          description: HttpErrorResponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HttpErrorResponse"
+      summary: Save an available interactive theme
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInteractiveThemeDto"
+        required: true
   /users/@me/themes:
     get:
       tags:
@@ -16443,7 +16129,15 @@ paths:
       tags:
         - character-auras
       operationId: getAuras
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16486,7 +16180,15 @@ paths:
       tags:
         - character-auras
       operationId: getOwnAura
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16522,13 +16224,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+      description: Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
       summary: Get own character aura
     put:
       tags:
         - character-auras
       operationId: updateOwnAura
-      parameters: []
+      parameters:
+        - name: auraCatalog
+          in: query
+          schema:
+            type: string
+            enum:
+              - "2"
+            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+          required: false
       security:
         - bearer: []
       responses:
@@ -16566,7 +16276,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
+      description: Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
       summary: Update own character aura
       requestBody:
         content:
@@ -18377,6 +18087,9 @@ components:
               - threefaces
               - twineyes
               - tulipwind
+              - kyubi
+              - bladecourt
+              - leviathan
         canGrant:
           type: boolean
       required:
@@ -18454,6 +18167,9 @@ components:
             - threefaces
             - twineyes
             - tulipwind
+            - kyubi
+            - bladecourt
+            - leviathan
       required:
         - gameVersion
         - gameAccountId
@@ -18530,6 +18246,9 @@ components:
                 - threefaces
                 - twineyes
                 - tulipwind
+                - kyubi
+                - bladecourt
+                - leviathan
             - type: "null"
       required:
         - gameAccountId
@@ -19438,6 +19157,114 @@ components:
       required:
         - name
         - definition
+      additionalProperties: false
+    InteractiveThemeResponseDto:
+      type: object
+      properties:
+        userId:
+          type: string
+        interactiveTheme:
+          $ref: "#/components/schemas/InteractiveThemeDto"
+      required:
+        - userId
+      additionalProperties: false
+    InteractiveThemeDto:
+      type: object
+      properties:
+        active:
+          type: boolean
+        settings:
+          anyOf:
+            - $ref: "#/components/schemas/InteractiveThemeSettingsDto"
+            - type: "null"
+      required:
+        - active
+        - settings
+      additionalProperties: false
+    InteractiveThemeSettingsDto:
+      type: object
+      properties:
+        timeOfDay:
+          type: string
+          enum:
+            - moonlight
+            - dawn
+            - spring
+            - golden-hour
+            - twilight
+            - auto
+        rain:
+          type: boolean
+        variant:
+          type: string
+          enum:
+            - classic
+            - immersive
+        intensity:
+          type: integer
+          minimum: 0
+          maximum: 100
+        animated:
+          type: boolean
+        petals:
+          type: integer
+          minimum: 0
+          maximum: 100
+        interactions:
+          type: boolean
+        cursor:
+          type: boolean
+        rare:
+          type: boolean
+        dimming:
+          type: integer
+          minimum: 0
+          maximum: 100
+        opacity:
+          type: integer
+          minimum: 0
+          maximum: 100
+        quality:
+          type: string
+          enum:
+            - auto
+            - eco
+            - full
+        fps:
+          type: number
+          enum:
+            - 15
+            - 24
+            - 30
+      required:
+        - variant
+        - intensity
+        - animated
+        - petals
+        - interactions
+        - cursor
+        - rare
+        - dimming
+        - opacity
+        - quality
+        - fps
+      additionalProperties: false
+    UpdateInteractiveThemeDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          minLength: 1
+        active:
+          type: boolean
+        settings:
+          anyOf:
+            - $ref: "#/components/schemas/InteractiveThemeSettingsDto"
+            - type: "null"
+      required:
+        - userId
+        - active
+        - settings
       additionalProperties: false
     DocsMutationResponseDto:
       type: object
@@ -21502,6 +21329,10 @@ components:
                   EVENT_HERO:
                     type: number
                 additionalProperties: false
+              previousRanks:
+                type: object
+                additionalProperties:
+                  type: number
             required:
               - member
               - totalParticipations
@@ -21526,6 +21357,28 @@ components:
                     type: string
                   kills:
                     type: number
+                  killsByType:
+                    type: object
+                    properties:
+                      COMMON:
+                        type: number
+                      ELITE:
+                        type: number
+                      ELITE2:
+                        type: number
+                      ELITE3:
+                        type: number
+                      HERO:
+                        type: number
+                      TITAN:
+                        type: number
+                      COLOSSUS:
+                        type: number
+                      NPC:
+                        type: number
+                      EVENT_HERO:
+                        type: number
+                    additionalProperties: false
                 required:
                   - date
                   - kills
@@ -33421,192 +33274,6 @@ components:
           - currentReservation
           - nextReservation
         additionalProperties: false
-    GlobalChatMuteResponse:
-      type: object
-      properties:
-        id:
-          type: string
-        displayName:
-          type: string
-        mutedUntil:
-          anyOf:
-            - type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            - type: "null"
-        createdAt:
-          type: string
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-      required:
-        - id
-        - displayName
-        - mutedUntil
-        - createdAt
-      additionalProperties: false
-    MuteGlobalChatSenderRequest:
-      type: object
-      properties:
-        world:
-          type: string
-          minLength: 1
-          maxLength: 64
-        messageId:
-          type: string
-          minLength: 1
-        durationMinutes:
-          anyOf:
-            - type: number
-              enum:
-                - 5
-                - 15
-                - 30
-                - 60
-                - 180
-                - 360
-                - 720
-                - 1440
-                - 4320
-                - 10080
-                - 43200
-            - type: "null"
-      required:
-        - messageId
-        - durationMinutes
-      additionalProperties: false
-    GlobalChatMutesResponse:
-      type: object
-      properties:
-        mutes:
-          type: array
-          items:
-            $ref: "#/components/schemas/GlobalChatMuteResponse"
-      required:
-        - mutes
-      additionalProperties: false
-    GlobalChatMessageResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          minLength: 1
-        displayName:
-          type: string
-          minLength: 1
-        message:
-          type: string
-          pattern: ^\S[\s\S]*\S$|^\S$|^$
-          minLength: 1
-          maxLength: 128
-        timestamp:
-          type: string
-          format: date-time
-          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-        world:
-          type: string
-          minLength: 1
-          maxLength: 64
-        originWorld:
-          type: string
-          minLength: 1
-          maxLength: 64
-        isAdmin:
-          type: boolean
-        isOwn:
-          type: boolean
-      required:
-        - id
-        - displayName
-        - message
-        - timestamp
-        - isAdmin
-        - isOwn
-      additionalProperties: false
-    PinGlobalChatMessageRequest:
-      type: object
-      properties:
-        world:
-          type: string
-          minLength: 1
-          maxLength: 64
-        messageId:
-          type: string
-          minLength: 1
-      required:
-        - messageId
-      additionalProperties: false
-    SendGlobalChatMessageRequest:
-      type: object
-      properties:
-        message:
-          type: string
-          pattern: ^\S[\s\S]*\S$|^\S$|^$
-          minLength: 1
-          maxLength: 128
-        world:
-          type: string
-          minLength: 1
-          maxLength: 64
-        originWorld:
-          type: string
-          minLength: 1
-          maxLength: 64
-        allWorlds:
-          type: boolean
-      required:
-        - message
-      additionalProperties: false
-    GlobalChatMessagesResponse:
-      type: object
-      properties:
-        messages:
-          type: array
-          items:
-            $ref: "#/components/schemas/GlobalChatMessageResponse"
-        nextCursor:
-          anyOf:
-            - type: string
-            - type: "null"
-        pinned:
-          anyOf:
-            - $ref: "#/components/schemas/GlobalChatMessageResponse"
-            - type: "null"
-        viewer:
-          $ref: "#/components/schemas/GlobalChatViewer"
-      required:
-        - messages
-        - nextCursor
-        - pinned
-        - viewer
-      additionalProperties: false
-    GlobalChatViewer:
-      type: object
-      properties:
-        isAdmin:
-          type: boolean
-        muted:
-          type: boolean
-        mutedUntil:
-          anyOf:
-            - type: string
-              format: date-time
-              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
-            - type: "null"
-      required:
-        - isAdmin
-        - muted
-        - mutedUntil
-      additionalProperties: false
-    GlobalChatWorldsResponse:
-      type: object
-      properties:
-        worlds:
-          type: array
-          items:
-            type: string
-      required:
-        - worlds
-      additionalProperties: false
     ChatMessageActionResponseDto:
       type: object
       properties:
@@ -37635,9 +37302,126 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+        detection:
+          type: object
+          properties:
+            accountId:
+              type: string
+              minLength: 1
+            characterId:
+              type: string
+              minLength: 1
+            mapIds:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+                maximum: 2147483647
+              minItems: 1
+              maxItems: 2
+              uniqueItems: true
+          required:
+            - accountId
+            - characterId
+            - mapIds
+          additionalProperties: false
       required:
         - world
         - heroName
+      additionalProperties: false
+    ReportHeroSpotVisitsDto:
+      type: object
+      properties:
+        world:
+          type: string
+          minLength: 1
+          maxLength: 64
+        accountId:
+          type: string
+          minLength: 1
+        characterId:
+          type: string
+          minLength: 1
+        mapId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        spots:
+          type: array
+          items:
+            type: object
+            properties:
+              heroName:
+                type: string
+                minLength: 1
+                maxLength: 160
+              x:
+                type: integer
+                minimum: 0
+                maximum: 1023
+              y:
+                type: integer
+                minimum: 0
+                maximum: 1023
+            required:
+              - heroName
+              - x
+              - y
+            additionalProperties: false
+          minItems: 1
+          maxItems: 64
+      required:
+        - world
+        - accountId
+        - characterId
+        - mapId
+        - spots
+      additionalProperties: false
+    HeroSpotVisitDto:
+      type: object
+      properties:
+        heroName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        x:
+          type: integer
+          minimum: 0
+          maximum: 1023
+        y:
+          type: integer
+          minimum: 0
+          maximum: 1023
+        world:
+          type: string
+          minLength: 1
+          maxLength: 64
+        mapId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        mapName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        heroLvl:
+          type: number
+        member:
+          $ref: "#/components/schemas/HeroSightingMemberDto"
+        visitedAt:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$
+      required:
+        - heroName
+        - x
+        - y
+        - world
+        - mapId
+        - mapName
+        - heroLvl
+        - member
+        - visitedAt
       additionalProperties: false
     HeroRunRankingResponseDto:
       type: object
@@ -40098,7 +39882,6 @@ tags:
   - name: lootlog-config
   - name: health
   - name: chat
-  - name: globalChat
   - name: reservations
   - name: reservation-sharing
   - name: notifications

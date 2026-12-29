@@ -10,11 +10,6 @@ import {
   type PartyReadyRoomClientUpdate,
 } from "@lootlog/schema/party-ready-room";
 import {
-  GlobalChatMessageSchema,
-  GlobalChatStatsSchema,
-  GlobalChatWorld,
-} from "@lootlog/schema/chat";
-import {
   AirTagMapThreatEventSchema,
   AirTagObservationBatchSchema,
   AirTagScopeSnapshotSchema,
@@ -118,8 +113,6 @@ export const RealtimeLogicalTopic = Schema.Literals([
   "map.air-tags",
   "map.pings",
   "party.ready-room",
-  "global.chat",
-  "global.chat.world",
   "global.character-auras",
 ]);
 
@@ -248,6 +241,8 @@ const SessionJoinCommand = command(
 );
 
 export const CHARACTER_AURAS_FEATURE = "character-auras";
+
+export const BATTLE_RESULTS_FEATURE = "battle-results";
 
 export const KILL_STATS_FEATURE = "kill-stats";
 
@@ -525,27 +520,18 @@ export const ServerEvent = Schema.Union([
   serverEvent("chat.updated", OrganizationEvent),
   serverEvent("chat.deleted", OrganizationEvent),
   serverEvent("chat.cleared", OrganizationEvent),
-  serverEvent("global-chat.created", GlobalChatMessageSchema),
-  serverEvent(
-    "global-chat.deleted",
-    Schema.Struct({
-      world: Schema.optionalKey(GlobalChatWorld),
-      id: Schema.NonEmptyString,
-    }),
-  ),
-  serverEvent(
-    "global-chat.pinned",
-    Schema.Struct({
-      world: Schema.optionalKey(GlobalChatWorld),
-      message: Schema.NullOr(GlobalChatMessageSchema),
-    }),
-  ),
-  serverEvent("global-chat.stats", GlobalChatStatsSchema),
   serverEvent("character-auras.changed", CharacterAurasChangedSchema),
   serverEvent("feed.entry", UserFeedItem),
   serverEvent(
     "kills.changed",
     Schema.Struct({ guildId: Schema.NonEmptyString }),
+  ),
+  serverEvent(
+    "battle.recorded",
+    Schema.Struct({
+      battleId: Schema.NonEmptyString,
+      occurredAt: Schema.NonEmptyString,
+    }),
   ),
   serverEvent("kill-stats.changed", Schema.Struct({})),
   serverEvent("loot.created", GuildLootCreatedEventV2),

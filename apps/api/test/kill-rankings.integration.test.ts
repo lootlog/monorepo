@@ -17,6 +17,7 @@ import {
   guildKillBucketTable,
   guildKillDayTable,
   guildKillTotalTable,
+  memberKillBucketTable,
 } from "../src/database/drizzle/kill-statistics.schema.js";
 import { makeKillStatsPersistence } from "../src/kills/kill-stats.repository.js";
 import { makeGuildKillQueries } from "../src/kills/guild-kill-queries.js";
@@ -226,6 +227,72 @@ test("role visibility restricts totals and metadata before every SQL ranking", a
   );
 });
 
+test("previous places include only visible competitors and require history covering both windows", async () => {
+  await runtime.runPromise(
+    Effect.gen(function* () {
+      const db = yield* ApiDatabase;
+      const service = yield* queries;
+
+      const prior = (
+        name: keyof typeof memberIds,
+        kills: number,
+        npcType: NpcType,
+        hour: number,
+      ) => ({
+        guildId,
+        memberId: memberIds[name],
+        discordUserId: name,
+        world: "a",
+        npcId: npcType === NpcType.HERO ? 2 : 1,
+        npcName: "Previous",
+        npcType,
+        npcLvl: 100,
+        kills,
+        periodStart: new Date(Date.UTC(2026, 10, 29, hour)),
+        lastKilledAt: fixedNow,
+      });
+
+      yield* db
+        .insert(memberKillBucketTable)
+        .values([
+          prior("first", 7, NpcType.ELITE2, 13),
+          prior("second", 7, NpcType.ELITE2, 14),
+          prior("second", 4, NpcType.HERO, 15),
+          prior("first", 999, NpcType.ELITE2, 11),
+        ]);
+
+      const current = yield* service.getGuildKillStats(guildId, policy, [], {
+        period: "24h",
+      });
+
+      expect(current.overview.totalMemberParticipations).toBe(65);
+      expect(current.memberRanking.map((row) => row.previousRanks)).toEqual([
+        { TOTAL: 1, ELITE2: 1, HERO: 1 },
+        { TOTAL: 2, ELITE2: 2 },
+      ]);
+
+      const restricted = yield* service.getGuildKillStats(
+        guildId,
+        createAccessPolicy({ capabilities: [Capability.LOOTLOG_LOOTS_READ] }),
+        [limitedLootsRole(guildId)],
+        { period: "24h" },
+      );
+
+      expect(restricted.memberRanking.map((row) => row.previousRanks)).toEqual([
+        { TOTAL: 1, ELITE2: 1 },
+      ]);
+
+      const partial = yield* service.getGuildKillStats(guildId, policy, [], {
+        period: "24h",
+        npcTypes: [NpcType.HERO],
+      });
+
+      expect(partial.memberRanking).toHaveLength(1);
+      expect(partial.memberRanking[0]?.previousRanks).toBeUndefined();
+    }),
+  );
+});
+
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const warsawSlot = (date: Date) => {
@@ -318,10 +385,10 @@ test("the kill timeline and weekly hours follow Warsaw days, fill quiet days, co
       expect(all.timeline.unit).toBe("day");
       expect(all.timeline.untimedKills).toBe(100);
       expect(all.timeline.points.slice(0, 4)).toEqual([
-        { date: "2026-07-14", kills: 2 },
-        { date: "2026-07-15", kills: 3 },
-        { date: "2026-07-16", kills: 50 },
-        { date: "2026-07-17", kills: 0 },
+        { date: "2026-07-14", kills: 2, killsByType: { ELITE2: 2 } },
+        { date: "2026-07-15", kills: 3, killsByType: { ELITE2: 3 } },
+        { date: "2026-07-16", kills: 50, killsByType: { HERO: 50 } },
+        { date: "2026-07-17", kills: 0, killsByType: {} },
       ]);
       expect(all.timeline.points.at(-1)?.kills).toBe(4);
       const now = warsawSlot(currentHour);
@@ -351,6 +418,7 @@ test("the kill timeline and weekly hours follow Warsaw days, fill quiet days, co
       expect(day.timeline.points.at(-1)).toEqual({
         date: currentHour.toISOString(),
         kills: 4,
+        killsByType: { ELITE2: 4 },
       });
 
       const restricted = yield* service.getGuildKillStats(
@@ -364,6 +432,7 @@ test("the kill timeline and weekly hours follow Warsaw days, fill quiet days, co
       expect(restricted.timeline.points[2]).toEqual({
         date: "2026-07-16",
         kills: 0,
+        killsByType: {},
       });
       expect(
         restricted.hourlyWeekday.find(

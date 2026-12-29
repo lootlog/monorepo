@@ -1,3 +1,4 @@
+import "./battle-detail.css";
 import { BattleDetailWideLayout } from "./battle-detail-wide-layout";
 import { BattleMetadata } from "@/components/battle/battle-metadata";
 import { BattleTeamsOverview } from "@/components/battle/battle-teams-overview";
@@ -191,7 +192,10 @@ export function BattleDetailView({
       className="h-full min-h-0"
       onScroll={handleBattleScroll}
     >
-      <div className={BATTLE_DETAIL_CONTENT_CLASS_NAME}>
+      <div
+        data-slot="battle-detail"
+        className={BATTLE_DETAIL_CONTENT_CLASS_NAME}
+      >
         <h1 className="sr-only">{getBattleLabel(battle, battleId, t)}</h1>
         {battle ? (
           <DetailBar

@@ -1,3 +1,4 @@
+import { IconDrawerHeader } from "@/components/common/icon-drawer-header";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { useState } from "react";
@@ -8,13 +9,7 @@ import { toast } from "@lootlog/ui/lib/toast";
 import { useDeleteReservation } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@lootlog/ui/components/drawer";
+import { Drawer, DrawerContent } from "@lootlog/ui/components/drawer";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -215,10 +210,11 @@ export function ReservationDetails({
         }}
       >
         <DrawerContent className="p-0">
-          <DrawerHeader className="border-b text-left">
-            <DrawerTitle>{title}</DrawerTitle>
-            <DrawerDescription>{description}</DrawerDescription>
-          </DrawerHeader>
+          <IconDrawerHeader
+            icon={CalendarClock}
+            title={title}
+            description={description}
+          />
           <div className="min-h-0 overflow-y-auto space-y-4 p-4">
             {content}
             {footer}

@@ -10,7 +10,10 @@ type Spawn = Omit<WorldMapObservation["spawns"][number], "pos"> & {
   pos: [number, number][];
 };
 
-type Observation = Omit<WorldMapObservation, "spawns"> & { spawns: Spawn[] };
+type Observation = Omit<WorldMapObservation, "spawns" | "gateways"> & {
+  gateways?: WorldMapObservation["gateways"];
+  spawns: Spawn[];
+};
 
 export const useObservedWorldMap = create<{ map: Observation | null }>(() => ({
   map: null,
@@ -53,7 +56,7 @@ function remember(id: number, content: string) {
   }
 }
 
-type Upload = (observation: Observation) => Promise<void>;
+type Upload = (observation: WorldMapObservation) => Promise<void>;
 
 function cacheValue(value: Omit<Observation, "spawns"> | Spawn[]) {
   const text = JSON.stringify(value);
@@ -66,7 +69,8 @@ const send = async (
   upload: Upload,
   attempt = 0,
 ): Promise<void> => {
-  const { spawns, ...geometry } = observation;
+  const report = { ...observation, gateways: observation.gateways ?? [] };
+  const { spawns, ...geometry } = report;
 
   try {
     const [base, points] = await Promise.all([
@@ -81,7 +85,7 @@ const send = async (
       alreadySent(observation.mapId, content, !spawns.length)
     )
       return;
-    await upload(observation);
+    await upload(report);
     remember(observation.mapId, content);
   } catch {
     if (attempt < 2 && useObservedWorldMap.getState().map === observation)
@@ -172,7 +176,6 @@ function initialMap(
     file: town.file,
     width: town.x,
     height: town.y,
-    gateways: [],
     spawns: [],
   };
 }
@@ -208,13 +211,11 @@ export class WorldMapProcessor {
   private epoch = -1;
   private world = "";
   private scheduled?: ReturnType<typeof setTimeout>;
-  private initialized = false;
 
   reset() {
     clearTimeout(this.scheduled);
     this.next = undefined;
     this.epoch = -1;
-    this.initialized = false;
     useObservedWorldMap.setState({ map: null });
   }
 
@@ -256,7 +257,6 @@ export class WorldMapProcessor {
         .sort((a, b) => a.id - b.id || a.x - b.x || a.y - b.y);
 
       map = { ...map, gateways };
-      this.initialized = true;
     }
 
     const entries = event.handheld_minimap?.hero_localizations;
@@ -266,12 +266,11 @@ export class WorldMapProcessor {
 
       if (!spawns) return;
       map = { ...map, spawns };
-      this.initialized = true;
     }
 
     useObservedWorldMap.setState({ map });
 
-    if (!this.initialized) return;
+    if (map.gateways === undefined && !map.spawns.length) return;
     clearTimeout(this.scheduled);
     const observation = map;
     this.scheduled = setTimeout(() => void this.flush(observation), 350);

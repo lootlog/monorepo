@@ -34,7 +34,7 @@ export const BingoBoardSizeField = ({
         role="group"
         aria-labelledby={labelId}
         aria-describedby={hint ? hintId : undefined}
-        className="flex flex-wrap gap-1.5"
+        className="grid max-w-68 auto-cols-fr grid-flow-col gap-1.5"
       >
         {BOARD_SIZES.map((candidate) => (
           <Button

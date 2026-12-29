@@ -1,8 +1,15 @@
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
+import { renderHook } from "@testing-library/react";
+import { queryKeys } from "@/lib/query-keys";
 import { installTestCanvas } from "@/test/canvas";
-import { testRuntimeWindow } from "@/test/test-runtime-window";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
+import {
+  setTestRuntimeGame,
+  testRuntimeWindow,
+} from "@/test/test-runtime-window";
 import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { canvasAuraRenderer } from "./canvas-aura-surface";
+import { useCharacterAuras } from "./hooks/use-character-auras";
 
 const DRAW_EVENT = "call-draw-add-to-renderer";
 
@@ -14,6 +21,7 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
   const drawables: RuntimeDrawable[] = [];
   const sprites = new Map<number, HTMLCanvasElement>();
   let frameX = 0;
+  let frameY = 0;
   const sampled: number[] = [];
   const getOffset = vi.fn(() => [0, 0]);
 
@@ -22,10 +30,14 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     let sprite = sprites.get(key);
 
     if (!sprite) {
-      const created = canvas.create(64, 48);
+      const created = canvas.create(64, 4 * 48);
       created.context.fillStyle = "#fff";
-      created.context.fillRect(8, 4, 16, 40);
-      created.context.fillRect(40, 6, 16, 38);
+
+      for (let y = 0; y < 4 * 48; y += 48) {
+        created.context.fillRect(8, y + 4, 16, 40);
+        created.context.fillRect(40, y + 6, 16, 38);
+      }
+
       sprite = created.canvas;
       sprites.set(key, sprite);
     }
@@ -39,7 +51,17 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     getOrder: () => order,
     drawIcon: (context: CanvasRenderingContext2D) => {
       sampled.push(order);
-      context.drawImage(spriteOf(order), frameX, 0, 32, 48, x, 100, 32, 48);
+      context.drawImage(
+        spriteOf(order),
+        frameX,
+        frameY,
+        32,
+        48,
+        x,
+        100,
+        32,
+        48,
+      );
     },
   });
 
@@ -70,6 +92,9 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     walk() {
       frameX = 32;
     },
+    face(row: number) {
+      frameY = 48 * row;
+    },
     playFrame(context: CanvasRenderingContext2D) {
       drawables.length = 0;
       onDraw?.();
@@ -97,6 +122,66 @@ afterEach(() => {
   delete testRuntimeWindow.API;
   delete testRuntimeWindow.Engine;
 });
+
+it("draws the hero's personal Leviathan without general aura access or a map layer", () => {
+  const game = setGame();
+  const { wrapper, queryClient } = createGuildPreferencesTest();
+  setTestRuntimeGame({ hero: { accountId: "7", characterId: "42" } });
+  queryClient.setQueryData(queryKeys.auras(), { auras: [] });
+  queryClient.setQueryData(queryKeys.ownAura(), {
+    auras: [
+      {
+        gameVersion: "pl",
+        gameAccountId: "7",
+        characterId: "42",
+        auraId: "leviathan",
+      },
+    ],
+    personalAuraIds: ["leviathan"],
+    canGrant: false,
+    canChange: false,
+  });
+  renderHook(useCharacterAuras, { wrapper });
+  game.playFrame(game.canvas.create(800, 600).context);
+  expect(game.drawnOrders()).toEqual([0]);
+});
+
+it.each(["kyubi", "bladecourt", "leviathan"] as const)(
+  "keeps %s behind a character who turns in place without taking a step",
+  (auraId) => {
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const game = setGame();
+    const { context } = game.canvas.create(240, 240);
+    canvasAuraRenderer.setTargets(new Map([["42", auraId]]));
+
+    const turn = (row: number) => {
+      game.face(row);
+
+      for (let i = 0; i < 10; i++) {
+        now += 100;
+        context.clearRect(0, 0, 240, 240);
+        game.playFrame(context);
+      }
+    };
+
+    const opacity = (x: number) => {
+      const { data } = context.getImageData(x, 64, 48, 132);
+      let sum = 0;
+
+      for (let i = 3; i < data.length; i += 4) sum += data[i]!;
+
+      return sum;
+    };
+
+    const left = 116 - 12 - 48;
+    const right = 116 + 12;
+    turn(1);
+    expect(opacity(right)).toBeGreaterThan(2 * opacity(left));
+    turn(2);
+    expect(opacity(left)).toBeGreaterThan(2 * opacity(right));
+  },
+);
 
 it("stops drawing an aura whose drawing keeps failing although its update succeeds", () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});

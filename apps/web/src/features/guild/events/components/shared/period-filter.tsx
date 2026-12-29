@@ -1,5 +1,7 @@
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { ChevronLeft, ChevronRight, CalendarRange } from "lucide-react";
+import { cn } from "cn";
+import { useInFilterBar } from "@lootlog/ui/components/filter-bar-context";
 import { Button } from "@lootlog/ui/components/button";
 import { useTranslation } from "react-i18next";
 import type { EventOverviewResponseDto } from "@lootlog/client/main";
@@ -20,6 +22,7 @@ export function PeriodFilter({
   scope: ReturnType<typeof useRankingScope>;
   event: EventOverviewResponseDto;
 }) {
+  const inFilterBar = useInFilterBar();
   const { t } = useTranslation();
   const { period, setPeriod, offset, setOffset, bounds } = scope;
 
@@ -49,7 +52,10 @@ export function PeriodFilter({
             <ChevronLeft />
           </Button>
           <span
-            className="text-center text-xs font-medium tabular-nums text-muted-foreground"
+            className={cn(
+              "text-center text-xs font-medium tabular-nums text-muted-foreground",
+              inFilterBar ? "max-[23rem]:max-w-24" : "flex-1",
+            )}
             aria-live="polite"
           >
             {periodDate.format(new Date(bounds.from))} –{" "}

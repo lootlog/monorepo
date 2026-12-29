@@ -280,11 +280,6 @@ export const migrateWindowsState = (
 
   if (version < 2) migrateLegacyCommand(state);
 
-  if (version < 3) {
-    const settings = isObjectRecord(state.settings) ? state.settings : {};
-    state.settings = { ...settings, state: settings.state ?? {} };
-  }
-
   if (version < 4) {
     for (const windowId of WINDOW_IDS) {
       if (windowId === "extension-login") continue;
@@ -319,6 +314,8 @@ export const migrateWindowsState = (
   if (version < 20) delete state["create-notification"];
 
   migrateEventWindow(state, version);
+
+  if (version < 22) delete state["global-chat"];
 
   for (const [since, migrate] of SETTINGS_PATH_MIGRATIONS) {
     if (version < since) migrate(state);
@@ -629,7 +626,7 @@ export const useWindowsStore = create<WindowsState>()(
           ),
         ),
       storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
-      version: 21,
+      version: 22,
       migrate: migrateWindowsState,
       merge: mergePersistedWindows,
     },

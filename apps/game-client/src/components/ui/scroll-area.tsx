@@ -84,7 +84,7 @@ export const ScrollArea = ({
       <ScrollAreaViewport
         ref={(element) => applyRefs(element, viewportRef, ref)}
         data-ll-scroll-area-viewport=""
-        className="ll-scroll-area-viewport ll:h-full ll:w-full ll:max-h-[inherit] ll:rounded-[inherit] ll:select-text"
+        className="ll:h-full ll:w-full ll:max-h-[inherit] ll:rounded-[inherit] ll:select-text"
         style={{ ...overflowStyle, ...viewportStyle }}
       >
         <ScrollAreaContent className="ll:min-h-full" style={contentStyle}>

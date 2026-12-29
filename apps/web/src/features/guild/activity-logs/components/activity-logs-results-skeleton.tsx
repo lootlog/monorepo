@@ -15,15 +15,7 @@ import { ACTIVITY_LOGS_PAGE_LIMIT } from "../activity-logs.queries";
 import { ActivityLogsMobileListSkeleton } from "./activity-logs-mobile-list-skeleton";
 import { ActivityLogsTableLayout } from "./activity-logs-table-layout";
 
-const columns = [
-  "event",
-  "player",
-  "member",
-  "source",
-  "world",
-  "time",
-  "details",
-];
+const columns = ["member", "player", "event", "source", "time", "details"];
 
 export const ActivityLogsResultsSkeleton = () => {
   const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
@@ -49,27 +41,21 @@ export const ActivityLogsResultsSkeleton = () => {
           {Array.from({ length: ACTIVITY_LOGS_PAGE_LIMIT }, (_, index) => (
             <TableRow key={index} className="h-14">
               <TableCell>
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-8 rounded-lg" />
-                  <Skeleton className="h-3.5 w-20" />
-                </div>
+                <Skeleton className="h-3 w-24 max-w-full" />
               </TableCell>
               <TableCell>
                 <Skeleton className="h-3.5 w-28 max-w-full" />
                 <Skeleton className="mt-1 h-3 w-16 max-w-full" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-3 w-24 max-w-full" />
               </TableCell>
               <TableCell>
                 <Skeleton className="h-5 w-16 rounded-full" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-3.5 w-16" />
-              </TableCell>
-              <TableCell>
                 <Skeleton className="h-3 w-16" />
-                <Skeleton className="mt-1 h-3 w-28" />
+                <Skeleton className="mt-1 h-3 w-16" />
               </TableCell>
               <TableCell>
                 <Skeleton className="size-8 rounded-md" />

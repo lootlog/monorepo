@@ -1,3 +1,4 @@
+import { getGetHeroSpotVisitsQueryKey } from "@lootlog/client/main";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -283,16 +284,25 @@ it("drops cached map visits only of the Organization that revoked presence acces
       "reader",
     );
 
+  const spotKey = (guildId: string) =>
+    getGetHeroSpotVisitsQueryKey(
+      { guildId },
+      { world: "alpha", heroName: "Zoons" },
+    );
+
   const revoked = ["/guilds/a/events/event/map-visits"];
   const kept = ["/guilds/b/events/event/map-visits"];
   const maps = ["/guilds/a/events/event/maps"];
 
   manager.apply(presencePolicy(["a", "b"]));
 
-  for (const key of [revoked, kept, maps]) client.setQueryData(key, []);
+  for (const key of [revoked, kept, maps, spotKey("a"), spotKey("b")])
+    client.setQueryData(key, []);
 
   manager.apply(presencePolicy(["b"]));
 
+  expect(client.getQueryData(spotKey("a"))).toBeUndefined();
+  expect(client.getQueryData(spotKey("b"))).toEqual([]);
   expect(client.getQueryData(revoked)).toBeUndefined();
   expect(client.getQueryData(kept)).toEqual([]);
   expect(client.getQueryData(maps)).toEqual([]);

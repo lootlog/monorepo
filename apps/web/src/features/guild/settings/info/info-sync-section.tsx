@@ -8,6 +8,15 @@ import { Button } from "@lootlog/ui/components/button";
 import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+const statusVariants = {
+  SYNCED: "ready",
+  SYNCING: "tinted",
+  STALE: "timer",
+  FAILED: "alert",
+  NOT_FOUND: "alert",
+  UNKNOWN: "outline",
+} as const;
+
 type InfoSyncSectionProps = {
   sync: ReturnType<typeof useGuildDiscordSync>;
   channelCount: number;
@@ -33,7 +42,7 @@ export const InfoSyncSection = ({
 
   const { data } = query;
   const hasRequiredPermissions = permissionStatus === "ok";
-  let status = data?.status ?? "UNKNOWN";
+  let status: keyof typeof statusVariants = data?.status ?? "UNKNOWN";
 
   if (query.isError || isRefreshError) status = "FAILED";
 
@@ -46,9 +55,6 @@ export const InfoSyncSection = ({
       trailing={
         <>
           <CooldownAnnouncement countdown={refreshCooldown} />
-          {hasRequiredPermissions && !refreshCooldown.isExpired ? (
-            <RefreshCooldown time={refreshCooldown.label} />
-          ) : null}
           {hasRequiredPermissions && refreshCooldown.isExpired ? (
             <Button
               size="sm"
@@ -58,15 +64,17 @@ export const InfoSyncSection = ({
               loading={isRefreshing}
               icon={<RefreshCw />}
             >
-              {t("settings.guildInfo.refresh")}
+              <span className="max-[23rem]:sr-only">
+                {t("settings.guildInfo.refresh")}
+              </span>
             </Button>
           ) : null}
         </>
       }
     >
-      <dl className="divide-y divide-border/60">
+      <dl className="-my-2.5 divide-y divide-border/60 tabular-nums">
         <DetailField label={t("settings.guildInfo.fields.status")}>
-          <Badge variant="outline">
+          <Badge variant={statusVariants[status]}>
             {t(`settings.guildInfo.statuses.${status}`)}
           </Badge>
         </DetailField>
@@ -78,12 +86,10 @@ export const InfoSyncSection = ({
               })
             : t("settings.guildInfo.notAvailable")}
         </DetailField>
-        <DetailField label={t("settings.guildInfo.fields.permissions")}>
-          <Badge variant={hasRequiredPermissions ? "default" : "outline"}>
-            {t(`settings.guildInfo.permissions.${permissionStatus}`)}
-          </Badge>
-        </DetailField>
       </dl>
+      {hasRequiredPermissions && !refreshCooldown.isExpired ? (
+        <RefreshCooldown time={refreshCooldown.label} />
+      ) : null}
     </BandSection>
   );
 };

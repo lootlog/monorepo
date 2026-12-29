@@ -66,16 +66,6 @@ on phones.
 - **`useTranscriptFollow`** (`apps/game-client/src/features/chat/hooks/use-transcript-follow.ts`): resumes following whenever the reader is back at the bottom, because MessageScroller stops following on every wheel, touch or key scroll; a held pointer pins rows so text selection is not moved.
 - **`useTranscriptWindow`** (`apps/game-client/src/features/chat/hooks/use-transcript-window.ts`): anchors its window to the keys of its first rows rather than an index, so appended messages never unmount rows being read; only a fully replaced list reopens at the newest page.
 
-### Global chat
-
-- **`GlobalChatAdminDirectory`** (`apps/api/src/runtime/features/platform-role-directories.ts`): admins are exactly the holders of the `global-chat-admin` platform role, re-read every minute by `makeRefreshingRoleHolders` (`apps/api/src/platform-roles/role-holders.ts`); while the auth service is unreachable the last answer stands.
-- **`KNOWN_WORLDS_TTL`** (`apps/api/src/global-chat/global-chat.data-layer.ts`): the world list is derived from Organizations' timers and cached for an hour, because Margonem refuses requests from the API's addresses.
-- **`StoredGlobalChatMessageJson`** (`apps/api/src/global-chat/global-chat.data-layer.ts`): the sender's User id is stored only to mark own messages, show admins and let an admin mute the author, and is stripped from what readers receive.
-- **`useGlobalChat`** and **`useGlobalChatSync`** (`apps/game-client/src/features/global-chat/hooks/`): history is held only while a window is open, while a session-long follower counts arrivals for the quick access button. `useGlobalChatChannel` loads the world list only for the open window, so starting the game costs no request.
-- **`appendGlobalChatMessage`** (`apps/game-client/src/features/global-chat/global-chat.helpers.ts`) and **`useGlobalChatModeration`** (`apps/game-client/src/features/global-chat/hooks/use-global-chat-moderation.ts`): merges are idempotent, because the gateway echoes the sender's own message and every moderation change; a known id stays in place and only gains `isOwn`.
-- **`capGlobalChatHistory`** (`apps/game-client/src/features/global-chat/global-chat.helpers.ts`): drops whole oldest pages first so the oldest kept cursor still reads earlier history.
-- **`GlobalChatChannelView`** (`apps/game-client/src/features/global-chat/components/global-chat-channel-view.tsx`): loads older pages with `fetchNextPage({ cancelRefetch: false })`, because joining a paused retry instead of cancelling it keeps retries bounded.
-
 ### Organization documents
 
 - **`useGuildDocDraft`** (`apps/web/src/features/guild/docs/use-guild-doc-draft.ts`): replaces the draft with a newer version only when it has no unsaved edits; a kept draft keeps its old `baseVersion`, so the server refuses to let it overwrite another Member's change.

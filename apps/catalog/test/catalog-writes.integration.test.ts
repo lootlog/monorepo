@@ -35,17 +35,28 @@ let projected: Map<string, Map<string, object>>;
 
 let projectionWrites: number;
 
-let failProjection: boolean;
+let failure: "submit" | "task" | undefined;
 
 const meilisearch = new Meilisearch({
   host: "http://search.invalid",
   httpClient: (input, init) => {
     const url = new URL(String(input));
 
+    if (url.pathname.startsWith("/tasks/") && failure === "task")
+      return Promise.resolve({
+        uid: 1,
+        status: "failed",
+        error: { code: "invalid_document_id", message: "invalid document" },
+      });
+
     if (url.pathname.startsWith("/tasks/"))
       return Promise.resolve({ uid: 1, status: "succeeded" });
 
-    if (failProjection) return Promise.reject(new Error("search is down"));
+    if (failure === "submit")
+      return Promise.reject(new Error("search is down"));
+
+    if (failure === "task")
+      return Promise.resolve({ taskUid: 1, status: "enqueued" });
 
     const indexName = url.pathname.split("/")[2] ?? "";
     const index = projected.get(indexName) ?? new Map();
@@ -91,7 +102,7 @@ afterAll(async () => {
 beforeEach(async () => {
   projected = new Map();
   projectionWrites = 0;
-  failProjection = false;
+  failure = undefined;
   await pool.query(`TRUNCATE "CatalogItem", "CatalogNpc"`);
   await pool.query(
     `DELETE FROM "CatalogItemClassification" WHERE "changedByUserId" IS NOT NULL`,
@@ -464,20 +475,29 @@ test("a replayed batch changes nothing and writes nothing to the index", async (
   expect(projectionWrites).toBe(writes);
 });
 
-test("a failed projection keeps the change out of the database, so its retry applies it", async () => {
-  failProjection = true;
+test.each(["submit", "task"] as const)(
+  "rolls back catalog writes on %s failure and indexes the retry",
+  async (phase) => {
+    failure = phase;
 
-  const indexing = catalog(({ items }) =>
-    items.indexItems({ items: [item(1)] }),
-  );
+    const indexing = catalog(({ items }) =>
+      items.indexItems({ items: [item(1)] }),
+    );
 
-  await expect(indexing).rejects.toBeDefined();
-  expect(await storedItem(itemCatalogKey(item(1)))).toBeUndefined();
+    await expect(indexing).rejects.toThrow();
+    const uid = itemCatalogKey(item(1));
+    expect(await storedItem(uid)).toBeUndefined();
 
-  failProjection = false;
-  await catalog(({ items }) => items.indexItems({ items: [item(1)] }));
-  expect(await storedItem(itemCatalogKey(item(1)))).toBeDefined();
-});
+    failure = undefined;
+    await catalog(({ items }) => items.indexItems({ items: [item(1)] }));
+    const entry = await storedItem(uid);
+    expect(entry).toMatchObject({ name: "Item 1", worlds: ["new"] });
+    expect(projected.get(ITEMS_INDEX)?.get(uid)).toMatchObject({
+      ...entry,
+      foldedName: "Item 1",
+    });
+  },
+);
 
 const reuzen = {
   id: 306076,

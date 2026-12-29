@@ -1,31 +1,21 @@
 import { describe, expect, it } from "bun:test";
-import { UpdateRankingPointsRequest } from "./schemas.js";
+import {
+  UpdateKillPointRequest,
+  UpdateRankingPointsRequest,
+} from "./schemas.js";
 import { Schema } from "effect";
 
 describe("Point adjustment validation", () => {
-  describe("UpdateRankingPointsRequest", () => {
-    it("accepts decimal values with more than two decimal places", () => {
-      expect(() =>
-        Schema.decodeSync(UpdateRankingPointsRequest)({
-          pointsDelta: 1.234,
-        }),
-      ).not.toThrow();
-    });
+  for (const [name, schema] of Object.entries({
+    UpdateRankingPointsRequest,
+    UpdateKillPointRequest,
+  })) {
+    it(`${name} preserves signed fractions and rejects infinite adjustments`, () => {
+      const decode = Schema.decodeSync(schema);
 
-    it("accepts negative delta values", () => {
-      expect(() =>
-        Schema.decodeSync(UpdateRankingPointsRequest)({
-          pointsDelta: -0.25,
-        }),
-      ).not.toThrow();
+      for (const pointsDelta of [1.234, -0.25])
+        expect(decode({ pointsDelta }).pointsDelta).toBe(pointsDelta);
+      expect(() => decode({ pointsDelta: Number.POSITIVE_INFINITY })).toThrow();
     });
-
-    it("rejects infinity values", () => {
-      expect(() =>
-        Schema.decodeSync(UpdateRankingPointsRequest)({
-          pointsDelta: Number.POSITIVE_INFINITY,
-        }),
-      ).toThrow();
-    });
-  });
+  }
 });

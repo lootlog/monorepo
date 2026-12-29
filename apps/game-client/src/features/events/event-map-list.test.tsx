@@ -1,6 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { getListEventMapVisitsQueryKey } from "@lootlog/client/main";
-import { expect, it, vi } from "vitest";
+import { configureApiClients } from "@lootlog/client/transport";
+import {
+  getGetGuildMembersSummaryQueryKey,
+  getListEventMapVisitsQueryKey,
+} from "@lootlog/client/main";
+import { expect, it, onTestFinished, vi } from "vitest";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
@@ -185,3 +189,93 @@ it("does not report signed-up guards as missing before min and locks signups tha
     screen.getByRole("button", { name: "Zapisz się · Las" }),
   ).toBeEnabled();
 });
+
+it("shows the spawn date once per local day even when the window crosses midnight", () => {
+  const test = createOnlinePlayersTest();
+
+  const timer = {
+    npcId: 1,
+    npc: { name: props.hero.npcName, icon: null },
+    world: props.targetRef.world,
+    minSpawnTime: new Date(2026, 11, 29, 14, 43).toISOString(),
+    maxSpawnTime: new Date(2026, 11, 29, 19, 13).toISOString(),
+  };
+
+  const submit = vi.fn();
+
+  const { rerender } = render(
+    <EventMapList {...props} timer={timer} submit={submit} />,
+    { wrapper: test.wrapper },
+  );
+
+  expect(screen.getByText("29.12 14:43 – 19:13")).toBeVisible();
+  rerender(
+    <EventMapList
+      {...props}
+      timer={{
+        ...timer,
+        maxSpawnTime: new Date(2026, 11, 30, 4, 13).toISOString(),
+      }}
+      submit={submit}
+    />,
+  );
+  expect(screen.getByText("29.12 14:43 – 30.12 04:13")).toBeVisible();
+});
+
+it.each([null, 3])(
+  "requests relief without leaving the map for recipient %s",
+  async (recipient) => {
+    const test = createOnlinePlayersTest();
+    test.queryClient.setQueryData(
+      getGetGuildMembersSummaryQueryKey({ guildId: "guild-1" }),
+      [
+        { id: 2, name: "Kora" },
+        { id: 3, name: "Lidia" },
+      ],
+    );
+    const requests: unknown[] = [];
+    onTestFinished(
+      configureApiClients({
+        main: {
+          baseUrl: "https://api.example.test",
+          fetch: async (input, init) => {
+            const request = new Request(input, init);
+            requests.push([
+              new URL(request.url).pathname,
+              await request.json(),
+            ]);
+
+            return new Response(null, { status: 204 });
+          },
+        },
+      }),
+    );
+    const submit = vi.fn<(action: () => Promise<void>) => void>();
+    render(
+      <EventMapList
+        {...props}
+        user="kora"
+        memberId={2}
+        locations={[{ ...grove, reliefRequests: [] }]}
+        submit={submit}
+      />,
+      { wrapper: test.wrapper },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mój zapis · Gaj" }));
+
+    if (recipient) {
+      fireEvent.click(screen.getByRole("combobox", { name: "Wskaż gracza" }));
+      fireEvent.click(await screen.findByRole("option", { name: "Lidia" }));
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Poproś o zmianę" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    await submit.mock.calls[0]?.[0]();
+    expect(requests).toEqual([
+      [
+        "/guilds/guild-1/events/event/maps/grove/relief",
+        recipient ? { toMemberId: recipient } : {},
+      ],
+    ]);
+  },
+);

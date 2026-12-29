@@ -5,12 +5,14 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 
 type HeroRunsEmptyProps = {
   title: string;
+  description?: string;
   isFiltered: boolean;
   onClear: () => void;
 };
 
 export const HeroRunsEmpty = ({
   title,
+  description,
   isFiltered,
   onClear,
 }: HeroRunsEmptyProps) => {
@@ -21,6 +23,7 @@ export const HeroRunsEmpty = ({
       {isFiltered ? (
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("heroSightings.noResults")}
           description={t("heroSightings.noResultsDescription")}
@@ -29,9 +32,10 @@ export const HeroRunsEmpty = ({
       ) : (
         <EmptyState
           fill
+          scene="map"
           icon={Footprints}
           title={title}
-          description={t("heroRuns.emptyDescription")}
+          description={description ?? t("heroRuns.emptyDescription")}
         />
       )}
     </div>

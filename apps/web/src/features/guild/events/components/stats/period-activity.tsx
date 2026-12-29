@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cn } from "cn";
 import { periodResults } from "../../utils/period-results";
 import { KillActivityGrid } from "./kill-activity-grid";
 import { ActivityReport } from "./activity-report";
@@ -23,6 +24,7 @@ import { useRankingScope } from "../../hooks/use-ranking-scope";
 import { formatPoints } from "../../utils/format-points";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
+import { TOOLBAR_TOGGLE } from "@/components/common/toolbar-button";
 import { FilterBar } from "@/components/common/filter-bar";
 
 type Props = {
@@ -65,22 +67,29 @@ export function PeriodActivity({
         }
       >
         <PeriodFilter event={event} scope={scope} />
-        {scope.previous && (
-          <Button
-            variant="chip"
-            aria-pressed={compare}
-            onClick={() => setCompare(!compare)}
-          >
-            {t("events.statistics.compare")}
-          </Button>
-        )}
-        <Button
-          variant="chip"
-          aria-expanded={heatmap}
-          onClick={() => setHeatmap(!heatmap)}
+        <div
+          className={cn(
+            "flex items-center gap-1 md:contents max-md:*:min-h-11 max-md:*:flex-1 max-md:*:whitespace-normal max-md:*:text-xs",
+            scope.bounds ? "w-full" : "flex-[1_1_4rem]",
+          )}
         >
-          {t("events.statistics.heatmap")}
-        </Button>
+          {scope.previous && (
+            <Button
+              {...TOOLBAR_TOGGLE}
+              aria-pressed={compare}
+              onClick={() => setCompare(!compare)}
+            >
+              {t("events.statistics.compare")}
+            </Button>
+          )}
+          <Button
+            {...TOOLBAR_TOGGLE}
+            aria-expanded={heatmap}
+            onClick={() => setHeatmap(!heatmap)}
+          >
+            {t("events.statistics.heatmap")}
+          </Button>
+        </div>
       </FilterBar>
       <BandSection
         id="statistics-period"
@@ -96,7 +105,7 @@ export function PeriodActivity({
           />
         ) : (
           <>
-            <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+            <StatsTileGrid layout="summary">
               <StatsTile
                 icon={Users}
                 label={t("events.participants.title")}
@@ -150,7 +159,7 @@ export function PeriodActivity({
           {(expanded ? rows : rows.slice(0, 5)).map((row) => (
             <div
               key={row.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-4"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b p-3 text-sm tabular-nums sm:px-4 xl:grid-cols-[minmax(0,1fr)_8rem_15rem_8rem]"
             >
               <ChevronLink
                 className="min-w-0"
@@ -161,17 +170,19 @@ export function PeriodActivity({
                   />
                 }
               >
-                <span className="truncate">{row.name}</span>
+                <span className="whitespace-normal wrap-anywhere">
+                  {row.name}
+                </span>
               </ChevronLink>
-              <span className="max-xl:text-right max-xl:font-semibold">
+              <span className="text-right font-semibold">
                 {t("events.statistics.points", {
                   points: formatPoints(row.points),
                 })}
               </span>
-              <span className="max-xl:text-xs max-xl:text-muted-foreground">
+              <span className="text-xs text-muted-foreground xl:text-right">
                 {t("events.statistics.shifts")} · {row.shifts}
               </span>
-              <span className="max-xl:text-right max-xl:text-xs max-xl:text-muted-foreground">
+              <span className="text-right text-xs text-muted-foreground">
                 {formatDuration(row.seconds, "human")}
               </span>
             </div>

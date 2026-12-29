@@ -10,7 +10,6 @@ export const MOBILE_PANEL_WINDOW_IDS = [
   "bingo",
   "party-finder",
   "create-party-gathering",
-  "global-chat",
   "settings",
 ] as const satisfies readonly WindowId[];
 

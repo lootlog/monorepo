@@ -1,10 +1,11 @@
+import { Collapsible } from "@lootlog/ui/components/collapsible";
+import { HeroRowDetails } from "@/features/guild/hero-sightings/hero-row-details";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
-import {
-  countVisitedMaps,
-  getActiveHeroRunners,
-} from "@lootlog/domain/hero-runs";
+import { getActiveHeroRunners } from "@lootlog/domain/hero-runs";
+import { HeroRunMapDetails } from "./hero-run-map-details";
+import { HeroRunProgress } from "./hero-run-progress";
 import { cn } from "cn";
-import { Radar } from "lucide-react";
+import { Radar, Users } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberIdentity } from "@/components/common/member-identity";
@@ -15,6 +16,7 @@ import {
   HERO_RUN_STATUS_APPEARANCE,
   type HeroRunStatus,
 } from "./hero-run-status-appearance";
+import { heroRunEndTime } from "./hero-run-time";
 
 type HeroRunRowProps = {
   hero: { name: string; lvl: number };
@@ -46,98 +48,112 @@ export const HeroRunRow = ({
     textClassName,
   } = HERO_RUN_STATUS_APPEARANCE[status];
 
-  const unvisited =
-    status === "running" && run
-      ? run.maps.filter(({ visitedAt }) => visitedAt === null)
-      : [];
+  const compact = run && status !== "running" && !sightedMap;
+  const runners = run ? getActiveHeroRunners(run) : [];
 
   return (
-    <article aria-labelledby={titleId} className={HERO_RUN_ROW_CLASS}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex size-9 items-center justify-center rounded-lg",
-          tileClassName,
-        )}
-      >
-        <Icon className="size-[45%]" />
-      </span>
+    <article aria-labelledby={titleId}>
+      <Collapsible>
+        <div className={HERO_RUN_ROW_CLASS}>
+          <span
+            aria-hidden="true"
+            data-slot="hero-status"
+            className={cn(
+              "flex max-xl:self-start size-9 items-center justify-center rounded-lg",
+              tileClassName,
+            )}
+          >
+            <Icon className="size-[45%]" />
+          </span>
 
-      <div className="flex min-w-0 flex-col gap-0.5 self-center">
-        <HeroSightingHero
-          id={titleId}
-          hero={hero}
-          world={world}
-          showWorld={showWorld}
-        />
-        <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-xs text-muted-foreground">
-          <span className={cn("font-semibold", textClassName)}>
-            {t(`heroRuns.status.${status}`)}
-          </span>
-          {run && (
-            <>
-              <span aria-hidden="true">·</span>
-              <RelativeTime
-                at={
-                  status === "running"
-                    ? run.startedAt
-                    : (run.endedAt ?? run.lastActivityAt)
-                }
-                now={now}
-              />
-            </>
-          )}
-        </span>
-      </div>
-
-      <div className="col-start-2 flex min-w-0 flex-col gap-1 text-xs text-muted-foreground xl:col-start-3">
-        {run && (
-          <span className="text-sm font-medium text-foreground tabular-nums">
-            {t("heroRuns.progress", {
-              checked: countVisitedMaps(run),
-              total: run.maps.length,
-            })}
-          </span>
-        )}
-        {unvisited.length > 0 && (
-          <span className="line-clamp-2 break-words">
-            {t("heroRuns.left", {
-              maps: unvisited.map(({ name }) => name).join(", "),
-            })}
-          </span>
-        )}
-        {sightedMap && (
-          <span className="flex min-w-0 items-start gap-1.5 text-signal-timer">
-            <Radar aria-hidden="true" className="size-4 shrink-0" />
-            <span className="min-w-0 break-words">
-              {t("heroRuns.sighted", { map: sightedMap })}
+          <div
+            className={cn(
+              "flex min-w-0 flex-col gap-0.5 self-center",
+              !compact && "max-xl:col-span-2",
+            )}
+          >
+            <HeroSightingHero
+              id={titleId}
+              hero={hero}
+              world={world}
+              showWorld={showWorld}
+            />
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 leading-5 text-xs text-muted-foreground">
+              <span className={cn("font-semibold", textClassName)}>
+                {t(`heroRuns.status.${status}`)}
+              </span>
+              {run && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <RelativeTime
+                    at={
+                      status === "running" ? run.startedAt : heroRunEndTime(run)
+                    }
+                    now={now}
+                  />
+                </>
+              )}
             </span>
-          </span>
+          </div>
+
+          <div
+            className={cn(
+              "flex min-w-0 flex-col gap-1.5 text-xs leading-5 text-muted-foreground empty:hidden xl:col-start-3 xl:row-start-1",
+              compact
+                ? "max-xl:col-start-3 max-xl:row-start-1 max-xl:self-start"
+                : "max-xl:col-start-2 max-xl:col-end-4",
+            )}
+          >
+            {run && (
+              <HeroRunProgress run={run} running={status === "running"} />
+            )}
+            {sightedMap && (
+              <span className="flex min-w-0 items-start gap-1.5 text-signal-timer">
+                <Radar aria-hidden="true" className="size-4 shrink-0" />
+                <span className="min-w-0 break-words">
+                  {t("heroRuns.sighted", { map: sightedMap })}
+                </span>
+              </span>
+            )}
+          </div>
+
+          <div className="col-start-2 col-end-4 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 empty:hidden xl:contents">
+            {runners.length > 0 && (
+              <div className="flex min-w-0 items-start gap-1.5 text-muted-foreground xl:col-start-4 xl:row-start-1">
+                <Users aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                <ul
+                  aria-label={t("heroRuns.runners")}
+                  className="flex min-w-0 flex-wrap gap-x-3"
+                >
+                  {runners.map(({ member }) => (
+                    <li key={member.memberId} className="flex min-w-0">
+                      <MemberIdentity
+                        display="name"
+                        nameClassName="text-xs leading-5 text-foreground whitespace-normal wrap-anywhere"
+                        member={{ memberId: member.memberId }}
+                        fallback={{
+                          name: member.displayName,
+                          avatarUrl: member.avatarUrl,
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {children && (
+              <div className="min-w-0 xl:col-start-5 xl:row-start-1 xl:text-right xl:[&>span]:items-end">
+                {children}
+              </div>
+            )}
+          </div>
+        </div>
+        {run && run.maps.length > 0 && (
+          <HeroRowDetails>
+            <HeroRunMapDetails run={run} />
+          </HeroRowDetails>
         )}
-      </div>
-
-      <div className="col-start-2 min-w-0 empty:hidden xl:col-start-4">
-        {children}
-      </div>
-
-      {run && (
-        <ul
-          aria-label={t("heroRuns.runners")}
-          className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 xl:col-start-5"
-        >
-          {getActiveHeroRunners(run).map(({ member }) => (
-            <li key={member.memberId} className="flex min-w-0">
-              <MemberIdentity
-                member={{ memberId: member.memberId }}
-                fallback={{
-                  name: member.displayName,
-                  avatarUrl: member.avatarUrl,
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      </Collapsible>
     </article>
   );
 };

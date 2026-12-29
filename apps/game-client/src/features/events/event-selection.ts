@@ -14,7 +14,6 @@ export type Monster = EventTargetRef & {
 };
 
 type Selection = {
-  guildId?: string;
   targetId?: string;
   secondaryId?: string;
 };

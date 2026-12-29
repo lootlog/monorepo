@@ -27,7 +27,7 @@ export const EventMemberSkeleton = () => {
       }
     >
       <SkeletonFilterBar />
-      <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+      <StatsTileGrid layout="summary">
         {KPIS.map((kpi) => (
           <StatsTile
             key={kpi.labelKey}

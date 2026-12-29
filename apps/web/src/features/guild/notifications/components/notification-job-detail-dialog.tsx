@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Dialog } from "@lootlog/ui/components/dialog";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
+import { upperFirst } from "es-toolkit";
 import { Clock3 } from "lucide-react";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { Separator } from "@lootlog/ui/components/separator";
@@ -53,38 +54,27 @@ export const NotificationJobDetailDialog = ({
 
   const { message, npcName, title, world } = getNotificationJobPayload(job);
 
+  const trigger = t(getNotificationTriggerTranslationKey(job.rule.triggerType));
+
   return (
     <Dialog open={job !== null} onOpenChange={onOpenChange}>
       <ScrollableDialogContent width="xl">
         <IconDialogHeader
           icon={Clock3}
           title={t("settings.notifications.jobDetail.title")}
+          description={job.rule.name ?? trigger}
         />
         <ScrollArea className="min-h-0">
-          <div className="flex flex-col gap-5 px-5 py-5">
+          <div className="flex flex-col gap-4 p-5">
+            <NotificationJobAlerts job={job} />
             <section>
-              <SectionCardHeader
-                title={t("settings.notifications.jobDetail.sectionOverview")}
-                className="px-0"
-              />
-              <div className="mt-2 flex flex-col gap-3 py-3">
-                <NotificationJobDetailRow
-                  label={t("settings.notifications.jobDetail.rule")}
-                  value={
-                    job.rule.name ??
-                    t(
-                      getNotificationTriggerTranslationKey(
-                        job.rule.triggerType,
-                      ),
-                    )
-                  }
-                />
-                <NotificationJobDetailRow
-                  label={t("settings.notifications.jobDetail.trigger")}
-                  value={t(
-                    getNotificationTriggerTranslationKey(job.rule.triggerType),
-                  )}
-                />
+              <div className="flex flex-col gap-2.5">
+                {job.rule.name && job.rule.name !== trigger && (
+                  <NotificationJobDetailRow
+                    label={t("settings.notifications.jobDetail.trigger")}
+                    value={trigger}
+                  />
+                )}
                 <NotificationJobDetailRow
                   label={t("settings.notifications.jobDetail.target")}
                   value={getGuildNotificationTargetLabel(job.target)}
@@ -99,16 +89,12 @@ export const NotificationJobDetailDialog = ({
                 />
                 <NotificationJobDetailRow
                   label={t("settings.notifications.jobDetail.kind")}
-                  value={
-                    <Badge variant="outline">
-                      {getJobKindLabel(job.jobKind, t)}
-                    </Badge>
-                  }
+                  value={getJobKindLabel(job.jobKind, t)}
                 />
                 {world ? (
                   <NotificationJobDetailRow
                     label={t("settings.notifications.jobDetail.world")}
-                    value={world}
+                    value={upperFirst(world)}
                   />
                 ) : null}
                 {npcName ? (
@@ -157,7 +143,7 @@ export const NotificationJobDetailDialog = ({
                   title={t("settings.notifications.jobDetail.sectionContent")}
                   className="px-0"
                 />
-                <div className="mt-2 py-3">
+                <div className="mt-3">
                   {title ? (
                     <p className="mb-2 text-sm font-semibold">{title}</p>
                   ) : null}
@@ -169,7 +155,6 @@ export const NotificationJobDetailDialog = ({
             ) : null}
 
             <NotificationJobDeliverySection job={job} />
-            <NotificationJobAlerts job={job} />
           </div>
         </ScrollArea>
       </ScrollableDialogContent>

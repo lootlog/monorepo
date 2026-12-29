@@ -1,17 +1,11 @@
-import { ROUTES } from "@/config/routes";
-import {
-  getListTileLinkClassName,
-  LIST_TILE_ACTIONS_CLASS,
-  LIST_TILE_RULE_CLASS,
-  LIST_TILE_DESCRIPTION_CLASS,
-  LIST_TILE_HOVER_CLASS,
-} from "@lootlog/ui/lib/list-tile";
+import { NotificationTriggerIcon } from "./notification-trigger-icon";
+import { linkOptions } from "@tanstack/react-router";
+import { WorkspaceListTile } from "@/components/common/workspace-list-tile";
 import type {
   GuildNotificationRulesResponseDto,
   NotificationJobsResponseDto,
 } from "@lootlog/client/main";
 import { Badge } from "@lootlog/ui/components/badge";
-import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Hash, TriangleAlert } from "lucide-react";
 import { useState } from "react";
@@ -52,76 +46,77 @@ export const NotificationRuleRow = ({
   const [confirm, setConfirm] = useState<"delete" | "cancelJob" | null>(null);
   const hasInactiveTarget = rule.targets.some(({ target }) => !target.active);
 
-  const editLink = ROUTES.guild.notifications.rule(
-    guildId ?? "",
-    String(rule.id),
-  );
+  const editLink = linkOptions({
+    to: "/$guildId/notifications/$ruleId",
+    params: { guildId: guildId ?? "", ruleId: String(rule.id) },
+  });
 
   return (
-    <div data-list-tile className={LIST_TILE_RULE_CLASS}>
-      <div className={cn("flex items-center", LIST_TILE_HOVER_CLASS)}>
-        <Link to={editLink} className={getListTileLinkClassName(true)}>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex min-w-0 items-center gap-2">
-              <span
-                className={cn(
-                  "min-w-0 truncate text-sm font-semibold",
-                  !rule.enabled && "text-muted-foreground",
-                )}
-              >
-                {viewModel.displayName}
-              </span>
-              {!rule.enabled && (
-                <Badge variant="outline" size="sm" className="shrink-0">
-                  {viewModel.enabledLabel}
-                </Badge>
-              )}
-            </span>
-            <span className={LIST_TILE_DESCRIPTION_CLASS}>
+    <>
+      <WorkspaceListTile
+        link={editLink}
+        title={viewModel.displayName}
+        icon={<NotificationTriggerIcon type={rule.triggerType} />}
+        status={
+          !rule.enabled && (
+            <Badge variant="outline" size="sm" className="shrink-0">
+              {viewModel.enabledLabel}
+            </Badge>
+          )
+        }
+        metadata={
+          <>
+            <span className="wrap-anywhere text-pretty">
               {viewModel.summary.join(" · ")}
             </span>
-            <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-              <span
-                title={
-                  hasInactiveTarget
-                    ? t("settings.notifications.inactiveTargetsWarning")
-                    : undefined
-                }
-                className={cn(
-                  "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
-                  hasInactiveTarget && "text-signal-timer",
-                )}
-              >
-                {hasInactiveTarget ? (
-                  <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
-                ) : (
-                  <Hash aria-hidden className="size-3.5 shrink-0" />
-                )}
-                <span className="sr-only">
-                  {t("settings.notifications.sections.targets")}:{" "}
-                </span>
-                <span className="min-w-0 truncate">
-                  {targetLabels.join(", ")}
-                </span>
+            <span
+              title={
+                hasInactiveTarget
+                  ? t("settings.notifications.inactiveTargetsWarning")
+                  : undefined
+              }
+              className={cn(
+                "flex min-w-0 items-center gap-1",
+                hasInactiveTarget && "text-signal-timer",
+              )}
+            >
+              {hasInactiveTarget ? (
+                <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
+              ) : (
+                <Hash aria-hidden className="size-3.5 shrink-0" />
+              )}
+              <span className="sr-only">
+                {t("settings.notifications.sections.targets")}:{" "}
               </span>
-              {lastJob && <NotificationLastDelivery job={lastJob} />}
+              <span className="min-w-0 wrap-anywhere">
+                {targetLabels.join(", ")}
+              </span>
             </span>
-          </span>
-          {nextJob && (
-            <span className="flex max-w-2/5 shrink-0 flex-col items-end gap-0.5 text-right wrap-anywhere">
-              <span className="text-xs text-muted-foreground">
-                {t("settings.notifications.rows.nextDelivery")}
-              </span>
-              <NotificationJobCountdown scheduledFor={nextJob.scheduledFor} />
-              {nextJob.blockedReason && (
-                <span className="text-xs text-signal-timer">
-                  {getJobErrorMessage(nextJob.blockedReason, t)}
+          </>
+        }
+        summary={
+          lastJob || nextJob ? (
+            <span className="flex min-w-0 flex-col gap-0.5 @max-[62rem]/tile:ml-12 @min-[62rem]/tile:items-end">
+              {lastJob && <NotificationLastDelivery job={lastJob} />}
+              {nextJob && (
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
+                  <span className="text-xs text-muted-foreground">
+                    {t("settings.notifications.rows.nextDelivery")}
+                  </span>
+                  <NotificationJobCountdown
+                    scheduledFor={nextJob.scheduledFor}
+                  />
+                  {nextJob.blockedReason && (
+                    <span className="text-xs text-signal-timer">
+                      {getJobErrorMessage(nextJob.blockedReason, t)}
+                    </span>
+                  )}
                 </span>
               )}
             </span>
-          )}
-        </Link>
-        <div className={LIST_TILE_ACTIONS_CLASS}>
+          ) : undefined
+        }
+        actions={
           <NotificationRuleMenu
             rule={rule}
             displayName={viewModel.displayName}
@@ -134,8 +129,8 @@ export const NotificationRuleRow = ({
             onCancelNextJob={() => setConfirm("cancelJob")}
             onDelete={() => setConfirm("delete")}
           />
-        </div>
-      </div>
+        }
+      />
       <ConfirmDialog
         open={confirm === "delete"}
         onOpenChange={(open) => !open && setConfirm(null)}
@@ -160,6 +155,6 @@ export const NotificationRuleRow = ({
           onConfirm={() => onCancelJob(nextJob.id)}
         />
       )}
-    </div>
+    </>
   );
 };

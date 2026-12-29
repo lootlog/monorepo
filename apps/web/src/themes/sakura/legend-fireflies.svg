@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="light"><stop stop-color="#fff8b6"/><stop offset=".23" stop-color="#ffc058" stop-opacity=".85"/><stop offset="1" stop-color="#ff8137" stop-opacity="0"/></radialGradient>
+    <g id="spark"><circle r="7" fill="url(#light)"/><circle r="1.25" fill="#fff5a9"/></g>
+  </defs>
+  <use href="#spark" x="143" y="77"/><use href="#spark" x="213" y="84"/>
+  <use href="#spark" transform="translate(166 90) scale(.7)"/><use href="#spark" transform="translate(178 66) scale(.62)"/>
+  <use href="#spark" transform="translate(238 57) scale(.8)"/>
+</svg>

@@ -137,6 +137,7 @@ export function HeadToHeadPageVariant({
           {activeFilterChips.length > 0 ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("battlePanel.statistics.noResults")}
               description={t("battlePanel.statistics.noResultsDescription")}
@@ -145,6 +146,7 @@ export function HeadToHeadPageVariant({
           ) : (
             <EmptyState
               fill
+              scene="battle"
               icon={Swords}
               title={t(emptyTitleKey)}
               description={t(emptyDescriptionKey)}

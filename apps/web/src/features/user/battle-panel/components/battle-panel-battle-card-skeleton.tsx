@@ -4,7 +4,7 @@ import {
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { BattlePanelTeamColumnSkeleton } from "./battle-panel-team-column-skeleton";
+import { BattleMatchupSkeleton } from "./battle-matchup-skeleton";
 
 export const BattlePanelBattleCardSkeleton = () => {
   return (
@@ -23,10 +23,7 @@ export const BattlePanelBattleCardSkeleton = () => {
         </div>
         <Skeleton className="size-8 rounded-md" />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <BattlePanelTeamColumnSkeleton />
-        <BattlePanelTeamColumnSkeleton />
-      </div>
+      <BattleMatchupSkeleton />
     </div>
   );
 };

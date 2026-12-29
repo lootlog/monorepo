@@ -1,3 +1,4 @@
+import { isScheduledTrigger } from "../utils/notification-field-visibility";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
@@ -39,9 +40,7 @@ type NotificationRule = NotificationRuleTileProps["rule"];
 type Translator = ReturnType<typeof useTranslation>["t"];
 
 const getRecurringScheduleLabel = (rule: NotificationRule, t: Translator) => {
-  if (rule.triggerType !== NotificationTriggerType.SCHEDULED_MESSAGE) {
-    return undefined;
-  }
+  if (!isScheduledTrigger(rule.triggerType)) return undefined;
 
   if (
     !rule.scheduleIntervalType ||
@@ -69,7 +68,7 @@ const getRecurringScheduleLabel = (rule: NotificationRule, t: Translator) => {
 };
 
 const getNpcLabel = (rule: NotificationRule, t: Translator) => {
-  if (rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+  if (rule.triggerType !== NotificationTriggerType.TIMER_BEFORE_SPAWN) {
     return undefined;
   }
 
@@ -94,7 +93,7 @@ const getRuleSummary = (
     ? upperFirst(rule.world)
     : t("settings.notifications.allWorlds");
 
-  if (rule.triggerType !== NotificationTriggerType.SCHEDULED_MESSAGE) {
+  if (!isScheduledTrigger(rule.triggerType)) {
     return [labels.timerScheduleLabel, world, labels.npcLabel].filter(
       (part) => part !== undefined,
     );
@@ -126,8 +125,7 @@ const getNotificationRuleTileViewModel = (
   const recurringScheduleLabel = getRecurringScheduleLabel(rule, t);
 
   const scheduledAtLabel =
-    rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE &&
-    rule.scheduledAt
+    isScheduledTrigger(rule.triggerType) && rule.scheduledAt
       ? formatNotificationDateInTimeZone(
           rule.scheduledAt,
           rule.scheduleTimezone ?? MARGONEM_TIME_ZONE,
@@ -150,15 +148,10 @@ const getNotificationRuleTileViewModel = (
       timerScheduleLabel,
       npcLabel,
     }),
-    triggerLabel,
     displayName: rule.name ?? triggerLabel,
     enabledLabel: rule.enabled
       ? t("settings.notifications.states.enabled")
       : t("settings.notifications.states.disabled"),
-    recurringScheduleLabel,
-    scheduledAtLabel,
-    timerScheduleLabel,
-    npcLabel,
   };
 };
 

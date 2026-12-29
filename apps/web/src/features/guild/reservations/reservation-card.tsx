@@ -1,17 +1,14 @@
 import { useTranslation } from "react-i18next";
 import type { ReservationSpotsResponseDtoItem } from "@lootlog/client/main";
-import { Badge } from "@lootlog/ui/components/badge";
-import { cn } from "cn";
 import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_HOVER_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
 } from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
+import { Badge } from "@lootlog/ui/components/badge";
+import { ReservationCardLayout } from "./reservation-card-layout";
 import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
 import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
-import {
-  getReservationCellClassName,
-  RESERVATION_LIST_ROW_CLASS,
-} from "./reservation-collection-layout";
 import { ReservationCardActions } from "./reservation-card-actions";
 import { ReservationCardStatus } from "./reservation-card-status";
 
@@ -33,7 +30,6 @@ export function ReservationCard({
   viewMode = "grid",
 }: ReservationCardProps) {
   const { t } = useTranslation();
-  const isOccupied = spot.currentReservation !== null;
 
   const imageOccurrences = new Map<string, number>();
 
@@ -46,14 +42,12 @@ export function ReservationCard({
 
   const title = (
     <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
-      <h3 className="min-w-0 truncate text-sm leading-tight font-semibold">
-        {spot.name}
-      </h3>
-      <span className="shrink-0 text-xs text-muted-foreground">
+      <h3 className={cn("min-w-0", WORKSPACE_LIST_TITLE_CLASS)}>{spot.name}</h3>
+      <span className={cn("shrink-0 tabular-nums", WORKSPACE_LIST_META_CLASS)}>
         {t("reservations.card.level", { level: spot.level })}
       </span>
       {spot.hasPartnerReservations && (
-        <Badge variant="outline" className="self-center">
+        <Badge variant="outline" size="sm" className="self-center">
           {t("reservations.card.partnerBadge")}
         </Badge>
       )}
@@ -73,44 +67,14 @@ export function ReservationCard({
   );
 
   return (
-    <div data-list-tile className={getReservationCellClassName(viewMode)}>
-      <div
-        className={cn(
-          "relative h-full",
-          LIST_TILE_HOVER_CLASS,
-          LIST_TILE_INSET_CLASS,
-          viewMode === "grid"
-            ? "flex flex-col gap-2 pt-1.5 pb-3"
-            : RESERVATION_LIST_ROW_CLASS,
-          isOccupied && "bg-destructive/[0.06] hover:bg-destructive/10",
-        )}
-      >
-        {viewMode === "grid" ? (
-          <>
-            <div className="flex min-h-9 items-center justify-between gap-3">
-              {title}
-              {actions}
-            </div>
-            {images.length > 0 && (
-              <div className="flex min-h-10 items-center gap-2 overflow-hidden">
-                {images.map(({ image, key }) => (
-                  <NpcSearchTile key={key} icon={image} />
-                ))}
-              </div>
-            )}
-            <div className="mt-auto pt-1">{status}</div>
-          </>
-        ) : (
-          <>
-            {images[0] && <NpcSearchTile icon={images[0].image} />}
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              {title}
-              {status}
-            </div>
-            {actions}
-          </>
-        )}
-      </div>
-    </div>
+    <ReservationCardLayout
+      viewMode={viewMode}
+      title={title}
+      status={status}
+      actions={actions}
+      images={images.map(({ image, key }) => (
+        <NpcSearchTile key={key} icon={image} />
+      ))}
+    />
   );
 }

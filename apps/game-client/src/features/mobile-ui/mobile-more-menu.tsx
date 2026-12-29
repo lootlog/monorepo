@@ -38,7 +38,6 @@ const SECONDARY_ORDER: readonly WindowId[] = [
   "events",
   "bingo",
   "create-party-gathering",
-  "global-chat",
   "battle-summary",
   "settings",
 ];

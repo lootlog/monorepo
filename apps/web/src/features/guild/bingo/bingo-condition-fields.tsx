@@ -34,7 +34,7 @@ export const BingoConditionFields = ({
       onChange({ ...condition, npcTypes: xor(condition.npcTypes, [npcType]) });
 
     return (
-      <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
+      <div className="space-y-4 border-t pt-4">
         {loot && (
           <div className="space-y-2">
             <Label id={`${fieldId}-rarities`}>
@@ -94,7 +94,9 @@ export const BingoConditionFields = ({
           </div>
         </div>
 
-        <div className={loot ? "grid gap-3 sm:grid-cols-2" : undefined}>
+        <div
+          className={loot ? "grid items-end gap-3 sm:grid-cols-2" : undefined}
+        >
           <div className="space-y-1.5">
             <Label htmlFor={`${fieldId}-npcNamePattern`}>
               {t("bingo.tileEditor.npcNamePattern")}
@@ -143,7 +145,7 @@ export const BingoConditionFields = ({
 
   if (condition.kind === "HERO_SIGHTING") {
     return (
-      <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
+      <div className="space-y-4 border-t pt-4">
         <div className="space-y-1.5">
           <Label htmlFor={`${fieldId}-heroNamePattern`}>
             {t("bingo.tileEditor.heroNamePattern")}
@@ -178,7 +180,7 @@ export const BingoConditionFields = ({
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-border/70 bg-muted/20 p-3.5">
+    <div className="space-y-4 border-t pt-4">
       <div className="space-y-2">
         <Label id={`${fieldId}-battleMetric`}>
           {t("bingo.tileEditor.battleMetric")}

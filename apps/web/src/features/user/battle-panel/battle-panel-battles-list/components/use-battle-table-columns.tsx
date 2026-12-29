@@ -5,15 +5,17 @@ import { BattlePanelTeamSummary } from "@/features/user/battle-panel/components/
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
 import type { BattleListItem } from "@/lib/api/battlelog-types";
 import type { coreTableFeatures } from "@/lib/tanstack-table-features";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
+import { BattleTime } from "../../components/battle-time";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
 import type { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { stopBattleTableAction } from "./battle-table-events";
-import { BattleTableInfoBadges } from "./battle-table-info-badges";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
+import {
+  BattleTags,
+  type BattleTagActions,
+} from "../../components/battle-tags";
 
 type ColumnsProps = Pick<
   ReturnType<typeof useBattleTableSelection>,
@@ -21,22 +23,10 @@ type ColumnsProps = Pick<
   | "handleHeaderSelectionChange"
   | "selectedBattleIds"
   | "handleSelectionChange"
-> & {
-  onMatchmakingClick?: () => void;
-  onPhClick?: () => void;
-  onWorldClick?: (world: string) => void;
-  renderBattleActions: (battle: BattleListItem) => ReactNode;
-};
-
-const renderBattleStatus = (battle: BattleListItem) => {
-  const result = getBattleResult(battle);
-
-  return (
-    <div className="mx-auto flex w-6 items-center justify-center">
-      <BattleResultStatus result={result} />
-    </div>
-  );
-};
+> &
+  BattleTagActions & {
+    renderBattleActions: (battle: BattleListItem) => ReactNode;
+  };
 
 export function useBattleTableColumns({
   headerCheckboxState,
@@ -83,8 +73,7 @@ export function useBattleTableColumns({
           data-battle-table-action
           className={cn(
             "absolute inset-0 flex cursor-pointer items-center justify-center transition-colors hover:bg-primary/10",
-            selectedBattleIds.has(row.original.id) &&
-              "bg-primary/10 text-primary ring-1 ring-inset ring-primary/40",
+            selectedBattleIds.has(row.original.id) && "text-primary",
           )}
         >
           <label
@@ -109,12 +98,10 @@ export function useBattleTableColumns({
     },
     {
       id: "status",
-      header: () => (
-        <div className="text-center">
-          {t("battlePanel.list.columns.result")}
-        </div>
+      header: t("battlePanel.list.columns.result"),
+      cell: ({ row }) => (
+        <BattleResultStatus result={getBattleResult(row.original)} showLabel />
       ),
-      cell: ({ row }) => renderBattleStatus(row.original),
       enableSorting: false,
     },
     {
@@ -151,7 +138,7 @@ export function useBattleTableColumns({
         <div className="text-left">{t("battlePanel.list.columns.info")}</div>
       ),
       cell: ({ row }) => (
-        <BattleTableInfoBadges
+        <BattleTags
           battle={row.original}
           onMatchmakingClick={onMatchmakingClick}
           onPhClick={onPhClick}
@@ -163,25 +150,7 @@ export function useBattleTableColumns({
     {
       accessorKey: "createdAt",
       header: t("battlePanel.list.columns.time"),
-      cell: ({ row }) => {
-        const battle = row.original;
-
-        const exactTime = timestampToDate(battle.createdAt);
-
-        return (
-          <div className="flex min-w-0 flex-col gap-0.5 leading-tight md:min-w-[104px]">
-            <span className="truncate text-xs font-medium">
-              {getRelativeTime(battle.createdAt)}
-            </span>
-            <time
-              dateTime={battle.createdAt}
-              className="truncate text-xs tabular-nums text-muted-foreground"
-            >
-              {exactTime}
-            </time>
-          </div>
-        );
-      },
+      cell: ({ row }) => <BattleTime createdAt={row.original.createdAt} />,
       enableSorting: false,
     },
     {

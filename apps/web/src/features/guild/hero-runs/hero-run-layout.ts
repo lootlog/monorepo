@@ -1,8 +1,8 @@
 import { cn } from "cn";
-import { LIST_TILE_INSET_CLASS } from "@lootlog/ui/lib/list-tile";
+import { HERO_ROW_CLASS } from "@/features/guild/hero-sightings/hero-sighting-layout";
 
 export const HERO_RUN_ROW_CLASS = cn(
-  "grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 py-3",
-  "xl:grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_12rem_minmax(0,0.75fr)] xl:items-center xl:gap-x-4",
-  LIST_TILE_INSET_CLASS,
+  HERO_ROW_CLASS,
+  "grid-cols-[2.25rem_minmax(0,1fr)_auto] gap-y-1",
+  "xl:grid-cols-[2.25rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.9fr)_11rem]",
 );

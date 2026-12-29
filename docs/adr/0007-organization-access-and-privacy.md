@@ -15,7 +15,7 @@ active-Member rules, fail closed, and not reveal that a hidden record exists.
 Access changes at any moment through Discord roles and ownership, so cached
 access must be refreshed without waiting on Discord for every request, and a
 revocation must remove data from every client immediately. A few surfaces
-cross Organizations on purpose (global chat, the public catalog, public
+cross Organizations on purpose (the public catalog, public
 player lists, link previews) and must carry no identifiers.
 
 ## Decisions
@@ -92,7 +92,6 @@ player lists, link previews) and must carry no identifiers.
 
 ### Cross-Organization and public surfaces
 
-- **`GlobalChatMessageSchema`** (`packages/schema/src/chat.ts`): Global chat names the sender only by Discord display name and carries no User, Discord, Organization, or character identifier; `isAdmin` and worlds are optional only for messages stored before channels existed.
 - **`CatalogAccess`** (`apps/catalog/src/http-api/catalog-access.ts`): Every catalog read needs a caller: a User or API key identified by edge forward-auth headers, or a service holding the catalog token. The edge strips identity headers it did not set, so a request with neither is refused.
 - **`CatalogGroup`** (`apps/catalog/src/http-api/contracts/catalog/api.ts`): The public catalog exposes only Organization-free game facts: no player, world, or Organization, and first sightings as days, not times.
 - **`CatalogReportsGroup`** (`apps/catalog/src/http-api/contracts/reports/api.ts`): Reports name no Organization, the reporter stays inside the catalog service, and only configured moderators review them. `asCaller` in `apps/catalog/src/http-api/handlers/reports.handlers.ts` requires a signed-in User, so a service token can read but cannot report.
@@ -105,12 +104,12 @@ player lists, link previews) and must carry no identifiers.
 
 ### Character auras
 
-- **`makeCharacterAurasData`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): Auras belong to holders of the `admin` platform role and to Users whose plan entitlement allows them (Premium, or an operator's override); global chat moderation gives no aura rights, and auras show only while the chooser is the User who last proved to play the account and still has access. Losing the entitlement, an expired plan, or a revoked personal grant hides the User's choices without deleting them, so a renewal shows them again; a hidden choice may only be removed.
-- **`PERSONAL_CHARACTER_AURA_IDS`** (`packages/schema/src/character-aura.ts`): Personal auras are granted to a User by name only; a general grant does not cover them, and admin auras are chosen only by admins.
+- **`makeCharacterAurasData`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): Auras belong to holders of the `admin` platform role and to Users whose plan entitlement allows them (Premium, or an operator's override); auras show only while the chooser is the User who last proved to play the account and still has access. Losing the entitlement, an expired plan, or a revoked personal grant hides the User's choices without deleting them, so a renewal shows them again; a hidden choice may only be removed.
+- **`canWear`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): General aura access or any active personal grant unlocks Kyubi, Blade Court and Leviathan. Other personal auras require their own grant. Administrators may choose every aura. The Game client receives the available personal choices in its catalog, while the operator panel lists only explicit personal grants. Removing the last source of access hides the shared choices without changing stored selections.
 - **`CharacterAurasCache`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): All auras and grants are cached as one shared copy, because they belong to a handful of Users and every Game client reads them at startup.
 - **`shownAuras`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): The `DISTINCT ON ("accountId")` latest-proof lookup is limited to accounts that have an aura, avoiding a full scan of `UserMargonemAccount`.
 - **`isCharacterAuraId`** (`apps/api/src/character-auras/character-auras.data-layer.ts`): A stored aura the Game client no longer draws reads as no aura, so removing one from the catalogue never breaks reads.
-- **`characterAuraTable`** (`apps/api/src/database/drizzle/user.schema.ts`): `userId` has no foreign key because Users live in the auth service's database; `GlobalChatMute.userId` in `apps/api/src/database/drizzle/global-chat.schema.ts` follows the same rule, with one mute per User where null lasts until lifted.
+- **`characterAuraTable`** (`apps/api/src/database/drizzle/user.schema.ts`): `userId` has no foreign key because Users live in the auth service's database.
 
 ### Plans and limits
 

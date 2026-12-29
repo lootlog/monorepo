@@ -7,6 +7,17 @@ import {
 
 const MargonemId = Schema.String.check(Schema.isPattern(/^[1-9]\d{0,19}$/));
 
+export const CharacterAuraQuery = Schema.Struct({
+  auraCatalog: Schema.optionalKey(
+    Schema.Literal("2").annotate({
+      description:
+        "Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.",
+    }),
+  ),
+});
+
+export type CharacterAuraQuery = typeof CharacterAuraQuery.Type;
+
 const CharacterAuraResponse = Schema.Struct({
   gameVersion: GameVersionSchema,
   gameAccountId: Schema.String,

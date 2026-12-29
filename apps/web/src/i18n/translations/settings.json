@@ -49,7 +49,6 @@
     },
     "vanityUrl": {
       "title": "Skrócony link",
-      "description": "Pozwoli dostać się do Lootloga z łatwiejszego do zapamiętania adresu.",
       "label": "Adres Lootloga",
       "placeholder": "np. nazwa Twojej grupy",
       "example": "Przykład:",
@@ -60,12 +59,9 @@
     },
     "statsCard": {
       "title": "Publiczny obraz statystyk",
-      "description": "Obraz PNG z podstawowymi statystykami łupów z ostatnich 30 dni.",
       "toggleLabel": "Włącz publiczny obraz statystyk",
-      "toggleDescription": "Po włączeniu obraz będzie dostępny pod publicznym linkiem i może być używany w podglądach oraz udostępnieniach.",
+      "toggleDescription": "Każdy z linkiem zobaczy statystyki łupów z ostatnich 30 dni w formacie PNG.",
       "previewAlt": "Podgląd publicznego obrazu statystyk Lootloga",
-      "disabledPreview": "Obraz jest wyłączony",
-      "disabledPreviewDescription": "Włącz opcję i zapisz ustawienia, aby udostępnić publiczny obraz statystyk.",
       "saveToEnablePreview": "Zapisz ustawienia, aby włączyć podgląd",
       "previewError": "Nie udało się wczytać podglądu obrazu.",
       "copyLink": "Kopiuj link",
@@ -90,7 +86,13 @@
       "levelOrder": "Poziom końcowy nie może być niższy od początkowego."
     },
     "title": "Ustawienia ról",
-    "searchPlaceholder": "Filtruj role…",
+    "searchPlaceholder": "Nazwa roli, ID lub uprawnienie…",
+    "access": "Uprawnienia",
+    "scope": {
+      "admin": "Administrator",
+      "custom": "Wybrane uprawnienia",
+      "none": "Bez uprawnień"
+    },
     "empty": {
       "title": "Brak ról",
       "description": "Role pochodzą z serwera Discord tego Lootloga. Pojawią się tutaj po synchronizacji z Discordem.",
@@ -114,7 +116,12 @@
   },
   "npcs": {
     "title": "Potwory i NPC",
-    "searchPlaceholder": "Filtruj potwory…",
+    "searchPlaceholder": "Typ potwora lub rzadkość…",
+    "scope": {
+      "all": "Wszystkie",
+      "some": "Wybrane",
+      "none": "Brak"
+    },
     "empty": {
       "title": "Brak ustawień potworów",
       "description": "Ten Lootlog nie ma jeszcze ustawień zbieranych łupów dla żadnego rodzaju potworów.",
@@ -133,12 +140,12 @@
   },
   "announcement": {
     "title": "Ogłoszenie dla członków",
-    "description": "Krótka wiadomość, którą członkowie organizacji zobaczą po wejściu do gry: jako linijkę na czacie Margonem i przypiętą u góry czatu Lootloga. Każdy członek może ukryć ogłoszenia u siebie w ustawieniach Lootloga w grze.",
+    "description": "Po wejściu do gry członkowie zobaczą wiadomość na czacie Margonem. Mogą ją ukryć w ustawieniach Lootloga w grze.",
     "toggleLabel": "Pokazuj ogłoszenie członkom",
     "toggleDescription": "Po wyłączeniu treść zostaje zapisana, ale członkowie jej nie zobaczą.",
     "label": "Treść ogłoszenia",
     "placeholder": "Np. W sobotę o 20:00 zbiórka na Tytana, szczegóły na Discordzie.",
-    "hint": "Tylko zwykły tekst w jednym akapicie: bez pogrubień, kursywy, linków i nowych linii. Znaczniki takie jak [b] czy <b> pojawią się w grze dosłownie.",
+    "hint": "Jeden akapit zwykłego tekstu. Znaczniki formatowania i linki pozostaną tekstem.",
     "textRequired": "Wpisz treść, aby włączyć ogłoszenie.",
     "previewLabel": "Podgląd na czacie Margonem",
     "previewLine": "Lootlog · ogłoszenie {{guild}}: {{text}}",
@@ -159,18 +166,17 @@
       "title": "Długość rezerwacji"
     },
     "schedule": {
-      "title": "Harmonogram",
-      "description": "Ustaw krok zaznaczania na kalendarzu i jak daleko do przodu można planować expowiska."
+      "title": "Harmonogram"
     },
     "limits": {
       "title": "Limity graczy"
     },
     "fields": {
       "minDuration": {
-        "label": "Minimalna długość (min)"
+        "label": "Minimum (min)"
       },
       "maxDuration": {
-        "label": "Maksymalna długość (min)"
+        "label": "Maksimum (min)"
       },
       "granularity": {
         "label": "Krok siatki kalendarza",
@@ -394,9 +400,7 @@
     "memberNotFound": "Nie znaleziono członka",
     "memberNotFoundDescription": "Ten członek nie należy do tego Lootloga albo nie ma go już w pobranej liście.",
     "statusActive": "Aktywny",
-    "statusAccessOk": "Dostęp OK",
     "statusInactive": "Nieaktywny",
-    "statusProblem": "Problem",
     "statusNoRoles": "Brak ról",
     "statusSyncStale": "Nieaktualna synchronizacja",
     "access": {
@@ -404,13 +408,15 @@
       "status": "Status członka",
       "discord": "Discord",
       "lastActivity": "Ostatnia aktywność",
+      "unknown": "Brak potwierdzenia",
+      "unknownDescription": "Brak danych o ostatniej synchronizacji z Discordem.",
       "ok": "Dostęp: OK",
       "problem": "Dostęp: problem",
       "inactive": "Dostęp: nieaktywny",
       "okDescription": "Członek jest aktywny i ma potwierdzony dostęp do tego Lootloga.",
       "onlineDescription": "Członek jest aktywny i aktualnie widoczny w Lootlogu lub grze.",
-      "problemDescription": "Dostęp wymaga sprawdzenia synchronizacji albo kolejki odświeżania.",
-      "inactiveDescription": "Członek nie ma aktywnego dostępu do tego Lootloga."
+      "problemDescription": "Sprawdź synchronizację Discorda lub odśwież uprawnienia członka.",
+      "inactiveDescription": "Członek jest nieaktywny. Odśwież jego uprawnienia, aby ponownie sprawdzić dostęp na Discordzie."
     },
     "rolesTitle": "Role i uprawnienia",
     "noRoles": "Brak przypisanych ról. Może być potrzebna synchronizacja członka.",
@@ -418,19 +424,18 @@
     "deactivateSuccess": "Członek został dezaktywowany",
     "deactivateError": "Nie udało się dezaktywować członka",
     "deactivateConfirmTitle": "Dezaktywować członka {{name}}?",
-    "deactivateConfirmDescription": "Członek zostanie lokalnie oznaczony jako nieaktywny, a jego role zostaną wyczyszczone do czasu kolejnego odświeżenia z Discorda.",
-    "reactivateHint": "Ponowna aktywacja nastąpi po odświeżeniu członka.",
-    "syncProblemHint": "Sprawdź synchronizację Discorda albo odśwież uprawnienia członka."
+    "deactivateConfirmDescription": "Członek zostanie lokalnie oznaczony jako nieaktywny, a jego role zostaną wyczyszczone do czasu kolejnego odświeżenia z Discorda."
   },
   "notifications": {
     "title": "Powiadomienia",
-    "historyFilterPlaceholder": "Nazwa reguły…",
-    "historyFilterLabel": "Filtruj historię po nazwie reguły",
+    "historyFilterPlaceholder": "Nazwa reguły, typ lub kanał…",
+    "historyFilterLabel": "Filtry historii",
+    "statusFilter": "Status",
     "historyStatusesLabel": "Statusy wysyłek",
-    "ruleFilterPlaceholder": "Filtruj reguły…",
-    "ruleFilterLabel": "Filtruj reguły po nazwie",
-    "channelFilterPlaceholder": "Filtruj kanały…",
-    "channelFilterLabel": "Filtruj kanały po nazwie",
+    "ruleFilterPlaceholder": "Nazwa, typ reguły lub kanał…",
+    "ruleFilterLabel": "Filtry reguł",
+    "channelFilterPlaceholder": "Nazwa lub ID kanału…",
+    "channelFilterLabel": "Filtry kanałów",
     "tabs": {
       "label": "Widoki powiadomień",
       "rules": "Reguły",
@@ -450,7 +455,8 @@
     "rows": {
       "nextDelivery": "Następna wysyłka",
       "lastDelivery": "{{status}} {{time}}",
-      "usedBy": "Wysyłają tu: {{rules}}",
+      "usedBy": "Reguły: {{rules}}",
+      "channelId": "ID kanału: {{id}}",
       "unused": "Żadna reguła tu nie wysyła"
     },
     "info": {
@@ -533,6 +539,7 @@
     },
     "states": {
       "inactive": "Nieaktywny",
+      "ready": "Aktywny",
       "enabled": "Aktywna",
       "disabled": "Nieaktywna",
       "cannotSend": "Brak wysyłki"
@@ -587,8 +594,7 @@
     },
     "jobDetail": {
       "title": "Szczegóły wysyłki",
-      "rule": "Reguła",
-      "trigger": "Typ wyzwalacza",
+      "trigger": "Typ powiadomienia",
       "target": "Kanał docelowy",
       "status": "Status",
       "kind": "Rodzaj",
@@ -601,7 +607,6 @@
       "attemptCount": "Liczba prób",
       "providerMessageId": "ID wiadomości",
       "sourceEntity": "Źródło",
-      "sectionOverview": "Przegląd",
       "sectionContent": "Podgląd treści",
       "sectionDelivery": "Szczegóły dostarczenia",
       "blockedReason": "Powód blokady",
@@ -628,9 +633,18 @@
       "availableChannels": "Pobieranie kanałów Discorda..."
     },
     "errors": {
-      "loadFailed": "Nie udało się wczytać danych powiadomień.",
-      "ruleNotFound": "Nie znaleziono reguły powiadomień",
-      "ruleNotFoundDescription": "Reguła mogła zostać usunięta albo link jest nieaktualny."
+      "ruleLimitReached": "Osiągnięto limit {{limit}} reguł. Usuń jedną, aby dodać kolejną.",
+      "ruleNpcLimitExceeded": "Jedna reguła może obejmować najwyżej {{limit}} NPC.",
+      "ruleNameReserved": "Ta nazwa reguły jest zastrzeżona. Wybierz inną.",
+      "ruleNotFound": "Ta reguła już nie istnieje.",
+      "ruleWithoutSendableTarget": "Reguła nie ma aktywnego kanału, na którym bot może pisać.",
+      "ruleDisabled": "Włącz regułę, aby wysłać testowe powiadomienie.",
+      "ruleTestLimitReached": "Osiągnięto limit testowych powiadomień dla tej reguły. Spróbuj ponownie później.",
+      "targetsUnavailable": "Co najmniej jeden z wybranych kanałów nie jest już dostępny.",
+      "targetNotFound": "Ten kanał docelowy już nie istnieje.",
+      "channelUnavailable": "Wybrany kanał Discorda nie jest już dostępny.",
+      "jobNotFound": "Ta wysyłka już nie istnieje.",
+      "jobNotPending": "Ta wysyłka nie oczekuje już w kolejce."
     },
     "validation": {
       "channelRequired": "Wybierz kanał Discorda",
@@ -718,7 +732,6 @@
       "variableExample": "Przykład: {{value}}",
       "hint": "Obsługiwany jest Markdown. Wpisz {{variable}}, aby wybrać zmienną, albo {{mention}}, aby wspomnieć rolę.",
       "placeholder": "Napisz treść powiadomienia...",
-      "emptySuggestions": "Brak pasujących sugestii.",
       "previewLabel": "Podgląd wiadomości",
       "previewNotice": "Zmienne zostały zastąpione przykładowymi danymi. Wygląd może się nieznacznie różnić od wiadomości na Discordzie.",
       "templates": {
@@ -836,25 +849,21 @@
         "content": "Treść wiadomości"
       },
       "triggerOptions": {
-        "timerBeforeSpawn": "Gdy zbliża się respawn potwora z ustawionym timerem.",
-        "scheduledMessage": "O wybranej porze, jednorazowo lub cyklicznie.",
-        "heroSighted": "Gdy ktoś z Lootloga wykryje, gdzie pojawi się heros.",
-        "lootDrawResolved": "Gdy ktoś zakręci kołem o legendę albo unieważni jego wynik.",
-        "bingoMilestone": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
-        "guildLootDropped": "Gdy w organizacji wypadnie nowy łup (np. na kanał #legendy).",
-        "partyGatheringCreated": "Gdy ktoś otworzy nową zbiórkę w grze.",
-        "periodicDigest": "Cykliczne podsumowanie aktywności organizacji."
+        "TIMER_BEFORE_SPAWN": "Wybierz potwory i ustaw, ile minut przed respawnem wysłać przypomnienie.",
+        "SCHEDULED_MESSAGE": "Wybierz termin jednorazowej wiadomości lub ustaw cykliczną wysyłkę.",
+        "HERO_SIGHTED": "Powiadomienie trafi na kanał, gdy wykrywacz wskaże miejsce pojawienia się herosa. Nie dotyczy herosów, którzy już grasują.",
+        "LOOT_DRAW_RESOLVED": "Na kanał trafi wynik losowania legendy z obrazkiem koła oraz informacja o ewentualnym unieważnieniu. Każdy z dostępem do kanału zobaczy też łupy ukryte przed jego rolą w Lootlogu.",
+        "BINGO_MILESTONE": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
+        "GUILD_LOOT_DROPPED": "Gdy w organizacji wypadnie łup spełniający wybrane warunki.",
+        "PARTY_GATHERING_CREATED": "Gdy ktoś otworzy nową zbiórkę w grze.",
+        "PERIODIC_DIGEST": "Wybierz, kiedy wysyłać podsumowanie aktywności organizacji."
       },
-      "whenTimer": "Lootlog wyśle przypomnienie, gdy ktoś z Lootloga ustawi timer wybranego potwora.",
-      "whenHeroSighting": "Lootlog wyśle wiadomość, gdy wykrywacz pokaże, gdzie na wybranym świecie pojawi się heros. O grasującym herosie nie wysyła nic.",
-      "whenLootDraw": "Lootlog wyśle wiadomość z obrazkiem koła, gdy ktoś zakręci kołem o legendę z wybranego świata, i drugą, gdy wynik zostanie unieważniony. Kanał zobaczy każdy, kto ma do niego dostęp, także loot ukryty przed częścią ról.",
-      "whenScheduledMessage": "Lootlog wyśle wiadomość w wybranym terminie, a przy harmonogramie w każdym kolejnym.",
-      "unsavedNewRule": "Nowa reguła nie jest jeszcze zapisana",
-      "targetsDescription": "Wybierz jeden lub więcej kanałów docelowych. Możesz też dodać nowy bez opuszczania formularza."
+      "unsavedNewRule": "Nowa reguła",
+      "targetsDescription": "Możesz wybrać kilka kanałów."
     },
     "manualNpcEntry": {
-      "checkbox": "Mój potwór nie pojawia się w wyszukiwarce lub ma błędne ID",
-      "hint": "Przełącz na ręczne wpisanie ID NPC jako alternatywę dla wyszukiwarki.",
+      "checkbox": "Wpisz ID potworów ręcznie",
+      "hint": "Użyj, gdy brakuje potwora lub ma błędne ID.",
       "fieldHint": "Wpisz jedno lub wiele ID NPC. Możesz rozdzielać je przecinkami, spacjami albo nowymi liniami. Potwora oznaczonego „każdy spawn” wpisz jako template:ID, np. template:75381."
     },
     "npcOption": {
@@ -883,20 +892,6 @@
       "title": "Anulować oczekującą wysyłkę?",
       "description": "Oczekująca wysyłka dla reguły {{name}} zostanie anulowana. Możesz ją później odtworzyć z poziomu reguły."
     },
-    "errors": {
-      "ruleLimitReached": "Osiągnięto limit {{limit}} reguł. Usuń jedną, aby dodać kolejną.",
-      "ruleNpcLimitExceeded": "Jedna reguła może obejmować najwyżej {{limit}} NPC.",
-      "ruleNameReserved": "Ta nazwa reguły jest zastrzeżona. Wybierz inną.",
-      "ruleNotFound": "Ta reguła już nie istnieje.",
-      "ruleWithoutSendableTarget": "Reguła nie ma aktywnego kanału, na którym bot może pisać.",
-      "ruleDisabled": "Włącz regułę, aby wysłać testowe powiadomienie.",
-      "ruleTestLimitReached": "Osiągnięto limit testowych powiadomień dla tej reguły. Spróbuj ponownie później.",
-      "targetsUnavailable": "Co najmniej jeden z wybranych kanałów nie jest już dostępny.",
-      "targetNotFound": "Ten kanał docelowy już nie istnieje.",
-      "channelUnavailable": "Wybrany kanał Discorda nie jest już dostępny.",
-      "jobNotFound": "Ta wysyłka już nie istnieje.",
-      "jobNotPending": "Ta wysyłka nie oczekuje już w kolejce."
-    },
     "toasts": {
       "targetCreated": "Kanał docelowy został utworzony",
       "targetUpdated": "Kanał docelowy został zaktualizowany",
@@ -921,7 +916,7 @@
   "userNotifications": {
     "loadError": "Nie udało się wczytać Twoich powiadomień.",
     "title": "Powiadomienia",
-    "description": "Obserwuj przedmioty na wybranym świecie w swoich Lootlogach, a informację o dropie dostaniesz w prywatnej wiadomości na Discordzie.",
+    "description": "Wybierz przedmiot i świat. Gdy przedmiot wypadnie w Twoim Lootlogu, dostaniesz prywatną wiadomość na Discordzie.",
     "dm": {
       "sectionTitle": "Kanał powiadomień",
       "title": "Prywatna wiadomość",
@@ -946,7 +941,10 @@
       "limitStatus": "Masz {{count}} z {{limit}} obserwowanych przedmiotów."
     },
     "watchList": {
-      "title": "Obserwowane przedmioty"
+      "title": "Obserwowane przedmioty",
+      "search": "Szukaj przedmiotu, ID, świata lub organizacji…",
+      "noResults": "Brak pasujących obserwacji",
+      "noResultsHint": "Zmień nazwę, ID przedmiotu, świat lub organizację."
     },
     "infoDialog": {
       "title": "Jak działa obserwowanie przedmiotów?",
@@ -993,6 +991,7 @@
     },
     "fields": {
       "guilds": "Lootlogi",
+      "world": "Świat",
       "item": "Przedmiot"
     },
     "placeholders": {
@@ -1004,7 +1003,7 @@
     "empty": {
       "guilds": "Brak dostępnych Lootlogów.",
       "items": "Brak pasujących przedmiotów.",
-      "watchedItems": "Nie masz jeszcze żadnych obserwowanych przedmiotów."
+      "watchedItems": "Brak obserwowanych przedmiotów"
     },
     "loading": {
       "items": "Pobieranie przedmiotów..."
@@ -1054,7 +1053,7 @@
   "guildInfo": {
     "title": "Informacje",
     "refresh": "Odśwież status",
-    "syncStatus": "Status synchronizacji Discorda",
+    "syncStatus": "Synchronizacja Discorda",
     "syncUnknown": {
       "title": "Uprawnienia bota nie są jeszcze potwierdzone",
       "description": "Lootlog nie ma jeszcze aktualnych danych o uprawnieniach bota na tym serwerze. Odśwież status, aby je sprawdzić.",
@@ -1069,13 +1068,12 @@
       "FAILED": "Błąd synchronizacji",
       "NOT_FOUND": "Bot nie ma dostępu do serwera Discord"
     },
-    "channelCounts": "{{selectable}} z {{total}} kanałów jest dostępnych do wyboru",
+    "channelCounts": "{{selectable}} z {{total}} do wyboru",
     "fields": {
       "status": "Status",
       "channels": "Kanały",
-      "permissions": "Uprawnienia",
-      "lastAttempt": "Ostatnia próba synchronizacji",
-      "lastSuccess": "Ostatnia udana synchronizacja",
+      "lastAttempt": "Ostatnia próba",
+      "lastSuccess": "Ostatnia udana próba",
       "lastError": "Ostatni błąd"
     },
     "permissions": {
@@ -1091,11 +1089,7 @@
       "ReadMessageHistory": "Czytanie historii wiadomości"
     },
     "permissionSection": {
-      "title": "Wymagane uprawnienia",
-      "description": "Bot potrzebuje tych uprawnień, żeby synchronizować kanały i wysyłać powiadomienia."
-    },
-    "reinstall": {
-      "notNeeded": "Bot ma komplet wymaganych uprawnień. Nie trzeba dodawać go ponownie."
+      "title": "Wymagane uprawnienia"
     },
     "activity": {
       "title": "Aktywność synchronizacji"
@@ -1106,7 +1100,7 @@
   "mapTemplates": {
     "title": "Szablony map",
     "newTemplate": "Nowy szablon",
-    "filterPlaceholder": "Filtruj szablony…",
+    "filterPlaceholder": "Nazwa szablonu, mapa lub ID mapy…",
     "noResults": "Brak pasujących szablonów",
     "noResultsDescription": "Zmień kryteria albo wyczyść filtry, aby zobaczyć więcej szablonów.",
     "loadError": "Nie udało się wczytać szablonów map.",
@@ -1152,12 +1146,12 @@
     "title": "Konto",
     "session": {
       "title": "Sesja",
-      "description": "Wylogowuje tylko tę przeglądarkę. Na innych urządzeniach pozostaniesz zalogowany.",
+      "description": "Wylogowanie dotyczy tylko tej przeglądarki.",
       "logout": "Wyloguj się"
     },
     "dangerZone": {
       "title": "Usuwanie konta",
-      "description": "Trwale usuwa Twoje dane – ustawienia, statystyki bić i zapisane walki. Łupy, timery i inne dane Lootlogów pozostaną nienaruszone, bo są częścią ich wspólnej historii.",
+      "description": "Stracisz swoje ustawienia, statystyki bić i zapisane walki. Łupy, timery i pozostałe dane organizacji zostaną zachowane.",
       "deleteAccount": "Usuń konto",
       "deleteConfirmTitle": "Na pewno chcesz usunąć konto?",
       "deleteConfirmDescription": "To nieodwracalne. Twoje ustawienia, statystyki bić i walki zostaną trwale usunięte – starsze statystyki bić w Lootlogach usuniemy w tle, poza godzinami szczytu. Dane Lootlogów (łupy, timery) nie zostaną ruszone – należą do Lootlogów, nie do Twojego konta.",
@@ -1167,11 +1161,54 @@
   },
   "appearance": {
     "title": "Wygląd",
+    "garden": {
+      "collection": "Motywy interaktywne",
+      "title": "Sakura · {{time}}",
+      "timeOfDay": "Pora dnia",
+      "localHint": "Ogród zmienia się zgodnie z czasem na tym urządzeniu.",
+      "times": {
+        "moonlight": "Moonlight",
+        "dawn": "Dawn",
+        "spring": "Spring",
+        "golden-hour": "Golden Hour",
+        "twilight": "Twilight",
+        "auto": "Czas lokalny"
+      },
+      "rain": "Delikatny deszcz",
+      "description": "Garden of Eternal Spring",
+      "preview": "Obejrzyj ogród",
+      "failed": "Nie udało się otworzyć ogrodu.",
+      "hidden": "Ilustracje są ukryte.",
+      "saved": "Zapisano motyw.",
+      "apply": "Zapisz i włącz",
+      "variant": "Kompozycja",
+      "variantHint": "Wariant Immersive odsłania więcej ogrodu na dashboardzie.",
+      "animated": "Animowane tło",
+      "reduced": "Ruch jest ograniczony w ustawieniach systemu.",
+      "interactions": "Animacje przy akcjach",
+      "cursor": "Reakcje na kursor",
+      "rare": "Rzadkie zdarzenia",
+      "intensity": "Intensywność efektów",
+      "opacity": "Krycie ilustracji",
+      "dimming": "Przyciemnienie",
+      "petals": "Liczba płatków",
+      "quality": "Jakość animacji",
+      "fps": "Limit klatek",
+      "rate": "{{value}} kl./s",
+      "options": {
+        "classic": "Classic",
+        "immersive": "Immersive",
+        "auto": "Automatyczna",
+        "eco": "Oszczędna",
+        "full": "Pełna"
+      }
+    },
     "customSection": {
       "title": "Twoje motywy",
       "create": "Stwórz motyw",
-      "empty": "Nie masz jeszcze własnych motywów. Dostosuj wbudowany albo stwórz nowy.",
-      "limitReached": "Masz już {{limit}} motywów. Usuń jeden, aby dodać kolejny."
+      "empty": "Tutaj pojawią się Twoje własne motywy.",
+      "limitReached": "Masz już {{limit}} motywów. Usuń jeden, aby dodać kolejny.",
+      "loadError": "Nie udało się wczytać Twoich motywów."
     },
     "builtInSection": {
       "title": "Wbudowane"
@@ -1190,12 +1227,9 @@
     "createError": "Nie udało się utworzyć motywu.",
     "create": {
       "title": "Nowy motyw",
-      "randomTitle": "Losowy motyw",
-      "randomDescription": "Wylosuj gotowy motyw: bazę, kolory, tapetę, czcionkę i zaokrąglenia. Potem dopracujesz go w edytorze.",
-      "randomAction": "Wylosuj motyw",
+      "randomAction": "Losuj motyw",
       "randomName": "Losowy motyw",
-      "sectionTitle": "Wybierz bazę",
-      "description": "Zacznij od motywu, który jest najbliżej tego, czego szukasz. Potem zmienisz kolory, tapetę, czcionkę i zaokrąglenia."
+      "sectionTitle": "Wybierz bazę"
     },
     "editor": {
       "loadError": "Nie udało się wczytać motywu.",
@@ -1214,11 +1248,11 @@
         "accent": "Akcent",
         "accentDescription": "Przyciski, zaznaczenia i aktywne elementy.",
         "background": "Tło",
-        "backgroundDescription": "Tło stron, kart i paska bocznego. Kolor tekstu dobiera się sam, żeby zawsze był czytelny.",
-        "separatorDescription": "Linie między sekcjami, kolumnami, wierszami i kartami.",
+        "backgroundDescription": "Tekst dopasuje się do koloru tła.",
+        "separatorDescription": "Linie między elementami interfejsu.",
         "hexLabel": "Kod koloru: {{name}}",
         "transparency": "Przezroczystość",
-        "transparencyDescription": "Jak mocno tapeta prześwituje przez tło, listy i karty. Tekst zawsze zostaje czytelny.",
+        "transparencyDescription": "Widoczność tapety pod listami i kartami.",
         "transparencyNone": "Wybierz tapetę, żeby ustawić przezroczystość.",
         "more": "Więcej kolorów",
         "moreDescription": "każdy kolor aplikacji osobno"

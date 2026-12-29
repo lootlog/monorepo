@@ -19,7 +19,7 @@ export const GuildDocEditorSkeleton = () => {
   const canWrite = isLoading || canWriteGuildDocs(accessPolicy);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="@container flex h-full min-h-0 flex-col">
       <ScrollArea data-under-top-bar className="min-h-0 flex-1">
         {canWrite && (
           <div
@@ -30,9 +30,12 @@ export const GuildDocEditorSkeleton = () => {
               LIST_TILE_INSET_CLASS,
             )}
           >
-            <div className="-ml-3 flex min-w-0 flex-1 items-center gap-1 px-1 py-2">
+            <div className="-ml-1 flex min-w-0 flex-1 items-center gap-1 sm:gap-0 px-1 py-2">
               {TOOLBAR_GROUPS.map((count, group) => (
-                <div key={group} className="flex shrink-0 items-center gap-1">
+                <div
+                  key={group}
+                  className="flex shrink-0 items-center gap-1 sm:gap-0"
+                >
                   {group > 0 && <span className="mx-1 h-5 w-px bg-border" />}
                   {Array.from({ length: count }, (_, index) => (
                     <span
@@ -46,7 +49,7 @@ export const GuildDocEditorSkeleton = () => {
               ))}
             </div>
             <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-            <span className="mr-2 hidden text-xs leading-tight xl:block">
+            <span className="mr-2 hidden text-xs leading-tight @min-[68rem]:block">
               <SkeletonLine className="h-3 w-50" />
             </span>
             {Array.from({ length: 2 }, (_, index) => (
@@ -79,7 +82,7 @@ export const GuildDocEditorSkeleton = () => {
         )}
         <div
           className={cn(
-            "flex flex-col pt-6 text-sm leading-5",
+            "flex flex-col gap-3 pt-6 text-sm leading-6",
             GUILD_DOC_COLUMN_CLASS,
           )}
         >

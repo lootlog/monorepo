@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { MARGONEM_CDN_CHARACTERS_URL } from "@lootlog/domain/margonem-cdn";
 import { cn } from "cn";
 
@@ -30,10 +31,17 @@ export const PlayerSpriteTile = ({
           tileClassName,
         )}
         style={{
-          backgroundImage: `url(${cdnBaseUrl}${icon})`,
+          backgroundImage: icon ? `url(${cdnBaseUrl}${icon})` : undefined,
           backgroundColor: "transparent",
         }}
-      />
+      >
+        {!icon && (
+          <UserRound
+            aria-hidden="true"
+            className="absolute left-1/2 top-1.5 size-4 -translate-x-1/2 text-muted-foreground"
+          />
+        )}
+      </div>
       {idx !== undefined && (
         <div
           className="top-10 -right-1 absolute size-4 rounded-sm box-content text-xs flex items-center justify-center font-medium shadow-sm"

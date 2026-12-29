@@ -19,7 +19,7 @@ export const DeleteThemeDialog = ({
   onDeleted,
 }: DeleteThemeDialogProps) => {
   const { t } = useTranslation();
-  const { selection, setTheme } = useTheme();
+  const { interactiveTheme, selection, setTheme } = useTheme();
   const deleteTheme = useDeleteUserTheme();
   const baseThemeId = theme.definition.baseThemeId;
 
@@ -39,7 +39,10 @@ export const DeleteThemeDialog = ({
           throw error;
         }
 
-        if (selection === toCustomThemePreference(theme.id)) {
+        if (
+          !interactiveTheme?.active &&
+          selection === toCustomThemePreference(theme.id)
+        ) {
           setTheme(baseThemeId);
         }
 

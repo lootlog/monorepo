@@ -1,3 +1,4 @@
+import { HttpEffect, HttpServerResponse } from "effect/http";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   httpErrorResponse,
@@ -22,6 +23,7 @@ import {
   SharedUserThemeResponse,
   UserThemeResponse,
   type CreateUserThemeRequest,
+  type UpdateInteractiveThemeRequest,
   type UpdateUserThemeRequest,
 } from "#src/contracts/user-themes/schemas";
 
@@ -49,6 +51,30 @@ const requireTheme = Effect.fn("requireTheme")(function* (
   if (theme === null) return yield* new UserThemeNotFound({ status: 404 });
 
   return yield* decodeTheme(theme);
+});
+
+const interactiveTheme = Effect.fn("interactiveTheme")(function* (
+  change?: UpdateInteractiveThemeRequest,
+) {
+  const { userId, data } = yield* currentUser;
+  yield* HttpEffect.appendPreResponseHandler((_request, response) =>
+    Effect.succeed(
+      HttpServerResponse.setHeader(
+        response,
+        "cache-control",
+        "private, no-store",
+      ),
+    ),
+  );
+
+  if (change && change.userId !== userId)
+    return yield* new UserThemeNotFound({ status: 404 });
+
+  const theme = yield* data.interactive(userId, change);
+
+  if (!theme && change) return yield* new UserThemeNotFound({ status: 404 });
+
+  return theme ? { userId, interactiveTheme: theme } : { userId };
 });
 
 export const getUserThemes = Effect.fn("getUserThemes")(function* () {
@@ -156,6 +182,10 @@ export const UserThemesHandlers = HttpApiBuilder.group(
   "user-themes",
   (handlers) =>
     handlers
+      .handle("getInteractiveTheme", () => toHttpResponse(interactiveTheme()))
+      .handle("updateInteractiveTheme", ({ payload }) =>
+        toHttpResponse(interactiveTheme(payload)),
+      )
       .handle("getThemes", () => toHttpResponse(getUserThemes()))
       .handle("createTheme", ({ payload }) =>
         toHttpResponse(createUserTheme(payload)),

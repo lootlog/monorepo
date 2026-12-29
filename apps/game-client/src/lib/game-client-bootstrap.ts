@@ -4,8 +4,6 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import {
-  getGetAurasQueryKey,
-  getGetOwnAuraQueryKey,
   getGetGuildAnnouncementQueryKey,
   getGetGuildPermissionsQueryKey,
   getGetUserLootlogConfigByAccountIdQueryKey,
@@ -23,6 +21,7 @@ import {
 } from "@/lib/settings-persistence/settings-documents";
 import { getGuildIds } from "@/lib/api/generated-helpers";
 import { applyGameOrganizationAccess } from "@/lib/game-access-cache";
+import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
 
@@ -111,7 +110,7 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
   const { accountId, characterId } = await waitForCharacter(signal);
 
   const response = await getGameClientBootstrap(
-    { gameAccountId: accountId, characterId },
+    { gameAccountId: accountId, characterId, ...AURA_CATALOG },
     { signal, apiClient: { timeoutMs: BOOTSTRAP_REQUEST_TIMEOUT_MS } },
   );
 
@@ -189,10 +188,10 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
     );
 
   if (response.characterAura)
-    seed("characterAura", getGetOwnAuraQueryKey(), response.characterAura);
+    seed("characterAura", queryKeys.ownAura(), response.characterAura);
 
   if (response.characterAuras)
-    seed("characterAuras", getGetAurasQueryKey(), response.characterAuras);
+    seed("characterAuras", queryKeys.auras(), response.characterAuras);
 
   if (response.settingsDocuments)
     seed(

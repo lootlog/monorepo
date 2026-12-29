@@ -7,6 +7,8 @@ import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import { SuccessResponse } from "#src/contracts/shared";
 import {
   CreateUserThemeRequest,
+  InteractiveThemeResponse,
+  UpdateInteractiveThemeRequest,
   SharedUserThemeParams,
   SharedUserThemeResponse,
   UpdateUserThemeRequest,
@@ -17,6 +19,18 @@ import {
 
 export class UserThemesGroup extends apiGroup("user-themes")
   .add(
+    HttpApiEndpoint.get("getInteractiveTheme", "/users/@me/interactive-theme", {
+      success: InteractiveThemeResponse,
+    }).annotate(OpenApi.Summary, "Read the current user's interactive theme"),
+    HttpApiEndpoint.put(
+      "updateInteractiveTheme",
+      "/users/@me/interactive-theme",
+      {
+        payload: UpdateInteractiveThemeRequest,
+        success: InteractiveThemeResponse,
+        error: httpErrors(404),
+      },
+    ).annotate(OpenApi.Summary, "Save an available interactive theme"),
     HttpApiEndpoint.get("getThemes", "/users/@me/themes", {
       success: UserThemesResponse,
     }).annotate(OpenApi.Summary, "Get user themes"),

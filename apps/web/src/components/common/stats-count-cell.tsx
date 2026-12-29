@@ -14,7 +14,7 @@ export const StatsCountCell = ({
     className={cn(
       "block text-right tabular-nums",
       emphasized && "font-semibold",
-      value === 0 && "text-muted-foreground/50",
+      value === 0 && "text-muted-foreground",
     )}
   >
     {formatNumber(value)}

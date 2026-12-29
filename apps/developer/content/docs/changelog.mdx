@@ -3,6 +3,14 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — Global chat removed (breaking)
+
+Remove calls to all `/global-chat/*` endpoints and subscriptions to
+`global.chat` and `global.chat.world`. The gateway no longer sends
+`global-chat.created`, `global-chat.deleted`, `global-chat.pinned` or
+`global-chat.stats`. Organization chat keeps its existing access rules.
+There is no cross-Organization replacement.
+
 ## Unreleased — Event windows, assignments and statistics (breaking)
 
 Use `showEventAnalytics` at `GET /guilds/{guildId}/events/{eventId}/statistics`.

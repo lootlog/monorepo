@@ -7,6 +7,10 @@ import {
   projectHeroRunRows,
   type HeroRunRow,
 } from "@lootlog/domain/hero-run-rows";
+import {
+  isHeroRunResumable,
+  isHeroRunOnBoard,
+} from "@lootlog/domain/hero-runs";
 import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
 import { groupBy, uniqBy } from "es-toolkit";
 
@@ -22,14 +26,19 @@ type HeroRunBoardRow = HeroRunRow<
   TimerResponseDto
 >;
 
-export const HERO_RUN_GROUPS = ["running", "recent", "waiting"] as const;
-
-const REMEMBERED_RUN_MS = 24 * 60 * 60_000;
+export const HERO_RUN_GROUPS = [
+  "running",
+  "paused",
+  "recent",
+  "waiting",
+] as const;
 
 const getGroup = ({
   state,
 }: HeroRunBoardRow): (typeof HERO_RUN_GROUPS)[number] => {
   if (state.kind === "running") return "running";
+
+  if (state.kind !== "none" && isHeroRunResumable(state.run)) return "paused";
 
   return state.kind === "none" || state.kind === "stale" ? "waiting" : "recent";
 };
@@ -68,8 +77,7 @@ export const projectHeroRunBoard = ({
     projectHeroRunRows(heroes, { ...context, timers }).filter(
       ({ timer, state }) =>
         timer !== undefined ||
-        (state.kind !== "none" &&
-          now - Date.parse(state.run.lastActivityAt) < REMEMBERED_RUN_MS),
+        (state.kind !== "none" && isHeroRunOnBoard(state.run, now)),
     ),
     getGroup,
   );

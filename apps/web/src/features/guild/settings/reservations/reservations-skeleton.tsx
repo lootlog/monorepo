@@ -1,6 +1,5 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { Hourglass, Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SettingsTabSkeleton } from "@/components/common/settings-tab-skeleton";
 import { ReservationShareGroup } from "./reservation-share-group";
@@ -22,13 +21,14 @@ export const ReservationsSettingsSkeleton = () => {
             key={section}
             id={`reservation-settings-${section}-skeleton`}
             title={t(`settings.reservations.${section}.title`)}
-            description={
-              i18n.exists(`settings.reservations.${section}.description`)
-                ? t(`settings.reservations.${section}.description`)
-                : undefined
-            }
           >
-            <div className="grid gap-4 md:grid-cols-2">
+            <div
+              className={
+                section === "duration"
+                  ? "grid grid-cols-2 items-start gap-3 sm:gap-4"
+                  : "grid items-start gap-4 sm:grid-cols-2"
+              }
+            >
               {fields.map((field) => (
                 <div key={field} className="grid min-w-0 grid-cols-1 gap-2">
                   <span className="text-sm leading-none font-medium">
@@ -38,7 +38,7 @@ export const ReservationsSettingsSkeleton = () => {
                   {i18n.exists(
                     `settings.reservations.fields.${field}.description`,
                   ) ? (
-                    <p className="text-sm wrap-anywhere text-muted-foreground">
+                    <p className="text-xs wrap-anywhere text-muted-foreground">
                       {t(`settings.reservations.fields.${field}.description`)}
                     </p>
                   ) : null}
@@ -52,15 +52,14 @@ export const ReservationsSettingsSkeleton = () => {
           title={t("settings.reservations.sharing.title")}
           description={t("settings.reservations.sharing.description")}
           tiled
-          trailing=<Skeleton className="h-8 w-44 rounded-lg" />
+          trailing=<Skeleton className="h-8 w-10 rounded-lg md:w-44" />
         >
           <ReservationShareGroup
             id="reservation-partners-skeleton"
             title={t("settings.reservations.sharing.partners")}
             count={undefined}
             isPending
-            emptyLabel=""
-            emptyIcon={Link2}
+            empty={null}
           >
             {null}
           </ReservationShareGroup>
@@ -69,8 +68,7 @@ export const ReservationsSettingsSkeleton = () => {
             title={t("settings.reservations.sharing.pending")}
             count={undefined}
             isPending
-            emptyLabel=""
-            emptyIcon={Hourglass}
+            empty={null}
           >
             {null}
           </ReservationShareGroup>
