@@ -122,6 +122,7 @@ export type GuildDeleted = typeof GuildDeleted.Type;
 export const GuildRoleChanged = Schema.Struct({
   guildId: Schema.NonEmptyString,
   ...GuildRole.fields,
+  previousAdmin: Schema.optionalKey(Schema.Boolean),
 });
 
 export const GuildRoleDeleted = Schema.Struct({

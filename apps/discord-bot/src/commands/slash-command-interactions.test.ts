@@ -908,6 +908,34 @@ describe("slash commands", () => {
     expect(lines[2]).toContain("Later");
   });
 
+  it.each([
+    ["no", 0],
+    ["one page of", 1],
+    ["several pages of", 40],
+  ])(
+    "gives every button of the timer list its own ID with %s timers",
+    async (_label, count) => {
+      rpcOverrides = {
+        getMemberIdentity: linkedMember,
+        listGuildTimers: () =>
+          Effect.succeed(
+            Array.from({ length: count }, (_, index) =>
+              timer(`Hero ${index}`, 1, 5),
+            ),
+          ),
+      };
+
+      const row = JSON.stringify((await invoke("timery")).components);
+
+      const ids = [...row.matchAll(/"custom_id":"([^"]+)"/g)].map(
+        ([, id]) => id,
+      );
+
+      expect(ids).toHaveLength(3);
+      expect(new Set(ids).size).toBe(3);
+    },
+  );
+
   it("lists the newest loots from the API's loots page", async () => {
     rpcOverrides = {
       getMemberIdentity: linkedMember,

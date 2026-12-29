@@ -80,13 +80,15 @@ const guildSnapshot = (guild: Guild): GuildUpdated => ({
   ownerId: guild.ownerId,
 });
 
+const hasDiscordAdministrator = ({ permissions }: Pick<Role, "permissions">) =>
+  (permissions.bitfield & DISCORD_ADMINISTRATOR_PERMISSION) ===
+  DISCORD_ADMINISTRATOR_PERMISSION;
+
 const roleSnapshot = (role: Role): GuildCreated["roles"][number] => ({
   id: role.id,
   name: role.name,
   color: role.color,
-  admin:
-    (role.permissions.bitfield & DISCORD_ADMINISTRATOR_PERMISSION) ===
-    DISCORD_ADMINISTRATOR_PERMISSION,
+  admin: hasDiscordAdministrator(role),
   position: role.position,
 });
 
@@ -416,12 +418,15 @@ export const makeDiscordSync = (publisher: EventPublisher, client: Client) => {
           publish(RoutingKey.GUILDS_CREATE_ROLE, rolePayload(role)),
         ),
       ),
-    handleGuildRoleUpdate: (role: Role) =>
+    handleGuildRoleUpdate: (previous: Pick<Role, "permissions">, role: Role) =>
       withOperationSpan(
         "DiscordSync_handleGuildRoleUpdate",
         publishRoleChange(
           role,
-          publish(RoutingKey.GUILDS_UPDATE_ROLE, rolePayload(role)),
+          publish(RoutingKey.GUILDS_UPDATE_ROLE, {
+            ...rolePayload(role),
+            previousAdmin: hasDiscordAdministrator(previous),
+          } satisfies GuildRoleChanged),
         ),
       ),
     handleGuildRoleDelete: (role: Role) =>

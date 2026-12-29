@@ -41,8 +41,8 @@ export const registerDiscordEventHandlers = (
   );
   client.on(
     Events.GuildRoleUpdate,
-    (_oldRole, newRole) =>
-      void runEvent(run, sync.handleGuildRoleUpdate(newRole)),
+    (oldRole, newRole) =>
+      void runEvent(run, sync.handleGuildRoleUpdate(oldRole, newRole)),
   );
   client.on(
     Events.GuildRoleDelete,
