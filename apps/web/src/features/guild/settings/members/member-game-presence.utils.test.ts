@@ -1,12 +1,12 @@
 import {
-  applyGamePresenceUpdate,
+  applyGamePresenceUpdates,
   mapMemberGamePresenceByDiscordId,
 } from "@/lib/game-presence";
 import { describe, expect, it } from "vitest";
 import { isMemberGamePresenceVerified } from "./member-game-presence.utils";
 import type { PlayerPresence } from "@/lib/gateway-client";
 
-const buildPresence = (overrides: Partial<PlayerPresence>): PlayerPresence => ({
+const character = {
   world: "alpha",
   name: "Hero",
   characterId: "10",
@@ -14,6 +14,10 @@ const buildPresence = (overrides: Partial<PlayerPresence>): PlayerPresence => ({
   icon: "icon.gif",
   lvl: 100,
   prof: "w",
+};
+
+const buildPresence = (overrides: Partial<PlayerPresence>): PlayerPresence => ({
+  ...character,
   isAfk: false,
   updatedAt: 1,
   sessionId: "session-1",
@@ -32,19 +36,29 @@ describe("member game presence utils", () => {
   });
 
   it("adds and updates a game presence session", () => {
-    const added = applyGamePresenceUpdate(undefined, {
-      guildId: "guild-1",
+    const session = {
+      userId: "user-1",
       discordId: "discord-1",
+      organizationIds: ["guild-1"],
+      sessionId: "session-1",
+      platform: "game",
       status: "online",
-      player: buildPresence({ sessionId: "session-1", mapName: "Ithan" }),
-    });
+      confidence: "reported",
+      isAfk: false,
+      lastSeen: 1,
+      character,
+    } as const;
 
-    const updated = applyGamePresenceUpdate(added, {
-      guildId: "guild-1",
-      discordId: "discord-1",
-      status: "online",
-      player: buildPresence({ sessionId: "session-1", mapName: "Karka-han" }),
-    });
+    const updated = applyGamePresenceUpdates(new Map(), [
+      {
+        action: "upsert",
+        presence: { ...session, location: { map: "Ithan" } },
+      },
+      {
+        action: "upsert",
+        presence: { ...session, location: { map: "Karka-han" } },
+      },
+    ]);
 
     expect(updated.get("discord-1")).toHaveLength(1);
     expect(updated.get("discord-1")?.[0]?.mapName).toBe("Karka-han");
@@ -58,12 +72,14 @@ describe("member game presence utils", () => {
       ],
     });
 
-    const updated = applyGamePresenceUpdate(mapped, {
-      guildId: "guild-1",
-      discordId: "discord-1",
-      sessionId: "session-1",
-      status: "offline",
-    });
+    const updated = applyGamePresenceUpdates(mapped, [
+      {
+        action: "remove",
+        userId: "user-1",
+        discordId: "discord-1",
+        sessionId: "session-1",
+      },
+    ]);
 
     expect(updated.get("discord-1")).toHaveLength(1);
     expect(updated.get("discord-1")?.[0]?.sessionId).toBe("session-2");

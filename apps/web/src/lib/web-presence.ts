@@ -1,15 +1,10 @@
+import type { PresenceDelta } from "@/lib/gateway-client";
+
 export type MemberWebPresenceSession = {
   sessionId: string;
 };
 
 export type MemberWebPresenceByDiscordId = Map<string, Set<string>>;
-
-export type MemberWebPresenceUpdatePayload = {
-  guildId: string;
-  discordId: string;
-  sessionId?: string;
-  status: "online" | "offline";
-};
 
 export const mapMemberWebPresenceByDiscordId = (
   sessions: Record<string, MemberWebPresenceSession[]> | undefined,
@@ -31,41 +26,35 @@ export const mapMemberWebPresenceByDiscordId = (
   return presenceByDiscordId;
 };
 
-export const applyMemberWebPresenceUpdate = (
-  presenceByDiscordId: MemberWebPresenceByDiscordId | undefined,
-  payload: MemberWebPresenceUpdatePayload,
+export const applyMemberWebPresenceUpdates = (
+  previous: MemberWebPresenceByDiscordId,
+  changes: PresenceDelta["changes"],
 ): MemberWebPresenceByDiscordId => {
-  const nextPresenceByDiscordId = new Map(presenceByDiscordId ?? []);
-  const { discordId, sessionId, status } = payload;
+  let next = previous;
 
-  if (!sessionId) {
-    return nextPresenceByDiscordId;
+  for (const change of changes) {
+    if (change.action === "upsert" && change.presence.platform !== "web-app")
+      continue;
+    const session = change.action === "upsert" ? change.presence : change;
+    const discordId = session.discordId ?? session.userId;
+    const sessions = next.get(discordId);
+
+    const online =
+      change.action === "upsert" && change.presence.status === "online";
+
+    if ((sessions?.has(session.sessionId) ?? false) === online) continue;
+    const updated = new Set(sessions);
+
+    if (online) updated.add(session.sessionId);
+    else updated.delete(session.sessionId);
+
+    if (next === previous) next = new Map(previous);
+
+    if (updated.size) next.set(discordId, updated);
+    else next.delete(discordId);
   }
 
-  if (status === "offline") {
-    const existingSessions = nextPresenceByDiscordId.get(discordId);
-
-    if (!existingSessions) {
-      return nextPresenceByDiscordId;
-    }
-
-    const nextSessions = new Set(existingSessions);
-    nextSessions.delete(sessionId);
-
-    if (nextSessions.size === 0) {
-      nextPresenceByDiscordId.delete(discordId);
-    } else {
-      nextPresenceByDiscordId.set(discordId, nextSessions);
-    }
-
-    return nextPresenceByDiscordId;
-  }
-
-  const nextSessions = new Set(nextPresenceByDiscordId.get(discordId) ?? []);
-  nextSessions.add(sessionId);
-  nextPresenceByDiscordId.set(discordId, nextSessions);
-
-  return nextPresenceByDiscordId;
+  return next;
 };
 
 export const isMemberOnlineOnWeb = (

@@ -1,56 +1,73 @@
-import type { PlayerPresence } from "@/lib/gateway-client";
+import type {
+  BasicPresence,
+  PresenceWithLocation,
+} from "@lootlog/client/realtime";
+import type { PlayerPresence, PresenceDelta } from "@/lib/gateway-client";
 
-export type GamePresenceUpdatePayload = {
-  guildId: string;
-  discordId: string;
-  sessionId?: string;
-  player?: PlayerPresence;
-  status: "online" | "offline";
+export const toPlayerPresence = (
+  presence: BasicPresence | PresenceWithLocation,
+): PlayerPresence | undefined => {
+  if (!presence.character) return undefined;
+  const location = "location" in presence ? presence.location : undefined;
+
+  return {
+    ...presence.character,
+    userId: presence.userId,
+    margonemAccountVerified: presence.confidence === "verified",
+    dropDestroyLevel: location?.dropDestroyLevel,
+    mapId: location?.mapId,
+    x: location?.x,
+    y: location?.y,
+    mapName: location?.map,
+    isAfk: presence.isAfk,
+    updatedAt: presence.lastSeen,
+    sessionId: presence.sessionId,
+  };
 };
 
-export const applyGamePresenceUpdate = (
-  presenceByDiscordId: Map<string, PlayerPresence[]> | undefined,
-  payload: GamePresenceUpdatePayload,
+export const applyGamePresenceUpdates = (
+  previous: Map<string, PlayerPresence[]>,
+  changes: PresenceDelta["changes"],
 ): Map<string, PlayerPresence[]> => {
-  const nextPresenceByDiscordId = new Map(presenceByDiscordId ?? []);
-  const { discordId, sessionId, player, status } = payload;
-  const disconnectedSessionId = sessionId ?? player?.sessionId;
+  let next = previous;
 
-  if (status === "offline" && disconnectedSessionId) {
-    const existingPresence = nextPresenceByDiscordId.get(discordId) ?? [];
+  for (const change of changes) {
+    if (change.action === "upsert" && change.presence.platform !== "game")
+      continue;
+    const session = change.action === "upsert" ? change.presence : change;
+    const discordId = session.discordId ?? session.userId;
+    const sessions = next.get(discordId) ?? [];
 
-    const filteredPresence = existingPresence.filter(
-      (presence) => presence.sessionId !== disconnectedSessionId,
-    );
+    let updated: PlayerPresence[];
 
-    if (filteredPresence.length === 0) {
-      nextPresenceByDiscordId.delete(discordId);
+    if (change.action === "remove" || change.presence.status === "offline") {
+      updated = sessions.filter(
+        (player) => player.sessionId !== session.sessionId,
+      );
+
+      if (updated.length === sessions.length) continue;
     } else {
-      nextPresenceByDiscordId.set(discordId, filteredPresence);
+      const player = toPlayerPresence(change.presence);
+
+      if (!player) continue;
+
+      const index = sessions.findIndex(
+        (existing) => existing.sessionId === player.sessionId,
+      );
+
+      updated = [...sessions];
+
+      if (index === -1) updated.push(player);
+      else updated[index] = player;
     }
 
-    return nextPresenceByDiscordId;
+    if (next === previous) next = new Map(previous);
+
+    if (updated.length) next.set(discordId, updated);
+    else next.delete(discordId);
   }
 
-  if (!player) {
-    return nextPresenceByDiscordId;
-  }
-
-  const existingPresence = nextPresenceByDiscordId.get(discordId) ?? [];
-
-  const existingIndex = existingPresence.findIndex(
-    (presence) => presence.sessionId === player.sessionId,
-  );
-
-  if (existingIndex >= 0) {
-    const updatedPresence = [...existingPresence];
-    updatedPresence[existingIndex] = player;
-    nextPresenceByDiscordId.set(discordId, updatedPresence);
-  } else {
-    nextPresenceByDiscordId.set(discordId, [...existingPresence, player]);
-  }
-
-  return nextPresenceByDiscordId;
+  return next;
 };
 
 export const mapMemberGamePresenceByDiscordId = (
