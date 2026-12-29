@@ -81,8 +81,7 @@ const realtime = new RealtimeClient({url:'wss://gateway.lootlog.pl/ws'});
 assert.equal(realtime.state,'disconnected');
 // Integrations with their own WebSocket client offer this subprotocol.
 assert.equal(REALTIME_JSON_SUBPROTOCOL,'lootlog.realtime.json.v1');
-const version: LootlogGameClientApi['apiVersion'] = 2;
-assert.equal(version,2);
+2 satisfies LootlogGameClientApi['apiVersion'];
 `,
 );
 

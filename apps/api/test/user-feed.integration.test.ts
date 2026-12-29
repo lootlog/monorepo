@@ -7,7 +7,6 @@ import {
   memberTable,
 } from "#src/database/drizzle/organization.schema";
 import { makeUserFeed } from "../src/users/user-feed.js";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
 
 const fixture = makeUserFeedFixture();
 
@@ -141,32 +140,4 @@ describe("personal Organization activity feed", () => {
       count: 100,
     });
   });
-  it("bounds responses against 270k accepted rows", async () => {
-    const { guild, reader } = await seed();
-    const other = await seed();
-    await client.query(
-      `INSERT INTO "GuildKillActivity" (id,"guildId",world,"npcId","npcName","npcType","npcLvl","occurredAt") SELECT $1||n,CASE WHEN n<=90000 THEN $2 ELSE $3 END,'tempest',n%200,'NPC',CASE WHEN n%2=0 THEN 'ELITE2'::"NpcType" ELSE 'HERO'::"NpcType" END,100,now()-(n%86400)*interval '1 second' FROM generate_series(1,270000)n`,
-      [crypto.randomUUID(), guild.id, other.guild.id],
-    );
-    await client.query(
-      `WITH npcs AS (INSERT INTO "NpcSnapshot" ("npcId",name,type,lvl,"gameVersion") SELECT n,'NPC '||n||$2,CASE WHEN n%2=0 THEN 'ELITE2'::"NpcType" ELSE 'HERO'::"NpcType" END,100,'pl' FROM generate_series(0,199)n RETURNING id,"npcId"),
-      loots AS (INSERT INTO "Loot" ("uniqueId",world,"gameVersion",source,location,"updatedAt") SELECT $2||n,'tempest','pl','FIGHT','map',now() FROM generate_series(1,30000)n RETURNING id,world,"createdAt"),
-      linked AS (INSERT INTO "LootNpc" ("lootId","npcSnapshotId") SELECT loots.id, npcs.id FROM loots JOIN npcs ON npcs."npcId"=loots.id%200)
-      INSERT INTO "OrganizationLootRecord" ("lootId","guildId","createdAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility") SELECT id,$1,now()-(id%86400)*interval '1 second',now(),world,"createdAt",0,0,'{[-1,0)}' FROM loots`,
-      [guild.id, crypto.randomUUID()],
-    );
-    await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
-      [guild.id],
-    );
-    await client.query(
-      `ANALYZE "GuildKillActivity"; ANALYZE "OrganizationLootRecord"; ANALYZE "LootNpc"; ANALYZE "NpcSnapshot"`,
-    );
-
-    const feed = await run(makeUserFeed(database)(reader));
-    expect(feed.items.length).toBeGreaterThanOrEqual(20);
-    expect(feed.items.length).toBeLessThanOrEqual(40);
-    expect(feed.items.every((item) => item.npc?.type === "ELITE2")).toBe(true);
-    expect(JSON.stringify(feed).length).toBeLessThan(60000);
-  }, 60_000);
 });

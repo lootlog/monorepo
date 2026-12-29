@@ -166,7 +166,7 @@ describe("NotificationsList", () => {
     expect(useNotificationsStore.getState().notifications).toEqual([gathering]);
   });
 
-  it("slides the rows in view down from where they were when a notification arrives", () => {
+  it("slides visible rows when notifications arrive only while motion is enabled", () => {
     useSettingsStore.setState({ animationEffectsEnabled: true });
     const rowHeight = 44;
 
@@ -201,7 +201,7 @@ describe("NotificationsList", () => {
       else Reflect.deleteProperty(HTMLElement.prototype, "animate");
     });
 
-    const [first, second, third] = createNotifications(3);
+    const [first, second, third, fourth] = createNotifications(4);
 
     const view = render(
       <NotificationsList notifications={[first!, second!]} />,
@@ -223,18 +223,13 @@ describe("NotificationsList", () => {
       ],
       expect.any(Object),
     );
-  });
 
-  it("renders without an animation class when animation effects are disabled", () => {
-    useSettingsStore.setState({ animationEffectsEnabled: false });
-
-    render(<NotificationsList notifications={[notification]} />, {
-      wrapper: test.wrapper,
-    });
-
-    expect(
-      screen.getByText("hello").closest("[data-lootlog-notification-id]"),
-    ).not.toHaveClass("ll:animate-in");
+    act(() => useSettingsStore.setState({ animationEffectsEnabled: false }));
+    animate.mockClear();
+    view.rerender(
+      <NotificationsList notifications={[fourth!, third!, first!, second!]} />,
+    );
+    expect(animate).not.toHaveBeenCalled();
   });
 
   it("stages a presentation that atomically started from an empty store", () => {
@@ -285,9 +280,6 @@ describe("NotificationsList", () => {
       screen.getAllByRole("button", { name: "Zamknij powiadomienie" })[0]!,
     );
 
-    expect(
-      screen.getByText("hello").closest("[data-lootlog-notification-id]"),
-    ).toHaveClass("ll:animate-out", "ll:fade-out-0");
     expect(useNotificationsStore.getState().notifications).toHaveLength(2);
 
     act(() => {

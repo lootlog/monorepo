@@ -11,10 +11,19 @@ import {
   waitFor,
 } from "@testing-library/react";
 
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  afterEach,
+  assert,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { holdElementAnimations } from "@/lib/testing/animations";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import { LABEL_COLUMN_WIDTH, MIN_ROW_HEIGHT } from "./constants";
+import { getDayGrid, getSwipeSurface } from "./mobile-day-schedule-fixture";
 import { MobileDaySchedule } from "./mobile-day-schedule";
 import type { ReservationSegment } from "./types";
 
@@ -65,6 +74,9 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  mediaQueries.clear();
+  reducedMotion = false;
+  coarsePointer = true;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -90,16 +102,7 @@ const renderSchedule = (
     />,
   );
 
-  const grid = result.container.querySelector(
-    '[data-slot="mobile-day-current"] > .relative',
-  );
-
-  expect(grid).toBeInstanceOf(HTMLDivElement);
-
-  if (!(grid instanceof HTMLDivElement)) {
-    throw new Error("Reservation day grid was not rendered");
-  }
-
+  const grid = getDayGrid(result.container);
   vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 600, 24 * MIN_ROW_HEIGHT),
   );
@@ -125,11 +128,6 @@ const expectSettledTrack = async (container: HTMLElement) => {
 };
 
 describe("MobileDaySchedule", () => {
-  afterEach(() => {
-    setReducedMotion(false);
-    coarsePointer = true;
-  });
-
   it("prevents the day track from becoming a native horizontal scroll area", () => {
     const { container } = renderSchedule();
 
@@ -137,9 +135,7 @@ describe("MobileDaySchedule", () => {
       '[data-slot="scroll-area-viewport"]',
     );
 
-    expect(scrollViewport).toBeInstanceOf(HTMLDivElement);
-
-    if (!(scrollViewport instanceof HTMLDivElement)) return;
+    assert.instanceOf(scrollViewport, HTMLDivElement);
 
     scrollViewport.scrollLeft = 180;
     fireEvent.scroll(scrollViewport);
@@ -226,27 +222,8 @@ describe("MobileDaySchedule", () => {
       result.rerender(renderForDay(targetDate, 4));
     });
 
-    const grid = result.container.querySelector(
-      '[data-slot="mobile-day-current"] > .relative',
-    );
-
-    const swipeSurface = result.container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(grid).toBeInstanceOf(HTMLDivElement);
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (
-      !(grid instanceof HTMLDivElement) ||
-      !(swipeSurface instanceof HTMLDivElement)
-    ) {
-      return;
-    }
-
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    const grid = getDayGrid(result.container);
+    getSwipeSurface(result.container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 30 }],
@@ -356,13 +333,7 @@ describe("MobileDaySchedule", () => {
   it("uses native touch movement as the only swipe input pipeline", async () => {
     const { container, grid } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
+    const swipeSurface = getSwipeSurface(container);
 
     fireEvent.pointerDown(swipeSurface, {
       button: 0,
@@ -397,16 +368,7 @@ describe("MobileDaySchedule", () => {
   it("snaps to the next day after a deliberate partial left swipe", async () => {
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 3 }],
@@ -431,16 +393,7 @@ describe("MobileDaySchedule", () => {
     setReducedMotion(true);
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
+    getSwipeSurface(container, 360);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 6 }],
@@ -472,24 +425,9 @@ describe("MobileDaySchedule", () => {
       [createReservationSegment()],
     );
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
+    getSwipeSurface(container, 360);
     const reservationBlock = container.querySelector(".reservation-card");
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-    expect(reservationBlock).toBeInstanceOf(HTMLButtonElement);
-
-    if (
-      !(swipeSurface instanceof HTMLDivElement) ||
-      !(reservationBlock instanceof HTMLButtonElement)
-    ) {
-      return;
-    }
-
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
+    assert.instanceOf(reservationBlock, HTMLButtonElement);
 
     fireEvent.touchStart(reservationBlock, {
       touches: [{ clientX: 300, clientY: 400, identifier: 8 }],
@@ -520,17 +458,7 @@ describe("MobileDaySchedule", () => {
       onReservationSelect,
     } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    if (!(swipeSurface instanceof HTMLDivElement)) {
-      throw new Error("Missing swipe surface");
-    }
-
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
+    getSwipeSurface(container, 360);
     const nextOnDaySwipe = vi.fn<(direction: -1 | 1) => void>();
     rerender(
       <MobileDaySchedule
@@ -564,16 +492,7 @@ describe("MobileDaySchedule", () => {
     setReducedMotion(true);
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
+    getSwipeSurface(container, 360);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 200, clientY: 400, identifier: 11 }],
@@ -592,16 +511,7 @@ describe("MobileDaySchedule", () => {
   it("settles one touch swipe only once when native and pointer endings race", async () => {
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 9 }],
@@ -623,16 +533,7 @@ describe("MobileDaySchedule", () => {
   it("does not reset the track when touch cancellation follows a committed swipe", async () => {
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 10 }],
@@ -655,16 +556,7 @@ describe("MobileDaySchedule", () => {
   it("ignores new touch drags while the day transition is running", async () => {
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
+    getSwipeSurface(container, 360);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 13 }],
@@ -695,17 +587,7 @@ describe("MobileDaySchedule", () => {
 
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    if (!(swipeSurface instanceof HTMLDivElement)) {
-      throw new Error("Missing swipe surface");
-    }
-
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 17 }],
@@ -736,16 +618,7 @@ describe("MobileDaySchedule", () => {
 
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     fireEvent.touchStart(grid, {
       touches: [{ clientX: 300, clientY: 400, identifier: 15 }],
@@ -775,16 +648,7 @@ describe("MobileDaySchedule", () => {
   it("settles a repeated series of alternating partial swipes", async () => {
     const { container, grid, onDaySwipe } = renderSchedule();
 
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-
-    if (!(swipeSurface instanceof HTMLDivElement)) return;
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 390, 800),
-    );
+    getSwipeSurface(container, 390);
 
     const expectedDirections: Array<-1 | 1> = [];
 
@@ -899,15 +763,8 @@ describe("MobileDaySchedule", () => {
         "button:not(.reservation-card)",
       )[14];
 
-      expect(reservationBlock).toBeInstanceOf(HTMLButtonElement);
-      expect(emptySlot).toBeInstanceOf(HTMLButtonElement);
-
-      if (
-        !(reservationBlock instanceof HTMLButtonElement) ||
-        !(emptySlot instanceof HTMLButtonElement)
-      ) {
-        return;
-      }
+      assert.instanceOf(reservationBlock, HTMLButtonElement);
+      assert.instanceOf(emptySlot, HTMLButtonElement);
 
       fireEvent.contextMenu(reservationBlock);
       expect(
