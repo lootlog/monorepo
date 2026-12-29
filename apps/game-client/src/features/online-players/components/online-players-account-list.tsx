@@ -1,12 +1,10 @@
+import type { GuildMembersByUserId } from "@/store/online-character-owners.store";
 import { range } from "es-toolkit";
 import { type FC, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { OnlinePlayersAccountListEntry } from "@/features/online-players/components/online-players-account-list-entry";
 import { OnlinePlayersPopups } from "@/features/online-players/components/online-players-popups";
-import type {
-  GuildMembersByUserId,
-  OnlinePlayerAccountEntry,
-} from "@/features/online-players/online-players-list.helpers";
+import type { OnlinePlayerAccountEntry } from "@/features/online-players/online-players-list.helpers";
 import { useRowWindow } from "@/hooks/ui/use-row-window";
 
 const ESTIMATED_ROW_HEIGHT_PX = 36;

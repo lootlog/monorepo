@@ -2,10 +2,6 @@ import { MessageType } from "@/api/chat.api";
 import type { ChatMessageResponseDto } from "@lootlog/client/main";
 import type { ChatReplyDraft } from "@/store/chat.store";
 
-const MAX_REPLY_SNIPPET_LENGTH = 72;
-
-const ELLIPSIS = "...";
-
 type ReplyableChatMessageType =
   | typeof MessageType.NORMAL
   | typeof MessageType.NOTIFICATION;
@@ -25,16 +21,6 @@ export const canReplyToChatMessage = (
 
 export const getChatReplyText = ({ message, type }: ReplyLike) =>
   type === MessageType.NOTIFICATION ? `[P] ${message}` : message;
-
-export const getChatReplySnippet = (reply: ReplyLike) => {
-  const replyText = getChatReplyText(reply);
-
-  if (replyText.length <= MAX_REPLY_SNIPPET_LENGTH) {
-    return replyText;
-  }
-
-  return `${replyText.slice(0, MAX_REPLY_SNIPPET_LENGTH - ELLIPSIS.length)}${ELLIPSIS}`;
-};
 
 const resolvedReplies = new WeakMap<
   ChatMessageResponseDto,

@@ -56,27 +56,31 @@ export const publicSystemData = Layer.unwrap(
       Effect.mapError((cause) => new PublicSystemOperationError({ cause })),
     );
 
-    return PublicSystemData.layerServices({
-      getMaps,
-      worldMap: makeWorldMap(database, getMaps, redis),
-      statsCard: makePublicGuildStatsCard({
-        repository,
-        environment: config.environment,
-        image: new PublicGuildStatsCardImageAdapter(httpClient),
-        cache: {
-          get: (key) => cacheOperation(redis.get(key)),
-          set: (key, value, ttl) => cacheOperation(redis.set(key, value, ttl)),
-          setNX: (key, value, ttl) =>
-            cacheOperation(redis.setNX(key, value, ttl)),
-          del: (key) => cacheOperation(redis.del(key)).pipe(Effect.asVoid),
-        },
+    return Layer.succeed(
+      PublicSystemData,
+      PublicSystemData.makeServices({
+        getMaps,
+        worldMap: makeWorldMap(database, getMaps, redis),
+        statsCard: makePublicGuildStatsCard({
+          repository,
+          environment: config.environment,
+          image: new PublicGuildStatsCardImageAdapter(httpClient),
+          cache: {
+            get: (key) => cacheOperation(redis.get(key)),
+            set: (key, value, ttl) =>
+              cacheOperation(redis.set(key, value, ttl)),
+            setNX: (key, value, ttl) =>
+              cacheOperation(redis.setNX(key, value, ttl)),
+            del: (key) => cacheOperation(redis.del(key)).pipe(Effect.asVoid),
+          },
+        }),
+        sharedWrapped: (token) =>
+          Effect.andThen(requireWrapped, readSharedWrapped(token)),
+        wrappedCard: (token) =>
+          Effect.andThen(requireWrapped, wrappedCard(token)),
+        local: config.isLocal,
       }),
-      sharedWrapped: (token) =>
-        Effect.andThen(requireWrapped, readSharedWrapped(token)),
-      wrappedCard: (token) =>
-        Effect.andThen(requireWrapped, wrappedCard(token)),
-      local: config.isLocal,
-    });
+    );
   }),
 ).pipe(
   Layer.provide(PublicGuildStatsCardRepository.layerDatabase),

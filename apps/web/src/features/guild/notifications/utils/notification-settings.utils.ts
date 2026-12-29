@@ -17,8 +17,6 @@ import {
 } from "@lootlog/client/main";
 import { toTemplateNpcSelection } from "./notification-rule-form-npc.utils";
 
-type GuildNotificationTarget = NotificationTargetResponseDto;
-
 type GuildNotificationRule = GuildNotificationRulesResponseDto["items"][number];
 
 export const getJobStatusBadgeProps = (
@@ -86,7 +84,7 @@ export const isSupportedGuildNotificationTrigger = (
   );
 
 export function notificationChannelState(
-  target: Pick<GuildNotificationTarget, "active" | "canSend">,
+  target: Pick<NotificationTargetResponseDto, "active" | "canSend">,
 ) {
   if (!target.active) return "inactive";
 
@@ -94,7 +92,7 @@ export function notificationChannelState(
 }
 
 export const getGuildNotificationTargetLabel = (
-  target: Pick<GuildNotificationTarget, "displayName" | "externalId">,
+  target: Pick<NotificationTargetResponseDto, "displayName" | "externalId">,
 ) => target.displayName ?? target.externalId;
 
 export const getGuildNotificationRuleTargetIds = (
@@ -115,12 +113,8 @@ export const getGuildNotificationRuleNpcIds = (
     npcIds.add(String(filters.npcId));
   }
 
-  if (Array.isArray(filters.npcIds)) {
-    for (const npcId of filters.npcIds) {
-      if (npcId !== undefined && npcId !== null) {
-        npcIds.add(String(npcId));
-      }
-    }
+  for (const npcId of filters.npcIds ?? []) {
+    npcIds.add(String(npcId));
   }
 
   for (const templateId of filters.npcTemplateIds ?? []) {
@@ -144,8 +138,8 @@ export const getGuildNotificationOrphanedRuleCount = (
   ).length;
 
 export const mergeGuildNotificationTargets = (
-  baseTargets: GuildNotificationTarget[],
-  extraTargets: GuildNotificationTarget[],
+  baseTargets: NotificationTargetResponseDto[],
+  extraTargets: NotificationTargetResponseDto[],
 ) => {
   return uniqBy([...extraTargets, ...baseTargets], (target) => target.id).sort(
     (leftTarget, rightTarget) =>

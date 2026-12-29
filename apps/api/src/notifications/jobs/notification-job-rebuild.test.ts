@@ -216,13 +216,14 @@ const staleTimerJob = (
 
 const instantEvents = (
   fixture: Awaited<ReturnType<typeof seedTimerNotifications>>,
-  party?: Pick<
-    Parameters<typeof makeNotificationsEvents>[0],
-    "isGatheringActive" | "editDiscordMessage"
+  overrides?: Partial<
+    Pick<
+      Parameters<typeof makeNotificationsEvents>[0],
+      "isGatheringActive" | "editDiscordMessage" | "rebuild"
+    >
   >,
 ) =>
   makeNotificationsEvents({
-    ...party,
     store: makeNotificationEventStore(fixture.database),
     scheduler: fixture.scheduler,
     matching: fixture.matching,
@@ -240,6 +241,7 @@ const instantEvents = (
     ),
     rebuild: fixture.makeRebuild(false),
     content: makeNotificationContent(),
+    ...overrides,
   });
 
 describe("notification job rebuild", () => {
@@ -589,20 +591,7 @@ describe("notification job rebuild", () => {
           ]),
       );
 
-      const events = makeNotificationsEvents({
-        store: makeNotificationEventStore(fixture.database),
-        scheduler: fixture.scheduler,
-        matching: fixture.matching,
-        guildTargets: makeNotificationGuildTargets(
-          fixture.database,
-          { selectable: () => Effect.die("channels must not be listed") },
-          fixture.scheduler,
-        ),
-        findGuilds: () => Effect.succeed([]),
-        delivery: () => Effect.void,
-        rebuild: fixture.makeRebuild(false),
-        content: makeNotificationContent(),
-      });
+      const events = instantEvents(fixture);
 
       await fixture.boundary.run(
         events.handleTimerUpdated({
@@ -716,19 +705,8 @@ describe("notification job rebuild", () => {
         }),
       );
 
-      const events = makeNotificationsEvents({
-        store: makeNotificationEventStore(database),
-        scheduler: fixture.scheduler,
-        matching: fixture.matching,
-        guildTargets: makeNotificationGuildTargets(
-          database,
-          { selectable: () => Effect.die("channels must not be listed") },
-          fixture.scheduler,
-        ),
-        findGuilds: () => Effect.succeed([]),
-        delivery: () => Effect.void,
+      const events = instantEvents(fixture, {
         rebuild: fixture.makeRebuild(true),
-        content: makeNotificationContent(),
       });
 
       const published: string[] = [];
@@ -860,17 +838,7 @@ describe("notification job rebuild", () => {
       const rebuild = fixture.makeRebuild(false);
       let failRebuild = true;
 
-      const events = makeNotificationsEvents({
-        store: makeNotificationEventStore(fixture.database),
-        scheduler: fixture.scheduler,
-        matching: fixture.matching,
-        guildTargets: makeNotificationGuildTargets(
-          fixture.database,
-          { selectable: () => Effect.die("channels must not be listed") },
-          fixture.scheduler,
-        ),
-        findGuilds: () => Effect.succeed([]),
-        delivery: () => Effect.void,
+      const events = instantEvents(fixture, {
         rebuild: {
           ...rebuild,
           rebuildTimer: (ruleIds, event) =>
@@ -878,7 +846,6 @@ describe("notification job rebuild", () => {
               ? Effect.fail(new Error("database unavailable"))
               : rebuild.rebuildTimer(ruleIds, event),
         },
-        content: makeNotificationContent(),
       });
 
       const event = {

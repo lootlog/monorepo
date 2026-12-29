@@ -1,6 +1,5 @@
 import { linkOptions } from "@tanstack/react-router";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
-import { itemEventSlug } from "@lootlog/domain/item-events";
 import { hasItemStat } from "@lootlog/domain/item-stat";
 import type { UpgradeLevel } from "@lootlog/domain/item-upgrade";
 import { type FactGroup, FactLinks } from "@/components/article/fact-links";
@@ -9,6 +8,7 @@ import {
   CALCULABLE_LEGENDARY_BONUSES,
   isUnbindRarity,
 } from "@/lib/calculators";
+import { eventFactGroup } from "@/lib/event-links";
 import { itemEvents } from "@/lib/item-events";
 import { findRequiredProfessions } from "@/lib/item-options";
 import { BOSS_OPTIONS, itemKindSearch } from "@/lib/items-search";
@@ -86,18 +86,7 @@ export function ItemFactLinks({
         }),
       })),
     },
-    {
-      id: "events",
-      label: t("item.events"),
-      links: events.map((event) => ({
-        id: event,
-        label: event,
-        link: linkOptions({
-          to: "/events/$eventSlug",
-          params: { eventSlug: itemEventSlug(event) },
-        }),
-      })),
-    },
+    eventFactGroup(events),
     {
       id: "availability",
       label: t("item.factAvailability"),

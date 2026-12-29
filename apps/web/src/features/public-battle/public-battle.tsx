@@ -9,11 +9,10 @@ import {
   useGetPublicBattleRaw,
   useGetPublicBattleTimeline,
 } from "@lootlog/client/battlelog";
-import { getApiErrorStatus } from "@lootlog/client/transport";
 import {
-  getRouteErrorMessage,
-  getRouteErrorStatus,
-} from "@/lib/router/route-errors";
+  getApiErrorStatus,
+  getApiErrorMessage,
+} from "@lootlog/client/transport";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
@@ -39,13 +38,13 @@ export const PublicBattle = () => {
   }
 
   if (battleError || !battle) {
-    const status = getRouteErrorStatus(battleError);
+    const status = getApiErrorStatus(battleError);
 
     return (
       <div className="flex min-h-dvh bg-background">
         <RouteErrorState
           status={status}
-          details={getRouteErrorMessage(battleError)}
+          details={getApiErrorMessage(battleError)}
           primaryAction={
             status === 404 ? undefined : (
               <RouteRetryButton

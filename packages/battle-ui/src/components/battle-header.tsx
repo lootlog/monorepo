@@ -18,35 +18,33 @@ export const BattleHeader: FC<BattleHeaderProps> = ({
   const defendingTeam = warriors.filter((w) => w.team === 2);
 
   return (
-    <>
-      <li className="border-b-2 border-solid border-background bg-muted/50 px-3 py-1.5 text-muted-foreground">
-        {t("battleUi.header.startedBetween")}{" "}
-        {attackingTeam.map((w) => {
-          const isLast = w === attackingTeam[attackingTeam.length - 1];
+    <li className="border-b-2 border-solid border-background bg-muted/50 px-3 py-1.5 text-muted-foreground">
+      {t("battleUi.header.startedBetween")}{" "}
+      {attackingTeam.map((w) => {
+        const isLast = w === attackingTeam[attackingTeam.length - 1];
 
-          return (
-            <span
-              key={w.originalId}
-              className={cn({ "font-bold": w.originalId === characterId })}
-            >
-              {w.name} ({formatLevel(w.lvl, w.prof)}){!isLast && ", "}
-            </span>
-          );
-        })}{" "}
-        {t("battleUi.header.and")}{" "}
-        {defendingTeam.map((w) => {
-          const isLast = w === defendingTeam[defendingTeam.length - 1];
+        return (
+          <span
+            key={w.originalId}
+            className={cn({ "font-bold": w.originalId === characterId })}
+          >
+            {w.name} ({formatLevel(w.lvl, w.prof)}){!isLast && ", "}
+          </span>
+        );
+      })}{" "}
+      {t("battleUi.header.and")}{" "}
+      {defendingTeam.map((w) => {
+        const isLast = w === defendingTeam[defendingTeam.length - 1];
 
-          return (
-            <span
-              key={w.originalId}
-              className={cn({ "font-bold": w.originalId === characterId })}
-            >
-              {w.name} ({formatLevel(w.lvl, w.prof)}){!isLast && ", "}
-            </span>
-          );
-        })}
-      </li>
-    </>
+        return (
+          <span
+            key={w.originalId}
+            className={cn({ "font-bold": w.originalId === characterId })}
+          >
+            {w.name} ({formatLevel(w.lvl, w.prof)}){!isLast && ", "}
+          </span>
+        );
+      })}
+    </li>
   );
 };

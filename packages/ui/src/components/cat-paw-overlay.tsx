@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { CardParticleOverlay } from "@lootlog/ui/components/card-particle-overlay";
 import { createSeededRandom, hashString } from "@lootlog/ui/lib/seeded-random";
 
 const PAW_SVG =
@@ -17,6 +18,7 @@ function createCatPaws(id: string) {
     size: number;
     rotation: number;
     opacity: number;
+    image: string;
   }> = [];
 
   const startX = random() * 100;
@@ -66,6 +68,7 @@ function createCatPaws(id: string) {
       size: baseSize + (random() * 4 - 2),
       rotation: pawRotation,
       opacity: baseOpacity,
+      image: PAW_SVG,
     });
   }
 
@@ -76,37 +79,5 @@ export function CatPawOverlay() {
   const id = React.useId();
   const paws = createCatPaws(id);
 
-  return (
-    <div
-      data-slot="cat-paw-overlay"
-      className="cat-paw-overlay"
-      aria-hidden="true"
-      style={{
-        position: "absolute",
-        inset: 0,
-        overflow: "hidden",
-        pointerEvents: "none",
-        zIndex: 0,
-      }}
-    >
-      {paws.map((paw) => (
-        <div
-          key={paw.id}
-          style={{
-            position: "absolute",
-            left: paw.left,
-            top: paw.top,
-            width: paw.size,
-            height: paw.size,
-            transform: `translate(-50%, -50%) rotate(${paw.rotation}deg)`,
-            opacity: paw.opacity,
-            backgroundImage: `url("${PAW_SVG}")`,
-            backgroundSize: "contain",
-            backgroundRepeat: "no-repeat",
-            pointerEvents: "none",
-          }}
-        />
-      ))}
-    </div>
-  );
+  return <CardParticleOverlay slot="cat-paw-overlay" elements={paws} />;
 }

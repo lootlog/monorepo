@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { BasicPresence } from "@lootlog/client/realtime";
 import { createTestGateway } from "@/lib/testing/gateway";
 import { isMemberOnlineOnWeb } from "@/lib/web-presence";
-import { useMemberWebPresence } from "./use-member-web-presence";
+import { useOrganizationPresence } from "@/hooks/use-organization-presence";
 
 const presence: BasicPresence = {
   userId: "user-1",
@@ -23,28 +23,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("fetches initial web presence from the gateway", async () => {
-  const gateway = createTestGateway();
-  gateway.request.mockResolvedValue({
-    organizationId: "guild-1",
-    revision: 1,
-    presences: [presence],
-  });
-
-  const { result } = renderHook(() => useMemberWebPresence("guild-1"), {
-    wrapper: gateway.wrapper,
-  });
-
-  await waitFor(() =>
-    expect(isMemberOnlineOnWeb(result.current, "discord-1")).toBe(true),
-  );
-  expect(gateway.request).toHaveBeenCalledWith("presence.fetch", {
-    organizationId: "guild-1",
-    world: undefined,
-    delivery: "response",
-  });
-});
-
 it("applies online and offline web presence updates", async () => {
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue({
@@ -53,7 +31,7 @@ it("applies online and offline web presence updates", async () => {
     presences: [],
   });
 
-  const { result } = renderHook(() => useMemberWebPresence("guild-1"), {
+  const { result } = renderHook(() => useOrganizationPresence("guild-1").web, {
     wrapper: gateway.wrapper,
   });
 
@@ -106,7 +84,7 @@ it("hides the previous Organization presence immediately when switching or leavi
   const initialProps: PresenceProps = { guildId: "guild-1" };
 
   const { result, rerender } = renderHook(
-    ({ guildId }: PresenceProps) => useMemberWebPresence(guildId),
+    ({ guildId }: PresenceProps) => useOrganizationPresence(guildId).web,
     { initialProps, wrapper: gateway.wrapper },
   );
 

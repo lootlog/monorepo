@@ -196,30 +196,6 @@ describe("ChatNpcMessage", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Hero (100w)");
   });
 
-  it("omits the location row when npc location is empty", () => {
-    const npc = makeChatMessage().npc;
-
-    if (!npc) throw new Error("Expected NPC fixture data");
-
-    render(
-      <ChatNpcMessage
-        all={false}
-        guildName="Guild"
-        message={makeChatMessage({
-          npc: {
-            ...npc,
-            location: "   ",
-            x: undefined,
-            y: undefined,
-          },
-        })}
-        member={member}
-      />,
-    );
-
-    expect(screen.queryByText(/Swamp/)).not.toBeInTheDocument();
-  });
-
   it("shows location and coordinates with one metadata flag", () => {
     render(
       <ChatNpcMessage

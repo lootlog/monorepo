@@ -41,7 +41,6 @@ export const BattlePanelBattlesList = () => {
     battlePanelBattlesSearchParams,
   );
 
-  const pageSize = BATTLE_PANEL_PAGE_SIZE;
   const pageIndex = getBattlePanelPageIndex(queryState.page);
 
   const selectedWarriors = getSelectedWarriorsFromSearch(queryState.search);
@@ -162,33 +161,17 @@ export const BattlePanelBattlesList = () => {
         activeFilterChips={activeFilterChips}
         battlesResponse={battlesResponse}
         clearFiltersLabel={t("battlePanel.filters.clear")}
-        params={{
-          cursor: queryState.cursor,
-          size: pageSize,
-          world: filters.world,
-          type: filters.type,
-          search: filters.search,
-          result: filters.result,
-          ph: filters.ph,
-          matchmaking: filters.matchmaking,
-          characterId: filters.characterId,
-          startDate: queryState.startDate,
-          endDate: queryState.endDate,
-          minLevel: filters.minLevel,
-          maxLevel: filters.maxLevel,
-        }}
+        params={buildDashboardBattlesParams(queryState)}
         onClearFilters={handleClearFilters}
         onCursorChange={handleCursorChange}
         onFiltersChange={handleFiltersChange}
         pageIndex={pageIndex}
-        pageSize={pageSize}
-        showPagination
+        pageSize={BATTLE_PANEL_PAGE_SIZE}
         isLoading={isBattlesLoading}
         isRefreshing={isBattlesRefreshing}
         hasError={isBattlesError}
         isRetrying={isBattlesFetching}
         onRetry={() => void refetchBattles()}
-        enableScrollToTop
         search={
           <>
             <WarriorSearchFilter

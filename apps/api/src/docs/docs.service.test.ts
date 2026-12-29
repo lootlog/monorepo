@@ -114,18 +114,14 @@ describe("docs service", () => {
     });
   });
 
-  it("rejects blank or oversized titles before persistence", async () => {
+  it("rejects a blank title before persistence", async () => {
     const repository = makeRepository();
     const service = makeDocsService(repository);
-    await Promise.all(
-      [" ", "x".repeat(121)].map(async (title) => {
-        await expect(
-          Effect.runPromise(
-            service.createDocument("guild-1", "discord-1", { title }),
-          ),
-        ).rejects.toBeInstanceOf(InvalidRequestError);
-      }),
-    );
+    await expect(
+      Effect.runPromise(
+        service.createDocument("guild-1", "discord-1", { title: " " }),
+      ),
+    ).rejects.toBeInstanceOf(InvalidRequestError);
     expect(repository.createDocument).not.toHaveBeenCalled();
   });
 

@@ -12,7 +12,7 @@ import {
   resolveEventScoringWindow,
   getPresenceScoringContext,
 } from "@lootlog/domain/scoring-presence";
-import { calculateMemberPoints, scoreTarget } from "./event-member-points.js";
+import { scoreTarget } from "./event-member-points.js";
 import type { EventPointsStore } from "./event-points.repository.js";
 import { evidenceSchema } from "./event-attendance.js";
 import type { Changes, Scope } from "./event-point-recalculation.js";
@@ -282,7 +282,6 @@ export const makeEventPointsRecalculator = (
       const { trackingDurationSeconds, trackingDurationPercentage } = context;
 
       const { totalPoints, basePoints, appliedBonuses } = scoreTarget(
-        calculateMemberPoints,
         { ...config, fixed: snapshot.isFirst ? config.fixed : null },
         {
           ...context,

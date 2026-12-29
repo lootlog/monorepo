@@ -1,6 +1,6 @@
 import { mulberry32, rgba, type Rgb } from "../math";
 import { sprite } from "../paint";
-import { wash } from "../sky";
+import { wash, wrap } from "../sky";
 import { span, type AuraKit } from "./kit";
 
 const DUSK: Rgb = [14, 8, 24];
@@ -103,17 +103,13 @@ export const fortyfour: AuraKit = {
         const s = now * 46 - k * 26 + trail * 400;
         const heading = Math.cos(s * 0.008 + trail) * 0.5;
 
-        const px =
-          ((((s + trail * 331 - view[0]) % (width + 80)) + width + 80) %
-            (width + 80)) -
-          40;
+        const px = wrap(s + trail * 331 - view[0], width + 80) - 40;
 
         const py =
-          ((((trail * 197 + Math.sin(s * 0.008 + trail) * 70 - view[1]) %
-            height) +
-            height) %
-            height) +
-          (k % 2 ? 5 : -5);
+          wrap(
+            trail * 197 + Math.sin(s * 0.008 + trail) * 70 - view[1],
+            height,
+          ) + (k % 2 ? 5 : -5);
 
         ctx.globalAlpha = 0.7 * (1 - k / PRINTS);
         print(ctx, px, py, heading);

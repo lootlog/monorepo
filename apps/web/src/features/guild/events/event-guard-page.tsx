@@ -19,7 +19,7 @@ import { OrganizationPresenceStatus } from "@/components/common/organization-pre
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventHeader } from "./components/header/event-header";
 import { EventSelect } from "./components/shared/event-select";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { useMapOccupancy } from "./hooks/queries/use-map-occupancy";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
 import { useSelfAssignment } from "./hooks/mutations/use-self-assignment";
@@ -38,7 +38,7 @@ const layouts = ["list", "tiles"] as const;
 
 export function EventGuardPage() {
   const { t } = useTranslation();
-  const { event, routeParams, isLoading, error, refetch } = useEventEditRoute();
+  const { event, routeParams, isLoading, error, refetch } = useEventRoute();
   const maps = useListEventMaps(routeParams);
 
   const timers = useListEventHeroTimers(

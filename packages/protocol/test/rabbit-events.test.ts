@@ -50,24 +50,6 @@ describe("decodeRabbitEvent", () => {
     );
   }
 
-  it("decodes a valid guild lifecycle event", () => {
-    expect(
-      decodeRabbitEvent(RabbitRoutingKey.GUILDS_CREATE, {
-        guildId: "guild-1",
-        name: "Lootlog",
-        icon: "icon",
-        ownerId: "user-1",
-        roles: [],
-      }),
-    ).toEqual({
-      guildId: "guild-1",
-      name: "Lootlog",
-      icon: "icon",
-      ownerId: "user-1",
-      roles: [],
-    });
-  });
-
   it("rejects a guild lifecycle event without its organization boundary", () => {
     expect(() =>
       decodeRabbitEvent(RabbitRoutingKey.GUILDS_CREATE, {

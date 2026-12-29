@@ -4,7 +4,7 @@ import {
   isTimerListed,
   type TimerTimeLeft,
 } from "@lootlog/domain/timers";
-import type { UserTimerSettings } from "@lootlog/schema/timer-settings";
+import type { CustomTimerList } from "@lootlog/schema/timer-settings";
 import { NpcType } from "@/api/npcs.api";
 import type { Timer } from "@/api/timers.api";
 import {
@@ -28,12 +28,12 @@ type TimerListFilters = {
 type TimerListPreferences = {
   alwaysVisibleExpiredTimers: Record<string, string[]>;
   colorFiltersEnabled: boolean;
-  customLists: UserTimerSettings["customLists"];
+  customLists: Record<string, CustomTimerList>;
   hiddenTimers: string[];
   pinnedTimers: string[];
   removeTimerAfterMs: number;
   sortOrder: "asc" | "desc";
-  timersColors: UserTimerSettings["timersColors"];
+  timersColors: Record<string, string | undefined>;
 };
 
 type ProjectTimerListInput = {

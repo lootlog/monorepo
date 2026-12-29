@@ -11,11 +11,9 @@ import {
 
 type FeedItems = readonly UserFeedItem[];
 
-type FeedItem = UserFeedItem;
+type FeedKill = Extract<UserFeedItem, { type: "kill" }>;
 
-type FeedKill = Extract<FeedItem, { type: "kill" }>;
-
-export type FeedLoot = Extract<FeedItem, { type: "loot" }>;
+export type FeedLoot = Extract<UserFeedItem, { type: "loot" }>;
 
 export type FeedFilters = Pick<
   ActivityFeedSettings,
@@ -27,7 +25,7 @@ export type FeedGroup = {
   occurredAt: string;
   kill: FeedKill | undefined;
   loots: FeedLoot[];
-  organizations: FeedItem["guild"][];
+  organizations: UserFeedItem["guild"][];
   entryIds: string[];
 };
 
@@ -35,7 +33,7 @@ const FEED_LIMIT = 20;
 
 export const FEED_WINDOW_MS = 86_400_000;
 
-const occurrence = (item: FeedItem) => ({
+const occurrence = (item: UserFeedItem) => ({
   world: item.world,
   npcId: item.npc ? activityFeedNpcId(item.npc) : Number.NaN,
   occurredAt: Date.parse(item.occurredAt),
@@ -46,14 +44,14 @@ const byNewest = (left: FeedGroup, right: FeedGroup) =>
   right.key.localeCompare(left.key);
 
 export function groupFeedItems(items: FeedItems): FeedGroup[] {
-  const copies = new Map<string, FeedItem[]>();
+  const copies = new Map<string, UserFeedItem[]>();
 
   for (const item of items) {
     const key = item.groupKey ?? item.id;
     copies.set(key, [...(copies.get(key) ?? []), item]);
   }
 
-  const groups = new Map<string, FeedItem[]>();
+  const groups = new Map<string, UserFeedItem[]>();
   const kills: Array<{ key: string; kill: FeedKill }> = [];
 
   for (const [key, entries] of copies) {
@@ -91,7 +89,7 @@ export function groupFeedItems(items: FeedItems): FeedGroup[] {
   return [...groups]
     .map(([key, entries]) => {
       const loots = new Map<number, FeedLoot>();
-      const organizations = new Map<string, FeedItem["guild"]>();
+      const organizations = new Map<string, UserFeedItem["guild"]>();
 
       for (const entry of entries) {
         organizations.set(entry.guild.id, entry.guild);
@@ -124,7 +122,7 @@ export function groupFeedItems(items: FeedItems): FeedGroup[] {
     .sort(byNewest);
 }
 
-export function matchesFeedFilters(item: FeedItem, filters: FeedFilters) {
+export function matchesFeedFilters(item: UserFeedItem, filters: FeedFilters) {
   return (
     !filters.excludedGuildIds.includes(item.guild.id) &&
     !filters.excludedNpcCategories.includes(
@@ -322,7 +320,11 @@ function receiveFeedItems(
   const queryState =
     action.type === "received" ? { isFetching: false, isError: false } : {};
 
-  if (!state.items?.length || state.atTop)
+  if (
+    !state.items?.length ||
+    state.atTop ||
+    (action.type === "received" && action.revalidatedAccess)
+  )
     return {
       ...state,
       ...queryState,
@@ -331,14 +333,6 @@ function receiveFeedItems(
       pending: undefined,
     };
 
-  if (action.type === "received" && action.revalidatedAccess)
-    return {
-      ...state,
-      ...queryState,
-      animatedKeys,
-      items,
-      pending: undefined,
-    };
   const changed = JSON.stringify(state.items) !== JSON.stringify(items);
 
   return {
@@ -365,10 +359,6 @@ export function describeFeedGroup(group: FeedGroup) {
     npc: group.kill?.npc ?? loot?.npc ?? null,
     world: source?.world ?? "",
     location,
-    players: Math.max(
-      0,
-      ...group.loots.map(({ summary }) => summary?.players.length ?? 0),
-    ),
     legendaryId: legendaryLoot?.lootId,
   };
 }

@@ -1,3 +1,4 @@
+import { createReservationSegment } from "./reservation-segment-fixture";
 // @vitest-environment happy-dom
 import { LazyMotion, domMax } from "framer-motion";
 
@@ -67,49 +68,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-
-const createSegment = (): ReservationSegment => {
-  const startsAt = new Date(2026, 0, 8, 10, 0);
-  const endsAt = new Date(2026, 0, 8, 11, 0);
-
-  return {
-    id: "reservation-1",
-    dayIdx: 3,
-    startHour: 10,
-    durationHours: 1,
-    segmentStart: startsAt,
-    segmentEnd: endsAt,
-    isReservationStart: true,
-    lane: 0,
-    laneCount: 1,
-    reservation: {
-      id: 1,
-      spotId: "driady",
-      spotName: "Driady",
-      startsAt,
-      endsAt,
-      createdAt: startsAt,
-      comment: null,
-      author: { userId: null, displayName: "Alderaan", avatarUrl: null },
-      sourceOrganization: {
-        name: "Zgarbieni",
-        iconUrl: null,
-        isCurrent: true,
-        calendarPath: "/zgarbieni/reservations/driady",
-      },
-      isMine: true,
-      canEdit: true,
-      canCancel: true,
-      editingConstraints: {
-        reservationMaxDurationMinutes: 180,
-        reservationMinDurationMinutes: 30,
-        reservationTimeGranularityMinutes: 15,
-        reservationMaxAdvanceDays: 7,
-      },
-      reminderMinutesBefore: null,
-    },
-  };
-};
 
 const renderSchedule = (
   onRangeSelect = vi.fn(),
@@ -215,7 +173,7 @@ describe("MobileDaySchedule", () => {
   });
 
   it("keeps the previous and next day rendered beside the active day", () => {
-    const nextDaySegment = createSegment();
+    const nextDaySegment = createReservationSegment();
     nextDaySegment.id = "reservation-next-day";
     nextDaySegment.dayIdx = 4;
     nextDaySegment.reservation.id = 2;
@@ -239,7 +197,7 @@ describe("MobileDaySchedule", () => {
   });
 
   it("updates the committed day and resets the rendered track", async () => {
-    const targetDaySegment = createSegment();
+    const targetDaySegment = createReservationSegment();
     targetDaySegment.id = "reservation-target-day";
     targetDaySegment.dayIdx = 4;
     targetDaySegment.reservation.id = 2;
@@ -511,7 +469,7 @@ describe("MobileDaySchedule", () => {
 
     const { container, onDaySwipe, onReservationSelect } = renderSchedule(
       vi.fn(),
-      [createSegment()],
+      [createReservationSegment()],
     );
 
     const swipeSurface = container.querySelector(
@@ -629,51 +587,6 @@ describe("MobileDaySchedule", () => {
     });
 
     expect(onDaySwipe).toHaveBeenCalledWith(-1);
-  });
-
-  it("allows a horizontal swipe from a reservation without opening it", async () => {
-    const { container, onDaySwipe, onReservationSelect } = renderSchedule(
-      vi.fn(),
-      [createSegment()],
-    );
-
-    const swipeSurface = container.querySelector(
-      '[data-slot="mobile-day-swipe-surface"]',
-    );
-
-    const reservationBlock = container.querySelector(".reservation-card");
-    expect(swipeSurface).toBeInstanceOf(HTMLDivElement);
-    expect(reservationBlock).toBeInstanceOf(HTMLButtonElement);
-
-    if (
-      !(swipeSurface instanceof HTMLDivElement) ||
-      !(reservationBlock instanceof HTMLButtonElement)
-    ) {
-      return;
-    }
-
-    vi.spyOn(swipeSurface, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 360, 800),
-    );
-
-    fireEvent.touchStart(reservationBlock, {
-      touches: [{ clientX: 300, clientY: 400, identifier: 12 }],
-    });
-    fireEvent.touchMove(reservationBlock, {
-      touches: [{ clientX: 220, clientY: 402, identifier: 12 }],
-    });
-    await act(async () => {
-      fireEvent.touchEnd(reservationBlock, {
-        changedTouches: [{ clientX: 220, clientY: 402, identifier: 12 }],
-        touches: [],
-      });
-      fireEvent.click(reservationBlock);
-    });
-    await finishSwipeAnimations();
-
-    expect(onReservationSelect).not.toHaveBeenCalled();
-    expect(onDaySwipe).toHaveBeenCalledWith(1);
-    await expectSettledTrack(container);
   });
 
   it("settles one touch swipe only once when native and pointer endings race", async () => {
@@ -975,7 +888,11 @@ describe("MobileDaySchedule", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date(2026, 0, 7, 12, 0));
       const onRangeSelect = vi.fn();
-      const { grid } = renderSchedule(onRangeSelect, [createSegment()]);
+
+      const { grid } = renderSchedule(onRangeSelect, [
+        createReservationSegment(),
+      ]);
+
       const reservationBlock = grid.querySelector(".reservation-card");
 
       const emptySlot = grid.querySelectorAll(

@@ -12,7 +12,7 @@ import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { getCreatePartyGatheringErrorMessage } from "@/features/party-finder/get-create-party-gathering-error-message";
 import { usePartyGatheringOrchestration } from "@/features/party-finder/hooks/use-party-gathering-orchestration";
 import { useId, useState } from "react";
-import { getFixedT, type TFunction } from "@/i18n/translation";
+import { getFixedT } from "@/i18n/translation";
 import { Schema } from "effect";
 import { useGameStore } from "@/store/game.store";
 
@@ -39,19 +39,15 @@ const FormSchema = Schema.Struct({
   maxLvl: Schema.optional(LevelInput),
 });
 
-const createValidatedFormSchema = (t: TFunction) =>
-  Schema.toStandardSchemaV1(
-    FormSchema.check(
-      Schema.makeFilter(({ minLvl, maxLvl }) =>
-        !minLvl || !maxLvl || minLvl <= maxLvl
-          ? undefined
-          : {
-              path: ["minLvl"],
-              issue: t("form.validation.minGreaterThanMax"),
-            },
-      ),
+const ValidatedFormSchema = Schema.toStandardSchemaV1(
+  FormSchema.check(
+    Schema.makeFilter(({ minLvl, maxLvl }) =>
+      !minLvl || !maxLvl || minLvl <= maxLvl
+        ? undefined
+        : { path: ["minLvl"], issue: t("form.validation.minGreaterThanMax") },
     ),
-  );
+  ),
+);
 
 type FormData = typeof FormSchema.Type;
 
@@ -73,7 +69,7 @@ export const CreatePartyGatheringForm = () => {
     usePartyGatheringOrchestration();
 
   const { errors, field, handleSubmit, reset } = useSchemaForm({
-    schema: createValidatedFormSchema(t),
+    schema: ValidatedFormSchema,
     initialValues: INITIAL_VALUES,
   });
 

@@ -1,3 +1,4 @@
+import type { CustomTimerColor } from "@lootlog/schema/timer-settings";
 import { useTimersStore } from "@/store/timers.store";
 import { ColorSwatchToggle } from "@/components/ui/color-swatch-toggle";
 import { getFixedT } from "@/i18n/translation";
@@ -6,21 +7,14 @@ import { getTimerColorOptions } from "../utils/get-timer-color-options";
 
 const t = getFixedT("timers");
 
-type CustomColor = {
-  id: string;
-  name: string;
-  backgroundColor: string;
-  borderColor: string;
-};
-
-type OverriddenColor = {
+export type OverriddenColor = {
   backgroundColor: string;
   borderColor: string;
 };
 
 type TimerColorPickerProps = {
   selectedColor: string;
-  customColors: Record<string, CustomColor>;
+  customColors: Record<string, CustomTimerColor>;
   defaultColorNames: Record<string, string>;
   overriddenDefaultColors: Record<string, OverriddenColor>;
   hiddenDefaultColors: string[];

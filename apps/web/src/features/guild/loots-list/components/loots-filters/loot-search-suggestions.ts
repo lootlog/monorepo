@@ -1,6 +1,9 @@
 import { upperFirst } from "es-toolkit";
 import type { LootSearchHit } from "./loot-search-hit-content";
-import { getPlayerRowValue } from "./loot-search-presentation";
+import {
+  getPlayerRowValue,
+  type GuildSearchScope,
+} from "./loot-search-presentation";
 import type { useLootSearchCommand } from "./use-loot-search-command";
 
 type LootSearchCommandState = ReturnType<typeof useLootSearchCommand>;
@@ -16,13 +19,67 @@ type LootSearchSuggestionGroup = {
   suggestions: LootSearchSuggestion[];
 };
 
+type LootSearchResultGroup = LootSearchSuggestionGroup & {
+  scope: Exclude<GuildSearchScope, "all">;
+};
+
+export type LootSearchResultsState = Pick<
+  LootSearchCommandState,
+  | "npcResults"
+  | "t"
+  | "handleSelectNpc"
+  | "itemResults"
+  | "handleSelectItem"
+  | "playerResults"
+  | "handleSelectPlayer"
+  | "world"
+>;
+
+export const getLootSearchResultGroups = ({
+  npcResults,
+  t,
+  handleSelectNpc,
+  itemResults,
+  handleSelectItem,
+  playerResults,
+  handleSelectPlayer,
+  world,
+}: LootSearchResultsState): LootSearchResultGroup[] => [
+  {
+    scope: "npcs",
+    label: t("loots.searchCommand.npcs"),
+    suggestions: npcResults.map((npc) => ({
+      value: `npc-${npc.name}`,
+      hit: { kind: "npc", npc },
+      select: () => handleSelectNpc(npc),
+    })),
+  },
+  {
+    scope: "items",
+    label: t("loots.searchCommand.items"),
+    suggestions: itemResults.map((item) => ({
+      value: `item-${item.name}`,
+      hit: { kind: "item", item },
+      select: () => handleSelectItem(item),
+    })),
+  },
+  {
+    scope: "players",
+    label: world
+      ? t("loots.searchCommand.playersOnWorld", { world: upperFirst(world) })
+      : t("loots.searchCommand.players"),
+    suggestions: playerResults.map((player) => ({
+      value: getPlayerRowValue(player),
+      hit: { kind: "player", player, world },
+      select: () => handleSelectPlayer(player),
+    })),
+  },
+];
+
 export const getLootSearchSuggestionGroups = (
   command: LootSearchCommandState,
 ): LootSearchSuggestionGroup[] => {
-  const { t, world, hidItem, trimmedSearch } = command;
-
-  const fromResults = (suggestions: LootSearchSuggestion[]) =>
-    command.showSearchResults ? suggestions : [];
+  const { t, hidItem, trimmedSearch } = command;
 
   const groups: LootSearchSuggestionGroup[] = [
     {
@@ -38,38 +95,7 @@ export const getLootSearchSuggestionGroups = (
             ]
           : [],
     },
-    {
-      label: t("loots.searchCommand.npcs"),
-      suggestions: fromResults(
-        command.npcResults.map((npc) => ({
-          value: `npc-${npc.name}`,
-          hit: { kind: "npc", npc },
-          select: () => command.handleSelectNpc(npc),
-        })),
-      ),
-    },
-    {
-      label: t("loots.searchCommand.items"),
-      suggestions: fromResults(
-        command.itemResults.map((item) => ({
-          value: `item-${item.name}`,
-          hit: { kind: "item", item },
-          select: () => command.handleSelectItem(item),
-        })),
-      ),
-    },
-    {
-      label: world
-        ? t("loots.searchCommand.playersOnWorld", { world: upperFirst(world) })
-        : t("loots.searchCommand.players"),
-      suggestions: fromResults(
-        command.playerResults.map((player) => ({
-          value: getPlayerRowValue(player),
-          hit: { kind: "player", player, world },
-          select: () => command.handleSelectPlayer(player),
-        })),
-      ),
-    },
+    ...(command.showSearchResults ? getLootSearchResultGroups(command) : []),
   ];
 
   return groups.filter((group) => group.suggestions.length > 0);

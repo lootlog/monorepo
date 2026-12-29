@@ -63,12 +63,6 @@ describe("airTagGameEventObserver", () => {
       }),
     ]);
   });
-  it("ignores events without other data", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    dispatcher().handleEvent({});
-    await vi.advanceTimersByTimeAsync(AIR_TAG_BATCH_INTERVAL_MS);
-    expect(test.wire.frames).toEqual([]);
-  });
   it("forgets targets when Margonem reloads the map without deleting its players", () => {
     const forgetTargets = vi.spyOn(
       airTagObservationController,

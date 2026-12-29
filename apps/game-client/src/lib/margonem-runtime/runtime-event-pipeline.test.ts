@@ -29,6 +29,33 @@ function createEnvelope(sequence: number): RuntimePacketEnvelope {
   });
 }
 
+const createScheduledPipeline = () => {
+  const scheduled: Array<() => void> = [];
+  let applied: RuntimePacketHandler | undefined;
+
+  const pipeline = new RuntimeEventPipeline({
+    bridge: {
+      subscribeApplied: (handler) => {
+        applied = handler;
+
+        return vi.fn<() => void>();
+      },
+    },
+    projection: {
+      apply: vi.fn<RuntimeStateProjection["apply"]>(),
+      captureIngress: (envelope) => envelope,
+    },
+    schedule: (callback) => scheduled.push(callback),
+    cancel: vi.fn<NonNullable<PipelineDependencies["cancel"]>>(),
+  });
+
+  return {
+    pipeline,
+    scheduled,
+    apply: (packet: RuntimePacketEnvelope) => applied?.(packet),
+  };
+};
+
 describe("RuntimeEventPipeline", () => {
   it.for([
     { costMs: 0, tasks: 1 },
@@ -112,34 +139,13 @@ describe("RuntimeEventPipeline", () => {
   );
 
   it("buffers applied events until the initial snapshot is ready", () => {
-    const scheduled: Array<() => void> = [];
-    let applied: RuntimePacketHandler | undefined;
+    const { pipeline, scheduled, apply } = createScheduledPipeline();
     const processor = vi.fn<RuntimeEventHandler>();
-
-    const pipeline = new RuntimeEventPipeline({
-      bridge: {
-        subscribeApplied: (handler) => {
-          applied = handler;
-
-          return vi.fn<() => void>();
-        },
-      },
-      projection: {
-        apply: vi.fn<RuntimeStateProjection["apply"]>(),
-        captureIngress: (envelope) => envelope,
-      },
-      schedule: (callback) => {
-        scheduled.push(callback);
-
-        return scheduled.length;
-      },
-      cancel: vi.fn<NonNullable<PipelineDependencies["cancel"]>>(),
-    });
 
     pipeline.setProcessor(processor);
     pipeline.install();
 
-    applied?.(createEnvelope(1));
+    apply(createEnvelope(1));
     expect(scheduled).toHaveLength(0);
 
     pipeline.setReady(true);
@@ -229,41 +235,20 @@ describe("RuntimeEventPipeline", () => {
   });
 
   it("defers events enqueued while the current drain task is running", () => {
-    const scheduled: Array<() => void> = [];
-    let applied: RuntimePacketHandler | undefined;
+    const { pipeline, scheduled, apply } = createScheduledPipeline();
 
     const processor = vi.fn<(envelope: RuntimeEventEnvelope) => void>(
       (envelope: RuntimeEventEnvelope) => {
         if (envelope.sequence === 1) {
-          applied?.(createEnvelope(2));
+          apply(createEnvelope(2));
         }
       },
     );
 
-    const pipeline = new RuntimeEventPipeline({
-      bridge: {
-        subscribeApplied: (handler) => {
-          applied = handler;
-
-          return vi.fn<() => void>();
-        },
-      },
-      projection: {
-        apply: vi.fn<RuntimeStateProjection["apply"]>(),
-        captureIngress: (envelope) => envelope,
-      },
-      schedule: (callback) => {
-        scheduled.push(callback);
-
-        return scheduled.length;
-      },
-      cancel: vi.fn<NonNullable<PipelineDependencies["cancel"]>>(),
-    });
-
     pipeline.setProcessor(processor);
     pipeline.install();
     pipeline.setReady(true);
-    applied?.(createEnvelope(1));
+    apply(createEnvelope(1));
 
     scheduled[0]?.();
 

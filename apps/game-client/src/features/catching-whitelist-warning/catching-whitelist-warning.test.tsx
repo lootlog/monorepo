@@ -1,3 +1,4 @@
+import { MEMBER_GUILD, MEMBER_SESSION } from "@/test/member-session-fixtures";
 import { renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -17,35 +18,6 @@ import {
 import { useSetupChecklist } from "@/features/setup-checklist/use-setup-checklist";
 import { CatchingWhitelistWarning } from "./catching-whitelist-warning";
 
-const MEMBER_GUILD = {
-  id: "guild-1",
-  name: "Test guild",
-  icon: null,
-  ownerId: "discord-1",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
-};
-
-const SESSION = {
-  user: {
-    id: "user",
-    discordId: "discord-1",
-    name: "Tester",
-    email: "member@example.test",
-    emailVerified: true,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  session: {
-    id: "session",
-    userId: "user",
-    expiresAt: "2099-01-01T00:00:00.000Z",
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-};
-
 const restores: Array<() => void> = [];
 
 const serve = ({
@@ -60,7 +32,7 @@ const serve = ({
       new URL(new Request(input, init).url).pathname,
     );
 
-    if (path.endsWith("/get-session")) return Response.json(SESSION);
+    if (path.endsWith("/get-session")) return Response.json(MEMBER_SESSION);
 
     if (path === "/users/@me/guilds/accessible") return Response.json(guilds);
 

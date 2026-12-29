@@ -5,9 +5,9 @@ import { formatCatalogDay } from "@/lib/catalog-days";
 export function NpcFormerLevels({
   formerLevels,
 }: {
-  formerLevels: CatalogNpcDto["formerLevels"] | undefined;
+  formerLevels: CatalogNpcDto["formerLevels"];
 }) {
-  if (!formerLevels?.length) return null;
+  if (formerLevels.length === 0) return null;
 
   return (
     <p className="text-sm text-muted-foreground">

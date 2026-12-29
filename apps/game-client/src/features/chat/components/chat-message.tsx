@@ -8,18 +8,12 @@ import type {
 } from "@lootlog/client/main";
 
 import type { ChatAppearanceSettings } from "@lootlog/schema/chat-appearance";
-import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
 import { openContextMenuOnKeyDown } from "@/components/ui/context-menu";
 import { useSharedContextMenuTarget } from "@/components/common/shared-context-menu-registry";
 import { useGameStore } from "@/store/game.store";
-import {
-  getChatMessageBody,
-  isChatMessageYesterdayOrOlder,
-} from "./chat-message.helpers";
-import { ChatNpcMessage } from "@/features/chat/components/chat-npc-message";
+import { isChatMessageYesterdayOrOlder } from "./chat-message.helpers";
 import { canReplyToChatMessage } from "@/features/chat/chat-reply.helpers";
 import type { ChatMentionContext } from "@/features/chat/chat-mentions.helpers";
-import { getFixedT } from "@/i18n/translation";
 
 import { dispatchChatScrollToMessage } from "@/features/chat/chat-scroll-to-message";
 import { ChatCharacterTooltip } from "@/features/chat/components/chat-character-tooltip";
@@ -28,12 +22,9 @@ import { ChatReplyPreview } from "./chat-reply-preview";
 import { ChatMessageBody } from "./chat-message-body";
 import { ChatMessageContextMenu } from "./chat-message-context-menu";
 
-const t = getFixedT("chat");
-
 type ChatMessageProps = {
   all: boolean;
   appearance?: ChatAppearanceSettings;
-  npcTypeColors?: NpcTypeColors;
   message: ChatMessageType;
   guildName?: string;
   member?: GuildMember;
@@ -46,7 +37,6 @@ type ChatMessageProps = {
 export const ChatMessage: FC<ChatMessageProps> = ({
   all,
   appearance,
-  npcTypeColors,
   message,
   guildName,
   member,
@@ -59,17 +49,11 @@ export const ChatMessage: FC<ChatMessageProps> = ({
   const gameInterface = useGameStore((state) => state.game?.interface);
   const memberColor = getMemberColorHex(member);
   const isMsgYesterday = isChatMessageYesterdayOrOlder(message.timestamp);
-  const messageBody = getChatMessageBody(message);
 
-  const canDeleteMessage = message.canDelete;
-  const canReplyMessage = canReplyToChatMessage(message);
-
-  const senderName =
-    member?.name ?? message.characterData?.nick ?? t("contextMenu.unknownUser");
+  const senderName = member?.name ?? message.characterData.nick;
 
   const isPlayerMessage =
-    Boolean(message.characterData && guildName && messageBody) &&
-    message.type !== MessageType.NPC;
+    Boolean(guildName) && message.type !== MessageType.NPC;
 
   const menuTarget = useSharedContextMenuTarget(
     message.id,
@@ -78,8 +62,8 @@ export const ChatMessage: FC<ChatMessageProps> = ({
           className: "ll:w-44 ll:flex ll:flex-col",
           items: (
             <ChatMessageContextMenu
-              canDelete={canDeleteMessage}
-              canReply={canReplyMessage}
+              canDelete={message.canDelete}
+              canReply={canReplyToChatMessage(message)}
               gameInterface={gameInterface}
               heroName={heroName}
               isDeleting={isDeleting}
@@ -92,24 +76,9 @@ export const ChatMessage: FC<ChatMessageProps> = ({
       : null,
   );
 
-  if (!message.characterData) return null;
-
   if (!guildName) return null;
 
-  if (!messageBody) return null;
-
-  if (message.type === MessageType.NPC) {
-    return (
-      <ChatNpcMessage
-        appearance={appearance}
-        all={all}
-        guildName={guildName}
-        member={member}
-        message={message}
-        npcTypeColors={npcTypeColors}
-      />
-    );
-  }
+  if (message.type === MessageType.NPC) return null;
 
   const scrollToOriginalMessage = () => {
     if (!message.replyTo?.messageId) return;
@@ -132,7 +101,6 @@ export const ChatMessage: FC<ChatMessageProps> = ({
       replyPreview={
         message.replyTo ? (
           <ChatReplyPreview
-            variant="compact"
             reply={message.replyTo}
             onClick={scrollToOriginalMessage}
             className="ll:mb-0.5 ll:-ml-1.5 ll:-mr-0.5 ll:w-[calc(100%+8px)] ll:max-w-none ll:pl-1.5 ll:pr-0.5"

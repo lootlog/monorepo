@@ -23,13 +23,9 @@ export const MemberProfile = Schema.Struct({
   updatedAt: DateTimeString,
 });
 
-export type NullableMemberResponse = typeof NullableMemberResponse.Type;
-
 export const NullableMemberResponse = Schema.NullOr(MemberProfile).annotate({
   identifier: "NullableMemberResponseDto",
 });
-
-export type MemberResponse = typeof MemberResponse.Type;
 
 export const MemberResponse = MemberProfile.annotate({
   identifier: "MemberResponseDto",
@@ -61,8 +57,6 @@ export const MemberLootlogConfigSummaryResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "MemberLootlogConfigSummaryResponseDto" });
 
-type MemberReferenceResponse = typeof MemberReferenceResponse.Type;
-
 const MemberReferenceResponse = Schema.Struct({
   id: FiniteNumber,
   userId: Schema.String,
@@ -85,8 +79,6 @@ const MemberReferenceResponse = Schema.Struct({
   active: Schema.Boolean,
 }).annotate({ identifier: "MemberReferenceResponseDto" });
 
-type MemberSummaryResponse = typeof MemberSummaryResponse.Type;
-
 const MemberSummaryResponse = Schema.Struct({
   id: FiniteNumber,
   userId: Schema.String,
@@ -94,8 +86,6 @@ const MemberSummaryResponse = Schema.Struct({
   avatar: Schema.optionalKey(Schema.NullOr(Schema.String)),
   color: Schema.optionalKey(Schema.NullOr(FiniteNumber)),
 }).annotate({ identifier: "MemberSummaryResponseDto" });
-
-export type MemberRefreshJobResponse = typeof MemberRefreshJobResponse.Type;
 
 export const MemberRefreshJobResponse = Schema.Struct({
   id: FiniteNumber,
@@ -109,40 +99,26 @@ export const MemberRefreshJobResponse = Schema.Struct({
   completedAt: Schema.optionalKey(Schema.NullOr(DateTimeString)),
 }).annotate({ identifier: "MemberRefreshJobResponseDto" });
 
-export type NullableMemberRefreshJobResponse =
-  typeof NullableMemberRefreshJobResponse.Type;
-
 export const NullableMemberRefreshJobResponse = Schema.NullOr(
   MemberRefreshJobResponse,
 ).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
 
-export type CurrentMemberOrganizationPath =
-  typeof CurrentMemberOrganizationPath.Type;
-
 export const CurrentMemberOrganizationPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
-
-export type MemberPath = typeof MemberPath.Type;
 
 export const MemberPath = Schema.Struct({
   discordId: Schema.String.annotate({ examples: ["user_123"] }),
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
-export type MemberOrganizationPath = typeof MemberOrganizationPath.Type;
-
 export const MemberOrganizationPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
-export type MembersQuery = typeof MembersQuery.Type;
-
 export const MembersQuery = Schema.Struct({
   includeInactive: Schema.optionalKey(Schema.Boolean),
 });
-
-export type MembersResponse = typeof MembersResponse.Type;
 
 export const MembersResponse = Schema.Array(MemberResponse);
 
@@ -153,8 +129,6 @@ export const MemberReferencesResponse = Schema.Array(MemberReferenceResponse);
 export type MemberSummariesResponse = typeof MemberSummariesResponse.Type;
 
 export const MemberSummariesResponse = Schema.Array(MemberSummaryResponse);
-
-export type MemberRefreshJobPath = typeof MemberRefreshJobPath.Type;
 
 export const MemberRefreshJobPath = Schema.Struct({
   jobId: FiniteNumber,

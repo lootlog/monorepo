@@ -6,7 +6,7 @@ import {
 import { getMemberDiscordSyncPresentation } from "./member-discord-sync.utils";
 import { getMemberAccessState } from "./member-list-item.utils";
 import { getMemberAccessSummary } from "./member-access-summary";
-import type { GuildMember } from "@/features/guild/settings/members/members.types";
+import type { MemberResponseDto } from "@lootlog/client/main";
 import { Badge, type BadgeProps } from "@lootlog/ui/components/badge";
 import { Clock3, ShieldAlert, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,11 @@ type MemberStatusCopy = {
   icon: LucideIcon;
 };
 
-export const MemberStatusBadge = ({ member }: { member: GuildMember }) => {
+export const MemberStatusBadge = ({
+  member,
+}: {
+  member: MemberResponseDto;
+}) => {
   const { t } = useTranslation();
   const state = getMemberAccessState({ member, isOnline: false });
   let copy: MemberStatusCopy = getMemberAccessSummary(state, t);

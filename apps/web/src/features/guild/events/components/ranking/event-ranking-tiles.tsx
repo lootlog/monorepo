@@ -13,7 +13,6 @@ import { useTranslation } from "react-i18next";
 import type { EventRanking } from "@/lib/api/event-types";
 import { EventRankingActions } from "./event-ranking-actions";
 import { EventRankingPoints } from "./event-ranking-points";
-import { getRankingMemberName } from "./get-ranking-member-name";
 import { RankingMemberName } from "./ranking-member-name";
 import { formatDuration } from "@/utils/date/format-duration";
 
@@ -70,7 +69,7 @@ export const EventRankingTiles = ({
                   memberId: String(ranking.memberId),
                 }}
                 aria-label={t("events.ranking.openMemberStats", {
-                  memberName: getRankingMemberName(ranking, t),
+                  memberName: ranking.member.name,
                 })}
                 className="absolute inset-0 focus-ring-inset"
               />

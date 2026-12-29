@@ -1,5 +1,10 @@
 import { itemStatValue } from "@lootlog/domain/item-stat";
-import { DisplayItemRarity } from "@lootlog/domain/item-rarity";
+import { CREATED_ITEM_TYPES } from "@lootlog/domain/item-creation";
+import type { CatalogItemDto } from "@lootlog/client/catalog";
+import {
+  DisplayItemRarity,
+  resolveItemRarity,
+} from "@lootlog/domain/item-rarity";
 import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { t } from "@/i18n/messages";
 
@@ -19,21 +24,7 @@ export const findRequiredProfessions = (stat: string) => {
 };
 
 export const ITEM_TYPE_OPTIONS = [
-  "ONE_HAND_WEAPON",
-  "TWO_HAND_WEAPON",
-  "ONE_AND_HALF_HAND_WEAPON",
-  "DISTANCE_WEAPON",
-  "HELP_WEAPON",
-  "WAND_WEAPON",
-  "ORB_WEAPON",
-  "ARMOR",
-  "HELMET",
-  "BOOTS",
-  "GLOVES",
-  "RING",
-  "NECKLACE",
-  "SHIELD",
-  "QUIVER",
+  ...CREATED_ITEM_TYPES,
   "NEUTRAL",
   "CONSUME",
   "OUTFITS",
@@ -50,6 +41,17 @@ export const ITEM_TYPE_OPTIONS = [
   "RECIPE",
   "COINAGE",
 ] as const;
+
+export const itemTileItem = (
+  item: Pick<CatalogItemDto, "icon" | "name" | "rarity" | "stat" | "type">,
+  stat = item.stat,
+) => ({
+  icon: item.icon,
+  name: item.name,
+  rarity: resolveItemRarity(item.rarity),
+  stat,
+  type: item.type,
+});
 
 export const ITEM_TILE_LABELS = {
   rarity: Object.fromEntries(

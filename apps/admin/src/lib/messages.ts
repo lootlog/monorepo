@@ -303,7 +303,6 @@ export const text = {
   sessionsDescription:
     "Zakończona sesja traci dostęp najpóźniej po 5 minutach.",
   sessionsEmpty: "Użytkownik nie ma aktywnych sesji.",
-  sessionDevice: "Urządzenie",
   sessionIp: "Adres IP",
   sessionLastActive: "Ostatnia aktywność",
   sessionExpires: "Wygasa",
@@ -315,7 +314,6 @@ export const text = {
 
   apiKeysHeading: "Klucze API",
   apiKeysEmpty: "Użytkownik nie ma kluczy API.",
-  apiKeyName: "Nazwa",
   apiKeyStart: "Początek",
   apiKeyCreated: "Utworzony",
   apiKeyExpires: "Wygasa",

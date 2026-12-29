@@ -5,8 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import {
-  getGuildNotificationMutationCallbacks,
-  prepareGuildNotificationMutation,
+  getOptimisticGuildNotificationRemovalCallbacks,
   removeGuildNotificationJobFromCache,
   type GuildNotificationCacheSnapshot,
 } from "../notifications-api";
@@ -20,27 +19,12 @@ export const useCancelNotificationJob = () => {
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({
-    mutation: {
-      onMutate: async (variables) => {
-        if (!guildId) {
-          return undefined;
-        }
-
-        const previousNotifications = await prepareGuildNotificationMutation(
-          queryClient,
-          guildId,
-        );
-
-        removeGuildNotificationJobFromCache(
-          queryClient,
-          guildId,
-          variables.pathParams.jobId,
-        );
-
-        return previousNotifications;
-      },
-      ...getGuildNotificationMutationCallbacks(queryClient, guildId),
-    },
+    mutation: getOptimisticGuildNotificationRemovalCallbacks(
+      queryClient,
+      guildId,
+      (organizationId, { jobId }: { jobId: string }) =>
+        removeGuildNotificationJobFromCache(queryClient, organizationId, jobId),
+    ),
   });
 
   const cancelJob = async (jobId: string) => {

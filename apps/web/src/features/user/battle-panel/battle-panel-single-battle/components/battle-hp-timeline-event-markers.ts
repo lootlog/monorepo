@@ -220,10 +220,6 @@ const getActionTeam = (
   layerKey: BattleHpTimelineLayerKey,
   teamByWarriorId: Map<string, number>,
 ) => {
-  if (layerKey === "activeHealing") {
-    return getWarriorTeam(action.targetId ?? action.actorId, teamByWarriorId);
-  }
-
   if (targetFirstLayers.has(layerKey)) {
     return getWarriorTeam(action.targetId ?? action.actorId, teamByWarriorId);
   }

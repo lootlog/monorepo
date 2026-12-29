@@ -1,6 +1,5 @@
-import { eventSpotId } from "@lootlog/domain/event-spot";
 import { cn } from "cn";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { ZoomIn, ZoomOut, Maximize, MapPin, ArrowRight } from "lucide-react";
 import { Button } from "./button";
 import {
@@ -30,11 +29,6 @@ interface WorldMapProps {
   onSelect: (mapId: number) => void;
   error: boolean;
   retry: () => void;
-  checked?: ReadonlySet<number>;
-  checkedMap?: boolean;
-  positions?: Array<{ id: string; x: number; y: number; name: string }>;
-  details?: ReactNode;
-  toolbar?: ReactNode;
   className?: string;
 }
 
@@ -46,11 +40,6 @@ export function WorldMap({
   onSelect,
   error,
   retry,
-  checked,
-  checkedMap,
-  positions,
-  details,
-  toolbar,
   className,
 }: WorldMapProps) {
   const [zoom, setZoom] = useState(1);
@@ -102,33 +91,31 @@ export function WorldMap({
       className={cn("flex min-w-0 flex-col gap-2 text-sm", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
-        {toolbar ?? (
-          <Select
-            items={areas.map((area) => ({
-              value: area.mapId,
-              label: area.name,
-            }))}
-            value={active.mapId}
-            onValueChange={(mapId) => {
-              if (mapId !== null) onSelect(mapId);
-            }}
+        <Select
+          items={areas.map((area) => ({
+            value: area.mapId,
+            label: area.name,
+          }))}
+          value={active.mapId}
+          onValueChange={(mapId) => {
+            if (mapId !== null) onSelect(mapId);
+          }}
+        >
+          <SelectTrigger
+            size="sm"
+            aria-label={labels.map}
+            className="min-w-0 flex-1"
           >
-            <SelectTrigger
-              size="sm"
-              aria-label={labels.map}
-              className="min-w-0 flex-1"
-            >
-              <SelectValue className="min-w-0 truncate" />
-            </SelectTrigger>
-            <SelectContent>
-              {areas.map((area) => (
-                <SelectItem key={area.mapId} value={area.mapId}>
-                  {area.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+            <SelectValue className="min-w-0 truncate" />
+          </SelectTrigger>
+          <SelectContent>
+            {areas.map((area) => (
+              <SelectItem key={area.mapId} value={area.mapId}>
+                {area.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {hasImage && (
           <>
             <Button
@@ -204,18 +191,6 @@ export function WorldMap({
                 <ArrowRight className="size-4" />
               </button>
             ))}
-            {positions?.map(({ id, x, y, name }) => (
-              <span
-                key={id}
-                className="absolute -translate-x-1/2 -translate-y-1/2 rounded bg-background px-1 text-xs text-foreground"
-                style={{
-                  left: ((x + 0.5) / active.width) * 100 + "%",
-                  top: ((y + 0.5) / active.height) * 100 + "%",
-                }}
-              >
-                {name}
-              </span>
-            ))}
             {points.map(([x, y]) =>
               x !== undefined && y !== undefined ? (
                 <span
@@ -227,21 +202,13 @@ export function WorldMap({
                     top: ((y + 0.5) / active.height) * 100 + "%",
                   }}
                 >
-                  <MapPin
-                    aria-hidden
-                    className={
-                      checkedMap || checked?.has(eventSpotId(x, y))
-                        ? "size-4 text-signal-ready"
-                        : "size-4 text-signal-alert"
-                    }
-                  />
+                  <MapPin aria-hidden className="size-4 text-signal-alert" />
                 </span>
               ) : null,
             )}
           </div>
         </div>
       )}
-      {details}
       <p className="text-xs font-medium">
         {points.length ? labels.spawns : labels.none}
       </p>
@@ -249,11 +216,6 @@ export function WorldMap({
         {points.map(([x, y]) => (
           <li className="rounded bg-muted px-1.5 py-1" key={x + "," + y}>
             {x}, {y}
-            {x !== undefined &&
-            y !== undefined &&
-            (checkedMap || checked?.has(eventSpotId(x, y)))
-              ? " · " + labels.checked
-              : ""}
           </li>
         ))}
       </ul>

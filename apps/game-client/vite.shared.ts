@@ -22,8 +22,7 @@ const checkedOutCommitSha = () => {
 export function gameClientViteConfig(mode: string): UserConfig {
   const env = loadEnv(mode, import.meta.dirname, "");
 
-  const useFastLocalMinifier =
-    env.FAST_BUILD === "1" || process.env.FAST_BUILD === "1";
+  const useFastLocalMinifier = env.FAST_BUILD === "1";
 
   const commitSha = env.VITE_COMMIT_SHA || checkedOutCommitSha();
 

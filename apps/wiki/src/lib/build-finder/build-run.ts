@@ -174,7 +174,6 @@ export const runBuildSearch = async (
     BuildRun,
     "workers" | "seconds"
   > | null> => {
-    if (context.signal.aborted) return null;
     let swaps: readonly BuildSubstitute[] = [];
 
     const proposal = await findBuild(search, {

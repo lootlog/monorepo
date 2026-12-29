@@ -63,7 +63,6 @@ export const PartyFinder = () => {
       id="party-finder"
       title={t("window.title")}
       onClose={() => setOpen("party-finder", false)}
-      variant="default"
       contentClassName="ll:-mx-1 ll:-mb-1"
       minHeight={136}
       minWidth={242}

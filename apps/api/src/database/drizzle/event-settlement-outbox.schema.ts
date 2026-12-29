@@ -1,14 +1,7 @@
-import {
-  foreignKey,
-  index,
-  jsonb,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import type { SettlementMessage } from "#src/events/kills/event-settlement-outbox";
 import { guildTable } from "./organization.schema.js";
+import { createdAt, namedForeignKey, timestampMs } from "./table-columns.js";
 
 export const eventSettlementOutboxTable = pgTable(
   "EventSettlementOutbox",
@@ -16,17 +9,16 @@ export const eventSettlementOutboxTable = pgTable(
     id: serial("id").primaryKey(),
     guildId: text("guildId").notNull(),
     payload: jsonb("payload").$type<SettlementMessage>().notNull(),
-    lastAttemptAt: timestamp("lastAttemptAt", { precision: 3 }),
-    createdAt: timestamp("createdAt", { precision: 3 }).defaultNow().notNull(),
+    lastAttemptAt: timestampMs("lastAttemptAt"),
+    createdAt: createdAt(),
   },
   (table) => [
-    foreignKey({
-      columns: [table.guildId],
-      foreignColumns: [guildTable.id],
-      name: "EventSettlementOutbox_guildId_fkey",
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
+    namedForeignKey(
+      "EventSettlementOutbox_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
     index("EventSettlementOutbox_lastAttemptAt_id_idx").on(
       table.lastAttemptAt.asc().nullsFirst(),
       table.id.asc(),

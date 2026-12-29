@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/@me/wrapped")({
       void prefetchRouteQuery(
         context.queryClient,
         getGetUserWrappedQueryOptions({ year: WRAPPED_YEAR }),
-      ).catch(() => undefined);
+      );
 
       await loadWrappedTranslations();
 

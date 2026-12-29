@@ -196,8 +196,6 @@ describe("battle creation storage and timelines", () => {
     const serialized = await response.text();
     expect(serialized).not.toContain("submissionId");
     expect(serialized).not.toContain("semanticFingerprint");
-    expect(serialized).not.toContain("statsVersion");
-    expect(serialized).not.toContain('"stats":');
 
     const battle = Schema.decodeUnknownSync(BattleResponseSchemas.battle)(
       JSON.parse(serialized),
@@ -215,7 +213,6 @@ describe("battle creation storage and timelines", () => {
     expect(rawResponse.status).toBe(200);
     const rawJson = await rawResponse.text();
     expect(rawJson).not.toContain("submissionId");
-    expect(rawJson).not.toContain("sourceEvents");
     expect(
       Schema.decodeUnknownSync(BattleResponseSchemas.raw)(JSON.parse(rawJson))
         .battleId,
@@ -229,10 +226,8 @@ describe("battle creation storage and timelines", () => {
 
     expect(timelineResponse.status).toBe(200);
     const timelineJson = await timelineResponse.text();
-    expect(timelineJson).not.toContain("statsVersion");
     expect(timelineJson).not.toContain("cumulative");
     expect(timelineJson).not.toContain("warriors");
-    expect(timelineJson).not.toContain('"stats":');
     expect(
       Schema.decodeUnknownSync(BattleResponseSchemas.timeline)(
         JSON.parse(timelineJson),

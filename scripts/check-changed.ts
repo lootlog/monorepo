@@ -435,16 +435,12 @@ async function changedFiles(base: string) {
     gitList(["ls-files", "-z", "--others", "--exclude-standard"]),
   ]);
 
-  return {
-    tracked,
-    untracked,
-    files: [...new Set([...tracked, ...untracked])].toSorted(),
-  };
+  return [...new Set([...tracked, ...untracked])].toSorted();
 }
 
 async function inputKey(base: string) {
   const hasher = new Bun.CryptoHasher("sha256");
-  const { files } = await changedFiles(base);
+  const files = await changedFiles(base);
 
   hasher.update(`${Bun.version}\0${base}\0${process.env.CI ?? ""}\0`);
   hasher.update(
@@ -530,7 +526,7 @@ async function checkChanged(argv: readonly string[]) {
     ) ?? 900;
 
   const { ref, base } = await comparisonBase(positionals[0]);
-  const { files } = await changedFiles(base);
+  const files = await changedFiles(base);
   const label = `${base.slice(0, 12)} (${ref})`;
 
   if (files.length === 0) {

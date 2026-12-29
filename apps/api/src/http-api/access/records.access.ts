@@ -295,22 +295,12 @@ export const requireCaller = Effect.flatMap(
 );
 
 export const requireGuild = (
-  guildId: string | undefined,
+  guildId: string,
   anyOf: ReadonlyArray<PermissionValue>,
-) => {
-  if (typeof guildId !== "string") {
-    return Effect.fail(
-      new RecordsAccessDenied({
-        status: 403,
-        code: "ORGANIZATION_SCOPE_REQUIRED",
-      }),
-    );
-  }
-
-  return Effect.flatMap(RecordsAuthorization, (authorization) =>
+) =>
+  Effect.flatMap(RecordsAuthorization, (authorization) =>
     authorization.requireGuild({ guildId, anyOf }),
   );
-};
 
 export const data = <A>(
   operation: (service: RecordsData["Service"]) => DataEffect<A>,

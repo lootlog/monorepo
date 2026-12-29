@@ -68,8 +68,6 @@ export const makeRabbitBridgeHarness = (
 
   const messaging: RabbitMessagingService = {
     publish: () => Effect.void,
-    ack: () => Effect.void,
-    nack: () => Effect.void,
     consume: (options, handler) =>
       Effect.sync(() => {
         handlers.set(options.queue, handler);

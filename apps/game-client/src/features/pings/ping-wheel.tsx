@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { getFixedT } from "@/i18n/translation";
-import { pingInteractionController } from "./ping-interaction-controller";
+import {
+  pingInteractionController,
+  PING_WHEEL_INNER_RADIUS_PX,
+  PING_WHEEL_OUTER_RADIUS_PX,
+} from "./ping-interaction-controller";
 import { PingPill } from "./ping-pill";
 import { PING_TONES, getPingPresentation } from "./ping-presentation";
 import {
   PING_WHEEL_CENTER as CENTER,
   PING_WHEEL_FRAME as FRAME,
-  PING_WHEEL_INNER as INNER,
-  PING_WHEEL_OUTER as OUTER,
   PING_WHEEL_SIZE as SIZE,
   pingWheelCirclePath as circlePath,
 } from "./ping-wheel-geometry";
@@ -60,19 +62,19 @@ export const PingWheel = () => {
         viewBox={`0 0 ${SIZE} ${SIZE}`}
       >
         <path
-          d={circlePath(OUTER + FRAME)}
+          d={circlePath(PING_WHEEL_OUTER_RADIUS_PX + FRAME)}
           fill="#3f3b3d"
           stroke="#150f0d"
           strokeWidth={2}
         />
         <path
-          d={circlePath(OUTER + FRAME - 1)}
+          d={circlePath(PING_WHEEL_OUTER_RADIUS_PX + FRAME - 1)}
           fill="none"
           stroke="#b6bbc1b0"
         />
         <PingWheelRing ring={menu.ring} selectedType={selectedType} />
         <path
-          d={circlePath(INNER - 3)}
+          d={circlePath(PING_WHEEL_INNER_RADIUS_PX - 3)}
           fill={centre ? PING_TONES[centre.tone].fill : "#1c1a1e"}
           stroke={centreSelected ? "#eddb5e" : "#150f0d"}
           strokeWidth={centreSelected ? 1.6 : 1}

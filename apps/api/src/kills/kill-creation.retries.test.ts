@@ -25,7 +25,7 @@ import { Effect } from "effect";
 import { sql } from "drizzle-orm";
 import { expect, it } from "bun:test";
 import { makeKillCreation, type KillCreationCache } from "./kill-creation.js";
-import { payload } from "./kill-creation.fixtures.js";
+import { payload, seedKillAuthor } from "./kill-creation.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -68,30 +68,7 @@ for (const { name, failingTable, failedTotalTable } of [
 
     try {
       const database = boundary.database;
-      await boundary.run(
-        database
-          .insert(guildTable)
-          .values(createGuildFixture({ id: "123", ownerId: "discord-1" })),
-      );
-      await boundary.run(
-        database.insert(memberTable).values(
-          createMemberFixture({
-            id: 1,
-            guildId: "123",
-            userId: "discord-1",
-            globalUserId: "user",
-          }),
-        ),
-      );
-      await boundary.run(
-        database.insert(userCharactersLootlogSettingsTable).values({
-          userId: "discord-1",
-          accountId: payload.accountId,
-          characterId: payload.characterId,
-          catchingGuildIds: ["123"],
-          updatedAt: fixedNow,
-        }),
-      );
+      await boundary.run(seedKillAuthor(database));
       await boundary.run(
         database.execute(
           sql`ALTER TABLE ${failingTable} ADD CONSTRAINT fail_write CHECK (false)`,

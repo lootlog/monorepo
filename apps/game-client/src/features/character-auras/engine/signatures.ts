@@ -210,15 +210,10 @@ export function drawTongues(
   ctx.globalAlpha = 1;
 }
 
-export function orbitHeads(
-  place: AuraPlacement,
-  time: number,
-): [number, number][] {
+function layoutOrbits(place: AuraPlacement) {
   const { bounds } = place.silhouette;
   const cx = place.x + bounds.x + bounds.w / 2;
-
   const rx = place.ground ? clamp(bounds.w * 0.75, 15, 26) : bounds.w / 2 + 12;
-
   const ry = place.ground ? rx * 0.3 : bounds.h * 0.18;
 
   return ORBITS.flatMap((orbit, index) => {
@@ -229,17 +224,24 @@ export function orbitHeads(
       bounds.y +
       bounds.h * (place.ground ? orbit.at : index ? 0.75 : 0.25);
 
-    const angle = time * orbit.speed + index * 2.1;
-    const ox = Math.cos(angle) * rx;
+    return [
+      {
+        orbit,
+        phase: index * 2.1,
+        at: (angle: number): [number, number] => {
+          const ox = Math.cos(angle) * rx;
 
-    const head: [number, number] = [
-      cx + ox,
-      cy + Math.sin(angle) * ry + ox * orbit.tilt,
+          return [cx + ox, cy + Math.sin(angle) * ry + ox * orbit.tilt];
+        },
+      },
     ];
-
-    return [head];
   });
 }
+
+export const orbitHeads = (place: AuraPlacement, time: number) =>
+  layoutOrbits(place).map(({ orbit, phase, at }) =>
+    at(time * orbit.speed + phase),
+  );
 
 export function drawOrbits(
   b: Brush,
@@ -248,34 +250,17 @@ export function drawOrbits(
   rim: Rgb,
 ): void {
   const intensity = b.intensity;
-  const { bounds } = place.silhouette;
-  const cx = place.x + bounds.x + bounds.w / 2;
-  const orbits = ORBITS;
 
-  const rx = place.ground ? clamp(bounds.w * 0.75, 15, 26) : bounds.w / 2 + 12;
-
-  const ry = place.ground ? rx * 0.3 : bounds.h * 0.18;
-
-  for (const [index, orbit] of orbits.entries()) {
-    if (!place.ground && index === 1) continue;
-
-    const cy =
-      place.y +
-      bounds.y +
-      bounds.h * (place.ground ? orbit.at : index ? 0.75 : 0.25);
-
+  for (const { orbit, phase, at } of layoutOrbits(place)) {
     const color = b.palette[orbit.color] ?? rim;
-    const head = b.time * orbit.speed + index * 2.1;
+    const head = b.time * orbit.speed + phase;
     const tail = 9;
 
     for (let k = tail; k >= 0; k--) {
       const angle = head - Math.sign(orbit.speed) * k * 0.11;
-      const ox = Math.cos(angle) * rx;
-      const depth = Math.sin(angle);
 
-      if (depth > 0 !== front) continue;
-      const x = cx + ox;
-      const y = cy + depth * ry + ox * orbit.tilt;
+      if (Math.sin(angle) > 0 !== front) continue;
+      const [x, y] = at(angle);
 
       if (k === 0)
         pixelGlint(b.lit(), x, y, 2, [255, 255, 255], color, intensity);

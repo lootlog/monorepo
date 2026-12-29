@@ -55,15 +55,13 @@ export const makeLootQueryPersistence = (
   const protect = adapterOperation("loots.drizzle");
 
   const findItemSnapshotIds = (names: ReadonlyArray<string>) =>
-    names.length === 0
-      ? Effect.succeed([])
-      : protect(
-          "loots.query.item-snapshots",
-          database
-            .select({ id: itemSnapshotTable.id })
-            .from(itemSnapshotTable)
-            .where(inArray(itemSnapshotTable.name, [...names])),
-        );
+    protect(
+      "loots.query.item-snapshots",
+      database
+        .select({ id: itemSnapshotTable.id })
+        .from(itemSnapshotTable)
+        .where(inArray(itemSnapshotTable.name, [...names])),
+    );
 
   const findNpcNameSnapshotIds = (names: ReadonlyArray<string>) =>
     protect(

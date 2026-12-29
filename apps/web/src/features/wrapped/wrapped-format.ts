@@ -5,11 +5,6 @@ import {
   MARGONEM_TIME_ZONE,
 } from "@lootlog/datetime";
 
-const COMPACT = new Intl.NumberFormat(PRODUCT_LOCALE, {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
-
 const DAY_MONTH = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   day: "numeric",
   month: "long",
@@ -26,27 +21,16 @@ const WEEKDAY = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   timeZone: "UTC",
 });
 
-const TIME = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: MARGONEM_TIME_ZONE,
-});
-
 const noonOf = (localDate: string) => new Date(`${localDate}T12:00:00Z`);
 
 const middleOfMonth = (month: number) =>
   new Date(Date.UTC(2024, month - 1, 15));
-
-export const formatCompactCount = (value: number) => COMPACT.format(value);
 
 export const formatDayMonth = (localDate: string) =>
   DAY_MONTH.format(noonOf(localDate));
 
 export const formatWeekdayOfDate = (localDate: string) =>
   WEEKDAY.format(noonOf(localDate));
-
-export const formatIsoWeekday = (isoWeekday: number) =>
-  WEEKDAY.format(new Date(Date.UTC(2024, 0, isoWeekday)));
 
 export const formatMonth = (month: number) =>
   MONTH.format(middleOfMonth(month));
@@ -68,8 +52,6 @@ const formatHour = (hour: number) => `${hour}:00`;
 
 export const formatHourSpan = (hour: number) =>
   `${formatHour(hour)}–${formatHour((hour + 1) % 24)}`;
-
-export const formatTime = (instant: string) => TIME.format(new Date(instant));
 
 export const localDateOfInstant = (instant: string) =>
   getDateFormatter(MARGONEM_TIME_ZONE).format(new Date(instant));

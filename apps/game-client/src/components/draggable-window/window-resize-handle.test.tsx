@@ -47,15 +47,9 @@ const renderResizeHandle = ({
     </div>,
   );
 
-  const windowRoot = container.querySelector('[data-testid="window-root"]');
-
   const resizeHandle = container.querySelector(
     "[data-ll-window-resize-handle]",
   );
-
-  if (!(windowRoot instanceof HTMLDivElement)) {
-    throw new Error("Expected resize handle root");
-  }
 
   if (!(resizeHandle instanceof HTMLButtonElement)) {
     throw new Error("Expected resize handle");

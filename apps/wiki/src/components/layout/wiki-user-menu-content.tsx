@@ -21,10 +21,7 @@ export function WikiUserMenuContent({ user }: WikiUserMenuContentProps) {
   const { logout, isPending: isLogoutPending } = useLogout(authClient);
   const request = useSignedInCatalogRequest();
 
-  const viewer = useGetCatalogReportViewer({
-    query: { enabled: true },
-    request,
-  });
+  const viewer = useGetCatalogReportViewer({ request });
 
   return (
     <DropdownMenuContent

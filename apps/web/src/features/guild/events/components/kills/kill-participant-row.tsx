@@ -1,3 +1,4 @@
+import { getTrackingLabels } from "../member-kills/member-kills-view-model";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { TOptions } from "i18next";
 import { useState } from "react";
@@ -72,16 +73,7 @@ const buildParticipantScoringView = (
     hasManualAdjustment,
     scoringItems,
     totalAfkSeconds,
-    trackingDuration:
-      participant.trackingDurationSeconds !== null &&
-      participant.trackingDurationSeconds !== undefined
-        ? formatDuration(participant.trackingDurationSeconds, "human")
-        : EMPTY_VALUE,
-    trackingPercentage:
-      participant.trackingDurationPercentage !== null &&
-      participant.trackingDurationPercentage !== undefined
-        ? `${Math.round(participant.trackingDurationPercentage)}%`
-        : EMPTY_VALUE,
+    ...getTrackingLabels(participant),
   };
 };
 
@@ -107,7 +99,7 @@ export const KillParticipantRow = ({
     hasManualAdjustment,
     scoringItems,
     totalAfkSeconds,
-    trackingDuration,
+    trackingTime,
     trackingPercentage,
   } = buildParticipantScoringView(participant, t);
 
@@ -176,7 +168,7 @@ export const KillParticipantRow = ({
               nameClassName="text-sm font-semibold"
             />
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs tabular-nums text-muted-foreground lg:hidden">
-              <span>{trackingDuration}</span>
+              <span>{trackingTime}</span>
               <span aria-hidden="true">·</span>
               <span>{trackingPercentage}</span>
               {totalAfkSeconds > 0 ? (
@@ -193,7 +185,7 @@ export const KillParticipantRow = ({
         </div>
 
         <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block">
-          {trackingDuration}
+          {trackingTime}
         </span>
         <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block">
           {totalAfkSeconds > 0 ? (

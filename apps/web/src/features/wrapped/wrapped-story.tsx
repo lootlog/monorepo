@@ -139,91 +139,89 @@ export const WrappedStory = ({
 
   return (
     <div className="wrapped" data-tone={screen.tone}>
-      <div className="wrap">
-        <div
-          className="stage"
-          role="group"
-          aria-label={t("wrapped.stageLabel", { year })}
-          data-paused={isPaused}
-          data-dir={story.direction}
-          onClick={handleStageClick}
-        >
-          <WrappedBackdrop
-            scene={CHAPTER_SCENE[screen.chapter]}
-            isFlipped={index % 2 === 1}
-            depth={SCREEN_DEPTH[screen.kind]}
-            flareKey={screen.kind === "title" ? screen.id : screen.chapter}
-          />
-          <WrappedProgress
-            key={`progress:${screen.id}`}
-            current={index}
-            total={screens.length}
-            seconds={SCREEN_SECONDS[screen.kind]}
-            onElapsed={() => {
-              if (!isPaused) go(1);
-            }}
-          />
-          <div className="topbar">
-            {close}
-            <span className="gap" />
-            {!reducedMotion && (
-              <button
-                type="button"
-                className="pill"
-                aria-label={t(
-                  isHeld ? "wrapped.controls.resume" : "wrapped.controls.pause",
-                )}
-                onClick={() => setIsHeld(!isHeld)}
-              >
-                <span aria-hidden="true">{isHeld ? "▶" : "❚❚"}</span>
-              </button>
-            )}
-          </div>
-          <button
-            type="button"
-            className="nav prev"
-            disabled={index === 0}
-            onClick={() => go(-1)}
-          >
-            {t("wrapped.controls.previous")}
-          </button>
-          <button
-            type="button"
-            className="nav next"
-            disabled={index === screens.length - 1}
-            onClick={() => go(1)}
-          >
-            {t("wrapped.controls.next")}
-          </button>
-          {layers.map(({ shown, phase }) => (
-            <div
-              className="screen"
-              key={shown.id}
-              data-kind={shown.kind}
-              data-tone={shown.tone}
-              data-phase={phase}
-              data-shift={story.shift}
-              inert={phase === "out"}
-              onAnimationEnd={(event) => {
-                if (phase === "out" && event.target === event.currentTarget) {
-                  setStory((current) => ({ ...current, leaving: null }));
-                }
-              }}
+      <div
+        className="stage"
+        role="group"
+        aria-label={t("wrapped.stageLabel", { year })}
+        data-paused={isPaused}
+        data-dir={story.direction}
+        onClick={handleStageClick}
+      >
+        <WrappedBackdrop
+          scene={CHAPTER_SCENE[screen.chapter]}
+          isFlipped={index % 2 === 1}
+          depth={SCREEN_DEPTH[screen.kind]}
+          flareKey={screen.kind === "title" ? screen.id : screen.chapter}
+        />
+        <WrappedProgress
+          key={`progress:${screen.id}`}
+          current={index}
+          total={screens.length}
+          seconds={SCREEN_SECONDS[screen.kind]}
+          onElapsed={() => {
+            if (!isPaused) go(1);
+          }}
+        />
+        <div className="topbar">
+          {close}
+          <span className="gap" />
+          {!reducedMotion && (
+            <button
+              type="button"
+              className="pill"
+              aria-label={t(
+                isHeld ? "wrapped.controls.resume" : "wrapped.controls.pause",
+              )}
+              onClick={() => setIsHeld(!isHeld)}
             >
-              <WrappedScreenView
-                screen={shown}
-                finale={shown.kind === "title" ? finale : null}
-              />
-            </div>
-          ))}
-          <p className="sr" aria-live="polite">
-            {t("wrapped.controls.progress", {
-              current: index + 1,
-              total: screens.length,
-              title: screen.label,
-            })}
-          </p>
+              <span aria-hidden="true">{isHeld ? "▶" : "❚❚"}</span>
+            </button>
+          )}
         </div>
+        <button
+          type="button"
+          className="nav prev"
+          disabled={index === 0}
+          onClick={() => go(-1)}
+        >
+          {t("wrapped.controls.previous")}
+        </button>
+        <button
+          type="button"
+          className="nav next"
+          disabled={index === screens.length - 1}
+          onClick={() => go(1)}
+        >
+          {t("wrapped.controls.next")}
+        </button>
+        {layers.map(({ shown, phase }) => (
+          <div
+            className="screen"
+            key={shown.id}
+            data-kind={shown.kind}
+            data-tone={shown.tone}
+            data-phase={phase}
+            data-shift={story.shift}
+            inert={phase === "out"}
+            onAnimationEnd={(event) => {
+              if (phase === "out" && event.target === event.currentTarget) {
+                setStory((current) => ({ ...current, leaving: null }));
+              }
+            }}
+          >
+            <WrappedScreenView
+              screen={shown}
+              finale={shown.kind === "title" ? finale : null}
+            />
+          </div>
+        ))}
+        <p className="sr" aria-live="polite">
+          {t("wrapped.controls.progress", {
+            current: index + 1,
+            total: screens.length,
+            title: screen.label,
+          })}
+        </p>
       </div>
     </div>
   );

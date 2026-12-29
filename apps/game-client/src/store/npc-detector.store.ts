@@ -125,7 +125,6 @@ export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
         (id) => state.activeDetectionAnimations[id] !== undefined,
       );
 
-      if (!hasAnimationToRemove && !state.npcs.length) return state;
       const npcIds = new Set(ids);
 
       if (

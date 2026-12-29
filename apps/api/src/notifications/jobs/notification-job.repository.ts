@@ -491,8 +491,6 @@ export const makeNotificationJobStore = (database: ApiDatabaseValue) => {
         .where(inArray(notificationRuleTable.id, [...ruleIds]))
         .orderBy(asc(notificationRuleTable.id));
 
-      if (rules.length === 0) return [];
-
       const targets = yield* readNotificationRuleTargets(
         database,
         rules.map(({ id }) => id),

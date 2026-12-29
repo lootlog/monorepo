@@ -9,10 +9,7 @@ import {
 } from "#src/lootlog-config/lootlog-config-data";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import type { Capability as PermissionValue } from "@lootlog/schema/permissions";
-import {
-  optionalPathString,
-  statusCodeResponse,
-} from "#src/shared/http/handler-response";
+import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { applicationErrorResponse } from "../../application-error-response.js";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
@@ -49,26 +46,16 @@ export class LootlogConfigAuthorization extends Context.Service<
   }
 >()("@lootlog/api/http-api/lootlog-config/authorization") {}
 
-const authorize = (guildId: string | undefined) => {
-  if (typeof guildId !== "string") {
-    return Effect.fail(
-      new LootlogConfigAccessDenied({
-        status: 404,
-        code: "GUILD_NOT_FOUND",
-      }),
-    );
-  }
-
-  return Effect.flatMap(LootlogConfigAuthorization, (authorization) =>
+const authorize = (guildId: string) =>
+  Effect.flatMap(LootlogConfigAuthorization, (authorization) =>
     authorization.requireCapability({
       guildId,
       anyOf: AccessRequirement.ADMINISTER,
     }),
   );
-};
 
 export const getLootlogConfig = Effect.fn("getLootlogConfig")(function* (
-  requestedGuildId: string | undefined,
+  requestedGuildId: string,
 ) {
   const { guildId } = yield* authorize(requestedGuildId);
   const data = yield* LootlogConfigData;
@@ -83,7 +70,7 @@ export const getLootlogConfig = Effect.fn("getLootlogConfig")(function* (
 
 export const updateLootlogConfigNpc = Effect.fn("updateLootlogConfigNpc")(
   function* (
-    requestedGuildId: string | undefined,
+    requestedGuildId: string,
     npcId: number,
     payload: UpdateNpcLootlogConfigRequest,
   ) {
@@ -119,15 +106,11 @@ export const LootlogConfigHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("getLootlogConfig", ({ params }) =>
-        orDieHttpFailure(getLootlogConfig(optionalPathString(params.guildId))),
+        orDieHttpFailure(getLootlogConfig(params.guildId)),
       )
       .handle("updateLootlogConfigNpc", ({ params, payload }) =>
         orDieHttpFailure(
-          updateLootlogConfigNpc(
-            optionalPathString(params.guildId),
-            params.npcId,
-            payload,
-          ),
+          updateLootlogConfigNpc(params.guildId, params.npcId, payload),
         ),
       ),
 );

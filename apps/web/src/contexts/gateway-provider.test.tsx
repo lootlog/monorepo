@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { createTestSession } from "@/lib/testing/session";
 
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
@@ -124,25 +125,7 @@ const setup = async (
 
   onTestFinished(() => client.clear());
   client.setQueryData(sessionQueryOptions.queryKey, {
-    data: {
-      user: {
-        id: "user-1",
-        discordId: "discord-1",
-        name: "Member",
-        email: "member@example.test",
-        emailVerified: true,
-        createdAt: new Date(0),
-        updatedAt: new Date(0),
-      },
-      session: {
-        id: "session-1",
-        userId: "user-1",
-        token: "fixture-token",
-        expiresAt: new Date("2099-01-01"),
-        createdAt: new Date(0),
-        updatedAt: new Date(0),
-      },
-    },
+    data: createTestSession("user-1", "discord-1"),
     error: null,
   });
   client.setQueryData(getGetUserPreferencesQueryKey(), createUserPreferences());

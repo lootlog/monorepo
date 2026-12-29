@@ -342,7 +342,6 @@ export const createTestApplication = ({
 } = {}) => {
   const database = createDatabaseBoundary({ beforeTransaction });
   const drizzle = database.service.db;
-  const redisService = redis;
 
   const analyticsService = {
     ...unusedBattleAnalytics,
@@ -351,7 +350,7 @@ export const createTestApplication = ({
 
   const battlesModule = makeBattles(
     drizzle,
-    redisService,
+    redis,
     { paginateBattles: () => Effect.die("Unexpected pagination") },
     analyticsService,
     { buildFilterConditions: () => Effect.die("Unexpected list filter") },
@@ -368,8 +367,6 @@ export const createTestApplication = ({
     },
   );
 
-  const battlesService = battlesModule;
-
   const boundary = makeBattlelogTestBoundary(
     makeBattlelogOperations(
       battlesModule,
@@ -382,7 +379,7 @@ export const createTestApplication = ({
 
   const app: TestApplication = {
     ...boundary,
-    battles: battlesService,
+    battles: battlesModule,
   };
 
   return { app, database, analyticsService };

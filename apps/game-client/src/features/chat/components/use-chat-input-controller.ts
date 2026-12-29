@@ -632,7 +632,6 @@ export function useChatInputController({
     });
 
   return {
-    t,
     replyDraft,
     clearReplyDraft,
     editorRef,

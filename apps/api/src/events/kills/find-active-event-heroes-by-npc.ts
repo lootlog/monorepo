@@ -1,9 +1,6 @@
 import type { ActiveEventHeroStore } from "#src/events/kills/active-event-hero.repository";
-import { foldText } from "@lootlog/domain/text-fold";
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import { Effect } from "effect";
-
-const comparableNpcName = (name: string) =>
-  foldText(name).trim().toLowerCase().replace(/\s+/g, " ");
 
 export function findActiveEventHeroesByNpc(
   repository: ActiveEventHeroStore,
@@ -14,7 +11,7 @@ export function findActiveEventHeroesByNpc(
   npcLvl?: number,
   now = new Date(),
 ) {
-  const killedName = comparableNpcName(npcName);
+  const killedName = normalizeSearchText(npcName);
 
   return repository.findActiveHeroes(guildId, world, now).pipe(
     Effect.map((heroes) =>
@@ -32,7 +29,7 @@ export function findActiveEventHeroesByNpc(
               (npcLvl === undefined ||
                 hero.npcLvl === null ||
                 hero.npcLvl === npcLvl) &&
-              comparableNpcName(hero.npcName) === killedName,
+              normalizeSearchText(hero.npcName) === killedName,
           );
 
           const exact = candidates.filter(
@@ -45,19 +42,11 @@ export function findActiveEventHeroesByNpc(
               ? candidates
               : [];
         })
-        .sort((leftHero, rightHero) => {
-          const leftStart =
-            leftHero.event.startsAt?.getTime() ??
-            leftHero.event.createdAt?.getTime?.() ??
-            0;
-
-          const rightStart =
-            rightHero.event.startsAt?.getTime() ??
-            rightHero.event.createdAt?.getTime?.() ??
-            0;
-
-          return rightStart - leftStart;
-        }),
+        .sort(
+          (left, right) =>
+            (right.event.startsAt ?? right.event.createdAt).getTime() -
+            (left.event.startsAt ?? left.event.createdAt).getTime(),
+        ),
     ),
   );
 }

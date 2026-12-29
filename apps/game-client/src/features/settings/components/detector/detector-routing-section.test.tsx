@@ -138,32 +138,6 @@ describe("DetectorRoutingSection", () => {
     });
   });
 
-  it("updates routing rule guilds through the guild picker", async () => {
-    const user = userEvent.setup();
-
-    render();
-
-    await user.click(
-      screen.getByRole("button", { name: "Gamma", pressed: true }),
-    );
-
-    await waitFor(() => {
-      expect(savedBody()).toEqual(
-        gameDataOperations({
-          detector: {
-            routingRules: [
-              {
-                ...firstRule,
-                guildIds: ["guild-1", "guild-2", "guild-4", "guild-5"],
-              },
-              secondRule,
-            ],
-          },
-        }),
-      );
-    });
-  });
-
   it("keeps both Lootlogi clicked in quick succession out of the saved rule", async () => {
     const user = userEvent.setup();
 

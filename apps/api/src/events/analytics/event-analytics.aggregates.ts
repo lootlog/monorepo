@@ -3,7 +3,6 @@ import { mapRange, mapDurationSeconds } from "./event-hourly-activity.js";
 import { roundEventDisplayValue } from "#src/events/round-event-display-value";
 import { clipToWindowSeconds } from "#src/events/monitoring/tracking-window";
 import type {
-  EventAnalyticsCoverageDto,
   EventAnalyticsHeroCoverageDto,
   EventAnalyticsRarityTotalsDto,
 } from "#src/events/analytics/event-analytics.model";
@@ -66,6 +65,17 @@ const mapDurations = Schema.decodeUnknownOption(
   ),
 );
 
+const emptyMember = (member: AggregatedMember["member"]): AggregatedMember => ({
+  member,
+  totalPoints: 0,
+  totalKills: 0,
+  totalTimeSeconds: 0,
+  totalAfkSeconds: 0,
+  totalAssignedSeconds: 0,
+  maxMapsPerRespawn: 0,
+  avgMapsPerRespawn: 0,
+});
+
 export function aggregateMembers(
   rankings: RankingRow[],
   assignments: AssignmentRow[],
@@ -75,16 +85,8 @@ export function aggregateMembers(
   const members = new Map<number, AggregatedMember>();
 
   for (const ranking of rankings) {
-    const existing = members.get(ranking.memberId) ?? {
-      member: ranking.member,
-      totalPoints: 0,
-      totalKills: 0,
-      totalTimeSeconds: 0,
-      totalAfkSeconds: 0,
-      totalAssignedSeconds: 0,
-      maxMapsPerRespawn: 0,
-      avgMapsPerRespawn: 0,
-    };
+    const existing =
+      members.get(ranking.memberId) ?? emptyMember(ranking.member);
 
     existing.totalPoints += ranking.totalPoints;
     existing.totalKills += ranking.totalKills;
@@ -97,16 +99,8 @@ export function aggregateMembers(
   }
 
   for (const assignment of assignments) {
-    const existing = members.get(assignment.memberId) ?? {
-      member: assignment.member,
-      totalPoints: 0,
-      totalKills: 0,
-      totalTimeSeconds: 0,
-      totalAfkSeconds: 0,
-      totalAssignedSeconds: 0,
-      maxMapsPerRespawn: 0,
-      avgMapsPerRespawn: 0,
-    };
+    const existing =
+      members.get(assignment.memberId) ?? emptyMember(assignment.member);
 
     const durationSeconds = clipToWindowSeconds({
       start: assignment.assignedAt,
@@ -138,9 +132,7 @@ export function aggregateCoverage(
     npcIcon: string | null;
     maps: Array<{ id: string }>;
   }>,
-): EventAnalyticsCoverageDto & {
-  heroCoverageById: Map<string, EventAnalyticsHeroCoverageDto>;
-} {
+) {
   const heroCoverageById = new Map<string, EventAnalyticsHeroCoverageDto>();
 
   const heroCoverageTotals = new Map<
@@ -250,7 +242,6 @@ export function aggregateCoverage(
             (knownCoverageSeconds / totalPossibleCoverageSeconds) * 100,
           )
         : 0,
-    avgMapsPerSpawnWindow: 0,
     bestHeroCoverage: coverageEntries[0] ?? null,
     roughestHeroCoverage: coverageEntries[coverageEntries.length - 1] ?? null,
     heroCoverageById,

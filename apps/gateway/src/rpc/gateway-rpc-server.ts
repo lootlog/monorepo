@@ -53,23 +53,17 @@ const GatewayRpcHandlers = GatewayRpcGroup.toLayer(
             );
 
           return {
-            presences: snapshot.presences.map((entry) =>
-              entry.character
-                ? {
-                    platform: entry.platform,
-                    status: entry.status,
-                    isAfk: entry.isAfk,
-                    character: {
-                      world: entry.character.world,
-                      name: entry.character.name,
-                    },
-                  }
-                : {
-                    platform: entry.platform,
-                    status: entry.status,
-                    isAfk: entry.isAfk,
-                  },
-            ),
+            presences: snapshot.presences.map((entry) => ({
+              platform: entry.platform,
+              status: entry.status,
+              isAfk: entry.isAfk,
+              ...(entry.character && {
+                character: {
+                  world: entry.character.world,
+                  name: entry.character.name,
+                },
+              }),
+            })),
           };
         }),
     });

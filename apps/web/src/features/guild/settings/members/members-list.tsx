@@ -1,4 +1,4 @@
-import type { GuildMember } from "@/features/guild/settings/members/members.types";
+import type { MemberResponseDto } from "@lootlog/client/main";
 import {
   getVirtualListPadding,
   usePageVirtualizer,
@@ -12,7 +12,7 @@ import {
 import { MemberTile } from "./member-tile";
 
 type MembersListProps = MemberActivitySources & {
-  members: GuildMember[];
+  members: MemberResponseDto[];
   guildOwnerId: string | undefined;
   scrollElement: HTMLDivElement | null;
   canManageMembers: boolean;
@@ -35,7 +35,7 @@ export const MembersList = ({
 
   const [deactivationTarget, setDeactivationTarget] = useState<{
     guildId: string;
-    member: GuildMember;
+    member: MemberResponseDto;
   } | null>(null);
 
   const virtualizer = usePageVirtualizer<HTMLDivElement>({

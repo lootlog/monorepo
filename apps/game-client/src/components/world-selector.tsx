@@ -83,17 +83,7 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
   useEffect(() => {
     if (!isFetched || !guildId || !worlds) return;
 
-    if (!world) {
-      if (defaultWorld && worlds.includes(defaultWorld)) {
-        setWorld(guildId, defaultWorld);
-      } else if (worlds[0] !== undefined) {
-        setWorld(guildId, worlds[0]);
-      }
-
-      return;
-    }
-
-    if (!worlds.includes(world)) {
+    if (!world || !worlds.includes(world)) {
       if (defaultWorld && worlds.includes(defaultWorld)) {
         setWorld(guildId, defaultWorld);
       } else if (worlds[0] !== undefined) {

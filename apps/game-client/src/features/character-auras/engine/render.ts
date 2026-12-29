@@ -826,7 +826,7 @@ export class Aura {
     const level = glitchLevel(this.tick, this.burst);
 
     if (front) drawTornRows(ctx, place, level, this.tick, light, intensity);
-    else drawGhosts(ctx, place, level, this.tick, intensity);
+    else drawGhosts(ctx, place, level, this.tick);
   }
 
   private prepare(lit: Layer, dim: Layer, box: Box): void {
@@ -1033,6 +1033,7 @@ export class Aura {
     color: Rgb,
     alpha: number,
     band = 0,
+    [x, y]: readonly [number, number] = [0, 0],
   ): void {
     if (alpha <= 0.02) return;
     const prism = this.preset.fx.includes("prism");
@@ -1048,8 +1049,8 @@ export class Aura {
       0,
       mask.width,
       mask.height,
-      0,
-      0,
+      x,
+      y,
       mask.width,
       mask.height,
     );
@@ -1064,25 +1065,11 @@ export class Aura {
     band = 0,
   ): void {
     if (alpha <= 0.02) return;
-    const prism = this.preset.fx.includes("prism");
-
-    const tinted = tint(mask, (sctx, w, h) =>
-      prism ? this.rainbow(sctx, w, h, band) : rgba(color, 1),
-    );
-
-    const pad = place.silhouette.pad;
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(
-      tinted,
-      0,
-      0,
-      mask.width,
-      mask.height,
+    const { pad } = place.silhouette;
+    this.paintMask(ctx, mask, color, alpha, band, [
       Math.round(place.x) - pad,
       Math.round(place.y) - pad,
-      mask.width,
-      mask.height,
-    );
+    ]);
     ctx.globalAlpha = 1;
   }
 
@@ -1388,8 +1375,6 @@ export class Aura {
         this.frozenAt = null;
         this.flash = 1;
       }
-
-      if (this.burst > 1) this.frozenAt = null;
     }
 
     if (
@@ -2035,25 +2020,14 @@ export class Aura {
     if (!this.dragon || !this.preset.fx.includes("dragon")) return;
     const b = this.brush(intensity);
 
-    if (place.ground)
+    if (place.ground || front)
       drawDragon(
         b,
         this.dragon,
         place.viewX,
         place.viewY,
         front,
-        false,
-        this.roaring,
-        this.preset.dragonScales,
-      );
-    else if (front)
-      drawDragon(
-        b,
-        this.dragon,
-        place.viewX,
-        place.viewY,
-        front,
-        true,
+        !place.ground,
         this.roaring,
         this.preset.dragonScales,
       );

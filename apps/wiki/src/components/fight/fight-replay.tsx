@@ -3,7 +3,7 @@ import { I18nextProvider } from "react-i18next";
 import { cn } from "cn";
 import { BattleLog } from "@lootlog/battle-ui/components/battle-log";
 import { BattleSummarySection } from "@lootlog/battle-ui/components/battle-summary-section";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { OUTCOME_CLASS } from "./fight-list-row";
 import { formatNumber } from "@lootlog/domain/locale";
 import { SectionCard } from "@lootlog/ui/components/section-card";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
@@ -20,12 +20,6 @@ import type { FightSample } from "@/lib/fight/fight-run";
 import { FightBattleStats } from "./fight-battle-stats";
 import { FightStepButtons } from "./fight-step-buttons";
 import { FightTurnDialog } from "./fight-turn-dialog";
-
-const OUTCOME_CLASS = {
-  won: BATTLE_TEXT_COLORS.result.won,
-  lost: BATTLE_TEXT_COLORS.result.lost,
-  drawn: "text-muted-foreground",
-} as const;
 
 type FightReplayProps = {
   index: number;

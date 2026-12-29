@@ -101,11 +101,11 @@ type NpcCatalogFilter = Pick<GetNpcsParams, "types" | "bossOrigins">;
 
 type EventFilters = Record<NpcEventChoice, NpcCatalogFilter>;
 
-const bossEventFilters = (type: OriginBossType): EventFilters => ({
-  "": { types: [type] },
-  exclude: { types: [type], bossOrigins: ["REGULAR"] },
-  only: { types: [type], bossOrigins: ["EVENT", "HERO_TRACKERS"] },
-});
+const bossEventFilters = (type: OriginBossType): EventFilters => {
+  const filter = { types: [type] };
+
+  return { "": filter, exclude: filter, only: filter };
+};
 
 const EVENT_FILTERS: Partial<Record<NpcFilterType, EventFilters>> = {
   TITAN: bossEventFilters("TITAN"),

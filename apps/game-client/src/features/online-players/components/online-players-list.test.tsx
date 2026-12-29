@@ -496,14 +496,13 @@ describe("OnlinePlayersList", () => {
     expect(screen.queryByText("Scout (80h)")).not.toBeInTheDocument();
 
     view.unmount();
-    const storageName = ONLINE_PLAYERS_STORAGE_KEY;
-    const saved = localStorage.getItem(storageName);
+    const saved = localStorage.getItem(ONLINE_PLAYERS_STORAGE_KEY);
     useOnlinePlayersStore.setState(
       useOnlinePlayersStore.getInitialState(),
       true,
     );
 
-    if (saved) localStorage.setItem(storageName, saved);
+    if (saved) localStorage.setItem(ONLINE_PLAYERS_STORAGE_KEY, saved);
     await useOnlinePlayersStore.persist.rehydrate();
     setTestRuntimeGame({ hero: { characterId: "20" } });
     await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);

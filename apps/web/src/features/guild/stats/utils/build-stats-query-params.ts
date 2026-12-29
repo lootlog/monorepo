@@ -19,19 +19,12 @@ export const GUILD_TOP_NPCS_LIST_LIMIT = 100;
 
 export const NPC_KILLERS_LIMIT = 50;
 
-const withDefinedEntries = <T extends Record<string, unknown>>(params: T) => {
-  const definedParams = omitBy(params, (value) => value === undefined);
-
-  if (Object.keys(definedParams).length === 0) {
-    return undefined;
-  }
-
-  return definedParams;
-};
+const withDefinedEntries = <T extends Record<string, unknown>>(params: T) =>
+  omitBy(params, (value) => value === undefined);
 
 export const buildGuildKillStatsParams = (
   settings: StatsSettings,
-): GetGuildKillStatsParams | undefined =>
+): GetGuildKillStatsParams =>
   withDefinedEntries({
     npcLevelMin: parseKillStatsLevel(settings.minLvl),
     npcLevelMax: parseKillStatsLevel(settings.maxLvl),
@@ -56,7 +49,7 @@ export const buildGuildTopNpcsParams = (filters: {
     npcLevelMin: filters.minLvl,
     npcLevelMax: filters.maxLvl,
     period: filters.period ?? "all",
-  }) ?? {};
+  });
 
 export const buildMemberKillsParams = (
   settings: StatsSettings,
@@ -71,7 +64,7 @@ export const buildMemberKillsParams = (
     npcLevelMin: parseKillStatsLevel(settings.minLvl),
     npcLevelMax: parseKillStatsLevel(settings.maxLvl),
     period: settings.period,
-  }) ?? {};
+  });
 
 export const buildNpcKillersParams = (
   settings: StatsSettings,
@@ -80,13 +73,13 @@ export const buildNpcKillersParams = (
     limit: NPC_KILLERS_LIMIT,
     world: settings.world ?? undefined,
     period: settings.period,
-  }) ?? {};
+  });
 
 export const buildLootStatsParams = (filters: {
   period: GetLootStatsPeriod;
   world: string | null;
   excludeColossus: boolean;
-}): GetLootStatsParams | undefined =>
+}): GetLootStatsParams =>
   withDefinedEntries({
     period: filters.period,
     world: filters.world ?? undefined,

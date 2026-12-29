@@ -46,7 +46,6 @@ import { MEMBER_LAST_DISCORD_STATUS } from "#src/members/member-discord-status";
 import {
   CHARACTER_AURAS_CACHE_SCOPE,
   getAuthTokenCachePattern,
-  getLegacyAuthTokenCacheKey,
   getMemberReadCacheScope,
   getPermissionsCacheKey,
   getUserLootlogConfigCacheScope,
@@ -309,7 +308,6 @@ export const makeUserAccountDeletion = (
     yield* Effect.all(
       [
         ports.deleteCachePattern(getAuthTokenCachePattern(identity.userId)),
-        ports.deleteCacheKey(getLegacyAuthTokenCacheKey(identity.userId)),
         ports.invalidateCacheScopes(
           getUserLootlogConfigCacheScope(identity.discordId),
           getUserGuildPermissionsCacheScope(identity.discordId),

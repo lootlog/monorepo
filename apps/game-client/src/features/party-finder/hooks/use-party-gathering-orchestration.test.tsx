@@ -1,3 +1,5 @@
+import { ActivePartyGatheringError } from "@/features/party-finder/active-party-gathering-error";
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { createChatMessage } from "@/test/chat-fixtures";
 import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,7 +8,6 @@ import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { mergeReadyRoomProjectionIntoCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
-import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { useWindowsStore } from "@/store/windows.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { usePartyGatheringOrchestration } from "./use-party-gathering-orchestration";
@@ -125,14 +126,13 @@ describe("usePartyGatheringOrchestration", () => {
       },
     );
   });
-  it("creates a gathering without publishing a chat message or opening Party Finder when requested", async () => {
+  it("creates a gathering without publishing a chat message", async () => {
     const { result } = renderHook(() => usePartyGatheringOrchestration(), {
       wrapper: Wrapper,
     });
 
     await act(() =>
       result.current.startPartyGathering({
-        openPartyFinder: false,
         guildId: "guild-1",
         world: "tempest",
       }),
@@ -140,8 +140,7 @@ describe("usePartyGatheringOrchestration", () => {
     expect(await createRoom.mock.calls[0]?.[0].json()).toMatchObject({
       guildId: "guild-1",
     });
-    expect(useWindowsStore.getState()["party-finder"].open).toBe(false);
-    expect(readSeededReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+    expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
       projection,
     );
     expect(sendChat).not.toHaveBeenCalled();
@@ -162,7 +161,7 @@ describe("usePartyGatheringOrchestration", () => {
     expect(useWindowsStore.getState()["create-party-gathering"].open).toBe(
       false,
     );
-    expect(readSeededReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+    expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
       projection,
     );
   });
@@ -180,7 +179,7 @@ describe("usePartyGatheringOrchestration", () => {
           world: "tempest",
           closeCreateWindow: true,
         }),
-      ).rejects.toMatchObject({ code: "ACTIVE_GATHERING_EXISTS" });
+      ).rejects.toBeInstanceOf(ActivePartyGatheringError);
     });
     expect(createRoom).not.toHaveBeenCalled();
     expect(sendChat).not.toHaveBeenCalled();
@@ -217,27 +216,25 @@ describe("usePartyGatheringOrchestration", () => {
     expect(getRoom.mock.calls[0]?.[0].url).toBe(
       "https://api.test/messaging/party-gathering/room-1",
     );
-    expect(readSeededReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+    expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
       projection,
     );
     expect(useWindowsStore.getState()["party-finder"].open).toBe(true);
     expect(sendChat).not.toHaveBeenCalled();
   });
-  it("creates an NPC gathering without publishing a chat message or opening Party Finder when requested", async () => {
+  it("creates an NPC gathering without publishing a chat message", async () => {
     const { result } = renderHook(() => usePartyGatheringOrchestration(), {
       wrapper: Wrapper,
     });
 
     await act(() =>
       result.current.startNpcPartyGathering({
-        openPartyFinder: false,
         npc,
         guildId: "guild-1",
         world: "tempest",
       }),
     );
-    expect(useWindowsStore.getState()["party-finder"].open).toBe(false);
-    expect(readSeededReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+    expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
       projection,
     );
     expect(sendChat).not.toHaveBeenCalled();
@@ -263,6 +260,6 @@ describe("usePartyGatheringOrchestration", () => {
       type: "NPC",
       npc: { name: "Hydra", world: "tempest" },
     });
-    expect(readSeededReadyRoomCache(queryClient).projections).toEqual({});
+    expect(readReadyRoomCache(queryClient).projections).toEqual({});
   });
 });

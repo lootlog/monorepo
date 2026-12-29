@@ -1,9 +1,6 @@
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
 import { useGuildId } from "@/hooks/context/use-guild-id";
-import {
-  useResolveLootItemByHid,
-  type ResolveLootItemByHidParams,
-} from "@lootlog/client/main";
+import { useResolveLootItemByHid } from "@lootlog/client/main";
 import { useGetItems, useGetNpcs } from "@lootlog/client/catalog";
 import { useSearchPlayers } from "@lootlog/client/search";
 import { uniqBy } from "es-toolkit";
@@ -12,7 +9,6 @@ import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import { useLootFilterOptions } from "./use-loot-filter-options";
 
 import type { LootsFilters } from "@/hooks/use-loots-filters";
-import { formatItemHid, parseItemHid } from "@/lib/utils/hid-detection";
 import { useTranslation } from "react-i18next";
 
 const DEFAULT_DEBOUNCE_MS = 500;
@@ -25,22 +21,6 @@ const useNameSearch = () => {
   const debounced = useDebounce(query, DEFAULT_DEBOUNCE_MS);
 
   return { value, setValue, debounced, pending: query !== debounced };
-};
-
-const getHidQueryState = (
-  hid: string | null | undefined,
-  world: string | null | undefined,
-) => {
-  const parsedHid = parseItemHid(hid && world ? formatItemHid(hid, world) : "");
-
-  const queryParams: ResolveLootItemByHidParams | undefined = parsedHid
-    ? { hid: parsedHid.hid, world: parsedHid.world }
-    : undefined;
-
-  return {
-    queryParams,
-    fallbackQueryParams: queryParams ?? { hid: "" },
-  };
 };
 
 const uniqueByName = <Hit extends { name: string }>(hits: Hit[] | undefined) =>
@@ -152,14 +132,12 @@ export const useLootFilterFields = (
     },
   });
 
-  const {
-    queryParams: hidItemQueryParams,
-    fallbackQueryParams: hidItemFallbackQueryParams,
-  } = getHidQueryState(filters.hid, world);
+  const hidItemQueryParams =
+    filters.hid && world ? { hid: filters.hid, world } : undefined;
 
   const { data: hidItem } = useResolveLootItemByHid(
     { guildId: guildId ?? "" },
-    hidItemFallbackQueryParams,
+    hidItemQueryParams ?? { hid: "" },
     {
       query: {
         enabled: !!guildId && !!hidItemQueryParams,

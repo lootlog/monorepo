@@ -56,7 +56,6 @@ export const makeMapsOperation = (options: MapsOperationOptions) => {
       retries: 2,
       operationId: "getMaps.fetch",
       adapter: "maps-catalog",
-      response: "successful",
       failure: (reason, retryable, status) =>
         failure(reason, { retryable, status }),
       decode: (body) => decodeGameMapsJson(new TextDecoder().decode(body)),

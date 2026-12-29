@@ -1,3 +1,4 @@
+import { closeWindowOnEscape } from "./close-window-on-escape";
 import {
   DESKTOP_WINDOW_ANIMATION,
   endsWindowAnimation,
@@ -53,17 +54,8 @@ export const MobilePromptFrame = ({
     onWindowAnimationEnd,
   );
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
-
-    event.stopPropagation();
-
-    if (event.defaultPrevented || !closable || !onClose) return;
-
-    if (animationPhase === "exit") return;
-    event.preventDefault();
-    onClose();
-  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) =>
+    closeWindowOnEscape(event, { animationPhase, closable, onClose });
 
   return (
     <div

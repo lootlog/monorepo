@@ -122,3 +122,10 @@ apps/game-client/src/features/pings/map-ping-controller.ts size-limit-exempt
 
 # One reference table maps each level to the complete set of sparring builds.
 apps/wiki/src/lib/build-finder/reference-builds.json size-limit-exempt
+
+# Item stats form one catalog of formatters, sections and display order.
+packages/ui/src/components/item-stat-utils.ts size-limit-exempt
+
+# The air tag service owns one scope store with its leases, fan-out and
+# acknowledgements, so it stays whole.
+apps/gateway/src/realtime/air-tag-service.ts size-limit-exempt

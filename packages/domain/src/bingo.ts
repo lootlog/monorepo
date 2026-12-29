@@ -158,29 +158,34 @@ export type BingoLootMatch = {
   readonly npcName: string | null;
 };
 
+const matchesNpc = (
+  condition: Pick<
+    BingoKillCondition,
+    "npcTypes" | "npcNamePattern" | "minNpcLvl" | "maxNpcLvl"
+  >,
+  npc: {
+    readonly npcName: string;
+    readonly npcType: NpcTypeEnum | null;
+    readonly npcLvl: number | null;
+  },
+): boolean =>
+  (condition.npcTypes.length === 0 ||
+    (npc.npcType !== null && condition.npcTypes.includes(npc.npcType))) &&
+  matchesPattern(condition.npcNamePattern, npc.npcName) &&
+  matchesLevelBounds(npc.npcLvl, condition.minNpcLvl, condition.maxNpcLvl);
+
 export const findMatchingLootItems = (
   condition: BingoLootCondition,
   input: BingoLootEvaluationInput,
 ): BingoLootMatch[] => {
   const matchingNpc =
-    input.npcs.find((npc) => {
-      if (
-        condition.npcTypes.length > 0 &&
-        (npc.type === null || !condition.npcTypes.includes(npc.type))
-      ) {
-        return false;
-      }
-
-      if (!matchesPattern(condition.npcNamePattern, npc.name)) {
-        return false;
-      }
-
-      return matchesLevelBounds(
-        npc.lvl,
-        condition.minNpcLvl,
-        condition.maxNpcLvl,
-      );
-    }) ?? null;
+    input.npcs.find((npc) =>
+      matchesNpc(condition, {
+        npcName: npc.name,
+        npcType: npc.type,
+        npcLvl: npc.lvl,
+      }),
+    ) ?? null;
 
   const requiresNpcMatch =
     condition.npcTypes.length > 0 ||
@@ -250,24 +255,7 @@ export type BingoKillEvaluationInput = {
 export const matchesKillCondition = (
   condition: BingoKillCondition,
   input: BingoKillEvaluationInput,
-): boolean => {
-  if (
-    condition.npcTypes.length > 0 &&
-    !condition.npcTypes.includes(input.npcType)
-  ) {
-    return false;
-  }
-
-  if (!matchesPattern(condition.npcNamePattern, input.npcName)) {
-    return false;
-  }
-
-  return matchesLevelBounds(
-    input.npcLvl,
-    condition.minNpcLvl,
-    condition.maxNpcLvl,
-  );
-};
+): boolean => matchesNpc(condition, input);
 
 export type BingoHeroSightingEvaluationInput = {
   readonly heroName: string;
@@ -349,21 +337,6 @@ export const evaluateBattleCondition = (
     return { matched: false };
   }
 
-  if (condition.metric === BingoBattleMetric.WINS) {
-    if (!input.won) {
-      return { matched: false };
-    }
-
-    const nextCount = Math.min(condition.targetCount, currentCount + 1);
-
-    return {
-      matched: true,
-      nextCount,
-      delta: nextCount - currentCount,
-      resetStreak: false,
-    };
-  }
-
   if (input.won) {
     const nextCount = Math.min(condition.targetCount, currentCount + 1);
 
@@ -375,7 +348,7 @@ export const evaluateBattleCondition = (
     };
   }
 
-  if (currentCount === 0) {
+  if (condition.metric === BingoBattleMetric.WINS || currentCount === 0) {
     return { matched: false };
   }
 
@@ -655,13 +628,7 @@ export const buildStarterBingoTiles = (
   readonly description: string;
   readonly condition: BingoTileCondition;
 }> => {
-  const tiles: Array<{
-    readonly row: number;
-    readonly col: number;
-    readonly title: string;
-    readonly description: string;
-    readonly condition: BingoTileCondition;
-  }> = [];
+  const tiles: ReturnType<typeof buildStarterBingoTiles> = [];
 
   for (let row = 0; row < size; row += 1) {
     for (let col = 0; col < size; col += 1) {

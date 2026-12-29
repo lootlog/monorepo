@@ -2,7 +2,6 @@ export type RuntimeDrawable = {
   draw: (context: CanvasRenderingContext2D) => void;
   getOrder: () => number;
   getAlwaysDraw: () => boolean;
-  onDisabled?: () => void;
 };
 
 export type RuntimeMapGeometry = {
@@ -10,13 +9,6 @@ export type RuntimeMapGeometry = {
   offset?: readonly [number, number];
   size?: { x: number; y: number };
   tileSize: number;
-};
-
-type RuntimeHandheldMiniMap = {
-  canvas?: HTMLCanvasElement;
-  context?: CanvasRenderingContext2D;
-  margin?: { left: number; top: number };
-  normalSize?: number;
 };
 
 export type RuntimeCharacterBounds = {
@@ -37,16 +29,12 @@ export interface RendererRuntimeAdapter {
   addDrawable(drawable: RuntimeDrawable): void;
   getHighestOrder(): number;
   getMapGeometry(): RuntimeMapGeometry | null;
-  getHandheldMiniMap(): RuntimeHandheldMiniMap | null;
   findPingableCharacterAt(x: number, y: number): RuntimeCharacterHit | null;
   getCharacterBounds(
     character: RuntimeCharacterRef,
   ): RuntimeCharacterBounds | null;
   isAvailable(): boolean;
-  subscribeDraw(
-    callback: () => void,
-    onDisabled?: () => void,
-  ): (() => void) | null;
+  subscribeDraw(callback: () => void): (() => void) | null;
 }
 
 type RuntimeCharacterHandle = {
@@ -75,16 +63,6 @@ type RendererRuntimeWindow = Window & {
       offset?: [number, number];
       size?: { x: number; y: number };
       getOffset?: () => [number, number];
-    };
-    miniMapController?: {
-      handHeldMiniMapController?: {
-        getHandHeldMiniMapWindow?: () => {
-          getCanvas?: () => HTMLCanvasElement;
-          getCtx?: () => CanvasRenderingContext2D;
-          getMargin?: () => { left: number; top: number };
-          getSquareData?: () => { normalSize: number };
-        };
-      };
     };
     renderer?: {
       add: (drawable: RuntimeDrawable) => void;
@@ -130,7 +108,7 @@ const guardDrawable = (drawable: RuntimeDrawable): RuntimeDrawable => {
   const existing = guardedDrawables.get(drawable);
 
   if (existing) return existing;
-  const guard = makeDrawGuard(() => drawable.onDisabled?.());
+  const guard = makeDrawGuard();
 
   const drawInto = (context: CanvasRenderingContext2D) =>
     drawable.draw(context);
@@ -224,20 +202,6 @@ class MargonemRendererRuntimeAdapter implements RendererRuntimeAdapter {
     };
   }
 
-  getHandheldMiniMap(): RuntimeHandheldMiniMap | null {
-    const miniMapWindow =
-      this.runtimeWindow.Engine?.miniMapController?.handHeldMiniMapController?.getHandHeldMiniMapWindow?.();
-
-    if (!miniMapWindow) return null;
-
-    return {
-      canvas: miniMapWindow.getCanvas?.(),
-      context: miniMapWindow.getCtx?.(),
-      margin: miniMapWindow.getMargin?.(),
-      normalSize: miniMapWindow.getSquareData?.().normalSize,
-    };
-  }
-
   findPingableCharacterAt(x: number, y: number): RuntimeCharacterHit | null {
     const engine = this.runtimeWindow.Engine;
     let hit: ReturnType<typeof toPingableHit> = null;
@@ -284,10 +248,7 @@ class MargonemRendererRuntimeAdapter implements RendererRuntimeAdapter {
     );
   }
 
-  subscribeDraw(
-    callback: () => void,
-    onDisabled?: () => void,
-  ): (() => void) | null {
+  subscribeDraw(callback: () => void): (() => void) | null {
     const event = this.runtimeWindow.Engine?.apiData?.CALL_DRAW_ADD_TO_RENDERER;
     const api = this.runtimeWindow.API;
 
@@ -300,10 +261,7 @@ class MargonemRendererRuntimeAdapter implements RendererRuntimeAdapter {
       this.runtimeWindow.API?.removeCallbackFromEvent(event, guarded);
     };
 
-    const guard = makeDrawGuard(() => {
-      unsubscribe();
-      onDisabled?.();
-    });
+    const guard = makeDrawGuard(unsubscribe);
 
     const guarded = () => guard(callback, undefined);
 

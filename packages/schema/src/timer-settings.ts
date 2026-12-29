@@ -1,27 +1,15 @@
 import { Effect, flow, Option, Schema } from "effect";
-import { NpcTypeSchema } from "./npc-type.js";
+import { NpcTypeSchema, type NpcTypeEnum } from "./npc-type.js";
 import {
   looseStruct,
   optionalOrUndefined,
   withFallback,
 } from "./stored-value.js";
 
-type NpcType =
-  | "COMMON"
-  | "ELITE"
-  | "ELITE2"
-  | "ELITE3"
-  | "HERO"
-  | "EVENT_HERO"
-  | "TITAN"
-  | "COLOSSUS"
-  | "HERO_TRACKER"
-  | "NPC";
-
 export interface TimersFilters {
   minLvl: number;
   maxLvl: number;
-  selectedNpcTypes: NpcType[];
+  selectedNpcTypes: NpcTypeEnum[];
   selectedColors: string[];
   selectedLists: string[];
 }
@@ -54,28 +42,6 @@ export type CustomTimerList = {
   name: string;
   npcNames: string[];
 };
-
-export interface UserTimerSettings {
-  userId: string;
-  generalConfig: TimersGeneralConfig;
-  displayConfig: TimersDisplayConfig;
-  customColors: Record<string, CustomTimerColor>;
-  timersColors: Record<string, string | undefined>;
-  customLists: Record<string, CustomTimerList>;
-  alwaysVisibleExpiredTimers: Record<string, string[]>;
-  defaultColorNames: Record<string, string>;
-  overriddenDefaultColors: Record<
-    string,
-    { borderColor: string; backgroundColor: string }
-  >;
-  hiddenDefaultColors: string[];
-  timerFiltersEnabled: boolean;
-  colorFiltersEnabled: boolean;
-  timersSortOrder: "asc" | "desc";
-  syncEnabled: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
 
 export interface UpdateTimerSettingsPayload {
   generalConfig?: Partial<TimersGeneralConfig>;

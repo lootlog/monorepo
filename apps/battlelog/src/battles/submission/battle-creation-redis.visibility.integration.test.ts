@@ -22,10 +22,9 @@ it("toggles visibility, serves public links and deletes battles stored in compre
     createInWorld("removed-world"),
   ]);
 
-  for (const table of ["battles"])
-    await integration.pool.query(
-      `SELECT compress_chunk(chunk) FROM show_chunks('${table}') chunk`,
-    );
+  await integration.pool.query(
+    `SELECT compress_chunk(chunk) FROM show_chunks('battles') chunk`,
+  );
   expect(
     (
       await integration.pool.query(
@@ -46,13 +45,10 @@ it("toggles visibility, serves public links and deletes battles stored in compre
     integration.services.battles.getPublicBattle(kept.battleId),
   );
 
-  expect(visible.warriors.map((warrior) => warrior.name).sort()).toEqual(
-    data.events[0]?.f.w
-      ? Object.values(data.events[0].f.w)
-          .map((warrior) => warrior.name)
-          .sort()
-      : [],
-  );
+  expect(visible.warriors.map((warrior) => warrior.name).sort()).toEqual([
+    "first",
+    "second",
+  ]);
 
   await integration.runtime.runPromise(
     integration.services.battles.deleteBattle(removed.battleId, userId),

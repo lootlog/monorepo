@@ -50,7 +50,7 @@ import {
 import { ROUTES } from "@/config/routes";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 
-import { invalidateGuildNotificationQueries } from "../notifications-api";
+import { getGuildNotificationMutationCallbacks } from "../notifications-api";
 import {
   getDefaultContentTemplate,
   getEmptyRuleFormValues,
@@ -297,6 +297,12 @@ export const useNotificationRuleForm = () => {
   const navigate = useNavigate();
   const guildId = useGuildId();
   const queryClient = useQueryClient();
+
+  const { onSuccess } = getGuildNotificationMutationCallbacks(
+    queryClient,
+    guildId,
+  );
+
   const params = useParams({ strict: false });
   const ruleId = decodeNotificationRuleRouteParams(params).ruleId;
   const isCreateMode = ruleId === undefined;
@@ -308,27 +314,11 @@ export const useNotificationRuleForm = () => {
   const targets = targetsQuery.data ?? [];
 
   const createRule = useCreateGuildRule({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
-
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+    mutation: { onSuccess },
   });
 
   const updateRule = useUpdateGuildRule({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
-
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+    mutation: { onSuccess },
   });
 
   const [draftOptions, setDraftOptions] = useState<{
@@ -394,17 +384,8 @@ export const useNotificationRuleForm = () => {
     name: ["contentTemplate", "triggerType", "scheduleIntervalType"],
   });
 
-  const {
-    isScheduledMessage,
-    isHeroSighting,
-    isGuildLoot,
-    isTimerRule,
-    isRecurring,
-    showScheduledAtField,
-    showTimeOfDayField,
-    showWeekdayField,
-    showIntervalValueField,
-  } = getNotificationFieldVisibility(watchedTriggerType, watchedIntervalType);
+  const { isScheduledMessage, isHeroSighting, isGuildLoot, isTimerRule } =
+    getNotificationFieldVisibility(watchedTriggerType, watchedIntervalType);
 
   const {
     isManualNpcEntry,
@@ -613,11 +594,6 @@ export const useNotificationRuleForm = () => {
     isHeroSighting,
     isGuildLoot,
     isTimerRule,
-    isRecurring,
-    showScheduledAtField,
-    showTimeOfDayField,
-    showWeekdayField,
-    showIntervalValueField,
     maxNpcCount,
     npcSearch,
     setNpcSearch,

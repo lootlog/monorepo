@@ -9,7 +9,6 @@ interface PeriodSelectorProps<TPeriod extends Period> {
   value: TPeriod;
   onValueChange: (period: TPeriod) => void;
   allLabel?: string;
-  placeholder?: string;
   width?: string;
   className?: string;
   active?: boolean;
@@ -20,7 +19,6 @@ export function PeriodSelector<TPeriod extends Period>({
   value,
   onValueChange,
   allLabel,
-  placeholder,
   width = "w-[200px]",
   className,
   active,
@@ -38,7 +36,7 @@ export function PeriodSelector<TPeriod extends Period>({
       options={periodOptions}
       value={value}
       onValueChange={onValueChange}
-      placeholder={placeholder ?? t("common.filterLabels.period")}
+      placeholder={t("common.filterLabels.period")}
       emptyMessage={t("common.noResults")}
       width={width}
       triggerClassName={className}

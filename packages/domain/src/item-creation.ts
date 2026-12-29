@@ -26,6 +26,7 @@ import {
   WEAPON_DAMAGE,
   WEAPON_SLOW,
 } from "./item-creation-factors.js";
+import { canonicalProfessions, PROFESSION_ORDER } from "./profession.js";
 import { RESOURCE_DRAINS, resourceDrainChance } from "./item-level-scaling.js";
 
 export const CREATED_ITEM_TYPES = [
@@ -57,8 +58,6 @@ export const CREATED_ITEM_RARITIES = [
 ] as const;
 
 type CreatedItemRarity = (typeof CREATED_ITEM_RARITIES)[number];
-
-export const PROFESSION_ORDER = ["w", "p", "b", "m", "t", "h"] as const;
 
 export const DAMAGE_TYPES = [
   "fire",
@@ -203,11 +202,6 @@ export type CreatedItem = {
   legendaryBonus: LegendaryBonus | null;
   bonuses: Readonly<Partial<Record<BonusKey, number>>>;
 };
-
-export const canonicalProfessions = (professions: string) =>
-  PROFESSION_ORDER.filter((profession) =>
-    professions.includes(profession),
-  ).join("");
 
 const roundStat = (value: number) =>
   value < 0 ? -Math.round(-value) : Math.round(value);
@@ -605,8 +599,6 @@ const bonusStat = (
       return textOf(
         `${resourceDrainChance(amount)},${roundStat(RESOURCE_DRAINS[key](level))}`,
       );
-    case "energybon":
-      return amountOf(amount * (10 + level / 15));
     default:
       return isUpgradeBonusKey(key)
         ? amountOf(bonusValue(key, amount, context))

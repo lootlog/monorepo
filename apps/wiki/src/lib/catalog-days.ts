@@ -1,6 +1,6 @@
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 
-const longDay = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
+export const longDay = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
   dateStyle: "long",
   timeZone: "UTC",
 });

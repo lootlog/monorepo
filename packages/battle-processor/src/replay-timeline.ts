@@ -42,8 +42,7 @@ export type ReplayLegendaryKind =
   | "facade"
   | "puncture"
   | "retaliation"
-  | "frenzy"
-  | "unknown";
+  | "frenzy";
 
 export type ReplayStatusTag = "stun" | "freeze" | "poison" | "wound" | "burn";
 
@@ -68,8 +67,6 @@ export type ReplayParticipant = {
   readonly isUser: boolean;
   readonly isRanged: boolean;
   readonly totalDamageDealt: number;
-  readonly totalHealing: number;
-  readonly kills: number;
 };
 
 type ReplayEventBase = {
@@ -95,14 +92,6 @@ export type ReplayAttackEvent = ReplayEventBase & {
   readonly isParry: boolean;
   readonly isArrowBlock: boolean;
   readonly isPierce: boolean;
-  readonly isCounter: boolean;
-  readonly isDeepWound: boolean;
-  readonly isStun: boolean;
-  readonly isFreeze: boolean;
-  readonly absorbed: number;
-  readonly blocked: number;
-  readonly spellName: string | null;
-  readonly hpDropPct: number;
   readonly isRanged: boolean;
 };
 
@@ -120,7 +109,6 @@ type ReplayHealEvent = ReplayEventBase & {
   readonly targetId: string;
   readonly amount: number;
   readonly isPassive: boolean;
-  readonly isLastHeal: boolean;
 };
 
 type ReplayShieldEvent = ReplayEventBase & {
@@ -128,7 +116,6 @@ type ReplayShieldEvent = ReplayEventBase & {
   readonly actorId: string | null;
   readonly targetId: string;
   readonly amount: number;
-  readonly isMagic: boolean;
 };
 
 type ReplayDotEvent = ReplayEventBase & {
@@ -158,7 +145,6 @@ type ReplayFleeEvent = ReplayEventBase & {
 export type ReplayVictoryEvent = ReplayEventBase & {
   readonly kind: "victory";
   readonly winningTeam: number | null;
-  readonly winnerName: string | null;
   readonly outcome: ReplayOutcomeKind;
   readonly mvpId: string | null;
   readonly mvpDamage: number;
@@ -198,9 +184,6 @@ export type ReplayTimeline = {
   readonly world: string;
   readonly battleType: string;
   readonly outcome: ReplayOutcomeKind;
-  readonly winnerName: string | null;
-  readonly mvpId: string | null;
-  readonly mvpDamage: number;
 };
 
 export type ReplayBattleInput = {
@@ -209,7 +192,6 @@ export type ReplayBattleInput = {
   readonly moves: readonly ParsedMove[];
   readonly world?: string | undefined;
   readonly battleType?: string | undefined;
-  readonly matchmaking?: boolean | undefined;
   readonly winner?: string | undefined;
   readonly winningTeam?: number | undefined;
   readonly hasFlee?: boolean | undefined;
@@ -230,7 +212,6 @@ export type ReplayStateAtTime = {
   readonly recentEvents: readonly ReplayEvent[];
   readonly victoryEvent: ReplayVictoryEvent | null;
   readonly victoryProgress: number;
-  readonly highlightIntensity: number;
 };
 
 const TRAILING_DAMAGE_DELAY_MS = 320;
@@ -300,11 +281,7 @@ const buildParticipants = (
   input: ReplayBattleInput,
   state: SimulationState,
 ) => {
-  const userWarrior = input.warriors.find(
-    (warrior) => warrior.originalId === input.characterId,
-  );
-
-  const leftTeamNumber = userWarrior?.team === 2 ? 2 : 1;
+  const { leftTeamNumber } = state;
   const leftWarriors: ReplayWarriorInput[] = [];
   const rightWarriors: ReplayWarriorInput[] = [];
 
@@ -335,12 +312,6 @@ const buildParticipants = (
       isRanged: RANGED_PROFESSIONS.has(warrior.prof.toLowerCase()),
       totalDamageDealt:
         warrior.damageDealt ?? state.damageById.get(warrior.originalId) ?? 0,
-      totalHealing:
-        warrior.passiveHealing !== undefined ||
-        warrior.activeHealing !== undefined
-          ? (warrior.passiveHealing ?? 0) + (warrior.activeHealing ?? 0)
-          : (state.healingById.get(warrior.originalId) ?? 0),
-      kills: state.killsById.get(warrior.originalId) ?? 0,
     }));
 
   return {
@@ -348,7 +319,6 @@ const buildParticipants = (
       ...mapTeam(leftWarriors, "left"),
       ...mapTeam(rightWarriors, "right"),
     ],
-    leftTeamNumber,
     leftCount: leftWarriors.length,
     rightCount: rightWarriors.length,
   };
@@ -482,8 +452,6 @@ export const buildReplayTimeline = (
 
   const outcome = resolveOutcome(input, leftTeamNumber);
 
-  const winnerName = input.winner && input.winner !== "?" ? input.winner : null;
-
   const totalDurationMs = actionDurationMs + VICTORY_SCREEN_DURATION_MS;
 
   events.push({
@@ -495,7 +463,6 @@ export const buildReplayTimeline = (
     isHighlight: true,
     timeScale: 1,
     winningTeam: input.winningTeam ?? null,
-    winnerName,
     outcome,
     mvpId: mvpParticipant?.id ?? null,
     mvpDamage: mvpParticipant?.totalDamageDealt ?? 0,
@@ -513,9 +480,6 @@ export const buildReplayTimeline = (
     world: input.world ?? "",
     battleType: input.battleType ?? `${leftCount}v${rightCount}`,
     outcome,
-    winnerName,
-    mvpId: mvpParticipant?.id ?? null,
-    mvpDamage: mvpParticipant?.totalDamageDealt ?? 0,
   };
 };
 
@@ -635,7 +599,6 @@ export const getReplayStateAtTime = (
   const activeEvents: ReplayEvent[] = [];
   const recentEvents: ReplayEvent[] = [];
   let victoryEvent: ReplayVictoryEvent | null = null;
-  let highlightIntensity = 0;
 
   for (const event of timeline.events) {
     if (event.kind === "victory") {
@@ -647,15 +610,6 @@ export const getReplayStateAtTime = (
 
     if (timeMs <= event.tEnd) {
       activeEvents.push(event);
-
-      if (event.isHighlight) {
-        const duration = Math.max(1, event.tEnd - event.tStart);
-        const progress = clamp01((timeMs - event.tStart) / duration);
-        highlightIntensity = Math.max(
-          highlightIntensity,
-          Math.sin(progress * Math.PI),
-        );
-      }
     }
 
     if (timeMs <= event.tStart + RECENT_EVENT_WINDOW_MS) {
@@ -690,6 +644,5 @@ export const getReplayStateAtTime = (
     recentEvents,
     victoryEvent,
     victoryProgress,
-    highlightIntensity,
   };
 };

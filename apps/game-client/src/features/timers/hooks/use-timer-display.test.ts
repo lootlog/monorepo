@@ -1,41 +1,10 @@
-import { normalizeTimerResponse, type Timer } from "@/api/timers.api";
+import { createTimerFixture } from "@/test/timer-fixtures";
+import { normalizeTimerResponse } from "@/api/timers.api";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { NpcType } from "@/api/npcs.api";
-import {
-  fixtureValue,
-  nestedFixtureValue,
-  optionalFixtureValue,
-} from "@/test-utils/fixture-value";
 import { useTimersStore } from "@/store/timers.store";
 import { useTimerDisplay } from "./use-timer-display";
-
-const createTimer = (overrides?: Partial<Timer>): Timer => ({
-  guildId: "guild-1",
-  timerKey: "timer-1",
-  world: "luvia",
-  npcId: 10,
-  minSpawnTime: "2026-04-22T10:00:00.000Z",
-  maxSpawnTime: "2026-04-22T10:05:00.000Z",
-  updatedAt: "2026-04-22T09:59:00.000Z",
-  wasReset: fixtureValue(overrides, "wasReset", false),
-  npc: {
-    id: nestedFixtureValue(overrides, "npc", "id", 10),
-    name: nestedFixtureValue(overrides, "npc", "name", "Tanroth"),
-    lvl: nestedFixtureValue(overrides, "npc", "lvl", 120),
-    prof: nestedFixtureValue(overrides, "npc", "prof", "W"),
-    icon: nestedFixtureValue(overrides, "npc", "icon", "icon.gif"),
-    wt: nestedFixtureValue(overrides, "npc", "wt", 10),
-    type: nestedFixtureValue(overrides, "npc", "type", NpcType.HERO),
-    margonemType: nestedFixtureValue(overrides, "npc", "margonemType", 4),
-    location: nestedFixtureValue(overrides, "npc", "location", "Ruins"),
-  },
-  member: optionalFixtureValue(overrides, "member"),
-  members: optionalFixtureValue(overrides, "members"),
-  isCustomTime: fixtureValue(overrides, "isCustomTime", false),
-  isPending: fixtureValue(overrides, "isPending", false),
-  ...overrides,
-});
 
 describe("useTimerDisplay", () => {
   beforeEach(() => {
@@ -78,7 +47,7 @@ describe("useTimerDisplay", () => {
 
   it("builds display data for a regular timer with a custom color", () => {
     const { result } = renderHook(() =>
-      useTimerDisplay(createTimer({ wasReset: true })),
+      useTimerDisplay(createTimerFixture({ wasReset: true })),
     );
 
     expect(result.current).toMatchObject({
@@ -95,9 +64,9 @@ describe("useTimerDisplay", () => {
   it("shows manual and NPC type indicators for manual typed timers", () => {
     const { result } = renderHook(() =>
       useTimerDisplay(
-        createTimer({
+        createTimerFixture({
           npc: {
-            ...createTimer().npc,
+            ...createTimerFixture().npc,
             type: NpcType.ELITE2,
             margonemType: 999,
           },
@@ -112,10 +81,10 @@ describe("useTimerDisplay", () => {
     const { result } = renderHook(() =>
       useTimerDisplay(
         normalizeTimerResponse({
-          ...createTimer(),
+          ...createTimerFixture(),
           member: undefined,
           npc: {
-            ...createTimer().npc,
+            ...createTimerFixture().npc,
             templateId: null,
             type: NpcType.NPC,
             margonemType: "999",
@@ -132,9 +101,9 @@ describe("useTimerDisplay", () => {
   it("keeps regular typed timer indicators unchanged", () => {
     const { result } = renderHook(() =>
       useTimerDisplay(
-        createTimer({
+        createTimerFixture({
           npc: {
-            ...createTimer().npc,
+            ...createTimerFixture().npc,
             type: NpcType.ELITE2,
           },
         }),
@@ -147,9 +116,9 @@ describe("useTimerDisplay", () => {
   it("resolves pending state and overridden colors without clock data", () => {
     const { result } = renderHook(() =>
       useTimerDisplay(
-        createTimer({
+        createTimerFixture({
           npc: {
-            ...createTimer().npc,
+            ...createTimerFixture().npc,
             name: "Mushita",
           },
           isPending: true,
@@ -171,7 +140,7 @@ describe("useTimerDisplay", () => {
     renderHook(() => {
       renderCount += 1;
 
-      return useTimerDisplay(createTimer());
+      return useTimerDisplay(createTimerFixture());
     });
 
     act(() => {
@@ -186,7 +155,7 @@ describe("useTimerDisplay", () => {
       overriddenDefaultColors: {},
     });
     const colors = useTimersStore.getState().timersColors;
-    const { result } = renderHook(() => useTimerDisplay(createTimer()));
+    const { result } = renderHook(() => useTimerDisplay(createTimerFixture()));
     expect(result.current.paint).toEqual({
       accent: "#9ca3af66",
       fill: "#9ca3af00",
@@ -219,7 +188,7 @@ describe("useTimerDisplay", () => {
         red: { borderColor: "#123456", backgroundColor: "#abcdef33" },
       },
     });
-    const { result } = renderHook(() => useTimerDisplay(createTimer()));
+    const { result } = renderHook(() => useTimerDisplay(createTimerFixture()));
     act(() =>
       useTimersStore.getState().setDisplayConfig({
         ...useTimersStore.getState().displayConfig,
@@ -238,7 +207,7 @@ describe("useTimerDisplay", () => {
   });
   it("preserves custom fills and names across appearance changes", () => {
     const customColors = useTimersStore.getState().customColors;
-    const { result } = renderHook(() => useTimerDisplay(createTimer()));
+    const { result } = renderHook(() => useTimerDisplay(createTimerFixture()));
 
     act(() =>
       useTimersStore.getState().setDisplayConfig({

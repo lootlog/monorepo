@@ -1,13 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getGetBingoBoardQueryOptions } from "@lootlog/client/main";
+import { loadBingoBoard } from "@/features/guild/bingo/load-bingo-board";
 import { BingoEditPage } from "@/features/guild/bingo/bingo-edit-page";
 import { getBingoBoardName } from "@/features/guild/bingo/bingo-route-navigation";
 import { ROUTES } from "@/config/routes";
-import {
-  rethrowNotFoundOrError,
-  withRouteLoaderCancellation,
-} from "@/lib/router/route-errors";
-import { ensureRouteQueryData } from "@/lib/router/route-prefetch";
 
 function BingoEditRoute() {
   const { boardId } = Route.useParams();
@@ -38,20 +33,5 @@ export const Route = createFileRoute(
     },
   },
   component: BingoEditRoute,
-  loader: ({ abortController, context, params }) =>
-    withRouteLoaderCancellation(abortController, async () => {
-      try {
-        const { board } = await ensureRouteQueryData(
-          context.queryClient,
-          getGetBingoBoardQueryOptions({
-            guildId: params.guildId,
-            boardId: params.boardId,
-          }),
-        );
-
-        return { board };
-      } catch (error) {
-        rethrowNotFoundOrError(error);
-      }
-    }),
+  loader: loadBingoBoard,
 });

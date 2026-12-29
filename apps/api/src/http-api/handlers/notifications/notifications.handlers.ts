@@ -1,12 +1,9 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
+import { statusCodeResponse } from "#src/shared/http/handler-response";
 import {
-  optionalPathString,
-  statusCodeResponse,
-} from "#src/shared/http/handler-response";
-import {
-  AccessRequirement,
   type AccessPolicy,
+  AccessRequirement,
 } from "@lootlog/domain/access-policy";
 import type { Capability as PermissionValue } from "@lootlog/schema/permissions";
 import { Context, Effect, Schema } from "effect";
@@ -181,22 +178,14 @@ export const NotificationsHandlers = HttpApiBuilder.group(
 
     const guild = <A>(
       endpoint: NotificationEndpointIdentifier,
-      guildId: string | undefined,
+      guildId: string,
       run: (caller: NotificationGuildCaller) => Effect.Effect<A, unknown>,
     ) => {
-      const caller =
-        guildId !== undefined
-          ? authorization.requireGuild({
-              guildId,
-              capabilities: AccessRequirement.ADMINISTER,
-              mode: "any",
-            })
-          : Effect.fail(
-              new NotificationsAccessDenied({
-                status: 403,
-                code: "ORGANIZATION_SCOPE_REQUIRED",
-              }),
-            );
+      const caller = authorization.requireGuild({
+        guildId,
+        capabilities: AccessRequirement.ADMINISTER,
+        mode: "any",
+      });
 
       return toHttpResponse(
         Effect.flatMap(caller, (authorized) =>
@@ -207,24 +196,21 @@ export const NotificationsHandlers = HttpApiBuilder.group(
 
     return handlers.handleAll({
       getGuildTargets: ({ params }) =>
-        guild(
-          "getGuildTargets",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.guildTargets
-              .list(currentGuild.id)
-              .pipe(
-                Effect.map((targets) =>
-                  targets.map((target) =>
-                    encodeUnknownResponse(NotificationTargetResponse, target),
-                  ),
+        guild("getGuildTargets", params.guildId, ({ guild: currentGuild }) =>
+          services.guildTargets
+            .list(currentGuild.id)
+            .pipe(
+              Effect.map((targets) =>
+                targets.map((target) =>
+                  encodeUnknownResponse(NotificationTargetResponse, target),
                 ),
               ),
+            ),
         ),
       getAvailableGuildTargets: ({ params }) =>
         guild(
           "getAvailableGuildTargets",
-          optionalPathString(params.guildId),
+          params.guildId,
           ({ guild: currentGuild }) =>
             services.guildTargets
               .available(currentGuild.id)
@@ -238,95 +224,71 @@ export const NotificationsHandlers = HttpApiBuilder.group(
               ),
         ),
       createGuildTarget: ({ params, payload }) =>
-        guild(
-          "createGuildTarget",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.guildTargets
-              .create(currentGuild.id, payload)
-              .pipe(
-                Effect.map((target) =>
-                  encodeUnknownResponse(NotificationTargetResponse, target),
-                ),
-              ),
-        ),
-      updateGuildTarget: ({ params, payload }) =>
-        guild(
-          "updateGuildTarget",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            Effect.flatMap(
-              integerParameter(params.targetId, "targetId"),
-              (id) =>
-                services.guildTargets.update(currentGuild.id, id, payload),
-            ).pipe(
+        guild("createGuildTarget", params.guildId, ({ guild: currentGuild }) =>
+          services.guildTargets
+            .create(currentGuild.id, payload)
+            .pipe(
               Effect.map((target) =>
                 encodeUnknownResponse(NotificationTargetResponse, target),
               ),
             ),
         ),
-      deleteGuildTarget: ({ params }) =>
-        guild(
-          "deleteGuildTarget",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            Effect.flatMap(
-              integerParameter(params.targetId, "targetId"),
-              (id) => services.guildTargets.remove(currentGuild.id, id),
+      updateGuildTarget: ({ params, payload }) =>
+        guild("updateGuildTarget", params.guildId, ({ guild: currentGuild }) =>
+          Effect.flatMap(integerParameter(params.targetId, "targetId"), (id) =>
+            services.guildTargets.update(currentGuild.id, id, payload),
+          ).pipe(
+            Effect.map((target) =>
+              encodeUnknownResponse(NotificationTargetResponse, target),
             ),
+          ),
+        ),
+      deleteGuildTarget: ({ params }) =>
+        guild("deleteGuildTarget", params.guildId, ({ guild: currentGuild }) =>
+          Effect.flatMap(integerParameter(params.targetId, "targetId"), (id) =>
+            services.guildTargets.remove(currentGuild.id, id),
+          ),
         ),
       getGuildRules: ({ params }) =>
-        guild(
-          "getGuildRules",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.rules
-              .listGuild(currentGuild.id)
-              .pipe(
-                Effect.map((value) =>
-                  encodeUnknownResponse(GuildNotificationRulesResponse, value),
-                ),
+        guild("getGuildRules", params.guildId, ({ guild: currentGuild }) =>
+          services.rules
+            .listGuild(currentGuild.id)
+            .pipe(
+              Effect.map((value) =>
+                encodeUnknownResponse(GuildNotificationRulesResponse, value),
               ),
+            ),
         ),
       createGuildRule: ({ params, payload }) =>
-        guild(
-          "createGuildRule",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.rules
-              .createGuild(currentGuild.id, payload)
-              .pipe(
-                Effect.map((rule) =>
-                  encodeUnknownResponse(NotificationRuleResponse, rule),
-                ),
-              ),
-        ),
-      updateGuildRule: ({ params, payload }) =>
-        guild(
-          "updateGuildRule",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
-              services.rules.updateGuild(currentGuild.id, id, payload),
-            ).pipe(
+        guild("createGuildRule", params.guildId, ({ guild: currentGuild }) =>
+          services.rules
+            .createGuild(currentGuild.id, payload)
+            .pipe(
               Effect.map((rule) =>
                 encodeUnknownResponse(NotificationRuleResponse, rule),
               ),
             ),
         ),
-      deleteGuildRule: ({ params }) =>
-        guild(
-          "deleteGuildRule",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
-              services.rules.deleteGuild(currentGuild.id, id),
+      updateGuildRule: ({ params, payload }) =>
+        guild("updateGuildRule", params.guildId, ({ guild: currentGuild }) =>
+          Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
+            services.rules.updateGuild(currentGuild.id, id, payload),
+          ).pipe(
+            Effect.map((rule) =>
+              encodeUnknownResponse(NotificationRuleResponse, rule),
             ),
+          ),
+        ),
+      deleteGuildRule: ({ params }) =>
+        guild("deleteGuildRule", params.guildId, ({ guild: currentGuild }) =>
+          Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
+            services.rules.deleteGuild(currentGuild.id, id),
+          ),
         ),
       rebuildGuildRuleJobs: ({ params }) =>
         guild(
           "rebuildGuildRuleJobs",
-          optionalPathString(params.guildId),
+          params.guildId,
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
               services.rules.rebuildGuildJobs(currentGuild.id, id),
@@ -335,31 +297,25 @@ export const NotificationsHandlers = HttpApiBuilder.group(
       triggerGuildRuleTest: ({ params }) =>
         guild(
           "triggerGuildRuleTest",
-          optionalPathString(params.guildId),
+          params.guildId,
           ({ guild: currentGuild }) =>
             Effect.flatMap(integerParameter(params.ruleId, "ruleId"), (id) =>
               services.rules.testGuild(currentGuild.id, id),
             ),
         ),
       getGuildJobs: ({ params }) =>
-        guild(
-          "getGuildJobs",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.jobOperations
-              .listGuild(currentGuild.id)
-              .pipe(
-                Effect.map((jobs) =>
-                  encodeUnknownResponse(NotificationJobsResponse, jobs),
-                ),
+        guild("getGuildJobs", params.guildId, ({ guild: currentGuild }) =>
+          services.jobOperations
+            .listGuild(currentGuild.id)
+            .pipe(
+              Effect.map((jobs) =>
+                encodeUnknownResponse(NotificationJobsResponse, jobs),
               ),
+            ),
         ),
       cancelGuildJob: ({ params }) =>
-        guild(
-          "cancelGuildJob",
-          optionalPathString(params.guildId),
-          ({ guild: currentGuild }) =>
-            services.jobOperations.cancelGuild(currentGuild.id, params.jobId),
+        guild("cancelGuildJob", params.guildId, ({ guild: currentGuild }) =>
+          services.jobOperations.cancelGuild(currentGuild.id, params.jobId),
         ),
       getUserTargets: () =>
         user("getUserTargets", (caller) =>

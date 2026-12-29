@@ -538,7 +538,6 @@ const defendedDamage = (
   { anyCrit, immune }: { anyCrit: boolean; immune: boolean },
 ) => {
   const { legendary } = defender.combatant;
-  const thirdTaken = third.taken;
 
   const weaponDamage =
     main.physical +
@@ -546,7 +545,7 @@ const defendedDamage = (
     main.frost +
     main.light +
     offhand.taken +
-    thirdTaken;
+    third.taken;
 
   const critred = anyCrit ? legendary.critred : 0;
   const facade = weaponDamage > 0 ? legendary.facade : 0;
@@ -559,7 +558,7 @@ const defendedDamage = (
     fire: keep(main.fire),
     frost: keep(main.frost),
     light: keep(main.light),
-    third: keep(thirdTaken),
+    third: keep(third.taken),
   };
 
   const unshieldedDealt =

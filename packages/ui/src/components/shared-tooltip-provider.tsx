@@ -42,8 +42,6 @@ type SharedTooltipContextValue = {
   ) => void;
 };
 
-type SharedTooltipController = SharedTooltipContextValue;
-
 const SHARED_TOOLTIP_OPEN_DELAY = 100;
 
 const SHARED_TOOLTIP_CLOSE_DELAY = 50;
@@ -76,7 +74,7 @@ const hasRectChanged = (previousRect: DOMRect | null, nextRect: DOMRect) => {
 function SharedTooltipRoot({
   controllerRef,
 }: {
-  controllerRef: RefObject<SharedTooltipController | null>;
+  controllerRef: RefObject<SharedTooltipContextValue | null>;
 }) {
   const [tooltipState, setTooltipState] = useState<SharedTooltipState>(
     createClosedTooltipState,
@@ -295,7 +293,7 @@ function SharedTooltipRoot({
 }
 
 export function SharedTooltipProvider({ children }: PropsWithChildren) {
-  const controllerRef = useRef<SharedTooltipController | null>(null);
+  const controllerRef = useRef<SharedTooltipContextValue | null>(null);
 
   const [contextValue] = useState<SharedTooltipContextValue>(() => ({
     hideTooltip: () => controllerRef.current?.hideTooltip(),

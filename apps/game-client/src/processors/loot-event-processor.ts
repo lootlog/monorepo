@@ -8,7 +8,6 @@ import {
   type CreateLootDtoMapPlayersSnapshotItem,
 } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
-import { NpcType } from "@/api/npcs.api";
 import { checkLootRejection } from "@/processors/rejected-loot-memory";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { useOthersStore } from "@/store/others.store";
@@ -40,12 +39,6 @@ import type {
 } from "@/lib/margonem-runtime/runtime.types";
 import { useGameStore } from "@/store/game.store";
 import { resolveDialogLootNpcLevel } from "@/utils/game/resolve-dialog-loot-npc-level";
-
-const LOOT_SOURCE_BY_EVENT_SOURCE = {
-  dialog: CreateLootDtoSource.DIALOG,
-  lootbox: CreateLootDtoSource.LOOTBOX,
-  fight: CreateLootDtoSource.FIGHT,
-} satisfies Record<NonNullable<LootEvent["source"]>, CreateLootDtoSource>;
 
 const NO_LOOTLOG_ACCEPTS_LOOT_CODE = "NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT";
 
@@ -97,7 +90,7 @@ export class LootEventProcessor {
       return;
     }
 
-    this.createLootFromBattle(event, debugContext, game);
+    this.createLootFromBattle(event, event.loot, debugContext, game);
   }
 
   handleDialogLoot(event: GameEvent, ingress?: RuntimeIngressSnapshot): void {
@@ -138,7 +131,7 @@ export class LootEventProcessor {
       ? npcContext.source
       : "fallback-lookup";
 
-    if (!npc || Object.keys(npc).length === 0) {
+    if (!npc) {
       logLootCreateDebug("skipped", {
         ...debugContext,
         eventNpcDelIds,
@@ -159,7 +152,7 @@ export class LootEventProcessor {
       return;
     }
 
-    this.createLootFromDialog(event, {
+    this.createLootFromDialog(event, event.loot, {
       debugContext,
       eventNpcDelIds,
       game,
@@ -170,13 +163,10 @@ export class LootEventProcessor {
 
   private createLootFromBattle(
     event: GameEvent,
+    loot: LootEvent,
     debugContext: LootCreateDebugContext,
     game: RuntimeGameSnapshot,
   ): void {
-    const loot = event.loot;
-
-    if (!loot?.source) return;
-
     if (!event.f) {
       logLootCreateDebug("skipped", {
         ...debugContext,
@@ -222,16 +212,12 @@ export class LootEventProcessor {
     const payload = {
       world: game.world,
       gameVersion,
-      source: LOOT_SOURCE_BY_EVENT_SOURCE[loot.source],
+      source: CreateLootDtoSource.FIGHT,
       location: map.name,
       npcs,
       loots,
       players: party,
-      ...this.captureMapPlayers(
-        LOOT_SOURCE_BY_EVENT_SOURCE[loot.source],
-        loots,
-        game,
-      ),
+      ...this.captureMapPlayers(CreateLootDtoSource.FIGHT, loots, game),
       accountId: hero.accountId,
       characterId: hero.characterId,
     };
@@ -314,7 +300,7 @@ export class LootEventProcessor {
     const guildIds = catchingGuildIds.toSorted();
 
     const result = checkLootRejection(guildIds, () => {
-      const npcTypes = new Set(npcs.map((npc) => getNpcType(NpcType, npc)));
+      const npcTypes = new Set(npcs.map((npc) => getNpcType(npc)));
 
       return {
         accountId: game.hero.accountId,
@@ -388,6 +374,7 @@ export class LootEventProcessor {
 
   private createLootFromDialog(
     event: GameEvent,
+    loot: LootEvent,
     {
       debugContext,
       eventNpcDelIds,
@@ -402,10 +389,6 @@ export class LootEventProcessor {
       resolutionSource: DialogNpcContextSource;
     },
   ): void {
-    const loot = event.loot;
-
-    if (!loot?.source) return;
-
     const loots = getLoot(event.item, loot);
 
     if (!loots.length) {
@@ -482,7 +465,7 @@ export class LootEventProcessor {
     const payload = {
       world: game.world,
       gameVersion,
-      source: LOOT_SOURCE_BY_EVENT_SOURCE[loot.source],
+      source: CreateLootDtoSource.DIALOG,
       location: mapName,
       loots,
       npcs,

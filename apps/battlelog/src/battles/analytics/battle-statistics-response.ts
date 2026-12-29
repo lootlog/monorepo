@@ -1,7 +1,5 @@
-import {
-  DateTimeString,
-  type DeepMutable,
-} from "#src/battles/battle-response-types";
+import { DateTimeString } from "@lootlog/schema/http-scalars";
+import type { DeepMutable } from "#src/battles/battle-response-types";
 import { Schema } from "effect";
 
 const ProfessionWinRateResponseSchema = Schema.Struct({

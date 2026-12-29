@@ -1,14 +1,6 @@
 import { reconnectingBunRedisLayer } from "@lootlog/database/bun-redis";
-import { reveal } from "#src/config/env";
 import type { SecondaryStorage } from "better-auth";
-import {
-  Context,
-  Effect,
-  FiberSet,
-  Layer,
-  Schema,
-  type Redacted,
-} from "effect";
+import { Context, Effect, FiberSet, Layer, Schema, Redacted } from "effect";
 import { Redis } from "effect/persistence";
 import { createFailOpenSecondaryStorage } from "./secondary-storage-fail-open.js";
 import type { RefreshCoordination } from "#src/auth/provider/discord-token-refresh";
@@ -23,7 +15,7 @@ const decodeStoredValue = Schema.decodeUnknownSync(
 
 export const createAuthRedisConnection = (url: Redacted.Redacted<string>) =>
   reconnectingBunRedisLayer({
-    url: reveal(url),
+    url: Redacted.value(url),
     connectionTimeout: 1_000,
     enableOfflineQueue: true,
     maxRetries: 1,

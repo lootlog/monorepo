@@ -708,10 +708,9 @@ export function drawMagicCircle(
   cy: number,
   rx: number,
   ry: number,
-  alpha: number,
 ): void {
   const [light, mid] = b.tones;
-  pixelEllipse(b.lit(), cx, cy, rx, ry, light, alpha, 0, 1);
+  pixelEllipse(b.lit(), cx, cy, rx, ry, light, 1, 0, 1);
   pixelEllipse(
     b.lit(),
     cx,
@@ -719,7 +718,7 @@ export function drawMagicCircle(
     Math.round(rx * 0.78),
     Math.round(ry * 0.78),
     mid,
-    alpha * 0.8,
+    0.8,
     0,
     1,
   );
@@ -735,6 +734,6 @@ export function drawMagicCircle(
 
   for (const [i, [x0, y0]] of points.entries()) {
     const [x1, y1] = points[(i + 2) % 5] ?? [x0, y0];
-    pixelLine(b.lit(), x0, y0, x1, y1, mid, alpha * 0.8, alpha * 0.8);
+    pixelLine(b.lit(), x0, y0, x1, y1, mid, 0.8, 0.8);
   }
 }

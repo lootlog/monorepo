@@ -254,7 +254,5 @@ describe("ChatAppearanceSettingsForm", () => {
         }),
       );
     });
-    expect(screen.queryByText("Nazwa lokacji NPC")).not.toBeInTheDocument();
-    expect(screen.queryByText("Koordynaty NPC")).not.toBeInTheDocument();
   });
 });

@@ -28,7 +28,6 @@ export type MemberDiscordSyncSource = {
 export type MemberDiscordSyncPresentation = {
   copyKey: MemberDiscordSyncCopyKey;
   tone: MemberDiscordSyncTone;
-  badgeKey: "confirmed" | "queued" | "cached" | "blocked" | "issue" | "unknown";
   showListIndicator: boolean;
 };
 
@@ -65,7 +64,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: "queued",
       tone: "warning",
-      badgeKey: "queued",
       showListIndicator: true,
     };
   }
@@ -74,7 +72,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: "noHistory",
       tone: "neutral",
-      badgeKey: "unknown",
       showListIndicator: false,
     };
   }
@@ -84,7 +81,6 @@ export const getMemberDiscordSyncPresentation = (
       return {
         copyKey: "cached",
         tone: "warning",
-        badgeKey: "cached",
         showListIndicator: true,
       };
     }
@@ -92,7 +88,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: "success",
       tone: "success",
-      badgeKey: "confirmed",
       showListIndicator: false,
     };
   }
@@ -103,7 +98,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: blockingCopyKey,
       tone: blockingCopyKey === "manuallyDeactivated" ? "neutral" : "danger",
-      badgeKey: "blocked",
       showListIndicator: true,
     };
   }
@@ -114,7 +108,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: transientCopyKey,
       tone: "warning",
-      badgeKey: "issue",
       showListIndicator: true,
     };
   }
@@ -123,7 +116,6 @@ export const getMemberDiscordSyncPresentation = (
     return {
       copyKey: "discordHttp",
       tone: "warning",
-      badgeKey: "issue",
       showListIndicator: true,
     };
   }
@@ -131,7 +123,6 @@ export const getMemberDiscordSyncPresentation = (
   return {
     copyKey: "unknownStatus",
     tone: "warning",
-    badgeKey: member.active ? "issue" : "unknown",
     showListIndicator: true,
   };
 };

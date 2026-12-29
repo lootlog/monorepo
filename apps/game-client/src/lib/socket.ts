@@ -244,16 +244,8 @@ export class AppSocket {
       this.unsubscribeState();
       this.connectionStateListeners.clear();
       this.realtime.setReconnectHandler(null);
-      this.removeAllListeners();
+      this.listeners.clear();
     }
-  }
-
-  removeAllListeners(): void {
-    this.listeners.clear();
-  }
-
-  hasListeners(event: AppSocketEvent): boolean {
-    return this.listeners.has(event);
   }
 
   on<Event extends AppSocketEvent>(

@@ -1,10 +1,11 @@
+import { groupByToMap } from "@/lib/group-by-to-map";
 import { Option, Schema } from "effect";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import { useGlobalStore } from "@/store/global.store";
 import { airTagReceiveController } from "@/features/air-tags/air-tag-receive-controller";
 import { getAirTagMemberSources } from "@/features/air-tags/air-tag-unseen-enemies";
 import type { Emitter } from "./emitter";
-import { groupTimersByGuild, mapGuilds, mapTimers } from "./mappers";
+import { mapGuilds, mapTimers } from "./mappers";
 import { queryKeys } from "@/lib/query-keys";
 import type { ApiEventMap, ApiEventName } from "@lootlog/game-client-api";
 import type { PublicOnlinePlayersController } from "./online-players-controller";
@@ -96,7 +97,7 @@ export function setupSubscriptions(
       lastTimersJson.set(world, worldCache);
     }
 
-    const grouped = groupTimersByGuild(mapped);
+    const grouped = groupByToMap(mapped, (timer) => timer.guildId);
 
     for (const [guildId, timers] of grouped) {
       const json = JSON.stringify(timers);

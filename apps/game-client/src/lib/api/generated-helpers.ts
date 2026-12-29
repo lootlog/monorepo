@@ -1,4 +1,4 @@
-import { isPlainObject } from "es-toolkit";
+import { isPlainObject, keyBy } from "es-toolkit";
 import { useGameStore } from "@/store/game.store";
 import type {
   CreatePartyGatheringDtoCharacter,
@@ -94,13 +94,7 @@ export const mapGuildMembersByUserId = (
 
   if (cachedMembersByUserId) return cachedMembersByUserId;
 
-  const membersByUserId = members.reduce<
-    Record<string, MemberSummaryResponseDto>
-  >((result, member) => {
-    result[member.userId] = member;
-
-    return result;
-  }, {});
+  const membersByUserId = keyBy(members, ({ userId }) => userId);
 
   guildMembersByUserIdCache.set(members, membersByUserId);
 

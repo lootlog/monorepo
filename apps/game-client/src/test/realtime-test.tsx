@@ -1,12 +1,12 @@
 import { stubMargonemAccountFetch } from "@/test/margonem-account-fetch";
-import { act } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
 import {
   createSettingsDocuments,
   readSeededSettingsDocuments,
 } from "./settings-documents-fixtures";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { onTestFinished, vi } from "vitest";
+import { onTestFinished, vi, expect } from "vitest";
 import { RealtimeClient } from "@lootlog/client/realtime";
 import type { AccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
@@ -22,6 +22,40 @@ import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
 import { useNotificationsStore } from "@/store/notifications.store";
+
+export const acceptAppJoin = async (wire: RealtimeWire) => {
+  await waitFor(() =>
+    expect(
+      wire.frames.some(
+        (frame) => "type" in frame && frame.type === "session.join",
+      ),
+    ).toBe(true),
+  );
+
+  const join = wire.frames.findLast(
+    (frame) => "type" in frame && frame.type === "session.join",
+  );
+
+  if (!join || !("requestId" in join) || !join.requestId)
+    throw new Error("Expected the initialized character's join request");
+  const requestId = join.requestId;
+  await act(() =>
+    wire.receive({
+      v: 1,
+      requestId,
+      status: "success",
+      data: {
+        connectionId: "test",
+        organizationIds: ["guild-1"],
+        subscriptionScopes: [],
+        accessPolicy: ownerAccessPolicy(["guild-1"]),
+      },
+    }),
+  );
+  await waitFor(() =>
+    expect(useGlobalStore.getState().socketState.joined).toBe(true),
+  );
+};
 
 export const createRealtimeTest = () => {
   disposeSocket();

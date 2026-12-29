@@ -1,3 +1,4 @@
+import { getMinimapSquares } from "@/lib/margonem-runtime/adapters/minimap-player-runtime-adapter";
 import type { MapPingEvent, MapPingType } from "@lootlog/schema/map-ping";
 import {
   createCharacterGlow,
@@ -414,17 +415,13 @@ export class MapPingController {
       return null;
     }
 
-    const miniMap = this.renderer.getHandheldMiniMap();
-    const margin = miniMap?.margin;
-    const normalSize = miniMap?.normalSize;
+    const squares = getMinimapSquares();
 
-    if (!margin || !normalSize) {
-      return null;
-    }
+    if (!squares) return null;
 
     return resolveHandheldMiniMapTile(canvas, clientX, clientY, {
-      margin,
-      normalSize,
+      margin: squares.margin,
+      normalSize: squares.normalSize,
       size,
     });
   }
@@ -574,21 +571,10 @@ export class MapPingController {
 
   private drawHandheldMiniMap(geometry: RuntimeMapGeometry | null) {
     const currentMapId = geometry?.id;
-    const miniMap = this.renderer.getHandheldMiniMap();
+    const squares = getMinimapSquares();
 
-    if (!miniMap) return;
-    const { context, margin, normalSize } = miniMap;
-
-    if (
-      !geometry ||
-      currentMapId === undefined ||
-      !context ||
-      !margin ||
-      !normalSize ||
-      normalSize <= 0
-    ) {
-      return;
-    }
+    if (!squares || !geometry || currentMapId === undefined) return;
+    const { context, margin, normalSize } = squares;
 
     const radius = clamp(normalSize * 1.75, 6, 14);
 

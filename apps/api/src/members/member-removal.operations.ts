@@ -1,5 +1,5 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
-import { and, eq, inArray, isNotNull, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
@@ -29,7 +29,6 @@ export const makeMemberRemoval = (
             eq(memberTable.userId, options.discordId),
             eq(memberTable.globalUserId, options.userId),
             eq(memberTable.active, true),
-            isNotNull(memberTable.globalUserId),
             options.activeDiscordGuildIds.length > 0
               ? notInArray(memberTable.guildId, [
                   ...options.activeDiscordGuildIds,

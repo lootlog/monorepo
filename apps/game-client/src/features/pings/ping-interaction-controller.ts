@@ -53,7 +53,6 @@ export type PingSubmission = {
 
 export type PingWheelSnapshot = {
   menu: PingMenu;
-  pointer: ClientPoint;
   selectedType: PingType | null;
   visualCenter: ClientPoint;
 };
@@ -66,9 +65,7 @@ type ViewportSize = {
 type TimerHandle = ReturnType<typeof globalThis.setTimeout>;
 
 type ControllerDependencies = {
-  clearTimer: (timer: TimerHandle) => void;
   getViewport: () => ViewportSize;
-  setTimer: (callback: () => void, delayMs: number) => TimerHandle;
 };
 
 type InteractionState = PingInteractionStart & {
@@ -77,9 +74,7 @@ type InteractionState = PingInteractionStart & {
 };
 
 const defaultDependencies: ControllerDependencies = {
-  clearTimer: (timer) => globalThis.clearTimeout(timer),
   getViewport: () => ({ height: window.innerHeight, width: window.innerWidth }),
-  setTimer: (callback, delayMs) => globalThis.setTimeout(callback, delayMs),
 };
 
 export const createPingPressIdentity = (
@@ -172,7 +167,7 @@ export class PingInteractionController {
       return false;
     }
 
-    const timer = this.dependencies.setTimer(
+    const timer = setTimeout(
       () => this.openWheel(input.identity, input.origin),
       PING_HOLD_DELAY_MS,
     );
@@ -210,7 +205,6 @@ export class PingInteractionController {
 
     this.setSnapshot({
       menu: state.menu,
-      pointer,
       selectedType: resolvePingSelection(state.menu, visualCenter, pointer),
       visualCenter,
     });
@@ -261,7 +255,7 @@ export class PingInteractionController {
     }
 
     if (state.timer) {
-      this.dependencies.clearTimer(state.timer);
+      clearTimeout(state.timer);
     }
 
     const visualCenter = clampPingWheelCenter(
@@ -272,7 +266,6 @@ export class PingInteractionController {
     this.state = { ...state, phase: "wheel-open", timer: null };
     this.setSnapshot({
       menu: state.menu,
-      pointer,
       selectedType: resolvePingSelection(state.menu, visualCenter, pointer),
       visualCenter,
     });
@@ -284,7 +277,7 @@ export class PingInteractionController {
     }
 
     if (this.state.timer) {
-      this.dependencies.clearTimer(this.state.timer);
+      clearTimeout(this.state.timer);
     }
 
     this.state = null;

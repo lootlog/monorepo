@@ -9,6 +9,7 @@ import { pruneByRecency } from "@/lib/prune-by-recency";
 import {
   type CharacterTooltipCatchingGuildsTarget,
   useCharacterTooltipCatchingGuildsStore,
+  type CharacterTooltipCatchingGuildsEntry,
 } from "@/store/character-tooltip-catching-guilds.store";
 
 const CATCHING_GUILDS_BATCH_SIZE = 100;
@@ -154,12 +155,7 @@ export class CharacterTooltipCatchingGuildsCoordinator {
         target.key
       ];
 
-    if (
-      currentEntry?.status === "success" &&
-      currentEntry.fetchedAt !== undefined &&
-      this.dependencies.now() - currentEntry.fetchedAt <
-        CATCHING_GUILDS_CACHE_TIME_MS
-    ) {
+    if (this.isFresh(currentEntry)) {
       return;
     }
 
@@ -172,6 +168,16 @@ export class CharacterTooltipCatchingGuildsCoordinator {
     this.queue.unshift(target);
     this.queuedRequestKeys.add(target.requestKey);
     this.processQueue(true);
+  }
+
+  private isFresh(
+    entry: CharacterTooltipCatchingGuildsEntry | undefined,
+  ): boolean {
+    return (
+      entry?.status === "success" &&
+      entry.fetchedAt !== undefined &&
+      this.dependencies.now() - entry.fetchedAt < CATCHING_GUILDS_CACHE_TIME_MS
+    );
   }
 
   private prepareTarget(target: CharacterTooltipCatchingGuildsTarget): void {
@@ -193,12 +199,7 @@ export class CharacterTooltipCatchingGuildsCoordinator {
       return;
     }
 
-    const successIsFresh =
-      entry?.status === "success" &&
-      entry.fetchedAt !== undefined &&
-      this.dependencies.now() - entry.fetchedAt < CATCHING_GUILDS_CACHE_TIME_MS;
-
-    if (successIsFresh) {
+    if (this.isFresh(entry)) {
       return;
     }
 

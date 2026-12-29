@@ -17,6 +17,14 @@ const decimalFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
 export const formatDecimal = (value: number): string =>
   decimalFormatter.format(value);
 
+const compactFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+export const formatCompactNumber = (value: number): string =>
+  compactFormatter.format(value);
+
 const shareFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
   style: "percent",
   maximumFractionDigits: 1,

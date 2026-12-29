@@ -32,8 +32,7 @@ const LOCAL_EFFECTS = { emitters: [], tipEmitters: KIT_EMITTERS };
 
 function kitAura(
   id: PersonalCharacterAuraId,
-  look: Pick<AuraPreset, "description" | "particles" | "tones" | "tip"> &
-    Partial<AuraPreset>,
+  look: Pick<AuraPreset, "particles" | "tones" | "tip"> & Partial<AuraPreset>,
 ): AuraPreset {
   const [light, mid, dark] = look.tones;
 
@@ -57,22 +56,16 @@ function kitAura(
 
 export const PERSONAL_AURAS = {
   skyborne: kitAura("skyborne", {
-    description:
-      "Mapa unosi się w chmurach: obłoki leżą pod stopami i płyną nad całą mapą, nad ekranem wędrują słońce i księżyc, a światło całej mapy przechodzi przez dobę trwającą 67 sekund. Co chwilę niebo się otwiera i na postać spada słup słońca.",
     particles: ["#ffffff", "#dfeeff", "#ffe08a"],
     tones: ["#ffffff", "#bfe0ff", "#4a7ac8"],
     tip: "clouds",
   }),
   joker: kitAura("joker", {
-    description:
-      "Mapa staje się stołem do gry: wokół postaci krążą karty, na mapie leżą i odwracają się ogromne, a nad ekranem obraca się wachlarz talii. Co chwilę pasy mapy tasują się jak karty i przez ekran przelatuje pięćdziesiąta trzecia: Joker.",
     particles: ["#f6f0e2", "#d62836", "#1c1a22"],
     tones: ["#f6f0e2", "#d62836", "#5a0c14"],
     tip: "prism-corners",
   }),
   nightowl: kitAura("nightowl", {
-    description:
-      "Na mapie zapada noc z jednym kręgiem księżycowego światła wokół postaci, a w ciemności otwierają się 22 pary oczu, które ją śledzą. Co chwilę nad mapą przelatuje sowa wielka jak ekran i sypią się pióra.",
     particles: ["#ffffff", "#d8e2ff", "#ffc83c"],
     tones: ["#eef2ff", "#aab8ff", "#2a2a6a"],
     tip: "constellation",
@@ -95,30 +88,22 @@ export const PERSONAL_AURAS = {
     ],
   }),
   sunder: kitAura("sunder", {
-    description:
-      "Przez cały ekran, przez postać, biegnie linia światła: mapa nad nią jest rozjaśniona złotem, pod nią leży w cieniu, a pod stopami obraca się yin-yang. Co chwilę trzy cięcia topora rozsuwają połowy mapy, w szczelinie widać gwiazdy, a trzecie zatrzaskuje świat.",
     particles: ["#ffffff", "#ffde8c", "#c88246"],
     tones: ["#fffbe6", "#ffde8c", "#6a4418"],
     tip: "sigils",
   }),
   fortyfour: kitAura("fortyfour", {
-    description:
-      "Przy stopach postaci siedzi kot, po całej mapie chodzą świecące ślady łap, czterdzieści cztery naraz, a w dolnych rogach ekranu siedzą koty i machają ogonami. Co chwilę ogromna łapa przeciąga pazurami przez mapę i przez ekran przebiegają czterdzieści cztery koty.",
     particles: ["#ffffff", "#ffe0a8", "#ffbe5a"],
     tones: ["#fff4dc", "#ffbe5a", "#7a4a12"],
     tip: "phoenix",
     fx: ["footprints"],
   }),
   thirteenth: kitAura("thirteenth", {
-    description:
-      "Mapa stoi w złotej godzinie, a postać jest wskazówką zegara słonecznego szerokiego na cały ekran: jej długi cień obraca się po mapie obok trzynastu kresek. Co chwilę dzwon bije trzynaście razy i przy ostatnim uderzeniu słońce gaśnie.",
     particles: ["#ffffff", "#ffe2a0", "#ffb046"],
     tones: ["#fff2d0", "#ffb046", "#8a4a10"],
     tip: "holy-corners",
   }),
   ninepins: kitAura("ninepins", {
-    description:
-      "Z góry ekranu nad całą mapą zwisają nici, wokół postaci płonie krąg dziewięciu świec ze znakiem na ziemi, a obok niej unosi się laleczka. Co chwilę nad mapą pojawia się laleczka wielka jak ekran, wbija się w nią szpilka i cała mapa podskakuje.",
     particles: ["#ffffff", "#c8a0ff", "#6ee678"],
     tones: ["#f0e6ff", "#9a5ae6", "#2a0a4a"],
     tip: "skull-corners",
@@ -139,15 +124,11 @@ export const PERSONAL_AURAS = {
     ],
   }),
   threefaces: kitAura("threefaces", {
-    description:
-      "Nad mapą wisi wielki sierp księżyca, ekran stoi w trzech pasach o różnym świetle, a po bokach postaci stoją dwie jej sylwetki i co 23 tyknięcia zamieniają się miejscami. Co chwilę pasy rozjeżdżają się jak rozbite lustro, sierp spada przez ekran jak ostrze i trzy znów stają się jednym.",
     particles: ["#ffffff", "#e2e8ff", "#aa5aff"],
     tones: ["#ffffff", "#c8d2ff", "#3a3a9a"],
     tip: "constellation",
   }),
   twineyes: kitAura("twineyes", {
-    description:
-      "Nic się od tej aury nie rozchodzi: nad mapą wiszą dwa wielkie oczy, czerwone z trzema wirującymi znakami i fioletowe z kręgami, a po dłoni postaci skaczą iskry. Co chwilę oczy otwierają się szeroko, z góry ekranu spada piorun, a postać łapie go w uniesioną dłoń, trzyma i wchłania.",
     particles: ["#ffffff", "#96c8ff", "#a488e8"],
     tones: ["#ffffff", "#96c8ff", "#3a2a8a"],
     tip: "bolt-corners",
@@ -167,8 +148,6 @@ export const PERSONAL_AURAS = {
     ],
   }),
   tulipwind: kitAura("tulipwind", {
-    description:
-      "Wokół postaci nie ma żadnej poświaty, są tylko zdarzenia: u jej stóp rosną tulipany, na skraju ekranu na tle niskiego słońca obraca się wiatrak, a nad całą mapą wiatr niesie płatki. Co chwilę skrzydła wiatraka rozpędzają się, urywają i lecą przez ekran jak jedno wielkie ostrze, obraz na mgnienie zmienia się w negatyw, a na całej mapie wschodzą tulipany.",
     particles: ["#e8323c", "#ff8a1e", "#f6f0e2", "#ff7ab0", "#ffd646"],
     tones: ["#fff6e2", "#ff8a1e", "#8a2a10"],
     tip: "blossoms",
@@ -194,8 +173,6 @@ export const PERSONAL_AURAS = {
   }),
   kyubi: kitAura("kyubi", {
     ...LOCAL_EFFECTS,
-    description:
-      "Wokół postaci tańczą lisie ogniki. Gdy spotykają się nad głową, ukazuje się maska Kyubi, a za plecami rozkłada się dziewięć ogonów.",
     particles: ["#fff4c9", "#ffac3a", "#ff354e"],
     tones: ["#ffdeb0", "#ff6335", "#8d1038"],
     tip: "kyubi",
@@ -203,8 +180,6 @@ export const PERSONAL_AURAS = {
   }),
   bladecourt: kitAura("bladecourt", {
     ...LOCAL_EFFECTS,
-    description:
-      "Sześć mieczy strzeże postaci. Kiedy pieczęć rozbłyska, miecze tworzą koronę i parami wbijają się w ziemię.",
     particles: ["#f3ffff", "#94bfff", "#bf68ff"],
     tones: ["#ddeaff", "#946aff", "#371489"],
     tip: "bladecourt",
@@ -212,8 +187,6 @@ export const PERSONAL_AURAS = {
   }),
   leviathan: kitAura("leviathan", {
     ...LOCAL_EFFECTS,
-    description:
-      "Lewiatan zatacza kręgi u Twoich stóp. W ślad za perłą wyskakuje wysoko nad głowę i nurkuje wśród spienionych fal.",
     particles: ["#fcffda", "#64ffdd", "#08bda9"],
     tones: ["#b2ffe5", "#17d6bc", "#095479"],
     tip: "leviathan",

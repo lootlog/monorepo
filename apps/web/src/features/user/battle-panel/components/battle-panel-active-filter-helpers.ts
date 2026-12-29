@@ -34,27 +34,25 @@ type BattleListChipLabelInput = {
   translate: Translate;
 };
 
-type HeadToHeadFilterState = {
-  characterId?: string;
+type SharedFilterState = {
   matchmaking?: boolean;
   maxLevel?: number;
   minLevel?: number;
-  period: Period;
   ph?: boolean;
+};
+
+type PlayerVsPlayerFilterState = SharedFilterState & {
+  period: Period;
+};
+
+type HeadToHeadFilterState = PlayerVsPlayerFilterState & {
+  characterId?: string;
   search?: string;
 };
 
-type HeadToHeadChipLabelInput = HeadToHeadFilterState & {
+type HeadToHeadChipLabelInput = Omit<HeadToHeadFilterState, "characterId"> & {
   selectedWarriorsCount: number;
   translate: Translate;
-};
-
-type PlayerVsPlayerFilterState = {
-  matchmaking?: boolean;
-  maxLevel?: number;
-  minLevel?: number;
-  period: Period;
-  ph?: boolean;
 };
 
 type PlayerVsPlayerChipLabelInput = PlayerVsPlayerFilterState & {
@@ -89,6 +87,29 @@ export const getResetPlayerVsPlayerFilters = (): PlayerVsPlayerFilterState => ({
   matchmaking: undefined,
 });
 
+const removeSharedFilter = <Filters extends SharedFilterState>(
+  filters: Filters,
+  chipId: BattlePanelActiveFilterChipId,
+): Filters => {
+  if (chipId === "ph") {
+    return { ...filters, ph: undefined };
+  }
+
+  if (chipId === "matchmaking") {
+    return { ...filters, matchmaking: undefined };
+  }
+
+  if (chipId === "level") {
+    return {
+      ...filters,
+      minLevel: BATTLE_PANEL_DEFAULT_MIN_LEVEL,
+      maxLevel: BATTLE_PANEL_DEFAULT_MAX_LEVEL,
+    };
+  }
+
+  return filters;
+};
+
 export const removeBattleListFilter = (
   filters: BattleFilters,
   chipId: BattlePanelActiveFilterChipId,
@@ -113,23 +134,7 @@ export const removeBattleListFilter = (
     return { ...filters, type: undefined };
   }
 
-  if (chipId === "ph") {
-    return { ...filters, ph: undefined };
-  }
-
-  if (chipId === "matchmaking") {
-    return { ...filters, matchmaking: undefined };
-  }
-
-  if (chipId === "level") {
-    return {
-      ...filters,
-      minLevel: BATTLE_PANEL_DEFAULT_MIN_LEVEL,
-      maxLevel: BATTLE_PANEL_DEFAULT_MAX_LEVEL,
-    };
-  }
-
-  return filters;
+  return removeSharedFilter(filters, chipId);
 };
 
 export const removeHeadToHeadFilter = (
@@ -140,31 +145,7 @@ export const removeHeadToHeadFilter = (
     return { ...filters, search: undefined };
   }
 
-  if (chipId === "character") {
-    return { ...filters, characterId: undefined };
-  }
-
-  if (chipId === "period") {
-    return { ...filters, period: "30d" };
-  }
-
-  if (chipId === "ph") {
-    return { ...filters, ph: undefined };
-  }
-
-  if (chipId === "matchmaking") {
-    return { ...filters, matchmaking: undefined };
-  }
-
-  if (chipId === "level") {
-    return {
-      ...filters,
-      minLevel: BATTLE_PANEL_DEFAULT_MIN_LEVEL,
-      maxLevel: BATTLE_PANEL_DEFAULT_MAX_LEVEL,
-    };
-  }
-
-  return filters;
+  return { ...filters, ...removePlayerVsPlayerFilter(filters, chipId) };
 };
 
 export const removePlayerVsPlayerFilter = (
@@ -175,23 +156,45 @@ export const removePlayerVsPlayerFilter = (
     return { ...filters, period: "30d" };
   }
 
-  if (chipId === "ph") {
-    return { ...filters, ph: undefined };
+  return removeSharedFilter(filters, chipId);
+};
+
+const buildSharedFilterLabels = (
+  { matchmaking, maxLevel, minLevel, ph }: SharedFilterState,
+  translate: Translate,
+): BattlePanelActiveFilterLabel[] => {
+  const chips: BattlePanelActiveFilterLabel[] = [];
+
+  if (ph) {
+    chips.push({
+      id: "ph",
+      label: translate("battlePanel.filters.chips.honorPoints"),
+    });
   }
 
-  if (chipId === "matchmaking") {
-    return { ...filters, matchmaking: undefined };
+  if (matchmaking) {
+    chips.push({
+      id: "matchmaking",
+      label: translate("battlePanel.filters.chips.matchmaking"),
+    });
   }
 
-  if (chipId === "level") {
-    return {
-      ...filters,
-      minLevel: BATTLE_PANEL_DEFAULT_MIN_LEVEL,
-      maxLevel: BATTLE_PANEL_DEFAULT_MAX_LEVEL,
-    };
+  if (isLevelRangeActive({ minLevel, maxLevel })) {
+    const normalizedRange = normalizeBattlePanelLevelRange({
+      minLevel,
+      maxLevel,
+    });
+
+    chips.push({
+      id: "level",
+      label: translate("battlePanel.filters.chips.levelRange", {
+        min: normalizedRange.minLevel,
+        max: normalizedRange.maxLevel,
+      }),
+    });
   }
 
-  return filters;
+  return chips;
 };
 
 export const buildBattleListFilterLabels = ({
@@ -251,37 +254,10 @@ export const buildBattleListFilterLabels = ({
     });
   }
 
-  if (filters.ph) {
-    chips.push({
-      id: "ph",
-      label: translate("battlePanel.filters.chips.honorPoints"),
-    });
-  }
-
-  if (filters.matchmaking) {
-    chips.push({
-      id: "matchmaking",
-      label: translate("battlePanel.filters.chips.matchmaking"),
-    });
-  }
-
-  if (isLevelRangeActive(filters)) {
-    const normalizedRange = normalizeBattlePanelLevelRange(filters);
-
-    chips.push({
-      id: "level",
-      label: translate("battlePanel.filters.chips.levelRange", {
-        min: normalizedRange.minLevel,
-        max: normalizedRange.maxLevel,
-      }),
-    });
-  }
-
-  return chips;
+  return [...chips, ...buildSharedFilterLabels(filters, translate)];
 };
 
 export const buildHeadToHeadFilterLabels = ({
-  characterId,
   matchmaking,
   maxLevel,
   minLevel,
@@ -299,13 +275,6 @@ export const buildHeadToHeadFilterLabels = ({
       label: translate("battlePanel.filters.chips.search", {
         count: selectedWarriorsCount,
       }),
-    });
-  }
-
-  if (characterId) {
-    chips.push({
-      id: "character",
-      label: translate("battlePanel.filters.chips.character", { count: 1 }),
     });
   }
 
@@ -342,34 +311,11 @@ export const buildPlayerVsPlayerFilterLabels = ({
     });
   }
 
-  if (ph) {
-    chips.push({
-      id: "ph",
-      label: translate("battlePanel.filters.chips.honorPoints"),
-    });
-  }
-
-  if (matchmaking) {
-    chips.push({
-      id: "matchmaking",
-      label: translate("battlePanel.filters.chips.matchmaking"),
-    });
-  }
-
-  if (isLevelRangeActive({ minLevel, maxLevel })) {
-    const normalizedRange = normalizeBattlePanelLevelRange({
-      minLevel,
-      maxLevel,
-    });
-
-    chips.push({
-      id: "level",
-      label: translate("battlePanel.filters.chips.levelRange", {
-        min: normalizedRange.minLevel,
-        max: normalizedRange.maxLevel,
-      }),
-    });
-  }
-
-  return chips;
+  return [
+    ...chips,
+    ...buildSharedFilterLabels(
+      { matchmaking, maxLevel, minLevel, ph },
+      translate,
+    ),
+  ];
 };

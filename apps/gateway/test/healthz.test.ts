@@ -496,12 +496,7 @@ describe("gateway HTTP boundary", () => {
 });
 
 test("server API key upgrades allow absent Origin while preserving session and attacker Origin rejection", async () => {
-  const keyAuth = makeGatewayAuth({
-    allowedWebOrigins: new Set(["https://lootlog.example"]),
-    allowedExtensionOrigins: new Set(),
-  });
-
-  const fetch = gatewayFetch({ ...application, auth: keyAuth });
+  const fetch = gatewayFetch();
 
   const headers = {
     "sec-websocket-protocol": "lootlog.realtime.json.v1",

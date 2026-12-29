@@ -1,3 +1,4 @@
+import { addDays, startOfDay } from "@/utils/date/calendar-days";
 import { scheduleRange } from "./schedule-time";
 import { DAYS } from "./constants";
 import type { NormalizedReservation } from "./normalize-reservation";
@@ -58,10 +59,8 @@ export function getReservationSegments(
   weekStart: Date,
   overscanDays = 0,
 ) {
-  const visibleStart = new Date(weekStart);
-  visibleStart.setDate(visibleStart.getDate() - overscanDays);
-  const weekEnd = new Date(weekStart);
-  weekEnd.setDate(weekEnd.getDate() + DAYS.length + overscanDays);
+  const visibleStart = addDays(weekStart, -overscanDays);
+  const weekEnd = addDays(weekStart, DAYS.length + overscanDays);
 
   const segments: ReservationSegment[] = [];
 
@@ -77,11 +76,8 @@ export function getReservationSegments(
       dayIdx < DAYS.length + overscanDays;
       dayIdx += 1
     ) {
-      const dayStart = new Date(weekStart);
-      dayStart.setDate(dayStart.getDate() + dayIdx);
-      dayStart.setHours(0, 0, 0, 0);
-      const dayEnd = new Date(dayStart);
-      dayEnd.setDate(dayEnd.getDate() + 1);
+      const dayStart = startOfDay(addDays(weekStart, dayIdx));
+      const dayEnd = addDays(dayStart, 1);
 
       if (reservation.endsAt <= dayStart || reservation.startsAt >= dayEnd) {
         continue;

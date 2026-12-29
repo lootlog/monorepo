@@ -63,14 +63,13 @@ describe("online players filter persistence", () => {
     for (const scope of otherScopes)
       store.setFilters(scope, "guild-1", hunterFilters);
 
-    const storageName = ONLINE_PLAYERS_STORAGE_KEY;
-    const saved = localStorage.getItem(storageName);
+    const saved = localStorage.getItem(ONLINE_PLAYERS_STORAGE_KEY);
     useOnlinePlayersStore.setState(
       useOnlinePlayersStore.getInitialState(),
       true,
     );
 
-    if (saved) localStorage.setItem(storageName, saved);
+    if (saved) localStorage.setItem(ONLINE_PLAYERS_STORAGE_KEY, saved);
     await useOnlinePlayersStore.persist.rehydrate();
 
     expect(

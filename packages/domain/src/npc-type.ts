@@ -1,18 +1,6 @@
+import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { minBy } from "es-toolkit";
 import { normalizeNpcIcon } from "./npc-icon.js";
-
-type NpcTypeValues<TNpcType extends string> = {
-  COMMON: TNpcType;
-  ELITE: TNpcType;
-  ELITE2: TNpcType;
-  ELITE3: TNpcType;
-  HERO: TNpcType;
-  EVENT_HERO: TNpcType;
-  COLOSSUS: TNpcType;
-  TITAN: TNpcType;
-  HERO_TRACKER: TNpcType;
-  NPC: TNpcType;
-};
 
 export const MIN_LOOT_NPC_WT = 10;
 
@@ -96,49 +84,45 @@ const EVENT_NPC_ICON_DIRECTORY = "hev/";
 const isHeroWeight = (wt: number) => wt > 79 && wt < 90;
 
 const isEventHero = (npc: NpcClassification): boolean =>
-  isHeroWeight(npc.wt) &&
-  (npc.isHeroFromEvent === true ||
-    (npc.icon !== undefined &&
-      normalizeNpcIcon(npc.icon).startsWith(EVENT_NPC_ICON_DIRECTORY)));
+  npc.isHeroFromEvent === true ||
+  (npc.icon !== undefined &&
+    normalizeNpcIcon(npc.icon).startsWith(EVENT_NPC_ICON_DIRECTORY));
 
 const HERO_TRACKER_NAME = /(?:^|\s)(?:Tropiciel Herosów|Hero Hunter)$/u;
 
 export const isHeroTrackerName = (name: string): boolean =>
   HERO_TRACKER_NAME.test(name.trim());
 
-export const getNpcType = <TNpcType extends string>(
-  npcTypes: NpcTypeValues<TNpcType>,
-  npc: NpcClassification,
-): TNpcType => {
+export const getNpcType = (npc: NpcClassification): NpcTypeEnum => {
   const { wt, prof, type, name } = npc;
 
   if (name !== undefined && isHeroTrackerName(name)) {
-    return npcTypes.HERO_TRACKER;
+    return "HERO_TRACKER";
   }
 
   if (type === 0 && wt > 29 && wt < 80) {
-    return npcTypes.ELITE3;
+    return "ELITE3";
   }
 
   if ((type === 5 || type === 0) && !prof) {
-    return npcTypes.NPC;
+    return "NPC";
   }
 
-  if (wt > 99) return npcTypes.TITAN;
+  if (wt > 99) return "TITAN";
 
-  if (wt > 89) return npcTypes.COLOSSUS;
+  if (wt > 89) return "COLOSSUS";
 
   if (isHeroWeight(wt)) {
-    return isEventHero(npc) ? npcTypes.EVENT_HERO : npcTypes.HERO;
+    return isEventHero(npc) ? "EVENT_HERO" : "HERO";
   }
 
-  if (wt > 29) return npcTypes.ELITE3;
+  if (wt > 29) return "ELITE3";
 
-  if (wt >= MIN_TIMER_NPC_WT) return npcTypes.ELITE2;
+  if (wt >= MIN_TIMER_NPC_WT) return "ELITE2";
 
-  if (wt > 9) return npcTypes.ELITE;
+  if (wt > 9) return "ELITE";
 
-  return npcTypes.COMMON;
+  return "COMMON";
 };
 
 export const npcIconDirectory = (icon: string): string => {

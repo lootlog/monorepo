@@ -3,7 +3,6 @@ import type { EventRanking } from "@/lib/api/event-types";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { getRankingMemberName } from "./get-ranking-member-name";
 
 const LINK_COLUMN_IDS = new Set(["position", "member", "kills", "time", "afk"]);
 
@@ -44,7 +43,7 @@ export const EventRankingLinkCell = ({
           {...link}
           primary
           label={t("events.ranking.openMemberStats", {
-            memberName: getRankingMemberName(ranking, t),
+            memberName: ranking.member.name,
           })}
           className="absolute inset-0 min-h-0 px-0"
         >

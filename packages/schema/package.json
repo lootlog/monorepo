@@ -36,7 +36,6 @@
     "./party-ready-room": "./src/party-ready-room.ts",
     "./permissions": "./src/permissions.ts",
     "./primitives": "./src/primitives.ts",
-    "./reservation-events": "./src/reservation-events.ts",
     "./runtime-environment": "./src/runtime-environment.ts",
     "./settings-documents": "./src/settings-documents.ts",
     "./stable-json": "./src/stable-json.ts",

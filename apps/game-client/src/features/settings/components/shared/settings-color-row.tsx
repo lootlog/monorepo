@@ -7,8 +7,6 @@ type SettingsColorRowProps = {
   meta?: ReactNode;
   borderColor: string;
   backgroundColor: string;
-  modified?: boolean;
-  modifiedLabel?: string;
   editLabel?: string;
   editTrigger?: (trigger: ReactNode) => ReactNode;
   preview?: ReactNode;
@@ -21,8 +19,6 @@ export const SettingsColorRow: FC<SettingsColorRowProps> = ({
   meta,
   borderColor,
   backgroundColor,
-  modified = false,
-  modifiedLabel,
   editLabel,
   editTrigger,
   preview,
@@ -40,12 +36,6 @@ export const SettingsColorRow: FC<SettingsColorRowProps> = ({
           </span>
         ) : null}
       </span>
-      {modified ? (
-        <span
-          className="ll:size-1.5 ll:shrink-0 ll:rounded-full ll:bg-primary"
-          title={modifiedLabel}
-        />
-      ) : null}
     </>
   );
 

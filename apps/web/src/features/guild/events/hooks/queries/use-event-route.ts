@@ -1,0 +1,31 @@
+import { useParams } from "@tanstack/react-router";
+import { useShowEvent } from "@lootlog/client/main";
+
+type EventRouteParams = {
+  guildId: string;
+  eventId: string;
+};
+
+export const useEventRoute = () => {
+  const { guildId, eventId } = useParams({ strict: false });
+
+  const routeParams: EventRouteParams = {
+    guildId: guildId ?? "",
+    eventId: eventId ?? "",
+  };
+
+  const hasEventRouteParams = Boolean(guildId && eventId);
+
+  const {
+    data: event,
+    isLoading,
+    error,
+    refetch,
+  } = useShowEvent(routeParams, {
+    query: {
+      enabled: hasEventRouteParams,
+    },
+  });
+
+  return { event, error, isLoading, refetch, routeParams };
+};

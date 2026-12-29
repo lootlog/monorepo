@@ -197,7 +197,7 @@ export const getSettingsDefaultValue = <TKey extends ServerSettingsCatalogKey>(
   key: TKey,
 ) => selectSettingsValue(undefined, key);
 
-export const selectSettingsSource = (
+const selectSettingsSource = (
   documents: SettingsDocuments | undefined,
   key: ServerSettingsCatalogKey,
 ): SettingsValueSource | undefined => {

@@ -180,11 +180,7 @@ export const makeNotificationsEvents = (options: {
               ),
             ),
           options.matching.activeMemberships(
-            watchedItems
-              .map((item) => item.notificationRule?.ownerId)
-              .filter(
-                (ownerId): ownerId is string => typeof ownerId === "string",
-              ),
+            watchedItems.map((item) => item.notificationRule.ownerId),
             event.guildIds,
           ),
         ],
@@ -204,12 +200,7 @@ export const makeNotificationsEvents = (options: {
           const process = Effect.gen(function* () {
             const rule = watchedItem.notificationRule;
 
-            if (
-              !rule ||
-              !options.matching.matchesLootRule(rule.filters, event)
-            ) {
-              return;
-            }
+            if (!options.matching.matchesLootRule(rule.filters, event)) return;
 
             const matchingGuildIds = options.matching.matchingLootGuildIds(
               rule.filters,

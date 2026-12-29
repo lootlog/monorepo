@@ -1,3 +1,4 @@
+import { reportAirTags } from "./air-tag-test";
 import { Profiler } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
@@ -69,30 +70,17 @@ it("lists enemies seen through AirTags under the native players list and starts 
   });
   render(<WhoIsHereAirTags />);
 
-  act(() => {
-    airTagReceiveController.beginSubscription("request", "aether", 7);
-    airTagReceiveController.applySubscriptionAck({
-      status: "accepted",
-      requestId: "request",
-      scopes: [
-        {
-          guildId: "guild-1",
-          world: "aether",
-          mapId: 7,
-          epochId: "epoch",
-          epochStartedAt: 1,
-          revision: 1,
-          serverTime: fixedNow.getTime(),
-          targets: [
-            target({ targetId: "hidden", nickname: "Hidden", lvl: 250 }),
-            target({ targetId: "seen", nickname: "Seen" }),
-            target({ targetId: "left", nickname: "Left", x: 3, y: 4 }),
-            target({ targetId: "neutral", nickname: "Neutral", relation: 1 }),
-          ],
-        },
+  act(() =>
+    reportAirTags(
+      [
+        target({ targetId: "hidden", nickname: "Hidden", lvl: 250 }),
+        target({ targetId: "seen", nickname: "Seen" }),
+        target({ targetId: "left", nickname: "Left", x: 3, y: 4 }),
+        target({ targetId: "neutral", nickname: "Neutral", relation: 1 }),
       ],
-    });
-  });
+      "aether",
+    ),
+  );
 
   const section = await screen.findByRole("region", {
     name: translate("settings:airTags.whoIsHereTitle"),
@@ -121,25 +109,7 @@ it("does not re-render the section while AirTag updates only move players", asyn
       <WhoIsHereAirTags />
     </Profiler>,
   );
-  act(() => {
-    airTagReceiveController.beginSubscription("request", "aether", 7);
-    airTagReceiveController.applySubscriptionAck({
-      status: "accepted",
-      requestId: "request",
-      scopes: [
-        {
-          guildId: "guild-1",
-          world: "aether",
-          mapId: 7,
-          epochId: "epoch",
-          epochStartedAt: 1,
-          revision: 1,
-          serverTime: fixedNow.getTime(),
-          targets: [enemy],
-        },
-      ],
-    });
-  });
+  act(() => reportAirTags([enemy], "aether"));
   await screen.findByRole("button", { name: /Hidden/ });
   commits.mockClear();
 
@@ -174,25 +144,12 @@ it("lists enemies only once the closed window opens", async () => {
   };
   render(<WhoIsHereAirTags />);
 
-  act(() => {
-    airTagReceiveController.beginSubscription("request", "aether", 7);
-    airTagReceiveController.applySubscriptionAck({
-      status: "accepted",
-      requestId: "request",
-      scopes: [
-        {
-          guildId: "guild-1",
-          world: "aether",
-          mapId: 7,
-          epochId: "epoch",
-          epochStartedAt: 1,
-          revision: 1,
-          serverTime: fixedNow.getTime(),
-          targets: [target({ targetId: "hidden", nickname: "Hidden" })],
-        },
-      ],
-    });
-  });
+  act(() =>
+    reportAirTags(
+      [target({ targetId: "hidden", nickname: "Hidden" })],
+      "aether",
+    ),
+  );
   await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
   expect(screen.queryByRole("button", { name: /Hidden/ })).toBeNull();
 
@@ -232,28 +189,15 @@ it("hides an online member of the Organization whom another clan's member report
   testRuntimeWindow.Engine = { whoIsHere: { isShow: () => true } };
   render(<WhoIsHereAirTags />);
 
-  act(() => {
-    airTagReceiveController.beginSubscription("request", "alpha", 7);
-    airTagReceiveController.applySubscriptionAck({
-      status: "accepted",
-      requestId: "request",
-      scopes: [
-        {
-          guildId: "guild-1",
-          world: "alpha",
-          mapId: 7,
-          epochId: "epoch",
-          epochStartedAt: 1,
-          revision: 1,
-          serverTime: fixedNow.getTime(),
-          targets: [
-            target({ targetId: "hidden", nickname: "Hidden" }),
-            target({ targetId: "10", nickname: "Hero" }),
-          ],
-        },
+  act(() =>
+    reportAirTags(
+      [
+        target({ targetId: "hidden", nickname: "Hidden" }),
+        target({ targetId: "10", nickname: "Hero" }),
       ],
-    });
-  });
+      "alpha",
+    ),
+  );
 
   expect(await screen.findByRole("button", { name: /Hidden/ })).toBeVisible();
   await waitFor(() =>
@@ -272,25 +216,12 @@ it("lists no enemies on a map without full PvP", async () => {
     '<div class="whoishere-window"><div class="player-list"></div></div>';
   render(<WhoIsHereAirTags />);
 
-  act(() => {
-    airTagReceiveController.beginSubscription("request", "aether", 7);
-    airTagReceiveController.applySubscriptionAck({
-      status: "accepted",
-      requestId: "request",
-      scopes: [
-        {
-          guildId: "guild-1",
-          world: "aether",
-          mapId: 7,
-          epochId: "epoch",
-          epochStartedAt: 1,
-          revision: 1,
-          serverTime: fixedNow.getTime(),
-          targets: [target({ targetId: "hidden", nickname: "Hidden" })],
-        },
-      ],
-    });
-  });
+  act(() =>
+    reportAirTags(
+      [target({ targetId: "hidden", nickname: "Hidden" })],
+      "aether",
+    ),
+  );
   await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
   expect(screen.queryByRole("button", { name: /Hidden/ })).toBeNull();

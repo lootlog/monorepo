@@ -115,9 +115,6 @@ export const getCurrentUserAccessibleGuilds = Effect.fn(
   return yield* decode(CurrentOrganizationsResponse, value);
 });
 
-const deleteCurrentAccountHttpResponse = () =>
-  toAccountOrganizationHttpResponse(deleteCurrentAccount());
-
 export const getUserFeed = Effect.fn("users.feed")(function* (
   query: UserFeedQuery,
 ) {
@@ -134,7 +131,9 @@ export const UsersHandlers = HttpApiBuilder.group(
       .handle("getUserFeed", ({ query }) =>
         toRecordsHttpResponse(getUserFeed(query)),
       )
-      .handle("deleteAccount", deleteCurrentAccountHttpResponse)
+      .handle("deleteAccount", () =>
+        toAccountOrganizationHttpResponse(deleteCurrentAccount()),
+      )
       .handle("getUserPreferences", () =>
         toAccountOrganizationHttpResponse(getCurrentUserPreferences()),
       )

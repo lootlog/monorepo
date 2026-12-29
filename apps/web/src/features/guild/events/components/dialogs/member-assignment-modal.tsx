@@ -38,8 +38,8 @@ interface MemberAssignmentModalProps {
     avatar?: string | null;
     userId: string;
   }[];
-  onAssign: (memberId: number) => void | Promise<void>;
-  onUnassign: (memberId: number) => void | Promise<void>;
+  onAssign: (memberId: number) => Promise<void>;
+  onUnassign: (memberId: number) => Promise<void>;
   disabled?: boolean;
   enabledAt?: number | null;
   disabledMessage?: string | null;
@@ -67,19 +67,12 @@ export const MemberAssignmentModal = ({
     memberId: number;
   } | null>(null);
 
-  const changeAssignment = async (
-    kind: "assign" | "unassign",
-    memberId: number,
-  ) => {
-    await (kind === "assign" ? onAssign(memberId) : onUnassign(memberId));
-  };
-
   const runAction = async (kind: "assign" | "unassign", memberId: number) => {
     if (pendingAction) return;
     setPendingAction({ kind, memberId });
-    await changeAssignment(kind, memberId).finally(() =>
-      setPendingAction(null),
-    );
+    await (
+      kind === "assign" ? onAssign(memberId) : onUnassign(memberId)
+    ).finally(() => setPendingAction(null));
   };
 
   const guildId = useGuildId();

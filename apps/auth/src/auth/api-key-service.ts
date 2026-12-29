@@ -64,7 +64,7 @@ const active = (key: StoredKey, now: number) =>
   key.enabled === true &&
   (key.expiresAt === null || key.expiresAt.getTime() > now);
 
-const isUserBanned = (
+export const isUserBanned = (
   user: Pick<typeof authUsers.$inferSelect, "banned" | "banExpires">,
   now: number,
 ) =>
@@ -397,8 +397,6 @@ export class ApiKeyService extends Context.Service<
           return { ...value, key: created.key };
         }),
         rename: Effect.fn("ApiKeyService.rename")(function* (userId, id, name) {
-          yield* owned(userId, id);
-
           const rows = yield* query(
             database
               .update(authApiKeys)

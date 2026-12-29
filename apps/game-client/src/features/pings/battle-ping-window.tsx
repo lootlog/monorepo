@@ -1,15 +1,15 @@
+import { useAutoHeightWindow } from "@/components/draggable-window/use-auto-height-window";
 import { cn } from "cn";
 import { SECTION_LABEL_CLASS_NAME } from "@/components/section-label";
 import { formatSeenAgo } from "@/utils/format-seen-ago";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
-import { WindowMaxHeightAction } from "@/components/draggable-window/window-max-height-action";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { isWarriorDead } from "@/hooks/game-events/helpers/battle.helpers";
 import { useNow } from "@/hooks/ui/use-now";
 import { useBattleStore } from "@/store/game-store/battle.store";
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { BattlePingHistoryRow } from "./battle-ping-history-row";
 import { battlePingStore } from "./battle-ping-store";
@@ -36,22 +36,8 @@ export const BattlePingWindow = () => {
   const heroName = useGameStore((state) => state.game?.hero.name);
   const open = useWindowsStore((state) => state["battle-pings"].open);
 
-  const defaultWindowHeight = useWindowsStore(
-    (state) => state["battle-pings"].size.height,
-  );
-
-  const storedMaxContentHeight = useWindowsStore(
-    (state) => state["battle-pings"].maxContentHeight,
-  );
-
+  const autoHeightProps = useAutoHeightWindow("battle-pings");
   const setOpen = useWindowsStore((state) => state.setOpen);
-
-  const setMaxContentHeight = useWindowsStore(
-    (state) => state.setMaxContentHeight,
-  );
-
-  const [isMaxHeightAdjustmentArmed, setIsMaxHeightAdjustmentArmed] =
-    useState(false);
 
   const visible = open && hasHistory;
   const now = useNow(1_000, visible) - performance.timeOrigin;
@@ -77,23 +63,9 @@ export const BattlePingWindow = () => {
   return (
     <DraggableWindow
       isOpen={visible}
-      id="battle-pings"
+      {...autoHeightProps}
       title={t("battle.windowTitle")}
-      actions=<WindowMaxHeightAction
-        currentMaxHeight={storedMaxContentHeight ?? defaultWindowHeight}
-        isArmed={isMaxHeightAdjustmentArmed}
-        onClick={() =>
-          setIsMaxHeightAdjustmentArmed((currentValue) => !currentValue)
-        }
-      />
       onClose={() => setOpen("battle-pings", false)}
-      heightMode="auto-up-to-max"
-      maxContentHeight={storedMaxContentHeight ?? defaultWindowHeight}
-      isMaxHeightAdjustmentArmed={isMaxHeightAdjustmentArmed}
-      onMaxHeightAdjustmentArmedChange={setIsMaxHeightAdjustmentArmed}
-      onMaxContentHeightChange={(nextMaxContentHeight) =>
-        setMaxContentHeight("battle-pings", nextMaxContentHeight)
-      }
       contentClassName="ll:-mx-1 ll:-mb-1"
       resizable
       minHeight={64}

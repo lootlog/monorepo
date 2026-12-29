@@ -68,27 +68,58 @@ afterAll(async () => {
   }
 });
 
+const seedAdministrator = async (updatedAt: Date) => {
+  const guild = createGuildFixture({ id: crypto.randomUUID() });
+  await runtime.runPromise(database.insert(guildTable).values(guild));
+
+  const [member] = await runtime.runPromise(
+    database
+      .insert(memberTable)
+      .values({
+        guildId: guild.id,
+        userId: crypto.randomUUID(),
+        globalUserId: crypto.randomUUID(),
+        name: "Restorer",
+        updatedAt,
+      })
+      .returning(),
+  );
+
+  if (!member) throw new Error("Member fixture missing");
+
+  return {
+    guild,
+    member,
+    access: {
+      guild,
+      userId: member.userId,
+      discordId: member.userId,
+      roles: [],
+      accessPolicy: createAccessPolicy({ capabilities: [Capability.ADMIN] }),
+    },
+  };
+};
+
+const recordingPorts = () => {
+  const publications: string[] = [];
+
+  return {
+    publications,
+    ports: {
+      invalidateList: () => Effect.void,
+      publish: (key: string) =>
+        Effect.sync(() => {
+          publications.push(key);
+        }),
+    },
+  };
+};
+
 it.each(["restore", "new spawn"] as const)(
   "does not overwrite a concurrent %s with the deleted timer snapshot",
   async (competingWrite) => {
     const now = new Date(fixedNow);
-    const guild = createGuildFixture({ id: crypto.randomUUID() });
-    await runtime.runPromise(database.insert(guildTable).values(guild));
-
-    const [member] = await runtime.runPromise(
-      database
-        .insert(memberTable)
-        .values({
-          guildId: guild.id,
-          userId: crypto.randomUUID(),
-          globalUserId: crypto.randomUUID(),
-          name: "Restorer",
-          updatedAt: now,
-        })
-        .returning(),
-    );
-
-    if (!member) throw new Error("Member fixture missing");
+    const { guild, member, access } = await seedAdministrator(now);
 
     const timer = {
       guildId: guild.id,
@@ -112,23 +143,7 @@ it.each(["restore", "new spawn"] as const)(
 
     await runtime.runPromise(database.insert(timerTable).values(timer));
 
-    const access = {
-      guild,
-      userId: member.userId,
-      discordId: member.userId,
-      roles: [],
-      accessPolicy: createAccessPolicy({ capabilities: [Capability.ADMIN] }),
-    };
-
-    const publications: string[] = [];
-
-    const ports = {
-      invalidateList: () => Effect.void,
-      publish: (key: string) =>
-        Effect.sync(() => {
-          publications.push(key);
-        }),
-    };
+    const { publications, ports } = recordingPorts();
 
     await runtime.runPromise(
       makeDeleteTimer(database, ports)(access, timer.timerKey, timer.world),
@@ -216,23 +231,7 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
   "serializes reset rollback against a concurrent %s",
   async (competingWrite) => {
     const now = new Date(fixedNow);
-    const guild = createGuildFixture({ id: crypto.randomUUID() });
-    await runtime.runPromise(database.insert(guildTable).values(guild));
-
-    const [member] = await runtime.runPromise(
-      database
-        .insert(memberTable)
-        .values({
-          guildId: guild.id,
-          userId: crypto.randomUUID(),
-          globalUserId: crypto.randomUUID(),
-          name: "Restorer",
-          updatedAt: now,
-        })
-        .returning(),
-    );
-
-    if (!member) throw new Error("Member fixture missing");
+    const { guild, member, access } = await seedAdministrator(now);
 
     const original = {
       guildId: guild.id,
@@ -266,23 +265,7 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
       }),
     );
 
-    const access = {
-      guild,
-      userId: member.userId,
-      discordId: member.userId,
-      roles: [],
-      accessPolicy: createAccessPolicy({ capabilities: [Capability.ADMIN] }),
-    };
-
-    const publications: string[] = [];
-
-    const ports = {
-      invalidateList: () => Effect.void,
-      publish: (key: string) =>
-        Effect.sync(() => {
-          publications.push(key);
-        }),
-    };
+    const { publications, ports } = recordingPorts();
 
     const reset = makeResetTimer(database, {
       ...ports,
@@ -471,23 +454,7 @@ it.each(["rollback", "new spawn", "identical reset", "delete"] as const)(
 
 it("restores a deleted manual timer until cleanup removes it with its history", async () => {
   const now = new Date(fixedNow);
-  const guild = createGuildFixture({ id: crypto.randomUUID() });
-  await runtime.runPromise(database.insert(guildTable).values(guild));
-
-  const [member] = await runtime.runPromise(
-    database
-      .insert(memberTable)
-      .values({
-        guildId: guild.id,
-        userId: crypto.randomUUID(),
-        globalUserId: crypto.randomUUID(),
-        name: "Manual",
-        updatedAt: now,
-      })
-      .returning(),
-  );
-
-  if (!member) throw new Error("Member fixture missing");
+  const { guild, member, access } = await seedAdministrator(now);
 
   const timer = {
     guildId: guild.id,
@@ -516,14 +483,6 @@ it("restores a deleted manual timer until cleanup removes it with its history", 
     .orderBy(desc(timerHistoryEntryTable.id));
 
   await runtime.runPromise(database.insert(timerTable).values(timer));
-
-  const access = {
-    guild,
-    userId: member.userId,
-    discordId: member.userId,
-    roles: [],
-    accessPolicy: createAccessPolicy({ capabilities: [Capability.ADMIN] }),
-  };
 
   const ports = {
     invalidateList: () => Effect.void,

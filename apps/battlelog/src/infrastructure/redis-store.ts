@@ -11,12 +11,6 @@ import type * as Redis from "effect/persistence/Redis";
 export const makeRedisStore = (redis: Redis.Redis["Service"]) => {
   const scripts = new RedisScriptCache();
 
-  const set = (key: string, value: string, ttlSeconds?: number) =>
-    (ttlSeconds === undefined
-      ? redis.send("SET", key, value)
-      : redis.send("SET", key, value, "EX", String(ttlSeconds))
-    ).pipe(Effect.asVoid);
-
   const get = (key: string) => redis.send<string | null>("GET", key);
 
   const del = (...keys: string[]) => redis.send<number>("DEL", ...keys);
@@ -58,7 +52,6 @@ export const makeRedisStore = (redis: Redis.Redis["Service"]) => {
   ): Effect.Effect<T, E, R> => getOrFillJson(cacheFillStore, options);
 
   return {
-    set,
     get,
     del,
     setNX,

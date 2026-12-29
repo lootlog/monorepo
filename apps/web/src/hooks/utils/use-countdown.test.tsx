@@ -23,8 +23,6 @@ describe("useCountdown", () => {
     const { result } = renderHook(() => useCountdown(target));
 
     expect(result.current).toEqual({
-      minutes: 65,
-      seconds: 30,
       label: "65:30",
       isExpired: false,
     });
@@ -34,14 +32,12 @@ describe("useCountdown", () => {
     const target = at(2000);
     const { result } = renderHook(() => useCountdown(target));
 
-    expect(result.current.seconds).toBe(2);
+    expect(result.current.label).toBe("0:02");
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
     expect(result.current).toEqual({
-      minutes: 0,
-      seconds: 1,
       label: "0:01",
       isExpired: false,
     });

@@ -1,5 +1,4 @@
 import { useCursorStack } from "@/hooks/use-cursor-stack";
-import { findKilledNpcType } from "@/constants/npc";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
@@ -49,14 +48,6 @@ export function useMemberStatsPage() {
 
   const membersMap = useGuildMemberMap(guildId);
 
-  const handleNpcTypeChange = (value: string | null) => {
-    if (value === null) return;
-    const npcType = findKilledNpcType(value);
-
-    if (value !== "ALL" && !npcType) return;
-    setNpcType(npcType ?? "ALL");
-  };
-
   const handleNextPage = () => {
     if (data?.nextCursor) pages.goToNext(data.nextCursor);
   };
@@ -86,7 +77,7 @@ export function useMemberStatsPage() {
     memberColor,
     search: searchDraft,
     handleSearchChange: setSearch,
-    handleNpcTypeChange,
+    handleNpcTypeChange: setNpcType,
     handleMinLvlChange: setMinLvl,
     handleMaxLvlChange: setMaxLvl,
     handlePeriodChange: setPeriod,

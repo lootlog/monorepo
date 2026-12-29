@@ -10,11 +10,9 @@ type SettingsVolumeControlProps = {
   unmuteLabel: string;
   volume: number;
   muted: boolean;
-  disabled?: boolean;
   onVolumeChange?: (volume: number) => void;
   onVolumeCommit: (volume: number) => void;
   onMuteToggle: (event: MouseEvent<HTMLButtonElement>) => void;
-  className?: string;
 };
 
 export const SettingsVolumeControl: FC<SettingsVolumeControlProps> = ({
@@ -23,28 +21,16 @@ export const SettingsVolumeControl: FC<SettingsVolumeControlProps> = ({
   unmuteLabel,
   volume,
   muted,
-  disabled,
   onVolumeChange,
   onVolumeCommit,
   onMuteToggle,
-  className,
 }) => {
   const toggleLabel = muted ? unmuteLabel : muteLabel;
   const [bumpKey, setBumpKey] = useState(0);
 
   return (
-    <span
-      className={cn(
-        "ll:inline-flex ll:w-full ll:items-center ll:gap-2",
-        className,
-      )}
-    >
-      <IconButton
-        label={toggleLabel}
-        active={muted}
-        disabled={disabled}
-        onClick={onMuteToggle}
-      >
+    <span className="ll:inline-flex ll:w-full ll:items-center ll:gap-2">
+      <IconButton label={toggleLabel} active={muted} onClick={onMuteToggle}>
         <span
           key={bumpKey}
           aria-hidden
@@ -65,7 +51,6 @@ export const SettingsVolumeControl: FC<SettingsVolumeControlProps> = ({
         min={0}
         max={1}
         step={0.01}
-        disabled={disabled}
         value={volume}
         formatValue={(value) => `${Math.round(value * 100)}%`}
         onValueChange={onVolumeChange}

@@ -116,8 +116,6 @@ describe("Activity RabbitMQ topology", () => {
 
       const rabbit = RabbitMessaging.of({
         publish,
-        ack: () => Effect.void,
-        nack: () => Effect.void,
         consume: (options, handler) => {
           handlers.set(options.queue, handler);
           policies.set(options.queue, options.failurePolicy);

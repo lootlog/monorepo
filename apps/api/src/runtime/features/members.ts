@@ -1,8 +1,5 @@
 import { makeAuthService } from "#src/auth/auth.service";
-import {
-  ApiDatabase,
-  type ApiDatabaseValue,
-} from "#src/database/drizzle/database";
+import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeDiscordGuildMemberClient } from "#src/discord/discord-guild-member.client";
 import { makeDiscordRateLimiter } from "#src/discord/discord-rate-limiter.service";
 import { makeDiscordRestClients } from "#src/discord/discord-rest-client.factory";
@@ -49,10 +46,7 @@ import { makeRpcClient } from "@lootlog/rpc/client";
 import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { Context, Effect, Layer } from "effect";
-import {
-  makeMembersDataLayer,
-  type MemberCommandsPorts,
-} from "#src/members/member-commands.data-layer";
+import { makeMembersDataLayer } from "#src/members/member-commands.data-layer";
 import { makeMemberReadDataLayer } from "#src/members/member-read.data-layer";
 import { ApiRedis } from "#src/runtime/infrastructure/api-redis";
 import { MemberBulkRefreshQueue } from "#src/runtime/queues/member-bulk-refresh";
@@ -60,7 +54,6 @@ import { MemberRefreshQueue } from "#src/runtime/queues/member-refresh";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 
 interface MemberServicesValue {
-  readonly database: ApiDatabaseValue;
   readonly refreshMember: (options: {
     readonly discordId: string;
     readonly guildId: string;
@@ -243,7 +236,6 @@ export const memberServicesLive = Layer.effect(
       });
 
     return {
-      database,
       refreshMember,
       removal,
       memberDelivery: delivery,
@@ -256,12 +248,6 @@ export const memberServicesLive = Layer.effect(
   }),
 );
 
-type MemberPublishedEvents = {
-  [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: Parameters<
-    MemberCommandsPorts["publishRefreshJobUpdate"]
-  >[0];
-};
-
 export const membersData = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ApiRuntimeConfig;
@@ -269,11 +255,6 @@ export const membersData = Layer.unwrap(
 
     const { refresh, diagnostics, memberDelivery } = yield* MemberServices;
     const bulkRefreshQueue = yield* MemberBulkRefreshQueue;
-
-    const publish = <Key extends keyof MemberPublishedEvents>(
-      routingKey: Key,
-      payload: MemberPublishedEvents[Key],
-    ) => rabbit.publish(eventMessage(routingKey, payload));
 
     return makeMembersDataLayer(
       {
@@ -286,7 +267,12 @@ export const membersData = Layer.unwrap(
         deliverMemberChanges: memberDelivery.deliverAll,
         enqueueBulkRefresh: bulkRefreshQueue.enqueue,
         publishRefreshJobUpdate: (job) =>
-          publish(RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE, job),
+          rabbit.publish(
+            eventMessage(
+              RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE,
+              job,
+            ),
+          ),
       },
       config.environment,
     );

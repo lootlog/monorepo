@@ -123,7 +123,6 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
   );
   expect(coverage()).toBe("EMPTY");
   expect(result.current.presenceData?.get("user-1")).toHaveLength(1);
-  expect(result.current.accessState).toBe("allowed");
   act(() =>
     gateway.deliver({
       v: 1,
@@ -138,7 +137,6 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
   );
   await waitFor(() => expect(gateway.request).toHaveBeenCalledTimes(2));
   expect(result.current.presenceData).toBeUndefined();
-  expect(result.current.accessState).toBe("allowed");
 });
 
 it.each([
@@ -171,7 +169,6 @@ it.each([
     rerender(nextScope);
 
     expect(result.current.presenceData).toBeUndefined();
-    expect(result.current.accessState).toBe("allowed");
   },
 );
 

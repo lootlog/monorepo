@@ -69,7 +69,7 @@ export const useChatQuickActions = () => {
     pendingActions.delete("position");
   };
 
-  const sendHelp = async (selectedGuildId = getSelectedChatGuildId()) => {
+  const sendHelp = async (guildId = getSelectedChatGuildId()) => {
     if (pendingActions.has("help")) return;
     const game = useGameStore.getState().game;
     const characterData = buildChatCharacterData();
@@ -78,8 +78,6 @@ export const useChatQuickActions = () => {
     if (!game || !characterData || !location) {
       return;
     }
-
-    const guildId = selectedGuildId;
 
     if (!areVisibleGuildsResolved) {
       return;

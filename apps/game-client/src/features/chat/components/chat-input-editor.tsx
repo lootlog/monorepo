@@ -27,7 +27,6 @@ type ChatInputEditorProps = {
   message: string;
   mentionContext?: ChatMentionContext;
   placeholder: string;
-  className?: string;
   onChange: (message: string, caretIndex: number) => void;
   onCaretChange: (caretIndex: number) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
@@ -47,7 +46,6 @@ export const ChatInputEditor = ({
   message,
   mentionContext,
   placeholder,
-  className,
   onChange,
   onCaretChange,
   onKeyDown,
@@ -89,9 +87,7 @@ export const ChatInputEditor = ({
   });
 
   return (
-    <div
-      className={cn("ll:relative ll:h-full ll:w-full ll:min-w-0", className)}
-    >
+    <div className="ll:relative ll:h-full ll:w-full ll:min-w-0">
       {hasMention ? (
         <ChatInputMentionOverlay
           ref={attachOverlayText}

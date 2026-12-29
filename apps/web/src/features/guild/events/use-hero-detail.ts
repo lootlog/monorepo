@@ -1,3 +1,5 @@
+import { getHeroMaps } from "./utils/hero-map-coverage";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import type { OpenRespawnWindowOptions } from "./components/dialogs/open-respawn-window-form";
 import { useSelfAssignment } from "./hooks/mutations/use-self-assignment";
@@ -15,7 +17,6 @@ import {
   useListEventHeroTimers,
   useListEventMaps,
   useListEventRanking,
-  useShowEvent,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEventHeroProfession } from "./hooks/queries/use-event-hero-profession";
@@ -76,10 +77,7 @@ const getHeroMapsView = (
   hasPresence: boolean,
   occupancyOf: ReadMapOccupancy,
 ) => {
-  const allMaps = [
-    ...hero.locations.flatMap((location) => location.maps),
-    ...hero.maps,
-  ];
+  const allMaps = getHeroMaps(hero);
 
   const canShowCoverageCount = isWindowActive(windowStatus) && hasPresence;
 
@@ -254,22 +252,7 @@ export const useHeroDetail = () => {
     },
   });
 
-  const {
-    data: event,
-    isLoading,
-    error,
-    refetch: refetchEvent,
-  } = useShowEvent(
-    {
-      guildId: queryGuildId,
-      eventId: queryEventId,
-    },
-    {
-      query: {
-        enabled: hasEventRouteParams,
-      },
-    },
-  );
+  const { event, isLoading, error, refetch: refetchEvent } = useEventRoute();
 
   const occupancy = useMapOccupancy({
     guildId: queryGuildId,
@@ -576,7 +559,6 @@ export const useHeroDetail = () => {
     queryGuildId,
     queryEventId,
     rankings,
-    heroId,
     queryHeroId,
     mapManageOpen,
     selectedMap,
@@ -588,7 +570,6 @@ export const useHeroDetail = () => {
     setSelectedWindow,
     canUpdateTimer: canUpdateSharedTimer(accessPolicy),
     handleCloseRespawnWindow,
-    isLoading,
     closeRespawnWindow,
     timers,
     openWindowOpen,

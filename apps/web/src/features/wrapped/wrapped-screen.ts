@@ -1,10 +1,10 @@
+import { formatIsoWeekday } from "@/components/common/kill-analytics/format-statistics-date";
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { compact, orderBy } from "es-toolkit";
 import type { TFunction } from "i18next";
 import {
   formatDayMonth,
   formatHourSpan,
-  formatIsoWeekday,
   formatMonth,
   formatMonthGenitive,
   formatMonthInitial,

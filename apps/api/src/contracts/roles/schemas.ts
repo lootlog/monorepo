@@ -2,8 +2,6 @@ import * as Schema from "effect/Schema";
 import { CapabilitySchema } from "@lootlog/schema/permissions";
 import { FiniteNumber, LevelFilter } from "@lootlog/schema/http-scalars";
 
-export type RoleResponse = typeof RoleResponse.Type;
-
 export const MemberRole = Schema.Struct({
   id: Schema.String,
   guildId: Schema.String,
@@ -39,17 +37,11 @@ export const UpdateRolePermissionsRequest = Schema.Struct({
   )
   .annotate({ identifier: "UpdateRolePermissionsDto" });
 
-export type RoleOrganizationPath = typeof RoleOrganizationPath.Type;
-
 export const RoleOrganizationPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
-export type RolesResponse = typeof RolesResponse.Type;
-
 export const RolesResponse = Schema.Array(RoleResponse);
-
-export type RolePath = typeof RolePath.Type;
 
 export const RolePath = Schema.Struct({
   roleId: Schema.String.annotate({ examples: ["role_123"] }),

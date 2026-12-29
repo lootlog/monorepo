@@ -155,11 +155,7 @@ export const CreateHeroSightingResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "CreateHeroSightingResponseDto" });
 
-export type HeroSightingsQuery = typeof HeroSightingsQuery.Type;
-
 export const HeroSightingsQuery = Schema.Struct({ world: WorldParam });
-
-export type HeroSightingHistoryQuery = typeof HeroSightingHistoryQuery.Type;
 
 export const HeroSightingHistoryQuery = Schema.Struct({
   world: WorldParam,
@@ -168,14 +164,9 @@ export const HeroSightingHistoryQuery = Schema.Struct({
   }),
 });
 
-export type HeroSightingOrganizationPath =
-  typeof HeroSightingOrganizationPath.Type;
-
 export const HeroSightingOrganizationPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
-
-export type HeroSightingPath = typeof HeroSightingPath.Type;
 
 export const HeroSightingPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),

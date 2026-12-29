@@ -1,3 +1,4 @@
+import { reportAirTags } from "@/features/air-tags/air-tag-test";
 import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { bootstrapPublicApi } from "../index";
@@ -464,26 +465,6 @@ describe("Public API", () => {
       ...overrides,
     });
 
-    const report = (targets: AirTagTarget[]) => {
-      airTagReceiveController.beginSubscription("request", "luvia", 7);
-      airTagReceiveController.applySubscriptionAck({
-        status: "accepted",
-        requestId: "request",
-        scopes: [
-          {
-            guildId: "guild-1",
-            world: "luvia",
-            mapId: 7,
-            epochId: "epoch",
-            epochStartedAt: 1,
-            revision: 1,
-            serverTime: NOW,
-            targets,
-          },
-        ],
-      });
-    };
-
     beforeEach(() => {
       vi.useFakeTimers({ now: NOW });
       setTestRuntimeGame({ map: RED_MAP });
@@ -495,7 +476,7 @@ describe("Public API", () => {
     });
 
     it("returns the clan enemies the hero cannot see, without their character ids", () => {
-      report([
+      reportAirTags([
         target({}),
         target({ targetId: "near", nickname: "Near", x: 3, y: 4 }),
         target({ targetId: "friend", nickname: "Friend", relation: 1 }),
@@ -517,7 +498,7 @@ describe("Public API", () => {
 
     it("returns nothing outside full PvP maps", () => {
       setTestRuntimeGame({ map: { ...RED_MAP, pvp: 0 } });
-      report([target({})]);
+      reportAirTags([target({})]);
 
       expect(getPublicApi().getAirTags()).toEqual([]);
     });
@@ -530,7 +511,7 @@ describe("Public API", () => {
         listener,
       );
 
-      report([target({})]);
+      reportAirTags([target({})]);
       expect(listener).toHaveBeenCalled();
 
       unsubscribe();

@@ -13,7 +13,6 @@ type ChatReplyPreviewProps = {
   onClick?: () => void;
   onClear?: () => void;
   className?: string;
-  variant?: "default" | "compact";
 };
 
 export const ChatReplyPreview: FC<ChatReplyPreviewProps> = ({
@@ -21,18 +20,14 @@ export const ChatReplyPreview: FC<ChatReplyPreviewProps> = ({
   onClick,
   onClear,
   className,
-  variant = "default",
 }) => {
-  const compact = variant === "compact";
   const Content = onClick ? "button" : "div";
 
   return (
     <div
       className={cn(
         "ll:flex ll:w-full ll:min-w-0 ll:max-w-full ll:items-start ll:justify-between ll:gap-[var(--ll-chat-space-lg)] ll:overflow-hidden ll:rounded-none ll:border-0 ll:text-foreground ll:p-0 ll:bg-accent/70",
-        compact
-          ? "ll:not-italic ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)]"
-          : "ll:italic",
+        "ll:not-italic ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)]",
         {
           "ll:cursor-pointer": !!onClick,
           "ll:hover:bg-accent": !!onClick,
@@ -57,21 +52,19 @@ export const ChatReplyPreview: FC<ChatReplyPreviewProps> = ({
         }}
         type={onClick ? "button" : undefined}
         onClick={onClick}
-        title={compact ? `${reply.senderNick}: ${reply.message}` : undefined}
+        title={`${reply.senderNick}: ${reply.message}`}
         aria-label={
           onClick
-            ? `${t("messageActions.showOriginal", { name: reply.senderNick })}${compact ? `: ${reply.message}` : ""}`
+            ? `${t("messageActions.showOriginal", { name: reply.senderNick })}: ${reply.message}`
             : undefined
         }
         className={cn(
           "ll:w-full ll:min-w-0 ll:max-w-full ll:flex-1 ll:overflow-hidden ll:text-left ll:focus-visible:outline-2 ll:focus-visible:outline-ring",
-          compact
-            ? "ll:block ll:focus-visible:-outline-offset-2 ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)]"
-            : "ll:flex ll:flex-col",
+          "ll:block ll:focus-visible:-outline-offset-2 ll:text-[length:var(--ll-chat-detail-font-size,10px)] ll:leading-[var(--ll-chat-detail-line-height,13px)]",
           onClear && "ll:line-clamp-2",
         )}
       >
-        <ChatReplyPreviewText reply={reply} compact={compact} />
+        <ChatReplyPreviewText reply={reply} />
       </Content>
       {onClear && (
         <IconButton

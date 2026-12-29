@@ -1,3 +1,4 @@
+import { DiscordGuildSyncStatus } from "@lootlog/schema/discord";
 import {
   ADMIN_ORGANIZATION_SORTS,
   ADMIN_ORGANIZATION_STATUSES,
@@ -19,14 +20,6 @@ import {
 } from "@/lib/organizations-search";
 import { toggleSearchValue } from "@/lib/search-params";
 
-const SYNC_STATUSES = [
-  "SYNCED",
-  "STALE",
-  "SYNCING",
-  "FAILED",
-  "NOT_FOUND",
-] as const;
-
 const DEFAULT_SORT = "created";
 
 const statusOptions = ADMIN_ORGANIZATION_STATUSES.map((status) => ({
@@ -34,7 +27,7 @@ const statusOptions = ADMIN_ORGANIZATION_STATUSES.map((status) => ({
   label: organizationStatusText[status],
 }));
 
-const syncOptions = SYNC_STATUSES.map((status) => ({
+const syncOptions = DiscordGuildSyncStatus.literals.map((status) => ({
   value: status,
   label: syncStatusText[status],
 }));

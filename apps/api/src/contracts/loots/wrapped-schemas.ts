@@ -19,8 +19,6 @@ const LocalDate = Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/));
 
 const NullableString = Schema.NullOr(Schema.String);
 
-export type UserWrappedPath = typeof UserWrappedPath.Type;
-
 export const UserWrappedPath = Schema.Struct({
   year: FiniteNumber.check(
     Schema.isInt(),
@@ -234,8 +232,6 @@ export const UserWrappedResponse = Schema.Struct({
   computedAt: DateTimeString,
 }).annotate({ identifier: "UserWrappedResponseDto" });
 
-export type UserWrappedShareRequest = typeof UserWrappedShareRequest.Type;
-
 export const UserWrappedShareRequest = Schema.Struct({
   style: WrappedStyle,
 }).annotate({ identifier: "UserWrappedShareRequestDto" });
@@ -275,8 +271,6 @@ export const WrappedTitlesResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "WrappedTitlesResponseDto" });
 
-export type PublicWrappedPath = typeof PublicWrappedPath.Type;
-
 export const PublicWrappedPath = Schema.Struct({
   token: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_-]{16,64}$/)),
 });
@@ -314,8 +308,6 @@ export const PublicWrappedResponse = Schema.Struct({
   title: WrappedTitle,
   style: WrappedStoredStyle,
 }).annotate({ identifier: "PublicWrappedResponseDto" });
-
-export type GuildWrappedPath = typeof GuildWrappedPath.Type;
 
 export const GuildWrappedPath = Schema.Struct({
   guildId: Schema.String,

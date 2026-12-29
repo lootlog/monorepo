@@ -8,7 +8,6 @@ import {
   upgradeBonusOfferChance,
   upgradeItemStat,
 } from "@lootlog/domain/item-upgrade";
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { Button } from "@lootlog/ui/components/button";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
 import { ItemNameLink } from "@/components/catalog/item-name-link";
@@ -16,7 +15,7 @@ import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { t } from "@/i18n/messages";
 import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
 import type { BuildSlotId, ExcludedItem } from "@/lib/build-finder/build-pool";
-import { ITEM_TILE_LABELS } from "@/lib/item-options";
+import { ITEM_TILE_LABELS, itemTileItem } from "@/lib/item-options";
 import { formatOfferChance, upgradeBonusName } from "@/lib/upgrade-bonus-text";
 import { Hint } from "@/components/common/hint";
 
@@ -33,13 +32,8 @@ export type BuildChangeRerun = {
   onExclude: (item: ExcludedItem) => void;
 };
 
-const tileItem = (item: CatalogItemDto, upgrade: ItemUpgrade) => ({
-  icon: item.icon,
-  name: item.name,
-  rarity: resolveItemRarity(item.rarity),
-  stat: upgradeItemStat(item, { ...upgrade, reforge: 0 }),
-  type: item.type,
-});
+const tileItem = (item: CatalogItemDto, upgrade: ItemUpgrade) =>
+  itemTileItem(item, upgradeItemStat(item, { ...upgrade, reforge: 0 }));
 
 const bonusOfferChance = ({ item, upgrade }: BuildItemSide) =>
   item && upgrade?.bonus

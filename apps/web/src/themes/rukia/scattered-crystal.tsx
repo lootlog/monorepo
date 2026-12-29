@@ -6,14 +6,12 @@ export const ScatteredCrystal = ({
   y,
   size,
   rotation,
-  isVisible,
   delay,
 }: {
   x: string;
   y: string;
   size: number;
   rotation: number;
-  isVisible: boolean;
   delay: number;
 }) => (
   <m.div
@@ -25,12 +23,12 @@ export const ScatteredCrystal = ({
     }}
     initial={{ opacity: 0, scale: 0 }}
     animate={{
-      opacity: isVisible ? 0.7 : 0,
-      scale: isVisible ? 1 : 0,
+      opacity: 0.7,
+      scale: 1,
     }}
     transition={{
       duration: 0.4,
-      delay: isVisible ? delay : 0,
+      delay,
       ease: "easeOut",
     }}
   >

@@ -242,8 +242,6 @@ export class LootStatsService {
       case "180d":
       case "all":
         return "week";
-      default:
-        return "day";
     }
   }
 

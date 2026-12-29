@@ -18,13 +18,6 @@ type BattleResultStatusProps = {
   showLabel?: boolean;
 };
 
-const isBattleResultStatusValue = (
-  result: BattleResultStatusProps["result"],
-): result is BattleResultStatusValue =>
-  result !== null &&
-  result !== undefined &&
-  Object.prototype.hasOwnProperty.call(BATTLE_RESULT_STATUS_CONFIG, result);
-
 export function BattleResultStatus({
   className,
   result,
@@ -32,7 +25,7 @@ export function BattleResultStatus({
 }: BattleResultStatusProps) {
   const { t } = useTranslation();
 
-  if (!isBattleResultStatusValue(result)) {
+  if (!result) {
     return null;
   }
 

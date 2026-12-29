@@ -137,7 +137,6 @@ export type TipDeco =
 export interface AuraPreset {
   id: CharacterAuraId;
   tier: AuraTier;
-  description: string;
   particles: readonly string[];
   rim: string;
   haze: string;

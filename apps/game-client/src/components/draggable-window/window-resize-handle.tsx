@@ -84,10 +84,6 @@ const getTouchByIdentifier = (touchList: TouchList, identifier: number) => {
   return null;
 };
 
-const hasTouchIdentifier = (touchList: TouchList, identifier: number) => {
-  return getTouchByIdentifier(touchList, identifier) !== null;
-};
-
 interface WindowResizeHandleProps {
   minWidth: number;
   minHeight: number;
@@ -114,12 +110,37 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
   hidden = false,
 }) => {
   const keyboardResizing = useRef(false);
-  const activeTouchIdRef = useRef<number | null>(null);
 
   const cursor = getResizeCursor({
     allowHorizontalResize,
     allowVerticalResize,
   });
+
+  const beginResize = (handle: Element) => {
+    const windowElement = getWindowElement(handle);
+    const startWidth = windowElement?.offsetWidth ?? minWidth;
+    const startHeight = windowElement?.offsetHeight ?? minHeight;
+    const viewport = measureWindowViewport();
+    const resizeFrame = createFrameCoalescer(onResize);
+
+    const queueDelta = (deltaX: number, deltaY: number) =>
+      resizeFrame.queue({
+        width: allowHorizontalResize
+          ? Math.max(
+              minWidth,
+              Math.min(maxWidth ?? viewport.width, startWidth + deltaX),
+            )
+          : startWidth,
+        height: allowVerticalResize
+          ? Math.max(
+              minHeight,
+              Math.min(maxHeight ?? viewport.height, startHeight + deltaY),
+            )
+          : startHeight,
+      });
+
+    return { queueDelta, resizeFrame, scale: viewport.scale };
+  };
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -131,43 +152,19 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
 
     const startX = e.clientX;
     const startY = e.clientY;
-    const windowElement = getWindowElement(e.currentTarget);
-    const startWidth = windowElement?.offsetWidth ?? minWidth;
-    const startHeight = windowElement?.offsetHeight ?? minHeight;
-
-    const {
-      scale,
-      width: scaledViewportWidth,
-      height: scaledViewportHeight,
-    } = measureWindowViewport();
-
-    const resizeFrame = createFrameCoalescer(onResize);
+    const { queueDelta, resizeFrame, scale } = beginResize(e.currentTarget);
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!isWindowResizeSessionActive(sessionId)) return;
       const deltaX = (e.clientX - startX) / scale;
       const deltaY = (e.clientY - startY) / scale;
 
-      const newWidth = allowHorizontalResize
-        ? Math.max(
-            minWidth,
-            Math.min(maxWidth ?? scaledViewportWidth, startWidth + deltaX),
-          )
-        : startWidth;
-
-      const newHeight = allowVerticalResize
-        ? Math.max(
-            minHeight,
-            Math.min(maxHeight ?? scaledViewportHeight, startHeight + deltaY),
-          )
-        : startHeight;
-
-      resizeFrame.queue({ width: newWidth, height: newHeight });
+      queueDelta(deltaX, deltaY);
     };
 
     const cleanupMouseListeners = () => {
       document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mouseup", finishMouseResize);
     };
 
     const finishMouseResize = () => {
@@ -177,13 +174,9 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
       cleanupMouseListeners();
     };
 
-    const handleMouseUp = () => {
-      finishMouseResize();
-    };
-
     registerWindowResizeSessionCancellation(finishMouseResize);
     document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mouseup", finishMouseResize);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -198,29 +191,14 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
     onResizeStart();
     const sessionId = createWindowResizeSession();
 
-    activeTouchIdRef.current = touch.identifier;
+    const touchId = touch.identifier;
     const startX = touch.pageX - window.scrollX;
     const startY = touch.pageY - window.scrollY;
-    const windowElement = getWindowElement(e.currentTarget);
-    const startWidth = windowElement?.offsetWidth ?? minWidth;
-    const startHeight = windowElement?.offsetHeight ?? minHeight;
-
-    const {
-      scale,
-      width: scaledViewportWidth,
-      height: scaledViewportHeight,
-    } = measureWindowViewport();
-
-    const resizeFrame = createFrameCoalescer(onResize);
+    const { queueDelta, resizeFrame, scale } = beginResize(e.currentTarget);
 
     const handleTouchMove = (e: TouchEvent) => {
       if (!isWindowResizeSessionActive(sessionId)) return;
-      const activeTouchId = activeTouchIdRef.current;
-
-      const touch =
-        activeTouchId === null
-          ? e.touches[0]
-          : getTouchByIdentifier(e.touches, activeTouchId);
+      const touch = getTouchByIdentifier(e.touches, touchId);
 
       if (!touch) return;
       e.preventDefault();
@@ -229,21 +207,7 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
       const deltaX = (clientX - startX) * scale;
       const deltaY = (clientY - startY) * scale;
 
-      const newWidth = allowHorizontalResize
-        ? Math.max(
-            minWidth,
-            Math.min(maxWidth ?? scaledViewportWidth, startWidth + deltaX),
-          )
-        : startWidth;
-
-      const newHeight = allowVerticalResize
-        ? Math.max(
-            minHeight,
-            Math.min(maxHeight ?? scaledViewportHeight, startHeight + deltaY),
-          )
-        : startHeight;
-
-      resizeFrame.queue({ width: newWidth, height: newHeight });
+      queueDelta(deltaX, deltaY);
     };
 
     const cleanupTouchListeners = () => {
@@ -255,7 +219,6 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
     };
 
     const finishTouchResize = () => {
-      activeTouchIdRef.current = null;
       finishWindowResizeSession(sessionId, finishTouchResize);
       resizeFrame.flush();
       onResizeEnd();
@@ -264,16 +227,8 @@ export const WindowResizeHandle: FC<WindowResizeHandleProps> = ({
 
     const handleTouchEnd = (e: TouchEvent) => {
       if (!isWindowResizeSessionActive(sessionId)) return;
-      const activeTouchId = activeTouchIdRef.current;
 
-      if (activeTouchId !== null) {
-        const activeTouchStillPresent = hasTouchIdentifier(
-          e.touches,
-          activeTouchId,
-        );
-
-        if (activeTouchStillPresent) return;
-      }
+      if (getTouchByIdentifier(e.touches, touchId)) return;
 
       finishTouchResize();
     };

@@ -26,5 +26,4 @@ export const links = {
   discord: COMMUNITY_LINKS.discord,
   support: "https://buycoffee.to/lootlog",
   dashboard: WEB_SIGN_IN_PATH,
-  status: PUBLIC_SITE_ORIGINS.status,
 } as const;

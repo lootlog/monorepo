@@ -5,10 +5,8 @@ import {
 } from "@/api/chat.api";
 import type { ChatMessageResponseDtoNpc as ChatNpc } from "@lootlog/client/main";
 import { getNotificationColors } from "@/utils/notifications-and-detector/background";
-import { isYesterday } from "@/utils/local-date";
 import { getNpcType } from "@lootlog/domain/npc-type";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
-import { NpcType } from "@/api/npcs.api";
 
 export const isChatMessageYesterdayOrOlder = (
   timestamp: string,
@@ -17,7 +15,7 @@ export const isChatMessageYesterdayOrOlder = (
   const messageDate = new Date(timestamp);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  return isYesterday(messageDate) || messageDate < todayStart;
+  return messageDate < todayStart;
 };
 
 type ChatMessageBody = {
@@ -55,14 +53,14 @@ export const getChatNpcTextColor = (
   npc: ChatNpc,
   npcTypeColors?: NpcTypeColors,
 ) => {
-  const npcType = getNpcType(NpcType, npc);
+  const npcType = getNpcType(npc);
 
   return getNotificationColors(npcType, true, npcTypeColors).text;
 };
 
 export const getChatMessageBody = (
   message: ChatMessageType,
-): ChatMessageBody | null => {
+): ChatMessageBody => {
   if (message.type === MessageType.NOTIFICATION) {
     return {
       color: getNotificationColors("message", true).text,

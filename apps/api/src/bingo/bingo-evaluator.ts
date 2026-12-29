@@ -1,3 +1,4 @@
+import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
 import {
   evaluateBattleCondition,
   findMatchingLootItems,
@@ -35,7 +36,6 @@ import { Effect } from "effect";
 import {
   applyHeroSpotToTile,
   claimFirstHeroSpot,
-  resolveHeroSpotKey,
   type BingoHeroSightingSignal,
   type HeroSpotClaimStore,
 } from "./bingo-hero-spot.js";
@@ -260,7 +260,7 @@ export const makeBingoEvaluator = (
   const evaluateHeroSighting = Effect.fn("bingo.evaluator.heroSighting")(
     function* (signal: BingoHeroSightingSignal) {
       const world = normalizeSignalWorld(signal.world);
-      const heroKey = resolveHeroSpotKey(signal.heroName);
+      const heroKey = getHeroSightingKey(signal.heroName);
 
       if (!heroKey) return;
 

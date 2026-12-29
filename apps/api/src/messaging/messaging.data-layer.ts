@@ -26,7 +26,6 @@ import { Clock, Effect, Layer, Option, Schema } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
 import { getNpcType } from "@lootlog/domain/npc-type";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { ApiDatabase } from "#src/database/drizzle/database";
 
 import {
@@ -62,7 +61,7 @@ const RATE_LIMIT_SCRIPT = slidingWindowRateLimitScript({
 
 const NotificationMetadataSchema = Schema.Struct({
   discordId: Schema.String,
-  userId: Schema.optionalKey(Schema.String),
+  userId: Schema.String,
   guildIds: Schema.Array(Schema.String),
   createdAt: Schema.String,
   world: Schema.optionalKey(Schema.String),
@@ -305,7 +304,7 @@ export const makeMessagingDataLayer = (
                   npc: data.npc
                     ? {
                         ...data.npc,
-                        type: getNpcType(NpcType, data.npc),
+                        type: getNpcType(data.npc),
                       }
                     : undefined,
                 });
@@ -322,7 +321,7 @@ export const makeMessagingDataLayer = (
                   npcId: data.npc.id,
                   npc: {
                     prof: data.npc.prof,
-                    type: getNpcType(NpcType, data.npc),
+                    type: getNpcType(data.npc),
                     wt: data.npc.wt,
                     icon: data.npc.icon,
                     lvl: data.npc.lvl,
@@ -367,7 +366,7 @@ export const makeMessagingDataLayer = (
                       ...base,
                       npc: {
                         ...npc,
-                        type: getNpcType(NpcType, npc),
+                        type: getNpcType(npc),
                       },
                     };
 
@@ -452,14 +451,8 @@ export const makeMessagingDataLayer = (
 
               const stored = yield* metadata(notificationId);
               const npc = stored?.npc;
-              const reporterUserId = stored?.userId;
 
-              if (
-                !stored ||
-                !npc ||
-                reporterUserId === undefined ||
-                stored.world !== data.world
-              ) {
+              if (!stored || !npc || stored.world !== data.world) {
                 return yield* new ResourceNotFoundError({
                   code: "NOTIFICATION_NOT_FOUND",
                 });
@@ -544,7 +537,7 @@ export const makeMessagingDataLayer = (
                               guildId,
                               world: data.world,
                               notificationId,
-                              reporterUserId,
+                              reporterUserId: stored.userId,
                               npcName: stored.npcName ?? "",
                               ...(stored.npcId !== undefined && {
                                 npcId: stored.npcId,

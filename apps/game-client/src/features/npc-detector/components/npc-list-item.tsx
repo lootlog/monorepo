@@ -82,7 +82,7 @@ export const NpcListItem = ({
     startNpcPartyGathering,
   } = orchestration;
 
-  const npcType = getNpcType(NpcType, { ...npc, name: npc.nick });
+  const npcType = getNpcType({ ...npc, name: npc.nick });
   const settingsByNpcType = getDetectorNpcSettings(detectorSettings, npcType);
 
   const { guildIds: routedGuildIds, world } = resolveNpcNotificationRouting({

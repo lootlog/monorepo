@@ -3,7 +3,6 @@ import {
   createItemSnapshotHash,
   createItemStatsHash,
   createNpcSnapshotHash,
-  createPlayerSnapshotHash,
 } from "../src/snapshot-hash.js";
 
 test("seed and live ingestion keep item identity despite ordering and transient stats", () => {
@@ -62,20 +61,6 @@ test("item revisions separate edition and presentation but not per-instance stat
       }),
     ]).size,
   ).toBe(6);
-});
-
-test("player snapshots retain existing identity across the shared hash implementation", () => {
-  expect(createPlayerSnapshotHash("Player", "w", "hero.gif")).toBe(
-    new Bun.CryptoHasher("sha256").update("Playerwhero.gif").digest("hex"),
-  );
-  expect(createPlayerSnapshotHash("Player", "WARRIOR", "hero.gif")).toBe(
-    new Bun.CryptoHasher("sha256")
-      .update("PlayerWARRIORhero.gif")
-      .digest("hex"),
-  );
-  expect(createPlayerSnapshotHash("Player", "", "")).toBe(
-    new Bun.CryptoHasher("sha256").update("Player").digest("hex"),
-  );
 });
 
 test("NPC revisions are one per edition, never per world", () => {

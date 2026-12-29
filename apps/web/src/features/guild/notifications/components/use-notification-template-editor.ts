@@ -250,27 +250,10 @@ export const useNotificationTemplateEditor = ({
       return;
     }
 
-    if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       event.stopPropagation();
-      setHighlightedSuggestion((currentSuggestion) => {
-        const currentIndex =
-          currentSuggestion.identity === activeSuggestionIdentity
-            ? currentSuggestion.index
-            : 0;
-
-        return {
-          identity: activeSuggestionIdentity,
-          index: (currentIndex + 1) % filteredSuggestions.length,
-        };
-      });
-
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      event.stopPropagation();
+      const step = event.key === "ArrowDown" ? 1 : -1;
       setHighlightedSuggestion((currentSuggestion) => {
         const currentIndex =
           currentSuggestion.identity === activeSuggestionIdentity
@@ -280,7 +263,7 @@ export const useNotificationTemplateEditor = ({
         return {
           identity: activeSuggestionIdentity,
           index:
-            (currentIndex - 1 + filteredSuggestions.length) %
+            (currentIndex + step + filteredSuggestions.length) %
             filteredSuggestions.length,
         };
       });

@@ -84,15 +84,12 @@ try {
       get: (...args) => measure(store.command.get(...args)),
       set: (...args) => measure(store.command.set(...args)),
       del: (...args) => measure(store.command.del(...args)),
-      expire: (...args) => measure(store.command.expire(...args)),
       incr: (...args) => measure(store.command.incr(...args)),
       sadd: (...args) => measure(store.command.sadd(...args)),
-      srem: (...args) => measure(store.command.srem(...args)),
       smembers: (...args) => measure(store.command.smembers(...args)),
       mget: (keys) => measure(store.command.mget(keys), keys.length),
       eval: <A = unknown>(...args: Parameters<RedisGatewayCommands["eval"]>) =>
         measure(store.command.eval<A>(...args)),
-      flushdb: () => measure(store.command.flushdb()),
     };
 
     const makePresenceStore = () =>

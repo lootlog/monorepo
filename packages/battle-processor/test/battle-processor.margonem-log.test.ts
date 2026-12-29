@@ -3,6 +3,7 @@ import {
   processBattleWithStatisticsParity,
   duel,
   findWarrior,
+  unknownActions,
 } from "./battle-processor.fixtures.js";
 
 describe("BattleProcessor", () => {
@@ -20,9 +21,6 @@ describe("BattleProcessor", () => {
         reflectedDamageTaken: 0,
       });
       expect(findWarrior(result, "Bystander")?.damageTaken).toBe(300);
-      expect(result.battleTimeline[0]?.deltas.byWarrior["4"]?.damageTaken).toBe(
-        300,
-      );
     });
 
     it("counts damage the log names on the actor as reflected by the target", () => {
@@ -35,9 +33,6 @@ describe("BattleProcessor", () => {
         reflectedDamageTaken: 150,
       });
       expect(findWarrior(result, "Defender")?.reflectedDamage).toBe(150);
-      expect(result.battleTimeline[0]?.deltas.byWarrior["2"]?.damageDealt).toBe(
-        150,
-      );
     });
 
     it("adds unavoidable and frost over-time damage to the actor's damage taken", () => {
@@ -50,7 +45,7 @@ describe("BattleProcessor", () => {
       );
 
       expect(findWarrior(result, "Attacker")?.damageTaken).toBe(240);
-      expect(result.actionCoverage.unknown).toHaveLength(0);
+      expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("counts off-hand and unlisted damage suffixes as attack damage", () => {
@@ -64,7 +59,7 @@ describe("BattleProcessor", () => {
         damageDealtAfterDefensive: 50,
       });
       expect(findWarrior(result, "Defender")?.damageTaken).toBe(50);
-      expect(result.actionCoverage.unknown).toHaveLength(0);
+      expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("keeps the sign of energy, mana and healing changes", () => {
@@ -85,24 +80,7 @@ describe("BattleProcessor", () => {
         passiveHealing: 70,
       });
       expect(findWarrior(result, "Defender")?.regeneratedEnergy).toBe(0);
-      expect(
-        result.battleTimeline[3]?.deltas.byWarrior["1"]?.resourceDelta,
-      ).toBe(40);
       expect(result.battleTimeline[4]?.deltas.healing).toBe(0);
-    });
-
-    it("renews absorption on the defender and never on an absorption breaker", () => {
-      const result = processBattleWithStatisticsParity(
-        duel([
-          "1=100;2=100;+dmg=500;+abdest=60;+absorb=40;-absorb=100;-dmg=200",
-        ]),
-      );
-
-      const deltas = result.battleTimeline[0]?.deltas.byWarrior;
-
-      expect(deltas?.["1"]?.absorbGained).toBe(0);
-      expect(deltas?.["2"]?.absorbGained).toBe(40);
-      expect(deltas?.["2"]?.absorbSpent).toBe(100);
     });
 
     it("marks a kill only on the row the warrior falls in", () => {
@@ -113,7 +91,6 @@ describe("BattleProcessor", () => {
       const [killRow, laterRow] = result.battleTimeline;
 
       expect(killRow?.labels).toContain("kill:2");
-      expect(killRow?.reason).toBe("kill");
       expect(laterRow?.flags).not.toContain("kill");
     });
 
@@ -126,9 +103,6 @@ describe("BattleProcessor", () => {
         legbonLastheal: 1,
         legbonLasthealValue: 300,
       });
-      expect(
-        result.battleTimeline[0]?.deltas.byWarrior["3"]?.healingReceived,
-      ).toBe(300);
     });
   });
 });

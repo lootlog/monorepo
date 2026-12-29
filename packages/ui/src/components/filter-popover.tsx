@@ -64,7 +64,6 @@ type FilterPopoverProps<T = string> = FilterPopoverSearchProps &
     triggerClassName?: string;
     contentClassName?: string;
     disabled?: boolean;
-    shouldFilter?: boolean;
     label?: string;
     active?: boolean;
     indicator?: boolean;
@@ -122,7 +121,6 @@ export function FilterPopover<T extends string = string>({
   contentClassName,
   disabled,
   showSearch = true,
-  shouldFilter = true,
   renderTriggerLabel,
   active,
   label,
@@ -219,11 +217,7 @@ export function FilterPopover<T extends string = string>({
         align={align}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command
-          label={placeholder}
-          className="rounded-lg bg-transparent"
-          shouldFilter={shouldFilter}
-        >
+        <Command label={placeholder} className="rounded-lg bg-transparent">
           {showSearch ? (
             <CommandInput
               className="h-9 py-2"

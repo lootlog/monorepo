@@ -73,10 +73,8 @@
     "unknownPackets": "Nieznane pakiety",
     "skipped": "Pominięte",
     "skips": {
-      "TOWN_INCOMPLETE": "Mapa bez id, nazwy albo pliku",
       "GATEWAYS_WITHOUT_MAP": "Przejścia odebrane przed wejściem na mapę",
       "GATEWAY_MALFORMED": "Przejście z niepełnymi danymi",
-      "NPC_TEMPLATE_INCOMPLETE": "Szablon NPC bez id albo nazwy",
       "NPC_WITHOUT_MAP": "NPC odebrany przed wejściem na mapę",
       "DIALOG_NPC_UNKNOWN": "Dialog z NPC o nieznanym szablonie",
       "DIALOG_WITHOUT_OPTIONS": "Krok dialogu bez opcji odpowiedzi",

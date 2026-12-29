@@ -6,8 +6,6 @@ export const LEGENDARY_AURAS = {
   shadowcat: {
     id: "shadowcat",
     tier: "legendary",
-    description:
-      "Kot czai się przy butach, skacze za fioletowym ognikiem i wraca na drzemkę.",
     particles: ["#eee1ff", "#ae76ff", "#42256b"],
     rim: "#9464db",
     haze: "#341451",
@@ -27,8 +25,6 @@ export const LEGENDARY_AURAS = {
   divine: {
     id: "divine",
     tier: "legendary",
-    description:
-      "Złote promienie obracają się za postacią, a w górę unoszą się iskry światła.",
     particles: ["#fff6c8", "#ffd86b", "#ffb52e", "#ffffff"],
     rim: "#ffe9a3",
     haze: "#ffb84a",
@@ -97,8 +93,6 @@ export const LEGENDARY_AURAS = {
   hellfire: {
     id: "hellfire",
     tier: "legendary",
-    description:
-      "Postać płonie: języki ognia liżą sylwetkę, w górę strzelają żarzące się iskry i dym.",
     particles: ["#fff3b0", "#ffb22e", "#ff5a14", "#c4160e", "#3a2622"],
     rim: "#ff8a2a",
     haze: "#ff3d10",
@@ -185,8 +179,6 @@ export const LEGENDARY_AURAS = {
   void: {
     id: "void",
     tier: "legendary",
-    description:
-      "Ciemność zasysa światło: smugi mroku krążą spiralą ku postaci nad wirującym dyskiem pustki.",
     particles: ["#c77dff", "#8a3dff", "#ff4fd8", "#120818"],
     rim: "#b45cff",
     haze: "#0c0412",
@@ -251,8 +243,6 @@ export const LEGENDARY_AURAS = {
   storm: {
     id: "storm",
     tier: "legendary",
-    description:
-      "Pioruny przeskakują po sylwetce i biją w ziemię, sypiąc iskrami i rozświetlając postać.",
     particles: ["#ffffff", "#bfe9ff", "#5ab8ff", "#8b6bff"],
     rim: "#8fd3ff",
     haze: "#3a6bff",
@@ -313,8 +303,6 @@ export const LEGENDARY_AURAS = {
   bloodmoon: {
     id: "bloodmoon",
     tier: "legendary",
-    description:
-      "Za głową wschodzi krwawy księżyc, a aura pulsuje w rytm bicia serca, posyłając fale po ziemi.",
     particles: ["#ff4a4a", "#c3121e", "#ff8a7a", "#5a0008"],
     rim: "#ff2a3a",
     haze: "#8a0010",
@@ -384,8 +372,6 @@ export const LEGENDARY_AURAS = {
   astral: {
     id: "astral",
     tier: "legendary",
-    description:
-      "Trzy gwiazdy z warkoczami okrążają postać, przelatując za nią i przed nią, wśród migoczącego pyłu.",
     particles: ["#ffffff", "#bcd2ff", "#9a8cff", "#ff9ce6"],
     rim: "#a9b8ff",
     haze: "#4b3cff",
@@ -441,8 +427,6 @@ export const LEGENDARY_AURAS = {
   prism: {
     id: "prism",
     tier: "legendary",
-    description:
-      "Tęczowy obrys przelewa się kolorami, a wokół rozbłyskują pryzmatyczne odłamki.",
     particles: [
       "#ff5a5a",
       "#ffb84a",
@@ -509,8 +493,6 @@ export const LEGENDARY_AURAS = {
   necro: {
     id: "necro",
     tier: "legendary",
-    description:
-      "Nad ramionami unoszą się dwie czaszki o zielonych oczach, z ziemi wstają dusze, a wokół snuje się trupia mgła.",
     particles: ["#c8ffb0", "#6cff6c", "#2fbf4a", "#0f2a14", "#e8e6d8"],
     rim: "#8aff8a",
     haze: "#0a1a0c",
@@ -554,8 +536,6 @@ export const LEGENDARY_AURAS = {
   arcane: {
     id: "arcane",
     tier: "legendary",
-    description:
-      "Pod stopami obraca się krąg magiczny z pentagramem, a wokół postaci krążą świecące runy.",
     particles: ["#ffffff", "#ff8cff", "#c45cff", "#5ce8ff", "#7a3aff"],
     rim: "#ffa8ff",
     haze: "#8a3aff",
@@ -596,8 +576,6 @@ export const LEGENDARY_AURAS = {
   aurora: {
     id: "aurora",
     tier: "legendary",
-    description:
-      "Za postacią falują kurtyny zorzy w zieleni, turkusie i fiolecie, a z góry sypie się drobny szron.",
     particles: ["#c8ffe8", "#5affc0", "#3ad8ff", "#b47aff", "#ffffff"],
     rim: "#a8ffe0",
     haze: "#2ad8a0",
@@ -654,8 +632,6 @@ export const LEGENDARY_AURAS = {
   conqueror: {
     id: "conqueror",
     tier: "legendary",
-    description:
-      "Czarne pioruny w czerwonej poświacie trzaskają wokół postaci, a nacisk jej woli podrywa kamienie z ziemi.",
     particles: ["#ff6a6a", "#e01828", "#7a0010", "#2a2226", "#5a4e52"],
     rim: "#ff3040",
     haze: "#0a0004",
@@ -716,8 +692,6 @@ export const LEGENDARY_AURAS = {
   heavenly: {
     id: "heavenly",
     tier: "legendary",
-    description:
-      "Wokół postaci owija się nefrytowo-złoty smok, goniąc świecącą perłę: przelatuje za nią i przed nią, a pod stopami płyną złociste obłoki. Co jakiś czas smok wzbija się nad głowę i zieje złotym ogniem.",
     particles: [
       "#fff3b0",
       "#ffc94a",

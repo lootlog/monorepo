@@ -49,41 +49,6 @@ export function clipIntervalToWindow(params: {
   return { start: clippedStart, end: clippedEnd };
 }
 
-export function calculateTrackingDurationSeconds(
-  intervals: TrackingWindowInterval[],
-): number {
-  const [firstInterval, ...laterIntervals] = intervals.toSorted(
-    (leftInterval, rightInterval) =>
-      leftInterval.start.getTime() - rightInterval.start.getTime(),
-  );
-
-  if (!firstInterval) {
-    return 0;
-  }
-
-  let totalMs = 0;
-  let currentStartMs = firstInterval.start.getTime();
-  let currentEndMs = firstInterval.end.getTime();
-
-  for (const interval of laterIntervals) {
-    const nextStartMs = interval.start.getTime();
-    const nextEndMs = interval.end.getTime();
-
-    if (nextStartMs <= currentEndMs) {
-      currentEndMs = Math.max(currentEndMs, nextEndMs);
-      continue;
-    }
-
-    totalMs += currentEndMs - currentStartMs;
-    currentStartMs = nextStartMs;
-    currentEndMs = nextEndMs;
-  }
-
-  totalMs += currentEndMs - currentStartMs;
-
-  return Math.round(totalMs / 1000);
-}
-
 export function getTrackingWindowStartTime(params: {
   killedAt: Date;
   minSpawnTimeAtKill: Date;

@@ -14,6 +14,7 @@ import type {
   GuildStatsCardGuild,
   PublicGuildStatsCardPersistenceError,
   PublicGuildStatsCardRepositoryService,
+  GuildStatsCardLootStats,
 } from "./public-guild-stats-card.repository.js";
 import { formatNumber } from "@lootlog/domain/locale";
 import {
@@ -21,20 +22,6 @@ import {
   escapeSvgText,
   fitCardText,
 } from "#src/shared/svg-card-text";
-
-type GuildStatsCardData = {
-  guild: {
-    id: string;
-    name: string;
-    icon: string | null;
-    publicStatsCardEnabled: boolean;
-  };
-  stats: {
-    totalLoots: number;
-    legendaryItems: number;
-    heroicItems: number;
-  };
-};
 
 const CARD_WIDTH = 1200;
 
@@ -213,7 +200,10 @@ export const makePublicGuildStatsCard = (options: {
 export class PublicGuildStatsCardImageAdapter {
   constructor(private readonly httpClient: HttpClientValue) {}
 
-  renderCard(data: GuildStatsCardData): Effect.Effect<Buffer, unknown> {
+  renderCard(data: {
+    guild: GuildStatsCardGuild;
+    stats: GuildStatsCardLootStats;
+  }): Effect.Effect<Buffer, unknown> {
     return Effect.gen({ self: this }, function* () {
       const icon = yield* this.fetchGuildIcon(data.guild.id, data.guild.icon);
 
@@ -234,7 +224,10 @@ export class PublicGuildStatsCardImageAdapter {
     });
   }
 
-  private buildSvg(data: GuildStatsCardData, showInitials: boolean) {
+  private buildSvg(
+    data: { guild: GuildStatsCardGuild; stats: GuildStatsCardLootStats },
+    showInitials: boolean,
+  ) {
     const guildName = fitCardText(
       data.guild.name,
       GUILD_NAME_FONT_SIZE,
@@ -306,7 +299,7 @@ export class PublicGuildStatsCardImageAdapter {
       <g>
         <rect x="${x}" y="${y}" width="312" height="176" rx="26" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
         <text x="${x + 30}" y="${y + 58}" font-family="${CARD_FONT_FAMILY}" font-size="18" font-weight="800" letter-spacing="3" fill="#AAB4C8">${label}</text>
-        <text x="${x + 30}" y="${y + 132}" font-family="${CARD_FONT_FAMILY}" font-size="68" font-weight="900" fill="${valueColor}">${this.formatNumber(value)}</text>
+        <text x="${x + 30}" y="${y + 132}" font-family="${CARD_FONT_FAMILY}" font-size="68" font-weight="900" fill="${valueColor}">${formatNumber(value)}</text>
       </g>
     `;
   }
@@ -408,9 +401,5 @@ export class PublicGuildStatsCardImageAdapter {
       .slice(0, 2)
       .map((word) => word[0]?.toUpperCase() ?? "")
       .join("");
-  }
-
-  private formatNumber(value: number) {
-    return formatNumber(value);
   }
 }

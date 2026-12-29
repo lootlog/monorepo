@@ -141,6 +141,27 @@ describe("Role policy rebalance against PostgreSQL", () => {
             });
           }).pipe(Effect.provide(layer));
 
+        const grantAdministration = yield* Effect.exit(
+          Effect.gen(function* () {
+            const roles = yield* RolesData;
+
+            return yield* roles.updateRole("administrator", guildId, roleId, {
+              permissions: [Capability.ADMIN],
+              lvlRangeFrom: 0,
+              lvlRangeTo: 500,
+            });
+          }).pipe(Effect.provide(layer)),
+        );
+
+        expect(grantAdministration._tag).toBe("Failure");
+        expect(cleared).toBe(false);
+        expect(
+          yield* db
+            .select({ permissions: roleTable.permissions })
+            .from(roleTable)
+            .where(eq(roleTable.id, roleId)),
+        ).not.toEqual([{ permissions: [Capability.ADMIN] }]);
+
         yield* update(0, 500);
         expect(published).toEqual([
           { guildId, discordId: "affected", userId: "internal-affected" },

@@ -1,7 +1,6 @@
-import { testRpcUpstream } from "@lootlog/rpc/testing";
+import { makeAuthTestConfig } from "#src/database/database.integration.fixtures";
 import { PgClient } from "@effect/sql-pg";
 import type { PlatformRole } from "@lootlog/schema/platform-roles";
-import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
@@ -70,30 +69,9 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
     postgres = await new PostgreSqlContainer("postgres:18.7-alpine").start();
 
     const config: AuthConfig = {
-      environment: RuntimeEnvironment.LOCAL,
-      port: 4000,
+      ...makeAuthTestConfig(postgres),
       serviceName: "auth-admin-test",
-      appUrl: "https://auth.example.test",
-      webAppUrl: "https://web.example.test",
-      trustedOrigins: ["https://example.test"],
-      cookieDomain: ".example.test",
-      cookiePrefix: "test",
       adminAccountIds,
-      rpc: { port: 0, callerTokens: {}, api: testRpcUpstream },
-      authSecret: Redacted.make(AUTH_SECRET),
-      discordClientId: "test-discord-client",
-      discordClientSecret: Redacted.make("test-discord-secret"),
-      postgresql: {
-        host: postgres.getHost(),
-        port: postgres.getPort(),
-        user: postgres.getUsername(),
-        password: Redacted.make(postgres.getPassword()),
-        database: postgres.getDatabase(),
-        sslCa: undefined,
-      },
-      redisUrl: Redacted.make("redis://unused:6379"),
-      serviceNamespace: "test",
-      commitSha: undefined,
     };
 
     const database = AuthDatabase.layer.pipe(

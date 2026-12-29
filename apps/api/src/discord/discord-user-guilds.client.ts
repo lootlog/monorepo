@@ -27,6 +27,7 @@ import {
   getUserGuildsCacheKey,
   getUserGuildsLockKey,
   isApiGuildArray,
+  type DiscordIdentity,
 } from "./discord-cache.util.js";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { DiscordRateLimiter } from "./discord-rate-limiter.service.js";
@@ -57,11 +58,6 @@ interface CompleteUserGuildsEntry {
   fetchedAt: number;
 }
 
-interface UserIdentity {
-  readonly userId: string;
-  readonly discordId: string;
-}
-
 type DiscordGuildsError = ApplicationError | RedisError;
 
 export interface DiscordUserGuildsClient {
@@ -77,9 +73,6 @@ export interface DiscordUserGuildsClient {
     userId: string,
     discordId: string,
   ) => Effect.Effect<CompleteUserGuildsResult, DiscordGuildsError>;
-  readonly clearUserGuildIdsCache: (
-    identity: UserIdentity,
-  ) => Effect.Effect<void, RedisError>;
 }
 
 const LOCK_TTL_MS = 6000;
@@ -127,6 +120,21 @@ const toCompleteUserGuildsResult = (
       stale: age > COMPLETE_GUILDS_MAX_AGE_MS,
     };
   });
+
+const failLogged =
+  (authenticationMessage: string, failureMessage: string) =>
+  <E>(error: E) => {
+    if (error instanceof AuthenticationRequiredError)
+      return Effect.logWarning({ message: authenticationMessage, error }).pipe(
+        Effect.andThen(Effect.fail(error)),
+      );
+
+    if (error instanceof ApplicationError) return Effect.fail(error);
+
+    return Effect.logError({ message: failureMessage, error }).pipe(
+      Effect.andThen(Effect.fail(toDiscordRequestError(error))),
+    );
+  };
 
 export const makeDiscordUserGuildsClient = (dependencies: {
   readonly redis: Pick<RedisService, "get" | "set" | "del">;
@@ -326,27 +334,16 @@ export const makeDiscordUserGuildsClient = (dependencies: {
 
   const fetchCompleteUserGuilds = (userId: string, discordId: string) =>
     fetchUserGuildsFromDiscord(userId, discordId).pipe(
-      Effect.catch((error) => {
-        if (error instanceof AuthenticationRequiredError) {
-          return Effect.logWarning({
-            message: `User authentication failed for userId: ${userId}`,
-            error,
-          }).pipe(Effect.andThen(Effect.fail(error)));
-        }
-
-        if (error instanceof ApplicationError) {
-          return Effect.fail(error);
-        }
-
-        return Effect.logError({
-          message: `Failed to fetch fresh user guilds for userId: ${userId}`,
-          error,
-        }).pipe(Effect.andThen(Effect.fail(toDiscordRequestError(error))));
-      }),
+      Effect.catch(
+        failLogged(
+          `User authentication failed for userId: ${userId}`,
+          `Failed to fetch fresh user guilds for userId: ${userId}`,
+        ),
+      ),
     );
 
   const fetchCompleteUserGuildsWithDistributedSingleFlight = (
-    identity: UserIdentity,
+    identity: DiscordIdentity,
     maxAgeMs: number,
   ): Effect.Effect<CompleteUserGuildsEntry, DiscordGuildsError> => {
     const { userId, discordId } = identity;
@@ -389,7 +386,7 @@ export const makeDiscordUserGuildsClient = (dependencies: {
   };
 
   const fetchCompleteUserGuildsOnce = (
-    identity: UserIdentity,
+    identity: DiscordIdentity,
     maxAgeMs: number,
   ) =>
     completeUserGuildsInFlight(
@@ -398,7 +395,7 @@ export const makeDiscordUserGuildsClient = (dependencies: {
     );
 
   const refreshStaleCompleteUserGuilds = (
-    identity: UserIdentity,
+    identity: DiscordIdentity,
     cacheKey: string,
   ) =>
     fetchCompleteUserGuildsOnce(identity, COMPLETE_GUILDS_MAX_AGE_MS).pipe(
@@ -464,25 +461,12 @@ export const makeDiscordUserGuildsClient = (dependencies: {
                 "DISCORD_GUILDS_LOCK_UNAVAILABLE",
               ),
             ),
-            Effect.catch((error) => {
-              if (error instanceof AuthenticationRequiredError) {
-                return Effect.logWarning({
-                  message: `User authentication failed for userId: ${userId}`,
-                  error,
-                }).pipe(Effect.andThen(Effect.fail(error)));
-              }
-
-              if (error instanceof ApplicationError) {
-                return Effect.fail(error);
-              }
-
-              return Effect.logError({
-                message: `Failed to fetch user guilds for userId: ${userId}`,
-                error,
-              }).pipe(
-                Effect.andThen(Effect.fail(toDiscordRequestError(error))),
-              );
-            }),
+            Effect.catch(
+              failLogged(
+                `User authentication failed for userId: ${userId}`,
+                `Failed to fetch user guilds for userId: ${userId}`,
+              ),
+            ),
           );
       });
     },
@@ -531,9 +515,5 @@ export const makeDiscordUserGuildsClient = (dependencies: {
 
         return yield* toCompleteUserGuildsResult(entry);
       }),
-    clearUserGuildIdsCache: ({ userId, discordId }) =>
-      redis
-        .del(getUserGuildsCacheKey({ userId, discordId }))
-        .pipe(Effect.asVoid),
   };
 };

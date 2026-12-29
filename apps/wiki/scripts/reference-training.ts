@@ -26,7 +26,6 @@ export const trainReference = (
   scorer: Parameters<typeof rosterScorer>[1],
   round: number,
   onProgress: Parameters<typeof findBuild>[1]["onProgress"],
-  onFinalist?: Parameters<typeof findBuild>[1]["onFinalist"],
 ) => {
   const [opponent] = opponents;
 
@@ -46,7 +45,6 @@ export const trainReference = (
       seed: round,
       starts: BUILD_SEARCH_STARTS,
       skipAlternatives: true,
-      onFinalist,
       ...rosterScorer(opponents, scorer),
       onProgress,
     },

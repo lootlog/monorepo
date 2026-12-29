@@ -94,7 +94,6 @@ export const useBattleTableSelection = ({
   };
 
   return {
-    areAllSelectableRowsSelected,
     clearSelection,
     handleHeaderSelectionChange,
     handleSelectionChange,

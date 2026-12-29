@@ -35,9 +35,8 @@ export const Route = createFileRoute("/_authenticated/$guildId/activity-logs")({
           name,
           clanName,
           world,
-          limit: 20,
         }),
-      ).catch(() => undefined);
+      );
 
       return null;
     }),

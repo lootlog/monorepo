@@ -18,6 +18,7 @@ import {
   getGuildMemberForbiddenCacheKey,
   getGuildMemberNotFoundCacheKey,
   isApiGuildMember,
+  type DiscordGuildMemberIdentity,
 } from "./discord-cache.util.js";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { DiscordRateLimiter } from "./discord-rate-limiter.service.js";
@@ -36,21 +37,15 @@ const REFUSAL_CACHE_TTL_LOCAL_SECONDS = 30;
 
 const REFUSAL_CACHE_TTL_PROD_SECONDS = 300;
 
-interface GuildMemberIdentity {
-  readonly guildId: string;
-  readonly userId: string;
-  readonly discordId: string;
-}
-
 export interface DiscordGuildMemberClient {
   readonly getGuildMember: (
-    options: GuildMemberIdentity,
+    options: DiscordGuildMemberIdentity,
   ) => Effect.Effect<APIGuildMember, ApplicationError | RedisError>;
   readonly isGuildMemberRefused: (
-    options: GuildMemberIdentity,
+    options: DiscordGuildMemberIdentity,
   ) => Effect.Effect<boolean, RedisError>;
   readonly clearGuildMemberCache: (
-    options: GuildMemberIdentity,
+    options: DiscordGuildMemberIdentity,
   ) => Effect.Effect<void, RedisError>;
 }
 
@@ -84,7 +79,7 @@ export const makeDiscordGuildMemberClient = (dependencies: {
     guildId,
     userId,
     discordId,
-  }: GuildMemberIdentity) => {
+  }: DiscordGuildMemberIdentity) => {
     const path = Routes.userGuildMember(guildId);
 
     return restClients.withRestClient(userId, discordId, (rest) =>

@@ -7,7 +7,6 @@ export class RuntimeInteractionCoordinator {
   install(): void {
     this.cleanup();
     this.unsubscribe = margonemRuntimeBridge.subscribeIntent((intent) => {
-      if (intent.type !== "talk") return;
       const existing = useDialogStore.getState().npcContext;
 
       if (existing?.npcId === intent.npcId && existing.npc && !intent.npc) {

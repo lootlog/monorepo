@@ -1,3 +1,4 @@
+import { requireTimersMember } from "./timer-member.js";
 import { getTimerHistoryValues } from "./timer-restore-snapshot.js";
 import { pruneTimerHistory } from "./timer-history-retention.js";
 import {
@@ -8,7 +9,6 @@ import {
 import { upsertActorCharacter } from "./timer-actor-snapshot.js";
 
 import { and, eq } from "drizzle-orm";
-import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -26,7 +26,7 @@ import { buildTimerLockKey } from "./timer-key.js";
 
 import type { ResetTimerRequest } from "#src/contracts/timers/schemas";
 import type { TimersGuildAccess } from "./timers-data.js";
-import { TimersMemberNotFound, toTimersDataFailure } from "./timer-errors.js";
+import { toTimersDataFailure } from "./timer-errors.js";
 import {
   publishTimerUpdate,
   type TimerUpdatePorts,
@@ -137,19 +137,12 @@ export const makeResetTimer = (
           const minSpawnTime = new Date(now.getTime() + minOffsetMs);
           const maxSpawnTime = new Date(now.getTime() + maxOffsetMs);
 
-          const member = yield* findActiveGuildMember(
+          const member = yield* requireTimersMember(
             transaction,
-            access.discordId,
             access.guild.id,
+            access.discordId,
           );
 
-          if (!member)
-            return yield* Effect.die(
-              new TimersMemberNotFound({
-                guildId: access.guild.id,
-                discordId: access.discordId,
-              }),
-            );
           const actor = payload.actorCharacter;
 
           const actorCharacter = yield* upsertActorCharacter(

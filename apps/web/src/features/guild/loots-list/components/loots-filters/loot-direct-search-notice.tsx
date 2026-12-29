@@ -1,28 +1,20 @@
 import { Button } from "@lootlog/ui/components/button";
-import { cn } from "cn";
 import { DatabaseZap, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export type LootDirectSearchNoticeProps = {
   term: string;
   onClear: () => void;
-  className?: string;
 };
 
 export const LootDirectSearchNotice = ({
   term,
   onClear,
-  className,
 }: LootDirectSearchNoticeProps) => {
   const { t } = useTranslation();
 
   return (
-    <div
-      className={cn(
-        "flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2",
-        className,
-      )}
-    >
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
       <DatabaseZap className="size-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-semibold text-foreground">

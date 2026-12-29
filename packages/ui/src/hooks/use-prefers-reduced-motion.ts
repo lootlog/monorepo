@@ -11,8 +11,6 @@ const notify = () => {
 };
 
 const subscribe = (listener: () => void) => {
-  if (typeof window === "undefined") return () => {};
-
   if (listeners.size === 0) {
     mediaQuery = window.matchMedia?.(REDUCED_MOTION_QUERY);
     mediaQuery?.addEventListener("change", notify);

@@ -72,10 +72,7 @@ export const makeEventCreation =
                   scoringRules ?? DEFAULT_ADVANCED_EVENT_SCORING_RULES,
                 )
               : null,
-          rulebookMarkdown:
-            trimmedRulebook && trimmedRulebook.length > 0
-              ? trimmedRulebook
-              : null,
+          rulebookMarkdown: trimmedRulebook || null,
         };
       },
       catch: (cause) =>

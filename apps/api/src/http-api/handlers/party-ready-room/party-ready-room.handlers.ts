@@ -58,17 +58,7 @@ const data = <A>(
 ) => Effect.flatMap(ReadyRoomData, operation);
 
 const accessibleGuildIds = (discordId: string, includeReadable = false) =>
-  data((service) =>
-    service.accessibleGuildIds(discordId, includeReadable),
-  ).pipe(
-    Effect.flatMap((value) =>
-      Array.isArray(value)
-        ? Effect.succeed(
-            value.filter((id): id is string => typeof id === "string"),
-          )
-        : Effect.die(new TypeError("Accessible guild IDs must be an array")),
-    ),
-  );
+  data((service) => service.accessibleGuildIds(discordId, includeReadable));
 
 const ReadyRoomParticipantDomainResponse = Schema.Struct({
   ...PartyReadyRoomResponse.fields.participants.value.fields,

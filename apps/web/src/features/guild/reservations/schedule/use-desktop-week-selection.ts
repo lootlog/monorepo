@@ -11,7 +11,13 @@ import {
 import { isReservationStartSelectable } from "./reservation-settings";
 import { useScrollToNowIndicator } from "./use-scroll-to-now-indicator";
 import type { ReservationRange, ReservationSegment } from "./types";
-import { differenceInCalendarDays } from "@/utils/date/calendar-days";
+import {
+  addDays,
+  differenceInCalendarDays,
+  startOfDay,
+} from "@/utils/date/calendar-days";
+import { getDateAtMinutes } from "./mobile-day-interactions";
+import { getDayColumnStyle } from "./week-schedule-layout";
 
 export type DesktopWeekScheduleProps = {
   weekStart: Date;
@@ -73,13 +79,8 @@ export function useDesktopWeekSelection({
     return { day, minutes };
   };
 
-  const dateFromPoint = (point: SelectionPoint) => {
-    const date = new Date(weekStart);
-    date.setDate(date.getDate() + point.day);
-    date.setHours(0, point.minutes, 0, 0);
-
-    return date;
-  };
+  const dateFromPoint = (point: SelectionPoint) =>
+    getDateAtMinutes(addDays(weekStart, point.day), point.minutes);
 
   const pointFromDate = (date: Date): SelectionPoint => ({
     day: differenceInCalendarDays(date, weekStart),
@@ -102,12 +103,10 @@ export function useDesktopWeekSelection({
 
     if (!range) return [];
     const styles: Array<React.CSSProperties & { day: number }> = [];
-    let dayStart = new Date(range.startsAt);
-    dayStart.setHours(0, 0, 0, 0);
+    let dayStart = startOfDay(range.startsAt);
 
     while (dayStart < range.endsAt) {
-      const nextDayStart = new Date(dayStart);
-      nextDayStart.setDate(nextDayStart.getDate() + 1);
+      const nextDayStart = addDays(dayStart, 1);
 
       const segmentStart =
         range.startsAt > dayStart ? range.startsAt : dayStart;
@@ -123,11 +122,9 @@ export function useDesktopWeekSelection({
           segmentEnd,
         );
 
-        const dayFraction = day / DAYS.length;
         styles.push({
           day,
-          left: `calc(${dayFraction * 100}% + ${LABEL_COLUMN_WIDTH * (1 - dayFraction)}px)`,
-          width: `calc(${100 / DAYS.length}% - ${LABEL_COLUMN_WIDTH / DAYS.length}px)`,
+          ...getDayColumnStyle(day),
           top: HEADER_HEIGHT + startHour * MIN_ROW_HEIGHT,
           height: durationHours * MIN_ROW_HEIGHT,
         });

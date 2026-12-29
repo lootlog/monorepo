@@ -255,16 +255,6 @@ export function isReadyRoomExpired(
   );
 }
 
-export function mergeReadyRoomProjections(
-  cache: ReadyRoomProjections,
-  incomingProjections: PartyReadyRoomProjection[],
-): ReadyRoomProjections {
-  return incomingProjections.reduce(mergeReadyRoomProjection, {
-    projections: cache.projections,
-    roomVersions: pruneExpiredRoomTombstones(cache.roomVersions, Date.now()),
-  });
-}
-
 export function applyReadyRoomUpdate(
   cache: ReadyRoomProjections,
   update: PartyReadyRoomClientUpdate,

@@ -12,26 +12,24 @@ import { LootNpcs, type LootNpcsProps } from "./loot-npcs";
 
 import { LootMetadata } from "./loot-metadata";
 
-const EMPTY_NAMES: string[] = [];
-
 export const LootPresentation = ({
   loot,
   headerActions,
   typeFilter,
   onShowPlayerLoots,
-  selectedPlayerNames = EMPTY_NAMES,
-  selectedItemNames = EMPTY_NAMES,
+  selectedPlayerNames,
+  selectedItemNames,
   decorateItem,
-  showWorld = false,
+  showWorld,
 }: {
   loot: LootPresentationData;
   headerActions: ReactNode;
   typeFilter?: LootNpcsProps["typeFilter"];
-  onShowPlayerLoots?: (name: string) => void;
-  selectedPlayerNames?: string[];
-  selectedItemNames?: string[];
-  decorateItem?: DecorateLootItem;
-  showWorld?: boolean;
+  onShowPlayerLoots: (name: string) => void;
+  selectedPlayerNames: string[];
+  selectedItemNames: string[];
+  decorateItem: DecorateLootItem;
+  showWorld: boolean;
 }) => {
   const { itemsByPlayer, unassignedItems, sortedPlayers, catchChances } =
     buildLootData(loot);
@@ -50,9 +48,7 @@ export const LootPresentation = ({
           items={itemsByPlayer[player.id] || []}
           catchChances={catchChances}
           watchContext={watchContext}
-          onShowLoots={
-            onShowPlayerLoots ? () => onShowPlayerLoots(player.name) : undefined
-          }
+          onShowLoots={() => onShowPlayerLoots(player.name)}
           hasPlayerFilter={selectedPlayerNames.length > 0}
           isPlayerSelected={selectedNames.has(player.name)}
           selectedItemNames={selectedItemNames}

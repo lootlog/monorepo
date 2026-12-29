@@ -20,16 +20,11 @@ export const TimerTooltipAuthorSection: FC<TimerTooltipAuthorSectionProps> = ({
   guildNamesById,
   timer,
 }) => {
-  const members = getTimerMembers(timer);
-
-  const membersWithGuilds =
-    members.length > 0
-      ? getMembersWithGuilds(
-          members,
-          guildNamesById,
-          timer.actorCharactersByMemberId,
-        )
-      : [];
+  const membersWithGuilds = getMembersWithGuilds(
+    getTimerMembers(timer),
+    guildNamesById,
+    timer.actorCharactersByMemberId,
+  );
 
   const firstMemberWithGuild = membersWithGuilds[0];
   const hiddenMembersCount = Math.max(membersWithGuilds.length - 1, 0);

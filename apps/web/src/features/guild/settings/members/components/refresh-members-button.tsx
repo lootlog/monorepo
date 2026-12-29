@@ -15,12 +15,10 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshMembersStatus } from "./refresh-members-status";
 
-const getResolvedGuildId = (guildId: string | undefined) => guildId ?? "";
-
 export const RefreshMembersButton = () => {
   const { t } = useTranslation();
   const guildId = useGuildId();
-  const resolvedGuildId = getResolvedGuildId(guildId);
+  const resolvedGuildId = guildId ?? "";
   const queryClient = useQueryClient();
 
   const latestRefreshJobQuery = useGetLatestRefreshJob(
@@ -35,13 +33,9 @@ export const RefreshMembersButton = () => {
   const refreshAllMembersMutation = useRefreshAllMembers({
     mutation: {
       onSuccess: (data, variables) => {
-        const currentGuildId = variables?.pathParams.guildId;
+        const currentGuildId = variables.pathParams.guildId;
 
         toast.success(t("settings.members.refreshStarted"));
-
-        if (!currentGuildId) {
-          return;
-        }
 
         queryClient.setQueryData<GetLatestRefreshJobQueryResult>(
           getGetLatestRefreshJobQueryKey({
@@ -60,15 +54,11 @@ export const RefreshMembersButton = () => {
           getApiErrorStringField(error, "code") ===
           "BULK_REFRESH_RATE_LIMIT_ACTIVE"
         ) {
-          const currentGuildId = variables?.pathParams.guildId;
-
-          if (currentGuildId) {
-            void queryClient.invalidateQueries({
-              queryKey: getGetLatestRefreshJobQueryKey({
-                guildId: currentGuildId,
-              }),
-            });
-          }
+          void queryClient.invalidateQueries({
+            queryKey: getGetLatestRefreshJobQueryKey({
+              guildId: variables.pathParams.guildId,
+            }),
+          });
 
           toast.error(t("settings.members.refreshRateLimit"));
 

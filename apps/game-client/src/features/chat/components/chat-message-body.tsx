@@ -27,9 +27,10 @@ export const ChatMessageBody: FC<ChatMessageBodyProps> = ({
 }) => {
   const messageBody = getChatMessageBody(message);
 
-  const mentionSegments = messageBody
-    ? getChatMentionSegments(messageBody.text, mentionContext)
-    : [];
+  const mentionSegments = getChatMentionSegments(
+    messageBody.text,
+    mentionContext,
+  );
 
   return (
     <span
@@ -43,16 +44,14 @@ export const ChatMessageBody: FC<ChatMessageBodyProps> = ({
           className="ll:mr-1 ll:inline ll:size-3 ll:animate-spin ll:motion-reduce:animate-none"
         />
       ) : null}
-      {messageBody && (
-        <span
-          className={cn("ll:select-text", {
-            "ll:text-foreground/90": isMsgYesterday,
-          })}
-          style={{ color: messageBody.color }}
-        >
-          <ChatMentionText segments={mentionSegments} />
-        </span>
-      )}
+      <span
+        className={cn("ll:select-text", {
+          "ll:text-foreground/90": isMsgYesterday,
+        })}
+        style={{ color: messageBody.color }}
+      >
+        <ChatMentionText segments={mentionSegments} />
+      </span>
     </span>
   );
 };

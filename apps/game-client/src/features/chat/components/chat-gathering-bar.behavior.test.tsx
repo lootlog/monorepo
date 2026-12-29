@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import {
   act,
   fireEvent,
@@ -19,7 +20,6 @@ import { createRealtimeTest } from "@/test/realtime-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
   createReadyRoomParticipant,
-  readSeededReadyRoomCache,
   readyRoomOrganizerFixture,
   seedReadyRoomCache,
 } from "@/features/party-finder/ready-room-fixtures";
@@ -246,8 +246,7 @@ it("keeps application errors separate from discovery and blocks duplicate or sta
   fireEvent.click(screen.getByRole("button", { name: "Zgłoś się" }));
   await waitFor(() =>
     expect(
-      readSeededReadyRoomCache(harness.queryClient).projections["room-1"]
-        ?.viewer,
+      readReadyRoomCache(harness.queryClient).projections["room-1"]?.viewer,
     ).toBe("PARTICIPANT"),
   );
   expect(harness.mutation).toHaveBeenCalledTimes(2);
@@ -280,7 +279,7 @@ it.each(["ORGANIZER", "PARTICIPANT"] as const)(
     fireEvent.click(await screen.findByRole("button", { name }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Nie udało się");
     expect(
-      readSeededReadyRoomCache(harness.queryClient).projections["room-1"],
+      readReadyRoomCache(harness.queryClient).projections["room-1"],
     ).toBeDefined();
     harness.mutation.mockImplementation(async () =>
       Response.json({
@@ -295,7 +294,7 @@ it.each(["ORGANIZER", "PARTICIPANT"] as const)(
     fireEvent.click(screen.getByRole("button", { name }));
     await waitFor(() =>
       expect(
-        readSeededReadyRoomCache(harness.queryClient).projections["room-1"],
+        readReadyRoomCache(harness.queryClient).projections["room-1"],
       ).toBeUndefined(),
     );
     await waitFor(() =>
@@ -1260,8 +1259,7 @@ it("shows the newer organization party state while the participant projection is
     ).toHaveAccessibleDescription("W grupie"),
   );
   expect(
-    readSeededReadyRoomCache(harness.queryClient).projections[
-      room.notificationId
-    ]?.revision,
+    readReadyRoomCache(harness.queryClient).projections[room.notificationId]
+      ?.revision,
   ).toBe(5);
 });

@@ -56,25 +56,6 @@ describe("useSettingsStore", () => {
     });
   });
 
-  it("persists master volume and quick mute independently", () => {
-    useSettingsStore.getState().setMasterVolume(0.72);
-    useSettingsStore.getState().toggleSoundsMuted();
-
-    expect(useSettingsStore.getState()).toMatchObject({
-      masterVolume: 0.72,
-      soundsMuted: true,
-    });
-
-    const storedSettings = JSON.parse(
-      localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "{}",
-    );
-
-    expect(storedSettings.state).toMatchObject({
-      masterVolume: 0.72,
-      soundsMuted: true,
-    });
-  });
-
   it("clamps device-local master volume", () => {
     useSettingsStore.getState().setMasterVolume(2);
     expect(useSettingsStore.getState().masterVolume).toBe(1);

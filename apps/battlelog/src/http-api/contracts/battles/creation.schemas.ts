@@ -1,3 +1,7 @@
+import {
+  CreateBattleMatchSummarySchema,
+  CreateBattlePartyEventSchema,
+} from "#src/battles/submission/create-battle";
 import * as Schema from "effect/Schema";
 import { FiniteNumber } from "@lootlog/schema/http-scalars";
 
@@ -21,20 +25,7 @@ export const CreateBattleDto = Schema.Struct({
   matchmaking: Schema.optionalKey(Schema.Boolean),
   events: Schema.Array(
     Schema.Struct({
-      party: Schema.optionalKey(
-        Schema.Struct({
-          members: Schema.Record(
-            Schema.String,
-            Schema.Struct({
-              id: FiniteNumber,
-              account: FiniteNumber,
-              nick: Schema.String,
-              icon: Schema.String,
-              commander: Schema.optionalKey(FiniteNumber),
-            }),
-          ),
-        }),
-      ),
+      party: Schema.optionalKey(CreateBattlePartyEventSchema),
       f: Schema.Struct({
         m: Schema.optionalKey(Schema.Array(Schema.String)),
         endBattle: Schema.optionalKey(FiniteNumber),
@@ -56,32 +47,7 @@ export const CreateBattleDto = Schema.Struct({
         ),
       }),
       ev: Schema.optionalKey(FiniteNumber),
-      match_summary: Schema.optionalKey(
-        Schema.Struct({
-          difficulty_rank: FiniteNumber,
-          result: FiniteNumber,
-          rating_delta: FiniteNumber,
-          opponent_lvl: FiniteNumber,
-          opponent_oplvl: FiniteNumber,
-          opponent_rating: FiniteNumber,
-          rating: FiniteNumber,
-          status: FiniteNumber,
-          placement_cur: Schema.optionalKey(FiniteNumber),
-          placement_max: Schema.optionalKey(FiniteNumber),
-          points_gained: Schema.optionalKey(FiniteNumber),
-          daily_stage: Schema.optionalKey(
-            Schema.Struct({
-              id: FiniteNumber,
-              points_cur: FiniteNumber,
-              points_max: FiniteNumber,
-              points_step: FiniteNumber,
-              rewards_last: FiniteNumber,
-              rewards_cur: FiniteNumber,
-              rewards_max: FiniteNumber,
-            }),
-          ),
-        }),
-      ),
+      match_summary: Schema.optionalKey(CreateBattleMatchSummarySchema),
       matchmaking_state: Schema.optionalKey(FiniteNumber),
     }),
   ).check(

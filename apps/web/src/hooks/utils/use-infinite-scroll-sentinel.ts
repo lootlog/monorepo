@@ -30,8 +30,7 @@ export const useInfiniteScrollSentinel = <TSentinel extends Element>({
       !hasNextPage ||
       isFetchingNextPage ||
       (!scrollsDocument && !scrollElement) ||
-      !fetchNextPage ||
-      typeof IntersectionObserver === "undefined"
+      !fetchNextPage
     ) {
       return;
     }

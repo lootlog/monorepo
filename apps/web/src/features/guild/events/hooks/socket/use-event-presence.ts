@@ -10,9 +10,7 @@ export const useEventPresence = ({
   guildId,
   world,
 }: UseEventPresenceOptions) => {
-  const { game, accessState, refetch } = useOrganizationPresence(
-    world ? guildId : undefined,
-  );
+  const { game } = useOrganizationPresence(world ? guildId : undefined);
 
   let presenceData: Map<string, PlayerPresence[]> | undefined;
 
@@ -30,5 +28,5 @@ export const useEventPresence = ({
     }
   }
 
-  return { presenceData, accessState, refetch };
+  return { presenceData };
 };

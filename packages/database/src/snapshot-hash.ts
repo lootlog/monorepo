@@ -5,14 +5,6 @@ function hashSnapshotPayload(payload: string): string {
   return new Bun.CryptoHasher("sha256").update(payload).digest("hex");
 }
 
-export function createPlayerSnapshotHash(
-  name: string,
-  profession: string | null | undefined,
-  icon: string,
-): string {
-  return hashSnapshotPayload(`${name}${profession}${icon}`);
-}
-
 export function createItemStatsHash(stats: string): string {
   const normalized = splitItemStat(stats).revision.split(";").sort().join(";");
 

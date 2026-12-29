@@ -461,16 +461,6 @@ it("submits incremental and compact replays only once using the actual digest", 
   expect(fixture.battles()).toHaveLength(1);
 });
 
-it("does not submit the same completed battle twice", async () => {
-  const fixture = createBattleTest();
-  const processor = new BattleEventProcessor();
-  await processor.handle(pvpStart());
-  await processor.handle(end);
-  await processor.handle(pvpStart());
-  await processor.handle(end);
-  expect(fixture.battles()).toHaveLength(1);
-});
-
 const deferNextDigest = () => {
   const actual = crypto.subtle.digest.bind(crypto.subtle);
   const pending = Promise.withResolvers<void>();

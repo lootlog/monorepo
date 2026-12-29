@@ -108,7 +108,6 @@ function createContext(
     assignedMembersCount: 3,
     killTime,
     respawnStartTime,
-    respawnDurationSeconds: 7200,
     respawnProgressPercentage: undefined,
     minutesSinceLeaveToKill: null,
     memberPresentAtKill: true,

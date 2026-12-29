@@ -39,7 +39,7 @@ export const listReservationShares = Effect.fn("listReservationShares")(
   },
 );
 
-export const previewReservationShareInvitation = Effect.fn(
+const previewReservationShareInvitation = Effect.fn(
   "previewReservationShareInvitation",
 )(function* (token: string) {
   const current = yield* identity;

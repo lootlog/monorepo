@@ -198,8 +198,6 @@ export const createTemplateEditorNodes = (
         );
       } else if (match[4]) {
         paragraphNode.append($createNotificationTemplateVariableNode(match[4]));
-      } else {
-        paragraphNode.append($createTextNode(token));
       }
 
       lastIndex = index + token.length;

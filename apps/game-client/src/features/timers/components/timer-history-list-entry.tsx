@@ -26,10 +26,6 @@ const getEntryMainLabel = (entry: TimerHistoryResponseDto) => {
   return `${entry.member.name} (${entry.guildName})`;
 };
 
-const getNpcLabel = (entry: TimerHistoryResponseDto) => {
-  return entry.npc?.name ?? entry.timerKey;
-};
-
 const ACTION_CONFIG = {
   CREATE: {
     Icon: Plus,
@@ -102,7 +98,7 @@ export const TimerHistoryListEntry: FC<TimerHistoryListEntryProps> = ({
               {rowLayout === "npcWithMember" ? (
                 <>
                   <span className="ll:min-w-0 ll:truncate ll:text-[11px] ll:font-semibold ll:text-popover-foreground">
-                    {getNpcLabel(entry)}
+                    {entry.npc.name}
                   </span>
                   <span className="ll:min-w-0 ll:truncate ll:text-[10px] ll:text-muted-foreground">
                     {getEntryMainLabel(entry)}
@@ -167,7 +163,7 @@ export const TimerHistoryListEntry: FC<TimerHistoryListEntryProps> = ({
                 {t("history.details.npc")}
               </div>
               <div className="ll:truncate ll:text-xs ll:font-semibold ll:text-popover-foreground">
-                {getNpcLabel(entry)}
+                {entry.npc.name}
               </div>
             </div>
 

@@ -39,7 +39,7 @@ const generateLocalEntrypoint = async ({ bundleUrl, outputPath }) => {
   ]);
 
   const packageJson = JSON.parse(packageJsonContents);
-  const version = packageJson.version ?? "1.0.0";
+  const version = packageJson.version;
 
   const userscript = template
     .replace("$GAME_CLIENT_LOCAL_BUNDLE_URL$", bundleUrl)

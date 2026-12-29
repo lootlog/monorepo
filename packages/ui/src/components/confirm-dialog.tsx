@@ -47,7 +47,6 @@ type ConfirmDialogBaseProps = {
 type ConfirmDialogTriggerProps = {
   trigger: ReactElement;
   triggerTooltip?: ReactNode;
-  triggerTooltipSide?: "top" | "right" | "bottom" | "left";
   open?: never;
   onOpenChange?: (open: boolean) => void;
 };
@@ -57,7 +56,6 @@ type ConfirmDialogControlledProps = {
   onOpenChange: (open: boolean) => void;
   trigger?: never;
   triggerTooltip?: never;
-  triggerTooltipSide?: never;
 };
 
 type ConfirmDialogProps = ConfirmDialogBaseProps &
@@ -78,7 +76,6 @@ export function ConfirmDialog({
   finalFocus,
   trigger,
   triggerTooltip,
-  triggerTooltipSide = "top",
   open,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -145,9 +142,7 @@ export function ConfirmDialog({
           <TooltipTrigger
             render={<span className="inline-flex">{triggerElement}</span>}
           />
-          <TooltipContent side={triggerTooltipSide}>
-            {triggerTooltip}
-          </TooltipContent>
+          <TooltipContent>{triggerTooltip}</TooltipContent>
         </Tooltip>
       ) : (
         triggerElement

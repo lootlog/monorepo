@@ -75,25 +75,20 @@ export function useHeadToHeadPage({
     battlePanelHeadToHeadSearchParams,
   );
 
-  const resolvePageState = () => ({
-    pageIndex: getBattlePanelPageIndex(queryState.page),
-    currentCharacterId:
-      season?.characterId ??
-      normalizeBattlePanelCharacterId(queryState.characterId),
-    period: season ? ("all" as const) : queryState.period,
-    minLevel: queryState.minLevel,
-    maxLevel: queryState.maxLevel,
-    startDate: season?.startDate ?? queryState.startDate,
-    endDate: season?.endDate ?? queryState.endDate,
-    ph: showPhFilter ? queryState.ph : undefined,
-    search: queryState.search,
-    sortBy: queryState.sortBy,
-    sortOrder: queryState.sortOrder,
-  });
+  const pageIndex = getBattlePanelPageIndex(queryState.page);
 
-  const {
-    pageIndex,
-    currentCharacterId,
+  const currentCharacterId =
+    season?.characterId ??
+    normalizeBattlePanelCharacterId(queryState.characterId);
+
+  const period = season ? ("all" as const) : queryState.period;
+  const startDate = season?.startDate ?? queryState.startDate;
+  const endDate = season?.endDate ?? queryState.endDate;
+  const ph = showPhFilter ? queryState.ph : undefined;
+  const { minLevel, maxLevel, search, sortBy, sortOrder } = queryState;
+
+  const filterState = {
+    characterId: currentCharacterId,
     period,
     minLevel,
     maxLevel,
@@ -101,9 +96,7 @@ export function useHeadToHeadPage({
     endDate,
     ph,
     search,
-    sortBy,
-    sortOrder,
-  } = resolvePageState();
+  };
 
   const selectedWarriors = getSelectedWarriorsFromSearch(search);
   const sorting: SortingState = [{ id: sortBy, desc: sortOrder === "desc" }];
@@ -173,6 +166,9 @@ export function useHeadToHeadPage({
     });
   };
 
+  const patchFilterState = (patch: Partial<HeadToHeadFilterPatch>) =>
+    applyFilterState({ ...filterState, ...patch });
+
   const handleWarriorToggle = (warrior: SearchWarrior) => {
     const isSelected = selectedWarriors.some(
       (item) => item.name === warrior.name,
@@ -182,12 +178,7 @@ export function useHeadToHeadPage({
       ? selectedWarriors.filter((item) => item.name !== warrior.name)
       : [warrior];
 
-    applyFilterState({
-      characterId: currentCharacterId,
-      period,
-      minLevel,
-      maxLevel,
-      ph,
+    patchFilterState({
       search:
         nextSelectedWarriors.length > 0
           ? nextSelectedWarriors.map((item) => item.name).join(",")
@@ -207,60 +198,20 @@ export function useHeadToHeadPage({
     setQueryState,
   );
 
-  const handlePeriodChange = (value: Period) => {
-    applyFilterState({
-      characterId: currentCharacterId,
-      period: value,
-      minLevel,
-      maxLevel,
-      ph,
-      search,
-    });
-  };
+  const handlePeriodChange = (value: Period) =>
+    patchFilterState({ period: value });
 
-  const handleCharacterChange = (id: string | undefined) => {
-    applyFilterState({
-      characterId: id,
-      period,
-      minLevel,
-      maxLevel,
-      ph,
-      search,
-    });
-  };
+  const handleCharacterChange = (id: string | undefined) =>
+    patchFilterState({ characterId: id });
 
-  const handleMinLevelChange = (value: number | undefined) => {
-    applyFilterState({
-      characterId: currentCharacterId,
-      period,
-      minLevel: value,
-      maxLevel,
-      ph,
-      search,
-    });
-  };
+  const handleMinLevelChange = (value: number | undefined) =>
+    patchFilterState({ minLevel: value });
 
-  const handleMaxLevelChange = (value: number | undefined) => {
-    applyFilterState({
-      characterId: currentCharacterId,
-      period,
-      minLevel,
-      maxLevel: value,
-      ph,
-      search,
-    });
-  };
+  const handleMaxLevelChange = (value: number | undefined) =>
+    patchFilterState({ maxLevel: value });
 
-  const handlePhChange = (value: boolean) => {
-    applyFilterState({
-      characterId: currentCharacterId,
-      period,
-      minLevel,
-      maxLevel,
-      ph: value ? true : undefined,
-      search,
-    });
-  };
+  const handlePhChange = (value: boolean) =>
+    patchFilterState({ ph: value ? true : undefined });
 
   const table = useTable({
     features: coreTableFeatures,
@@ -284,25 +235,12 @@ export function useHeadToHeadPage({
     manualSorting: true,
   });
 
-  const filterState = {
-    characterId: currentCharacterId,
-    period,
-    minLevel,
-    maxLevel,
-    startDate,
-    endDate,
-    ph,
-    search,
-  };
-
   const activeFilterChips = buildHeadToHeadFilterLabels({
     ...filterState,
     selectedWarriorsCount: selectedWarriors.length,
     translate: t,
   })
-    .filter(
-      (chip) => chip.id !== "character" && !(season && chip.id === "period"),
-    )
+    .filter((chip) => !(season && chip.id === "period"))
     .map((chip) => ({
       ...chip,
       onRemove: () =>

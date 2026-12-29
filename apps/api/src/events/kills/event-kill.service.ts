@@ -25,7 +25,7 @@ export const makeEventKills = (
     signalSettlement,
     eventReadCache,
     pointsService,
-    makeEventKillPoints(pointsService),
+    makeEventKillPoints(),
     trackingService,
     summaryService,
   );

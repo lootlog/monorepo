@@ -45,7 +45,6 @@ type CharacterTooltipCatchingGuildsState = {
   isShiftPressed: boolean;
   clear: () => void;
   clearActiveOther: () => void;
-  getEntry: (key: string) => CharacterTooltipCatchingGuildsEntry | undefined;
   pruneEntries: (visibleKeys: string[], now: number) => void;
   setActiveOther: (other: Other) => void;
   setError: (target: CharacterTooltipCatchingGuildsTarget) => void;
@@ -173,7 +172,7 @@ function updateTargetEntry(
 }
 
 export const useCharacterTooltipCatchingGuildsStore =
-  create<CharacterTooltipCatchingGuildsState>()((set, get) => ({
+  create<CharacterTooltipCatchingGuildsState>()((set) => ({
     activeOther: null,
     activeTarget: null,
     entriesByKey: {},
@@ -193,7 +192,6 @@ export const useCharacterTooltipCatchingGuildsStore =
 
         return { activeOther: null, activeTarget: null };
       }),
-    getEntry: (key) => get().entriesByKey[key],
     pruneEntries: (visibleKeys, now) => {
       visibleEntryKeys.clear();
 

@@ -115,9 +115,7 @@ it("lets users retry an initial request failure", async () => {
 });
 
 it("renders real controls and timer tiles while retaining window drag behavior", async () => {
-  const timer = {
-    ...createTimerFixture(),
-  };
+  const timer = createTimerFixture();
 
   const { onPointerDown } = mountContent({ sortedTimers: [timer] });
   expect(screen.getByPlaceholderText("Szukaj…")).toBeVisible();

@@ -30,7 +30,7 @@ it("invalidates only the user's cache generation and cannot restore a stale in-f
 
   const legacyKey = "battle-cache-generation:two";
   await integration.runtime.runPromise(
-    integration.services.redis.set(legacyKey, "old"),
+    integration.services.redisApi.send("SET", legacyKey, "old"),
   );
 
   expect(await integration.runtime.runPromise(cached("one", 1))).toBe(1);

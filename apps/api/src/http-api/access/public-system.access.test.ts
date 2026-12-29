@@ -6,7 +6,6 @@ import { Effect, Layer, Predicate, Schema } from "effect";
 import { RefreshStatsCardResponse } from "#src/contracts/guild-stats-card/schemas";
 import { GameMapsResponse } from "#src/contracts/maps/schemas";
 
-import { healthCheck } from "../handlers/health/health.handlers.js";
 import { getMaps } from "../handlers/maps/maps.handlers.js";
 import { refreshStatsCard } from "../handlers/guild-stats-card/guild-stats-card.handlers.js";
 import { getPublicStatsCard } from "../handlers/public-guild-stats-card/public-guild-stats-card.handlers.js";
@@ -22,7 +21,6 @@ const png = Uint8Array.from([137, 80, 78, 71]);
 
 const makeData = (overrides: Partial<PublicSystemData["Service"]> = {}) =>
   PublicSystemData.of({
-    healthCheck: Effect.void,
     worldMap: {
       atlas: Effect.succeed([]),
       read: () => Effect.succeed([]),
@@ -60,16 +58,13 @@ const provideServices = (
   );
 
 describe("public system HttpApi handlers", () => {
-  it("keeps health and maps public and validates the maps response", async () => {
+  it("keeps maps public and validates the maps response", async () => {
     const data = makeData();
 
-    const [health, maps] = await Effect.runPromise(
-      Effect.all([healthCheck(), getMaps()]).pipe(
-        Effect.provideService(PublicSystemData, data),
-      ),
+    const maps = await Effect.runPromise(
+      getMaps().pipe(Effect.provideService(PublicSystemData, data)),
     );
 
-    expect(health).toBeUndefined();
     expect(maps).toEqual([{ id: 1, name: "Ithan" }]);
     expect(Schema.is(GameMapsResponse)(maps)).toBe(true);
   });

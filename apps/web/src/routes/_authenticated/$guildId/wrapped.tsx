@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/wrapped")({
           guildId: params.guildId,
           year: WRAPPED_YEAR,
         }),
-      ).catch(() => undefined);
+      );
 
       await loadWrappedTranslations();
 

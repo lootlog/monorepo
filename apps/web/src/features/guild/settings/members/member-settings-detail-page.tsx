@@ -1,8 +1,8 @@
-import { RefreshStatusProvider } from "@/features/guild/settings/members/contexts/refresh-status-provider";
+import { useMemberRefreshInvalidation } from "@/features/guild/settings/members/hooks/use-member-refresh-invalidation";
 import { MemberSettingsDetailPageContent } from "./member-settings-detail-page-content";
 
-export const MemberSettingsDetailPage = () => (
-  <RefreshStatusProvider>
-    <MemberSettingsDetailPageContent />
-  </RefreshStatusProvider>
-);
+export const MemberSettingsDetailPage = () => {
+  useMemberRefreshInvalidation();
+
+  return <MemberSettingsDetailPageContent />;
+};

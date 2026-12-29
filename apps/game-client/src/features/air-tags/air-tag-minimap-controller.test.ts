@@ -1,3 +1,4 @@
+import { reportAirTags } from "./air-tag-test";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type { AirTagTarget } from "@lootlog/schema/air-tag";
 import { Capability } from "@lootlog/schema/permissions";
@@ -38,26 +39,6 @@ const target = (overrides: Partial<AirTagTarget>): AirTagTarget => ({
   observedAt: fixedNow.getTime(),
   ...overrides,
 });
-
-const report = (targets: AirTagTarget[]) => {
-  airTagReceiveController.beginSubscription("request", "luvia", 7);
-  airTagReceiveController.applySubscriptionAck({
-    status: "accepted",
-    requestId: "request",
-    scopes: [
-      {
-        guildId: "guild-1",
-        world: "luvia",
-        mapId: 7,
-        epochId: "epoch",
-        epochStartedAt: 1,
-        revision: 1,
-        serverTime: fixedNow.getTime(),
-        targets,
-      },
-    ],
-  });
-};
 
 const installMinimap = ({
   hiddenKinds = [],
@@ -144,7 +125,7 @@ describe("AirTagMinimapController", () => {
     const minimap = installMinimap();
     const controller = new AirTagMinimapController();
 
-    report([target({}), target({ targetId: "near", x: 3, y: 4 })]);
+    reportAirTags([target({}), target({ targetId: "near", x: 3, y: 4 })]);
     controller.setEnabled(true, labels);
     minimap.frame();
 
@@ -171,7 +152,7 @@ describe("AirTagMinimapController", () => {
     controller.setEnabled(true, labels);
     expect(minimap.isDrawing()).toBe(false);
 
-    report([target({})]);
+    reportAirTags([target({})]);
     expect(minimap.isDrawing()).toBe(true);
 
     airTagReceiveController.clear();
@@ -179,7 +160,7 @@ describe("AirTagMinimapController", () => {
     expect(minimap.isDrawing()).toBe(false);
 
     setTestRuntimeGame({ map: { ...RED_MAP, pvp: 0 } });
-    report([target({})]);
+    reportAirTags([target({})]);
     expect(minimap.isDrawing()).toBe(false);
     controller.setEnabled(false, labels);
   });
@@ -211,7 +192,7 @@ describe("AirTagMinimapController", () => {
     const minimap = installMinimap();
     const controller = new AirTagMinimapController();
 
-    report([target({})]);
+    reportAirTags([target({})]);
     controller.setEnabled(true, labels);
     await vi.waitFor(() =>
       expect(harness.fetchPresence).toHaveBeenCalledWith("guild-1", "luvia"),
@@ -234,7 +215,7 @@ describe("AirTagMinimapController", () => {
     const minimap = installMinimap({ hiddenKinds: ["cl-en"] });
     const controller = new AirTagMinimapController();
 
-    report([target({})]);
+    reportAirTags([target({})]);
     controller.setEnabled(true, labels);
     minimap.frame();
     minimap.hover(332, 262);

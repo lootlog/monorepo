@@ -9,8 +9,7 @@ import { formatElapsed, useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 import { t } from "@/i18n/messages";
 import { BuildPhaseSteps } from "./build-phase-steps";
 import { BuildSearchCancelButton } from "./build-search-cancel-button";
-import { formatClockTime } from "@/lib/clock-time";
-import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
+import { BuildSearchDescription } from "./build-search-description";
 import { buildSearchPhaseText } from "./build-search-phase-text";
 
 type BuildSearchProgressProps = {
@@ -47,18 +46,7 @@ export function BuildSearchProgress({
         variant="band"
         id={TITLE_ID}
         title={t("buildFinder.results.running")}
-        description={
-          <span className="flex flex-col gap-1">
-            <span className="text-sm text-foreground">
-              <BuildSearchMatchupTitle entry={entry} />
-            </span>
-            <span>
-              {`${t("buildFinder.history.startedAt", {
-                time: formatClockTime(entry.startedAt),
-              })} · ${entry.summary}`}
-            </span>
-          </span>
-        }
+        description={<BuildSearchDescription entry={entry} />}
         actions={<BuildSearchCancelButton size="xs" onCancel={onCancel} />}
       />
       <div className="grid gap-x-12 gap-y-8 px-3 pt-6 pb-8 sm:px-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">

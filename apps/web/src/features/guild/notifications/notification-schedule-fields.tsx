@@ -21,6 +21,25 @@ import {
 import type { useNotificationRuleForm } from "./hooks/use-notification-rule-form";
 import { formatDateTimeLocalInputValue } from "./utils/notification-schedule-time.utils";
 
+const SCHEDULE_INTERVALS = [
+  {
+    value: NotificationScheduleIntervalType.ONCE,
+    labelKey: "settings.notifications.intervalTypes.once",
+  },
+  {
+    value: NotificationScheduleIntervalType.HOURLY,
+    labelKey: "settings.notifications.intervalTypes.hourly",
+  },
+  {
+    value: NotificationScheduleIntervalType.DAILY,
+    labelKey: "settings.notifications.intervalTypes.daily",
+  },
+  {
+    value: NotificationScheduleIntervalType.WEEKLY,
+    labelKey: "settings.notifications.intervalTypes.weekly",
+  },
+] as const;
+
 type Props = Pick<ReturnType<typeof useNotificationRuleForm>, "form" | "t">;
 
 export const NotificationScheduleFields = ({ form, t }: Props) => {
@@ -58,32 +77,10 @@ export const NotificationScheduleFields = ({ form, t }: Props) => {
                     if (!value) return;
                     field.onChange(value);
                   }}
-                  items={[
-                    {
-                      value: NotificationScheduleIntervalType.ONCE,
-                      label: (
-                        <>{t("settings.notifications.intervalTypes.once")}</>
-                      ),
-                    },
-                    {
-                      value: NotificationScheduleIntervalType.HOURLY,
-                      label: (
-                        <>{t("settings.notifications.intervalTypes.hourly")}</>
-                      ),
-                    },
-                    {
-                      value: NotificationScheduleIntervalType.DAILY,
-                      label: (
-                        <>{t("settings.notifications.intervalTypes.daily")}</>
-                      ),
-                    },
-                    {
-                      value: NotificationScheduleIntervalType.WEEKLY,
-                      label: (
-                        <>{t("settings.notifications.intervalTypes.weekly")}</>
-                      ),
-                    },
-                  ]}
+                  items={SCHEDULE_INTERVALS.map(({ value, labelKey }) => ({
+                    value,
+                    label: <>{t(labelKey)}</>,
+                  }))}
                 >
                   <FormControl
                     render={
@@ -93,18 +90,11 @@ export const NotificationScheduleFields = ({ form, t }: Props) => {
                     }
                   />
                   <SelectContent>
-                    <SelectItem value={NotificationScheduleIntervalType.ONCE}>
-                      {t("settings.notifications.intervalTypes.once")}
-                    </SelectItem>
-                    <SelectItem value={NotificationScheduleIntervalType.HOURLY}>
-                      {t("settings.notifications.intervalTypes.hourly")}
-                    </SelectItem>
-                    <SelectItem value={NotificationScheduleIntervalType.DAILY}>
-                      {t("settings.notifications.intervalTypes.daily")}
-                    </SelectItem>
-                    <SelectItem value={NotificationScheduleIntervalType.WEEKLY}>
-                      {t("settings.notifications.intervalTypes.weekly")}
-                    </SelectItem>
+                    {SCHEDULE_INTERVALS.map(({ value, labelKey }) => (
+                      <SelectItem key={value} value={value}>
+                        {t(labelKey)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormMessage />

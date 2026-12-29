@@ -1,3 +1,4 @@
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Other } from "@lootlog/margonem/others";
@@ -7,7 +8,6 @@ import {
 } from "@/store/character-tooltip-catching-guilds.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useSettingsStore } from "@/store/settings.store";
-import { useGameStore } from "@/store/game.store";
 import { characterTooltipSections } from "@/lib/margonem-tooltips/registry";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
@@ -77,23 +77,8 @@ describe("useCharacterTooltipCatchingGuilds", () => {
     useSettingsStore.setState({
       guildIdByCharId: { "hero-1": "guild-1" },
     });
-    useGameStore.getState().replaceGame({
-      hero: {
-        accountId: "1",
-        characterId: "hero-1",
-        currentHp: 1,
-        icon: "hero.gif",
-        level: 300,
-        maxHp: 1,
-        name: "Hero",
-        profession: "w",
-        stasis: false,
-        x: 1,
-        y: 2,
-      },
-      gameVersion: "pl",
-      interface: "ni",
-      map: { id: 1, name: "Map", visibility: 30 },
+    setTestRuntimeGame({
+      hero: { characterId: "hero-1" },
       world: "tempest",
     });
     Object.defineProperty(window, "Engine", {

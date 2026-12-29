@@ -1,29 +1,15 @@
 import { cn } from "cn";
 import type { ChatMentionSegment } from "@/features/chat/chat-mentions.helpers";
-import { Fragment, type FC } from "react";
+import type { FC } from "react";
 
 type ChatMentionTextProps = {
   segments: ChatMentionSegment[];
-  plainTextClassName?: string;
-  plainTextAsTextNode?: boolean;
 };
 
-export const ChatMentionText: FC<ChatMentionTextProps> = ({
-  segments,
-  plainTextClassName,
-  plainTextAsTextNode,
-}) => {
+export const ChatMentionText: FC<ChatMentionTextProps> = ({ segments }) => {
   return segments.map((segment, index) => {
     if (!segment.isMention) {
-      if (plainTextAsTextNode) {
-        return <Fragment key={index}>{segment.text}</Fragment>;
-      }
-
-      return (
-        <span key={index} className={plainTextClassName}>
-          {segment.text}
-        </span>
-      );
+      return <span key={index}>{segment.text}</span>;
     }
 
     return (

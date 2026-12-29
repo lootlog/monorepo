@@ -529,16 +529,6 @@ describe("game event pipeline golden replay", () => {
     "submits complete participants after a fragmentary final fight update (%s, %s HP)",
     async (lootTiming, hpFormat) => {
       resetPipelineState();
-      useOthersStore.getState().replaceOthers({
-        "111": Object.freeze({
-          accountId: "222",
-          characterId: "111",
-          icon: "warrior.gif",
-          level: 300,
-          name: "Warrior",
-          profession: "w",
-        }),
-      });
       const firstDispatcher = createDispatcher();
       const secondDispatcher = createDispatcher();
       pipelineWindow.successData = vi.fn<() => string>(() => "game-result");

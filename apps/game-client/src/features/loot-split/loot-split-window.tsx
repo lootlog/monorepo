@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useAutoHeightWindow } from "@/components/draggable-window/use-auto-height-window";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
-import { WindowMaxHeightAction } from "@/components/draggable-window/window-max-height-action";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAccountEnabledFlag } from "@/lib/settings-persistence/use-account-enabled-flag";
 import { useWindowsStore } from "@/store/windows.store";
@@ -24,21 +24,7 @@ export const LootSplitWindow = () => {
   const open = useWindowsStore((store) => store["loot-split"].open);
   const setOpen = useWindowsStore((store) => store.setOpen);
 
-  const defaultHeight = useWindowsStore(
-    (store) => store["loot-split"].size.height,
-  );
-
-  const storedMaxContentHeight = useWindowsStore(
-    (store) => store["loot-split"].maxContentHeight,
-  );
-
-  const setMaxContentHeight = useWindowsStore(
-    (store) => store.setMaxContentHeight,
-  );
-
-  const [isMaxHeightAdjustmentArmed, setIsMaxHeightAdjustmentArmed] =
-    useState(false);
-
+  const autoHeightProps = useAutoHeightWindow("loot-split");
   const shared = useLootSplitSocket() !== null;
 
   const seenSplitIds = useRef(new Set<string>());
@@ -66,21 +52,9 @@ export const LootSplitWindow = () => {
   return (
     <DraggableWindow
       isOpen={enabled && open && splits.length > 0}
-      id="loot-split"
+      {...autoHeightProps}
       title={t("windowTitle")}
-      actions=<WindowMaxHeightAction
-        currentMaxHeight={storedMaxContentHeight ?? defaultHeight}
-        isArmed={isMaxHeightAdjustmentArmed}
-        onClick={() => setIsMaxHeightAdjustmentArmed((armed) => !armed)}
-      />
       onClose={() => setOpen("loot-split", false)}
-      heightMode="auto-up-to-max"
-      maxContentHeight={storedMaxContentHeight ?? defaultHeight}
-      isMaxHeightAdjustmentArmed={isMaxHeightAdjustmentArmed}
-      onMaxHeightAdjustmentArmedChange={setIsMaxHeightAdjustmentArmed}
-      onMaxContentHeightChange={(height) =>
-        setMaxContentHeight("loot-split", height)
-      }
       contentClassName="ll:-mx-1 ll:-mb-1"
       resizable
       widthMode="content"

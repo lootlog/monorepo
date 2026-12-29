@@ -1,10 +1,5 @@
-[data-slot="scroll-area-viewport"]:has(.battle-panel-battles-table),
-.scroll-area-sticky-table > [data-slot="scroll-area-viewport"] {
-  /* Default to h-10; tables with wrapping headers provide their measured height. */
-  --battle-table-header-height: var(
-    --scroll-fade-header-height,
-    calc(var(--spacing) * 10)
-  );
+[data-slot="scroll-area-viewport"]:has(.battle-panel-battles-table) {
+  --battle-table-header-height: calc(var(--spacing) * 10);
   --scroll-fade-mask: linear-gradient(
     to bottom,
     #000 0,

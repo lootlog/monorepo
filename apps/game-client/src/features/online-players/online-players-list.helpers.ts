@@ -1,15 +1,13 @@
+import type { GuildMembersByUserId } from "@/store/online-character-owners.store";
 import type { MargonemCharacter } from "@/api/characters.api";
 import type { PlayerPresence } from "@/lib/online-players-presence";
 import { getFixedT } from "@/i18n/translation";
-import type { MemberSummaryResponseDto } from "@lootlog/client/main";
 import type { ProfessionShortname } from "@lootlog/domain/profession";
 
 export type OnlinePlayerAccountEntry = {
   discordId: string;
   presence: PlayerPresence;
 };
-
-export type GuildMembersByUserId = Record<string, MemberSummaryResponseDto>;
 
 export const MIN_ONLINE_PLAYER_LEVEL = 0;
 
@@ -54,22 +52,16 @@ const getPresenceSortKey = (presence: PlayerPresence) => {
   return `${presence.player?.accountId ?? ""}-${presence.player?.characterId ?? ""}`;
 };
 
+type PresenceWithPlayer = PlayerPresence & {
+  player: NonNullable<PlayerPresence["player"]>;
+};
+
 const comparePlayerPresencesByLevel = (
-  firstPresence: PlayerPresence,
-  secondPresence: PlayerPresence,
+  firstPresence: PresenceWithPlayer,
+  secondPresence: PresenceWithPlayer,
 ) => {
   const firstPlayer = firstPresence.player;
   const secondPlayer = secondPresence.player;
-
-  if (!firstPlayer && !secondPlayer) {
-    return getPresenceSortKey(firstPresence).localeCompare(
-      getPresenceSortKey(secondPresence),
-    );
-  }
-
-  if (!firstPlayer) return 1;
-
-  if (!secondPlayer) return -1;
 
   const levelDiff = secondPlayer.lvl - firstPlayer.lvl;
 
@@ -87,7 +79,7 @@ const comparePlayerPresencesByLevel = (
 const matchesPresenceFilters = (
   presence: PlayerPresence,
   filters: OnlinePlayersFiltersValue,
-) => {
+): presence is PresenceWithPlayer => {
   const player = presence.player;
 
   if (!player) return false;
@@ -104,10 +96,10 @@ const matchesPresenceFilters = (
 
 const memberPresencesByFirstPresence = new WeakMap<
   PlayerPresence,
-  PlayerPresence[]
+  PresenceWithPlayer[]
 >();
 
-const keepMemberPresencesIdentity = (presences: PlayerPresence[]) => {
+const keepMemberPresencesIdentity = (presences: PresenceWithPlayer[]) => {
   const [firstPresence] = presences;
 
   if (!firstPresence) return presences;
@@ -127,15 +119,15 @@ const keepMemberPresencesIdentity = (presences: PlayerPresence[]) => {
 
 export const getFilteredMemberEntries = (
   onlinePlayers: Record<string, PlayerPresence[]>,
-  guildMembers: GuildMembersByUserId | undefined,
+  guildMembers: GuildMembersByUserId,
   searchQuery: string,
   filters: OnlinePlayersFiltersValue,
 ) => {
   const query = searchQuery.toLowerCase();
-  const entries: Array<readonly [string, PlayerPresence[]]> = [];
+  const entries: Array<readonly [string, PresenceWithPlayer[]]> = [];
 
   for (const [discordId, presences] of Object.entries(onlinePlayers)) {
-    const filteredPresences: PlayerPresence[] = [];
+    const filteredPresences: PresenceWithPlayer[] = [];
     let hasMatchingCharacter = false;
 
     for (const presence of presences) {
@@ -148,7 +140,7 @@ export const getFilteredMemberEntries = (
       if (
         query &&
         !hasMatchingCharacter &&
-        presence.player?.name?.toLowerCase().includes(query)
+        presence.player.name.toLowerCase().includes(query)
       ) {
         hasMatchingCharacter = true;
       }
@@ -172,8 +164,8 @@ export const getFilteredMemberEntries = (
 
   return entries.sort(
     ([firstDiscordId, firstPresences], [secondDiscordId, secondPresences]) => {
-      const firstTopLevel = firstPresences[0]?.player?.lvl ?? 0;
-      const secondTopLevel = secondPresences[0]?.player?.lvl ?? 0;
+      const firstTopLevel = firstPresences[0]?.player.lvl ?? 0;
+      const secondTopLevel = secondPresences[0]?.player.lvl ?? 0;
       const levelDiff = secondTopLevel - firstTopLevel;
 
       if (levelDiff !== 0) return levelDiff;
@@ -191,11 +183,14 @@ export const getFilteredMemberEntries = (
 
 export const getFilteredAccountEntries = (
   onlinePlayers: Record<string, PlayerPresence[]>,
-  guildMembers: GuildMembersByUserId | undefined,
+  guildMembers: GuildMembersByUserId,
   searchQuery: string,
   filters: OnlinePlayersFiltersValue,
 ): OnlinePlayerAccountEntry[] => {
-  const entries: OnlinePlayerAccountEntry[] = [];
+  const entries: Array<
+    OnlinePlayerAccountEntry & { presence: PresenceWithPlayer }
+  > = [];
+
   const query = searchQuery.toLowerCase();
 
   for (const [discordId, presences] of Object.entries(onlinePlayers)) {
@@ -204,7 +199,7 @@ export const getFilteredAccountEntries = (
       : "";
 
     for (const presence of presences) {
-      if (!presence.player || !matchesPresenceFilters(presence, filters)) {
+      if (!matchesPresenceFilters(presence, filters)) {
         continue;
       }
 

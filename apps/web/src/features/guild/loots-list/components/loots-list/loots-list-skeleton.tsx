@@ -1,5 +1,4 @@
 import type { ViewMode } from "@lootlog/ui/components/view-mode-toggle";
-import { cn } from "cn";
 import {
   LOOTS_GRID_CELL_CLASS,
   LOOTS_GRID_CLASS,
@@ -10,17 +9,13 @@ const SKELETON_TILE_COUNT = 8;
 
 type Props = {
   viewMode: ViewMode;
-  className?: string;
 };
 
-export const LootsListSkeleton = ({ viewMode, className }: Props) => (
+export const LootsListSkeleton = ({ viewMode }: Props) => (
   <div
     role="status"
     aria-busy="true"
-    className={cn(
-      viewMode === "grid" ? LOOTS_GRID_CLASS : "flex flex-col",
-      className,
-    )}
+    className={viewMode === "grid" ? LOOTS_GRID_CLASS : "flex flex-col"}
   >
     {Array.from({ length: SKELETON_TILE_COUNT }, (_, index) => (
       <div

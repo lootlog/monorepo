@@ -1,8 +1,7 @@
 {
   "window": {
     "title": "Timery",
-    "addTitle": "Dodaj timer",
-    "conflictTitle": "Konflikt ustawień timerów"
+    "addTitle": "Dodaj timer"
   },
   "underBag": {
     "title": "Timery"
@@ -219,17 +218,7 @@
     "endDateLabel": "Data końca",
     "windowLabel": "Okno:",
     "invalidRange": "Nieprawidłowy zakres",
-    "submitting": "Dodawanie…",
     "submit": "Dodaj",
     "cancel": "Anuluj"
-  },
-  "conflictDialog": {
-    "description": "Twoje ustawienia timerów zostały zmodyfikowane na wielu urządzeniach. Którą wersję chcesz zachować?",
-    "localTitle": "Lokalne (to urządzenie)",
-    "remoteTitle": "Zdalne (serwer)",
-    "lastUpdated": "Ostatnia aktualizacja: {{date}}",
-    "useLocal": "Użyj ustawień lokalnych",
-    "useRemote": "Użyj ustawień z serwera",
-    "warning": "Uwaga: wybrane ustawienia nadpiszą drugą wersję."
   }
 }

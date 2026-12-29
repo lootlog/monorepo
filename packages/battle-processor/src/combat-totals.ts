@@ -18,7 +18,6 @@ type ActionContext = {
   defender: Warrior | null;
   value: number;
   signedValue: number;
-  param: string;
 };
 
 type ActionHandler = (context: ActionContext) => void;
@@ -437,7 +436,6 @@ export class CombatTotals {
         defender,
         value,
         signedValue: parseSignedActionValue(param),
-        param,
       });
     }
 

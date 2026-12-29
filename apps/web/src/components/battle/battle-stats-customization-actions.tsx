@@ -12,14 +12,12 @@ import { STAT_CATEGORIES } from "@lootlog/battle-ui/lib/battle-stat-definitions"
 
 type Props = {
   customization: ReturnType<typeof useStatsCustomization>;
-  compact?: boolean;
   hideZeros: boolean;
   setHideZeros: (value: boolean) => void;
 };
 
 export function BattleStatsCustomizationActions({
   customization,
-  compact,
   hideZeros,
   setHideZeros,
 }: Props) {
@@ -52,55 +50,34 @@ export function BattleStatsCustomizationActions({
         onAddCategory={addCategory}
         onRemoveCategory={removeCategory}
         onResetToDefaults={resetToDefaults}
-        compactTrigger={compact}
       />
-      {compact ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setHideZeros(!hideZeros)}
-                aria-label={
-                  hideZeros
-                    ? t("battlePanel.single.statistics.showAll")
-                    : t("battlePanel.single.statistics.hideZeros")
-                }
-              >
-                {hideZeros ? (
-                  <Eye className="size-3.5" />
-                ) : (
-                  <EyeOff className="size-3.5" />
-                )}
-              </Button>
-            }
-          />
-          <TooltipContent>
-            {hideZeros
-              ? t("battlePanel.single.statistics.showAll")
-              : t("battlePanel.single.statistics.hideZeros")}
-          </TooltipContent>
-        </Tooltip>
-      ) : (
-        <Button
-          size="sm"
-          onClick={() => setHideZeros(!hideZeros)}
-          className="gap-2"
-        >
-          {hideZeros ? (
-            <>
-              <Eye className="h-4 w-4" />
-              {t("battlePanel.single.statistics.showAll")}
-            </>
-          ) : (
-            <>
-              <EyeOff className="h-4 w-4" />
-              {t("battlePanel.single.statistics.hideZeros")}
-            </>
-          )}
-        </Button>
-      )}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setHideZeros(!hideZeros)}
+              aria-label={
+                hideZeros
+                  ? t("battlePanel.single.statistics.showAll")
+                  : t("battlePanel.single.statistics.hideZeros")
+              }
+            >
+              {hideZeros ? (
+                <Eye className="size-3.5" />
+              ) : (
+                <EyeOff className="size-3.5" />
+              )}
+            </Button>
+          }
+        />
+        <TooltipContent>
+          {hideZeros
+            ? t("battlePanel.single.statistics.showAll")
+            : t("battlePanel.single.statistics.hideZeros")}
+        </TooltipContent>
+      </Tooltip>
     </>
   );
 }

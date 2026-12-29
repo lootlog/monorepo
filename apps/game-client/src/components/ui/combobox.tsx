@@ -28,7 +28,6 @@ type ComboboxProps = {
   emptyLabel: string;
   "aria-label": string;
   disabled?: boolean;
-  size?: "sm" | "default";
   variant?: "default" | "strip";
   className?: string;
 };
@@ -45,7 +44,6 @@ export function Combobox({
   emptyLabel,
   "aria-label": ariaLabel,
   disabled = false,
-  size = "default",
   variant = "default",
   className,
 }: ComboboxProps) {
@@ -117,7 +115,7 @@ export function Combobox({
         data-disabled={disabled ? "" : undefined}
         data-popup-open={open ? "" : undefined}
         data-slot="combobox-trigger"
-        data-size={size}
+        data-size="sm"
         data-variant={variant}
         className={cn(
           selectTriggerClassName,

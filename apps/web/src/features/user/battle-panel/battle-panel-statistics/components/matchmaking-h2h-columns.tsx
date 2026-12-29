@@ -1,8 +1,7 @@
 import { formatSignedBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
-import { cn } from "cn";
-import { battleRatingClass } from "@/features/user/battle-panel/components/battle-rating-class";
+import { BattleRatingDelta } from "./battle-rating-delta";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import i18n from "@/i18n/config";
 import type { HeadToHeadRecord } from "@/lib/api/battlelog-types";
@@ -28,17 +27,14 @@ const matchmakingRatingColumns: ColumnDef<
         {i18n.t("battlePanel.statistics.columns.totalRatingDelta")}
       </SortableColumnHeader>
     ),
-    cell: ({ row }) => {
-      const delta = row.original.totalRatingDelta ?? 0;
-
-      return (
-        <div className="text-right tabular-nums">
-          <span className={cn("font-medium", battleRatingClass(delta))}>
-            {formatSignedBattleMetric(delta)}
-          </span>
-        </div>
-      );
-    },
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        <BattleRatingDelta
+          delta={row.original.totalRatingDelta ?? 0}
+          format={formatSignedBattleMetric}
+        />
+      </div>
+    ),
   },
   {
     accessorKey: "avgRatingDelta",
@@ -47,17 +43,14 @@ const matchmakingRatingColumns: ColumnDef<
         {i18n.t("battlePanel.statistics.columns.avgRating")}
       </SortableColumnHeader>
     ),
-    cell: ({ row }) => {
-      const delta = row.original.avgRatingDelta ?? 0;
-
-      return (
-        <div className="text-right tabular-nums">
-          <span className={cn("font-medium", battleRatingClass(delta))}>
-            {averageFormatter.format(delta)}
-          </span>
-        </div>
-      );
-    },
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        <BattleRatingDelta
+          delta={row.original.avgRatingDelta ?? 0}
+          format={averageFormatter.format}
+        />
+      </div>
+    ),
   },
 ];
 

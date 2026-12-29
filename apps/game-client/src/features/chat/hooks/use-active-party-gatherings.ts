@@ -140,7 +140,6 @@ export function useActivePartyGatherings() {
     userId: session?.user.id,
     observedAt,
     world,
-    visibleGuilds,
     isStale: query.isError || !connected,
     data:
       joined && areVisibleGuildsResolved && !accessDenied

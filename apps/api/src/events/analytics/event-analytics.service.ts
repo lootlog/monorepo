@@ -172,9 +172,8 @@ export const makeEventAnalytics = (
             mapCount: hero.maps.length,
             totalKills,
             totalPoints: roundEventDisplayValue(totalPoints),
-            coveragePercentage: roundEventDisplayValue(
+            coveragePercentage:
               coverage.heroCoverageById.get(hero.id)?.coveragePercentage ?? 0,
-            ),
             rarityTotals:
               heroLoots.get(hero.id)?.rarityTotals ?? createEmptyRarityTotals(),
             topHunter,
@@ -214,10 +213,6 @@ export const makeEventAnalytics = (
         0,
       );
 
-      const totalLoots = lootSummary.lootCount;
-
-      const totalRarityTotals = lootSummary.rarityTotals;
-
       const memberList = Array.from(members.values());
 
       const response: EventAnalyticsResponseDto = {
@@ -241,14 +236,12 @@ export const makeEventAnalytics = (
           totalPoints: roundEventDisplayValue(totalPoints),
           totalTrackedSeconds,
           totalAfkSeconds,
-          coveragePercentage: roundEventDisplayValue(
-            coverage.coveragePercentage,
-          ),
+          coveragePercentage: coverage.coveragePercentage,
           avgMapsPerSpawnWindow: roundEventDisplayValue(avgMapsPerSpawnWindow),
           busiestHour,
           busiestHourKills,
-          totalLoots,
-          rarityTotals: totalRarityTotals,
+          totalLoots: lootSummary.lootCount,
+          rarityTotals: lootSummary.rarityTotals,
         },
         leaders: {
           topHunter: selectEventAnalyticsLeader(
@@ -284,17 +277,15 @@ export const makeEventAnalytics = (
           totalCoverageSeconds: coverage.totalCoverageSeconds,
           totalUncoveredSeconds: coverage.totalUncoveredSeconds,
           totalUnassignedSeconds: coverage.totalUnassignedSeconds,
-          coveragePercentage: roundEventDisplayValue(
-            coverage.coveragePercentage,
-          ),
+          coveragePercentage: coverage.coveragePercentage,
           avgMapsPerSpawnWindow: roundEventDisplayValue(avgMapsPerSpawnWindow),
           bestHeroCoverage: coverage.bestHeroCoverage,
           roughestHeroCoverage: coverage.roughestHeroCoverage,
         },
         heroes: heroEntries,
         loot: {
-          totalLoots,
-          rarityTotals: totalRarityTotals,
+          totalLoots: lootSummary.lootCount,
+          rarityTotals: lootSummary.rarityTotals,
           heroBreakdown: event.heroNpcs
             .map((hero): EventAnalyticsLootHeroDto => ({
               heroNpcId: hero.id,

@@ -55,8 +55,6 @@ export const PartyReadyRoomResponse = Schema.Struct(readyRoomFields).annotate({
   identifier: "PartyReadyRoomProjectionDto",
 });
 
-export type PartyReadyRoomResponse = typeof PartyReadyRoomResponse.Type;
-
 const PartyGatheringGuildId = Schema.String.check(Schema.isMaxLength(50));
 
 export const CreatePartyGatheringRequest = Schema.Struct({
@@ -114,9 +112,6 @@ export const PartyReadyRoomUpdateResponse = Schema.Struct({
   notificationId: Schema.optionalKey(Schema.String),
   revision: Schema.optionalKey(PositiveSafeInteger),
 }).annotate({ identifier: "PartyReadyRoomClientUpdateDto" });
-
-export type PartyReadyRoomUpdateResponse =
-  typeof PartyReadyRoomUpdateResponse.Type;
 
 export const PartyParticipantActionRequest = Schema.Struct({
   expectedRevision: PositiveSafeInteger,
@@ -177,8 +172,6 @@ export type PartyReadyRoomsResponse = typeof PartyReadyRoomsResponse.Type;
 export const PartyReadyRoomParams = Schema.Struct({
   notificationId: Schema.String,
 });
-
-export type PartyReadyRoomParams = typeof PartyReadyRoomParams.Type;
 
 export const ActivePartyGatheringsQuery = Schema.Struct({
   world: NonEmptyString.check(Schema.isMaxLength(50)),

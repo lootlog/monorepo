@@ -80,7 +80,7 @@ const toBattleNpc = (
 });
 
 const getTrackableNpcType = (npc: DeadNpc): NpcType | null => {
-  const npcType = getNpcType(NpcType, npc);
+  const npcType = getNpcType(npc);
 
   return TRACKABLE_NPC_TYPES.has(npcType) ? npcType : null;
 };

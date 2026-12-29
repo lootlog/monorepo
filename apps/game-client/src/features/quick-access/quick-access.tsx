@@ -24,7 +24,6 @@ export const QuickAccess = () => {
     (state) => state["quick-access"].collapsed ?? false,
   );
 
-  const setOpen = useWindowsStore((state) => state.setOpen);
   const { buttons } = useQuickAccessItems();
 
   if (isMobile) {
@@ -54,7 +53,6 @@ export const QuickAccess = () => {
       title={t("window.title")}
       minHeight={56}
       minWidth={250}
-      onClose={() => setOpen("quick-access", false)}
       closable={false}
       actions={
         <>

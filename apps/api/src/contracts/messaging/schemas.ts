@@ -107,8 +107,6 @@ export const VolunteerForPartyRequest = Schema.Struct({
   character: GameCharacter,
 }).annotate({ identifier: "CreateVolunteerDto" });
 
-export type NotificationPath = typeof NotificationPath.Type;
-
 export const NotificationPath = Schema.Struct({
   notificationId: Schema.String,
 });

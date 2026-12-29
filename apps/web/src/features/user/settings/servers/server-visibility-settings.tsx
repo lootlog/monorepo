@@ -52,16 +52,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RetryButton } from "@/components/common/retry-button";
 
-const showPreferencesSaved = ({
-  isError,
-  isPending,
-  isSuccess,
-}: {
-  isError: boolean;
-  isPending: boolean;
-  isSuccess: boolean;
-}) => isSuccess && !isPending && !isError;
-
 export const ServerVisibilitySettings = () => {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -117,7 +107,7 @@ export const ServerVisibilitySettings = () => {
   const accessibleGuildIdSet = new Set(orderedGuilds.map((guild) => guild.id));
   const isLoading = guildsQuery.isLoading || preferencesQuery.isLoading;
   const loadError = guildsQuery.error ?? preferencesQuery.error;
-  const isSaved = showPreferencesSaved(updatePreferences);
+  const isSaved = updatePreferences.isSuccess;
 
   const toggleGuildVisibility = (guildId: string) => {
     updatePreferences.mutateFromCurrent((current) => ({

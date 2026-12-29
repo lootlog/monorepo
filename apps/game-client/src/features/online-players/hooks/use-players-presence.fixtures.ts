@@ -53,14 +53,13 @@ export const delta = (...presences: PresenceWithLocation[]): ServerEvent => ({
 
 export const mountPresence = async (
   harness: ReturnType<typeof createOnlinePlayersTest>,
-  withPolicy = true,
 ) => {
   const result = renderHook(() => usePlayersPresence("guild-1", "alpha"), {
     wrapper: harness.wrapper,
   });
 
   harness.open();
-  await harness.join(["guild-1"], withPolicy ? fullPolicy() : undefined);
+  await harness.join(["guild-1"], fullPolicy());
 
   return result;
 };

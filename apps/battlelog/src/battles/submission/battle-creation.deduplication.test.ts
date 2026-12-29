@@ -57,17 +57,11 @@ describe("battle creation deduplication", () => {
       onContention: contended.resolve,
     });
 
-    let releaseTransaction!: () => void;
+    const { promise: transactionGate, resolve: releaseTransaction } =
+      Promise.withResolvers<void>();
 
-    const transactionGate = new Promise<void>((resolve) => {
-      releaseTransaction = resolve;
-    });
-
-    let markTransactionStarted!: () => void;
-
-    const transactionStarted = new Promise<void>((resolve) => {
-      markTransactionStarted = resolve;
-    });
+    const { promise: transactionStarted, resolve: markTransactionStarted } =
+      Promise.withResolvers<void>();
 
     const testApplication = createTestApplication({
       redis,
@@ -128,17 +122,11 @@ describe("battle creation deduplication", () => {
   it("waits for an in-flight creation to finish after losing the lock", async () => {
     spyOn(ContextLogger.prototype, "error").mockImplementation(() => undefined);
 
-    let releaseTransaction!: () => void;
+    const { promise: transactionGate, resolve: releaseTransaction } =
+      Promise.withResolvers<void>();
 
-    const transactionGate = new Promise<void>((resolve) => {
-      releaseTransaction = resolve;
-    });
-
-    let markTransactionStarted!: () => void;
-
-    const transactionStarted = new Promise<void>((resolve) => {
-      markTransactionStarted = resolve;
-    });
+    const { promise: transactionStarted, resolve: markTransactionStarted } =
+      Promise.withResolvers<void>();
 
     const redis = createRedisBoundary();
     const renewalFailed = Promise.withResolvers<void>();

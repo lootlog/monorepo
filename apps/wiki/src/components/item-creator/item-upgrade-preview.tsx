@@ -9,6 +9,8 @@ import {
   type ItemUpgrade,
   reforgeItem,
   upgradeBonusOptions,
+  withUpgradeLevel,
+  withUpgradeBonus,
 } from "@lootlog/domain/item-upgrade";
 import { ReforgeSelect } from "@/components/common/reforge-select";
 import { UpgradeBonusSelect } from "@/components/common/upgrade-bonus-select";
@@ -44,7 +46,6 @@ export function ItemUpgradePreview({
         <div className="flex gap-2 *:flex-1">
           {reforges > 0 ? (
             <ReforgeSelect
-              compact
               itemLevel={item.lvl}
               reforges={reforges}
               value={Math.min(upgrade.reforge ?? 0, reforges)}
@@ -57,13 +58,7 @@ export function ItemUpgradePreview({
             <UpgradeSelect
               compact
               value={upgrade.level}
-              onChange={(level) =>
-                onChange({
-                  ...upgrade,
-                  level,
-                  bonus: level === 5 ? upgrade.bonus : undefined,
-                })
-              }
+              onChange={(level) => onChange(withUpgradeLevel(upgrade, level))}
             />
           ) : null}
         </div>
@@ -72,13 +67,7 @@ export function ItemUpgradePreview({
             compact
             options={bonuses}
             value={upgrade.bonus}
-            onChange={(bonus) =>
-              onChange(
-                bonus
-                  ? { ...upgrade, level: 5, bonus }
-                  : { ...upgrade, bonus: undefined },
-              )
-            }
+            onChange={(bonus) => onChange(withUpgradeBonus(upgrade, bonus))}
           />
         ) : null}
         <p className="text-xs text-muted-foreground">

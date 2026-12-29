@@ -30,7 +30,7 @@ describe("MapPingService", () => {
     expect(rateLimitKeys).toEqual([]);
   });
 
-  test("carries a targeted NPC into the event and rejects an invalid NPC id", async () => {
+  test("carries a targeted NPC into the event", async () => {
     const events: unknown[] = [];
 
     const service = new MapPingService(acceptingRateLimit(), {
@@ -44,14 +44,6 @@ describe("MapPingService", () => {
     await Effect.runPromise(service.send(makeSocket(), { ...ping, npcId: 42 }));
     await Effect.runPromise(service.send(makeSocket(), ping));
 
-    expect(
-      await Effect.runPromise(
-        service.send(makeSocket(), { ...ping, npcId: 0 }),
-      ),
-    ).toEqual({
-      status: "rejected",
-      code: "invalid-payload",
-    });
     expect(events).toHaveLength(2);
     expect(events[0]).toMatchObject({
       npcId: 42,

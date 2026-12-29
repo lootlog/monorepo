@@ -55,9 +55,7 @@ const PIXELS = Array.from({ length: 22 }, (_, index) => {
   const side = spread(index, 31) < 0.5 ? -1 : 1;
   const size = 4 + Math.floor(spread(index, 32) * 3) * 2;
 
-  return [
-    `<rect x="${Math.round(BEAM_X + side * (46 + spread(index, 33) * 96))}" y="${Math.round(250 + spread(index, 34) * 330)}" width="${size}" height="${size}" fill="${spread(index, 35) < 0.3 ? "#fff" : LEGEND}" fill-opacity="${round(0.35 + spread(index, 36) * 0.6)}"/>`,
-  ].join("");
+  return `<rect x="${Math.round(BEAM_X + side * (46 + spread(index, 33) * 96))}" y="${Math.round(250 + spread(index, 34) * 330)}" width="${size}" height="${size}" fill="${spread(index, 35) < 0.3 ? "#fff" : LEGEND}" fill-opacity="${round(0.35 + spread(index, 36) * 0.6)}"/>`;
 }).join("");
 
 const RAYS = Array.from({ length: 12 }, (_, index) => {

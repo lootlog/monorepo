@@ -186,7 +186,6 @@
       "openDialog": "Otwórz duży wykres",
       "dialogTitle": "HP i momentum",
       "team": "Drużyna {{team}}",
-      "momentum": "Momentum",
       "turnTooltip": "Tura {{turn}}",
       "tooltip": {
         "deltas": "Zmiany tury",
@@ -244,8 +243,6 @@
     "recentOpponent": {
       "title": "Ostatnie walki",
       "subtitle": "{{userName}} ({{userLevel}}{{userProf}}) vs. {{opponentName}} ({{opponentLevel}}{{opponentProf}})",
-      "unsupported": "Dostępne dla walk 1v1",
-      "unsupportedDescription": "Historia z tym przeciwnikiem pojawia się tylko dla jednoznacznych walk 1v1.",
       "empty": "Brak wcześniejszych walk z tym przeciwnikiem.",
       "error": "Nie udało się wczytać ostatnich walk.",
       "openDialog": "Pokaż ostatnie walki",

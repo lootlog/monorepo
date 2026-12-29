@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
   buildEventHeroKillDedupKey,
-  buildEventHeroKillHeroDedupKey,
   buildEventHeroKillJobId,
   buildEventHeroKillRecentDedupKey,
 } from "./event-hero-kill-job.js";
@@ -36,14 +35,16 @@ describe("event-hero-kill-job", () => {
   });
 
   it("builds a hero-scoped dedup key for manual closes", () => {
-    const dedupKey = buildEventHeroKillHeroDedupKey({
-      guildId: "guild-1",
-      world: "tempest",
-      npcId: 123,
-      heroId: "hero-7",
-      windowKey: "1740000000000",
-      isManualClose: true,
-    });
+    const dedupKey = buildEventHeroKillDedupKey(
+      {
+        guildId: "guild-1",
+        world: "tempest",
+        npcId: 123,
+        windowKey: "1740000000000",
+        isManualClose: true,
+      },
+      "hero-7",
+    );
 
     expect(dedupKey).toBe(
       "event:hero:kill:dedup:guild-1:tempest:123:hero-7:1740000000000:manual",

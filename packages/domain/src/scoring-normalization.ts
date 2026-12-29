@@ -140,11 +140,12 @@ function toPercentage(value: unknown, fallback: number) {
   return Math.round(scoringNumber(value, fallback, 0, 100) * 100) / 100;
 }
 
-function parseGroupSizeCondition(value: unknown): EventScoringCondition | null {
-  if (!Predicate.isObject(value)) {
-    return null;
-  }
-
+function parseGroupSizeCondition(value: {
+  readonly size?: unknown;
+  readonly counting?: unknown;
+  readonly minSharePercentage?: unknown;
+  readonly minTimePercentage?: unknown;
+}): EventScoringCondition | null {
   const size = Predicate.isObject(value.size) ? value.size : null;
 
   if (

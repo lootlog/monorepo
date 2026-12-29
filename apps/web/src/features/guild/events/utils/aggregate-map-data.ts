@@ -6,18 +6,8 @@ export interface MapDataEntry {
   afkTimeSeconds: number;
 }
 
-export interface AggregatedMapData {
-  mapId: string;
-  mapName: string;
-  assignmentDurationSeconds: number;
-  presenceTimeSeconds: number;
-  afkTimeSeconds: number;
-}
-
-export const aggregateMapData = (
-  mapData: MapDataEntry[],
-): AggregatedMapData[] => {
-  const aggregated = new Map<string, AggregatedMapData>();
+export const aggregateMapData = (mapData: MapDataEntry[]): MapDataEntry[] => {
+  const aggregated = new Map<string, MapDataEntry>();
 
   for (const map of mapData) {
     const existing = aggregated.get(map.mapId);

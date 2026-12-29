@@ -1,3 +1,4 @@
+import { createGuildFixture } from "../../../test/organization-fixtures.js";
 import { eq } from "drizzle-orm";
 import {
   eventTable,
@@ -21,11 +22,28 @@ import {
   mock,
   setSystemTime,
 } from "bun:test";
-import { Effect, Logger } from "effect";
+import { Effect } from "effect";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { makeEventMapAssignments } from "#src/events/coordination/event-map-assignments";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+const seedEvent = async (
+  boundary: Awaited<ReturnType<typeof createDatabaseBoundary>>,
+) => {
+  await boundary.run(
+    boundary.database.insert(guildTable).values(createGuildFixture()),
+  );
+  await boundary.run(
+    boundary.database.insert(eventTable).values({
+      id: "event-1",
+      guildId: "guild-1",
+      name: "Event",
+      world: "world",
+      updatedAt: fixedNow,
+    }),
+  );
+};
 
 beforeEach(() => setSystemTime(fixedNow));
 
@@ -51,24 +69,11 @@ describe("event map assignments Effect module", () => {
         { publish },
       );
 
-      const warnings: unknown[] = [];
-
       await expect(
         boundary.run(
-          assignments
-            .assignMember({ id: "guild-1" }, "event-1", "map-1", 1)
-            .pipe(
-              Effect.provide(
-                Logger.layer([
-                  Logger.make(({ logLevel, message }) => {
-                    if (logLevel === "Warn") warnings.push(message);
-                  }),
-                ]),
-              ),
-            ),
+          assignments.assignMember({ id: "guild-1" }, "event-1", "map-1", 1),
         ),
       ).rejects.toBeInstanceOf(ResourceNotFoundError);
-      expect(warnings).toEqual([]);
       expect(getEventRespawnTimer).not.toHaveBeenCalled();
       expect(publish).not.toHaveBeenCalled();
     } finally {
@@ -84,23 +89,7 @@ it.each([300, null])(
     const publish = mock(() => Effect.void);
 
     try {
-      await boundary.run(
-        boundary.database.insert(guildTable).values({
-          id: "guild-1",
-          name: "Guild",
-          ownerId: "owner",
-          updatedAt: fixedNow,
-        }),
-      );
-      await boundary.run(
-        boundary.database.insert(eventTable).values({
-          id: "event-1",
-          guildId: "guild-1",
-          name: "Event",
-          world: "world",
-          updatedAt: fixedNow,
-        }),
-      );
+      await seedEvent(boundary);
       await boundary.run(
         boundary.database.insert(eventHeroNpcTable).values({
           id: "hero-1",
@@ -161,23 +150,7 @@ it("refuses an assignment without a window by code, keeping the text older clien
   const boundary = await createDatabaseBoundary();
 
   try {
-    await boundary.run(
-      boundary.database.insert(guildTable).values({
-        id: "guild-1",
-        name: "Guild",
-        ownerId: "owner",
-        updatedAt: fixedNow,
-      }),
-    );
-    await boundary.run(
-      boundary.database.insert(eventTable).values({
-        id: "event-1",
-        guildId: "guild-1",
-        name: "Event",
-        world: "world",
-        updatedAt: fixedNow,
-      }),
-    );
+    await seedEvent(boundary);
     await boundary.run(
       boundary.database.insert(eventHeroNpcTable).values({
         id: "hero-1",
@@ -233,23 +206,7 @@ it("keeps members who left the Discord server off map assignments", async () => 
   const now = fixedNow.getTime();
 
   try {
-    await boundary.run(
-      boundary.database.insert(guildTable).values({
-        id: "guild-1",
-        name: "Guild",
-        ownerId: "owner",
-        updatedAt: fixedNow,
-      }),
-    );
-    await boundary.run(
-      boundary.database.insert(eventTable).values({
-        id: "event-1",
-        guildId: "guild-1",
-        name: "Event",
-        world: "world",
-        updatedAt: fixedNow,
-      }),
-    );
+    await seedEvent(boundary);
     await boundary.run(
       boundary.database.insert(eventHeroNpcTable).values({
         id: "hero-1",

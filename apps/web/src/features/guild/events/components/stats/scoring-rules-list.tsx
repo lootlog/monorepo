@@ -1,11 +1,11 @@
 import type { TFunction } from "i18next";
 import type { EventScoringRule } from "@lootlog/domain/scoring";
 import { cn } from "cn";
-import { formatScoringAction } from "../../utils/scoring-rule-labels";
 import {
-  getScoringRuleCondition,
-  getScoringRuleName,
-} from "./scoring-rule-display";
+  formatScoringAction,
+  formatScoringConditions,
+} from "../../utils/scoring-rule-labels";
+import { getScoringRuleName } from "./scoring-rule-display";
 
 interface ScoringRulesListProps {
   label: string;
@@ -65,7 +65,7 @@ export const ScoringRulesList = ({
                   ) : null}
                 </div>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  {getScoringRuleCondition(rule, t)}
+                  {formatScoringConditions(rule.conditions, t)}
                 </p>
               </div>
               <span

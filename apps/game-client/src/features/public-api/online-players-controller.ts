@@ -43,16 +43,13 @@ const resultFromSnapshot = (
 export class PublicOnlinePlayersController {
   private readonly scopes = new Map<string, TrackedScope>();
   private active = false;
-  private readonly socket: typeof getSocket;
   private readonly queryClient: QueryClient;
   private readonly publish: (event: PublicOnlinePlayersChangedEvent) => void;
 
   constructor(dependencies: {
-    getSocket?: typeof getSocket;
     queryClient: QueryClient;
     publish: (event: PublicOnlinePlayersChangedEvent) => void;
   }) {
-    this.socket = dependencies.getSocket ?? getSocket;
     this.queryClient = dependencies.queryClient;
     this.publish = dependencies.publish;
   }
@@ -80,7 +77,7 @@ export class PublicOnlinePlayersController {
 
     if (!scope) {
       scope = {
-        source: getPlayersPresenceSource(this.socket(), guildId, world),
+        source: getPlayersPresenceSource(getSocket(), guildId, world),
         resultJson: "",
       };
       this.scopes.set(key, scope);

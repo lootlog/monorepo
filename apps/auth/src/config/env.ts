@@ -13,7 +13,7 @@ import {
   rpcUpstreamConfig,
 } from "@lootlog/rpc/callers";
 import { rpcPortConfig } from "@lootlog/rpc/server";
-import { Config, Context, Layer, Option, Redacted } from "effect";
+import { Config, Context, Layer, Option, type Redacted } from "effect";
 
 const optionalString = (name: string) => Config.option(Config.String(name));
 
@@ -85,5 +85,3 @@ export class AppConfig extends Context.Service<AppConfig, AuthConfig>()(
 ) {
   static readonly layer = Layer.effect(AppConfig, authConfig);
 }
-
-export const reveal = Redacted.value;

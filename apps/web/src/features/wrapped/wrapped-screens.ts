@@ -1,9 +1,10 @@
+import { formatCompactNumber } from "@lootlog/domain/locale";
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { pickWrappedDayPart } from "@lootlog/domain/wrapped";
 import { compact, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { formatDuration } from "@/utils/date/format-duration";
-import { formatCompactCount, formatDayMonth } from "./wrapped-format";
+import { formatDayMonth } from "./wrapped-format";
 import { killsChapter } from "./wrapped-kills";
 import { legendCountdown } from "./wrapped-legends";
 import { rosterChapter } from "./wrapped-roster";
@@ -496,7 +497,7 @@ const pvpDetails = (pvp: WrappedPvp, t: TFunction): WrappedFact[] =>
   compact([
     pvp.damageDealt > 0 && {
       label: t("wrapped.story.pvpDetails.damage"),
-      value: formatCompactCount(pvp.damageDealt),
+      value: formatCompactNumber(pvp.damageDealt),
     },
     pvp.nemesis &&
       sharedFact(

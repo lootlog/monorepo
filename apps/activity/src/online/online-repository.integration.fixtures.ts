@@ -73,82 +73,35 @@ export const startOnlineRepositoryHarness = async (
     Effect.gen(function* () {
       const client = yield* migrationClient;
 
-      const migration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20260906084000_user_online_history/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
+      const migrate = (name: string) =>
+        Effect.gen(function* () {
+          const migration = yield* Effect.promise(() =>
+            Bun.file(
+              new URL(
+                `../../drizzle/migrations/${name}/migration.sql`,
+                import.meta.url,
+              ),
+            ).text(),
+          );
 
-      yield* Effect.tryPromise(() => client.query(migration));
+          yield* Effect.tryPromise(() =>
+            client.query(migration.replaceAll("--> statement-breakpoint", "")),
+          );
+        });
 
-      const worldsMigration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20260906115013_online_world_provenance/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
-
-      yield* Effect.tryPromise(() => client.query(worldsMigration));
-
-      const retentionMigration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20260920121702_online_retention_windows/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
-
-      yield* Effect.tryPromise(() => client.query(retentionMigration));
-
-      const checkpointIndexesMigration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20260924221924_online_checkpoint_indexes/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
-
-      yield* Effect.tryPromise(() => client.query(checkpointIndexesMigration));
-
-      const dayRollupMigration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20261111104604_online_day_rollup/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
-
-      yield* Effect.tryPromise(() =>
-        client.query(
-          dayRollupMigration.replaceAll("--> statement-breakpoint", ""),
-        ),
-      );
+      for (const name of [
+        "20260906084000_user_online_history",
+        "20260906115013_online_world_provenance",
+        "20260920121702_online_retention_windows",
+        "20260924221924_online_checkpoint_indexes",
+        "20261111104604_online_day_rollup",
+      ])
+        yield* migrate(name);
 
       if (seedBeforeCompaction)
         yield* Effect.tryPromise(() => client.query(seedBeforeCompaction));
 
-      const compactIntervalsMigration = yield* Effect.promise(() =>
-        Bun.file(
-          new URL(
-            "../../drizzle/migrations/20261123171224_compact_online_intervals/migration.sql",
-            import.meta.url,
-          ),
-        ).text(),
-      );
-
-      yield* Effect.tryPromise(() =>
-        client.query(
-          compactIntervalsMigration.replaceAll("--> statement-breakpoint", ""),
-        ),
-      );
+      yield* migrate("20261123171224_compact_online_intervals");
     }).pipe(Effect.scoped, Effect.provide(database)),
   );
 

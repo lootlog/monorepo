@@ -117,9 +117,6 @@ export class PlayersPresenceSource {
   isOnlineMember = (characterId: string): boolean =>
     this.snapshot.isCurrent && this.index.hasCharacter(characterId);
 
-  isMapOccupied = (mapName: string): boolean =>
-    this.getMapOccupancy(mapName) !== undefined;
-
   retain = (hydrate = true): (() => void) => {
     const release = this.references.retain();
 

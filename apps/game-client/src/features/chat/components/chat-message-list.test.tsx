@@ -54,19 +54,6 @@ describe("chat transcript rendering", () => {
     ]);
     expect(screen.getByRole("list")).toHaveAttribute("aria-live", "off");
   });
-  it("does not mark messages read when the transcript is inactive", () => {
-    const onMessagesSeen = vi.fn();
-    render(
-      <ChatMessageList
-        {...props}
-        renderables={rows(["one"])}
-        isActive={false}
-        onMessagesSeen={onMessagesSeen}
-      />,
-      { wrapper: createChatTestWrapper().wrapper },
-    );
-    expect(onMessagesSeen).not.toHaveBeenCalled();
-  });
   it("keeps a manually scrolled-up viewport in place when a message is appended", () => {
     const view = render(
       <ChatMessageList

@@ -70,7 +70,7 @@ const renderGuard = (
 };
 
 beforeEach(() => {
-  useAuthRecoveryStore.getState().clearFailure();
+  useAuthRecoveryStore.setState({ failure: null });
   sessionFetch.mockReset();
   sessionFetch.mockImplementation(() => Promise.resolve(Response.json(null)));
   signInFetch.mockReset();

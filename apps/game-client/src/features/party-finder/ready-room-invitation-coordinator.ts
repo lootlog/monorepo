@@ -48,11 +48,10 @@ let coordinatorGeneration = 0;
 function hasReadyRoomGameContext(
   room: PartyReadyRoomOrganizerProjection,
 ): boolean {
-  const { connected, joined } = useGlobalStore.getState().socketState;
+  const { connected } = useGlobalStore.getState().socketState;
 
   return (
     connected &&
-    joined &&
     areReadyRoomsSynchronized() &&
     !isReadyRoomExpired(room) &&
     characterIdentitiesMatch(

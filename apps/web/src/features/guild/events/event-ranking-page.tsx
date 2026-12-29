@@ -24,8 +24,9 @@ import { EventHeader } from "./components/header/event-header";
 import { useState } from "react";
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { useCurrentMember } from "./hooks/queries/use-current-member";
-import { useListEventRanking, useShowEvent } from "@lootlog/client/main";
+import { useListEventRanking } from "@lootlog/client/main";
 
 const metrics = ["totalPoints", "totalKills", "totalTimeSeconds"] as const;
 
@@ -42,21 +43,11 @@ export const EventRankingPage = () => {
   const { data: currentMember } = useCurrentMember(guildId);
 
   const {
-    data: event,
+    event,
     isLoading: isEventLoading,
     error: eventError,
     refetch: refetchEvent,
-  } = useShowEvent(
-    {
-      guildId: queryGuildId,
-      eventId: queryEventId,
-    },
-    {
-      query: {
-        enabled: hasEventRouteParams,
-      },
-    },
-  );
+  } = useEventRoute();
 
   const scope = useRankingScope(event);
   const { bounds } = scope;

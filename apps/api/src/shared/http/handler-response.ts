@@ -34,11 +34,3 @@ export const statusCodeResponse = (error: {
     httpErrorResponse(error.status, { code }, error.retryAfterMs),
   );
 };
-
-export const pathString = (value: unknown, name: string) =>
-  typeof value === "string"
-    ? Effect.succeed(value)
-    : Effect.die(new TypeError(`${name} path parameter must be a string`));
-
-export const optionalPathString = (value: unknown): string | undefined =>
-  typeof value === "string" ? value : undefined;

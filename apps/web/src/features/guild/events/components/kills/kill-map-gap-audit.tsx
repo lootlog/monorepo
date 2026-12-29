@@ -17,20 +17,6 @@ interface KillMapGapAuditProps {
 export const KillMapGapAudit = ({ gaps, t }: KillMapGapAuditProps) => {
   const [showAll, setShowAll] = useState(false);
 
-  const longestGaps = [...gaps]
-    .sort((first, second) => {
-      const durationDifference = second.durationSeconds - first.durationSeconds;
-
-      if (durationDifference !== 0) return durationDifference;
-
-      const startDifference = first.startedAt.localeCompare(second.startedAt);
-
-      return startDifference !== 0
-        ? startDifference
-        : first.id.localeCompare(second.id);
-    })
-    .slice(0, 3);
-
   const auditGaps = [...gaps].sort((first, second) => {
     const startDifference = first.startedAt.localeCompare(second.startedAt);
 
@@ -38,6 +24,10 @@ export const KillMapGapAudit = ({ gaps, t }: KillMapGapAuditProps) => {
       ? startDifference
       : first.id.localeCompare(second.id);
   });
+
+  const longestGaps = [...auditGaps]
+    .sort((first, second) => second.durationSeconds - first.durationSeconds)
+    .slice(0, 3);
 
   const displayedGaps = showAll ? auditGaps : longestGaps;
 

@@ -5,7 +5,7 @@ const WRAPPED_DAY_PARTS = ["night", "morning", "day", "evening"] as const;
 
 export type WrappedDayPart = (typeof WRAPPED_DAY_PARTS)[number];
 
-export type WrappedTitleFamily =
+type WrappedTitleFamily =
   | "luck"
   | "badLuck"
   | "grind"
@@ -361,9 +361,6 @@ export const WRAPPED_TITLES = Object.keys(WRAPPED_TITLE_RULES).filter(
   (title): title is WrappedTitle => title in WRAPPED_TITLE_RULES,
 );
 
-const wrappedTitleFamily = (title: WrappedTitle): WrappedTitleFamily =>
-  WRAPPED_TITLE_RULES[title][0];
-
 const FAMILY_STYLE: Record<WrappedTitleFamily, WrappedStyle> = {
   luck: "forge",
   badLuck: "casino",
@@ -376,7 +373,7 @@ const FAMILY_STYLE: Record<WrappedTitleFamily, WrappedStyle> = {
 };
 
 export const wrappedTitleDefaultStyle = (title: WrappedTitle): WrappedStyle =>
-  FAMILY_STYLE[wrappedTitleFamily(title)];
+  FAMILY_STYLE[WRAPPED_TITLE_RULES[title][0]];
 
 export const pickWrappedTitle = (stats: WrappedTitleStats): WrappedTitle =>
   WRAPPED_TITLES.find((title) => WRAPPED_TITLE_RULES[title][1](stats)) ??

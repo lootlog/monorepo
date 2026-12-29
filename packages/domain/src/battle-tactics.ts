@@ -1,4 +1,4 @@
-import { movedEntries, NORMAL_ATTACK, STEP_FORWARD } from "./battle-mastery.js";
+import { ACTION_CODES, CODED_ACTIONS, movedEntries } from "./battle-mastery.js";
 import {
   PROFESSION_SHORTNAMES,
   type ProfessionShortname,
@@ -296,15 +296,6 @@ const MODE_PARTS = { ai: "mta", queue: "mtq", rules: "mtr" } as const;
 const AI_PART = /^mp([lm])h(\d{1,3})r(\d{1,3})(?:f(\d))?((?:i\d{1,5})*)$/;
 
 const AI_IDLE_PART = /i(\d{1,5})/g;
-
-const ACTION_CODES: ReadonlyMap<number, string> = new Map([
-  [NORMAL_ATTACK, "a"],
-  [STEP_FORWARD, "s"],
-]);
-
-const CODED_ACTIONS: ReadonlyMap<string, number> = new Map(
-  [...ACTION_CODES].map(([action, code]) => [code, action]),
-);
 
 const RULE_PART = /^mc(a|s|\d{1,5})((?:[-.][a-z]{1,2}\d{0,10})*)$/;
 

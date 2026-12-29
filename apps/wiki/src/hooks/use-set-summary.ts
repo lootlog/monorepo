@@ -1,12 +1,12 @@
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import { useSkillTree } from "@/hooks/use-skill-tree";
-import { useLoadedWornItems } from "@/hooks/use-worn-items";
+import { useSetWornItems } from "@/hooks/use-worn-items";
 import { sumSkillBonuses } from "@/lib/skills/skill-stats";
 import { wornSkillWeapons } from "@/lib/skills/skill-tree";
 
 export const useSetSummary = () => {
   const { set } = useEquipmentSet();
-  const { wornItems, isLoaded } = useLoadedWornItems();
+  const { wornItems, isLoaded } = useSetWornItems(set);
   const { data: tree, isPending } = useSkillTree(set.profession);
   const weapons = wornSkillWeapons(wornItems);
 

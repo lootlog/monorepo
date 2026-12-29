@@ -1,9 +1,5 @@
 import type { AccessPolicyChange } from "@lootlog/protocol/realtime/access-policy";
-import type {
-  GatewayClient,
-  GatewayJoin,
-  PlayerPresence,
-} from "@/lib/gateway-client";
+import type { GatewayClient, PlayerPresence } from "@/lib/gateway-client";
 import {
   applyGamePresenceUpdate,
   mapMemberGamePresenceByDiscordId,
@@ -112,7 +108,7 @@ export class OrganizationPresence {
       this.socket.on("game-presence.changed", this.handleGameUpdate);
       this.socket.on("web-presence.changed", this.handleWebUpdate);
       this.socket.on("access.updated", this.handlePermissions);
-      this.socket.on("join", this.handleJoin);
+      this.socket.on("join", this.handlePermissions);
       this.socket.on("disconnect", this.handleDisconnect);
       this.refetch();
     }
@@ -130,7 +126,7 @@ export class OrganizationPresence {
         this.socket.off("game-presence.changed", this.handleGameUpdate);
         this.socket.off("web-presence.changed", this.handleWebUpdate);
         this.socket.off("access.updated", this.handlePermissions);
-        this.socket.off("join", this.handleJoin);
+        this.socket.off("join", this.handlePermissions);
         this.socket.off("disconnect", this.handleDisconnect);
       });
     };
@@ -220,9 +216,6 @@ export class OrganizationPresence {
 
     this.refetch();
   };
-
-  private handleJoin = (payload: GatewayJoin) =>
-    this.handlePermissions(payload);
 
   private handleGameUpdate = (payload: GamePresenceUpdatePayload) =>
     this.handleUpdate({ platform: "game", payload });

@@ -21,10 +21,8 @@ type MargonemImportButtonProps = {
   action: MargonemImportAction;
   onImport: (imported: MargonemImport) => Promise<void> | void;
   compact?: boolean;
-  size?: "xs" | "sm";
   variant?: "outline" | "ghost";
   className?: string;
-  labelClassName?: string;
   disabled?: boolean;
 };
 
@@ -32,10 +30,8 @@ export function MargonemImportButton({
   action,
   onImport,
   compact = false,
-  size = "sm",
   variant = "outline",
   className,
-  labelClassName,
   disabled = false,
 }: MargonemImportButtonProps) {
   const [open, setOpen] = useState(false);
@@ -50,14 +46,14 @@ export function MargonemImportButton({
             <Button
               type="button"
               variant={compact ? "ghost" : variant}
-              size={compact ? "icon-sm" : size}
+              size={compact ? "icon-sm" : "sm"}
               aria-label={compact ? label : undefined}
               className={className}
             />
           }
         >
           <Download aria-hidden="true" />
-          {compact ? null : <span className={labelClassName}>{label}</span>}
+          {compact ? null : <span>{label}</span>}
         </DialogTrigger>
       </Hint>
       <DialogContent className="sm:max-w-lg">

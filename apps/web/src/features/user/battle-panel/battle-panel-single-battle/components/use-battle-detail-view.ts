@@ -160,10 +160,7 @@ export function useBattleDetailView({
   });
 
   const cancelScrollAnimationFrame = () => {
-    if (
-      scrollAnimationFrameRef.current === null ||
-      scrollAnimationFrameRef.current === undefined
-    ) {
+    if (scrollAnimationFrameRef.current === null) {
       return;
     }
 
@@ -260,10 +257,7 @@ export function useBattleDetailView({
   };
 
   const handleBattleScroll = () => {
-    if (
-      scrollAnimationFrameRef.current !== null &&
-      scrollAnimationFrameRef.current !== undefined
-    ) {
+    if (scrollAnimationFrameRef.current !== null) {
       return;
     }
 

@@ -1,12 +1,14 @@
 import { AppConfig } from "#src/config/env";
 import type { PgClient } from "@effect/sql-pg";
 import { makePostgresLayer } from "@lootlog/database";
-import { Context, Duration, Effect, Layer, Redacted } from "effect";
+import { Context, Effect, Layer, Redacted } from "effect";
 import pg from "pg";
 
 export class PostgresPool extends Context.Service<PostgresPool, pg.Pool>()(
   "@lootlog/auth/PostgresPool",
 ) {}
+
+const CONNECTION_TIMEOUT_MS = 5_000;
 
 export const makeAuthPostgresLayer = (
   options: Pick<
@@ -15,15 +17,11 @@ export const makeAuthPostgresLayer = (
     | "host"
     | "port"
     | "username"
-    | "password"
     | "database"
     | "ssl"
     | "applicationName"
     | "maxConnections"
-    | "connectTimeout"
-    | "idleTimeout"
-    | "connectionTTL"
-  >,
+  > & { readonly password?: Redacted.Redacted | undefined },
 ) => {
   const maximum = options.maxConnections ?? 10;
 
@@ -44,18 +42,6 @@ export const makeAuthPostgresLayer = (
 
         return yield* Effect.acquireRelease(
           Effect.sync(() => {
-            let password: pg.PoolConfig["password"];
-
-            if (Effect.isEffect(options.password)) {
-              const secret = options.password;
-              password = () =>
-                Effect.runPromiseWith(services)(
-                  Effect.map(secret, Redacted.value),
-                );
-            } else if (options.password !== undefined) {
-              password = Redacted.value(options.password);
-            }
-
             const pool = new pg.Pool({
               connectionString: options.url
                 ? Redacted.value(options.url)
@@ -64,26 +50,12 @@ export const makeAuthPostgresLayer = (
               port: options.port,
               user: options.username,
               database: options.database,
-              password,
+              password: options.password && Redacted.value(options.password),
               // SAFETY: both drivers pass the same Node TLS options unchanged.
               ssl: options.ssl as pg.PoolConfig["ssl"],
               application_name: options.applicationName,
               max: adapterMaximum,
-              connectionTimeoutMillis: Duration.toMillis(
-                Duration.fromInputUnsafe(options.connectTimeout ?? "5 seconds"),
-              ),
-              idleTimeoutMillis:
-                options.idleTimeout === undefined
-                  ? undefined
-                  : Duration.toMillis(
-                      Duration.fromInputUnsafe(options.idleTimeout),
-                    ),
-              maxLifetimeSeconds:
-                options.connectionTTL === undefined
-                  ? undefined
-                  : Duration.toSeconds(
-                      Duration.fromInputUnsafe(options.connectionTTL),
-                    ),
+              connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
             });
 
             pool.on("error", () => {

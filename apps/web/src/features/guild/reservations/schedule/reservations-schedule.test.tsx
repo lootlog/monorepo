@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { createTestSession } from "@/lib/testing/session";
 import { Storage as MemoryStorage } from "happy-dom";
 import { Capability } from "@lootlog/schema/permissions";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -110,25 +111,7 @@ const renderSchedule = async (
     },
   });
   client.setQueryData(sessionQueryOptions.queryKey, {
-    data: {
-      user: {
-        id: "user-viewer",
-        discordId: "discord-1",
-        name: "Viewer",
-        email: "viewer@example.test",
-        emailVerified: true,
-        createdAt: new Date(0),
-        updatedAt: new Date(0),
-      },
-      session: {
-        id: "session-1",
-        userId: "user-viewer",
-        token: "fixture-token",
-        expiresAt: new Date("2099-01-01"),
-        createdAt: new Date(0),
-        updatedAt: new Date(0),
-      },
-    },
+    data: createTestSession("user-viewer", "discord-1"),
     error: null,
   });
   restoreClient = configureApiClients({

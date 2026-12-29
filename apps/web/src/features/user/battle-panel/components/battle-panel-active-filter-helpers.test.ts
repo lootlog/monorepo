@@ -74,7 +74,6 @@ describe("battle panel active filter helpers", () => {
 
   it("builds H2H chips for opponent search, period and optional modes", () => {
     const chips = buildHeadToHeadFilterLabels({
-      characterId: "character-id",
       period: "7d",
       minLevel: 10,
       maxLevel: 200,
@@ -87,7 +86,6 @@ describe("battle panel active filter helpers", () => {
 
     expect(chips.map((chip) => chip.id)).toEqual([
       "search",
-      "character",
       "period",
       "ph",
       "matchmaking",

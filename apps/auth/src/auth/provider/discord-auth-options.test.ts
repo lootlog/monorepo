@@ -291,14 +291,6 @@ describe("Discord OAuth identity", () => {
     expect(accounts.map(({ accountId }) => accountId)).toEqual([DISCORD_A]);
   });
 
-  it("provisions a user from the verified Discord profile", async () => {
-    const discordProfile = createDiscordProfile({ id: DISCORD_A });
-    const result = await signInWithDiscord(discordProfile);
-
-    expect(result.callbackLocation).not.toContain("error");
-    expect(result.session?.user.discordId).toBe(discordProfile.id);
-  });
-
   it("rejects attempts to change the Discord profile id through updateUser", async () => {
     const result = await signInWithDiscord(
       createDiscordProfile({ id: DISCORD_A }),

@@ -6,8 +6,7 @@ import {
   guildTable,
   memberTable,
 } from "#src/database/drizzle/organization.schema";
-import { makeUserFeed, buildUserFeedQuery } from "../src/users/user-feed.js";
-import { Schema } from "effect";
+import { makeUserFeed } from "../src/users/user-feed.js";
 import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
 
 const fixture = makeUserFeedFixture();
@@ -142,8 +141,8 @@ describe("personal Organization activity feed", () => {
       count: 100,
     });
   });
-  it("bounds responses and measures the query against 270k accepted rows", async () => {
-    const { guild, reader, role } = await seed();
+  it("bounds responses against 270k accepted rows", async () => {
+    const { guild, reader } = await seed();
     const other = await seed();
     await client.query(
       `INSERT INTO "GuildKillActivity" (id,"guildId",world,"npcId","npcName","npcType","npcLvl","occurredAt") SELECT $1||n,CASE WHEN n<=90000 THEN $2 ELSE $3 END,'tempest',n%200,'NPC',CASE WHEN n%2=0 THEN 'ELITE2'::"NpcType" ELSE 'HERO'::"NpcType" END,100,now()-(n%86400)*interval '1 second' FROM generate_series(1,270000)n`,
@@ -164,37 +163,6 @@ describe("personal Organization activity feed", () => {
       `ANALYZE "GuildKillActivity"; ANALYZE "OrganizationLootRecord"; ANALYZE "LootNpc"; ANALYZE "NpcSnapshot"`,
     );
 
-    const query = buildUserFeedQuery(
-      [{ guild, roles: [role] }],
-      reader,
-      new Date(now.getTime() - 86400000).toISOString(),
-    ).toSQL();
-
-    const result = await client.query(
-      `EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) ${query.sql}`,
-      query.params,
-    );
-
-    const explain = Schema.decodeSync(
-      Schema.Array(
-        Schema.Struct({
-          "QUERY PLAN": Schema.Array(
-            Schema.Struct({
-              "Execution Time": Schema.Finite,
-              Plan: Schema.Unknown,
-            }),
-          ),
-        }),
-      ),
-    )(result.rows)[0]?.["QUERY PLAN"][0];
-
-    const storage = await client.query(
-      `SELECT pg_total_relation_size('"GuildKillActivity"')::text AS bytes`,
-    );
-
-    process.stdout.write(
-      `feed fixture270krows,90kscoped,30kloots executionms ${explain?.["Execution Time"]}, storage ${JSON.stringify(storage.rows)}\n`,
-    );
     const feed = await run(makeUserFeed(database)(reader));
     expect(feed.items.length).toBeGreaterThanOrEqual(20);
     expect(feed.items.length).toBeLessThanOrEqual(40);

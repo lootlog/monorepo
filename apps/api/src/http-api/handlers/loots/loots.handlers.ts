@@ -21,12 +21,11 @@ import {
   data,
   toRecordsHttpResponse,
 } from "../../access/records.access.js";
-import { optionalPathString } from "#src/shared/http/handler-response";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
 export const fetchLoots = Effect.fn("loots.fetchLoots")(function* (
-  guildId: string | undefined,
+  guildId: string,
   query: LootsQuery,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -35,7 +34,7 @@ export const fetchLoots = Effect.fn("loots.fetchLoots")(function* (
 });
 
 const getLootStats = Effect.fn("loots.getLootStats")(function* (
-  guildId: string | undefined,
+  guildId: string,
   query: LootStatsQuery,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -68,7 +67,7 @@ const getUserWrappedTitle = Effect.fn("loots.getUserWrappedTitle")(function* (
 });
 
 const getGuildWrapped = Effect.fn("loots.getGuildWrapped")(function* (
-  guildId: string | undefined,
+  guildId: string,
   year: number,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -128,7 +127,7 @@ const getWrappedTitles = Effect.fn("loots.getWrappedTitles")(function* () {
 });
 
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (
-  guildId: string | undefined,
+  guildId: string,
   query: ResolveLootItemQuery,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -141,8 +140,11 @@ const lootDetailReads = Metric.counter("loot.detail.reads", {
   incremental: true,
 });
 
+const lootNotFound = () =>
+  new RecordsNotFound({ status: 404, code: "LOOT_NOT_FOUND" });
+
 export const fetchLoot = Effect.fn("loots.fetchLoot")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -155,18 +157,13 @@ export const fetchLoot = Effect.fn("loots.fetchLoot")(function* (
     "loot.detail.outcome": outcome,
   });
 
-  if (loot === null) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (loot === null) return yield* lootNotFound();
 
   return loot;
 });
 
 const archiveLoot = Effect.fn("loots.archiveLoot")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
 ) {
   const caller = yield* requireGuild(guildId, [
@@ -177,12 +174,7 @@ const archiveLoot = Effect.fn("loots.archiveLoot")(function* (
     service.archiveLoot(caller, lootId),
   );
 
-  if (!archived) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (!archived) return yield* lootNotFound();
 
   return HttpServerResponse.empty({ status: 200 });
 });
@@ -196,7 +188,7 @@ export const createLoot = Effect.fn("loots.createLoot")(function* (
 });
 
 const getComments = Effect.fn("loots.getComments")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -205,18 +197,13 @@ const getComments = Effect.fn("loots.getComments")(function* (
     service.getComments(caller, lootId),
   );
 
-  if (comments === null) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (comments === null) return yield* lootNotFound();
 
   return comments;
 });
 
 export const createComment = Effect.fn("loots.createComment")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
   payload: CreateLootCommentRequest,
 ) {
@@ -226,21 +213,13 @@ export const createComment = Effect.fn("loots.createComment")(function* (
     service.createComment(caller, lootId, payload),
   );
 
-  if (comment === null) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (comment === null) return yield* lootNotFound();
 
   return comment;
 });
 
-const lootNotFound = () =>
-  new RecordsNotFound({ status: 404, code: "LOOT_NOT_FOUND" });
-
 const getLootDraws = Effect.fn("loots.getDraws")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_LOOTS_READ]);
@@ -252,7 +231,7 @@ const getLootDraws = Effect.fn("loots.getDraws")(function* (
 });
 
 export const createLootDraw = Effect.fn("loots.createDraw")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
   payload: CreateLootDrawRequest,
 ) {
@@ -268,7 +247,7 @@ export const createLootDraw = Effect.fn("loots.createDraw")(function* (
 });
 
 export const voidLootDraw = Effect.fn("loots.voidDraw")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
   drawId: number,
   payload: VoidLootDrawRequest,
@@ -285,7 +264,7 @@ export const voidLootDraw = Effect.fn("loots.voidDraw")(function* (
 });
 
 const setLootLike = Effect.fn("loots.setLike")(function* (
-  guildId: string | undefined,
+  guildId: string,
   lootId: number,
   liked: boolean,
 ) {
@@ -295,12 +274,7 @@ const setLootLike = Effect.fn("loots.setLike")(function* (
     service.setLike(caller, lootId, liked),
   );
 
-  if (likes === null) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (likes === null) return yield* lootNotFound();
 
   return likes;
 });
@@ -315,12 +289,7 @@ const updateLoot = Effect.fn("loots.updateLoot")(function* (
     service.updateLoot(caller, lootId, payload),
   );
 
-  if (loot === null) {
-    return yield* new RecordsNotFound({
-      status: 404,
-      code: "LOOT_NOT_FOUND",
-    });
-  }
+  if (loot === null) return yield* lootNotFound();
 
   return loot;
 });
@@ -331,9 +300,7 @@ export const LootsHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("fetchLootsByGuildId", ({ params, query }) =>
-        toRecordsHttpResponse(
-          fetchLoots(optionalPathString(params.guildId), query),
-        ),
+        toRecordsHttpResponse(fetchLoots(params.guildId, query)),
       )
       .handle("getUserLootStats", ({ query }) =>
         toRecordsHttpResponse(getUserLootStats(query)),
@@ -345,9 +312,7 @@ export const LootsHandlers = HttpApiBuilder.group(
         toRecordsHttpResponse(getUserWrappedTitle(params.year)),
       )
       .handle("getGuildWrapped", ({ params }) =>
-        toRecordsHttpResponse(
-          getGuildWrapped(optionalPathString(params.guildId), params.year),
-        ),
+        toRecordsHttpResponse(getGuildWrapped(params.guildId, params.year)),
       )
       .handle("shareUserWrapped", ({ params, payload }) =>
         toRecordsHttpResponse(shareUserWrapped(params.year, payload.style)),
@@ -362,74 +327,47 @@ export const LootsHandlers = HttpApiBuilder.group(
         toRecordsHttpResponse(getWrappedTitles()),
       )
       .handle("getLootStats", ({ params, query }) =>
-        toRecordsHttpResponse(
-          getLootStats(optionalPathString(params.guildId), query),
-        ),
+        toRecordsHttpResponse(getLootStats(params.guildId, query)),
       )
       .handle("resolveLootItemByHid", ({ params, query }) =>
-        toRecordsHttpResponse(
-          resolveLootItem(optionalPathString(params.guildId), query),
-        ),
+        toRecordsHttpResponse(resolveLootItem(params.guildId, query)),
       )
       .handle("fetchLootById", ({ params }) =>
-        toRecordsHttpResponse(
-          fetchLoot(optionalPathString(params.guildId), params.lootId),
-        ),
+        toRecordsHttpResponse(fetchLoot(params.guildId, params.lootId)),
       )
       .handle("deleteLoot", ({ params }) =>
-        toRecordsHttpResponse(
-          archiveLoot(optionalPathString(params.guildId), params.lootId),
-        ),
+        toRecordsHttpResponse(archiveLoot(params.guildId, params.lootId)),
       )
       .handle("createLoot", ({ payload }) =>
         toRecordsHttpResponse(createLoot(payload)),
       )
       .handle("getLootComments", ({ params }) =>
-        toRecordsHttpResponse(
-          getComments(optionalPathString(params.guildId), params.lootId),
-        ),
+        toRecordsHttpResponse(getComments(params.guildId, params.lootId)),
       )
       .handle("createLootComment", ({ params, payload }) =>
         toRecordsHttpResponse(
-          createComment(
-            optionalPathString(params.guildId),
-            params.lootId,
-            payload,
-          ),
+          createComment(params.guildId, params.lootId, payload),
         ),
       )
       .handle("getLootDraws", ({ params }) =>
-        toRecordsHttpResponse(
-          getLootDraws(optionalPathString(params.guildId), params.lootId),
-        ),
+        toRecordsHttpResponse(getLootDraws(params.guildId, params.lootId)),
       )
       .handle("createLootDraw", ({ params, payload }) =>
         toRecordsHttpResponse(
-          createLootDraw(
-            optionalPathString(params.guildId),
-            params.lootId,
-            payload,
-          ),
+          createLootDraw(params.guildId, params.lootId, payload),
         ),
       )
       .handle("voidLootDraw", ({ params, payload }) =>
         toRecordsHttpResponse(
-          voidLootDraw(
-            optionalPathString(params.guildId),
-            params.lootId,
-            params.drawId,
-            payload,
-          ),
+          voidLootDraw(params.guildId, params.lootId, params.drawId, payload),
         ),
       )
       .handle("likeLoot", ({ params }) =>
-        toRecordsHttpResponse(
-          setLootLike(optionalPathString(params.guildId), params.lootId, true),
-        ),
+        toRecordsHttpResponse(setLootLike(params.guildId, params.lootId, true)),
       )
       .handle("unlikeLoot", ({ params }) =>
         toRecordsHttpResponse(
-          setLootLike(optionalPathString(params.guildId), params.lootId, false),
+          setLootLike(params.guildId, params.lootId, false),
         ),
       )
       .handle("updateLoot", ({ params, payload }) =>

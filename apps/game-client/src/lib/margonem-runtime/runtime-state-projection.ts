@@ -242,8 +242,6 @@ export class RuntimeStateProjection {
   captureIngress(envelope: RuntimeEventEnvelope): RuntimeEventEnvelope {
     const event = envelope.raw;
 
-    if (!event) return envelope;
-
     const facts = this.recoverMapFacts(event, envelope.facts);
 
     const needsGame = needsGameSnapshot(envelope);
@@ -265,8 +263,6 @@ export class RuntimeStateProjection {
 
   apply(envelope: RuntimeEventEnvelope): void {
     const event = envelope.raw;
-
-    if (!event) return;
 
     const currentGame = useGameStore.getState().game;
 

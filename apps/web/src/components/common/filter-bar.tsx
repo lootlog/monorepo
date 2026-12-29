@@ -20,7 +20,6 @@ type FilterBarProps = {
   activeFilterCount?: number;
   clearFiltersLabel?: string;
   onClearFilters?: () => void;
-  chipsPlaceholder?: ReactNode;
 };
 
 const EMPTY_CHIPS: FilterChip[] = [];
@@ -36,7 +35,6 @@ export const FilterBar = ({
   activeFilterCount: activeFilterCountProp,
   clearFiltersLabel,
   onClearFilters,
-  chipsPlaceholder,
 }: FilterBarProps) => {
   const activeFilterCount = activeFilterCountProp ?? chips.length;
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -55,20 +53,18 @@ export const FilterBar = ({
         ariaLabel={ariaLabel}
         search={search}
         footer={
-          <>
-            {clearFiltersLabel !== undefined && onClearFilters && (
-              <FilterChipList
-                chips={chips}
-                clearLabel={clearFiltersLabel}
-                onClear={onClearFilters}
-                className={cn(
-                  "border-sidebar-border bg-transparent",
-                  LIST_TILE_INSET_CLASS,
-                )}
-              />
-            )}
-            {chipsPlaceholder}
-          </>
+          clearFiltersLabel !== undefined &&
+          onClearFilters && (
+            <FilterChipList
+              chips={chips}
+              clearLabel={clearFiltersLabel}
+              onClear={onClearFilters}
+              className={cn(
+                "border-sidebar-border bg-transparent",
+                LIST_TILE_INSET_CLASS,
+              )}
+            />
+          )
         }
       >
         {usesPanel ? undefined : children}

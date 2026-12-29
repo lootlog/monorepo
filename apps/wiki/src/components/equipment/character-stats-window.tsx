@@ -6,11 +6,7 @@ import {
 } from "@/lib/character-stat-lines";
 import { damageTypeStyle } from "@/lib/damage-types";
 import type { Profession } from "@lootlog/domain/equipment-set";
-import {
-  SKILL_STATS,
-  type SkillBonuses,
-  skillStatValue,
-} from "@/lib/skills/skill-stats";
+import { SKILL_STATS, type SkillBonuses } from "@/lib/skills/skill-stats";
 import { skillPlanLevel } from "@/lib/skills/skill-tree";
 import { DefenceChanceDetail } from "./defence-chance-detail";
 import { EquipmentLegendaryBonuses } from "./equipment-legendary-bonuses";
@@ -47,7 +43,7 @@ export function CharacterStatsWindow({
 
   const skillRows = SKILL_STATS.map((stat) => ({
     stat,
-    total: skillStatValue(skills, stat),
+    total: skills.get(stat.key),
   }));
 
   const renderSection = (id: (typeof SECTION_COLUMNS)[number][number]) => {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RolesSettings } from "@/features/guild/settings/roles/roles";
+import { RolesSettingsContent } from "@/features/guild/settings/roles/roles-settings-content";
 import { SettingsListSkeleton } from "@/components/common/settings-list-skeleton";
 
 export const Route = createFileRoute("/_authenticated/$guildId/settings/roles")(
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/settings/roles")(
         tab: true,
       }),
     },
-    component: RolesSettings,
+    component: RolesSettingsContent,
     pendingComponent: SettingsListSkeleton,
   },
 );

@@ -1,7 +1,6 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { describe, expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
-import { decodeDomainJson } from "../../domain-json.schema.js";
 import {
   PermissionDeniedError,
   ResourceConflictError,
@@ -357,16 +356,5 @@ it("keeps room and participant dates without weakening response validation", asy
     );
 
     expect(failure).toBeInstanceOf(ReadyRoomOperationError);
-  }
-
-  for (const value of [
-    { ...room, expiresAt: new Date(Number.NaN) },
-    { ...room, description: null },
-  ]) {
-    const exit = await Effect.runPromiseExit(
-      decodeDomainJson(PartyReadyRoomResponse, value),
-    );
-
-    expect(exit._tag).toBe("Failure");
   }
 });

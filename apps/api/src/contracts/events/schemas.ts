@@ -1,3 +1,9 @@
+import {
+  KillTimelineMapResponse as MonitoringKillTimelineMapResponse,
+  HeroCoverageGapResponse as MonitoringHeroCoverageGapResponse,
+  HeroPresenceStatsResponse as MonitoringHeroPresenceStatsResponse,
+  HeroRespawnConfigResponse as MonitoringHeroRespawnConfigResponse,
+} from "#src/events/monitoring/event-monitoring-response.schema";
 import * as Schema from "effect/Schema";
 import { isValidTimeZone } from "@lootlog/datetime";
 import {
@@ -18,7 +24,6 @@ import {
   NonEmptyString,
   DateTimeString,
   FiniteNumber,
-  BooleanQuery,
   WorldParam,
 } from "@lootlog/schema/http-scalars";
 import { MemberIdParam, MemberSummary } from "#src/contracts/shared";
@@ -348,8 +353,6 @@ const EventSummary = Schema.Struct({
   heroNpcs: Schema.Array(EventHeroSummary),
 });
 
-type EventListItemResponse = typeof EventListItemResponse.Type;
-
 export const eventCardFields = {
   activeWindows: Schema.optionalKey(Schema.Int),
   gapCount: Schema.optionalKey(Schema.Int),
@@ -653,8 +656,6 @@ export const ConfirmParticipationForKillResponse = Schema.Struct({
   confirmedNow: Schema.Boolean,
 }).annotate({ identifier: "ConfirmParticipationForKillResponseDto" });
 
-type EventRankingEntryResponse = typeof EventRankingEntryResponse.Type;
-
 const EventRankingEntryResponse = Schema.Struct({
   id: Schema.String,
   eventId: Schema.String,
@@ -692,8 +693,6 @@ export const UpdateRankingPointsRequest = PointAdjustment.annotate({
   identifier: "UpdateRankingPointsDto",
 });
 
-type EventTimerResponse = typeof EventTimerResponse.Type;
-
 const EventTimerResponse = Schema.Struct({
   reviewOnly: Schema.optionalKey(Schema.Boolean),
   heroId: Schema.optionalKey(Schema.String),
@@ -716,8 +715,6 @@ const EventTimerResponse = Schema.Struct({
     icon: Schema.NullOr(Schema.String),
   }),
 }).annotate({ identifier: "EventTimerResponseDto" });
-
-type EventHeroStatsResponse = typeof EventHeroStatsResponse.Type;
 
 const EventHeroStatsResponse = Schema.Struct({
   heroId: Schema.String,
@@ -821,41 +818,13 @@ export const UpdateKillPointRequest = PointAdjustment.annotate({
   identifier: "UpdateKillPointDto",
 });
 
-type KillTimelineMapResponse = typeof KillTimelineMapResponse.Type;
+const KillTimelineMapResponse = Schema.toEncoded(
+  MonitoringKillTimelineMapResponse,
+).annotate({ identifier: "KillTimelineMapResponseDto" });
 
-const KillTimelineMapResponse = Schema.Struct({
-  mapId: Schema.String,
-  mapName: Schema.String,
-  numericMapId: FiniteNumber,
-  assignments: Schema.Array(
-    Schema.Struct({
-      member: MemberSummary,
-      assignedAt: DateTimeString,
-      unassignedAt: Schema.NullOr(DateTimeString),
-    }),
-  ),
-  gaps: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      gapType: Schema.Literals(["UNASSIGNED", "UNCOVERED"]),
-      startedAt: DateTimeString,
-      endedAt: Schema.NullOr(DateTimeString),
-      durationSeconds: Schema.NullOr(FiniteNumber),
-    }),
-  ),
-}).annotate({ identifier: "KillTimelineMapResponseDto" });
-
-type HeroCoverageGapResponse = typeof HeroCoverageGapResponse.Type;
-
-const HeroCoverageGapResponse = Schema.Struct({
-  ...EventCoverageGap.fields,
-  map: Schema.Struct({
-    mapName: Schema.String,
-    mapId: FiniteNumber,
-  }),
-}).annotate({ identifier: "HeroCoverageGapResponseDto" });
-
-type CoverageGapResponse = typeof CoverageGapResponse.Type;
+const HeroCoverageGapResponse = Schema.toEncoded(
+  MonitoringHeroCoverageGapResponse,
+).annotate({ identifier: "HeroCoverageGapResponseDto" });
 
 const CoverageGapResponse = EventCoverageGap.annotate({
   identifier: "CoverageGapResponseDto",
@@ -869,29 +838,15 @@ export const ActiveCoverageGapResponse = Schema.NullOr(
 
 export type HeroPresenceStatsResponse = typeof HeroPresenceStatsResponse.Type;
 
-export const HeroPresenceStatsResponse = Schema.Struct({
-  totalCoverageSeconds: FiniteNumber,
-  totalEventSeconds: FiniteNumber,
-  presencePercentage: FiniteNumber,
-  memberStats: Schema.Array(
-    Schema.Struct({
-      member: MemberSummary,
-      totalTimeSeconds: FiniteNumber,
-      afkTimeSeconds: FiniteNumber,
-      afkPercentage: FiniteNumber,
-    }),
-  ),
-}).annotate({ identifier: "HeroPresenceStatsResponseDto" });
+export const HeroPresenceStatsResponse = Schema.toEncoded(
+  MonitoringHeroPresenceStatsResponse,
+).annotate({ identifier: "HeroPresenceStatsResponseDto" });
 
 export type HeroRespawnConfigResponse = typeof HeroRespawnConfigResponse.Type;
 
-export const HeroRespawnConfigResponse = Schema.Struct({
-  hasTimer: Schema.Boolean,
-  windowStatus: Schema.Literals(["OPEN", "WAITING", "OVERDUE", "NONE"]),
-  minSpawnTime: Schema.NullOr(DateTimeString),
-  maxSpawnTime: Schema.NullOr(DateTimeString),
-  overdueMs: Schema.NullOr(FiniteNumber),
-}).annotate({ identifier: "HeroRespawnConfigResponseDto" });
+export const HeroRespawnConfigResponse = Schema.toEncoded(
+  MonitoringHeroRespawnConfigResponse,
+).annotate({ identifier: "HeroRespawnConfigResponseDto" });
 
 export type CloseRespawnWindowRequest = typeof CloseRespawnWindowRequest.Type;
 
@@ -954,10 +909,10 @@ export const EventOrganizationPath = Schema.Struct({ guildId: Schema.String });
 export type EventListQuery = typeof EventListQuery.Type;
 
 export const EventListQuery = Schema.Struct({
-  includeStats: Schema.optionalKey(BooleanQuery),
+  includeStats: Schema.optionalKey(Schema.Boolean),
   world: Schema.optionalKey(WorldParam),
   activeOnly: Schema.optionalKey(
-    BooleanQuery.annotate({
+    Schema.Boolean.annotate({
       default: true,
       description: "When true or omitted, list only active events.",
     }),

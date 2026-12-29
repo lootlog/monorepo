@@ -27,19 +27,12 @@ export class NotificationTemplateRoleNode extends TextNode {
   }
 
   static clone(node: NotificationTemplateRoleNode) {
-    const clone = new NotificationTemplateRoleNode(
+    return new NotificationTemplateRoleNode(
       node.__roleId,
       node.__text,
       node.__roleColor,
       node.__key,
     );
-
-    clone.__format = node.__format;
-    clone.__style = node.__style;
-    clone.__mode = node.__mode;
-    clone.__detail = node.__detail;
-
-    return clone;
   }
 
   static importJSON(serializedNode: SerializedNotificationTemplateRoleNode) {

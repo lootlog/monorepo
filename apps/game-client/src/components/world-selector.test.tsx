@@ -1,3 +1,4 @@
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { render as renderUi, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getGetWorldsByGuildIdQueryKey } from "@lootlog/client/main";
@@ -5,7 +6,6 @@ import {
   createGuildPreferencesTest,
   createTestGuild,
 } from "@/test/guild-preferences-test";
-import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { WorldSelector } from "./world-selector";
 
@@ -23,23 +23,8 @@ describe("WorldSelector", () => {
       getGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),
       ["tempest"],
     );
-    useGameStore.getState().replaceGame({
-      hero: {
-        accountId: "1",
-        characterId: "123",
-        currentHp: 1,
-        icon: "hero.gif",
-        level: 300,
-        maxHp: 1,
-        name: "Hero",
-        profession: "w",
-        stasis: false,
-        x: 1,
-        y: 2,
-      },
-      gameVersion: "pl",
-      interface: "ni",
-      map: { id: 1, name: "Map", visibility: 30 },
+    setTestRuntimeGame({
+      hero: { characterId: "123" },
       world: "tempest",
     });
     useSettingsStore.setState({

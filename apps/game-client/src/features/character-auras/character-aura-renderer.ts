@@ -83,7 +83,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
 
     if (this.unsubscribe || this.broken) return;
     this.last = performance.now();
-    this.unsubscribe = this.surface.subscribeFrame(this.onFrame);
+    this.unsubscribe = this.surface.subscribeFrame(this.drawFrame);
   }
 
   setOthersLimit(limit: number | null): void {
@@ -105,8 +105,6 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
   private dropAll(): void {
     for (const key of this.drawn.keys()) this.drop(key);
   }
-
-  private readonly onFrame = (): void => this.drawFrame();
 
   private guard<T>(key: string, step: () => T, counter = key): T | undefined {
     if (this.broken || this.disabled.has(key)) return undefined;
@@ -140,7 +138,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     }
   }
 
-  private drawFrame(): void {
+  private readonly drawFrame = (): void => {
     const now = performance.now();
     const dt = (now - this.last) / 1000;
     this.last = now;
@@ -167,7 +165,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     }
 
     this.surface.presentArrival(this.darkestArrival());
-  }
+  };
 
   private darkestArrival(): ShownArrival | null {
     let darkest: ShownArrival | null = null;

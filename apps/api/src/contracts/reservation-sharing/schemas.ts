@@ -12,8 +12,6 @@ const ReservationShare = Schema.Struct({
   createdAt: DateTimeString,
 });
 
-export type ReservationSharesResponse = typeof ReservationSharesResponse.Type;
-
 export const ReservationSharesResponse = Schema.Struct({
   shares: Schema.Array(ReservationShare),
   pendingInvitations: Schema.Array(
@@ -24,9 +22,6 @@ export const ReservationSharesResponse = Schema.Struct({
     }),
   ),
 }).annotate({ identifier: "ReservationSharesResponseDto" });
-
-export type CreatedReservationShareInvitationResponse =
-  typeof CreatedReservationShareInvitationResponse.Type;
 
 export const CreatedReservationShareInvitationResponse = Schema.Struct({
   id: Schema.String,
@@ -41,9 +36,6 @@ export const CreatedReservationShareInvitationResponse = Schema.Struct({
     }),
   ),
 }).annotate({ identifier: "CreateReservationShareInvitationResponseDto" });
-
-export type ReservationShareInvitationPreviewResponse =
-  typeof ReservationShareInvitationPreviewResponse.Type;
 
 export const ReservationShareInvitationPreviewResponse = Schema.Struct({
   sourceOrganization: PartnerOrganization,
@@ -63,36 +55,23 @@ export const AcceptReservationShareInvitationRequest = Schema.Struct({
   targetGuildId: NonEmptyString,
 }).annotate({ identifier: "AcceptReservationShareInvitationDto" });
 
-export type AcceptedReservationShareResponse =
-  typeof AcceptedReservationShareResponse.Type;
-
 export const AcceptedReservationShareResponse = ReservationShare.annotate({
   identifier: "AcceptReservationShareInvitationResponseDto",
 });
 
-export type ReservationSharingOrganizationPath =
-  typeof ReservationSharingOrganizationPath.Type;
-
 export const ReservationSharingOrganizationPath = Schema.Struct({
   guildId: Schema.String,
 });
-
-export type ReservationShareInvitationPath =
-  typeof ReservationShareInvitationPath.Type;
 
 export const ReservationShareInvitationPath = Schema.Struct({
   invitationId: Schema.String,
   guildId: Schema.String,
 });
 
-export type ReservationSharePath = typeof ReservationSharePath.Type;
-
 export const ReservationSharePath = Schema.Struct({
   shareId: Schema.String,
   guildId: Schema.String,
 });
-
-export type ReservationShareTokenPath = typeof ReservationShareTokenPath.Type;
 
 export const ReservationShareTokenPath = Schema.Struct({
   token: Schema.String,

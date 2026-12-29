@@ -69,7 +69,7 @@ export const Route = createFileRoute("/_authenticated")({
           context.queryClient,
           getGetUserPreferencesQueryOptions(),
         ),
-      ]).catch(() => undefined);
+      ]);
 
       await loadAuthenticatedTranslations();
 

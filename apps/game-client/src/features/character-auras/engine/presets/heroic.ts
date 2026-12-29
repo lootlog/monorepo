@@ -6,8 +6,6 @@ export const HEROIC_AURAS = {
   frost: {
     id: "frost",
     tier: "heroic",
-    description:
-      "Lodowe kryształy wyrastają spod stóp, a wokół postaci wirują płatki śniegu.",
     particles: ["#ffffff", "#c9f2ff", "#7fd8ff", "#3aa6ff"],
     rim: "#bdf0ff",
     haze: "#3ab0ff",
@@ -66,8 +64,6 @@ export const HEROIC_AURAS = {
   venom: {
     id: "venom",
     tier: "heroic",
-    description:
-      "Trujące bąble wzbierają i pękają wokół postaci, a przy ziemi snuje się zielona mgła.",
     particles: ["#e8ff7a", "#9dff3a", "#3ddc5a", "#1f8f4a", "#4dff9a"],
     rim: "#a8ff4a",
     haze: "#2fcf4a",
@@ -156,8 +152,6 @@ export const HEROIC_AURAS = {
   spirit: {
     id: "spirit",
     tier: "heroic",
-    description:
-      "Świetliki krążą wokół postaci, mrugając ciepłym światłem, a z góry opadają liście.",
     particles: [
       "#f4ff9a",
       "#b8ff5a",
@@ -222,8 +216,6 @@ export const HEROIC_AURAS = {
   sakura: {
     id: "sakura",
     tier: "heroic",
-    description:
-      "Różowe płatki wiśni opadają i wirują wokół postaci, a pod stopami zbiera się ich miękki dywan.",
     particles: ["#ffd6e8", "#ff9cc6", "#ff6fa8", "#ffffff", "#c2477a"],
     rim: "#ffc4dd",
     haze: "#ff6fa8",
@@ -278,8 +270,6 @@ export const HEROIC_AURAS = {
   sandstorm: {
     id: "sandstorm",
     tier: "heroic",
-    description:
-      "Piasek smaga postać poziomymi smugami, wiruje wokół niej i wzbija się pyłem spod stóp.",
     particles: ["#ffe2a0", "#e8b860", "#c48a3a", "#8a5a28", "#fff2cc"],
     rim: "#ffd88a",
     haze: "#c48a3a",
@@ -368,8 +358,6 @@ export const HEROIC_AURAS = {
   tide: {
     id: "tide",
     tier: "heroic",
-    description:
-      "Pod stopami rozchodzą się kręgi wody, w górę płyną bąbelki, a co chwilę wybucha fontanna kropel.",
     particles: ["#e8fbff", "#8fe6ff", "#3ab4ff", "#1a5fd0", "#ffffff"],
     rim: "#a8eeff",
     haze: "#1a7fe0",
@@ -437,8 +425,6 @@ export const HEROIC_AURAS = {
   dragon: {
     id: "dragon",
     tier: "heroic",
-    description:
-      "Mały ognisty smok krąży wokół postaci nad żarzącym się kręgiem, a spod jego skrzydeł sypią się iskry.",
     particles: ["#fff3b0", "#ffb22e", "#ff5a14", "#c4160e"],
     rim: "#ff8a3a",
     haze: "#c4160e",
@@ -497,8 +483,6 @@ export const HEROIC_AURAS = {
   crown: {
     id: "crown",
     tier: "heroic",
-    description:
-      "Nad głową unosi się złota korona z klejnotami, a wokół postaci migoczą królewskie fioletowe iskry.",
     particles: ["#fff6c8", "#ffd34a", "#c8a0ff", "#8a4aff"],
     rim: "#e8c86a",
     haze: "#8a4aff",
@@ -541,8 +525,6 @@ export const HEROIC_AURAS = {
   wings: {
     id: "wings",
     tier: "heroic",
-    description:
-      "Za plecami rozkładają się skrzydła cienia o turkusowych krawędziach i powoli nimi uderzają, gubiąc czarne pióra.",
     particles: ["#e0fff8", "#5affd8", "#2a8a7a", "#1a2226"],
     rim: "#5affd8",
     haze: "#0e3a34",
@@ -590,8 +572,6 @@ export const HEROIC_AURAS = {
   nightbloom: {
     id: "nightbloom",
     tier: "heroic",
-    description:
-      "Świetlik budzi kwiat przy stopach. Z płatków wyfruwa księżycowa ćma i przenosi światło do drugiego pąka.",
     particles: ["#fffacb", "#ffc045", "#66ebd0"],
     rim: "#ffab9d",
     haze: "#bc527f",
@@ -610,8 +590,6 @@ export const HEROIC_AURAS = {
   koi: {
     id: "koi",
     tier: "heroic",
-    description:
-      "Koralowy i jadeitowy karp krążą u stóp postaci. Na zmianę skaczą nad jej głową i nurkują wśród rozbryzgów wody.",
     particles: ["#fff9da", "#33f6ca", "#ff5520"],
     rim: "#95ffeb",
     haze: "#147e91",
@@ -630,8 +608,6 @@ export const HEROIC_AURAS = {
   hearts: {
     id: "hearts",
     tier: "heroic",
-    description:
-      "Z postaci ulatują w górę pikselowe serduszka, a pod stopami jaśnieje różowy krąg.",
     particles: ["#ff7aa8", "#ff3a6a", "#ffc0d8", "#ffffff"],
     rim: "#ff9cc0",
     haze: "#ff3a6a",

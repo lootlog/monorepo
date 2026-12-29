@@ -2,10 +2,8 @@ import { describe, expect, it } from "bun:test";
 import { battleAnalyticsPaging } from "./battle-analytics-paging.service.js";
 
 describe("battleAnalyticsPaging", () => {
-  const service = battleAnalyticsPaging;
-
   it("paginates records with cursor navigation metadata", () => {
-    const firstPage = service.paginate(["a", "b", "c"], {
+    const firstPage = battleAnalyticsPaging.paginate(["a", "b", "c"], {
       includeTotal: true,
       size: 2,
     });
@@ -21,7 +19,7 @@ describe("battleAnalyticsPaging", () => {
       },
     });
 
-    const secondPage = service.paginate(["a", "b", "c"], {
+    const secondPage = battleAnalyticsPaging.paginate(["a", "b", "c"], {
       cursor: firstPage.pagination.nextCursor,
       includeTotal: true,
       size: 2,
@@ -40,7 +38,7 @@ describe("battleAnalyticsPaging", () => {
   });
 
   it("falls back to the first page for invalid cursors", () => {
-    const page = service.paginate(["a", "b"], {
+    const page = battleAnalyticsPaging.paginate(["a", "b"], {
       cursor: "not-base64-index",
       size: 1,
     });

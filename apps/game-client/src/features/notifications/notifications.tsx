@@ -1,11 +1,10 @@
+import { useAutoHeightWindow } from "@/components/draggable-window/use-auto-height-window";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
-import { WindowMaxHeightAction } from "@/components/draggable-window/window-max-height-action";
 import { NotificationsList } from "@/features/notifications/components/notifications-list";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
 import { useVisibleNotifications } from "@/features/notifications/hooks/use-visible-notifications";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useNpcTypeColors } from "@/lib/settings-persistence/use-appearance-settings";
 
@@ -16,34 +15,15 @@ export const Notifications = () => {
   useNotifications();
   const open = useWindowsStore((state) => state.notifications.open);
 
-  const defaultWindowHeight = useWindowsStore(
-    (state) => state.notifications.size.height,
-  );
-
-  const storedMaxContentHeight = useWindowsStore(
-    (state) => state.notifications.maxContentHeight,
-  );
-
+  const autoHeightProps = useAutoHeightWindow("notifications");
   const setOpen = useWindowsStore((state) => state.setOpen);
-
-  const setMaxContentHeight = useWindowsStore(
-    (state) => state.setMaxContentHeight,
-  );
 
   const clearNotifications = useNotificationsStore(
     (state) => state.clearNotifications,
   );
 
-  const [isMaxHeightAdjustmentArmed, setIsMaxHeightAdjustmentArmed] =
-    useState(false);
-
-  const resolvedMaxContentHeight =
-    storedMaxContentHeight ?? defaultWindowHeight;
-
   const { notifications: filteredNotifications, settings } =
-    useVisibleNotifications({
-      autoCleanup: true,
-    });
+    useVisibleNotifications();
 
   const handleClose = () => {
     setOpen("notifications", false);
@@ -53,23 +33,9 @@ export const Notifications = () => {
   return (
     <DraggableWindow
       isOpen={open && filteredNotifications.length > 0}
-      id="notifications"
+      {...autoHeightProps}
       title={t("window.title")}
-      actions=<WindowMaxHeightAction
-        currentMaxHeight={resolvedMaxContentHeight}
-        isArmed={isMaxHeightAdjustmentArmed}
-        onClick={() =>
-          setIsMaxHeightAdjustmentArmed((currentValue) => !currentValue)
-        }
-      />
       onClose={handleClose}
-      heightMode="auto-up-to-max"
-      maxContentHeight={resolvedMaxContentHeight}
-      isMaxHeightAdjustmentArmed={isMaxHeightAdjustmentArmed}
-      onMaxHeightAdjustmentArmedChange={setIsMaxHeightAdjustmentArmed}
-      onMaxContentHeightChange={(nextMaxContentHeight) =>
-        setMaxContentHeight("notifications", nextMaxContentHeight)
-      }
       contentClassName="ll:-mx-1 ll:-mb-1"
       resizable
       minHeight={64}

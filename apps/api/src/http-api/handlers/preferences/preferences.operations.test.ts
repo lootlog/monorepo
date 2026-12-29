@@ -1,15 +1,12 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { describe, expect, it } from "bun:test";
-import { Effect, Layer, Schema } from "effect";
-import { SettingsDocumentsResponseSchema } from "@lootlog/schema/settings-documents";
+import { Effect, Layer } from "effect";
 import { SettingsData } from "#src/settings-documents/settings-data";
 import {
   getPreferences,
   SettingsAccessDenied,
   SettingsIdentity,
 } from "./preferences.operations.js";
-
-const timestamp = "2026-09-02T12:00:00.000Z";
 
 const makeData = (overrides: Partial<SettingsData["Service"]> = {}) =>
   SettingsData.of({
@@ -62,45 +59,5 @@ describe("settings HttpApi handlers", () => {
 
     expect(error).toBe(denied);
     expect(dataCalled).toBe(false);
-  });
-
-  it("keeps Date values in the handler and encodes the existing HTTP JSON", async () => {
-    const updatedAt = new Date(timestamp);
-
-    const layer = provideServices(
-      makeData({
-        getPreferences: () =>
-          Effect.succeed({
-            domains: {
-              appearance: {
-                effective: { compact: null },
-                layers: [
-                  {
-                    scope: { type: "USER", id: "user-a" },
-                    overrides: { compact: null },
-                    schemaVersion: 1,
-                    updatedAt,
-                  },
-                ],
-                sources: { compact: "DEFAULT" },
-                schemaVersion: 1,
-                updatedAt,
-              },
-            },
-          }),
-      }),
-    );
-
-    const response = await Effect.runPromise(
-      getPreferences({ domains: "appearance" }).pipe(Effect.provide(layer)),
-    );
-
-    const encoded = await Effect.runPromise(
-      Schema.encodeEffect(SettingsDocumentsResponseSchema)(response),
-    );
-
-    expect(response.domains.appearance?.updatedAt).toBe(updatedAt);
-    expect(encoded.domains.appearance?.updatedAt).toBe(timestamp);
-    expect(encoded.domains.appearance?.layers[0]?.updatedAt).toBe(timestamp);
   });
 });

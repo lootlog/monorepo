@@ -7,7 +7,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 import {
   EMPTY_READY_ROOM_CACHE,
-  mergeReadyRoomProjections,
+  mergeReadyRoomProjection,
   type ReadyRoomCache,
 } from "@/features/party-finder/ready-room-cache";
 
@@ -66,14 +66,7 @@ export function seedReadyRoomCache(
   projections: PartyReadyRoomProjection[],
 ): void {
   client.setQueryData<ReadyRoomCache>(queryKeys.readyRooms(), {
-    ...mergeReadyRoomProjections(EMPTY_READY_ROOM_CACHE, projections),
+    ...projections.reduce(mergeReadyRoomProjection, EMPTY_READY_ROOM_CACHE),
     listAppliedAt: Date.now(),
   });
-}
-
-export function readSeededReadyRoomCache(client: QueryClient): ReadyRoomCache {
-  return (
-    client.getQueryData<ReadyRoomCache>(queryKeys.readyRooms()) ??
-    EMPTY_READY_ROOM_CACHE
-  );
 }

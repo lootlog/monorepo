@@ -14,10 +14,6 @@ import { RealtimeDependencyError } from "#src/realtime/realtime-errors";
 import type { CoveragePublisher } from "#src/rabbit/coverage-publisher";
 import type { ConsumedRoutingKey } from "#src/rabbit/gateway-queues";
 
-type Event = ServerEvent;
-
-type Scope = SubscriptionScope;
-
 type BridgeRoute<Key extends ConsumedRoutingKey> = (
   payload: CanonicalRabbitEvent<Key>,
   messageId: string | undefined,
@@ -50,7 +46,7 @@ const record = Schema.decodeUnknownSync(
 );
 
 type OrganizationEvent = Exclude<
-  Extract<Event, { data: { organizationId: string; payload: unknown } }>,
+  Extract<ServerEvent, { data: { organizationId: string; payload: unknown } }>,
   { type: "party-gathering.state-updated" }
 >;
 
@@ -175,7 +171,7 @@ export const gatewayBridgeRoutes = ({
   const publish = (...args: Parameters<RealtimeHub["publishToScope"]>) =>
     hubCall("publishToScope", () => hub.publishToScope(...args));
 
-  const publishTo = (discordId: string, event: Event) =>
+  const publishTo = (discordId: string, event: ServerEvent) =>
     hubCall("publishToDiscord", () => hub.publishToDiscord(discordId, event));
 
   const rebalance = (
@@ -190,7 +186,7 @@ export const gatewayBridgeRoutes = ({
 
   const organizationRoute =
     <Key extends ConsumedRoutingKey>(
-      topic: Scope["topic"],
+      topic: SubscriptionScope["topic"],
       type: OrganizationEvent["type"],
     ): BridgeRoute<Key> =>
     (payload) => {
@@ -202,7 +198,7 @@ export const gatewayBridgeRoutes = ({
 
       if (!organizationId) return Effect.void;
 
-      const scope: Types.Mutable<Scope> = { topic, organizationId };
+      const scope: Types.Mutable<SubscriptionScope> = { topic, organizationId };
       const eventId = Option.getOrUndefined(decodeString(data.eventId));
       const world = Option.getOrUndefined(decodeString(data.world));
 

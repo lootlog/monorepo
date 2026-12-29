@@ -32,9 +32,7 @@ export const documentCommand: SlashCommand = {
       const query = invocation.focused.value.trim().toLowerCase();
 
       return docs
-        .filter((doc) =>
-          query.length === 0 ? true : doc.title.toLowerCase().includes(query),
-        )
+        .filter((doc) => doc.title.toLowerCase().includes(query))
         .slice(0, MAX_AUTOCOMPLETE_CHOICES)
         .map((doc) => choice(doc.title, doc.id));
     }).pipe(Effect.catchTag("CommandFailure", () => Effect.succeed([]))),

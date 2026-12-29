@@ -275,7 +275,6 @@ export const useLootSearchCommand = ({
     handleSelectPlayer,
     showNoResults,
     open,
-    onOpenChange,
     handleOpenChange,
   };
 };

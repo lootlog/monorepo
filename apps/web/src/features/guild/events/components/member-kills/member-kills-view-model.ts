@@ -15,31 +15,35 @@ export type MemberIdentity = {
 
 export const formatPercentage = (value: number) => `${formatPoints(value)}%`;
 
+export const getTrackingLabels = ({
+  trackingDurationPercentage,
+  trackingDurationSeconds,
+}: Pick<
+  KillHistoryMemberEntry["memberPoint"],
+  "trackingDurationPercentage" | "trackingDurationSeconds"
+>) => ({
+  trackingPercentage:
+    trackingDurationPercentage !== null
+      ? `${Math.round(trackingDurationPercentage)}%`
+      : EMPTY_VALUE,
+  trackingTime:
+    trackingDurationSeconds !== null
+      ? formatDuration(trackingDurationSeconds, "human")
+      : EMPTY_VALUE,
+});
+
 export const getMemberKillScoringViewModel = (
   kill: KillHistoryMemberEntry,
   t: TFunction,
 ) => {
   const point = kill.memberPoint;
 
-  const scoring = getScoringBreakdown({
-    points: point.points,
-    basePoints: point.basePoints,
-    manualAdjustmentPoints: point.manualAdjustmentPoints ?? 0,
-    bonusBreakdown: point.bonusBreakdown,
-  });
+  const scoring = getScoringBreakdown(point);
 
   return {
     point,
     hasManualPointsAdjustment: scoring.manualAdjustmentPoints !== 0,
-    trackingPercentage:
-      point.trackingDurationPercentage !== null
-        ? `${Math.round(point.trackingDurationPercentage)}%`
-        : EMPTY_VALUE,
-    trackingTime:
-      point.trackingDurationSeconds !== null &&
-      point.trackingDurationSeconds >= 0
-        ? formatDuration(point.trackingDurationSeconds, "human")
-        : EMPTY_VALUE,
+    ...getTrackingLabels(point),
     scoringItems: getScoringItems({ ...scoring, t }),
   };
 };

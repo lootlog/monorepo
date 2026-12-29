@@ -8,12 +8,11 @@ import { useGlobalStore } from "@/store/global.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
 import { normalizePings } from "@lootlog/domain/account-preferences";
-import {
-  isMapPingType,
-  type MapPingAck,
-  type MapPingEvent,
-  type MapPingSendPayload,
-  type MapPingType,
+import type {
+  MapPingAck,
+  MapPingEvent,
+  MapPingSendPayload,
+  MapPingType,
 } from "@lootlog/schema/map-ping";
 import { useEffect, useRef } from "react";
 import { getFixedT } from "@/i18n/translation";
@@ -171,7 +170,6 @@ export const useMapPings = () => {
 
       if (
         !game ||
-        !isMapPingType(event.type) ||
         !areMapPingsEnabled() ||
         event.world !== game.world ||
         event.mapId !== game.map.id ||
@@ -290,11 +288,9 @@ export const useMapPings = () => {
       type,
       x: tile.x,
       y: tile.y,
+      ...(character?.kind === "npc" && { npcId: character.id }),
+      ...(character?.kind === "player" && { playerId: character.id }),
     };
-
-    if (character?.kind === "npc") payload.npcId = character.id;
-
-    if (character?.kind === "player") payload.playerId = character.id;
 
     socket
       .request("map-ping.send", payload, ACK_TIMEOUT_MS)

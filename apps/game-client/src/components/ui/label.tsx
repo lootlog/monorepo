@@ -7,11 +7,7 @@ export const Label = ({
   ...props
 }: ComponentProps<"label">) => {
   return (
-    <label
-      htmlFor="text"
-      className={cn("ll:text-xs ll:font-semibold", className)}
-      {...props}
-    >
+    <label className={cn("ll:text-xs ll:font-semibold", className)} {...props}>
       {children}
     </label>
   );

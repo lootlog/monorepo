@@ -5,7 +5,7 @@ import { makeOutboxWorker } from "@lootlog/database/outbox";
 import { makeRedisLockManager } from "#src/redis/redlock";
 import { ResourceConflictError } from "@lootlog/protocol/http/errors";
 import { ErrorKey } from "#src/timers/error-key";
-import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
+import { RabbitMessaging, makeEventPublisher } from "@lootlog/messaging";
 import { Effect, Layer, Schema } from "effect";
 import { makeAutoTimer } from "#src/timers/timer-auto.data-layer";
 import { makeDeleteTimer } from "#src/timers/timer-delete.data-layer";
@@ -35,6 +35,7 @@ export const timersData = Layer.unwrap(
     const rabbit = yield* RabbitMessaging;
     const readyRooms = yield* ReadyRoomData;
     const eventHeroKillQueue = yield* EventHeroKillQueue;
+    const { publish } = makeEventPublisher(rabbit);
     const locks = makeRedisLockManager(redis);
 
     const withLock = <A, E>(key: string, effect: Effect.Effect<A, E>) =>
@@ -58,7 +59,7 @@ export const timersData = Layer.unwrap(
 
     yield* eventHeroChecks.run.pipe(Effect.forkScoped);
 
-    const service = TimersData.makeService({
+    const service = TimersData.of({
       ...makeTimerHistory(database),
       createAuto: makeAutoTimer(database, {
         closeKilledNpcGatherings: readyRooms.npcKilled,
@@ -67,31 +68,26 @@ export const timersData = Layer.unwrap(
         invalidateList,
         publishHeroRun: makeHeroRunPublisher(rabbit),
         publishHeroSighting: makeHeroSightingPublisher(rabbit),
-        publish: (routingKey, payload) =>
-          rabbit.publish(eventMessage(routingKey, payload)),
+        publish,
         set: redis.set,
         locks,
         withLock,
       }),
       createManual: makeManualTimer(database, {
         invalidateList,
-        publish: (routingKey, payload) =>
-          rabbit.publish(eventMessage(routingKey, payload)),
+        publish,
       }),
       delete: makeDeleteTimer(database, {
         invalidateList,
-        publish: (routingKey, payload) =>
-          rabbit.publish(eventMessage(routingKey, payload)),
+        publish,
       }),
       restore: makeRestoreTimer(database, {
         invalidateList,
-        publish: (routingKey, payload) =>
-          rabbit.publish(eventMessage(routingKey, payload)),
+        publish,
       }),
       reset: makeResetTimer(database, {
         invalidateList,
-        publish: (routingKey, payload) =>
-          rabbit.publish(eventMessage(routingKey, payload)),
+        publish,
         withLock,
       }),
       getAll: makeAllTimerList(database),

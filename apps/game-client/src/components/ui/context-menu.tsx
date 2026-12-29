@@ -226,14 +226,12 @@ const activateOnKey = (event: React.KeyboardEvent<HTMLElement>) => {
 
 type ContextMenuItemProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   disabled?: boolean;
-  inset?: boolean;
   onSelect?: React.MouseEventHandler<HTMLElement>;
 };
 
 const ContextMenuItem = ({
   className,
   disabled,
-  inset,
   onClick,
   onSelect,
   ...props
@@ -245,7 +243,7 @@ const ContextMenuItem = ({
       role="menuitem"
       aria-disabled={disabled || undefined}
       data-disabled={disabled ? "" : undefined}
-      className={cn(contextMenuItemClassName, inset && "ll:pl-8", className)}
+      className={cn(contextMenuItemClassName, className)}
       {...rovingItemProps}
       {...props}
       onKeyDown={activateOnKey}

@@ -1,9 +1,6 @@
 import {
-  getGetGuildDocumentQueryKey,
   getGetGuildDocumentQueryOptions,
-  getGetGuildDocumentsQueryKey,
   getGetGuildDocumentsQueryOptions,
-  getGetGuildDocumentTrashQueryKey,
   getGetGuildDocumentTrashQueryOptions,
   invalidateGetGuildDocument,
   invalidateGetGuildDocuments,
@@ -16,7 +13,6 @@ export const guildDocsListQueryOptions = (guildId: string) =>
     { guildId },
     {
       query: {
-        queryKey: getGetGuildDocumentsQueryKey({ guildId }),
         staleTime: 30_000,
       },
     },
@@ -27,7 +23,6 @@ export const guildDocDetailQueryOptions = (guildId: string, docId: string) =>
     { guildId, docId },
     {
       query: {
-        queryKey: getGetGuildDocumentQueryKey({ guildId, docId }),
         staleTime: 30_000,
       },
     },
@@ -38,7 +33,6 @@ export const guildDocsTrashQueryOptions = (guildId: string) =>
     { guildId },
     {
       query: {
-        queryKey: getGetGuildDocumentTrashQueryKey({ guildId }),
         staleTime: 30_000,
       },
     },

@@ -1,3 +1,4 @@
+import { WorldFormField } from "@/components/common/world-form-field";
 import { NpcLevelFormField } from "@/components/common/npc-level-form-field";
 import { DialogForm } from "@/components/common/dialog-form";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
@@ -18,15 +19,7 @@ import {
   FormMessage,
 } from "@lootlog/ui/components/form";
 import { Input } from "@lootlog/ui/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@lootlog/ui/components/select";
 import { Schema } from "effect";
-import { upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import { Radar } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -181,42 +174,12 @@ export const HeroSightingAddDialog = ({
             onSubmit={form.handleSubmit(submit)}
           >
             {world === null && (
-              <FormField
+              <WorldFormField
                 control={form.control}
                 name="world"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("heroSightings.add.world")}</FormLabel>
-                    <Select
-                      value={field.value || null}
-                      onValueChange={(value) => field.onChange(value ?? "")}
-                      items={(worlds ?? []).map((value) => ({
-                        value,
-                        label: upperFirst(value),
-                      }))}
-                    >
-                      <FormControl
-                        render={
-                          <SelectTrigger className="w-full">
-                            <SelectValue
-                              placeholder={t(
-                                "heroSightings.add.worldPlaceholder",
-                              )}
-                            />
-                          </SelectTrigger>
-                        }
-                      />
-                      <SelectContent>
-                        {(worlds ?? []).map((value) => (
-                          <SelectItem key={value} value={value}>
-                            {upperFirst(value)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("heroSightings.add.world")}
+                placeholder={t("heroSightings.add.worldPlaceholder")}
+                worlds={worlds ?? []}
               />
             )}
 

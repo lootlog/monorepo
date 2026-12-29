@@ -78,7 +78,6 @@
   },
   "help": {
     "open": "Pokaż wyjaśnienie ustawienia",
-    "dependency": "Zależność:",
     "recommendation": "Rekomendacja:",
     "example": "Przykład:"
   },
@@ -471,7 +470,6 @@
     "applyToAllButton": "Zastosuj do wszystkich postaci",
     "applyNoneFailed": "Nie udało się zaktualizować żadnej postaci",
     "applyPartialFailed": "Zaktualizowano {{successCount}}/{{totalCount}} postaci. Część zmian się nie udała.",
-    "applyFailed": "Nie udało się skopiować ustawień do wszystkich postaci",
     "form": {
       "collectionRangeTitle": "Zakres zbierania",
       "serversTitle": "Do których Lootlogów",

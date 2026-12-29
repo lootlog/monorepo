@@ -13,7 +13,6 @@ const vendorChunkGroups = {
   ],
   "vendor-tanstack": [
     "/node_modules/@tanstack/react-query",
-    "/node_modules/@tanstack/react-query-devtools",
     "/node_modules/@tanstack/react-router",
     "/node_modules/@tanstack/router-core",
     "/node_modules/@tanstack/react-table",
@@ -45,19 +44,12 @@ const vendorChunkGroups = {
   "vendor-lottie": ["/node_modules/lottie-react/", "/node_modules/lottie-web/"],
 } as const;
 
-function getChunkNameFromGroups(
-  id: string,
-  groups: Record<string, readonly string[]>,
-) {
-  for (const [chunkName, modulePaths] of Object.entries(groups)) {
+function getVendorChunkName(id: string) {
+  for (const [chunkName, modulePaths] of Object.entries(vendorChunkGroups)) {
     if (modulePaths.some((modulePath) => id.includes(modulePath))) {
       return chunkName;
     }
   }
-}
-
-function getVendorChunkName(id: string) {
-  return getChunkNameFromGroups(id, vendorChunkGroups);
 }
 
 export default defineConfig({
@@ -77,60 +69,7 @@ export default defineConfig({
     host: "0.0.0.0",
   },
   resolve: {
-    alias: [
-      {
-        find: "@/components",
-        replacement: path.resolve(import.meta.dirname, "./src/components"),
-      },
-      {
-        find: "@/config",
-        replacement: path.resolve(import.meta.dirname, "./src/config"),
-      },
-      {
-        find: "@/constants",
-        replacement: path.resolve(import.meta.dirname, "./src/constants"),
-      },
-      {
-        find: "@/contexts",
-        replacement: path.resolve(import.meta.dirname, "./src/contexts"),
-      },
-      {
-        find: "@/features",
-        replacement: path.resolve(import.meta.dirname, "./src/features"),
-      },
-      {
-        find: "@/hooks",
-        replacement: path.resolve(import.meta.dirname, "./src/hooks"),
-      },
-      {
-        find: "@/i18n",
-        replacement: path.resolve(import.meta.dirname, "./src/i18n"),
-      },
-      {
-        find: "@/lib",
-        replacement: path.resolve(import.meta.dirname, "./src/lib"),
-      },
-      {
-        find: "@/navigation",
-        replacement: path.resolve(import.meta.dirname, "./src/navigation"),
-      },
-      {
-        find: "@/store",
-        replacement: path.resolve(import.meta.dirname, "./src/store"),
-      },
-      {
-        find: "@/themes",
-        replacement: path.resolve(import.meta.dirname, "./src/themes"),
-      },
-      {
-        find: "@/types",
-        replacement: path.resolve(import.meta.dirname, "./src/types"),
-      },
-      {
-        find: "@/utils",
-        replacement: path.resolve(import.meta.dirname, "./src/utils"),
-      },
-    ],
+    alias: { "@": path.resolve(import.meta.dirname, "./src") },
   },
   optimizeDeps: {
     include: ["react", "react-dom", "react-dom/client"],

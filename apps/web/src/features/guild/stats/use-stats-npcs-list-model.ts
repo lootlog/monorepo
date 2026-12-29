@@ -1,4 +1,3 @@
-import { findKilledNpcType } from "@/constants/npc";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
@@ -62,21 +61,13 @@ export const useStatsNpcsListModel = () => {
 
   const paginatedData = topNpcs.slice(cursor, cursor + ITEMS_PER_PAGE);
 
-  const handleNpcTypeChange = (value: string | null) => {
-    if (value === null) return;
-    const npcType = findKilledNpcType(value);
-
-    if (value !== "ALL" && !npcType) return;
-    setNpcType(npcType ?? "ALL");
-  };
-
   return {
     t,
     handleClearFilters: resetFilters,
     search: searchDraft,
     handleSearchChange: setSearch,
     settings,
-    handleNpcTypeChange,
+    handleNpcTypeChange: setNpcType,
     handleMinLvlChange: setMinLvl,
     handleMaxLvlChange: setMaxLvl,
     handlePeriodChange: setPeriod,

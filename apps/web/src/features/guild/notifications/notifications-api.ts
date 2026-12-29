@@ -31,7 +31,7 @@ export const refetchGuildJobsWhilePending = (query: {
   state: { data?: NotificationJobsResponseDto };
 }) => (query.state.data && query.state.data.pending.length > 0 ? 5000 : false);
 
-export const invalidateGuildNotificationQueries = async (
+const invalidateGuildNotificationQueries = async (
   queryClient: QueryClient,
   guildId: string,
 ) => {
@@ -140,8 +140,7 @@ export const removeGuildNotificationTargetFromCache = (
   queryClient.setQueryData<NotificationTargetResponseDto[]>(
     guildNotificationTargetsCacheQueryKey(guildId),
     (currentTargets) =>
-      currentTargets?.filter((target) => target.id !== targetId) ??
-      currentTargets,
+      currentTargets?.filter((target) => target.id !== targetId),
   );
 
   queryClient.setQueryData<GuildNotificationRulesResponseDto>(
@@ -191,15 +190,6 @@ export const removeGuildNotificationJobFromCache = (
   );
 };
 
-export const prepareGuildNotificationMutation = async (
-  queryClient: QueryClient,
-  guildId: string,
-) => {
-  await cancelGuildNotificationQueries(queryClient, guildId);
-
-  return getGuildNotificationCacheSnapshot(queryClient, guildId);
-};
-
 export const getGuildNotificationMutationCallbacks = (
   queryClient: QueryClient,
   guildId: string | undefined,
@@ -219,4 +209,26 @@ export const getGuildNotificationMutationCallbacks = (
         previousNotifications,
       );
   },
+});
+
+export const getOptimisticGuildNotificationRemovalCallbacks = <TPathParams>(
+  queryClient: QueryClient,
+  guildId: string | undefined,
+  removeFromCache: (guildId: string, pathParams: TPathParams) => void,
+) => ({
+  onMutate: async ({ pathParams }: { pathParams: TPathParams }) => {
+    if (!guildId) return undefined;
+
+    await cancelGuildNotificationQueries(queryClient, guildId);
+
+    const previousNotifications = getGuildNotificationCacheSnapshot(
+      queryClient,
+      guildId,
+    );
+
+    removeFromCache(guildId, pathParams);
+
+    return previousNotifications;
+  },
+  ...getGuildNotificationMutationCallbacks(queryClient, guildId),
 });

@@ -303,7 +303,7 @@ export const makeGuildLifecycle = (
 
     const { oldGuild } = update;
 
-    if (!update.changed) return oldGuild?.vanityUrl ?? null;
+    if (!update.changed) return;
 
     yield* Effect.all(
       [
@@ -317,8 +317,6 @@ export const makeGuildLifecycle = (
     );
     yield* invalidateOwners(update.owners);
     yield* ports.deliverMemberChanges(update.ownerMemberIds);
-
-    return oldGuild?.vanityUrl ?? null;
   });
 
   const deleteGuild = Effect.fn("guildLifecycle.delete")(function* (
@@ -393,8 +391,6 @@ export const makeGuildLifecycle = (
       ],
       { concurrency: "unbounded", discard: true },
     );
-
-    return deletion.vanityUrl;
   });
 
   const upsertRole = Effect.fn("guildLifecycle.role.upsert")(function* (

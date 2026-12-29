@@ -1,7 +1,7 @@
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import { useGetGuildWrapped } from "@lootlog/client/main";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { getRouteErrorStatus } from "@/lib/router/route-errors";
 import { useUserFeature } from "@/hooks/api/user/use-user-feature";
 import { buildGuildWrappedScreens } from "./guild-wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
@@ -59,7 +59,7 @@ export const GuildWrappedPage = () => {
       );
     }
 
-    const status = getRouteErrorStatus(query.error);
+    const status = getApiErrorStatus(query.error);
 
     const denied =
       status === 403 || status === 404 ? STATUS_KEYS[status] : null;

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/docs")({
       void prefetchRouteQuery(
         context.queryClient,
         guildDocsListQueryOptions(params.guildId),
-      ).catch(() => undefined);
+      );
 
       return null;
     }),

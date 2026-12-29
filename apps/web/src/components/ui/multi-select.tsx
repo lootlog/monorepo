@@ -1,5 +1,4 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
 import {
   Combobox,
   ComboboxChip,
@@ -16,43 +15,24 @@ import { Spinner } from "@lootlog/ui/components/spinner";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
-const multiSelectVariants = cva(
-  "inline-flex min-w-0 items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
-  {
-    variants: {
-      variant: {
-        default:
-          "border-primary/25 bg-primary/10 text-foreground hover:bg-primary/15",
-        secondary:
-          "border-border bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-        inverted:
-          "border-primary/30 bg-primary/15 text-foreground hover:bg-primary/20",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  },
-);
+const CHIP_CLASS_NAME =
+  "inline-flex min-w-0 items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs font-medium text-foreground transition-colors hover:bg-primary/15";
 
 export type MultiSelectOption = {
   label: string;
   value: string;
-  icon?: React.ComponentType<{ className?: string }>;
   content?: React.ReactNode;
 };
 
-interface MultiSelectProps
-  extends
-    Omit<React.HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange">,
-    VariantProps<typeof multiSelectVariants> {
+interface MultiSelectProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "defaultValue" | "onChange"
+> {
   options: MultiSelectOption[];
   onValueChange: (value: string[]) => void;
-  defaultValue?: string[];
-  value?: string[];
+  value: string[];
   placeholder?: string;
   maxCount?: number;
-  modalPopover?: boolean;
   className?: string;
   commandSearch?: boolean;
   controlledSearch?: boolean;
@@ -65,11 +45,6 @@ interface MultiSelectProps
   minimumSearchLength?: number;
   disabled?: boolean;
 }
-
-const resolveValue = <Value,>(
-  controlledValue: Value | undefined,
-  fallback: Value,
-) => (controlledValue === undefined ? fallback : controlledValue);
 
 const resolveLabels = ({
   placeholder,
@@ -112,11 +87,9 @@ const getInputPlaceholder = ({
 const SelectedValueChips = ({
   options,
   maxCount,
-  variant,
 }: {
   options: MultiSelectOption[];
   maxCount: number;
-  variant: VariantProps<typeof multiSelectVariants>["variant"];
 }) => {
   const { t } = useTranslation();
 
@@ -128,7 +101,7 @@ const SelectedValueChips = ({
             <ComboboxChip
               key={option.value}
               className={cn(
-                multiSelectVariants({ variant }),
+                CHIP_CLASS_NAME,
                 "h-auto [&_[data-slot=combobox-chip-remove]]:size-5",
               )}
               removeLabel={t("common.removeOption", { label: option.label })}
@@ -139,7 +112,7 @@ const SelectedValueChips = ({
           {options.length > maxCount ? (
             <span
               className={cn(
-                multiSelectVariants({ variant }),
+                CHIP_CLASS_NAME,
                 "border-border bg-transparent text-muted-foreground",
               )}
             >
@@ -186,12 +159,7 @@ const MultiSelectResults = ({
         {options.map((option) => (
           <ComboboxItem key={option.value} value={option.value}>
             {option.content ?? (
-              <>
-                {option.icon ? (
-                  <option.icon className="size-4 shrink-0 text-muted-foreground" />
-                ) : null}
-                <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              </>
+              <span className="min-w-0 flex-1 truncate">{option.label}</span>
             )}
           </ComboboxItem>
         ))}
@@ -203,12 +171,9 @@ const MultiSelectResults = ({
 export const MultiSelect = ({
   options,
   onValueChange,
-  variant,
-  defaultValue = [],
   value,
   placeholder,
   maxCount = 3,
-  modalPopover = false,
   commandSearch = false,
   controlledSearch = false,
   onSearchChange,
@@ -223,10 +188,8 @@ export const MultiSelect = ({
   ...props
 }: MultiSelectProps) => {
   const { t } = useTranslation();
-  const [internalValue, setInternalValue] = React.useState(defaultValue);
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState(searchValue ?? "");
-  const selectedValues = resolveValue(value, internalValue);
 
   const [optionCache, setOptionCache] = React.useState(
     () => new Map<string, MultiSelectOption>(),
@@ -240,11 +203,7 @@ export const MultiSelect = ({
     }
 
     const optionsChanged = Array.from(currentOptions.values()).some(
-      (option) => {
-        const cached = optionCache.get(option.value);
-
-        return cached?.label !== option.label || cached?.icon !== option.icon;
-      },
+      (option) => optionCache.get(option.value)?.label !== option.label,
     );
 
     return { currentOptions, optionsChanged };
@@ -293,7 +252,7 @@ export const MultiSelect = ({
 
   const visibleOptions = shouldPromptForSearch || errorMessage ? [] : options;
 
-  const selectedOptions = selectedValues.map(
+  const selectedOptions = value.map(
     (selectedValue) =>
       currentOptions.get(selectedValue) ?? {
         label: selectedValue,
@@ -310,14 +269,6 @@ export const MultiSelect = ({
     ? promptLabel
     : resolvedLabels.emptyMessage;
 
-  const updateValue = (nextValue: string[]) => {
-    if (value === undefined) {
-      setInternalValue(nextValue);
-    }
-
-    onValueChange(nextValue);
-  };
-
   const optionValues = visibleOptions.map((option) => option.value);
 
   const openCombobox = () => {
@@ -329,8 +280,8 @@ export const MultiSelect = ({
   return (
     <Combobox
       multiple
-      value={selectedValues}
-      onValueChange={updateValue}
+      value={value}
+      onValueChange={(nextValue) => onValueChange(nextValue)}
       open={open}
       onOpenChange={setOpen}
       inputValue={inputValue}
@@ -347,7 +298,6 @@ export const MultiSelect = ({
         currentOptions.get(optionValue)?.label ?? optionValue
       }
       disabled={disabled}
-      modal={modalPopover}
     >
       <ComboboxChips
         {...props}
@@ -357,17 +307,13 @@ export const MultiSelect = ({
         )}
         aria-disabled={disabled}
       >
-        <SelectedValueChips
-          options={selectedOptions}
-          maxCount={maxCount}
-          variant={variant}
-        />
+        <SelectedValueChips options={selectedOptions} maxCount={maxCount} />
         <ComboboxChipsInput
           disabled={disabled}
           onClick={openCombobox}
           onFocus={openCombobox}
           placeholder={getInputPlaceholder({
-            hasSelection: selectedValues.length > 0,
+            hasSelection: value.length > 0,
             hasSearch,
             placeholder: resolvedLabels.placeholder,
             searchPlaceholder: resolvedLabels.searchPlaceholder,
@@ -375,7 +321,7 @@ export const MultiSelect = ({
           aria-label={resolvedLabels.searchPlaceholder}
           className="min-w-20"
         />
-        {selectedValues.length > 0 ? (
+        {value.length > 0 ? (
           <ComboboxClear disabled={disabled} aria-label={t("common.clear")} />
         ) : null}
         <ComboboxTrigger

@@ -47,7 +47,6 @@ interface BattleActions {
     turns: string[];
   };
   endBattle: () => void;
-  updateBattleWarriors: (warriors: BattleWarriorsWithAccountId | null) => void;
 }
 
 export const useBattleStore = create<BattleState & BattleActions>(
@@ -160,20 +159,6 @@ export const useBattleStore = create<BattleState & BattleActions>(
       }),
 
       endBattle: () => set({ battleState: "idle" }),
-
-      updateBattleWarriors: (warriors) =>
-        set((state) => {
-          if (!warriors) {
-            return { battleWarriors: {} };
-          }
-
-          const updatedWarriors = { ...state.battleWarriors };
-          Object.entries(warriors).forEach(([key, warrior]) => {
-            updatedWarriors[key] = { ...updatedWarriors[key], ...warrior };
-          });
-
-          return { battleWarriors: updatedWarriors };
-        }),
     };
   },
 );

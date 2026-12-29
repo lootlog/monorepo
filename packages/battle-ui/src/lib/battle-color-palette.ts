@@ -8,12 +8,9 @@ export const BATTLE_TEXT_COLORS = {
   result: {
     won: "text-green-500",
     lost: "text-red-500",
-    flee: "text-signal-timer",
   },
   metric: {
     positive: "text-green-500",
-    negative: "text-red-500",
-    average: "text-yellow-500",
     secondary: "text-purple-400",
     winStreak: "text-orange-500",
     lossStreak: "text-blue-400",
@@ -43,22 +40,16 @@ export const BATTLE_TEXT_COLORS = {
     criticalWound: "text-orange-400",
     firePassive: "text-red-500",
     lightningPassive: "text-yellow-500",
-    critical: "text-red-400",
-    crush: "text-rose-300",
-    bonus: "text-purple-400",
   },
   healing: {
     active: "text-green-400",
     passive: "text-green-400",
-    log: "text-blue-300",
   },
   defense: {
     block: "text-blue-400",
     counter: "text-blue-400",
     blockedDamage: "text-green-400",
-    pierce: "text-green-500",
     destroy: "text-yellow-400",
-    resourceDestroy: "text-yellow-100",
   },
   resources: {
     energy: "text-cyan-400",

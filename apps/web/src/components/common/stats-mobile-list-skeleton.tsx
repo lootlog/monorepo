@@ -8,15 +8,13 @@ import { cn } from "cn";
 
 type StatsMobileListSkeletonProps = {
   media: "name" | "npcTile" | "item";
-  rows?: number;
 };
 
 export const StatsMobileListSkeleton = ({
   media,
-  rows = 10,
 }: StatsMobileListSkeletonProps) => (
   <ul aria-hidden="true">
-    {Array.from({ length: rows }, (_, index) => (
+    {Array.from({ length: 10 }, (_, index) => (
       <li
         key={index}
         data-list-tile

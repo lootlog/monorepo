@@ -33,11 +33,9 @@ type StartPartyGatheringOptions = {
   minLvl?: number;
   maxLvl?: number;
   closeCreateWindow?: boolean;
-  openPartyFinder?: boolean;
 };
 
 type StartNpcPartyGatheringOptions = {
-  openPartyFinder?: boolean;
   npc: GameNpcWithLocation;
   guildId: string;
   world: string;
@@ -89,7 +87,6 @@ export const usePartyGatheringOrchestration = () => {
 
   const recoverActiveGathering = async (
     cause: unknown,
-    shouldOpen: boolean,
     closeCreateWindow = false,
   ) => {
     const notificationId = getActivePartyGatheringNotificationId(cause);
@@ -97,22 +94,19 @@ export const usePartyGatheringOrchestration = () => {
     if (!notificationId) return;
     await refreshReadyRoom(notificationId);
 
-    if (shouldOpen) openPartyFinder(closeCreateWindow);
+    openPartyFinder(closeCreateWindow);
 
     return notificationId;
   };
 
-  const rejectIfOwnedReadyRoom = (
-    shouldOpen: boolean,
-    closeCreateWindow = false,
-  ) => {
+  const rejectIfOwnedReadyRoom = (closeCreateWindow = false) => {
     const ownedReadyRoom = selectOwnedReadyRoom(
       readReadyRoomCache(queryClient),
     );
 
     if (!ownedReadyRoom) return undefined;
 
-    if (shouldOpen) openPartyFinder(closeCreateWindow);
+    openPartyFinder(closeCreateWindow);
 
     return Promise.reject(
       new ActivePartyGatheringError(ownedReadyRoom.notificationId),
@@ -126,7 +120,6 @@ export const usePartyGatheringOrchestration = () => {
     minLvl,
     maxLvl,
     closeCreateWindow = false,
-    openPartyFinder: shouldOpen = true,
   }: StartPartyGatheringOptions): Promise<
     PublishedNotification | undefined
   > => {
@@ -134,10 +127,7 @@ export const usePartyGatheringOrchestration = () => {
 
     if (!character) return Promise.resolve(undefined);
 
-    const ownedReadyRoomRejection = rejectIfOwnedReadyRoom(
-      shouldOpen,
-      closeCreateWindow,
-    );
+    const ownedReadyRoomRejection = rejectIfOwnedReadyRoom(closeCreateWindow);
 
     if (ownedReadyRoomRejection) return ownedReadyRoomRejection;
 
@@ -158,14 +148,14 @@ export const usePartyGatheringOrchestration = () => {
           },
         });
       } catch (error) {
-        await recoverActiveGathering(error, shouldOpen, closeCreateWindow);
+        await recoverActiveGathering(error, closeCreateWindow);
         throw error;
       }
 
       const projection = decodePartyReadyRoomProjection(response);
       mergeProjection(projection);
 
-      if (shouldOpen) openPartyFinder(closeCreateWindow);
+      openPartyFinder(closeCreateWindow);
 
       return {
         notificationId: projection.notificationId,
@@ -182,11 +172,10 @@ export const usePartyGatheringOrchestration = () => {
     npc,
     guildId,
     world,
-    openPartyFinder: shouldOpen = true,
   }: StartNpcPartyGatheringOptions): Promise<
     PublishedNotification | undefined
   > => {
-    const ownedReadyRoomRejection = rejectIfOwnedReadyRoom(shouldOpen);
+    const ownedReadyRoomRejection = rejectIfOwnedReadyRoom();
 
     if (ownedReadyRoomRejection) return ownedReadyRoomRejection;
 
@@ -207,7 +196,7 @@ export const usePartyGatheringOrchestration = () => {
       try {
         response = await createNotificationAsync({ data: notificationPayload });
       } catch (error) {
-        const notificationId = await recoverActiveGathering(error, shouldOpen);
+        const notificationId = await recoverActiveGathering(error);
 
         if (notificationId) throw new ActivePartyGatheringError(notificationId);
         throw error;
@@ -215,7 +204,7 @@ export const usePartyGatheringOrchestration = () => {
 
       await refreshReadyRoom(response.notificationId);
 
-      if (shouldOpen) openPartyFinder();
+      openPartyFinder();
 
       return {
         notificationId: response.notificationId,

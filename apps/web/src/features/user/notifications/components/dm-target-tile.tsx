@@ -70,29 +70,15 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const createUserTarget = useCreateUserTarget({
-    mutation: {
-      onSuccess: async () => {
-        await invalidateUserNotificationQueries(queryClient);
-      },
-    },
-  });
+  const mutation = {
+    onSuccess: () => invalidateUserNotificationQueries(queryClient),
+  };
 
-  const updateUserTarget = useUpdateUserTarget({
-    mutation: {
-      onSuccess: async () => {
-        await invalidateUserNotificationQueries(queryClient);
-      },
-    },
-  });
+  const createUserTarget = useCreateUserTarget({ mutation });
 
-  const triggerUserTargetTest = useTriggerUserTargetTest({
-    mutation: {
-      onSuccess: async () => {
-        await invalidateUserNotificationQueries(queryClient);
-      },
-    },
-  });
+  const updateUserTarget = useUpdateUserTarget({ mutation });
+
+  const triggerUserTargetTest = useTriggerUserTargetTest({ mutation });
 
   const {
     hasActiveDm,

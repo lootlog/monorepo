@@ -13,12 +13,10 @@ import {
   canSubscribe,
 } from "#src/realtime/subscription-policy";
 
-type Event = ServerEvent;
-
 export const isPingEvent = (
-  event: Event,
+  event: ServerEvent,
 ): event is Extract<
-  Event,
+  ServerEvent,
   {
     type:
       | "map-ping.received"
@@ -34,7 +32,7 @@ export const isPingEvent = (
 
 export const canReadOrganization = (
   session: SessionData,
-  event: Event,
+  event: ServerEvent,
   guild = findEventGuild(session, eventOrganizationId(event)),
 ): boolean => {
   if (isReadyRoomRemoval(event)) return true;
@@ -50,7 +48,7 @@ export const canReadOrganization = (
 export const prepareScopeVisibility = (
   audiences: RealtimeAudiences,
   message: FederatedRealtimeMessage,
-  frame: Event,
+  frame: ServerEvent,
 ): ((socket: GatewaySocket) => boolean) => {
   const scopes = message.scopes ?? (message.scope ? [message.scope] : []);
 
@@ -143,7 +141,7 @@ export const matchesPresenceAudience = (
 };
 
 export const encodeChatEvent = (
-  event: Extract<Event, { type: "chat.created" }>,
+  event: Extract<ServerEvent, { type: "chat.created" }>,
   frames: Map<boolean, string>,
   permissions: { canDelete: boolean },
 ): string => {

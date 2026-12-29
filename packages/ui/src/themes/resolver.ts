@@ -31,17 +31,13 @@ export const isCatTheme = (
   theme: ThemeId | ResolvedThemeId | null | undefined,
 ) => theme === "cat-random" || isResolvedCatTheme(theme ?? null);
 
-export const isRukiaTheme = (
-  theme: ThemeId | ResolvedThemeId | null | undefined,
-) => theme === "rukia";
-
 const isRiasTheme = (theme: ThemeId | ResolvedThemeId | null | undefined) =>
   theme === "rias";
 
 export const getThemeFamily = (
   theme: ThemeId | ResolvedThemeId | null | undefined,
 ): ThemeFamily => {
-  if (isRukiaTheme(theme)) {
+  if (theme === "rukia") {
     return "rukia";
   }
 
@@ -60,13 +56,7 @@ const getRandomCatVariant = (): CatThemeVariant =>
   CAT_THEME_VARIANTS[Math.floor(Math.random() * CAT_THEME_VARIANTS.length)] ??
   DEFAULT_CAT_THEME_VARIANT;
 
-export const getRootResolvedTheme = (
-  root: Element | null | undefined,
-): ResolvedThemeId | null => {
-  if (!root) {
-    return null;
-  }
-
+export const getRootResolvedTheme = (root: Element): ResolvedThemeId | null => {
   return (
     THEME_CLASS_IDS.find((themeId) => root.classList.contains(themeId)) ?? null
   );
@@ -120,11 +110,7 @@ export const resolveStoredSelection = (
 export const resolveSelectionTheme = (
   selection: ThemeSelection,
   definition: CustomThemeDefinition | null,
-): ThemeId =>
-  definition?.baseThemeId ??
-  (readCustomThemeId(selection) === null
-    ? resolveStoredTheme(selection)
-    : DEFAULT_THEME_ID);
+): ThemeId => definition?.baseThemeId ?? resolveStoredTheme(selection);
 
 export const applyThemeToDocument = ({
   root,

@@ -62,7 +62,6 @@ export const WorldCombobox = ({
       emptyLabel={t("worldSelector.empty")}
       aria-label={t("worldSelector.placeholder")}
       disabled={disabled}
-      size="sm"
       variant={variant}
       className={cn(variant === "default" && "ll:mb-1", className)}
     />

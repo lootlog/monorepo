@@ -7,12 +7,10 @@ type AuthRecoveryFailure = {
 
 type AuthRecoveryState = {
   readonly failure: AuthRecoveryFailure | null;
-  readonly clearFailure: () => void;
   readonly requireRecovery: (failure: AuthRecoveryFailure) => void;
 };
 
 export const useAuthRecoveryStore = create<AuthRecoveryState>((set) => ({
   failure: null,
-  clearFailure: () => set({ failure: null }),
   requireRecovery: (failure) => set({ failure }),
 }));

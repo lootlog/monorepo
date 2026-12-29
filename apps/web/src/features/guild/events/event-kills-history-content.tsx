@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { useShowEvent } from "@lootlog/client/main";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 
 import { EventParticipationConfirmationDialog } from "./components/dialogs/event-participation-confirmation-dialog";
 import { EventLoadError } from "./components/event-load-error";
@@ -23,11 +23,6 @@ type EventKillsHistoryContentProps = {
   eventId?: string;
   initialHeroId?: string;
 };
-
-const getEventRouteIds = (guildId?: string, eventId?: string) => ({
-  eventId: eventId ?? "",
-  guildId: guildId ?? "",
-});
 
 export const EventKillsHistoryContent = ({
   guildId,
@@ -66,29 +61,17 @@ export const EventKillsHistoryContent = ({
     null,
   );
 
-  const hasEventRouteParams = Boolean(guildId && eventId);
-  const routeIds = getEventRouteIds(guildId, eventId);
-
   const {
-    data: event,
+    event,
     isLoading: eventLoading,
     error: eventError,
     refetch: refetchEvent,
-  } = useShowEvent(
-    {
-      guildId: routeIds.guildId,
-      eventId: routeIds.eventId,
-    },
-    {
-      query: {
-        enabled: hasEventRouteParams,
-      },
-    },
-  );
+    routeParams,
+  } = useEventRoute();
 
   const killsQuery = useEventKillHistory({
-    guildId: routeIds.guildId,
-    eventId: routeIds.eventId,
+    guildId: routeParams.guildId,
+    eventId: routeParams.eventId,
     heroId: selectedHeroId,
     enabled: mode === "closed",
     limit: EVENT_HISTORY_PAGE_SIZE,
@@ -102,15 +85,15 @@ export const EventKillsHistoryContent = ({
     return (
       <EventLoadError
         backTo="event"
-        guildId={routeIds.guildId}
-        eventId={routeIds.eventId}
+        guildId={routeParams.guildId}
+        eventId={routeParams.eventId}
         error={eventError}
         onRetry={() => refetchEvent()}
       />
     );
   }
 
-  const heroes = event.heroNpcs ?? [];
+  const heroes = event.heroNpcs;
   const allKills = killsQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   const controls = (
@@ -142,7 +125,7 @@ export const EventKillsHistoryContent = ({
         ) : (
           <>
             <EventHeader tab="kills" />
-            <EventHistoryViews {...routeIds} value="kills" />
+            <EventHistoryViews {...routeParams} value="kills" />
           </>
         )}
         <EventResultsSurface
@@ -175,7 +158,7 @@ export const EventKillsHistoryContent = ({
         >
           {mode !== "closed" ? (
             <WindowHistory
-              params={routeIds}
+              params={routeParams}
               heroId={selectedHeroId}
               outcome={mode}
               onClearFilters={() => {
@@ -187,8 +170,8 @@ export const EventKillsHistoryContent = ({
           ) : (
             <EventKillsTable
               kills={allKills}
-              guildId={routeIds.guildId}
-              eventId={routeIds.eventId}
+              guildId={routeParams.guildId}
+              eventId={routeParams.eventId}
               scrollElement={scrollElement}
               resetKey={selectedHeroId ?? "all"}
               query={killsQuery}

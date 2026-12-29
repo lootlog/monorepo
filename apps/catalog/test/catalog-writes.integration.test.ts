@@ -1,17 +1,11 @@
 import { waitFor } from "@lootlog/database/wait-for";
-import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { makePostgresLayer } from "@lootlog/database";
-import {
-  PostgreSqlContainer,
-  type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
-import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
+import { beforeEach, expect, test } from "bun:test";
+import { Effect } from "effect";
 import { Meilisearch } from "meilisearch";
-import pg from "pg";
 import { makeCatalogModule } from "#src/catalog/catalog.service";
 import { makeCatalogStore } from "#src/database/catalog-store";
+import { setupCatalogDatabase } from "./catalog-database.fixture.js";
 import { CatalogDatabase } from "#src/database/database";
-import { migrateCatalogDatabase } from "#src/database/migrate";
 import {
   itemCatalogKey,
   type ItemEntry,
@@ -25,11 +19,7 @@ import {
 } from "#src/npcs/npcs.service";
 import { ITEMS_INDEX, NPCS_INDEX } from "#src/projection/catalog-indexes";
 
-let postgres: StartedPostgreSqlContainer;
-
-let pool: pg.Pool;
-
-let runtime: ManagedRuntime.ManagedRuntime<CatalogDatabase, unknown>;
+const catalogDatabase = setupCatalogDatabase();
 
 let projected: Map<string, Map<string, object>>;
 
@@ -72,39 +62,12 @@ const meilisearch = new Meilisearch({
   },
 });
 
-beforeAll(async () => {
-  postgres = await new PostgreSqlContainer("postgres:18.7-alpine")
-    .withDatabase("catalog")
-    .withUsername("lootlog")
-    .withPassword("lootlog")
-    .withStartupTimeout(60_000)
-    .start();
-  pool = new pg.Pool({ connectionString: postgres.getConnectionUri() });
-
-  const postgresLayer = makePostgresLayer({
-    url: Redacted.make(postgres.getConnectionUri()),
-  });
-
-  await Effect.runPromise(
-    migrateCatalogDatabase.pipe(Effect.provide(postgresLayer)),
-  );
-  runtime = ManagedRuntime.make(
-    CatalogDatabase.layer.pipe(Layer.provide(postgresLayer)),
-  );
-}, 90_000);
-
-afterAll(async () => {
-  await runtime?.dispose();
-  await pool?.end();
-  await postgres?.stop();
-});
-
 beforeEach(async () => {
   projected = new Map();
   projectionWrites = 0;
   failure = undefined;
-  await pool.query(`TRUNCATE "CatalogItem", "CatalogNpc"`);
-  await pool.query(
+  await catalogDatabase.pool.query(`TRUNCATE "CatalogItem", "CatalogNpc"`);
+  await catalogDatabase.pool.query(
     `DELETE FROM "CatalogItemClassification" WHERE "changedByUserId" IS NOT NULL`,
   );
 });
@@ -117,7 +80,7 @@ const catalog = <A>(
     classification: ReturnType<typeof makeItemClassificationModule>;
   }) => Effect.Effect<A, unknown>,
 ) =>
-  runtime.runPromise(
+  catalogDatabase.runtime.runPromise(
     Effect.gen(function* () {
       const { read, write } = makeCatalogStore(
         yield* CatalogDatabase,
@@ -135,7 +98,7 @@ const catalog = <A>(
 
 const storedItem = async (uid: string) =>
   (
-    await pool.query<{ document: Partial<ItemEntry> }>(
+    await catalogDatabase.pool.query<{ document: Partial<ItemEntry> }>(
       `SELECT document FROM "CatalogItem" WHERE uid = $1`,
       [uid],
     )
@@ -143,7 +106,7 @@ const storedItem = async (uid: string) =>
 
 const storedNpcs = async () =>
   (
-    await pool.query<{ document: Partial<NpcEntry> }>(
+    await catalogDatabase.pool.query<{ document: Partial<NpcEntry> }>(
       `SELECT document FROM "CatalogNpc" ORDER BY uid`,
     )
   ).rows.map(({ document }) => document);
@@ -683,7 +646,7 @@ test("a later loot of an unchanged monster sends nothing to the index and still 
 test("a delivery that changes nothing does not wait for a writer, and changes that waited for one keep each other's worlds", async () => {
   await catalog(({ items }) => items.indexItems({ items: [item(1)] }));
 
-  const writer = await pool.connect();
+  const writer = await catalogDatabase.pool.connect();
 
   try {
     await writer.query(
@@ -699,7 +662,7 @@ test("a delivery that changes nothing does not wait for a writer, and changes th
     await waitFor(
       async () =>
         (
-          await pool.query(
+          await catalogDatabase.pool.query(
             `SELECT FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
           )
         ).rowCount === waiting.length,

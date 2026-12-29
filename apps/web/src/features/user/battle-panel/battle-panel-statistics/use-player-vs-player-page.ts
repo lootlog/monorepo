@@ -10,10 +10,7 @@ import {
   getResetPlayerVsPlayerFilters,
   removePlayerVsPlayerFilter,
 } from "@/features/user/battle-panel/components/battle-panel-active-filter-helpers";
-import {
-  useGetPlayerVsPlayerBattles,
-  type PlayerVsPlayerPaginatedResponseDto,
-} from "@lootlog/client/battlelog";
+import { useGetPlayerVsPlayerBattles } from "@lootlog/client/battlelog";
 import { useParams } from "@tanstack/react-router";
 import { useTable } from "@tanstack/react-table";
 import { useSearchParamsState } from "@/lib/router/search-params";
@@ -27,26 +24,6 @@ import {
   BATTLE_PANEL_PAGE_SIZE,
   buildPlayerVsPlayerParams,
 } from "@/features/user/battle-panel/battle-panel-request-params";
-
-const getPlayerVsPlayerRequestIds = (
-  currentCharacterId: string | undefined,
-  ownCharacterId: string | undefined,
-  opponentId: string | undefined,
-) => ({
-  characterId: currentCharacterId ?? ownCharacterId,
-  opponentId: opponentId ?? "",
-});
-
-const getPlayerVsPlayerTableView = (
-  data: PlayerVsPlayerPaginatedResponseDto | undefined,
-  opponentNameCandidate: string | undefined,
-  opponentNameFallback: string,
-) => ({
-  opponentName: opponentNameCandidate ?? opponentNameFallback,
-  battles: data?.battles ?? [],
-  totalCount: data?.pagination?.total ?? 0,
-  visibleCount: data?.battles.length ?? 0,
-});
 
 export function usePlayerVsPlayerPage() {
   const { t } = useTranslation();
@@ -84,12 +61,6 @@ export function usePlayerVsPlayerPage() {
   } = resolvePageState();
 
   const pageSize = BATTLE_PANEL_PAGE_SIZE;
-
-  const requestIds = getPlayerVsPlayerRequestIds(
-    currentCharacterId,
-    params.myId,
-    opponentId,
-  );
 
   const applyFilterState = ({
     matchmaking: nextMatchmaking,
@@ -148,7 +119,10 @@ export function usePlayerVsPlayerPage() {
 
   const { data, isLoading, isError, error, isFetching, refetch } =
     useGetPlayerVsPlayerBattles(
-      buildPlayerVsPlayerParams(queryState, requestIds),
+      buildPlayerVsPlayerParams(queryState, {
+        characterId: currentCharacterId,
+        opponentId: opponentId ?? "",
+      }),
     );
 
   useResetRejectedBattlePanelCursor({
@@ -169,18 +143,13 @@ export function usePlayerVsPlayerPage() {
       params: { battleId },
     }) as const;
 
-  const opponentNameCandidate = data?.battles[0]?.opponentWarrior.name;
+  const opponentName =
+    data?.battles[0]?.opponentWarrior.name ??
+    t("battlePanel.statistics.playerVsPlayer.opponentFallback");
 
-  const opponentNameFallback = t(
-    "battlePanel.statistics.playerVsPlayer.opponentFallback",
-  );
-
-  const { opponentName, battles, totalCount, visibleCount } =
-    getPlayerVsPlayerTableView(
-      data,
-      opponentNameCandidate,
-      opponentNameFallback,
-    );
+  const battles = data?.battles ?? [];
+  const totalCount = data?.pagination?.total ?? 0;
+  const visibleCount = battles.length;
 
   const myCharacter = data?.battles[0]?.userWarrior;
 
@@ -230,7 +199,6 @@ export function usePlayerVsPlayerPage() {
     isError,
     isFetching,
     refetch,
-    battles,
     getBattleLink,
     table,
     myCharacter,

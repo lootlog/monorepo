@@ -54,16 +54,12 @@ export const GuildDocTrashDialog = ({
   const trashItems = trashQuery.data?.items ?? [];
   const isMutating = restoreDocument.isPending || purgeDocument.isPending;
 
-  const refreshDocs = async (docId?: string) => {
-    await invalidateGuildDocsQueries(queryClient, guildId, docId);
-  };
-
   const handlePurge = async (docId: string) => {
     try {
       await purgeDocument.mutateAsync({
         pathParams: { guildId, docId },
       });
-      await refreshDocs(docId);
+      await invalidateGuildDocsQueries(queryClient, guildId, docId);
       toast.success(t("docs.trash.purged"));
     } catch (error) {
       toast.error(t("docs.trash.purgeError"));

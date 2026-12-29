@@ -45,10 +45,24 @@ const createHarness = (
     applyServerDocuments,
     reconcile,
     onStatus: (status) => statuses.push(status),
-    debounceMs: 300,
   });
 
   return { queue, send, applyOptimistic, reconcile, statuses };
+};
+
+const enqueueColorReplacement = ({
+  enqueue,
+}: ReturnType<typeof createHarness>["queue"]) => {
+  const colorSets: Record<string, string>[] = [{}, { Heros: "red" }];
+
+  for (const timersColors of colorSets)
+    enqueue({
+      operation: operation({
+        domain: "appearance",
+        set: { timers: { timersColors } },
+      }),
+      queryKeys: [],
+    });
 };
 
 const sentOperations = (
@@ -408,20 +422,7 @@ describe("settings patch queue", () => {
       return Promise.resolve({});
     });
 
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: {} } },
-      }),
-      queryKeys: [],
-    });
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: { Heros: "red" } } },
-      }),
-      queryKeys: [],
-    });
+    enqueueColorReplacement(queue);
     await vi.advanceTimersByTimeAsync(300);
 
     expect(statuses.at(-1)).toBe("error");
@@ -467,20 +468,7 @@ describe("settings patch queue", () => {
       onStatus: () => {},
     });
 
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: {} } },
-      }),
-      queryKeys: [],
-    });
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: { Heros: "red" } } },
-      }),
-      queryKeys: [],
-    });
+    enqueueColorReplacement(queue);
     const save = queue.flush();
     responses.shift()?.();
     await vi.advanceTimersByTimeAsync(0);
@@ -522,20 +510,7 @@ describe("settings patch queue", () => {
       queryKeys: [],
     });
     const saving = queue.flush();
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: {} } },
-      }),
-      queryKeys: [],
-    });
-    queue.enqueue({
-      operation: operation({
-        domain: "appearance",
-        set: { timers: { timersColors: { Heros: "red" } } },
-      }),
-      queryKeys: [],
-    });
+    enqueueColorReplacement(queue);
     failSave(new Error("offline"));
     await saving;
     await queue.retry();

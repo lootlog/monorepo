@@ -23,6 +23,7 @@ import {
   assertCommitted,
   assertOrganizer,
   MAX_CAS_ATTEMPTS,
+  assertCreated,
 } from "./ready-room-cas.js";
 import type { ReadyRoomContext } from "./ready-room.data-layer.js";
 
@@ -62,25 +63,9 @@ export const createRoom = (
       identity.discordId,
     ]);
 
-    const result = yield* context.repository.create(aggregate);
-
-    if (result.status === "active-room-exists") {
-      return yield* new ResourceConflictError({
-        code: "ACTIVE_GATHERING_EXISTS",
-        details: { notificationId: result.notificationId },
-      });
-    }
-
-    if (result.status === "joined-elsewhere") {
-      return yield* new ResourceConflictError({
-        code: "ALREADY_JOINED_ELSEWHERE",
-        details: { notificationId: result.notificationId },
-      });
-    }
-
-    if (result.status === "room-exists") {
-      return yield* new ResourceConflictError({ code: "REVISION_CONFLICT" });
-    }
+    const result = yield* context.repository
+      .create(aggregate)
+      .pipe(Effect.flatMap(assertCreated));
 
     yield* context.publish(result.aggregate, recipients);
     yield* context.effects

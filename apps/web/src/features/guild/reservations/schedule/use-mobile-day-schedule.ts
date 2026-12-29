@@ -92,6 +92,8 @@ export function useMobileDaySchedule({
     onRangeSelect(range);
   };
 
+  const finishTouchSelection = useEffectEvent(finishSelection);
+
   const clearSuppressedClickAfterCurrentEvent = () => {
     setTimeout(() => {
       suppressClickRef.current = false;
@@ -379,23 +381,7 @@ export function useMobileDaySchedule({
       if (session.activated) {
         resetSwipe();
         event.preventDefault();
-        const finishedSelection = selectionRef.current;
-        selectionRef.current = null;
-        setSelection(null);
-
-        if (finishedSelection) {
-          const range = getSelectedRange(
-            date,
-            finishedSelection,
-            defaultDurationMinutes,
-            minuteStep,
-          );
-
-          if (isReservationStartSelectable(range.startsAt)) {
-            onRangeSelect(range);
-          }
-        }
-
+        finishTouchSelection();
         clearSuppressedClickAfterCurrentEvent();
       }
 
@@ -426,13 +412,7 @@ export function useMobileDaySchedule({
       grid.removeEventListener("touchend", handleTouchEnd);
       grid.removeEventListener("touchcancel", handleTouchCancel);
     };
-  }, [
-    date,
-    defaultDurationMinutes,
-    isDaySwipeEnabled,
-    minuteStep,
-    onRangeSelect,
-  ]);
+  }, [date, isDaySwipeEnabled, minuteStep]);
 
   const selectionStyle = (() => {
     if (!selection) return null;

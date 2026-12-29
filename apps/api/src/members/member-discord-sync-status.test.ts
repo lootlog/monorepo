@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   DependencyUnavailableError,
-  RequestTimeoutError,
+  ResourceGoneError,
 } from "@lootlog/protocol/http/errors";
 import {
   getTransientMemberSyncStatus,
@@ -74,8 +74,8 @@ describe("member-discord-sync-status", () => {
   });
 
   it("should preserve unexpected HTTP status codes for diagnostics and retries", () => {
-    expect(
-      getTransientMemberSyncStatus(new RequestTimeoutError("timeout")),
-    ).toBe("DISCORD_HTTP_408");
+    expect(getTransientMemberSyncStatus(new ResourceGoneError("gone"))).toBe(
+      "DISCORD_HTTP_410",
+    );
   });
 });

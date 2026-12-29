@@ -41,7 +41,6 @@ describe("battle HP timeline tooltip", () => {
         "101": 72.24,
         "202": 41.99,
       },
-      momentum: 30.3,
       deltas: [
         {
           key: "damage",

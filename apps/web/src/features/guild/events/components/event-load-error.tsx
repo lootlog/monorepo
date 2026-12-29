@@ -1,8 +1,8 @@
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import { RouteErrorState } from "@/components/router/route-error-state";
 import { RouteRetryButton } from "@/components/router/route-retry-button";
 import {
   getRouteErrorKind,
-  getRouteErrorStatus,
   type RouteErrorKind,
 } from "@/lib/router/route-errors";
 import { Button } from "@lootlog/ui/components/button";
@@ -33,7 +33,7 @@ export const EventLoadError = (props: EventLoadErrorProps) => {
   const { t } = useTranslation();
   const { guildId, error, titles, onRetry } = props;
 
-  const status = props.status ?? getRouteErrorStatus(error);
+  const status = props.status ?? getApiErrorStatus(error);
   const kind = getRouteErrorKind(status);
 
   const backLink = (() => {

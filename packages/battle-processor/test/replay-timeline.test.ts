@@ -60,7 +60,7 @@ describe("replay-timeline", () => {
     expect(timeline.participants[0]?.side).toBe("left");
     expect(timeline.participants[1]?.side).toBe("right");
     expect(timeline.outcome).toBe("victory");
-    expect(timeline.mvpId).toBe("1");
+    expect(timeline.events.at(-1)).toMatchObject({ mvpId: "1" });
 
     const kinds = timeline.events.map((event) => event.kind);
 
@@ -98,22 +98,24 @@ describe("replay-timeline", () => {
 
     const won = buildReplayTimeline(buildSampleInput(moves));
 
-    expect(won.mvpId).toBe("1");
-    expect(won.mvpDamage).toBe(500);
-    expect(won.events.at(-1)).toMatchObject({ kind: "victory", mvpId: "1" });
+    expect(won.events.at(-1)).toMatchObject({
+      kind: "victory",
+      mvpId: "1",
+      mvpDamage: 500,
+    });
 
     const lost = buildReplayTimeline(
       buildSampleInput(moves, { winner: "Defender", winningTeam: 2 }),
     );
 
     expect(lost.outcome).toBe("defeat");
-    expect(lost.mvpId).toBe("2");
+    expect(lost.events.at(-1)).toMatchObject({ mvpId: "2" });
 
     const drawn = buildReplayTimeline(
       buildSampleInput(moves, { winner: "?", winningTeam: 1 }),
     );
 
-    expect(drawn.mvpId).toBe("2");
+    expect(drawn.events.at(-1)).toMatchObject({ mvpId: "2" });
   });
 
   it("splits a hit into its damage elements, strongest first", () => {

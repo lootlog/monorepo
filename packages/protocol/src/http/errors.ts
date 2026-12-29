@@ -146,12 +146,6 @@ export class InvalidEntityError extends makeApplicationError(
   "Invalid entity",
 ) {}
 
-export class RequestTimeoutError extends makeApplicationError(
-  ApplicationErrorKind.TIMEOUT,
-  "TIMEOUT",
-  "Request timed out",
-) {}
-
 export class RateLimitedError extends makeApplicationError(
   ApplicationErrorKind.RATE_LIMITED,
   "RATE_LIMITED",

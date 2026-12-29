@@ -10,7 +10,6 @@ import {
   useNotificationsStore,
 } from "@/store/notifications.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { unstable_batchedUpdates } from "react-dom";
 
 export type NotificationPresentationRequest = {
   notification: NotificationPresentation["notification"];
@@ -30,10 +29,6 @@ export const useNotificationPresenter = () => {
   const presentNotifications = (
     requests: readonly NotificationPresentationRequest[],
   ) => {
-    if (requests.length === 0) {
-      return;
-    }
-
     const audibleSettingsKeys = new Map<NotificationPresentation, string>();
 
     const presentations = requests.flatMap(
@@ -75,12 +70,8 @@ export const useNotificationPresenter = () => {
       return;
     }
 
-    let addedPresentations: ReadonlySet<NotificationPresentation> = new Set();
-
-    unstable_batchedUpdates(() => {
-      addedPresentations = presentInStore(presentations);
-      setOpen("notifications", true);
-    });
+    const addedPresentations = presentInStore(presentations);
+    setOpen("notifications", true);
 
     const soundKeys = new Set<string>();
 

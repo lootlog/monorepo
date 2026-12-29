@@ -15,8 +15,5 @@ export const createGameAccountPreferences = (
   airTags: { enabled: true, minimap: false },
   hasStoredNotifications: true,
   hasStoredDetector: true,
-  hasStoredPings: true,
-  hasStoredAirTags: true,
-  hasStoredPreferences: true,
   ...overrides,
 });

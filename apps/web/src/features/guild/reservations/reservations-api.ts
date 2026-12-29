@@ -1,7 +1,4 @@
-import {
-  getListReservationSpotsQueryKey,
-  getListReservationSpotsQueryOptions,
-} from "@lootlog/client/main";
+import { getListReservationSpotsQueryOptions } from "@lootlog/client/main";
 
 export const reservationSpotsQueryOptions = (guildId: string) =>
   getListReservationSpotsQueryOptions(
@@ -9,7 +6,6 @@ export const reservationSpotsQueryOptions = (guildId: string) =>
     {
       query: {
         enabled: Boolean(guildId),
-        queryKey: getListReservationSpotsQueryKey({ guildId }),
         staleTime: 30_000,
       },
     },

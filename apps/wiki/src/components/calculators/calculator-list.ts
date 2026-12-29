@@ -15,7 +15,7 @@ import {
   type UpgradeLevel,
 } from "@lootlog/domain/item-upgrade";
 import {
-  CALCULABLE_LEGENDARY_BONUSES,
+  isCalculableLegendaryBonus,
   type CalculableLegendaryBonus,
   isUnbindRarity,
   type UnbindRarity,
@@ -150,9 +150,6 @@ export type CalculatorSearch = CalculatorPrefill & {
   calculator?: CalculatorId;
 };
 
-const isCalculableBonus = (value: unknown): value is CalculableLegendaryBonus =>
-  CALCULABLE_LEGENDARY_BONUSES.some((bonus) => bonus === value);
-
 export const validateCalculatorPrefill = (search: {
   bonus?: unknown;
   level?: unknown;
@@ -163,7 +160,7 @@ export const validateCalculatorPrefill = (search: {
   const upgrade = Number(search.upgrade);
 
   return {
-    bonus: isCalculableBonus(search.bonus) ? search.bonus : undefined,
+    bonus: isCalculableLegendaryBonus(search.bonus) ? search.bonus : undefined,
     level: isCharacterLevel(level) ? level : undefined,
     upgrade: isUpgradeLevel(upgrade) && upgrade > 0 ? upgrade : undefined,
     rarity: isUnbindRarity(search.rarity) ? search.rarity : undefined,

@@ -57,9 +57,6 @@ describe("KillMapsTimelineTable", () => {
     expect(detail?.getAttribute("aria-labelledby")).toBe("map-map-1-summary");
 
     expect(screen.getAllByText("Tester")).toHaveLength(1);
-    expect(
-      screen.queryByText("events.killDetail.mapCoverage.assignmentPeriods"),
-    ).toBeNull();
 
     const assignmentToggle = screen.getByRole("button", {
       name: "events.killDetail.mapCoverage.assignmentPeriodsAccessible",

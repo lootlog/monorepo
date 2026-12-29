@@ -1,3 +1,4 @@
+import { assertCreated } from "./ready-room-cas.js";
 import { ignorePublicationFailure } from "#src/shared/best-effort-publication";
 import { readyRoomSourceVisibility } from "./ready-room-visibility.js";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
@@ -23,7 +24,6 @@ import {
 import type { ReadyRoomAggregate } from "./ready-room.types.js";
 import { makeReadyRoomPublicationOutbox } from "./ready-room-publication-outbox.js";
 import {
-  ResourceConflictError,
   PermissionDeniedError,
   ResourceNotFoundError,
   InvalidEntityError,
@@ -122,31 +122,8 @@ export const createReadyRoomForNotification = (
   return makeReadyRoomRepository(redis, clock)
     .create(aggregate)
     .pipe(
+      Effect.flatMap(assertCreated),
       Effect.flatMap((result) => {
-        if (result.status === "active-room-exists") {
-          return Effect.fail(
-            new ResourceConflictError({
-              code: "ACTIVE_GATHERING_EXISTS",
-              details: { notificationId: result.notificationId },
-            }),
-          );
-        }
-
-        if (result.status === "joined-elsewhere") {
-          return Effect.fail(
-            new ResourceConflictError({
-              code: "ALREADY_JOINED_ELSEWHERE",
-              details: { notificationId: result.notificationId },
-            }),
-          );
-        }
-
-        if (result.status === "room-exists") {
-          return Effect.fail(
-            new ResourceConflictError({ code: "REVISION_CONFLICT" }),
-          );
-        }
-
         const envelope: PartyReadyRoomUpdateEnvelope = {
           recipientDiscordId: input.organizerDiscordId,
           eligibleGuildIds: [...result.aggregate.guildIds],
@@ -327,7 +304,6 @@ const makeReadyRoomContext = (
     clock,
     idGenerator,
     accessibleGuildIds,
-    projectionGuildIds,
     projectionForViewer,
     preparePublication,
     preparePublicationForViewer,

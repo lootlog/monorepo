@@ -1,3 +1,4 @@
+import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   focusManager,
@@ -44,16 +45,7 @@ const createTestUserPreferences = (): UserPreferencesResponseDto => ({
   guildsOrder: ["guild-1"],
   hiddenGuildIds: [],
   theme: "default",
-  chatAppearance: {
-    npcLayout: "tile",
-    fontScalePercent: 100,
-    messageGapPx: 4,
-    showTimestamp: true,
-    showGuildLabel: true,
-    showNpcAvatar: true,
-    showNpcLevel: true,
-    showNpcLocationAndCoordinates: true,
-  },
+  chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
   mutes: {
     players: [{ discordId: "discord-1", displayName: "Alpha" }],
     npcs: [

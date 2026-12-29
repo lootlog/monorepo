@@ -83,7 +83,6 @@ export const ChatTranscriptRow = memo(function ChatTranscriptRow({
           member={member}
           mentionContext={mentionContext}
           message={row.message}
-          npcTypeColors={npcTypeColors}
           isDeleting={isDeleting}
           onReply={() => onReplyToMessage(row.message, member)}
           onDelete={() => onDeleteMessage(row.message)}

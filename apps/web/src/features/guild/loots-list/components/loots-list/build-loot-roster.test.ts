@@ -102,14 +102,4 @@ describe("buildLootRoster", () => {
       ).toBe(false);
     }
   });
-
-  it("still lists a recorded roster for legacy NPC types", () => {
-    const roster = buildLootRoster({
-      ...loot,
-      npcs: [{ ...loot.npcs[0]!, type: null }],
-    });
-
-    expect(roster.bystanders).toHaveLength(2);
-    expect(roster.isSnapshotUnavailable).toBe(false);
-  });
 });

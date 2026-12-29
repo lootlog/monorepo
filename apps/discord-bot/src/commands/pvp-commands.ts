@@ -22,6 +22,12 @@ import {
   type SlashCommand,
 } from "./slash-command.js";
 
+const openBattlePanel = (webAppUrl: string) =>
+  linkButtons({
+    label: COMMAND_TEXT.buttons.openLootlog,
+    url: new URL("/@me/battle-panel", webAppUrl).toString(),
+  });
+
 const ABYSS_CHAR_SELECT_PREFIX = "ll:abyss:char";
 
 const formatDelta = (delta: number) => (delta > 0 ? `+${delta}` : `${delta}`);
@@ -51,10 +57,7 @@ const buildAbyssReply = (
             COMMAND_TEXT.pvp.abyssEmpty,
           ),
         ],
-        components: linkButtons({
-          label: COMMAND_TEXT.buttons.openLootlog,
-          url: new URL("/@me/battle-panel", webAppUrl).toString(),
-        }),
+        components: openBattlePanel(webAppUrl),
       };
     }
 
@@ -114,12 +117,7 @@ const buildAbyssReply = (
       );
     }
 
-    components.push(
-      ...linkButtons({
-        label: COMMAND_TEXT.buttons.openLootlog,
-        url: new URL("/@me/battle-panel", webAppUrl).toString(),
-      }),
-    );
+    components.push(...openBattlePanel(webAppUrl));
 
     return { embeds: [embed], components };
   });
@@ -209,10 +207,7 @@ export const battlesCommand: SlashCommand = {
               : lines.join("\n"),
           ),
         ],
-        components: linkButtons({
-          label: COMMAND_TEXT.buttons.openLootlog,
-          url: new URL("/@me/battle-panel", webAppUrl).toString(),
-        }),
+        components: openBattlePanel(webAppUrl),
       };
     }),
 };
@@ -260,10 +255,7 @@ export const opponentCommand: SlashCommand = {
               : lines.join("\n"),
           ),
         ],
-        components: linkButtons({
-          label: COMMAND_TEXT.buttons.openLootlog,
-          url: new URL("/@me/battle-panel", webAppUrl).toString(),
-        }),
+        components: openBattlePanel(webAppUrl),
       };
     }),
 };

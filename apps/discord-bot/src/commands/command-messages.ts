@@ -116,7 +116,6 @@ export const COMMAND_TEXT = {
     entranceOpen: (until: string) =>
       `🚪 wejście do kolosa otwarte, zamyka się ${until}`,
     window: (from: string, until: string) => `⏳ od ${from} do ${until}`,
-    more: (count: number) => `…i ${count} więcej na stronie Lootloga.`,
   },
   timer: {
     description: "Okno respu jednego potwora",
@@ -192,7 +191,6 @@ export const COMMAND_TEXT = {
       `${points} pkt · udziały (${kills})`,
     statusTitle: (name: string) => `🎪 Event: ${name}`,
     active: "Trwa",
-    finished: "Zakończony",
     activeBadge: "🟢 Trwa",
     finishedBadge: "⚪ Zakończony",
     heroes: "⚔️ Potwory",
@@ -325,7 +323,6 @@ export const COMMAND_TEXT = {
     abyssDescription: "Twoje statystyki i aktualny rating w Otchłani",
     battlesDescription: "Ostatnie zapisane walki PvP w Panelu walk",
     opponentDescription: "Twój bilans walk PvP z konkretnym przeciwnikiem",
-    characterOption: "Postać (domyślnie ostatnio aktywna)",
     worldOption: "Świat gry",
     opponentOption: "Nick przeciwnika",
     matchmakingOnlyOption: "Tylko walki z Otchłani",
@@ -354,10 +351,8 @@ export const COMMAND_TEXT = {
     timersTitle: (world?: string) =>
       world ? `📌 Timery na żywo · ${world}` : "📌 Timery na żywo",
     reservationsTitle: "📌 Rezerwacje na żywo",
-    eventTitle: (name?: string) =>
-      name ? `📌 Event na żywo · ${name}` : "📌 Event na żywo",
+    eventTitle: "📌 Event na żywo",
     autoUpdateFooter: "Aktualizowane automatycznie przez Lootlog",
-    freeMap: "_wolna_",
     disabledNotice: "Tablica na żywo została wyłączona.",
     unavailable: "⚠️ Tablice na żywo są chwilowo niedostępne.",
     renderFailed: "⚠️ Nie udało się wygenerować tablicy na żywo.",
@@ -390,7 +385,6 @@ export const COMMAND_TEXT = {
     deleteTimer: "🗑️ Usuń timer",
     timerResetDone: (name: string) => `↺ Zresetowano timer **${name}**.`,
     timerDeletedDone: (name: string) => `🗑️ Usunięto timer **${name}**.`,
-    cancelReservation: "Anuluj rezerwację",
     reservationCreated: (spot: string, from: string, to: string) =>
       `✅ Zarezerwowano **${spot}** (${from} – ${to}).`,
     reservationCancelled: "✅ Rezerwacja została anulowana.",

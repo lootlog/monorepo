@@ -70,7 +70,6 @@ export function ComparedItemHeader({ item, upgrade }: ComparedItemHeaderProps) {
         <div className="grid gap-1.5">
           {reforges > 0 ? (
             <ReforgeSelect
-              compact
               label={t("comparison.reforgeOf", { name: item.name })}
               itemLevel={item.lvl}
               reforges={reforges}

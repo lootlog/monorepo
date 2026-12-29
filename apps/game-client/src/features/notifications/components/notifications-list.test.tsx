@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { MOTION_DURATION_MS } from "@/lib/motion";
 import {
   act,
@@ -19,7 +20,6 @@ import {
 } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { createChatReadyRoom } from "@/test/chat-fixtures";
-import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { useWindowsStore } from "@/store/windows.store";
 import {
   captureRuntimeMessages,
@@ -143,9 +143,7 @@ describe("NotificationsList", () => {
     expect(useWindowsStore.getState()["party-finder"].open).toBe(false);
     expect(useWindowsStore.getState().notifications.open).toBe(false);
     expect(
-      readSeededReadyRoomCache(test.queryClient).projections[
-        room.notificationId
-      ],
+      readReadyRoomCache(test.queryClient).projections[room.notificationId],
     ).toEqual(room);
     expect(useNotificationsStore.getState().notifications).toEqual([]);
     expect(apply).toHaveBeenCalledTimes(1);

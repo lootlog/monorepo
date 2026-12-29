@@ -302,16 +302,12 @@ export const createAuthService = ({
         ? yield* getSessionWithCookies(headers)
         : { session: null, setCookie: [] };
 
-      const verifiedIdentity = yield* buildVerifiedIdentityFromRequest(
-        session,
-        authorizationHeader,
-      );
+      const identity: VerifiedIdentity | null =
+        yield* buildVerifiedIdentityFromRequest(session, authorizationHeader);
 
-      if (!verifiedIdentity) {
+      if (!identity) {
         return yield* unauthorized();
       }
-
-      const identity: VerifiedIdentity = verifiedIdentity;
 
       if (decisionKey && session && setCookie.length === 0) {
         if (sessionDecisions.size >= SESSION_DECISION_CAPACITY) {

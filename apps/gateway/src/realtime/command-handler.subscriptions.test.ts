@@ -4,10 +4,9 @@ import {
 } from "@lootlog/protocol/realtime/access-policy";
 import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
-import { Effect, Predicate } from "effect";
+import { Effect } from "effect";
 import { canReadSourceEvent } from "./source-event-visibility.js";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
-import { decodeCommandSuccess } from "@lootlog/protocol/realtime/codec";
 import type { AirTagService } from "#src/realtime/air-tag-service";
 import {
   makeSession,
@@ -86,14 +85,6 @@ describe("CommandHandler session lifecycle", () => {
         data: acknowledgement,
       },
     ]);
-
-    for (const response of hub.responses)
-      expect(() =>
-        decodeCommandSuccess(
-          "air-tag.subscription",
-          Predicate.hasProperty(response, "data") ? response.data : undefined,
-        ),
-      ).not.toThrow();
   });
 
   test("acknowledges a map.air-tags subscription only after other replicas can route to it", async () => {

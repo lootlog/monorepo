@@ -16,6 +16,7 @@ import {
   isUpgradeBonusKey,
   UPGRADE_BONUS_GROUP_POWER,
   upgradeBonusOptions,
+  withUpgradeBonus,
 } from "@lootlog/domain/item-upgrade";
 import {
   formatUpgradeBonusValue,
@@ -50,9 +51,10 @@ export function EquipmentUpgradeBonusMenu({ slotId, worn }: Props) {
           onValueChange={(value: string) =>
             upgrade(
               slotId,
-              isUpgradeBonusKey(value)
-                ? { ...worn.upgrade, level: 5, bonus: value }
-                : { ...worn.upgrade, bonus: undefined },
+              withUpgradeBonus(
+                worn.upgrade,
+                isUpgradeBonusKey(value) ? value : undefined,
+              ),
             )
           }
         >

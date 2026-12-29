@@ -13,13 +13,6 @@ export function createQueryClient() {
         gcTime: isServer ? Number.POSITIVE_INFINITY : 1000 * 60 * 60 * 24,
         retry: isServer ? 0 : shouldRetryQuery,
         refetchOnWindowFocus: false,
-        refetchOnReconnect: true,
-        refetchOnMount: true,
-        networkMode: "online",
-      },
-      mutations: {
-        retry: 0,
-        networkMode: "online",
       },
       dehydrate: {
         shouldDehydrateQuery: (query) => query.state.status === "success",

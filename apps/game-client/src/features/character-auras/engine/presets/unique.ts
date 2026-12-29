@@ -5,8 +5,6 @@ export const UNIQUE_AURAS = {
   halo: {
     id: "halo",
     tier: "unique",
-    description:
-      "Lekka aura dla słabszych komputerów: nad głową unosi się srebrna aureola, pod stopami lśni cienki krąg, a w górę ulatują pojedyncze iskry.",
     particles: ["#ffffff", "#e4ecff", "#b8c8ff", "#8a9cff"],
     rim: "#e4ecff",
     haze: "#8a9cff",

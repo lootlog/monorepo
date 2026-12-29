@@ -34,20 +34,12 @@ await initializeTestTranslations({
   "settings.reservations.sharing.revokeTitle": "Wycofać zaproszenie?",
 });
 
-type InvitationResponse = {
-  id: string;
-  createdAt: string;
-  expiresAt: string;
-} & ({ invitePath: string } | { inviteUrl: string });
-
 const defaultInvitation = {
   id: "invitation-1",
   invitePath: "/reservation-sharing/invitations/invitation-1",
   createdAt: "2026-08-26T00:00:00.000Z",
   expiresAt: "2026-09-02T00:00:00.000Z",
 };
-
-let createdInvitationResponse: InvitationResponse = defaultInvitation;
 
 let restoreClient = () => {};
 
@@ -65,8 +57,7 @@ const renderSettings = async () => {
     async (input: string | URL | Request, init?: RequestInit) => {
       const request = new Request(input, init);
 
-      if (request.method === "POST")
-        return Response.json(createdInvitationResponse);
+      if (request.method === "POST") return Response.json(defaultInvitation);
 
       if (request.method === "DELETE") {
         revoked = true;
@@ -97,33 +88,9 @@ describe("ReservationSharingSettings", () => {
     vi.clearAllMocks();
     restoreClient();
     vi.unstubAllGlobals();
-    createdInvitationResponse = defaultInvitation;
   });
 
   it("builds the invitation URL from the current web origin", async () => {
-    await renderSettings();
-
-    fireEvent.click(screen.getByRole("button", { name: "Utwórz zaproszenie" }));
-
-    expect(
-      (
-        await screen.findByRole<HTMLInputElement>("textbox", {
-          name: "Link zaproszenia",
-        })
-      ).value,
-    ).toBe(
-      `${window.location.origin}/reservation-sharing/invitations/invitation-1`,
-    );
-  });
-
-  it("supports the previous API response during a Web-first rollout", async () => {
-    createdInvitationResponse = {
-      id: "invitation-1",
-      inviteUrl:
-        "http://localhost/reservation-sharing/invitations/invitation-1",
-      createdAt: "2026-08-26T00:00:00.000Z",
-      expiresAt: "2026-09-02T00:00:00.000Z",
-    };
     await renderSettings();
 
     fireEvent.click(screen.getByRole("button", { name: "Utwórz zaproszenie" }));

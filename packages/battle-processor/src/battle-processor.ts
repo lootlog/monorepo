@@ -8,12 +8,7 @@ import {
 } from "./battle-log.js";
 import { CombatTotals } from "./combat-totals.js";
 import { resolveBattleOutcome, type BattleOutcome } from "./outcome.js";
-import {
-  createEmptyActionCoverage,
-  TimelineRecorder,
-  type BattleActionCoverage,
-  type BattleTimelineTurn,
-} from "./timeline.js";
+import { TimelineRecorder, type BattleTimelineTurn } from "./timeline.js";
 import { getLegendaryTotal, WarriorRoster, type Warrior } from "./warrior.js";
 
 export type BattleAnalysis = {
@@ -23,7 +18,6 @@ export type BattleAnalysis = {
   outcome: BattleOutcome;
   type: string;
   battleTimeline: BattleTimelineTurn[];
-  actionCoverage: BattleActionCoverage;
   matchmaking?: MatchmakingInfo | undefined;
 };
 
@@ -126,8 +120,6 @@ export class BattleProcessor {
       outcome,
       type: getBattleType(roster),
       battleTimeline: timeline?.turns ?? [],
-      actionCoverage:
-        timeline?.getActionCoverage() ?? createEmptyActionCoverage(),
     };
   }
 }

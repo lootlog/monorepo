@@ -28,7 +28,6 @@ const renderMark = () =>
         entryId: 1,
         expiresAt: 3_000,
         forMe: false,
-        senderName: "Borsuk",
         type: "caution",
       }}
       target={undefined}

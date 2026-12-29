@@ -15,7 +15,7 @@ import type { ReadyRoomAggregate } from "./ready-room.types.js";
 import type { RedisError } from "effect/persistence/Redis";
 import { READY_ROOM_PUBLICATION_KEYS } from "./ready-room-publication-outbox.js";
 
-type CreateReadyRoomResult =
+export type CreateReadyRoomResult =
   | { readonly status: "created"; readonly aggregate: ReadyRoomAggregate }
   | { readonly status: "active-room-exists"; readonly notificationId: string }
   | { readonly status: "joined-elsewhere"; readonly notificationId: string }

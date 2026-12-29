@@ -7,7 +7,6 @@ import {
   settingsPickerGridClassName,
 } from "@/features/settings/components/shared/settings-picker-card";
 import type { SettingsSaveMark } from "@/lib/settings-persistence/settings-save-status.store";
-import { cn } from "cn";
 import type { FC } from "react";
 
 type SettingsCharacterPickerProps = {
@@ -19,7 +18,6 @@ type SettingsCharacterPickerProps = {
   onValueChange: (characterId: string) => void;
   saveMarkByCharacterId?: Record<string, SettingsSaveMark>;
   "aria-label"?: string;
-  className?: string;
   disabled?: boolean;
 };
 
@@ -31,7 +29,6 @@ export const SettingsCharacterPicker: FC<SettingsCharacterPickerProps> = ({
   onValueChange,
   saveMarkByCharacterId = {},
   "aria-label": ariaLabel,
-  className,
   disabled,
 }) => {
   const badgeDelayByCharacterId: Record<string, number> = {};
@@ -56,7 +53,7 @@ export const SettingsCharacterPicker: FC<SettingsCharacterPickerProps> = ({
       onValueChange={([nextValue]) => {
         if (nextValue) onValueChange(nextValue);
       }}
-      className={cn(settingsPickerGridClassName, className)}
+      className={settingsPickerGridClassName}
     >
       {characters.map((character) => {
         const id = String(character.id);

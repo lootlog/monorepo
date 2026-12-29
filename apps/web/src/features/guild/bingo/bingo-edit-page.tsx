@@ -1,8 +1,5 @@
-import {
-  getGetBingoBoardQueryKey,
-  getGetBingoBoardQueryOptions,
-  getListBingoBoardsQueryKey,
-} from "@lootlog/client/main";
+import { invalidateBingoBoardQueries } from "./invalidate-bingo-board-queries";
+import { getGetBingoBoardQueryOptions } from "@lootlog/client/main";
 import { PageSkeleton } from "@/components/common/page-skeleton";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,16 +28,9 @@ export const BingoEditPage = ({ boardId }: BingoEditPageProps) => {
       guildId={guildId}
       boardId={boardId}
       data={data}
-      onInvalidate={async () => {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: getListBingoBoardsQueryKey({ guildId }),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
-          }),
-        ]);
-      }}
+      onInvalidate={() =>
+        invalidateBingoBoardQueries(queryClient, { guildId, boardId })
+      }
     />
   );
 };

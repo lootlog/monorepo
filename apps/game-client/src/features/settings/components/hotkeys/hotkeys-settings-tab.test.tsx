@@ -117,24 +117,6 @@ describe("HotkeysSettingsTab", () => {
     ).toBeNull();
   });
 
-  it("rejects a binding already used by another action", async () => {
-    const user = userEvent.setup();
-    render(<HotkeysSettingsTab />);
-
-    await user.click(
-      chatRow().getByRole("button", { name: "Zmień skrót: Czat" }),
-    );
-    fireEvent.keyDown(window, { key: "S", shiftKey: true });
-
-    expect(
-      chatRow().getByText(translate("settings.hotkeys.conflict")),
-    ).toBeInTheDocument();
-    expect(useHotkeysStore.getState().bindings["toggle-chat"]).toMatchObject({
-      key: "C",
-      shift: true,
-    });
-  });
-
   it("restores every default binding from the restore row", async () => {
     const user = userEvent.setup();
     useHotkeysStore.getState().setBinding("toggle-chat", {

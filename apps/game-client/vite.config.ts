@@ -9,8 +9,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
   const shared = gameClientViteConfig(mode);
 
-  const shouldAnalyzeBundle =
-    env.ANALYZE === "1" || process.env.ANALYZE === "1";
+  const shouldAnalyzeBundle = env.ANALYZE === "1";
 
   return {
     ...shared,
@@ -41,7 +40,6 @@ export default defineConfig(({ mode }) => {
             ...nonGameSubdomains.map((subdomain) => `${subdomain}.`),
           ].map((prefix) => `http*://${prefix}margonem.*/*`),
         },
-        build: {},
       }),
       ...(shouldAnalyzeBundle
         ? [

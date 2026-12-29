@@ -21,10 +21,8 @@ type RuleScope = Pick<
 
 function notificationRuleInApiKeyScope(
   rule: RuleScope,
-  organizationIds: readonly string[] | undefined,
+  organizationIds: readonly string[],
 ): boolean {
-  if (organizationIds === undefined) return true;
-
   if (rule.name === RESERVATION_REMINDER_RULE_NAME) return false;
 
   if (rule.guildId !== null) return organizationIds.includes(rule.guildId);

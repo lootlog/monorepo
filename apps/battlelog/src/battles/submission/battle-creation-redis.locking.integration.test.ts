@@ -105,7 +105,13 @@ it("does not renew or release another owner's real Redis lock after ownership ch
     );
     await waitForLock();
     await integration.runtime.runPromise(
-      integration.services.redis.set(lockKey, "replacement-owner", 5),
+      integration.services.redisApi.send(
+        "SET",
+        lockKey,
+        "replacement-owner",
+        "EX",
+        "5",
+      ),
     );
     const scriptRuns = await scriptCalls();
     await waitFor(async () => (await scriptCalls()) > scriptRuns);

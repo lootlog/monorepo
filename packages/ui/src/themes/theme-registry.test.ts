@@ -13,7 +13,6 @@ import {
   getThemeFamily,
   getRootResolvedTheme,
   isCatTheme,
-  isRukiaTheme,
   resolveThemeClass,
 } from "./resolver";
 
@@ -31,8 +30,6 @@ describe("theme registry", () => {
     expect(getThemeFamily("cat-blue")).toBe("cat");
     expect(isCatTheme("cat-random")).toBe(true);
     expect(isCatTheme("cat-purple")).toBe(true);
-    expect(isRukiaTheme("rukia")).toBe(true);
-    expect(isRukiaTheme("default")).toBe(false);
   });
 
   it("keeps the existing cat variant when resolving cat-random", () => {

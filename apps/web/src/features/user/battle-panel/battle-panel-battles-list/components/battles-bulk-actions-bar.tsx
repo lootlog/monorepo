@@ -23,10 +23,6 @@ export const BattlesBulkActionsBar = ({
 }: BattlesBulkActionsBarProps) => {
   const { t } = useTranslation();
 
-  if (selectedCount <= 0) {
-    return null;
-  }
-
   return (
     <div className="animate-in fade-in-0 slide-in-from-bottom-1 duration-150">
       <div

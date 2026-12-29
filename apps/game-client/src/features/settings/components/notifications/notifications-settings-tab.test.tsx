@@ -1,3 +1,4 @@
+import { renderSettingsTab } from "@/test/settings-render";
 import {
   accountPreferenceValues,
   createSettingsDocuments,
@@ -6,15 +7,8 @@ import {
 } from "@/test/settings-documents-fixtures";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import {
-  act,
-  render as renderUi,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Profiler } from "react";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -34,26 +28,8 @@ beforeEach(() => {
   harness = createGuildPreferencesTest();
 });
 
-const render = () => {
-  let commits = 0;
-
-  return renderUi(
-    <Profiler
-      id="settings"
-      onRender={() => {
-        commits += 1;
-
-        if (commits > 20)
-          throw new Error(
-            "Settings repeatedly reset their form without input changes",
-          );
-      }}
-    >
-      <NotificationsSettingsTab />
-    </Profiler>,
-    { wrapper: harness.wrapper },
-  );
-};
+const render = () =>
+  renderSettingsTab(<NotificationsSettingsTab />, harness.wrapper);
 
 describe("NotificationsSettingsTab", () => {
   it("shows every option of every category at once, dimming rows that are off", () => {

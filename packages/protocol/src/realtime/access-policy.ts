@@ -70,8 +70,6 @@ export const AccessPolicySnapshot = Schema.Struct({
 
 export type AccessPolicySnapshot = typeof AccessPolicySnapshot.Type;
 
-export const isAccessPolicySnapshot = Schema.is(AccessPolicySnapshot);
-
 export const AccessPolicyChange = Schema.Struct({
   organizationId: Schema.NonEmptyString,
   areas: Schema.Array(AccessPolicyArea),

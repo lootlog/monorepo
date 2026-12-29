@@ -46,7 +46,7 @@ export const NotificationLootFilterFields = ({
 
   const npcTypeOptions = LOOT_NPC_TYPE_VALUES.map((value) => ({
     value,
-    label: t(`settings.notifications.npcTypes.${value}`),
+    label: t(`npcType.${value}`),
   }));
 
   return (

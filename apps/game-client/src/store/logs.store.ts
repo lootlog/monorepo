@@ -90,14 +90,11 @@ const textEncoder = new TextEncoder();
 
 const serializedByteLengthCache = new WeakMap<LoggedAction, number>();
 
-const measureSerializedByteLength = (value: LoggedAction) =>
-  textEncoder.encode(JSON.stringify(value)).byteLength;
-
 const getSerializedByteLength = (value: LoggedAction) => {
   const cachedByteLength = serializedByteLengthCache.get(value);
 
   if (cachedByteLength !== undefined) return cachedByteLength;
-  const byteLength = measureSerializedByteLength(value);
+  const byteLength = textEncoder.encode(JSON.stringify(value)).byteLength;
   serializedByteLengthCache.set(value, byteLength);
 
   return byteLength;

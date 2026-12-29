@@ -108,8 +108,6 @@ export type Period = typeof Period.Type;
 
 export const DEFAULT_PERIOD: Period = "7d";
 
-export const BooleanQuery = Schema.Boolean;
-
 const WORLD_MAX_LENGTH = 64;
 
 export const WorldParam = Schema.String.check(

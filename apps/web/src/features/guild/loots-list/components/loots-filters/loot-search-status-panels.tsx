@@ -12,7 +12,7 @@ import { LoadingSlot } from "@/components/common/loading-slot";
 import { LootSearchHitContent } from "./loot-search-hit-content";
 import {
   allTrue,
-  containerVariants,
+  SEARCH_PANEL_MOTION,
   renderIf,
 } from "./loot-search-presentation";
 import type { useLootSearchCommand } from "./use-loot-search-command";
@@ -34,14 +34,7 @@ export const lootSearchStatusPanels = ({
 }: ReturnType<typeof useLootSearchCommand>) => [
   renderIf(
     allTrue(!trimmedSearch, pageResults.length === 0),
-    <m.div
-      key="idle"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      className="flex h-full flex-col"
-    >
+    <m.div key="idle" {...SEARCH_PANEL_MOTION} className="flex h-full flex-col">
       <EmptyState
         compact
         scene="search"
@@ -66,10 +59,7 @@ export const lootSearchStatusPanels = ({
     showKeepTyping,
     <m.div
       key="keep-typing"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState
@@ -86,10 +76,7 @@ export const lootSearchStatusPanels = ({
     allTrue(isHidInput, !isHid),
     <m.div
       key="invalid-hid"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState
@@ -111,10 +98,7 @@ export const lootSearchStatusPanels = ({
     allTrue(isHid, isHidLoading),
     <m.div
       key="hid-loading"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState
@@ -135,10 +119,7 @@ export const lootSearchStatusPanels = ({
     allTrue(isHid, isHidError),
     <m.div
       key="hid-error"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState
@@ -155,10 +136,7 @@ export const lootSearchStatusPanels = ({
     showHidNotFound,
     <m.div
       key="hid-not-found"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState
@@ -178,13 +156,7 @@ export const lootSearchStatusPanels = ({
   ),
 
   isHid && hidItem && (
-    <m.div
-      key="hid-result"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-    >
+    <m.div key="hid-result" {...SEARCH_PANEL_MOTION}>
       <CommandGroup heading={t("loots.searchCommand.itemById")}>
         <CommandItem
           value={`hid-${hidItem.hid}`}
@@ -204,10 +176,7 @@ export const lootSearchStatusPanels = ({
     showSearchLoading,
     <m.div
       key="search-loading"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col items-center justify-center py-10 text-muted-foreground"
     >
       <LoadingSlot size="small" className="mb-3" />
@@ -220,10 +189,7 @@ export const lootSearchStatusPanels = ({
     <m.div
       key="search-error"
       role="alert"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+      {...SEARCH_PANEL_MOTION}
       className="flex h-full flex-col"
     >
       <EmptyState

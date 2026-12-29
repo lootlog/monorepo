@@ -28,7 +28,6 @@ interface AutocompleteSuggestionsProps<T> {
   keyExtractor: (item: T) => string | number;
   noResultsMessage?: string;
   showNoResults?: boolean;
-  className?: string;
   errorMessage?: string;
   isLoading?: boolean;
   loadingMessage?: string;
@@ -44,7 +43,6 @@ export const AutocompleteSuggestions = <T,>({
   keyExtractor,
   noResultsMessage,
   showNoResults = false,
-  className,
   errorMessage,
   isLoading = false,
   loadingMessage,
@@ -56,7 +54,6 @@ export const AutocompleteSuggestions = <T,>({
   const panelClassName = cn(
     SUGGESTIONS_PANEL_CLASS_NAME,
     "ll:absolute ll:mt-1 ll:rounded-sm",
-    className,
   );
 
   if (isLoading) {

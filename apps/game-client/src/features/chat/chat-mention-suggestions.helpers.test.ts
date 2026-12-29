@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyChatMentionSuggestion,
   getActiveChatMention,
-  getChatMentionMemberSuggestions,
-  getChatMentionRoleSuggestions,
+  getChatMentionSuggestionEntries,
   getChatMentionSuggestionDisplayLabel,
   getChatMentionSuggestions,
 } from "./chat-mention-suggestions.helpers";
@@ -41,7 +40,7 @@ describe("chat mention suggestions helpers", () => {
   it("builds grouped suggestions with role priority and deduplicates names", () => {
     expect(
       getChatMentionSuggestions({
-        roleSuggestions: getChatMentionRoleSuggestions([
+        roleSuggestions: getChatMentionSuggestionEntries([
           {
             id: "role-1",
             guildId: "guild-1",
@@ -57,7 +56,7 @@ describe("chat mention suggestions helpers", () => {
             permissions: [],
           },
         ]),
-        memberSuggestions: getChatMentionMemberSuggestions([
+        memberSuggestions: getChatMentionSuggestionEntries([
           {
             id: 1,
             userId: "user-1",
@@ -95,15 +94,8 @@ describe("chat mention suggestions helpers", () => {
     ]);
   });
 
-  it("returns an empty member suggestion list for non-array runtime input", () => {
-    expect(
-      // @ts-expect-error Intentionally malformed runtime input exercises the non-array fallback.
-      getChatMentionMemberSuggestions("broken"),
-    ).toEqual([]);
-  });
-
   it("does not mutate role suggestions while sorting", () => {
-    const roleSuggestions = getChatMentionRoleSuggestions([
+    const roleSuggestions = getChatMentionSuggestionEntries([
       {
         id: "role-1",
         guildId: "guild-1",

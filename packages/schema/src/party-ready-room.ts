@@ -18,33 +18,6 @@ export const PARTY_GATHERING_LIFETIME_MS = 10 * 60_000;
 
 export type PartyReadyRoomStatus = (typeof PARTY_READY_ROOM_STATUSES)[number];
 
-type PartyReadyRoomPartyPresenceState =
-  (typeof PARTY_READY_ROOM_PARTY_PRESENCE_STATES)[number];
-
-interface PartyReadyRoomClan {
-  id?: number;
-  name?: string;
-}
-
-export interface PartyReadyRoomCharacter {
-  accountId: string;
-  characterId: string;
-  icon: string;
-  lvl: number;
-  nick: string;
-  prof: string;
-  clan?: PartyReadyRoomClan;
-}
-
-export interface PartyReadyRoomParticipant {
-  participantId: string;
-  discordId: string;
-  character: PartyReadyRoomCharacter;
-  partyPresence: PartyReadyRoomPartyPresenceState;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface PartyReadyRoomProjectionBase {
   npc?: PartyGatheringNpc;
   schemaVersion: 3;
@@ -105,6 +78,8 @@ const PartyReadyRoomCharacterSchema = Schema.Struct({
   clan: Schema.optionalKey(PartyReadyRoomClanSchema),
 });
 
+export type PartyReadyRoomCharacter = typeof PartyReadyRoomCharacterSchema.Type;
+
 const PartyReadyRoomParticipantSchema = Schema.Struct({
   participantId: Schema.String,
   discordId: Schema.String,
@@ -113,6 +88,12 @@ const PartyReadyRoomParticipantSchema = Schema.Struct({
   createdAt: Schema.String,
   updatedAt: Schema.String,
 });
+
+export type PartyReadyRoomParticipant = {
+  -readonly [
+    Key in keyof typeof PartyReadyRoomParticipantSchema.Type
+  ]: (typeof PartyReadyRoomParticipantSchema.Type)[Key];
+};
 
 export const PartyGatheringNpcSchema = Schema.Struct({
   id: Schema.optionalKey(Schema.Finite),

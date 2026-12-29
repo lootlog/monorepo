@@ -114,11 +114,6 @@ const LEGENDARY_STYLES: Record<ReplayLegendaryKind, LegendaryStyle> = {
     strikesTarget: false,
     palette: { main: "#ff6a3d", light: "#ffd0a8", dark: "#a8320f" },
   },
-  unknown: {
-    motif: "pulse",
-    strikesTarget: false,
-    palette: { main: "#ffd24a", light: "#fff4c2", dark: "#ff9f1c" },
-  },
 };
 
 export const getLegendaryColor = (kind: ReplayLegendaryKind) =>

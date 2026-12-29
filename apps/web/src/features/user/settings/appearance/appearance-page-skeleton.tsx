@@ -15,7 +15,7 @@ export const AppearanceSettingsPageSkeleton = () => {
         tiled
       >
         <ul className={SETTINGS_GRID}>
-          <ThemeRowSkeleton action />
+          <ThemeRowSkeleton />
         </ul>
       </BandSection>
       <BandSection
@@ -25,7 +25,7 @@ export const AppearanceSettingsPageSkeleton = () => {
       >
         <ul className={SETTINGS_GRID}>
           {Array.from({ length: 8 }, (_, index) => (
-            <ThemeRowSkeleton key={index} action />
+            <ThemeRowSkeleton key={index} />
           ))}
         </ul>
       </BandSection>

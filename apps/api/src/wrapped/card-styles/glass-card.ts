@@ -60,9 +60,7 @@ const HEADLINE: HeadlineBox = {
 
 const HEADLINE_MIDDLE = 248;
 
-const ARCH = [
-  `M${WINDOW.left} ${WINDOW.top + WINDOW.height}V${WINDOW.top + WINDOW.spring}A${WINDOW.rise} ${WINDOW.spring * 1.5} 0 0 1 ${CARD_WIDTH / 2} ${WINDOW.top}A${WINDOW.rise} ${WINDOW.spring * 1.5} 0 0 1 ${WINDOW.left + WINDOW.width} ${WINDOW.top + WINDOW.spring}V${WINDOW.top + WINDOW.height}Z`,
-].join("");
+const ARCH = `M${WINDOW.left} ${WINDOW.top + WINDOW.height}V${WINDOW.top + WINDOW.spring}A${WINDOW.rise} ${WINDOW.spring * 1.5} 0 0 1 ${CARD_WIDTH / 2} ${WINDOW.top}A${WINDOW.rise} ${WINDOW.spring * 1.5} 0 0 1 ${WINDOW.left + WINDOW.width} ${WINDOW.top + WINDOW.spring}V${WINDOW.top + WINDOW.height}Z`;
 
 const jitter = (index: number, last: number, cell: number, salt: number) =>
   index > 0 && index < last ? (spread(salt, 41) - 0.5) * cell * 0.7 : 0;
@@ -130,10 +128,9 @@ const RAYS = [
   [470, 110],
   [690, 170],
 ]
-  .map(([start = 0, spreadWidth = 0]) =>
-    [
+  .map(
+    ([start = 0, spreadWidth = 0]) =>
       `<path d="M${start} ${WINDOW.top}h${Math.round(spreadWidth * 0.5)}L${start + 380 + spreadWidth} ${WINDOW.top + WINDOW.height}h${-spreadWidth * 1.6}Z"/>`,
-    ].join(""),
   )
   .join("");
 

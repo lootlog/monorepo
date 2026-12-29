@@ -1,3 +1,4 @@
+import type { DiscordGuildMemberIdentity } from "./discord-cache.util.js";
 import {
   OperationError,
   withAdapterSpan,
@@ -37,33 +38,14 @@ export const makeDiscordOperations = (
         "discord.userGuilds.cached",
         userGuilds.getCachedCompleteUserGuilds(userId, discordId),
       ),
-    clearUserGuildIdsCache: (options: {
-      readonly userId: string;
-      readonly discordId: string;
-    }) =>
-      adapter(
-        "discord.userGuilds.cache.clear",
-        userGuilds.clearUserGuildIdsCache(options),
-      ),
-    getGuildMember: (options: {
-      readonly guildId: string;
-      readonly userId: string;
-      readonly discordId: string;
-    }) => adapter("discord.guildMember", guildMember.getGuildMember(options)),
-    isGuildMemberRefused: (options: {
-      readonly guildId: string;
-      readonly userId: string;
-      readonly discordId: string;
-    }) =>
+    getGuildMember: (options: DiscordGuildMemberIdentity) =>
+      adapter("discord.guildMember", guildMember.getGuildMember(options)),
+    isGuildMemberRefused: (options: DiscordGuildMemberIdentity) =>
       adapter(
         "discord.guildMember.refused",
         guildMember.isGuildMemberRefused(options),
       ),
-    clearGuildMemberCache: (options: {
-      readonly guildId: string;
-      readonly userId: string;
-      readonly discordId: string;
-    }) =>
+    clearGuildMemberCache: (options: DiscordGuildMemberIdentity) =>
       adapter(
         "discord.guildMember.cache.clear",
         guildMember.clearGuildMemberCache(options),

@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/@me/notifications")({
           context.queryClient,
           getGetWatchedItemsQueryOptions(),
         ),
-      ]).catch(() => undefined);
+      ]);
 
       return null;
     }),

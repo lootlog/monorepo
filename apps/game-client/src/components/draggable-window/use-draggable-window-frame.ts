@@ -1,15 +1,20 @@
+import { closeWindowOnEscape } from "./close-window-on-escape";
+import { useRenderedSize } from "@/hooks/ui/use-rendered-size";
+import { DESKTOP_WINDOW_ANIMATION } from "./window-animation-end";
 import { useDrag } from "@/hooks/ui/use-drag";
 import type { WindowAnimationPhase } from "@/hooks/ui/use-window-presence";
-import type { WindowSize } from "@/hooks/ui/window-viewport";
 import {
   useWindowsStore,
   sanitizeMaxContentHeight,
   type WindowId,
   type WindowOpacity,
 } from "@/store/windows.store";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useWindowFocusLifecycle } from "./use-mobile-frame-lifecycle";
+import {
+  useWindowFocusLifecycle,
+  useWindowAnimationCancel,
+} from "./use-mobile-frame-lifecycle";
 import { useWindowDisplayPosition } from "./use-window-display-position";
 import { cancelWindowResizeSession } from "./window-resize-session";
 
@@ -20,7 +25,6 @@ export type DraggableWindowFrameProps = {
   titleAction?: React.ReactNode;
   title: string;
   onClose?: () => void;
-  variant?: "default" | "small";
   heightMode?: "fixed" | "auto-up-to-max";
   widthMode?: "fixed" | "content";
   resizable?: boolean;
@@ -437,66 +441,19 @@ export function useDraggableWindowFrame({
     resolvedMaxContentHeight,
   });
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- runs the window enter and exit animations on the DOM element
-  useEffect(() => {
-    const windowBody = windowBodyRef.current;
-
-    if (
-      !windowBody ||
-      (animationPhase !== "enter" && animationPhase !== "exit")
-    ) {
-      return;
-    }
-
-    const expectedAnimationName = `ll-window-${animationPhase}`;
-
-    const handleAnimationCancel = (event: AnimationEvent) => {
-      if (
-        event.target === windowBody &&
-        event.animationName === expectedAnimationName
-      ) {
-        onWindowAnimationEnd();
-      }
-    };
-
-    windowBody.addEventListener("animationcancel", handleAnimationCancel);
-
-    return () => {
-      windowBody.removeEventListener("animationcancel", handleAnimationCancel);
-    };
-  }, [animationPhase, onWindowAnimationEnd]);
+  useWindowAnimationCancel(
+    windowBodyRef,
+    animationPhase,
+    DESKTOP_WINDOW_ANIMATION,
+    onWindowAnimationEnd,
+  );
 
   const draggableRef = useRef<HTMLDivElement>(null);
 
-  const [renderedSize, setRenderedSize] = useState<WindowSize>({
+  const renderedSize = useRenderedSize(draggableRef, {
     width: effectiveWidth,
     height: effectiveHeight,
   });
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- ResizeObserver that tracks the window size
-  useLayoutEffect(() => {
-    const element = draggableRef.current;
-
-    if (!element) return;
-
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries.at(-1);
-
-      if (!entry) return;
-      const width = Math.round(entry.contentRect.width);
-      const height = Math.round(entry.contentRect.height);
-
-      setRenderedSize((current) =>
-        current.width === width && current.height === height
-          ? current
-          : { width, height },
-      );
-    });
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
 
   const position = useWindowDisplayPosition(id, renderedSize);
 
@@ -513,17 +470,8 @@ export function useDraggableWindowFrame({
 
   useWindowFocusLifecycle(id, animationPhase, draggableRef);
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
-
-    event.stopPropagation();
-
-    if (event.defaultPrevented || !closable || !onClose) return;
-
-    if (animationPhase === "exit") return;
-    event.preventDefault();
-    onClose();
-  };
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) =>
+    closeWindowOnEscape(event, { animationPhase, closable, onClose });
 
   const handleResize = (newSize: { width: number; height: number }) => {
     if (!isAutoHeightMode) {
@@ -597,13 +545,7 @@ export function useDraggableWindowFrame({
       isMaxHeightAdjustmentArmed &&
       previewMaxContentHeightRef.current !== null
     ) {
-      const nextMaxContentHeight = sanitizeMaxContentHeight(
-        previewMaxContentHeightRef.current,
-      );
-
-      if (nextMaxContentHeight !== undefined) {
-        onMaxContentHeightChange?.(nextMaxContentHeight);
-      }
+      onMaxContentHeightChange?.(previewMaxContentHeightRef.current);
     }
 
     previewMaxContentHeightRef.current = null;

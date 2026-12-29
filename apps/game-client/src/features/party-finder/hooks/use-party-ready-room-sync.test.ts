@@ -5,7 +5,10 @@ import { createElement, type ReactNode } from "react";
 import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePartyReadyRoomSync } from "@/features/party-finder/hooks/use-party-ready-room-sync";
-import { areReadyRoomsSynchronized } from "@/features/party-finder/hooks/use-ready-rooms";
+import {
+  areReadyRoomsSynchronized,
+  readReadyRoomCache,
+} from "@/features/party-finder/hooks/use-ready-rooms";
 import { mergeReadyRoomProjectionIntoCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import { RealtimeClient } from "@lootlog/client/realtime";
 import { Capability } from "@lootlog/schema/permissions";
@@ -14,7 +17,6 @@ import { configureGameClientPlatform } from "@/lib/game-client-platform";
 import { disposeSocket } from "@/lib/socket";
 import { RealtimeWire } from "@/test/realtime-wire";
 import { useGlobalStore } from "@/store/global.store";
-import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { queryKeys } from "@/lib/query-keys";
 import { EMPTY_READY_ROOM_CACHE } from "@/features/party-finder/ready-room-cache";
 
@@ -56,7 +58,7 @@ const wrapper = ({ children }: { children: ReactNode }) =>
 
 const renderSync = () => renderHook(() => usePartyReadyRoomSync(), { wrapper });
 
-const readCache = () => readSeededReadyRoomCache(queryClient);
+const readCache = () => readReadyRoomCache(queryClient);
 
 afterEach(() => {
   restoreClient();

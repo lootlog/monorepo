@@ -133,7 +133,7 @@ export const useChatStore = create<ChatState>()(
 
         return {
           ...current,
-          ...omit(persisted, ["isIntegratedMode"]),
+          ...persisted,
           chatFilter:
             chatFilter === "normal" || chatFilter === "reports"
               ? chatFilter

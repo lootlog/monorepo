@@ -20,7 +20,6 @@ import {
   guildDiscordSyncLive,
   organizationContextLookup,
   accountOrganizationData,
-  accountOrganizationOperationsLive,
 } from "#src/runtime/features/organizations";
 import { RabbitMessaging } from "@lootlog/messaging";
 import { Effect, Layer } from "effect";
@@ -99,7 +98,6 @@ const coreDataLayers = Layer.mergeAll(
   membersData,
   organizationContextLookup,
   MyReservationsData.layerDatabase,
-  accountOrganizationData,
   timersData.pipe(Layer.provide(readyRoomData)),
   heroRunsData,
   heroSightingsData,
@@ -115,34 +113,30 @@ const apiQueues = Layer.mergeAll(
   NotificationDispatchQueue.layer,
 );
 
-export const apiRequestDataLayers = coreDataLayers.pipe(
-  Layer.provide(notificationsServicesLive),
-  Layer.provide(eventsServicesLive),
-  Layer.provide(accountOrganizationOperationsLive),
-  Layer.provide(guildDiscordSyncLive),
-  Layer.provide(recordsServicesLive),
-  Layer.provide(eventTimersLive),
-  Layer.provide(memberServicesLive),
-  Layer.provideMerge(bingoServicesLive),
-  Layer.provide(apiQueues),
-  Layer.provideMerge(ApiDatabaseLive),
-);
+const withApiServices = <Provided, Failure, Required>(
+  layer: Layer.Layer<Provided, Failure, Required>,
+) =>
+  layer.pipe(
+    Layer.provide(notificationsServicesLive),
+    Layer.provide(eventsServicesLive),
+    Layer.provideMerge(accountOrganizationData),
+    Layer.provide(guildDiscordSyncLive),
+    Layer.provide(recordsServicesLive),
+    Layer.provide(eventTimersLive),
+    Layer.provide(memberServicesLive),
+    Layer.provideMerge(bingoServicesLive),
+    Layer.provide(apiQueues),
+    Layer.provideMerge(ApiDatabaseLive),
+  );
 
-export const apiDataLayers = Layer.mergeAll(
-  coreDataLayers,
-  readyRoomPublications,
-  BullWorkers,
-  RabbitConsumers.pipe(Layer.provide(readyRoomData)),
-  ScheduledJobs.pipe(Layer.provide(userPlansData)),
-).pipe(
-  Layer.provide(notificationsServicesLive),
-  Layer.provide(eventsServicesLive),
-  Layer.provide(accountOrganizationOperationsLive),
-  Layer.provide(guildDiscordSyncLive),
-  Layer.provide(recordsServicesLive),
-  Layer.provide(eventTimersLive),
-  Layer.provide(memberServicesLive),
-  Layer.provideMerge(bingoServicesLive),
-  Layer.provide(apiQueues),
-  Layer.provideMerge(ApiDatabaseLive),
+export const apiRequestDataLayers = withApiServices(coreDataLayers);
+
+export const apiDataLayers = withApiServices(
+  Layer.mergeAll(
+    coreDataLayers,
+    readyRoomPublications,
+    BullWorkers,
+    RabbitConsumers.pipe(Layer.provide(readyRoomData)),
+    ScheduledJobs.pipe(Layer.provide(userPlansData)),
+  ),
 );

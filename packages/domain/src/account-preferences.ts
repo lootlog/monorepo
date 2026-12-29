@@ -38,13 +38,6 @@ export const DETECTOR_LEVEL_MIN = 0;
 
 export const DETECTOR_LEVEL_MAX = 500;
 
-export const cloneMutes = (
-  mutes: NotificationMutes = { players: [], npcs: [] },
-): NotificationMutes => ({
-  players: (mutes.players ?? []).map((player) => ({ ...player })),
-  npcs: (mutes.npcs ?? []).map((npc) => ({ ...npc })),
-});
-
 export const normalizeMutedPlayers = flow(
   readPreferenceList,
   (players): MutedPlayerPreference[] => {

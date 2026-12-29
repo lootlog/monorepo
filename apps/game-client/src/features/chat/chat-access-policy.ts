@@ -1,3 +1,4 @@
+import { indexPolicyOrganizations } from "@/lib/index-policy-organizations";
 import type { ChatMessage } from "@/api/chat.api";
 import { resolveNpcType } from "@lootlog/domain/npc-routing";
 import {
@@ -35,6 +36,12 @@ const getState = (queryClient: QueryClient) => {
   return state;
 };
 
+const isChatQueryOf = (guildIds: ReadonlySet<string>) => (query: Query) => {
+  const guildId = getChatMessagesQueryGuildId(query);
+
+  return guildId !== undefined && guildIds.has(guildId);
+};
+
 const scheduleRefresh = (
   queryClient: QueryClient,
   state: ChatPolicyState,
@@ -56,11 +63,7 @@ const scheduleRefresh = (
     state.pendingGuilds.clear();
     state.timer = undefined;
 
-    const predicate = (query: Query) => {
-      const guildId = getChatMessagesQueryGuildId(query);
-
-      return guildId !== undefined && guildIds.has(guildId);
-    };
+    const predicate = isChatQueryOf(guildIds);
 
     for (const query of queryClient.getQueryCache().findAll({ predicate })) {
       const guildId = getChatMessagesQueryGuildId(query);
@@ -108,11 +111,7 @@ export const refreshChatAfterReconnect = (
   const state = getState(queryClient);
   const accessibleGuilds = new Set(guildIds);
 
-  const predicate = (query: Query) => {
-    const guildId = getChatMessagesQueryGuildId(query);
-
-    return guildId !== undefined && accessibleGuilds.has(guildId);
-  };
+  const predicate = isChatQueryOf(accessibleGuilds);
 
   for (const query of queryClient.getQueryCache().findAll({ predicate })) {
     const guildId = getChatMessagesQueryGuildId(query);
@@ -141,11 +140,7 @@ export const retainChatAccessPolicy = (queryClient: QueryClient) => {
 
       if (state.pendingGuilds.size > 0) {
         void queryClient.invalidateQueries({
-          predicate: (query) => {
-            const guildId = getChatMessagesQueryGuildId(query);
-
-            return guildId !== undefined && state.pendingGuilds.has(guildId);
-          },
+          predicate: isChatQueryOf(state.pendingGuilds),
           refetchType: "none",
         });
         state.pendingGuilds.clear();
@@ -176,15 +171,8 @@ const canReadChatMessage = (
 
 const filterChatMessages = (
   messages: ChatMessage[],
-  policy: AccessPolicySnapshot,
+  organizations: ReadonlyMap<string, OrganizationAccessPolicy>,
 ) => {
-  const organizations = new Map(
-    policy.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
-
   const visible = messages.filter((message) =>
     canReadChatMessage(organizations.get(message.guildId), message),
   );
@@ -198,7 +186,9 @@ export const applyCurrentChatAccess = (
 ) => {
   const policy = getState(queryClient).policy;
 
-  return policy ? filterChatMessages(messages, policy) : messages;
+  return policy
+    ? filterChatMessages(messages, indexPolicyOrganizations(policy))
+    : messages;
 };
 
 const retainReadableRefreshes = (
@@ -244,12 +234,7 @@ export const applyChatAccessPolicy = (
     ),
   );
 
-  const organizations = new Map(
-    policy.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
+  const organizations = indexPolicyOrganizations(policy);
 
   const shouldReconcile = (query: {
     queryKey: readonly unknown[];
@@ -307,7 +292,7 @@ export const applyChatAccessPolicy = (
     queryClient.setQueryData<ChatMessage[]>(query.queryKey, (messages) => {
       if (!messages) return preserveInitialRequest(query) ? messages : [];
 
-      return filterChatMessages(messages, policy);
+      return filterChatMessages(messages, organizations);
     });
 
   retainReadableRefreshes(state, restrictedGuilds, organizations);

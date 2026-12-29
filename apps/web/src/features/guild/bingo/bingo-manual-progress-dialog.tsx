@@ -1,8 +1,7 @@
+import { invalidateBingoBoardQueries } from "./invalidate-bingo-board-queries";
 import { DialogForm } from "@/components/common/dialog-form";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
-  getGetBingoBoardQueryKey,
-  getListBingoBoardsQueryKey,
   useUpdateBingoTileProgress,
   useGetGuildMemberReferences,
   type BingoBoardDetailResponseDtoTilesItem,
@@ -102,14 +101,7 @@ export const BingoManualProgressDialog = ({
         data: requestBody,
       });
 
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: getListBingoBoardsQueryKey({ guildId }),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
-        }),
-      ]);
+      await invalidateBingoBoardQueries(queryClient, { guildId, boardId });
 
       toast.success(t("bingo.toasts.progressUpdated"));
       onOpenChange(false);

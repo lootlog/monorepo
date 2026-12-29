@@ -2,7 +2,6 @@ import {
   SettingsChoiceCard,
   type SettingsChoiceOption,
 } from "@/features/settings/components/shared/settings-choice-card";
-import { cn } from "cn";
 import type { KeyboardEvent } from "react";
 
 type SettingsChoiceCardsProps<Value extends string> = {
@@ -12,7 +11,6 @@ type SettingsChoiceCardsProps<Value extends string> = {
   value: Value | null;
   disabled?: boolean;
   onChange: (value: Value) => void;
-  className?: string;
 };
 
 const findIndex = <Value extends string>(
@@ -31,7 +29,6 @@ export const SettingsChoiceCards = <Value extends string>({
   value,
   disabled = false,
   onChange,
-  className,
 }: SettingsChoiceCardsProps<Value>) => {
   const focusableValue =
     options.find((option) => !option.disabled)?.value ?? null;
@@ -65,10 +62,7 @@ export const SettingsChoiceCards = <Value extends string>({
       id={id}
       role="radiogroup"
       aria-label={label}
-      className={cn(
-        "ll:grid ll:gap-1 ll:px-2 ll:pt-1 ll:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]",
-        className,
-      )}
+      className="ll:grid ll:gap-1 ll:px-2 ll:pt-1 ll:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]"
       onKeyDown={handleKeyDown}
     >
       {options.map((option) => (

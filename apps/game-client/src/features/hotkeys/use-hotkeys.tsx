@@ -270,6 +270,4 @@ export const useHotkeys = (handlers: UseHotkeysOptions = {}) => {
       }
     };
   }, [bindings, toggleOpen]);
-
-  return null;
 };

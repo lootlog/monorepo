@@ -1,3 +1,4 @@
+import { indexPolicyOrganizations } from "@/lib/index-policy-organizations";
 import { queryKeys } from "@/lib/query-keys";
 import { Schema } from "effect";
 import type { QueryClient, Query } from "@tanstack/react-query";
@@ -40,12 +41,7 @@ const filterTimers = <T extends TimerRecord>(
   rows: T[],
   policy: AccessPolicySnapshot,
 ): T[] => {
-  const organizations = new Map(
-    policy.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
+  const organizations = indexPolicyOrganizations(policy);
 
   const filtered = rows.filter((row) => {
     const organization = organizations.get(row.guildId);
@@ -69,12 +65,7 @@ const filterOrganizations = (
   guilds: UserCurrentGuildResponseDto[],
   policy: AccessPolicySnapshot,
 ) => {
-  const organizations = new Map(
-    policy.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
+  const organizations = indexPolicyOrganizations(policy);
 
   return guilds.flatMap((guild) => {
     const organization = organizations.get(guild.id);
@@ -215,12 +206,7 @@ const reconcilePermissions = (
   changes: readonly AccessPolicyChange[],
   initial: boolean,
 ) => {
-  const organizations = new Map(
-    policy.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
+  const organizations = indexPolicyOrganizations(policy);
 
   const changedIds = new Set(changes.map((change) => change.organizationId));
 
@@ -260,7 +246,7 @@ const reconcileOrganizations = (
 ) => {
   const guildsKey = queryKeys.guilds();
 
-  const membershipChanged = changes?.some((change) =>
+  const membershipChanged = changes.some((change) =>
     change.areas.includes("organization"),
   );
 
@@ -286,13 +272,11 @@ const reconcileOrganizations = (
           queryClient.getQueryData(guildsKey) ?? [],
         )) ||
       (!initial &&
-        changes?.some(
+        changes.some(
           (change) => change.expanded && change.areas.includes("organization"),
         ))
     ) {
-      const query = queryClient.getQueryCache().find({ queryKey: guildsKey });
-
-      if (query) pendingQueries.add(query);
+      if (activeQuery) pendingQueries.add(activeQuery);
     }
   }
 };

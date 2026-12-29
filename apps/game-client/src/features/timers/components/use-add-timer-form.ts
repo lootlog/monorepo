@@ -22,11 +22,6 @@ const t = getFixedT("timers");
 
 export const EMPTY_NPC_TYPE_VALUE = "none";
 
-type TimerFormTranslation = (
-  key: string,
-  options?: { min?: number; max?: number },
-) => string;
-
 const FormSchema = Schema.Struct({
   name: Schema.String,
   minDuration: Schema.optional(Schema.String),
@@ -37,17 +32,16 @@ const FormSchema = Schema.Struct({
   endDate: Schema.optional(Schema.String),
 });
 
-const createValidatedFormSchema = (t: TimerFormTranslation) =>
-  Schema.toStandardSchemaV1(
-    FormSchema.check(
-      Schema.makeFilter((data) =>
-        validateManualTimerForm(data).map(({ field, code, params }) => ({
-          path: [field],
-          issue: t(`addForm.validation.${code}`, params),
-        })),
-      ),
+const ValidatedFormSchema = Schema.toStandardSchemaV1(
+  FormSchema.check(
+    Schema.makeFilter((data) =>
+      validateManualTimerForm(data).map(({ field, code, params }) => ({
+        path: [field],
+        issue: t(`addForm.validation.${code}`, params),
+      })),
     ),
-  );
+  ),
+);
 
 type FormValues = typeof FormSchema.Type;
 
@@ -79,9 +73,6 @@ const shouldShowNoNpcResults = ({
   !isLoading &&
   !isFailed;
 
-const getSelectedNpcType = (npcType: FormValues["type"]) =>
-  npcType || EMPTY_NPC_TYPE_VALUE;
-
 const INITIAL_VALUES: FormValues = {
   name: "",
   minDuration: "",
@@ -91,12 +82,6 @@ const INITIAL_VALUES: FormValues = {
   startDate: "",
   endDate: "",
 };
-
-const getNpcSearchParams = (world: string, search: string) => ({
-  limit: 10,
-  search,
-  world,
-});
 
 export function useAddTimerForm({
   guildId,
@@ -112,26 +97,29 @@ export function useAddTimerForm({
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   const selectedGuildId = resolveTargetGuildId(guildId);
-  const searchGuildId = selectedGuildId;
-  const npcSearchParams = getNpcSearchParams(world, debouncedSearch);
+  const npcSearchParams = { limit: 10, search: debouncedSearch, world };
 
   const {
     data: npcResults,
     isError: npcSearchFailed,
     isFetching: npcSearchLoading,
     refetch: retryNpcSearch,
-  } = useSearchNpcsWithTimerData({ guildId: searchGuildId }, npcSearchParams, {
-    query: {
-      enabled: debouncedSearch.length >= 2 && !!searchGuildId,
-      staleTime: 60000,
+  } = useSearchNpcsWithTimerData(
+    { guildId: selectedGuildId },
+    npcSearchParams,
+    {
+      query: {
+        enabled: debouncedSearch.length >= 2 && !!selectedGuildId,
+        staleTime: 60000,
+      },
     },
-  });
+  );
 
   const suggestions = useSuggestionList(npcResults ?? []);
   const showSuggestions = suggestions.isOpen;
 
   const { values, errors, field, setValues, handleSubmit } = useSchemaForm({
-    schema: createValidatedFormSchema(t),
+    schema: ValidatedFormSchema,
     initialValues: INITIAL_VALUES,
   });
 
@@ -196,7 +184,7 @@ export function useAddTimerForm({
   };
 
   const { startDate, endDate } = values;
-  const selectedNpcType = getSelectedNpcType(values.type);
+  const selectedNpcType = values.type || EMPTY_NPC_TYPE_VALUE;
 
   const hasSearchResults = Boolean(npcResults?.length);
 

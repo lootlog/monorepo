@@ -1,11 +1,7 @@
 import { useId } from "react";
 import { ScoringOperatorSelect } from "./scoring-operator-select";
 import { ScoringConditionTimeWindow } from "./scoring-condition-time-window";
-import {
-  Controller,
-  type Control,
-  type UseFormRegister,
-} from "react-hook-form";
+import type { Control, UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { PERCENTAGE_BOUNDS } from "../../utils/scoring-rules-validation";
 import { ScoringField } from "./scoring-field";
@@ -39,22 +35,11 @@ export const ScoringConditionRespawn = ({
         conditionIndex={conditionIndex}
       />
       <div className="grid grid-cols-[6rem_8rem] gap-2">
-        <ScoringField
+        <ScoringOperatorSelect
+          control={control}
+          name={`${path}.operator`}
           label={t("events.scoring.conditionLabel.coverage")}
-          htmlFor={`${idPrefix}-operator`}
-        >
-          <Controller
-            control={control}
-            name={`${path}.operator`}
-            render={({ field }) => (
-              <ScoringOperatorSelect
-                id={`${idPrefix}-operator`}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-        </ScoringField>
+        />
         <ScoringField
           label={t("events.scoring.conditionLabel.value")}
           htmlFor={`${idPrefix}-value`}

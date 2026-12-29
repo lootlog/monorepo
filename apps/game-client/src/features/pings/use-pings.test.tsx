@@ -19,7 +19,7 @@ import {
 import { useGlobalStore } from "@/store/global.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
-import { disposeSoundPlayback } from "@/lib/sound-playback";
+import { disposeSoundPlayback } from "@/lib/shared-audio-playback";
 import {
   useBattleStore,
   type BattleWarriorsWithAccountId,
@@ -49,9 +49,6 @@ const preferences = (enabled: boolean): UserGameAccountPreferences => ({
   airTags: { enabled: true, minimap: false },
   hasStoredNotifications: true,
   hasStoredDetector: true,
-  hasStoredPings: true,
-  hasStoredAirTags: true,
-  hasStoredPreferences: true,
 });
 
 const monster = {
@@ -249,6 +246,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
   document.querySelector("#GAME_CANVAS")?.remove();
 });
+
+const defeatWarrior = () => {
+  const { applyBatch, battleWarriors } = useBattleStore.getState();
+  applyBatch({
+    battleWarriors: { ...battleWarriors, "-5": warrior(-5, 2, "", 0) },
+  });
+};
 
 describe("usePings on the map", () => {
   it("plays one immediate local sound and sends the resolved map coordinates", async () => {
@@ -625,9 +629,7 @@ describe("usePings in battle", () => {
 
       warriorElement(-5).dispatchEvent(press);
       test.result.current.onPingStart(press);
-      useBattleStore.getState().updateBattleWarriors({
-        "-5": warrior(-5, 2, "", 0),
-      });
+      defeatWarrior();
       test.result.current.onPingEnd(new MouseEvent("mouseup", { button: 1 }));
     });
 
@@ -650,9 +652,7 @@ describe("usePings in battle", () => {
     expect(battlePingStore.getSnapshot().target?.warriorId).toBe(-5);
 
     act(() => {
-      useBattleStore.getState().updateBattleWarriors({
-        "-5": warrior(-5, 2, "", 0),
-      });
+      defeatWarrior();
     });
     expect(battlePingStore.getSnapshot().target).toBeNull();
     expect(battlePingStore.getSnapshot().marks.size).toBe(1);

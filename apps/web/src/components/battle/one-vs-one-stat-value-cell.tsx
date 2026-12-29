@@ -5,7 +5,6 @@ import type { FC } from "react";
 import { BattleStatBar } from "./battle-stat-bar";
 
 export type OneVsOneStatValueCellProps = {
-  compact?: boolean;
   label: string;
   opposingValue: BattleStatValue;
   side: "friendly" | "enemy";
@@ -16,7 +15,6 @@ const toMagnitude = (value: BattleStatValue) =>
   Number.isFinite(value) ? Math.abs(Number(value)) : null;
 
 export const OneVsOneStatValueCell: FC<OneVsOneStatValueCellProps> = ({
-  compact,
   label,
   opposingValue,
   side,
@@ -32,8 +30,7 @@ export const OneVsOneStatValueCell: FC<OneVsOneStatValueCellProps> = ({
   return (
     <TableCell
       className={cn(
-        "relative px-1.5! text-center tabular-nums whitespace-normal wrap-anywhere",
-        compact ? "h-9 py-1.5" : "py-2",
+        "relative h-9 px-1.5! py-1.5 text-center tabular-nums whitespace-normal wrap-anywhere",
         isLeading && "font-semibold",
         magnitude === 0 && "text-muted-foreground",
       )}

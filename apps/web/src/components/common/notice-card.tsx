@@ -4,7 +4,6 @@ type NoticeCardProps = {
   icon: ReactNode;
   title: string;
   description: string;
-  headingLevel?: "h1" | "h2";
   meta?: ReactNode;
   children?: ReactNode;
 };
@@ -13,7 +12,6 @@ export const NoticeCard = ({
   icon,
   title,
   description,
-  headingLevel: Heading = "h2",
   meta,
   children,
 }: NoticeCardProps) => (
@@ -22,9 +20,7 @@ export const NoticeCard = ({
       <div className="mb-4 flex size-14 items-center justify-center rounded-xl border border-border bg-background">
         {icon}
       </div>
-      <Heading className="text-base font-semibold text-foreground">
-        {title}
-      </Heading>
+      <h1 className="text-base font-semibold text-foreground">{title}</h1>
       <p className="mt-1 max-w-xs text-sm leading-5 text-muted-foreground">
         {description}
       </p>

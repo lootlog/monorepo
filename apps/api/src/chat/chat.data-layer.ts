@@ -185,10 +185,8 @@ export const makeChatOperations = (redis: ChatRedis, events: ChatEvents) => {
     endPartyGatheringMessages,
     service: ChatData.of({
       sendMessage: (discordId, guildId, payload) => {
-        const data = payload;
-
         const message: ChatStoredMessage = {
-          ...data,
+          ...payload,
           id: Bun.randomUUIDv7(),
           senderId: discordId,
           timestamp: new Date().toISOString(),

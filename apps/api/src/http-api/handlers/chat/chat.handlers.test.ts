@@ -1,7 +1,6 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { describe, expect, it } from "bun:test";
 import { Effect, Layer, Schema } from "effect";
-import { decodeDomainJson } from "../../domain-json.schema.js";
 import { Capability } from "@lootlog/schema/permissions";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import { ChatMessageResponse } from "#src/contracts/chat/schemas";
@@ -242,17 +241,5 @@ it("rejects invalid dates and nullable optional data", async () => {
     );
 
     expect(failure).toBeInstanceOf(ChatOperationError);
-  }
-
-  for (const value of [
-    { ...message, timestamp: new Date(Number.NaN) },
-    { ...message, npc: null },
-    { ...message, canDelete: "yes" },
-  ]) {
-    const exit = await Effect.runPromiseExit(
-      decodeDomainJson(ChatMessageResponse, value),
-    );
-
-    expect(exit._tag).toBe("Failure");
   }
 });

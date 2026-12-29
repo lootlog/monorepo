@@ -180,6 +180,3 @@ export const SKILL_STATS: readonly SkillStat[] = [
   { id: "managain", key: "managain" },
   { id: "energygain", key: "energygain" },
 ];
-
-export const skillStatValue = (bonuses: SkillBonuses, stat: SkillStat) =>
-  bonuses.get(stat.key);

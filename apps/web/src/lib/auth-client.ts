@@ -1,4 +1,4 @@
 import { createLootlogAuthClient } from "@lootlog/client/auth-session";
-import { AUTH_SERVICE_URL } from "@/config/auth";
+import { AUTH_API_URL } from "@/config/api";
 
-export const authClient = createLootlogAuthClient(AUTH_SERVICE_URL);
+export const authClient = createLootlogAuthClient(AUTH_API_URL);

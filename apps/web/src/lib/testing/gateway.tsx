@@ -7,7 +7,7 @@ import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-po
 import type { Capability } from "@lootlog/schema/permissions";
 import { vi } from "vitest";
 import type { PropsWithChildren } from "react";
-import { GatewayClient } from "@/lib/gateway-client";
+import { GatewayClient, type GatewayClientEvent } from "@/lib/gateway-client";
 import { GatewayContext } from "@/contexts/gateway-context";
 
 export const createTestAccessPolicy = (
@@ -69,4 +69,54 @@ export const createTestGateway = (
     setConnectionState: (state: RealtimeConnectionState) =>
       stateListeners.forEach((listener) => listener(state)),
   };
+};
+
+export const deliverGatewayLifecycleEvent = (
+  gateway: ReturnType<typeof createTestGateway>,
+  event: GatewayClientEvent,
+  organizationIds: string[],
+) => {
+  if (event === "connect") {
+    gateway.setConnectionState("ready");
+
+    return;
+  }
+
+  if (event === "disconnect") {
+    gateway.setConnectionState("disconnected");
+
+    return;
+  }
+
+  if (event === "join") {
+    gateway.deliver({
+      v: 1,
+      type: "session.joined",
+      data: {
+        connectionId: "connection-1",
+        organizationIds,
+        subscriptionScopes: [],
+        accessPolicy: createTestAccessPolicy(organizationIds),
+      },
+    });
+
+    return;
+  }
+
+  if (event === "access.updated") {
+    gateway.deliver({
+      v: 1,
+      type: "permissions.updated",
+      data: {
+        changes: [],
+        organizationIds,
+        subscriptionScopes: [],
+        accessPolicy: createTestAccessPolicy(organizationIds),
+      },
+    });
+
+    return;
+  }
+
+  throw new Error("Unexpected gateway lifecycle event");
 };

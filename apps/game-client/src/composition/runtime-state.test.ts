@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCharacterTooltipCatchingGuildsStore } from "@/store/character-tooltip-catching-guilds.store";
@@ -9,7 +10,6 @@ import { useOthersStore } from "@/store/others.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { queryClient } from "@/lib/query-client";
 import { queryKeys } from "@/lib/query-keys";
-import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { resetTransientRuntimeState } from "./runtime-state";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -26,10 +26,6 @@ afterEach(() => {
 describe("resetTransientRuntimeState", () => {
   beforeEach(() => {
     resetTransientRuntimeState();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("clears transient account, game, tooltip, notification and ready-room state", () => {
@@ -142,7 +138,7 @@ describe("resetTransientRuntimeState", () => {
     expect(useNpcsStore.getState().npcsById).toEqual({});
     expect(useNotificationsStore.getState().notifications).toEqual([]);
     expect(useChatStore.getState().replyDraftsByGuild).toEqual({});
-    expect(readSeededReadyRoomCache(queryClient).roomVersions).toEqual({});
+    expect(readReadyRoomCache(queryClient).roomVersions).toEqual({});
     expect(
       useCharacterTooltipCatchingGuildsStore.getState().entriesByKey,
     ).toEqual({});

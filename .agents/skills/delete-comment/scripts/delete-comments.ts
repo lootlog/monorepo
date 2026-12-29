@@ -2,9 +2,6 @@ import { resolve } from "node:path";
 
 import { findDiagnostics } from "../../../../tools/oxlint/find-diagnostics.ts";
 
-const findComments = (paths: readonly string[]) =>
-  findDiagnostics(["lootlog-comments/no-comments"], paths);
-
 const repositoryRoot = resolve(import.meta.dir, "../../../..");
 const NEWLINE = 0x0a;
 
@@ -43,7 +40,7 @@ let deleted = 0;
 
 for (let index = 0; index < files.length; index += 400) {
   const batch = files.slice(index, index + 400);
-  const found = (await findComments(batch)).filter((comment) => wanted.has(`${comment.file}:${comment.line}`));
+  const found = (await findDiagnostics(["lootlog-comments/no-comments"], batch)).filter((comment) => wanted.has(`${comment.file}:${comment.line}`));
 
   for (const [file, comments = []] of Object.entries(Object.groupBy(found, (comment) => comment.file))) {
     const path = resolve(repositoryRoot, file);

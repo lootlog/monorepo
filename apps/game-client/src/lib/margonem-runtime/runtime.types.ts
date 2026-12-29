@@ -131,7 +131,7 @@ export type RuntimePacketHandler = (packet: RuntimePacketEnvelope) => void;
 export type RuntimeEventEnvelope = RuntimeObservation &
   Readonly<{
     facts: readonly RuntimeFact[];
-    raw?: GameEvent;
+    raw: GameEvent;
   }>;
 
 export type RuntimeEventHandler = (envelope: RuntimeEventEnvelope) => void;

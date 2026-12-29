@@ -132,17 +132,10 @@ export const makeDeleteTimer = (
           timer.timerKey,
         );
 
-        const updated = yield* transaction
+        yield* transaction
           .update(timerTable)
           .set({ deletedAt: now, updatedAt: now })
-          .where(timerCondition)
-          .returning();
-
-        if (!updated[0]) {
-          return yield* new ResourceNotFoundError({
-            code: ErrorKey.TIMER_NOT_FOUND,
-          });
-        }
+          .where(timerCondition);
 
         return timer;
       }),

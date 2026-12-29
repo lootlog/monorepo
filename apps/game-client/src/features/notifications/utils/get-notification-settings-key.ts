@@ -49,7 +49,7 @@ export const getNotificationSettingsKey = (
     return "message";
   }
 
-  return getNpcType(NpcType, {
+  return getNpcType({
     wt: notification.npc.wt,
     icon: notification.npc.icon,
     isHeroFromEvent: notification.npc.isHeroFromEvent,

@@ -27,7 +27,6 @@ export type BattleHpTimelineTooltipData = {
   team1: number;
   team2: number;
   warriorHp: Record<string, number>;
-  momentum: number;
   deltas: BattleHpTimelineTooltipDelta[];
   legendaryBonuses: BattleHpTimelineTooltipLegendaryBonus[];
   flagLabelKeys: string[];
@@ -114,7 +113,6 @@ const TooltipData = Schema.Struct({
   team1: Schema.Finite,
   team2: Schema.Finite,
   warriorHp: Schema.Record(Schema.String, Schema.Finite),
-  momentum: Schema.Finite,
   deltas: Schema.Array(TooltipDelta),
   legendaryBonuses: Schema.Array(TooltipLegendaryBonus),
   flagLabelKeys: Schema.Array(Schema.String),
@@ -125,7 +123,6 @@ const TooltipPayload = Schema.Struct({
   team1: CoercedFinite,
   team2: CoercedFinite,
   warriorHp: Schema.optional(Schema.Record(Schema.String, CoercedFinite)),
-  momentum: Schema.optional(CoercedFinite),
   deltas: readableEntries(TooltipDelta),
   legendaryBonuses: readableEntries(TooltipLegendaryBonus),
   flagLabelKeys: readableEntries(Schema.String),
@@ -134,15 +131,13 @@ const TooltipPayload = Schema.Struct({
     TooltipData,
     SchemaTransformation.transform<
       typeof TooltipData.Encoded,
-      Omit<typeof TooltipData.Encoded, "momentum" | "warriorHp"> & {
-        readonly momentum?: number | undefined;
+      Omit<typeof TooltipData.Encoded, "warriorHp"> & {
         readonly warriorHp?: Record<string, number> | undefined;
       }
     >({
       decode: (payload) => ({
         ...payload,
         warriorHp: payload.warriorHp ?? {},
-        momentum: payload.momentum ?? payload.team1 - payload.team2,
       }),
       encode: (data) => data,
     }),
@@ -165,7 +160,6 @@ export const buildBattleHpTimelineTooltipData = (
     team1,
     team2,
     warriorHp: turn.hpByWarrior,
-    momentum: getRoundedTooltipNumber(team1 - team2),
     deltas: getBattleHpTimelineTooltipDeltas(turn),
     legendaryBonuses,
     flagLabelKeys: turn.flags

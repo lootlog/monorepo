@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@lootlog/ui/components/select";
-import { cn } from "cn";
 import { t } from "@/i18n/messages";
 
 export function ReforgeSelect({
@@ -16,14 +15,12 @@ export function ReforgeSelect({
   value,
   onChange,
   label = t("reforge.label"),
-  compact = false,
 }: {
   itemLevel: number;
   reforges: number;
   value: number;
   onChange: (value: number) => void;
   label?: string;
-  compact?: boolean;
 }) {
   const id = useId();
 
@@ -34,7 +31,7 @@ export function ReforgeSelect({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id} className={cn(compact && "sr-only")}>
+      <FieldLabel htmlFor={id} className="sr-only">
         {label}
       </FieldLabel>
       <Select
@@ -42,11 +39,7 @@ export function ReforgeSelect({
         onValueChange={(next) => onChange(Number(next))}
         items={options}
       >
-        <SelectTrigger
-          id={id}
-          size={compact ? "sm" : "default"}
-          className="w-full"
-        >
+        <SelectTrigger id={id} size="sm" className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

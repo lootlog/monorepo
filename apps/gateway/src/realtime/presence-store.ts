@@ -512,8 +512,6 @@ export class PresenceStore {
     discordId: string,
     announce = false,
   ) {
-    if (organizationIds.length === 0) return Effect.void;
-
     return Effect.forEach(
       organizationIds,
       (organizationId) =>
@@ -562,8 +560,6 @@ export class PresenceStore {
     sessionId: string,
     discordId: string,
   ): Effect.Effect<void, unknown> {
-    if (organizationIds.length === 0) return Effect.void;
-
     return Effect.forEach(
       organizationIds,
       (organizationId) =>

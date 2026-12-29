@@ -69,9 +69,6 @@ export const AvailableOrganizationNotificationTargetsResponse = Schema.Struct({
   syncState: Schema.NullOr(DiscordGuildSyncStateResponse),
 }).annotate({ identifier: "GuildAvailableNotificationTargetsResponseDto" });
 
-export type AvailableOrganizationNotificationTargetsResponse =
-  typeof AvailableOrganizationNotificationTargetsResponse.Type;
-
 export const UpdateNotificationTargetRequest = Schema.Struct({
   displayName: Schema.optionalKey(
     Schema.NullOr(Schema.String.check(Schema.isMaxLength(255))),
@@ -162,9 +159,6 @@ export const OrganizationNotificationRulesResponse = Schema.Struct({
     testTriggerWindowSeconds: SafeInteger,
   }),
 }).annotate({ identifier: "GuildNotificationRulesResponseDto" });
-
-export type OrganizationNotificationRulesResponse =
-  typeof OrganizationNotificationRulesResponse.Type;
 
 const notificationRuleInputFields = {
   name: Schema.optionalKey(
@@ -286,8 +280,6 @@ export const NotificationRuleResponse = Schema.Struct(
   notificationRuleResponseFields,
 ).annotate({ identifier: "NotificationRuleResponseDto" });
 
-export type NotificationRuleResponse = typeof NotificationRuleResponse.Type;
-
 export const UpdateNotificationRuleRequest = Schema.Struct({
   ...notificationRuleInputFields,
   triggerType: Schema.optionalKey(NotificationTriggerTypeSchema),
@@ -383,15 +375,10 @@ export const NotificationJobsResponse = Schema.Struct({
   history: Schema.Array(NotificationJob),
 }).annotate({ identifier: "NotificationJobsResponseDto" });
 
-export type NotificationJobsResponse = typeof NotificationJobsResponse.Type;
-
 const NotificationTargetTestResponse = Schema.Struct({
   ...notificationTargetFields,
   testTrigger: NotificationTestQuota,
 }).annotate({ identifier: "NotificationTargetWithTestTriggerResponseDto" });
-
-type NotificationTargetTestResponse =
-  typeof NotificationTargetTestResponse.Type;
 
 export const WatchedItemResponse = Schema.Struct({
   id: SafeInteger,
@@ -417,8 +404,6 @@ export const WatchedItemResponse = Schema.Struct({
     Schema.Struct(notificationRuleResponseFields),
   ),
 }).annotate({ identifier: "WatchedItemResponseDto" });
-
-export type WatchedItemResponse = typeof WatchedItemResponse.Type;
 
 const watchedItemInputFields = {
   itemId: SafeInteger,
@@ -446,69 +431,41 @@ export const OrganizationNotificationParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type OrganizationNotificationParams =
-  typeof OrganizationNotificationParams.Type;
-
 export const OrganizationNotificationTargetsResponse = Schema.Array(
   NotificationTargetResponse,
 );
-
-export type OrganizationNotificationTargetsResponse =
-  typeof OrganizationNotificationTargetsResponse.Type;
 
 export const OrganizationNotificationTargetParams = Schema.Struct({
   targetId: FiniteNumber,
   guildId: Schema.String,
 });
 
-export type OrganizationNotificationTargetParams =
-  typeof OrganizationNotificationTargetParams.Type;
-
 export const OrganizationNotificationRuleParams = Schema.Struct({
   ruleId: FiniteNumber,
   guildId: Schema.String,
 });
-
-export type OrganizationNotificationRuleParams =
-  typeof OrganizationNotificationRuleParams.Type;
 
 export const OrganizationNotificationJobParams = Schema.Struct({
   jobId: Schema.String.annotate({ examples: ["job_123"] }),
   guildId: Schema.String,
 });
 
-export type OrganizationNotificationJobParams =
-  typeof OrganizationNotificationJobParams.Type;
-
 export const UserNotificationTargetsResponse = Schema.Array(
   NotificationTargetTestResponse,
 );
-
-export type UserNotificationTargetsResponse =
-  typeof UserNotificationTargetsResponse.Type;
 
 export const NotificationTargetParams = Schema.Struct({
   targetId: FiniteNumber,
 });
 
-export type NotificationTargetParams = typeof NotificationTargetParams.Type;
-
 export const NotificationRulesResponse = Schema.Array(NotificationRuleResponse);
-
-export type NotificationRulesResponse = typeof NotificationRulesResponse.Type;
 
 export const NotificationRuleParams = Schema.Struct({
   ruleId: FiniteNumber,
 });
 
-export type NotificationRuleParams = typeof NotificationRuleParams.Type;
-
 export const WatchedItemsResponse = Schema.Array(WatchedItemResponse);
-
-export type WatchedItemsResponse = typeof WatchedItemsResponse.Type;
 
 export const WatchedItemParams = Schema.Struct({
   watchedItemId: FiniteNumber,
 });
-
-export type WatchedItemParams = typeof WatchedItemParams.Type;

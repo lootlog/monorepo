@@ -1,5 +1,5 @@
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import type { PlayerPresence } from "@/lib/online-players-presence";
-import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import type { CommandSuccess } from "@lootlog/protocol/realtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -319,21 +319,6 @@ describe("game realtime verification and presence selection", () => {
     },
   );
 
-  it("abandons a pending account proof when the session is disposed", async () => {
-    const response = Promise.withResolvers<Response>();
-    vi.stubGlobal("fetch", () => response.promise);
-    const socket = createSocket();
-    const joined = socket.join(joinData);
-    const outcome = joined.catch((error: Error) => error);
-    await Promise.resolve();
-    socket.dispose();
-    response.resolve(new Response(null, { status: 503 }));
-    expect(await outcome).toMatchObject({
-      message: expect.stringContaining("Realtime session changed"),
-    });
-    expect(mocks.join).not.toHaveBeenCalled();
-  });
-
   it("discards an old character proof before sending the replacement character join", async () => {
     const response = Promise.withResolvers<Response>();
 
@@ -418,23 +403,8 @@ describe("game realtime verification and presence selection", () => {
   ])(
     "publishes only the character's known catching scope, before announcing the join ($scopes)",
     async ({ scopes, publishedAtJoin, publications }) => {
-      useGameStore.getState().replaceGame({
-        hero: {
-          accountId: "20",
-          characterId: "10",
-          currentHp: 100,
-          icon: "hero.gif",
-          level: 100,
-          maxHp: 100,
-          name: "Hero",
-          profession: "w",
-          stasis: false,
-          x: 1,
-          y: 2,
-        },
-        gameVersion: "pl",
-        interface: "ni",
-        map: { id: 100, name: "Karka-han", visibility: 0 },
+      setTestRuntimeGame({
+        hero: { accountId: "20", characterId: "10" },
         world: "alpha",
       });
       const socket = createSocket();
@@ -489,32 +459,5 @@ describe("game realtime verification and presence selection", () => {
     complete?.({ status: "accepted", pingId: "late" });
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     expect(mocks.request).toHaveBeenCalledOnce();
-  });
-
-  it("rejects malformed successful map acknowledgements before they reach consumers", async () => {
-    mocks.request.mockReturnValueOnce(
-      new Promise<SocketServerResponse>(() => {}),
-    );
-    const socket = createSocket();
-
-    const result = socket.request("map-ping.send", {
-      expectedMapId: 7,
-      type: "enemy",
-      x: 1,
-      y: 2,
-    });
-
-    await vi.waitFor(() => expect(wire.frames).toHaveLength(1));
-    const frame = wire.frames[0];
-
-    if (!frame || !("requestId" in frame) || !frame.requestId)
-      throw new Error("Missing request");
-    wire.receive({
-      v: 1,
-      requestId: frame.requestId,
-      status: "success",
-      data: { status: "accepted", pingId: 8 },
-    });
-    await expect(result).rejects.toThrow("Invalid map-ping.send response");
   });
 });

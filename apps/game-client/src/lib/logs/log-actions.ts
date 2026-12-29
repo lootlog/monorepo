@@ -51,8 +51,6 @@ type LoggedRequestErrorInput = LoggedRequestInput & {
 };
 
 export type LoggedActionController = {
-  actionId: string;
-  actionType: LogActionType;
   complete: (input: CompleteLoggedActionInput) => void;
   logRequestSuccess: (input: LoggedRequestSuccessInput) => void;
   logRequestError: (input: LoggedRequestErrorInput) => void;
@@ -268,38 +266,12 @@ export const serializeLogValue = (value: unknown): SerializableValue => {
   }
 };
 
-const getResponseStatusCode = (response: unknown): number | null => {
-  if (!isRecord(response) || typeof response.status !== "number") {
-    return null;
-  }
-
-  return response.status;
-};
-
-const getResponseBody = (response: unknown): unknown => {
-  if (!isRecord(response) || !("data" in response)) {
-    return response ?? null;
-  }
-
-  return response.data ?? null;
-};
-
 export const getErrorStatusCode = (cause: unknown): number | null => {
   if (!isRecord(cause)) {
     return null;
   }
 
-  if (typeof cause.status === "number") {
-    return cause.status;
-  }
-
-  if (!isRecord(cause.response)) {
-    return null;
-  }
-
-  return typeof cause.response.status === "number"
-    ? cause.response.status
-    : null;
+  return typeof cause.status === "number" ? cause.status : null;
 };
 
 const getLoggableErrorResponse = (cause: unknown): SerializableValue => {
@@ -312,16 +284,6 @@ const getLoggableErrorResponse = (cause: unknown): SerializableValue => {
           ? cause.message
           : t("errors.requestFailed"),
       data: "data" in cause ? (cause.data ?? null) : null,
-    });
-  }
-
-  if (isRecord(cause) && isRecord(cause.response)) {
-    return serializeLogValue({
-      message:
-        typeof cause.message === "string"
-          ? cause.message
-          : t("errors.requestFailed"),
-      data: "data" in cause.response ? (cause.response.data ?? null) : null,
     });
   }
 
@@ -341,14 +303,6 @@ export const getErrorMessage = (cause: unknown): string => {
     const responseData = cause.data;
 
     if (typeof responseData.message === "string") {
-      return responseData.message;
-    }
-  }
-
-  if (isRecord(cause) && isRecord(cause.response)) {
-    const responseData = cause.response.data;
-
-    if (isRecord(responseData) && typeof responseData.message === "string") {
       return responseData.message;
     }
   }
@@ -404,8 +358,6 @@ export const startLoggedAction = ({
   });
 
   return {
-    actionId,
-    actionType,
     complete: ({ status, details: nextDetails }) => {
       useLogsStore.getState().updateAction({
         actionId,
@@ -458,8 +410,8 @@ export const runLoggedRequest = async <TResponse>({
       method,
       endpoint,
       payload,
-      response: getResponseBody(response),
-      statusCode: getResponseStatusCode(response),
+      response: response ?? null,
+      statusCode: null,
     });
 
     return response;

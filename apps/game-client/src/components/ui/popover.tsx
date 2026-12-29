@@ -30,18 +30,12 @@ const usePopover = () => {
 
 type PopoverProps = {
   open?: boolean;
-  defaultOpen?: boolean;
   onOpenChange?: OpenChangeHandler;
   children?: React.ReactNode;
 };
 
-function Popover({
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-}: PopoverProps) {
-  const [ownOpen, setOwnOpen] = React.useState(defaultOpen);
+function Popover({ open, onOpenChange, children }: PopoverProps) {
+  const [ownOpen, setOwnOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLElement>(null);
 
   return (

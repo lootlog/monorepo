@@ -89,9 +89,6 @@ const seedDetectorPreferences = () => {
     airTags: defaultAirTagPreferences,
     hasStoredDetector: true,
     hasStoredNotifications: false,
-    hasStoredPings: false,
-    hasStoredAirTags: false,
-    hasStoredPreferences: true,
   };
 
   seedSettingsDocuments(
@@ -311,6 +308,24 @@ const heroWarrior = (key: string, name: string, hpp: number) => ({
   }),
 });
 
+const createHeroFight =
+  (dispatcher: EventDispatcher) =>
+  (key: string, name: string, itemId: number) => {
+    dispatcher.handleEvent({
+      f: {
+        init: "1",
+        w: {
+          "101": createBattleWarrior(101, { name: "Tester", team: 1 }),
+          ...heroWarrior(key, name, 100),
+        },
+      },
+    });
+    dispatcher.handleEvent({
+      ...fightLoot(`${name} drop`, itemId),
+      f: { endBattle: 1, w: heroWarrior(key, name, 0) },
+    });
+  };
+
 it("labels a fight loot only with the battle that just ended", async () => {
   const lootRequests: Request[] = [];
 
@@ -335,21 +350,7 @@ it("labels a fight loot only with the battle that just ended", async () => {
   useBattleStore.setState(useBattleStore.getInitialState(), true);
   const dispatcher = new EventDispatcher();
 
-  const fight = (key: string, name: string, itemId: number) => {
-    dispatcher.handleEvent({
-      f: {
-        init: "1",
-        w: {
-          "101": createBattleWarrior(101, { name: "Tester", team: 1 }),
-          ...heroWarrior(key, name, 100),
-        },
-      },
-    });
-    dispatcher.handleEvent({
-      ...fightLoot(`${name} drop`, itemId),
-      f: { endBattle: 1, w: heroWarrior(key, name, 0) },
-    });
-  };
+  const fight = createHeroFight(dispatcher);
 
   fight("-501", "Vapor Veneno", 1);
   await waitFor(() => expect(lootRequests).toHaveLength(1));
@@ -424,21 +425,7 @@ const holdLootSubmissions = () => {
 
   const dispatcher = new EventDispatcher();
 
-  const fight = (key: string, name: string, itemId: number) => {
-    dispatcher.handleEvent({
-      f: {
-        init: "1",
-        w: {
-          "101": createBattleWarrior(101, { name: "Tester", team: 1 }),
-          ...heroWarrior(key, name, 100),
-        },
-      },
-    });
-    dispatcher.handleEvent({
-      ...fightLoot(`${name} drop`, itemId),
-      f: { endBattle: 1, w: heroWarrior(key, name, 0) },
-    });
-  };
+  const fight = createHeroFight(dispatcher);
 
   return { dispatcher, fight, lootResponses, shareUpdates };
 };

@@ -9,8 +9,8 @@ import {
   LEGENDARY_BONUSES,
   NATIVE_RESISTANCES,
   nativeResistanceOf,
-  PROFESSION_ORDER,
 } from "@lootlog/domain/item-creation";
+import { PROFESSION_ORDER } from "@lootlog/domain/profession";
 import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { Input } from "@lootlog/ui/components/input";
 import { Checkbox } from "@lootlog/ui/components/checkbox";

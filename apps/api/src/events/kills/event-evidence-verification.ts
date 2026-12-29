@@ -282,7 +282,7 @@ export const makeEventVerification = (
             JSON.stringify(saved.confirmations ?? {}) !==
               JSON.stringify(confirmations))
         ) {
-          yield* points.recalculateEventPoints(event.id, 0, {
+          yield* points.recalculateEventPoints(event.id, {
             killId: kill.id,
             correct: Effect.succeed(config),
           });

@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
@@ -7,7 +8,6 @@ import { SocketProvider } from "@/contexts/socket-context";
 import { configureGameClientPlatform } from "@/lib/game-client-platform";
 import { disposeSocket } from "@/lib/socket";
 import { RealtimeWire } from "@/test/realtime-wire";
-import { readSeededReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { usePartyReadyRoomSocket } from "./use-party-ready-room-socket";
 
 const NO_ACCESS_POLICY_OBSERVERS = [] as const;
@@ -79,7 +79,7 @@ describe("usePartyReadyRoomSocket", () => {
     act(() => update(4));
     await vi.waitFor(() => {
       expect(
-        readSeededReadyRoomCache(queryClient).roomVersions["room-1"]?.revision,
+        readReadyRoomCache(queryClient).roomVersions["room-1"]?.revision,
       ).toBe(4);
     });
 
@@ -98,7 +98,7 @@ describe("usePartyReadyRoomSocket", () => {
     });
     stopObserving();
     expect(
-      readSeededReadyRoomCache(queryClient).roomVersions["room-1"]?.revision,
+      readReadyRoomCache(queryClient).roomVersions["room-1"]?.revision,
     ).toBe(4);
     view.unmount();
   });

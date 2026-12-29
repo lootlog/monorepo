@@ -1,23 +1,17 @@
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
-import {
   timerHistoryEntryTable,
   timerTable,
 } from "#src/database/drizzle/timer.schema";
-import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { buildTimerKey } from "./timer-key.js";
 import { getTimerNpcId } from "@lootlog/domain/npc-identity";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "../../test/organization-fixtures.js";
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
-import { singleFlightLocks } from "./timer-auto.fixtures.js";
+import {
+  singleFlightLocks,
+  seedCatchingMember,
+} from "./timer-auto.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -35,26 +29,13 @@ it.each([
 
     try {
       const { database } = boundary;
-      const guild = createGuildFixture();
 
-      const member = createMemberFixture({
-        userId: guild.ownerId,
-        globalUserId: "user",
-      });
+      const { guild, member } = await boundary.run(
+        seedCatchingMember(database),
+      );
 
       const now = new Date(fixedNow);
       const trackerName = "Doświadczony Tropiciel Herosów";
-      await boundary.run(database.insert(guildTable).values(guild));
-      await boundary.run(database.insert(memberTable).values(member));
-      await boundary.run(
-        database.insert(userCharactersLootlogSettingsTable).values({
-          userId: member.userId,
-          accountId: "1",
-          characterId: "2",
-          catchingGuildIds: [guild.id],
-          updatedAt: now,
-        }),
-      );
 
       const trackerTimerNpcId = getTimerNpcId({
         id: 190436,
@@ -145,26 +126,11 @@ it("keeps the window of an open Hero Tracker entrance when another player report
 
   try {
     const { database } = boundary;
-    const guild = createGuildFixture();
 
-    const member = createMemberFixture({
-      userId: guild.ownerId,
-      globalUserId: "user",
-    });
+    const { guild, member } = await boundary.run(seedCatchingMember(database));
 
     const now = new Date(fixedNow);
     const trackerName = "Doświadczony Tropiciel Herosów";
-    await boundary.run(database.insert(guildTable).values(guild));
-    await boundary.run(database.insert(memberTable).values(member));
-    await boundary.run(
-      database.insert(userCharactersLootlogSettingsTable).values({
-        userId: member.userId,
-        accountId: "1",
-        characterId: "2",
-        catchingGuildIds: [guild.id],
-        updatedAt: now,
-      }),
-    );
     const trackerTimerNpcId = getTimerNpcId({ id: 190436, name: trackerName });
     const entranceClosesAt = new Date(now.getTime() + 15 * 60_000);
 

@@ -12,7 +12,6 @@ import {
 } from "./custom-theme";
 import {
   applyThemeToDocument,
-  getRootResolvedTheme,
   resolveSelectionTheme,
   resolveThemeClass,
   type ThemeSelection,
@@ -72,12 +71,7 @@ export const useThemeSync = ({
   const { customThemeId, customTheme, definition, theme } = look;
 
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedThemeId>(() =>
-    resolveThemeClass(
-      DEFAULT_THEME_ID,
-      typeof document === "undefined"
-        ? null
-        : getRootResolvedTheme(document.documentElement),
-    ),
+    resolveThemeClass(DEFAULT_THEME_ID),
   );
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- applies the theme class and custom properties to the document root

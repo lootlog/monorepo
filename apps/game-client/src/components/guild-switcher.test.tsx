@@ -30,25 +30,6 @@ describe("GuildSwitcher", () => {
     vi.clearAllMocks();
     harness = createGuildPreferencesTest();
     setTestRuntimeGame({ hero: { characterId: "123" } });
-    useGameStore.getState().replaceGame({
-      hero: {
-        accountId: "1",
-        characterId: "123",
-        currentHp: 1,
-        icon: "hero.gif",
-        level: 300,
-        maxHp: 1,
-        name: "Hero",
-        profession: "w",
-        stasis: false,
-        x: 1,
-        y: 2,
-      },
-      gameVersion: "pl",
-      interface: "ni",
-      map: { id: 1, name: "Map", visibility: 30 },
-      world: "tempest",
-    });
     useSettingsStore.setState({ guildIdByCharId: {} });
     useWindowsStore.setState((state) => ({
       settings: {

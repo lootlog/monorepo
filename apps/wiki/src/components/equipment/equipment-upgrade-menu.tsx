@@ -10,7 +10,7 @@ import { useEquipmentSet } from "@/contexts/equipment-set-context";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
-import { UPGRADE_LEVELS } from "@lootlog/domain/item-upgrade";
+import { UPGRADE_LEVELS, withUpgradeLevel } from "@lootlog/domain/item-upgrade";
 import { EquipmentUpgradeBonusMenu } from "@/components/equipment/equipment-upgrade-bonus-menu";
 
 type Props = {
@@ -40,11 +40,7 @@ export function EquipmentUpgradeMenu({ slotId, worn }: Props) {
 
               if (level === undefined) return;
 
-              upgrade(slotId, {
-                ...worn.upgrade,
-                level,
-                bonus: level === 5 ? worn.upgrade.bonus : undefined,
-              });
+              upgrade(slotId, withUpgradeLevel(worn.upgrade, level));
             }}
           >
             {UPGRADE_LEVELS.map((level) => (

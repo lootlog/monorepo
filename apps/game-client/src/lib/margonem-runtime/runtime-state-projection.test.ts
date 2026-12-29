@@ -65,7 +65,6 @@ function createAdapter() {
       () => game,
     ),
     getNpc: vi.fn<MargonemRuntimeAdapter["getNpc"]>(),
-    getOther: vi.fn<MargonemRuntimeAdapter["getOther"]>(),
     getOtherHandle: vi.fn<MargonemRuntimeAdapter["getOtherHandle"]>(),
     getParty: vi.fn<MargonemRuntimeAdapter["getParty"]>(() => []),
     getStateSnapshot: vi.fn<MargonemRuntimeAdapter["getStateSnapshot"]>(() => ({
@@ -667,7 +666,6 @@ describe("RuntimeStateProjection", () => {
       name: "Other",
       profession: "w",
     });
-    expect(adapter.getOther).not.toHaveBeenCalled();
     expect(adapter.getOtherHandle).toHaveBeenCalledOnce();
   });
 

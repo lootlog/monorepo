@@ -16,6 +16,17 @@ import {
 } from "@lootlog/ui/components/select";
 import type { useNotificationRuleForm } from "./hooks/use-notification-rule-form";
 
+const SCHEDULE_ANCHORS = [
+  {
+    value: NotificationScheduleAnchor.MIN_SPAWN,
+    labelKey: "settings.notifications.scheduleAnchors.minSpawn",
+  },
+  {
+    value: NotificationScheduleAnchor.MAX_SPAWN,
+    labelKey: "settings.notifications.scheduleAnchors.maxSpawn",
+  },
+] as const;
+
 type Props = Pick<
   ReturnType<typeof useNotificationRuleForm>,
   "isTimerRule" | "form" | "t"
@@ -39,24 +50,10 @@ export const NotificationTimerFields = ({ isTimerRule, form, t }: Props) => (
                   if (!value) return;
                   field.onChange(value);
                 }}
-                items={[
-                  {
-                    value: NotificationScheduleAnchor.MIN_SPAWN,
-                    label: (
-                      <>
-                        {t("settings.notifications.scheduleAnchors.minSpawn")}
-                      </>
-                    ),
-                  },
-                  {
-                    value: NotificationScheduleAnchor.MAX_SPAWN,
-                    label: (
-                      <>
-                        {t("settings.notifications.scheduleAnchors.maxSpawn")}
-                      </>
-                    ),
-                  },
-                ]}
+                items={SCHEDULE_ANCHORS.map(({ value, labelKey }) => ({
+                  value,
+                  label: <>{t(labelKey)}</>,
+                }))}
               >
                 <FormControl
                   render={
@@ -66,12 +63,11 @@ export const NotificationTimerFields = ({ isTimerRule, form, t }: Props) => (
                   }
                 />
                 <SelectContent>
-                  <SelectItem value={NotificationScheduleAnchor.MIN_SPAWN}>
-                    {t("settings.notifications.scheduleAnchors.minSpawn")}
-                  </SelectItem>
-                  <SelectItem value={NotificationScheduleAnchor.MAX_SPAWN}>
-                    {t("settings.notifications.scheduleAnchors.maxSpawn")}
-                  </SelectItem>
+                  {SCHEDULE_ANCHORS.map(({ value, labelKey }) => (
+                    <SelectItem key={value} value={value}>
+                      {t(labelKey)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />

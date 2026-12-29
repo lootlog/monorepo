@@ -1,5 +1,5 @@
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
-import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
+import type { MemberResponseDto } from "@lootlog/client/main";
 import { getMemberDiscordSyncPresentation } from "@/features/guild/settings/members/member-discord-sync.utils";
 import {
   isMemberOnlineInGame,
@@ -52,23 +52,15 @@ export const getMemberOnlineSources = ({
   return sources;
 };
 
-const isMemberProblematic = (member: GuildMember) => {
-  const presentation = getMemberDiscordSyncPresentation(member);
-
-  return (
-    presentation.showListIndicator ||
-    presentation.tone === "danger" ||
-    presentation.tone === "warning" ||
-    Boolean(member.isStale) ||
-    Boolean(member.refreshQueued)
-  );
-};
+const isMemberProblematic = (member: MemberResponseDto) =>
+  getMemberDiscordSyncPresentation(member).showListIndicator ||
+  Boolean(member.isStale);
 
 export const getMemberAccessState = ({
   member,
   isOnline,
 }: {
-  member: GuildMember;
+  member: MemberResponseDto;
   isOnline: boolean;
 }): MemberAccessState => {
   if (!member.active) {
@@ -93,7 +85,7 @@ export const memberMatchesSearch = ({
   member,
   search,
 }: {
-  member: GuildMember;
+  member: MemberResponseDto;
   search: string;
 }) => {
   const normalizedSearch = normalizeSearchText(search);
@@ -113,7 +105,7 @@ export const memberMatchesStatusFilter = ({
   filter,
   isOnline,
 }: {
-  member: GuildMember;
+  member: MemberResponseDto;
   filter: MemberStatusFilter;
   isOnline: boolean;
 }) => {
@@ -160,13 +152,13 @@ export const buildGuildRolePositionById = (
 };
 
 type MemberPresenceInput = {
-  members: GuildMember[] | undefined;
+  members: MemberResponseDto[] | undefined;
   memberGamePresenceByDiscordId: MemberGamePresenceByDiscordId | undefined;
   memberWebPresenceByDiscordId: MemberWebPresenceByDiscordId | undefined;
 };
 
 const isMemberOnline = (
-  member: GuildMember,
+  member: MemberResponseDto,
   {
     memberGamePresenceByDiscordId,
     memberWebPresenceByDiscordId,
@@ -226,7 +218,7 @@ export const getFilteredSortedMembers = ({
 }) => {
   if (!members) return [];
 
-  const getMemberSortRolePosition = (member: GuildMember) => {
+  const getMemberSortRolePosition = (member: MemberResponseDto) => {
     let highestRolePosition = 0;
 
     for (const role of member.roles) {

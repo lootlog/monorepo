@@ -112,7 +112,6 @@ export const recordInvalidDiscordRequest = (
     : diagnostics.recordInvalidDiscordRequest({
         endpoint,
         status,
-        source: "discord-service",
       });
 };
 

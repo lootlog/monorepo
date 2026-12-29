@@ -129,7 +129,7 @@ describe("shared presence map projection", () => {
     const release = source.retain();
     const changed = vi.fn();
     const unsubscribe = source.subscribeMap("Karka-han", changed);
-    expect(source.isMapOccupied("Karka-han")).toBe(true);
+    expect(source.getMapOccupancy("Karka-han")).toBeDefined();
     expect(harness.fetchPresence).toHaveBeenCalledTimes(1);
     releaseRows();
     await Promise.resolve();
@@ -146,12 +146,12 @@ describe("shared presence map projection", () => {
     );
     expect(changed).not.toHaveBeenCalled();
     expect(animationFrame).not.toHaveBeenCalled();
-    expect(source.isMapOccupied("Karka-han")).toBe(true);
+    expect(source.getMapOccupancy("Karka-han")).toBeDefined();
     await harness.receive(
       delta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     await waitFor(() => expect(changed).toHaveBeenCalledOnce());
-    expect(source.isMapOccupied("Karka-han")).toBe(false);
+    expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
     unsubscribe();
     release();
   });
@@ -168,22 +168,22 @@ describe("shared presence map projection", () => {
     const releaseSecond = source.retain();
     await source.refresh();
     expect(harness.fetchPresence).toHaveBeenCalledTimes(1);
-    expect(source.isMapOccupied("Karka-han")).toBe(true);
+    expect(source.getMapOccupancy("Karka-han")).toBeDefined();
     releasePassive();
     releaseFirst();
     releaseSecond();
     await Promise.resolve();
-    expect(source.isMapOccupied("Karka-han")).toBe(false);
+    expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
     const animationFrame = vi.spyOn(window, "requestAnimationFrame");
     await harness.receive(
       delta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     expect(animationFrame).not.toHaveBeenCalled();
-    expect(source.isMapOccupied("Ithan")).toBe(false);
+    expect(source.getMapOccupancy("Ithan")).toBeUndefined();
     const releaseAgain = source.retain();
     await source.refresh();
     expect(harness.fetchPresence).toHaveBeenCalledTimes(2);
-    expect(source.isMapOccupied("Karka-han")).toBe(true);
+    expect(source.getMapOccupancy("Karka-han")).toBeDefined();
     releaseAgain();
   });
 
@@ -206,11 +206,11 @@ describe("shared presence map projection", () => {
     );
     const releaseNew = source.retain();
     await source.refresh();
-    expect(source.isMapOccupied("Ithan")).toBe(true);
+    expect(source.getMapOccupancy("Ithan")).toBeDefined();
     old.resolve(createPresenceSnapshot());
     await Promise.resolve();
-    expect(source.isMapOccupied("Karka-han")).toBe(false);
-    expect(source.isMapOccupied("Ithan")).toBe(true);
+    expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
+    expect(source.getMapOccupancy("Ithan")).toBeDefined();
     releaseNew();
   });
 });

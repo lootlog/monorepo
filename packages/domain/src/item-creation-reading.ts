@@ -1,8 +1,8 @@
+import { canonicalProfessions } from "./profession.js";
 import { minBy, range, sortBy } from "es-toolkit";
 import {
   CREATED_ITEM_RARITIES,
   CREATED_ITEM_RARITY_STAT,
-  canonicalProfessions,
   type BonusKey,
   type CreatedItem,
   createdItemStats,

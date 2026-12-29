@@ -69,12 +69,9 @@ export function buildLootNpcVisibilityCondition(
   const granted = roles.flatMap((role) => {
     if (!role.permissions.includes(LOOT_PERMISSION.read)) return [];
 
-    const from = Math.max(normalizeSqlLevel(role.lvlRangeFrom ?? 0, 0), 0);
+    const from = Math.max(role.lvlRangeFrom ?? 0, 0);
 
-    const to = Math.min(
-      normalizeSqlLevel(role.lvlRangeTo ?? 500, 500),
-      NPC_LEVEL_SPAN - 1,
-    );
+    const to = Math.min(role.lvlRangeTo ?? 500, NPC_LEVEL_SPAN - 1);
 
     if (from > to) return [];
 
@@ -92,8 +89,4 @@ export function buildLootNpcVisibilityCondition(
   if (granted.length === 0) return sql`false`;
 
   return sql`${npcVisibility} <@ ${`{${[...new Set(granted)].join(",")}}`}::int4multirange`;
-}
-
-function normalizeSqlLevel(value: number, fallback: number): number {
-  return Number.isFinite(value) ? Math.trunc(value) : fallback;
 }

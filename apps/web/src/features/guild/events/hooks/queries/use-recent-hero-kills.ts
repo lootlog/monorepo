@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  listEventKillHistory,
-  getListEventKillHistoryQueryKey,
-} from "@lootlog/client/main";
+import { getListEventKillHistoryQueryKey } from "@lootlog/client/main";
+import { eventHistoryPage } from "./use-event-kill-history";
 
 interface UseRecentHeroKillsOptions {
   guildId: string;
@@ -26,19 +24,8 @@ export const useRecentHeroKills = ({
       ...getListEventKillHistoryQueryKey({ guildId, eventId }, baseParams),
       "preview",
     ],
-    queryFn: async ({ signal }) => {
-      const response = await listEventKillHistory(
-        { guildId, eventId },
-        baseParams,
-        { signal },
-      );
-
-      if (response.kind !== "event") {
-        throw new Error("Unexpected kill history response");
-      }
-
-      return response;
-    },
+    queryFn: ({ signal }) =>
+      eventHistoryPage({ guildId, eventId }, baseParams, signal),
     select: (response) => response.items,
     enabled: !!guildId && !!eventId,
     placeholderData: undefined,

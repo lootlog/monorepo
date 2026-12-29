@@ -135,8 +135,6 @@ const decodeSnapshot = Schema.decodeUnknownSync(
   Schema.fromJsonString(NpcPresenceSnapshotSchema),
 );
 
-type Event = ServerEvent;
-
 type Operation = {
   organizationId: string;
   world: string;
@@ -160,7 +158,7 @@ const presenceEvent = (
     map?: string;
     revision: number;
   },
-): Event => ({
+): ServerEvent => ({
   v: 1,
   type: "npc-presence.updated",
   data: { organizationId, world, ...change },

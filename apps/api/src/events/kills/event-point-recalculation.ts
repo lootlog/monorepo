@@ -50,7 +50,6 @@ export const makeEventPointRecalculation = (
   points: {
     recalculate: (
       eventId: string,
-      base: number,
       scope: Scope,
     ) => Effect.Effect<{ previewId: string; changes: Changes }, unknown>;
   },
@@ -67,7 +66,6 @@ export const makeEventPointRecalculation = (
       .select({
         id: eventHeroNpcTable.id,
         npcLvl: eventHeroNpcTable.npcLvl,
-        base: eventTable.basePointsPerKill,
       })
       .from(eventHeroNpcTable)
       .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
@@ -111,7 +109,6 @@ export const makeEventPointRecalculation = (
 
     const result = yield* points.recalculate(
       eventId,
-      target.base,
       correction
         ? {
             heroId: target.id,

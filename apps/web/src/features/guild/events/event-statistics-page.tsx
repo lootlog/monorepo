@@ -14,7 +14,7 @@ import { Clock, Users, Swords, Package } from "lucide-react";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { formatDuration } from "@/utils/date/format-duration";
 import { EventStatisticsSkeleton } from "./event-statistics-skeleton";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { EventPageTabs } from "./components/header/event-page-tabs";
 import { EventHistoryViews } from "./components/header/event-history-views";
 import { EventHeader } from "./components/header/event-header";
@@ -27,7 +27,7 @@ import { EMPTY_VALUE } from "@/constants/empty-value";
 
 export function EventStatisticsPage() {
   const { t } = useTranslation();
-  const { event, routeParams } = useEventEditRoute();
+  const { event, routeParams } = useEventRoute();
   const [heroId, setHeroId] = useState<string>();
   const report = useShowEventAnalytics(routeParams);
   const { data: policy } = useGuildPermissions();

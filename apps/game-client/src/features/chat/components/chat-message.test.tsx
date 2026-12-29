@@ -172,7 +172,6 @@ describe("ChatMessage", () => {
     );
 
     fireEvent.contextMenu(screen.getByText("Member:"));
-    expect(screen.queryByText("Edytuj")).not.toBeInTheDocument();
     expect(screen.queryByText("Usuń")).not.toBeInTheDocument();
   });
 });

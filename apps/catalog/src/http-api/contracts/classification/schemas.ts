@@ -20,9 +20,6 @@ export const UpdateCatalogItemClassificationRequest = Schema.Struct({
   }),
 }).annotate({ identifier: "UpdateCatalogItemClassificationRequest" });
 
-export type UpdateCatalogItemClassificationRequest =
-  typeof UpdateCatalogItemClassificationRequest.Type;
-
 export const CatalogItemClassificationDto = Schema.Struct({
   gameVersion: GameVersionSchema,
   itemId: PositiveSafeInteger,

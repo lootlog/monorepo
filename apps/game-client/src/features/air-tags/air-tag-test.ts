@@ -1,9 +1,11 @@
+import type { AirTagTarget } from "@lootlog/schema/air-tag";
+import { airTagReceiveController } from "./air-tag-receive-controller";
 import { act } from "@testing-library/react";
 import { getSocket } from "@/lib/socket";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { AirTagRuntime } from "./air-tag-runtime";
-import type { AirTagSubscriptionAck } from "@lootlog/schema/air-tag";
+import type { AirTagSubscriptionAck } from "@lootlog/protocol/realtime";
 
 export const createAirTagTest = () => {
   const test = createRealtimeTest();
@@ -67,4 +69,24 @@ export const createAirTagTest = () => {
   };
 
   return { ...test, runtime, subscriptions, acknowledge };
+};
+
+export const reportAirTags = (targets: AirTagTarget[], world = "luvia") => {
+  airTagReceiveController.beginSubscription("request", world, 7);
+  airTagReceiveController.applySubscriptionAck({
+    status: "accepted",
+    requestId: "request",
+    scopes: [
+      {
+        guildId: "guild-1",
+        world,
+        mapId: 7,
+        epochId: "epoch",
+        epochStartedAt: 1,
+        revision: 1,
+        serverTime: Date.now(),
+        targets,
+      },
+    ],
+  });
 };

@@ -1,3 +1,4 @@
+import { HeroFromEventFlag } from "#src/contracts/kills/schemas";
 import { partyGatheringDetailsFields } from "../party-gathering.schema.js";
 import * as Schema from "effect/Schema";
 import {
@@ -31,12 +32,7 @@ const ChatNpc = Schema.Struct({
   hpp: Schema.optionalKey(FiniteNumber),
   icon: NonEmptyString,
   type: FiniteNumber,
-  isHeroFromEvent: Schema.optionalKey(
-    Schema.Boolean.annotate({
-      description:
-        "Margonem template flag (`isHeroFromEvent`) of a hero spawned by an event; omitted when the client did not observe it.",
-    }),
-  ),
+  isHeroFromEvent: HeroFromEventFlag,
   x: Schema.optionalKey(FiniteNumber),
   y: Schema.optionalKey(FiniteNumber),
 });

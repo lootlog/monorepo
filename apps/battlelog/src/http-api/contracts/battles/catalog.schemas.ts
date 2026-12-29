@@ -1,4 +1,4 @@
-import { BattlePagination } from "../shared.js";
+import { CursorPaginationSchema } from "#src/battles/analytics/pagination";
 import { BattleResponseSchemas } from "#src/battles/catalog/battle-response";
 import { Schema, Struct } from "effect";
 import {
@@ -6,8 +6,6 @@ import {
   battleListWarriorColumns,
 } from "#src/battles/catalog/battle-list-columns";
 import { FiniteNumber } from "@lootlog/schema/http-scalars";
-
-export type BattlesListResponseDto = typeof BattlesListResponseDto.Type;
 
 export const BattlesListResponseDto = Schema.Struct({
   battles: Schema.Array(
@@ -23,11 +21,8 @@ export const BattlesListResponseDto = Schema.Struct({
       ),
     }),
   ),
-  pagination: BattlePagination,
+  pagination: CursorPaginationSchema,
 }).annotate({ identifier: "BattlesListResponseDto" });
-
-export type BattleCharactersResponseDto =
-  typeof BattleCharactersResponseDto.Type;
 
 export const BattleCharactersResponseDto = Schema.Struct({
   characters: Schema.Array(

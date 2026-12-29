@@ -81,7 +81,7 @@ export const getGroupCountingLabel = (counting: GroupCounting, t: TFunction) =>
   t(`events.scoring.groupCounting.${counting}`);
 
 const getScoringBooleanValueLabel = (value: boolean, t: TFunction) =>
-  t(`events.scoring.booleanValue.${value}`, value ? "tak" : "nie");
+  t(`events.scoring.booleanValue.${value}`);
 
 const formatGroupSize = (size: GroupSizeRange, t: TFunction) => {
   if (size.comparison === "EXACT" && size.value === 1) {

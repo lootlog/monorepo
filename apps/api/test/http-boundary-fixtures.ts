@@ -87,8 +87,6 @@ export const makeHttpBoundaryFixture = (live?: {
         publishedMessages.push(message);
       }),
     consume: () => Effect.never,
-    ack: () => Effect.void,
-    nack: () => Effect.void,
   };
 
   const tokenRequests: { userId: string; discordId: string }[] = [];

@@ -83,7 +83,6 @@
     "addRule": "Pusta reguła",
     "addCondition": "Dodaj warunek",
     "ruleLimit": "Najwyżej {{max}} reguł",
-    "conditionLimit": "Najwyżej {{max}} warunków w regule",
     "duplicate": "Duplikuj",
     "moveUp": "Przesuń wyżej",
     "moveDown": "Przesuń niżej",

@@ -1,35 +1,10 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { seedReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { useWindowsStore } from "@/store/windows.store";
 import { QuickAccess } from "./quick-access";
-
-const activeReadyRoom: PartyReadyRoomProjection = {
-  schemaVersion: 3,
-  notificationId: "room-1",
-  organizerDiscordId: "organizer",
-  organizerCharacter: {
-    accountId: "account-1",
-    characterId: "character-1",
-    icon: "organizer.gif",
-    lvl: 200,
-    nick: "Organizer",
-    prof: "w",
-  },
-  guildIds: ["guild-1"],
-  world: "Fobos",
-  status: "ACTIVE",
-  revision: 1,
-  createdAt: "2026-07-13T10:00:00.000Z",
-  updatedAt: "2026-07-13T10:01:00.000Z",
-  expiresAt: "2026-07-13T10:30:00.000Z",
-  viewer: "PARTICIPANT",
-  participants: {},
-};
 
 describe("QuickAccess", () => {
   beforeEach(() => {
@@ -73,39 +48,6 @@ describe("QuickAccess", () => {
     );
 
     expect(screen.queryByText("Lootlog")).not.toBeInTheDocument();
-  });
-
-  it("keeps quick access unchanged when an active Ready Room appears", () => {
-    useWindowsStore
-      .getState()
-      .setSize("quick-access", { width: 340, height: 84 });
-    const fixture = createGuildPreferencesTest();
-
-    const { rerender } = render(
-      <QueryClientProvider client={fixture.queryClient}>
-        <QuickAccess />
-      </QueryClientProvider>,
-    );
-
-    const quickAccessWindow = document.querySelector<HTMLElement>(
-      '[data-ll-draggable-window="quick-access"]',
-    );
-
-    expect(quickAccessWindow?.style.width).toBe("340px");
-    expect(quickAccessWindow?.style.height).toBe("84px");
-
-    act(() => seedReadyRoomCache(fixture.queryClient, [activeReadyRoom]));
-    rerender(
-      <QueryClientProvider client={fixture.queryClient}>
-        <QuickAccess />
-      </QueryClientProvider>,
-    );
-
-    expect(
-      screen.queryByRole("button", { name: "Aktywne zbieranie grupy" }),
-    ).not.toBeInTheDocument();
-    expect(quickAccessWindow?.style.width).toBe("340px");
-    expect(quickAccessWindow?.style.height).toBe("84px");
   });
 
   it("collapses to the connection state and expands back to the saved size", async () => {

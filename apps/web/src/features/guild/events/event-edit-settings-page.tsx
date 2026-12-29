@@ -1,10 +1,10 @@
+import { toNonNegativeInteger } from "@/utils/to-non-negative-integer";
 import {
   EventSettingsFields,
   type EventSettingsFormData,
 } from "./event-settings-fields";
 import { EventLoadError } from "./components/event-load-error";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
-import { useQueryClient } from "@tanstack/react-query";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -14,12 +14,9 @@ import {
   fromDateTimeLocalValueToIso,
   toDateTimeLocalValue,
 } from "./utils/date-time-local";
-import {
-  type EventOverviewResponseDto,
-  useUpdateEvent,
-} from "@lootlog/client/main";
+import type { EventOverviewResponseDto } from "@lootlog/client/main";
 
-import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
+import { useUpdateEventDetails } from "./hooks/mutations/use-update-event-details";
 
 const toSettingsDefaults = (
   event: EventOverviewResponseDto,
@@ -36,21 +33,9 @@ const toSettingsDefaults = (
 
 export const EventEditSettingsPage = () => {
   const { t } = useTranslation();
-  const { event, error, isLoading, refetch, routeParams } = useEventEditRoute();
+  const { event, error, isLoading, refetch, routeParams } = useEventRoute();
 
-  const queryClient = useQueryClient();
-
-  const updateEvent = useUpdateEvent({
-    mutation: {
-      onSuccess: () => {
-        invalidateEventDetailQueries(
-          queryClient,
-          routeParams.guildId,
-          routeParams.eventId,
-        );
-      },
-    },
-  });
+  const updateEvent = useUpdateEventDetails(routeParams);
 
   const form = useForm<EventSettingsFormData>({
     values: event ? toSettingsDefaults(event) : undefined,
@@ -73,21 +58,18 @@ export const EventEditSettingsPage = () => {
         normalizedEndsAt = null;
       }
 
-      const normalizedAssignmentTimeoutMinutes = Number.isFinite(
+      const normalizedAssignmentTimeoutMinutes = toNonNegativeInteger(
         data.assignmentTimeoutMinutes,
-      )
-        ? Math.max(0, Math.round(data.assignmentTimeoutMinutes))
-        : 5;
+        5,
+      );
 
-      const normalizedParticipationConfirmationMinutes = Number.isFinite(
+      const normalizedParticipationConfirmationMinutes = toNonNegativeInteger(
         data.participationConfirmationMinutes,
-      )
-        ? Math.max(0, Math.round(data.participationConfirmationMinutes))
-        : 0;
+      );
 
-      const normalizedMapAssignmentCap = Number.isFinite(data.mapAssignmentCap)
-        ? Math.max(0, Math.round(data.mapAssignmentCap))
-        : 0;
+      const normalizedMapAssignmentCap = toNonNegativeInteger(
+        data.mapAssignmentCap,
+      );
 
       const normalizedName = data.name.trim();
 

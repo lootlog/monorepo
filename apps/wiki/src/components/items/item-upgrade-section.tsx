@@ -5,6 +5,8 @@ import { t } from "@/i18n/messages";
 import {
   type ItemUpgrade,
   upgradeBonusOptions,
+  withUpgradeLevel,
+  withUpgradeBonus,
 } from "@lootlog/domain/item-upgrade";
 import type { StatChange } from "@/lib/stat-changes";
 import { ItemUpgradeBonusPicker } from "./item-upgrade-bonus-picker";
@@ -35,13 +37,7 @@ export function ItemUpgradeSection({
       <ItemUpgradeSteps
         itemLevel={item.lvl}
         value={upgrade.level}
-        onChange={(level) =>
-          onChange({
-            ...upgrade,
-            level,
-            bonus: level === 5 ? upgrade.bonus : undefined,
-          })
-        }
+        onChange={(level) => onChange(withUpgradeLevel(upgrade, level))}
       />
 
       {bonuses.length > 0 ? (
@@ -53,13 +49,7 @@ export function ItemUpgradeSection({
           <ItemUpgradeBonusPicker
             options={bonuses}
             value={upgrade.bonus}
-            onChange={(bonus) =>
-              onChange(
-                bonus
-                  ? { ...upgrade, level: 5, bonus }
-                  : { ...upgrade, bonus: undefined },
-              )
-            }
+            onChange={(bonus) => onChange(withUpgradeBonus(upgrade, bonus))}
           />
         </ArticleSubsection>
       ) : null}

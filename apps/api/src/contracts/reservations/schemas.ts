@@ -73,8 +73,6 @@ export const ReservationSpotsResponse = Schema.Array(
   }),
 ).annotate({ identifier: "ReservationSpotsResponseDto" });
 
-export type ReservationSpotsResponse = typeof ReservationSpotsResponse.Type;
-
 export const ReservationWindowResponse = Schema.Struct({
   items: Schema.Array(Schema.Struct(reservationFields)),
   window: Schema.Struct({
@@ -82,8 +80,6 @@ export const ReservationWindowResponse = Schema.Struct({
     to: DateTimeString,
   }),
 }).annotate({ identifier: "ReservationWindowResponseDto" });
-
-export type ReservationWindowResponse = typeof ReservationWindowResponse.Type;
 
 export const CreateReservationRequest = Schema.Struct({
   startsAt: DateTimeWithOffsetString,
@@ -98,13 +94,9 @@ export const ReservationResponse = Schema.Struct(reservationFields).annotate({
   identifier: "ReservationResponseDto",
 });
 
-export type ReservationResponse = typeof ReservationResponse.Type;
-
 export const MyReservationsResponse = Schema.Struct({
   items: Schema.Array(Schema.Struct(reservationFields)),
 }).annotate({ identifier: "MyReservationsResponseDto" });
-
-export type MyReservationsResponse = typeof MyReservationsResponse.Type;
 
 export const UpdateReservationRequest = Schema.Struct({
   startsAt: Schema.optionalKey(DateTimeWithOffsetString),
@@ -125,15 +117,10 @@ export const OrganizationReservationParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type OrganizationReservationParams =
-  typeof OrganizationReservationParams.Type;
-
 export const ReservationSpotParams = Schema.Struct({
   spotId: Schema.String,
   guildId: Schema.String,
 });
-
-export type ReservationSpotParams = typeof ReservationSpotParams.Type;
 
 export const ReservationWindowQuery = Schema.Struct({
   from: DateTimeWithOffsetString,
@@ -147,9 +134,6 @@ export const OrganizationReservationParamsWithId = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type OrganizationReservationParamsWithId =
-  typeof OrganizationReservationParamsWithId.Type;
-
 export const MyReservationsQuery = Schema.Struct({
   status: Schema.optionalKey(
     Schema.Literals(["upcoming", "past"]).annotate({ default: "upcoming" }),
@@ -161,5 +145,3 @@ export type MyReservationsQuery = typeof MyReservationsQuery.Type;
 export const ReservationParams = Schema.Struct({
   reservationId: FiniteNumber,
 });
-
-export type ReservationParams = typeof ReservationParams.Type;

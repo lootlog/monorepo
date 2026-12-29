@@ -13,6 +13,7 @@ type TacticSelectProps = {
   options: readonly TacticOption[];
   label: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 };
 
 export function TacticSelect({
@@ -20,6 +21,7 @@ export function TacticSelect({
   options,
   label,
   onChange,
+  disabled = false,
 }: TacticSelectProps) {
   return (
     <Select
@@ -28,6 +30,7 @@ export function TacticSelect({
         if (next !== null) onChange(next);
       }}
       items={options}
+      disabled={disabled}
     >
       <SelectTrigger size="sm" aria-label={label}>
         <SelectValue />

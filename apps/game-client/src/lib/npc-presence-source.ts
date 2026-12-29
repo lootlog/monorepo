@@ -58,7 +58,7 @@ export class NpcPresenceSource {
   private start(): void {
     this.active = true;
     this.socket.on("npc-presence.updated", this.apply);
-    this.socket.on("join", this.handleJoin);
+    this.socket.on("join", this.hydrate);
     this.socket.on("access.updated", this.hydrate);
     this.socket.on("disconnect", this.clear);
     void this.hydrate();
@@ -68,16 +68,12 @@ export class NpcPresenceSource {
     if (!this.active) return;
     this.active = false;
     this.socket.off("npc-presence.updated", this.apply);
-    this.socket.off("join", this.handleJoin);
+    this.socket.off("join", this.hydrate);
     this.socket.off("access.updated", this.hydrate);
     this.socket.off("disconnect", this.clear);
     this.fetchId += 1;
     this.clear();
   }
-
-  private readonly handleJoin = (): void => {
-    void this.hydrate();
-  };
 
   private readonly hydrate = async (): Promise<void> => {
     if (this.socket.connectionState !== "ready") return;

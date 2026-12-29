@@ -21,8 +21,6 @@ import { Function, Option, Predicate, Schema } from "effect";
 import type { UserGuildData } from "#src/guilds/guild";
 import type { SessionData } from "#src/realtime/session";
 
-type Event = ServerEvent;
-
 export const PartyGatheringEventSourceSchema = Schema.Struct({
   guildId: PartyGatheringUpdateEnvelopeSchema.fields.guildId,
   organizerDiscordId:
@@ -36,7 +34,7 @@ export type PartyGatheringEventSource =
   typeof PartyGatheringEventSourceSchema.Type;
 
 type NpcEvent = Extract<
-  Event,
+  ServerEvent,
   {
     type:
       | "timer.created"
@@ -122,22 +120,13 @@ const mutationRouting = (
     : null;
 };
 
-const readyRoomRouting = (
-  event: Extract<NpcEvent, { type: "party-ready-room.updated" }>,
-): Routing | null => {
-  const payload = event.data.payload;
-
-  if (!Predicate.isObject(payload)) return null;
-
-  if (payload.type === "REMOVE") return { tier: "base" };
-
-  if (payload.type !== "UPSERT" || !Predicate.isObject(payload.projection))
-    return null;
-
-  return payload.projection.npc === undefined
-    ? { tier: "base" }
-    : npcRouting(payload.projection.npc);
-};
+const readyRoomRouting = (payload: {
+  readonly type?: unknown;
+  readonly projection?: unknown;
+}): Routing | null =>
+  payload.type === "UPSERT" && Predicate.isObject(payload.projection)
+    ? npcRouting(payload.projection.npc)
+    : null;
 
 const eventRouting = (event: NpcEvent): Routing | null => {
   const payload = event.data.payload;
@@ -155,7 +144,7 @@ const eventRouting = (event: NpcEvent): Routing | null => {
 
   switch (event.type) {
     case "party-ready-room.updated":
-      return readyRoomRouting(event);
+      return readyRoomRouting(payload);
     case "timer.created":
       return npcRouting(payload.npc);
     case "hero-run.updated":
@@ -235,12 +224,12 @@ const canReadEventHeroSource = (
   );
 };
 
-export const isReadyRoomRemoval = (event: Event): boolean =>
+export const isReadyRoomRemoval = (event: ServerEvent): boolean =>
   event.type === "party-ready-room.updated" &&
   Predicate.isObject(event.data.payload) &&
   event.data.payload.type === "REMOVE";
 
-const isUnscopedReadyRoomUpdate = (event: Event): boolean => {
+const isUnscopedReadyRoomUpdate = (event: ServerEvent): boolean => {
   if (event.type !== "party-ready-room.updated") return false;
   const payload = event.data.payload;
 
@@ -255,7 +244,7 @@ const isUnscopedReadyRoomUpdate = (event: Event): boolean => {
 };
 
 const prepareGatheringSourceEvent = (
-  event: Extract<Event, { type: "party-gathering.state-updated" }>,
+  event: Extract<ServerEvent, { type: "party-gathering.state-updated" }>,
   gatheringSource?: PartyGatheringEventSource,
 ): ((session: SessionData, guild: UserGuildData | undefined) => boolean) => {
   if (!gatheringSource || gatheringSource.guildId !== event.data.organizationId)
@@ -292,7 +281,7 @@ const prepareGatheringSourceEvent = (
 };
 
 export const prepareNpcSourceEvent = (
-  event: Event,
+  event: ServerEvent,
   gatheringSource?: PartyGatheringEventSource,
 ): ((session: SessionData, guild: UserGuildData | undefined) => boolean) => {
   if (isUnscopedReadyRoomUpdate(event)) return () => true;

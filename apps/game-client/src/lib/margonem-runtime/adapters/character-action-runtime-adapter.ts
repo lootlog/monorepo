@@ -7,11 +7,6 @@ type CharacterProfileIds = {
 
 type CharacterActionRuntimeWindow = Window & {
   Engine?: {
-    chatController?: {
-      getChatInputWrapper?: () => {
-        setPrivateMessageProcedure?: (nick: string) => void;
-      };
-    };
     iframeWindowManager?: {
       newPlayerProfile?: (ids: CharacterProfileIds) => void;
     };
@@ -70,10 +65,4 @@ export const showCharacterProfile = ({
     accountId,
     characterId,
   });
-};
-
-export const startPrivateMessage = (nick: string) => {
-  getRuntimeWindow()
-    .Engine?.chatController?.getChatInputWrapper?.()
-    .setPrivateMessageProcedure?.(nick);
 };

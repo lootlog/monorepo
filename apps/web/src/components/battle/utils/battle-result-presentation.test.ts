@@ -6,31 +6,12 @@ import {
   createBattleWarrior as buildBattleWarrior,
   createBattle as buildBattle,
 } from "@/lib/testing/battle";
-import type {
-  Battle,
-  BattleWarrior,
-  PlayerVsPlayerBattle,
-} from "@/lib/api/battlelog-types";
+import type { Battle, PlayerVsPlayerBattle } from "@/lib/api/battlelog-types";
 import { describe, expect, it } from "vitest";
 import {
   formatBattleTeamNames,
   getBattleTeams,
 } from "./battle-result-presentation";
-
-const createWarrior = ({
-  name,
-  originalId,
-  team,
-}: {
-  name: string;
-  originalId: string;
-  team: number;
-}): BattleWarrior =>
-  buildBattleWarrior({
-    name,
-    originalId,
-    team,
-  });
 
 const createBattle = (overrides: Partial<Battle> = {}): Battle =>
   buildBattle({
@@ -38,17 +19,17 @@ const createBattle = (overrides: Partial<Battle> = {}): Battle =>
     hasFlee: false,
     winningTeam: 2,
     warriors: [
-      createWarrior({
+      buildBattleWarrior({
         name: "Attacker",
         originalId: "attacker",
         team: 1,
       }),
-      createWarrior({
+      buildBattleWarrior({
         name: "User",
         originalId: "user-warrior",
         team: 2,
       }),
-      createWarrior({
+      buildBattleWarrior({
         name: "Ally",
         originalId: "ally",
         team: 2,

@@ -27,7 +27,6 @@ type WarriorSearchFilterProps = {
   selectedWarriors: SearchWarrior[];
   onWarriorToggle: (warrior: SearchWarrior) => void;
   placeholder?: string;
-  className?: string;
 };
 
 const MINIMUM_SEARCH_LENGTH = 2;
@@ -36,7 +35,6 @@ export const WarriorSearchFilter = ({
   selectedWarriors,
   onWarriorToggle,
   placeholder,
-  className,
 }: WarriorSearchFilterProps) => {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -111,7 +109,6 @@ export const WarriorSearchFilter = ({
         ref={anchor}
         clearLabel={t("common.clear")}
         onClear={searchQuery ? () => setSearchQuery("") : undefined}
-        className={className}
       >
         <ComboboxChipsInput
           type="search"

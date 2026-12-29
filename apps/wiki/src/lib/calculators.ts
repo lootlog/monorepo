@@ -95,11 +95,9 @@ export const LEGENDARY_BONUS_PARAMETERS: Record<
 };
 
 export const isCalculableLegendaryBonus = (
-  name: string,
+  name: unknown,
 ): name is CalculableLegendaryBonus =>
   CALCULABLE_LEGENDARY_BONUSES.some((bonus) => bonus === name);
-
-const OPERATIONAL_LEVEL_CAP = 300;
 
 const LEGENDARY_BONUS_STATS = new Set([
   "legbon",
@@ -124,7 +122,7 @@ export const wornLegendaryBonusItems = (
   stats: ReadonlyArray<string>,
   characterLevel: number,
 ) => {
-  const level = Math.min(characterLevel, OPERATIONAL_LEVEL_CAP);
+  const level = Math.min(characterLevel, LEVEL_CAP);
 
   return stats.flatMap((stat) =>
     parseItemStatEntries(stat).flatMap(({ key, value }) => {

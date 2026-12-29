@@ -21,7 +21,6 @@
   "upgradeCostToMax": "+5 dla wszystkich",
   "upgradeCostNone": "Żaden założony przedmiot nie jest ulepszony. Wybierz „+5 dla wszystkich”, żeby zobaczyć pełny koszt.",
   "upgradeCostNotUpgradable": "Nie da się ulepszyć",
-  "upgradeCostNotUpgraded": "Bez ulepszenia",
   "upgradeCostTo": "od +0 do +{{level}}",
   "upgradeCostExtras": "+ {{essence}} × {{currency}} · {{gold}} złota",
   "upgradeCostItems": "Koszt przedmiotów"

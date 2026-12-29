@@ -37,8 +37,6 @@ export type ReplayWarriorInput = {
   readonly team: number;
   readonly maxHp?: number | undefined;
   readonly damageDealt?: number | undefined;
-  readonly passiveHealing?: number | undefined;
-  readonly activeHealing?: number | undefined;
 };
 
 export type DraftEventWeight = "minor" | "normal" | "highlight";
@@ -70,8 +68,6 @@ export type SimulationState = {
   readonly shieldById: Map<string, number>;
   readonly statusesById: Map<string, Set<ReplayStatusTag>>;
   readonly damageById: Map<string, number>;
-  readonly healingById: Map<string, number>;
-  readonly killsById: Map<string, number>;
   readonly lastOpponentById: Map<string, string>;
   eventCounter: number;
 };
@@ -93,13 +89,6 @@ type TurnAccumulator = {
   isParry: boolean;
   isArrowBlock: boolean;
   isPierce: boolean;
-  isCounter: boolean;
-  isDeepWound: boolean;
-  isStun: boolean;
-  isFreeze: boolean;
-  absorbed: number;
-  blocked: number;
-  spellName: string | null;
   hasAttackSignal: boolean;
   hasStep: boolean;
 };
@@ -138,8 +127,6 @@ export const createSimulationState = (
     shieldById,
     statusesById,
     damageById: new Map(),
-    healingById: new Map(),
-    killsById: new Map(),
     lastOpponentById: new Map(),
     eventCounter: 0,
   };
@@ -191,7 +178,6 @@ const observeHpAndDeath = (
   if (prevHp > 0 && !state.deadIds.has(victimId)) {
     state.deadIds.add(victimId);
     state.statusesById.get(victimId)?.clear();
-    addStat(state.killsById, killerId, 1);
 
     draftEvents.push({
       id: nextEventId(state, turn),
@@ -350,7 +336,6 @@ const processCombatModifier = (
   acc: TurnAccumulator,
   state: SimulationState,
   actionType: string,
-  value: number,
 ): void => {
   if (CRIT_KEYS.has(actionType)) {
     acc.isCrit = true;
@@ -365,7 +350,6 @@ const processCombatModifier = (
     acc.hasAttackSignal = true;
   } else if (actionType === "-blok" || actionType === "-pierceb") {
     acc.isBlock = true;
-    acc.blocked += value;
     acc.hasAttackSignal = true;
   } else if (actionType === "-parry") {
     acc.isParry = true;
@@ -375,22 +359,17 @@ const processCombatModifier = (
     acc.hasAttackSignal = true;
   } else if (actionType === "+pierce") {
     acc.isPierce = true;
-  } else if (actionType === "-contra") {
-    acc.isCounter = true;
   }
 
   if (DEEP_WOUND_KEYS.has(actionType)) {
-    acc.isDeepWound = true;
     addStatus(state, acc.defenderId, "wound");
   }
 
   if (STUN_KEYS.has(actionType)) {
-    acc.isStun = true;
     addStatus(state, acc.defenderId, "stun");
   }
 
   if (FREEZE_KEYS.has(actionType)) {
-    acc.isFreeze = true;
     addStatus(state, acc.defenderId, "freeze");
   }
 };
@@ -406,7 +385,6 @@ const processShieldAction = (
   if (!targetId) return;
 
   if (actionType === "-absorb" || actionType === "-absorbm") {
-    acc.absorbed += value;
     state.shieldById.set(
       targetId,
       Math.max(0, (state.shieldById.get(targetId) ?? 0) - value),
@@ -427,7 +405,6 @@ const processShieldAction = (
       actorId: acc.attackerId,
       targetId,
       amount: value,
-      isMagic: actionType === "+absorbm",
       isHighlight: false,
     });
   }
@@ -502,7 +479,6 @@ const processHealingAction = (
   if (!targetId) return;
 
   const healerId = namedId ?? acc.attackerId;
-  addStat(state.healingById, healerId ?? targetId, amount);
   acc.draftEvents.push({
     id: nextEventId(state, acc.turn),
     turn: acc.turn,
@@ -511,7 +487,6 @@ const processHealingAction = (
     targetId,
     amount,
     isPassive: PASSIVE_HEAL_KEYS.has(actionType),
-    isLastHeal: actionType === "legbon_lastheal",
     isHighlight: actionType === "legbon_lastheal",
   });
 };
@@ -588,14 +563,6 @@ const finalizeAttackOrStep = (
       isParry: acc.isParry,
       isArrowBlock: acc.isArrowBlock,
       isPierce: acc.isPierce,
-      isCounter: acc.isCounter,
-      isDeepWound: acc.isDeepWound,
-      isStun: acc.isStun,
-      isFreeze: acc.isFreeze,
-      absorbed: acc.absorbed,
-      blocked: acc.blocked,
-      spellName: acc.spellName,
-      hpDropPct,
       isRanged: isRangedAttack,
       isHighlight: isBigHighlight,
     });
@@ -638,12 +605,6 @@ const processTurnAction = (
   actionType: string,
   param: string,
 ): void => {
-  if (actionType === "tspell") {
-    acc.spellName = param || null;
-
-    return;
-  }
-
   if (actionType === "step") {
     acc.hasStep = true;
 
@@ -666,7 +627,7 @@ const processTurnAction = (
 
   if (processDamageAction(acc, state, actionType, param, value)) return;
 
-  processCombatModifier(acc, state, actionType, value);
+  processCombatModifier(acc, state, actionType);
   processShieldAction(acc, state, actionType, value);
   processLegendaryAction(acc, state, actionType, param, value);
   processHealingAction(acc, state, actionType, param, value);
@@ -712,13 +673,6 @@ export const extractTurnBundle = (
     isParry: false,
     isArrowBlock: false,
     isPierce: false,
-    isCounter: false,
-    isDeepWound: false,
-    isStun: false,
-    isFreeze: false,
-    absorbed: 0,
-    blocked: 0,
-    spellName: null,
     hasAttackSignal: false,
     hasStep: false,
   };

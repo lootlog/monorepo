@@ -1,4 +1,3 @@
-import type { CanonicalRabbitEvent } from "@lootlog/protocol/rabbit/events";
 import {
   consumeEvent,
   RabbitMessaging,
@@ -24,7 +23,6 @@ import {
   deadLetterIdentifiers,
   gatewayDeadLetterQueues,
   gatewayRoutes,
-  type ConsumedRoutingKey,
 } from "#src/rabbit/gateway-queues";
 
 export class RabbitBridge {
@@ -59,8 +57,7 @@ export class RabbitBridge {
   }
 
   start(): Effect.Effect<void, MessagingError, Scope.Scope> {
-    const { messaging, consumers } = this;
-    const handle = this.handle.bind(this);
+    const { messaging, consumers, routes } = this;
 
     return Effect.gen(function* () {
       for (const route of gatewayRoutes) {
@@ -68,7 +65,12 @@ export class RabbitBridge {
           messaging,
           route,
           (payload, delivery: RabbitDelivery) =>
-            handle(route.routingKey, payload, delivery.properties.messageId),
+            runBridgeRoute(
+              routes,
+              route.routingKey,
+              payload,
+              delivery.properties.messageId,
+            ),
         );
 
         consumers.push(consumer);
@@ -105,13 +107,5 @@ export class RabbitBridge {
     return Effect.gen(function* () {
       for (const consumer of consumers) yield* consumer.cancel;
     }).pipe(Effect.tap(() => Effect.sync(() => (this.consumers = []))));
-  }
-
-  private handle<Key extends ConsumedRoutingKey>(
-    routingKey: Key,
-    payload: CanonicalRabbitEvent<Key>,
-    messageId?: string,
-  ): Effect.Effect<void, unknown> {
-    return runBridgeRoute(this.routes, routingKey, payload, messageId);
   }
 }

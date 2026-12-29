@@ -9,25 +9,18 @@ type SettingsNumberFieldProps = {
   value: number;
   min: number;
   max: number;
-  step?: number;
   unit?: string;
   disabled?: boolean;
   variant?: "default" | "cell";
   "aria-label"?: string;
-  className?: string;
   onCommit: (value: number) => void;
 };
 
-const clampSettingsNumber = (
-  value: number,
-  min: number,
-  max: number,
-  step = 1,
-) => {
+const clampSettingsNumber = (value: number, min: number, max: number) => {
   if (Number.isNaN(value)) return min;
   const clamped = clamp(value, min, max);
 
-  return step >= 1 ? Math.round(clamped) : clamped;
+  return Math.round(clamped);
 };
 
 export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
@@ -35,12 +28,10 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
   value,
   min,
   max,
-  step = 1,
   unit,
   disabled,
   variant = "default",
   "aria-label": ariaLabel,
-  className,
   onCommit,
 }) => {
   const [text, setText, clearDraft] = useSourceDraft(value, String(value));
@@ -54,7 +45,7 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
       return;
     }
 
-    const next = clampSettingsNumber(Number.parseFloat(text), min, max, step);
+    const next = clampSettingsNumber(Number.parseFloat(text), min, max);
     clearDraft();
 
     if (next !== value) onCommit(next);
@@ -81,7 +72,6 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
         variant === "cell"
           ? "ll:relative ll:flex ll:h-full ll:w-full ll:min-w-14 ll:gap-0 ll:transition-colors ll:hover:bg-white/5 ll:focus-within:inset-ring ll:focus-within:inset-ring-ring"
           : "ll:inline-flex ll:gap-1",
-        className,
       )}
       onClick={variant === "cell" ? () => inputRef.current?.focus() : undefined}
     >
@@ -92,7 +82,6 @@ export const SettingsNumberField: FC<SettingsNumberFieldProps> = ({
         inputMode="decimal"
         min={min}
         max={max}
-        step={step}
         value={text}
         disabled={disabled}
         aria-label={ariaLabel}

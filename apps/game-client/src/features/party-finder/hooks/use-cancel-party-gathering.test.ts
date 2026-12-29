@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import { useWindowsStore } from "@/store/windows.store";
@@ -6,10 +7,7 @@ import { describe, it, expect, beforeEach, onTestFinished } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, type ReactNode } from "react";
 import { useCancelPartyGathering } from "./use-cancel-party-gathering";
-import {
-  readSeededReadyRoomCache,
-  seedReadyRoomCache,
-} from "@/features/party-finder/ready-room-fixtures";
+import { seedReadyRoomCache } from "@/features/party-finder/ready-room-fixtures";
 import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 
 const requests: Request[] = [];
@@ -93,7 +91,7 @@ describe("useCancelPartyGathering", () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]?.url).toContain("notif-123");
     expect(await requests[0]?.json()).toEqual({ expectedRevision: 1 });
-    expect(readSeededReadyRoomCache(queryClient)).toMatchObject({
+    expect(readReadyRoomCache(queryClient)).toMatchObject({
       projections: {},
       roomVersions: {
         "notif-123": { revision: 2, presence: "REMOVED" },

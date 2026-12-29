@@ -1,6 +1,6 @@
 import { formatSignedBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import i18n from "@/i18n/config";
-import { battleRatingClass } from "../../components/battle-rating-class";
+import { BattleRatingDelta } from "./battle-rating-delta";
 import { formatDuration } from "@/utils/date/format-duration";
 import { EMPTY_VALUE } from "@/constants/empty-value";
 import { getPlayerVsPlayerBattleResult } from "@lootlog/battle-ui/lib/battle-result";
@@ -13,7 +13,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import { cn } from "cn";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -83,9 +82,7 @@ const playerVsPlayerColumns: ColumnDef<
 
       return (
         <div className="text-center">
-          <span className={cn("font-medium", battleRatingClass(delta))}>
-            {formatSignedBattleMetric(delta)}
-          </span>
+          <BattleRatingDelta delta={delta} format={formatSignedBattleMetric} />
         </div>
       );
     },

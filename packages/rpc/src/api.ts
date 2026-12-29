@@ -45,6 +45,7 @@ import {
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 import {
+  RpcBattlelogPageSize,
   RpcUserAbyssSummary,
   RpcUserOpponentRecords,
   RpcUserRecentBattles,
@@ -254,11 +255,6 @@ export const RpcGuildLoot = Schema.Struct({
 export const RpcGuildLootPage = Schema.Struct({
   items: Schema.Array(RpcGuildLoot),
 });
-
-const RpcBattlelogPageSize = Schema.Int.check(
-  Schema.isGreaterThan(0),
-  Schema.isLessThanOrEqualTo(50),
-);
 
 export const RpcGuildMemberSummary = Schema.Struct({
   id: Schema.Finite,

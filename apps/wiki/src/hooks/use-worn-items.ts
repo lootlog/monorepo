@@ -104,8 +104,6 @@ export const useSetWornItems = (set: EquipmentSet) => {
 export const useWornItems = (): Map<EquipmentSlotId, WornItem> =>
   wornItemsOf(useSetItems(useEquipmentSet().set));
 
-export const useLoadedWornItems = () => useSetWornItems(useEquipmentSet().set);
-
 export const useWornItem = (slotId: EquipmentSlotId | undefined) => {
   const setItems = useSetItems(useEquipmentSet().set);
 

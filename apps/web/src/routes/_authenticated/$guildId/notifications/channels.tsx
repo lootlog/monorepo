@@ -39,7 +39,7 @@ export const Route = createFileRoute(
             guildId: params.guildId,
           }),
         ),
-      ]).catch(() => undefined);
+      ]);
 
       return null;
     }),

@@ -161,9 +161,7 @@ export class AirTagObservationController {
     this.mapId = null;
   }
 
-  detectCurrentOthers(): void {
-    if (!this.active) return;
-
+  private detectCurrentOthers(): void {
     const runtimeOthers = runtimeOtherHandles.getAll();
 
     for (const [fallbackTargetId, other] of Object.entries(runtimeOthers)) {

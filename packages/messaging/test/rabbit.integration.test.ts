@@ -259,7 +259,6 @@ describe("RabbitMessaging real broker integration", () => {
             yield* messaging.consume(
               {
                 queue: name,
-                consumerTag: `${name}-first`,
                 prefetch: 1,
                 failurePolicy: { strategy: "requeue" },
               },
@@ -277,7 +276,6 @@ describe("RabbitMessaging real broker integration", () => {
             yield* messaging.consume(
               {
                 queue: name,
-                consumerTag: `${name}-standby`,
                 prefetch: 1,
                 failurePolicy: { strategy: "requeue" },
               },

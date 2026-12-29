@@ -241,7 +241,7 @@ export const eventsServicesLive = Layer.effect(
         presenceStats,
         respawn,
         eventAccess,
-        makeEventGapReads(database, redis),
+        makeEventGapReads(database, readCache),
         makeEventRespawnCommands(database, redis, timers, amqp, {
           record: ({ guildId, hero, event, timer, settlement }) =>
             kill
@@ -271,7 +271,7 @@ export const eventsServicesLive = Layer.effect(
         eventAccess,
         makeEventParticipation(database, redis, amqp),
         makeEventPointEdits(database, redis, amqp),
-        makeEventHeroSummary(database, redis, timers),
+        makeEventHeroSummary(database, readCache, timers),
       ),
     });
 

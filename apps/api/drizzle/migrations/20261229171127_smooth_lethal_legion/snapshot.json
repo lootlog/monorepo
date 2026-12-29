@@ -1,0 +1,26 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a1d1d776-a3cd-42b2-b8de-cb9a7f7be4c0",
+  "prevIds": ["7ead498b-9ecb-4b96-8ba7-a9a860d1410d"],
+  "footprints": [
+    {
+      "statementType": "drop_enum",
+      "statementTarget": ["enum", "public", "ItemType"],
+      "writes": [
+        "s|enum|public.ItemType",
+        "n|enum|public.ItemType",
+        "e|enum|public.ItemType",
+        "n|type|public.ItemType"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"ItemType\"]"
+    }
+  ]
+}

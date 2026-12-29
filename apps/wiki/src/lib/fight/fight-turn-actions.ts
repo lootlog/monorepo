@@ -6,7 +6,7 @@ import {
 } from "./fight-opponent-model";
 import { HOLY_TOUCH_HEAL_SHARE, LAST_HEAL_THRESHOLD } from "@/lib/calculators";
 import { applyCast } from "./fight-cast";
-import type { FightEvent, Targeting } from "./fight-events";
+import type { FightEvent } from "./fight-events";
 import {
   buffTotal,
   endSkillTurn,
@@ -144,11 +144,9 @@ const applyHealing = (
 export const pickTarget = (
   actor: FighterState,
   enemies: readonly FighterState[],
-  targeting: Targeting,
-  rolled: () => number,
   inRange: (enemy: FighterState) => boolean = (enemy) => reaches(actor, enemy),
 ) => {
-  if (enemies.length === 1 && targeting !== "random") {
+  if (enemies.length === 1) {
     const only = enemies[0];
 
     return only?.alive && inRange(only) ? only : null;
@@ -166,16 +164,13 @@ export const pickTarget = (
 
   if (reachable.length === 0) return null;
 
-  if (targeting === "random")
-    return reachable[Math.floor(rolled() * reachable.length)] ?? null;
-
   return reachable.reduce((target, enemy) =>
     enemy.combatant.level <= target.combatant.level ? enemy : target,
   );
 };
 
 const reachesEnemy = (actor: FighterState, enemies: readonly FighterState[]) =>
-  pickTarget(actor, enemies, "lowestLevel", () => 0) !== null;
+  pickTarget(actor, enemies) !== null;
 
 export const endTurn = (state: FighterState) => {
   endSkillTurn(state);
@@ -221,7 +216,6 @@ export type Turn = {
   states: readonly FighterState[];
   allies: readonly FighterState[];
   enemies: readonly FighterState[];
-  targeting: Targeting;
   luck: FightLuck;
   rolls: TurnRolls;
   record: EventSink | undefined;
@@ -471,7 +465,7 @@ const attack = (
   plan: ActionPlan,
   skillTarget: FighterState | null,
 ) => {
-  const { actor, enemies, targeting, rolls, record, hpOf } = turn;
+  const { actor, enemies, rolls, record, hpOf } = turn;
   const attacks = 1 + plan.effect("add_attacks");
 
   const fastArrow =
@@ -480,9 +474,7 @@ const attack = (
   for (let index = 0; index < attacks; index += 1) {
     const target = skillTarget?.alive
       ? skillTarget
-      : pickTarget(actor, enemies, targeting, () =>
-          rolls.turn("target", index),
-        );
+      : pickTarget(actor, enemies);
 
     if (target === null || !actor.alive) break;
 
@@ -561,13 +553,7 @@ export const perform = (turn: Turn, plan: ActionPlan | "step") => {
 
   const skillTarget =
     plan.skill && !plan.skill.selfCast
-      ? pickTarget(
-          turn.actor,
-          turn.enemies,
-          "lowestLevel",
-          () => 0,
-          skillRange(turn.actor, plan.skill),
-        )
+      ? pickTarget(turn.actor, turn.enemies, skillRange(turn.actor, plan.skill))
       : null;
 
   const skillFactor = plan.skill

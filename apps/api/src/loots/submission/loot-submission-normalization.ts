@@ -11,7 +11,6 @@ import {
 } from "@lootlog/domain/npc-type";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import { ItemRaritySchema } from "@lootlog/schema/item-rarity";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
 import type { CreateLootRequest } from "#src/contracts/loots/schemas";
 import { ErrorKey } from "#src/loots/error-key";
@@ -46,13 +45,13 @@ export function processNpcs(npcs: CreateLootRequest["npcs"]) {
   const [primary] = npcs.toSorted((left, right) =>
     compareNpcsStrongestFirst(
       {
-        type: getNpcType(NpcType, left),
+        type: getNpcType(left),
         wt: left.wt,
         lvl: left.lvl,
         npcId: lootNpcIdentity(left).npcId,
       },
       {
-        type: getNpcType(NpcType, right),
+        type: getNpcType(right),
         wt: right.wt,
         lvl: right.lvl,
         npcId: lootNpcIdentity(right).npcId,
@@ -187,7 +186,7 @@ export function mapLootNpcsToPersistence(npcs: CreateLootRequest["npcs"]) {
     ...lootNpcIdentity(npc),
     runtimeNpcId: npc.runtimeId ?? null,
     name: npc.name,
-    type: getNpcType(NpcType, npc),
+    type: getNpcType(npc),
     lvl: npc.lvl,
     icon: normalizeNpcIcon(npc.icon),
     wt: npc.wt,

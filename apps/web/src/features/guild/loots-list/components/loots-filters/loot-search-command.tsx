@@ -21,7 +21,7 @@ import { useVisualViewportHeight } from "@/hooks/use-visual-viewport-height";
 
 import {
   allTrue,
-  containerVariants,
+  SEARCH_PANEL_MOTION,
   getPlayerRowValue,
   isInScope,
   renderIf,
@@ -173,10 +173,7 @@ export const LootSearchCommand = (
             showNoResults,
             <m.div
               key="no-results"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
+              {...SEARCH_PANEL_MOTION}
               className="flex h-full flex-col"
             >
               <EmptyState

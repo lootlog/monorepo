@@ -2,7 +2,6 @@
   "label": "Ulepszenie",
   "level": "+{{level}}",
   "none": "Bez ulepszenia",
-  "virtualLevel": "Statystyki jak na {{level}} poziomie",
   "notUpgradable": "Tego przedmiotu nie da się ulepszyć.",
   "increased": "wzrasta po ulepszeniu",
   "decreased": "maleje po ulepszeniu",

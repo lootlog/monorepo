@@ -314,7 +314,6 @@ export const findBuild = async (
     readonly explainChanges?: boolean;
     readonly startFromScratch?: boolean;
     readonly onSubstitutes?: (sets: readonly BuildSubstitute[]) => void;
-    readonly onFinalist?: (set: EquipmentSet) => void;
     readonly score: CandidateScorer;
     readonly settle: FightSettler;
     readonly onProgress: (progress: BuildSearchProgress) => void;
@@ -1110,11 +1109,6 @@ export const findBuild = async (
     return alternatives;
   };
 
-  const reportFinalists = (candidates: readonly { set: EquipmentSet }[]) => {
-    if (options.onFinalist)
-      for (const { set } of candidates) options.onFinalist(set);
-  };
-
   const confirmBuild = async (
     wearing: EquipmentSet,
     found: EquipmentSet,
@@ -1263,8 +1257,6 @@ export const findBuild = async (
     );
 
     const candidates = uniqBy(explored, ({ set }) => encodeEquipmentSet(set));
-
-    reportFinalists(candidates);
 
     const picked =
       candidates.length > 1

@@ -1,6 +1,6 @@
+import { requireTimersMember } from "./timer-member.js";
 import { upsertActorCharacter } from "./timer-actor-snapshot.js";
 
-import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { timerTable } from "#src/database/drizzle/timer.schema";
@@ -14,7 +14,6 @@ import type { CreateManualTimerRequest } from "#src/contracts/timers/schemas";
 import type { TimersGuildAccess } from "./timers-data.js";
 import {
   TimersInvariantViolation,
-  TimersMemberNotFound,
   toTimersDataFailure,
 } from "./timer-errors.js";
 import {
@@ -73,27 +72,16 @@ export const makeManualTimer = (
 
     const window = yield* Effect.try({
       try: () => spawnWindow(payload, now),
-      catch: (cause) =>
-        cause instanceof InvalidRequestError
-          ? cause
-          : new InvalidRequestError({ message: "Invalid timer window" }),
+      catch: toTimersDataFailure,
     });
 
     const projection = yield* database.transaction((transaction) =>
       Effect.gen(function* () {
-        const member = yield* findActiveGuildMember(
+        const member = yield* requireTimersMember(
           transaction,
-          access.discordId,
           access.guild.id,
+          access.discordId,
         );
-
-        if (!member)
-          return yield* Effect.die(
-            new TimersMemberNotFound({
-              guildId: access.guild.id,
-              discordId: access.discordId,
-            }),
-          );
 
         const actorCharacter = yield* upsertActorCharacter(
           transaction,

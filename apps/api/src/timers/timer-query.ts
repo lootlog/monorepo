@@ -1,3 +1,4 @@
+import type { Effect } from "effect";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { eq, inArray, sql } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
@@ -5,7 +6,9 @@ import { memberTable } from "#src/database/drizzle/organization.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 
-export const selectTimersWithActors = (database: ApiDatabaseValue) =>
+export const selectTimersWithActors = (
+  database: Pick<ApiDatabaseValue, "select">,
+) =>
   database
     .select({
       timer: timerTable,
@@ -24,3 +27,17 @@ export const heroTimerCondition = () =>
     NpcTypeEnum.HERO,
     NpcTypeEnum.EVENT_HERO,
   ]);
+
+type TimerActorRow = Effect.Success<
+  ReturnType<typeof selectTimersWithActors>
+>[number];
+
+export const withTimerActors = ({
+  timer,
+  member,
+  actorCharacter,
+}: TimerActorRow) => ({
+  ...timer,
+  member,
+  actorCharacter,
+});

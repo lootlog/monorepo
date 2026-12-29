@@ -1,5 +1,4 @@
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { useQueryClient } from "@tanstack/react-query";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { Label } from "@lootlog/ui/components/label";
 import { useId, useState } from "react";
@@ -23,11 +22,10 @@ import { ScoringRulesEditor } from "./components/scoring/scoring-rules-editor";
 import { ScoringModeSelector } from "./components/scoring/scoring-mode-selector";
 import {
   type EventOverviewResponseDto,
-  useUpdateEvent,
   useListEventHeroTimers,
 } from "@lootlog/client/main";
 
-import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
+import { useUpdateEventDetails } from "./hooks/mutations/use-update-event-details";
 
 import { hasValidScoringRules } from "./utils/scoring-rules-validation";
 
@@ -62,19 +60,7 @@ export const EventEditScoringForm = ({
 }) => {
   const { t } = useTranslation();
   const modeHeadingId = useId();
-  const queryClient = useQueryClient();
-
-  const updateEvent = useUpdateEvent({
-    mutation: {
-      onSuccess: () => {
-        invalidateEventDetailQueries(
-          queryClient,
-          routeParams.guildId,
-          routeParams.eventId,
-        );
-      },
-    },
-  });
+  const updateEvent = useUpdateEventDetails(routeParams);
 
   const form = useForm<EventScoringFormData>({
     defaultValues: toScoringDefaults(event),
@@ -97,32 +83,28 @@ export const EventEditScoringForm = ({
     windows.length === selected.length &&
     windows.every((id) => selected.includes(id));
 
-  const scoringMode = normalizeEventScoringMode(
-    useWatch({
-      control: form.control,
-      name: "scoringMode",
-      defaultValue: toScoringDefaults(event).scoringMode,
-    }),
-  );
+  const scoringMode = useWatch({
+    control: form.control,
+    name: "scoringMode",
+    defaultValue: toScoringDefaults(event).scoringMode,
+  });
 
   const onSubmit = async (data: EventScoringFormData) => {
-    const normalizedMode = normalizeEventScoringMode(data.scoringMode);
-
     const normalizedScoringRules =
-      normalizedMode === "ADVANCED"
+      data.scoringMode === "ADVANCED"
         ? normalizeEventScoringRules(data.scoringRules)
         : normalizeEventScoringRules(DEFAULT_ADVANCED_EVENT_SCORING_RULES);
 
     try {
       const request: Parameters<typeof updateEvent.mutateAsync>[0]["data"] = {
-        scoringMode: normalizedMode,
+        scoringMode: data.scoringMode,
         ...(immediate && {
           applyScoringToWindowIds: selected,
           expectedUpdatedAt: event.updatedAt,
         }),
       };
 
-      if (normalizedMode === "ADVANCED")
+      if (data.scoringMode === "ADVANCED")
         request.scoringRules = normalizedScoringRules;
       await updateEvent.mutateAsync({
         pathParams: routeParams,
@@ -130,7 +112,7 @@ export const EventEditScoringForm = ({
       });
       setSelected([]);
       form.reset({
-        scoringMode: normalizedMode,
+        scoringMode: data.scoringMode,
         scoringRules: normalizedScoringRules,
       });
       toast.success(t("events.scoring.saveSuccess"));

@@ -1,4 +1,3 @@
-import { isObjectRecord } from "@lootlog/schema/records";
 import { Option, Schema } from "effect";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -40,17 +39,6 @@ const usePreferences = create<{ settings: Record<string, Preferences> }>()(
     name: storageKey("ll:event-displays:v1"),
     storage: createJSONStorage(() => localStorage),
     version: 1,
-    migrate: (state) => {
-      if (isObjectRecord(state) && isObjectRecord(state.settings)) {
-        for (const preference of Object.values(state.settings)) {
-          if (!isObjectRecord(preference)) continue;
-          preference.subscriptions = preference.pins;
-          delete preference.pins;
-        }
-      }
-
-      return Option.getOrElse(decode(state), () => ({ settings: {} }));
-    },
     merge: (state, current) => Option.getOrElse(decode(state), () => current),
   }),
 );

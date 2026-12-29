@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { EventRanking } from "@/lib/api/event-types";
 import { ManualPointsEditDialog } from "../dialogs/manual-points-edit-dialog";
-import { getRankingMemberName } from "./get-ranking-member-name";
 
 type EventRankingPointsDialogProps = {
   ranking: EventRanking;
@@ -22,7 +21,7 @@ export const EventRankingPointsDialog = ({
 }: EventRankingPointsDialogProps) => {
   const { t } = useTranslation();
 
-  const memberName = getRankingMemberName(ranking, t);
+  const memberName = ranking.member.name;
 
   return (
     <ManualPointsEditDialog

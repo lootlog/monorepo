@@ -33,7 +33,7 @@ export function resolveNpcType(
     return null;
   }
 
-  return getNpcType(NpcTypeEnum, {
+  return getNpcType({
     wt: weight,
     prof: npc.prof ?? undefined,
     type: isNumericNpcType(npc.type) ? npc.type : undefined,

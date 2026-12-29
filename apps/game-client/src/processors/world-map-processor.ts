@@ -51,9 +51,7 @@ function remember(id: number, content: string) {
     if (keys.length >= 512) localStorage.removeItem(key(Number(keys.shift())));
     localStorage.setItem(indexKey, [...keys.slice(-511), id].join(","));
     localStorage.setItem(key(id), content);
-  } catch {
-    acknowledged.set(id, content);
-  }
+  } catch {}
 }
 
 type Upload = (observation: WorldMapObservation) => Promise<void>;

@@ -50,12 +50,6 @@ type ScheduleHeaderProps = {
   onAddReservation: () => void;
 };
 
-const compactValue = <Value,>(
-  isCompact: boolean,
-  compactValue: Value,
-  regularValue: Value,
-) => (isCompact ? compactValue : regularValue);
-
 const formatWeekRange = (weekStart: Date, weekEnd: Date) => {
   const end = timestampToDate(weekEnd, "dayMonthYearLong");
   const isSameYear = weekStart.getFullYear() === weekEnd.getFullYear();
@@ -77,17 +71,13 @@ const getScheduleDateLabels = (date: Date, isCompact: boolean) => {
   const weekEnd = addDays(weekStart, 6);
 
   return {
-    label: compactValue(
-      isCompact,
-      upperFirst(timestampToDate(date, "weekdayDayMonthLong")),
-      formatWeekRange(weekStart, weekEnd),
-    ),
+    label: isCompact
+      ? upperFirst(timestampToDate(date, "weekdayDayMonthLong"))
+      : formatWeekRange(weekStart, weekEnd),
     shortCompactLabel: `${upperFirst(timestampToDate(date, "weekdayShort"))} ${timestampToDate(date, "dayMonthShort")}`,
-    compactTitle: compactValue(
-      isCompact,
-      upperFirst(timestampToDate(date, "weekdayDayMonthYearLong")),
-      undefined,
-    ),
+    compactTitle: isCompact
+      ? upperFirst(timestampToDate(date, "weekdayDayMonthYearLong"))
+      : undefined,
   };
 };
 
@@ -134,7 +124,20 @@ export function ScheduleHeader({
     </Button>
   );
 
-  const iconButtonSize = compactValue(isCompact, "icon-lg", "icon-sm");
+  const dateNavigation = isCompact
+    ? {
+        className:
+          "grid w-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem]",
+        iconButtonSize: "icon-lg" as const,
+        nextLabel: t("reservations.schedule.header.nextDay"),
+        previousLabel: t("reservations.schedule.header.previousDay"),
+      }
+    : {
+        className: "flex min-w-0",
+        iconButtonSize: "icon-sm" as const,
+        nextLabel: t("reservations.schedule.header.nextWeek"),
+        previousLabel: t("reservations.schedule.header.previousWeek"),
+      };
 
   const addButton = (
     <CreateButton
@@ -249,35 +252,20 @@ export function ScheduleHeader({
       <ScheduleBar isCompact={isCompact}>
         <div
           data-slot="schedule-date-navigation"
-          className={cn(
-            "items-center gap-1",
-            compactValue(
-              isCompact,
-              "grid w-full min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_2.5rem]",
-              "flex min-w-0",
-            ),
-          )}
+          className={cn("items-center gap-1", dateNavigation.className)}
         >
           {!isCompact && <div className="mr-1">{todayButton}</div>}
           <ScheduleIconButton
-            label={compactValue(
-              isCompact,
-              t("reservations.schedule.header.previousDay"),
-              t("reservations.schedule.header.previousWeek"),
-            )}
-            size={iconButtonSize}
+            label={dateNavigation.previousLabel}
+            size={dateNavigation.iconButtonSize}
             onClick={onPrevious}
           >
             <ChevronLeft />
           </ScheduleIconButton>
           {isCompact ? dateLabel : null}
           <ScheduleIconButton
-            label={compactValue(
-              isCompact,
-              t("reservations.schedule.header.nextDay"),
-              t("reservations.schedule.header.nextWeek"),
-            )}
-            size={iconButtonSize}
+            label={dateNavigation.nextLabel}
+            size={dateNavigation.iconButtonSize}
             onClick={onNext}
           >
             <ChevronRight />

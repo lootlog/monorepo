@@ -1,12 +1,7 @@
 import { cn } from "cn";
+import { leads } from "./fight-versus-table";
 import { FIGHT_SIDES } from "./fight-sides";
 import type { FightStatRow } from "./fight-stat-rows";
-
-const leads = (own: number, other: number, better: FightStatRow["better"]) => {
-  if (better === undefined) return false;
-
-  return better === "higher" ? own > other : own < other;
-};
 
 const barWidth = (row: FightStatRow, value: number) =>
   row.scale === "share"

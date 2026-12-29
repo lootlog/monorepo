@@ -1,3 +1,4 @@
+import { createTestAccessPolicy } from "@/lib/testing/gateway";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   RealtimeClient,
@@ -146,15 +147,7 @@ it("treats the first access policy as the page's baseline and reports later revo
         connectionId: "connection-1",
         organizationIds: ["organization-1"],
         subscriptionScopes: [],
-        accessPolicy: createAccessPolicySnapshot(
-          [
-            {
-              guild: { id: "organization-1", ownerId: "owner" },
-              roles: [{ permissions, lvlRangeFrom: 0, lvlRangeTo: 500 }],
-            },
-          ],
-          "discord-member",
-        ),
+        accessPolicy: createTestAccessPolicy(["organization-1"], permissions),
       },
     });
 

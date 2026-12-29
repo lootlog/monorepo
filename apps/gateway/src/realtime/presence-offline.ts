@@ -8,7 +8,7 @@ import {
   type PresenceRedis,
   decodeStoredKeys,
   readOrganization,
-  releaseLease,
+  withSweepLease,
 } from "#src/realtime/presence-records";
 import { storeCall } from "#src/realtime/realtime-errors";
 
@@ -244,34 +244,16 @@ export class PresenceOfflineOutbox {
 
     if (!publish) return Effect.void;
 
-    return Effect.suspend(() => {
-      const token = crypto.randomUUID();
-
-      return storeCall("presence.offline-lease", () =>
-        this.redis.command.set(
-          OFFLINE_SWEEP_LOCK,
-          token,
-          "PX",
-          OFFLINE_LEASE_MS,
-          "NX",
-        ),
-      ).pipe(
-        Effect.flatMap((acquired) =>
-          acquired === "OK"
-            ? this.drain(token, publish).pipe(
-                Effect.ensuring(
-                  releaseLease(
-                    this.redis,
-                    "presence.offline-release",
-                    OFFLINE_SWEEP_LOCK,
-                    token,
-                  ),
-                ),
-              )
-            : Effect.void,
-        ),
-      );
-    });
+    return withSweepLease(
+      this.redis,
+      {
+        key: OFFLINE_SWEEP_LOCK,
+        ttlMs: OFFLINE_LEASE_MS,
+        acquire: "presence.offline-lease",
+        release: "presence.offline-release",
+      },
+      (token) => this.drain(token, publish),
+    );
   }
 
   private event(

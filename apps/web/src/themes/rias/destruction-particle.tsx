@@ -5,13 +5,11 @@ export const DestructionParticle = ({
   x,
   y,
   size,
-  isVisible,
   delay,
 }: {
   x: string;
   y: string;
   size: number;
-  isVisible: boolean;
   delay: number;
 }) => (
   <m.div
@@ -23,13 +21,13 @@ export const DestructionParticle = ({
     }}
     initial={{ opacity: 0, scale: 0 }}
     animate={{
-      opacity: isVisible ? [0, 0.8, 0] : 0,
-      scale: isVisible ? [0, 1.2, 0.6] : 0,
+      opacity: [0, 0.8, 0],
+      scale: [0, 1.2, 0.6],
     }}
     transition={{
       duration: 1.5,
-      delay: isVisible ? delay : 0,
-      repeat: isVisible ? Infinity : 0,
+      delay,
+      repeat: Infinity,
       repeatDelay: 1 + delay,
       ease: "easeOut",
     }}

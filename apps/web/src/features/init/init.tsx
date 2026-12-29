@@ -86,7 +86,6 @@ export const Init: React.FC = () => {
     return (
       <div className="flex min-h-dvh bg-background">
         <NoticeCard
-          headingLevel="h1"
           icon=<TriangleAlert
             className="size-8 text-signal-timer"
             aria-hidden="true"

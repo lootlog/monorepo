@@ -1,11 +1,8 @@
+import { formatStatisticsHour } from "@/components/common/kill-analytics/format-statistics-date";
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { compact, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
-import {
-  formatDayMonth,
-  formatTime,
-  localDateOfInstant,
-} from "./wrapped-format";
+import { formatDayMonth, localDateOfInstant } from "./wrapped-format";
 import type {
   ListScreen,
   RevealScreen,
@@ -50,7 +47,7 @@ const legendFacts = (legend: RareLegend, t: TFunction): WrappedFact[] =>
       label: t("wrapped.story.legend.when"),
       value: t("wrapped.story.legend.moment", {
         date: formatDayMonth(localDateOfInstant(legend.droppedAt)),
-        time: formatTime(legend.droppedAt),
+        time: formatStatisticsHour(legend.droppedAt),
       }),
     },
     legend.ownerName !== null &&

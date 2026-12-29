@@ -1,3 +1,4 @@
+import { HeroFromEventFlag } from "#src/contracts/kills/schemas";
 import * as Schema from "effect/Schema";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { MIN_RESP_BASE_SECONDS } from "@lootlog/domain/timers";
@@ -48,8 +49,6 @@ export const TimerActorCharacterInput = Schema.Struct({
   lvl: Schema.optionalKey(PositiveSafeInteger),
 });
 
-export type TimerResponse = typeof TimerResponse.Type;
-
 export const TimerResponse = Schema.Struct({
   guildId: Schema.String,
   npcId: FiniteNumber,
@@ -70,8 +69,6 @@ export const TimerResponse = Schema.Struct({
   ),
   updatedAt: DateTimeString,
 }).annotate({ identifier: "TimerResponseDto" });
-
-export type TimerHistoryResponse = typeof TimerHistoryResponse.Type;
 
 export const TimerHistoryResponse = Schema.Struct({
   id: FiniteNumber,
@@ -154,12 +151,7 @@ export const CreateAutoTimerRequest = Schema.Struct({
     hpp: Schema.optionalKey(FiniteNumber),
     icon: Schema.String,
     type: FiniteNumber,
-    isHeroFromEvent: Schema.optionalKey(
-      Schema.Boolean.annotate({
-        description:
-          "Margonem template flag (`isHeroFromEvent`) of a hero spawned by an event; omitted when the client did not observe it.",
-      }),
-    ),
+    isHeroFromEvent: HeroFromEventFlag,
     mapId: Schema.optionalKey(
       PositiveSafeInteger.annotate({
         description: "Margonem id of the map the NPC stood on.",
@@ -233,23 +225,15 @@ export const CreateManualTimerRequest = Schema.Struct({
   actorCharacter: Schema.optionalKey(TimerActorCharacterInput),
 }).annotate({ identifier: "CreateManualTimerDto" });
 
-export type TimersQuery = typeof TimersQuery.Type;
-
 export const TimersQuery = Schema.Struct({
   world: Schema.optionalKey(WorldParam),
 });
 
-export type TimersResponse = typeof TimersResponse.Type;
-
 export const TimersResponse = Schema.Array(TimerResponse);
-
-export type HeroTimersQuery = typeof HeroTimersQuery.Type;
 
 export const HeroTimersQuery = Schema.Struct({
   world: WorldParam,
 });
-
-export type RecentTimerHistoryQuery = typeof RecentTimerHistoryQuery.Type;
 
 const TimerHistoryLimit = Schema.optionalKey(
   PageSize.annotate({
@@ -264,17 +248,11 @@ export const RecentTimerHistoryQuery = Schema.Struct({
   limit: TimerHistoryLimit,
 });
 
-export type TimerHistoryListResponse = typeof TimerHistoryListResponse.Type;
-
 export const TimerHistoryListResponse = Schema.Array(TimerHistoryResponse);
-
-export type TimerListOrganizationPath = typeof TimerListOrganizationPath.Type;
 
 export const TimerListOrganizationPath = Schema.Struct({
   guildId: Schema.String,
 });
-
-export type TimerOrganizationPath = typeof TimerOrganizationPath.Type;
 
 export const TimerOrganizationPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
@@ -328,21 +306,15 @@ export type TimerNpcSearchResponse = typeof TimerNpcSearchResponse.Type;
 
 export const TimerNpcSearchResponse = Schema.Array(TimerNpcSearchResult);
 
-export type TimerPath = typeof TimerPath.Type;
-
 export const TimerPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
   timerIdentifier: Schema.String.annotate({ examples: ["12345:test boss"] }),
 });
 
-export type TimerHistoryQuery = typeof TimerHistoryQuery.Type;
-
 export const TimerHistoryQuery = Schema.Struct({
   world: WorldParam,
   limit: TimerHistoryLimit,
 });
-
-export type TimerHistoryEntryPath = typeof TimerHistoryEntryPath.Type;
 
 export const TimerHistoryEntryPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),

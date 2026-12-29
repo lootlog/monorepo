@@ -1,3 +1,4 @@
+import { toNonNegativeInteger } from "@/utils/to-non-negative-integer";
 import { BingoEditRulesSection } from "./bingo-edit-rules-section";
 import { BingoGeneralFields } from "./bingo-general-fields";
 import { buildStarterBingoTiles } from "@lootlog/domain/bingo";
@@ -22,7 +23,6 @@ import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { BingoBoardGrid } from "./bingo-board-grid";
 import {
-  toPoints,
   toSettingsDefaults,
   type BingoSettingsFormValues,
 } from "./bingo-settings-form";
@@ -115,10 +115,12 @@ export const BingoEditForm = ({
             mode: values.mode,
             size: values.size,
             status: values.status,
-            pointsPerTile: toPoints(values.pointsPerTile),
-            pointsPerLine: toPoints(values.pointsPerLine),
-            firstCompleterBonus: toPoints(values.firstCompleterBonus),
-            blackoutBonus: toPoints(values.blackoutBonus),
+            pointsPerTile: toNonNegativeInteger(values.pointsPerTile),
+            pointsPerLine: toNonNegativeInteger(values.pointsPerLine),
+            firstCompleterBonus: toNonNegativeInteger(
+              values.firstCompleterBonus,
+            ),
+            blackoutBonus: toNonNegativeInteger(values.blackoutBonus),
           },
         });
       }
@@ -239,7 +241,7 @@ export const BingoEditForm = ({
                 tiles={previewTiles}
                 mode={mode}
                 size={size}
-                pointsPerTile={toPoints(pointsPerTile)}
+                pointsPerTile={toNonNegativeInteger(pointsPerTile)}
                 selectedMemberId={0}
                 progressByTileId={new Map()}
                 lootCollection={data.lootCollection}

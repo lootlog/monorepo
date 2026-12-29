@@ -171,8 +171,8 @@ describe("NI runtime adapter", () => {
     ]);
     expect(adapter.getNpc(501)?.id).toBe(501);
     expect(adapter.getNpc(999)).toBeUndefined();
-    expect(adapter.getOther("404")?.characterId).toBe("404");
-    expect(adapter.getOther("999")).toBeUndefined();
+    expect(adapter.getOtherHandle("404")).toBeDefined();
+    expect(adapter.getOtherHandle("999")).toBeUndefined();
     expect(adapter.getOtherHandle("404")).toBe(rawOther);
     expect(adapter.isReady()).toBe(true);
     expect(Object.isFrozen(snapshot)).toBe(true);
@@ -232,7 +232,7 @@ describe("SI runtime adapter", () => {
       icon: gameNpc.icon,
     });
     expect(adapter.getAllOthers()["404"]?.accountId).toBe("303");
-    expect(adapter.getOther("404")?.characterId).toBe("404");
+    expect(adapter.getOtherHandle("404")).toBeDefined();
     expect(adapter.getParty()).toEqual([]);
     expect(adapter.isReady()).toBe(true);
 
@@ -243,7 +243,7 @@ describe("SI runtime adapter", () => {
     expect(adapter.getAllNpcs()).toEqual([]);
     expect(adapter.getAllOthers()).toEqual({});
     expect(adapter.getNpc(gameNpc.id)).toBeUndefined();
-    expect(adapter.getOther("404")).toBeUndefined();
+    expect(adapter.getOtherHandle("404")).toBeUndefined();
     expect(adapter.isReady()).toBe(false);
   });
 });

@@ -160,23 +160,7 @@ export const useSortableList = ({
   }, [dragState, disabled]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the dragged row's inline transform on unmount
-  useEffect(
-    () => () => {
-      const session = sessionRef.current;
-
-      if (!session) return;
-
-      sessionRef.current = null;
-
-      if (session.frameId !== null) {
-        window.cancelAnimationFrame(session.frameId);
-      }
-
-      session.element.style.transform = "";
-      session.element.style.willChange = "";
-    },
-    [],
-  );
+  useEffect(() => () => finishDrag(false), []);
 
   const startDrag = (id: string, event: ReactPointerEvent<HTMLElement>) => {
     if (disabled || sessionRef.current) return;

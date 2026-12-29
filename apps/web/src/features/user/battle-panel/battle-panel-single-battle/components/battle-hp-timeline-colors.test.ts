@@ -6,18 +6,6 @@ import {
 } from "./battle-hp-timeline-colors";
 
 describe("battle HP timeline colors", () => {
-  it("uses friendly color for the player's team", () => {
-    expect(getBattleHpTimelineTeamColor(1, 1)).toBe(
-      BATTLE_HP_TIMELINE_COLORS.friendly,
-    );
-  });
-
-  it("uses enemy color for the opponent team", () => {
-    expect(getBattleHpTimelineTeamColor(2, 1)).toBe(
-      BATTLE_HP_TIMELINE_COLORS.enemy,
-    );
-  });
-
   it("falls back to team 1 as friendly and team 2 as enemy", () => {
     expect(getBattleHpTimelineTeamColor(1, null)).toBe(
       BATTLE_HP_TIMELINE_COLORS.friendly,

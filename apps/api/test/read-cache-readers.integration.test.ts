@@ -40,7 +40,7 @@ const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 const fixture = makeReadCacheFixture();
 
-const { organization } = fixture;
+const { cachedKeys, organization } = fixture;
 
 let cache: RedisService;
 
@@ -295,9 +295,13 @@ describe("Read cache Dragonfly readers", () => {
           const hit = yield* request();
           expect(hit.items[0]?.createdAt).toBeInstanceOf(Date);
           expect(hit.items[0]?.updatedAt).toBeInstanceOf(Date);
-          expect(yield* cache.scan(`loots:list:${guild.id}:*`)).toEqual([]);
           expect(
-            yield* cache.scan(`read-cache:v1:*:loots:list:${guild.id}:*`),
+            yield* Effect.promise(() => cachedKeys(`loots:list:${guild.id}:*`)),
+          ).toEqual([]);
+          expect(
+            yield* Effect.promise(() =>
+              cachedKeys(`read-cache:v1:*:loots:list:${guild.id}:*`),
+            ),
           ).toHaveLength(1);
           yield* operations.archiveLoot({
             guild,
@@ -357,7 +361,7 @@ describe("Read cache Dragonfly readers", () => {
             startedAt: fixedNow,
           });
           const catalog = makeEventsCatalogRead(db, cache);
-          const gaps = makeEventGapReads(db, cache);
+          const gaps = makeEventGapReads(db, makeEventReadCache(cache));
 
           const policy = createAccessPolicy({
             capabilities: [Capability.OWNER],
@@ -422,9 +426,7 @@ describe("Read cache Dragonfly readers", () => {
 
       const responses = await Promise.all(Array.from({ length: 8 }, request));
       expect(queries).toBe(5);
-      expect(
-        await Effect.runPromise(cache.scan(`loot-stats:${organization}:*`)),
-      ).toHaveLength(1);
+      expect(await cachedKeys(`loot-stats:${organization}:*`)).toHaveLength(1);
       expect(
         responses.every(
           (response) =>

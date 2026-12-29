@@ -4,6 +4,13 @@ export const PROFESSION_SHORTNAMES = ["w", "p", "h", "m", "b", "t"] as const;
 
 export type ProfessionShortname = (typeof PROFESSION_SHORTNAMES)[number];
 
+export const PROFESSION_ORDER = ["w", "p", "b", "m", "t", "h"] as const;
+
+export const canonicalProfessions = (professions: string) =>
+  PROFESSION_ORDER.filter((profession) =>
+    professions.includes(profession),
+  ).join("");
+
 const PROFESSION_BY_SHORTNAME = new Map<string, ProfessionEnum>([
   ["b", "BLADE_DANCER"],
   ["h", "HUNTER"],

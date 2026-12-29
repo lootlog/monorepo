@@ -1,3 +1,4 @@
+import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { buildTimerKey } from "#src/timers/timer-key";
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
@@ -101,7 +102,11 @@ it("filters hero timers by NPC level before exposing their public projection", a
       amqp: { publish: unexpected },
     });
 
-    const summary = makeEventHeroSummary(database, redis, timers);
+    const summary = makeEventHeroSummary(
+      database,
+      makeEventReadCache(redis),
+      timers,
+    );
 
     const ranking = makeEventsRanking(
       { getRanking: unexpected, getEditHistories: unexpected },

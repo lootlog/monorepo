@@ -24,17 +24,7 @@ export class NotificationTemplateVariableNode extends TextNode {
   }
 
   static clone(node: NotificationTemplateVariableNode) {
-    const clone = new NotificationTemplateVariableNode(
-      node.__templateKey,
-      node.__key,
-    );
-
-    clone.__format = node.__format;
-    clone.__style = node.__style;
-    clone.__mode = node.__mode;
-    clone.__detail = node.__detail;
-
-    return clone;
+    return new NotificationTemplateVariableNode(node.__templateKey, node.__key);
   }
 
   static importJSON(
@@ -55,16 +45,6 @@ export class NotificationTemplateVariableNode extends TextNode {
     this.applyVariableStyles(element);
 
     return element;
-  }
-
-  updateDOM(prevNode: this, dom: HTMLElement, config: EditorConfig) {
-    const hasUpdated = super.updateDOM(prevNode, dom, config);
-
-    if (prevNode.__templateKey !== this.__templateKey) {
-      this.applyVariableStyles(dom);
-    }
-
-    return hasUpdated;
   }
 
   exportJSON(): SerializedNotificationTemplateVariableNode {

@@ -1,3 +1,4 @@
+import { createChatMessage } from "@/test/chat-fixtures";
 import { describe, expect, it } from "vitest";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { MessageType } from "@/api/chat.api";
@@ -17,27 +18,12 @@ import {
   upsertChatMessage,
 } from "./chat.helpers";
 
-const makeChatMessage = (
-  overrides?: Partial<ChatMessageType>,
-): ChatMessageType => ({
-  id: "message-1",
-  guildId: "guild-1",
-  message: "hello",
-  senderId: "user-1",
-  timestamp: "2026-01-01T10:00:00.000Z",
-  type: MessageType.NORMAL,
-  characterData: {
-    nick: "Hero",
-    id: 1,
-    acc: 1,
-    lvl: 100,
-    prof: "w",
-    icon: "hero.png",
-  },
-
-  canDelete: false,
-  ...overrides,
-});
+const makeChatMessage = (overrides?: Partial<ChatMessageType>) =>
+  createChatMessage({
+    message: "hello",
+    timestamp: "2026-01-01T10:00:00.000Z",
+    ...overrides,
+  });
 
 describe("chat helpers", () => {
   it("merges a reconnect snapshot without duplicating IDs or reordering updates", () => {
@@ -206,35 +192,16 @@ describe("chat helpers", () => {
 
     const original = makeChatMessage();
 
-    const laterDuplicate = makeChatMessage({
-      id: "message-2",
-      timestamp: "2026-01-01T10:00:00.150Z",
-    });
-
-    const laterNpcMessage = makeChatMessage({
-      id: "message-3",
-      type: MessageType.NPC,
+    const laterNpcMessage = {
+      ...npcMessage,
       timestamp: "2026-01-01T10:00:30.000Z",
-      npc: {
-        id: 10,
-        name: "Npc",
-        icon: "npc.png",
-        x: 1,
-        y: 2,
-        hpp: 100,
-        location: "Cave",
-        lvl: 50,
-        prof: "m",
-        type: 1,
-        wt: 100,
-      },
-    });
+    };
 
     expect(
       groupDuplicateChatMessages([
         original,
         notificationMessage,
-        laterDuplicate,
+        duplicate,
         laterNpcMessage,
       ]).map((group) => group.message.id),
     ).toEqual(["message-1", "message-3", "message-4"]);

@@ -146,7 +146,7 @@ export const AppearanceSettings: FC = () => {
       >
         {isPending ? (
           <ul className={SETTINGS_GRID} aria-hidden>
-            <ThemeRowSkeleton action />
+            <ThemeRowSkeleton />
           </ul>
         ) : isError && !userThemes ? (
           <QueryErrorNotice

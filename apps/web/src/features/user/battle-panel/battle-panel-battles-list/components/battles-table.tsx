@@ -211,7 +211,6 @@ export const BattlesTable = ({
             onRetry={onRetry}
             activeFilterChips={activeFilterChips}
             onClearFilters={onClearFilters}
-            paginated={Boolean(pagination)}
           />
         ) : !usesTable ? (
           <BattlesCardList

@@ -242,7 +242,7 @@ const recalculate = (params: {
           })),
         );
 
-      yield* (yield* points).recalculateEventPoints(eventId, 1);
+      yield* (yield* points).recalculateEventPoints(eventId);
 
       const rows = yield* db
         .select({

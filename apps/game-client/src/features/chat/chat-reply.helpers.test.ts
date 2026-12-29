@@ -4,7 +4,6 @@ import { MessageType } from "@/api/chat.api";
 import {
   canReplyToChatMessage,
   resolveChatReplyNames,
-  getChatReplySnippet,
 } from "./chat-reply.helpers";
 
 describe("chat reply helpers", () => {
@@ -14,22 +13,6 @@ describe("chat reply helpers", () => {
       true,
     );
     expect(canReplyToChatMessage({ type: MessageType.NPC })).toBe(false);
-  });
-
-  it("formats and truncates reply snippets", () => {
-    expect(
-      getChatReplySnippet({
-        message: "alert",
-        type: MessageType.NOTIFICATION,
-      }),
-    ).toBe("[P] alert");
-
-    expect(
-      getChatReplySnippet({
-        message: "a".repeat(100),
-        type: MessageType.NORMAL,
-      }),
-    ).toHaveLength(72);
   });
 });
 

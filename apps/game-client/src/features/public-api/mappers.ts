@@ -1,4 +1,3 @@
-import { groupByToMap } from "@/lib/group-by-to-map";
 import type { Npc } from "@/api/npcs.api";
 import type { Timer } from "@/api/timers.api";
 import type { User } from "@/api/users.api";
@@ -169,7 +168,3 @@ export const mapTimers = (
 
   return data.map(mapTimer);
 };
-
-export const groupTimersByGuild = (
-  timers: PublicTimer[],
-): Map<string, PublicTimer[]> => groupByToMap(timers, (timer) => timer.guildId);

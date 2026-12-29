@@ -167,10 +167,9 @@ const getDefaultBindings = (): Record<HotkeyAction, HotkeyBinding> => {
 export const migrateHotkeysState = (persisted: unknown, version = 0) => {
   if (!isObjectRecord(persisted))
     throw new TypeError("Invalid persisted hotkey state");
-  const state = persisted;
 
-  const persistedBindings = isObjectRecord(state.bindings)
-    ? state.bindings
+  const persistedBindings = isObjectRecord(persisted.bindings)
+    ? persisted.bindings
     : {};
 
   const bindings: Record<string, HotkeyBinding> = {};
@@ -213,7 +212,7 @@ export const migrateHotkeysState = (persisted: unknown, version = 0) => {
   // SAFETY: The defaults loop adds every missing HotkeyAction after validating stored bindings.
   const completeBindings = bindings as Record<HotkeyAction, HotkeyBinding>;
 
-  return { ...state, bindings: completeBindings };
+  return { ...persisted, bindings: completeBindings };
 };
 
 const migrateBinding = (binding: unknown): HotkeyBinding | null => {
@@ -221,26 +220,24 @@ const migrateBinding = (binding: unknown): HotkeyBinding | null => {
     return null;
   }
 
-  const candidate = binding;
-
   const modifiers = {
-    shift: candidate.shift === true,
-    ctrl: candidate.ctrl === true,
-    alt: candidate.alt === true,
+    shift: binding.shift === true,
+    ctrl: binding.ctrl === true,
+    alt: binding.alt === true,
   };
 
   if (
-    candidate.type === "mouse" &&
-    (candidate.button === 1 || candidate.button === 3 || candidate.button === 4)
+    binding.type === "mouse" &&
+    (binding.button === 1 || binding.button === 3 || binding.button === 4)
   ) {
-    return { type: "mouse", button: candidate.button, ...modifiers };
+    return { type: "mouse", button: binding.button, ...modifiers };
   }
 
   if (
-    typeof candidate.key === "string" &&
-    (candidate.key.length > 0 || candidate.type === "keyboard")
+    typeof binding.key === "string" &&
+    (binding.key.length > 0 || binding.type === "keyboard")
   ) {
-    return { type: "keyboard", key: candidate.key, ...modifiers };
+    return { type: "keyboard", key: binding.key, ...modifiers };
   }
 
   return null;

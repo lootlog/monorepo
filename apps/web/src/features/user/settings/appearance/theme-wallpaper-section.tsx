@@ -56,7 +56,7 @@ export const ThemeWallpaperSection = () => {
         },
       ],
     },
-    ...CATEGORY_ORDER.flatMap((category) => {
+    ...CATEGORY_ORDER.map((category) => {
       const options = WALLPAPERS.filter(
         (wallpaper) => wallpaper.category === category,
       ).map((wallpaper) => ({
@@ -66,16 +66,10 @@ export const ThemeWallpaperSection = () => {
         color: base.color,
       }));
 
-      return options.length > 0
-        ? [
-            {
-              label: t(
-                `settings.appearance.editor.wallpaper.categories.${category}`,
-              ),
-              options,
-            },
-          ]
-        : [];
+      return {
+        label: t(`settings.appearance.editor.wallpaper.categories.${category}`),
+        options,
+      };
     }),
   ];
 

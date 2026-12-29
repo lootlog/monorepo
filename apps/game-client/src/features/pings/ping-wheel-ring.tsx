@@ -1,15 +1,14 @@
-import { getPingRingAngle } from "./ping-interaction-controller";
+import {
+  getPingRingAngle,
+  PING_WHEEL_INNER_RADIUS_PX,
+  PING_WHEEL_OUTER_RADIUS_PX,
+} from "./ping-interaction-controller";
 import {
   PING_TONES,
   getPingPresentation,
   type PingType,
 } from "./ping-presentation";
-import {
-  PING_WHEEL_INNER,
-  PING_WHEEL_OUTER,
-  pingWheelPointAt,
-  pingWheelWedgePath,
-} from "./ping-wheel-geometry";
+import { pingWheelPointAt, pingWheelWedgePath } from "./ping-wheel-geometry";
 import { PingWheelIcon } from "./ping-wheel-icon";
 
 type PingWheelRingProps = {
@@ -24,7 +23,7 @@ export const PingWheelRing = ({ ring, selectedType }: PingWheelRingProps) =>
     const selected = type === selectedType;
 
     const iconPoint = pingWheelPointAt(
-      (PING_WHEEL_OUTER + PING_WHEEL_INNER) / 2,
+      (PING_WHEEL_OUTER_RADIUS_PX + PING_WHEEL_INNER_RADIUS_PX) / 2,
       getPingRingAngle(index, ring.length),
     );
 

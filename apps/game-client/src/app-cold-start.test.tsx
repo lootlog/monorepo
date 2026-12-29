@@ -1,3 +1,4 @@
+import { MEMBER_SESSION } from "@/test/member-session-fixtures";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -97,25 +98,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
     requests.push(`${request.method} ${path}`);
     await new Promise((resolve) => setTimeout(resolve, 20));
 
-    if (path.endsWith("/get-session"))
-      return Response.json({
-        user: {
-          id: "user",
-          discordId: "discord-1",
-          name: "Tester",
-          email: "member@example.test",
-          emailVerified: true,
-          createdAt: "2026-01-01T00:00:00.000Z",
-          updatedAt: "2026-01-01T00:00:00.000Z",
-        },
-        session: {
-          id: "session",
-          userId: "user",
-          expiresAt: "2099-01-01T00:00:00.000Z",
-          createdAt: "2026-01-01T00:00:00.000Z",
-          updatedAt: "2026-01-01T00:00:00.000Z",
-        },
-      });
+    if (path.endsWith("/get-session")) return Response.json(MEMBER_SESSION);
 
     if (path === "/users/@me/game-client/bootstrap")
       return Response.json({
@@ -280,10 +263,6 @@ it("starts an initialized character with one bootstrap request, without repeatin
       "type" in frame ? [frame.type] : [],
     );
 
-    if (process.env.LOOTLOG_COLD_START_REPORT)
-      process.stdout.write(
-        `${JSON.stringify({ requests, commands, proofRequests: proofRequests.length, webSocketConnections: webSocketFactory.mock.calls.length })}\n`,
-      );
     expect(unexpected).toEqual([]);
     expect(webSocketFactory).toHaveBeenCalledTimes(1);
     expect(proofRequests).toHaveLength(1);

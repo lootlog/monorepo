@@ -8,7 +8,7 @@ import {
   InvalidRequestError,
   PermissionDeniedError,
 } from "@lootlog/protocol/http/errors";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
+import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import type {
   CreateLootRequest,
@@ -107,7 +107,7 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
     uniqueId: string;
   }): Effect.Effect<CreateLootResponse, unknown> {
     return Effect.gen({ self: this }, function* () {
-      const { existingLootId, guilds, characterConfig } = yield* Effect.all(
+      const { existingLootId, guilds, catchingGuildIds } = yield* Effect.all(
         {
           existingLootId: this.repository.findLootIdByUniqueId(
             options.uniqueId,
@@ -115,10 +115,9 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
           guilds: this.repository.findGuildsForPermissions(options.discordId, [
             Capability.LOOTLOG_LOOTS_WRITE,
           ]),
-          characterConfig: this.repository.findCharacterConfig(
+          catchingGuildIds: this.repository.findCatchingGuildIds(
             options.discordId,
-            options.submission.accountId,
-            options.submission.characterId,
+            options.submission,
           ),
         },
         { concurrency: "unbounded" },
@@ -130,7 +129,6 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
 
       const guildById = new Map(guilds.map((guild) => [guild.id, guild]));
       const organizationIds = guilds.map((guild) => guild.id);
-      const catchingGuildIds = characterConfig?.catchingGuildIds ?? [];
 
       const whitelisted = resolveLootAcceptance({
         organizationIds,
@@ -171,7 +169,7 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
         });
       }
 
-      const primaryNpcType = getNpcType(NpcType, npcData.primary);
+      const primaryNpcType = getNpcType(npcData.primary);
 
       const { lootlogConfigs, members } = yield* Effect.all(
         {

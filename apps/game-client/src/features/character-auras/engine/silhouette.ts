@@ -288,13 +288,12 @@ function glowSilhouette(
 export function buildBoxSilhouette(
   width: number,
   height: number,
-  radius = 1,
 ): AuraSilhouette {
   const sil = createCanvas(width + PAD * 2, height + PAD * 2);
   const ctx = context2d(sil, { willReadFrequently: true });
   ctx.fillStyle = "#fff";
   ctx.beginPath();
-  ctx.roundRect(PAD, PAD, width, height, radius);
+  ctx.roundRect(PAD, PAD, width, height, 1);
   ctx.fill();
   const alpha = alphaOf(ctx.getImageData(0, 0, sil.width, sil.height).data);
   const edge: EdgeSite[] = [];
@@ -410,15 +409,12 @@ function ellipseSites(bounds: AuraSilhouette["bounds"]): EdgeSite[] {
 
 const BUILD_BUDGET_MS = 1;
 
+const MAX_FRAMES_PER_IMAGE = 128;
+
 export class SilhouetteCache {
   private byImage = new WeakMap<object, Map<string, AuraSilhouette>>();
   private sheets = new WeakMap<object, SheetAlpha | null>();
   private spent = 0;
-
-  constructor(
-    private readonly perImage = 128,
-    private readonly budget = BUILD_BUDGET_MS,
-  ) {}
 
   beginFrame(): void {
     this.spent = 0;
@@ -445,7 +441,8 @@ export class SilhouetteCache {
 
     const { width, height } = sourceSize(image);
 
-    if (!(width > 0 && height > 0) || this.spent >= this.budget) return null;
+    if (!(width > 0 && height > 0) || this.spent >= BUILD_BUDGET_MS)
+      return null;
     const start = performance.now();
 
     try {
@@ -460,7 +457,7 @@ export class SilhouetteCache {
         ? sheetSilhouette(sheet, sx, sy, sw, sh)
         : glowSilhouette(image, sx, sy, sw, sh);
 
-      if (frames.size >= this.perImage) frames.clear();
+      if (frames.size >= MAX_FRAMES_PER_IMAGE) frames.clear();
       frames.set(key, silhouette);
 
       return silhouette;

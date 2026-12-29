@@ -60,20 +60,15 @@ export const mapItem = (lootItem: LootItemWithSnapshot): LootItemDto => {
 
 export const mapPlayer = (lootPlayer: LootPlayerWithSnapshot) => {
   const snapshot = lootPlayer.playerSnapshot;
-  const accountId = parseNumber(snapshot.accountId);
-  const characterId = parseNumber(snapshot.characterId);
 
   return {
-    id: playerSearchId(
-      characterId ?? snapshot.characterId,
-      accountId ?? snapshot.accountId,
-    ),
+    id: playerSearchId(snapshot.characterId, snapshot.accountId),
     name: snapshot.name,
     lvl: lootPlayer.lvl ?? null,
     prof: snapshot.prof,
     icon: snapshot.icon,
-    characterId,
-    accountId,
+    characterId: snapshot.characterId,
+    accountId: snapshot.accountId,
     hpp: lootPlayer.hpp,
   };
 };

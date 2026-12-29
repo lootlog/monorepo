@@ -55,7 +55,7 @@ const WARRIOR_EMITTERS: readonly EmitterSpec[] = [
 
 function warrior(
   id: CharacterAuraId,
-  stage: Partial<AuraPreset> & Pick<AuraPreset, "description" | "fire">,
+  stage: Partial<AuraPreset> & Pick<AuraPreset, "fire">,
 ): AuraPreset {
   return {
     id,
@@ -87,8 +87,6 @@ export const SHOWCASE_AURAS = {
     tier: "mythic",
     sky: "cosmos",
     herald: true,
-    description:
-      "Gdy jest na mapie, nad całą mapą zapada noc pełna gwiazd, mgławic i meteorów; pod stopami obraca się galaktyka, wokół krążą planety, a co chwilę wszystko zapada się w postać i wybucha supernową.",
     particles: ["#ffffff", "#ffe9b8", "#9fb4ff", "#c77dff", "#ff7ad9"],
     rim: "#b8c4ff",
     haze: "#4a2ab8",
@@ -144,8 +142,6 @@ export const SHOWCASE_AURAS = {
     tier: "mythic",
     sky: "timestop",
     herald: true,
-    description:
-      "Pod stopami tyka tarcza zegara, za plecami obracają się mosiężne zębatki, a za idącą postacią zostają jej echa; co chwilę czas staje: cała mapa traci kolory, wszystko zastyga, a wskazówka biegnie wstecz.",
     particles: ["#ffffff", "#ffe296", "#d6a046", "#5fe0d0", "#9af5ea"],
     rim: "#9af5ea",
     haze: "#1a8a8a",
@@ -205,8 +201,6 @@ export const SHOWCASE_AURAS = {
     tier: "mythic",
     sky: "blizzard",
     herald: true,
-    description:
-      "Gdy jest na mapie, nad całą mapą szaleje zamieć, a z rogów ekranu narasta szron; nad głową lśni lodowa korona, wokół krążą płatki śniegu, a co chwilę spod ziemi wystrzeliwują lodowe kolce i roztrzaskują się.",
     particles: ["#ffffff", "#dff4ff", "#a8dcff", "#6cb6ff"],
     rim: "#dff4ff",
     haze: "#5aa8ff",
@@ -269,8 +263,6 @@ export const SHOWCASE_AURAS = {
     tier: "mythic",
     sky: "wireframe",
     herald: true,
-    description:
-      "Postać stoi zaznaczona jak w edytorze świata, za nią spada kod, a jej sylwetka rozszczepia się na barwy; przez całą mapę prześwituje siatka pól, a co chwilę świat się przeładowuje: pasy mapy uciekają na boki.",
     particles: ["#ffffff", "#b6ffd8", "#3df0a0", "#00e8ff", "#ff28c8"],
     rim: "#7dffc0",
     haze: "#00a070",
@@ -313,26 +305,18 @@ export const SHOWCASE_AURAS = {
     tones: ["#eafff2", "#3df0a0", "#0e6a48"],
   },
   ascendant: warrior("ascendant", {
-    description:
-      "Za postacią płonie lity, kolczasty ogień złotej energii, biały przy ciele i złoty na krawędziach, a ziemia pod stopami pęka; przez cały ekran pędzą od niej strugi powietrza, z całej mapy unoszą się kamyki, a co chwilę moc zbiera się i uwalnia z błyskiem, trzema falami i wstrząsem mapy.",
     fire: { scale: 1, spikes: 23, colors: GOLD_FIRE },
   }),
   ascendant2: warrior("ascendant2", {
-    description:
-      "Drugi stopień: złoty ogień jest wyższy i gęściej najeżony kolcami, a po postaci bez przerwy pełzają błękitne wyładowania.",
     fire: { scale: 1.15, spikes: 31, colors: GOLD_FIRE, bolt: [120, 190, 255] },
     fx: ["power-flame", "lightning"],
   }),
   ascendant3: warrior("ascendant3", {
-    description:
-      "Trzeci stopień: ogień sięga trzech wysokości postaci i szeroko się rozlewa, wyładowania biją gęsto, a z ziemi unosi się dwa razy więcej iskier i kamieni.",
     fire: { scale: 1.5, spikes: 37, colors: GOLD_FIRE, bolt: [120, 190, 255] },
     fx: ["power-flame", "lightning"],
     emitters: [...WARRIOR_EMITTERS, ...WARRIOR_EMITTERS],
   }),
   ascendant4: warrior("ascendant4", {
-    description:
-      "Czwarty stopień: ogień płonie szkarłatem, ciemnoczerwony na krawędziach i rozżarzony przy ciele, a strugi powietrza i fale na mapie są czerwone.",
     fire: {
       scale: 1.3,
       spikes: 27,
@@ -364,8 +348,6 @@ export const SHOWCASE_AURAS = {
       "architect",
       "thunderlord",
     ],
-    description:
-      "Nosi po kolei aury pozostałych administratorów i z każdym wybuchem zmienia się w następną: noc, ogień, czas, mrok, zimę, smoka, kod i burzę. Wokół postaci, na całym ekranie, obraca się pieczęć, w niebo biją słupy światła, krążą komety, a nad całą mapą unoszą się iskry.",
     particles: ["#ffffff", "#fff6c8", "#ffd34a"],
     rim: "#ffffff",
     haze: "#ffd34a",

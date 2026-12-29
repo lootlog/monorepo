@@ -6,13 +6,11 @@ export const MagicCircle = ({
   x,
   y,
   size,
-  isVisible,
   delay,
 }: {
   x: string;
   y: string;
   size: number;
-  isVisible: boolean;
   delay: number;
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -28,16 +26,16 @@ export const MagicCircle = ({
       }}
       initial={{ opacity: 0, scale: 0, rotate: 0 }}
       animate={{
-        opacity: isVisible ? 0.5 : 0,
-        scale: isVisible ? 1 : 0,
-        rotate: isVisible ? 360 : 0,
+        opacity: 0.5,
+        scale: 1,
+        rotate: 360,
       }}
       transition={
         prefersReducedMotion
           ? { duration: 0 }
           : {
-              opacity: { duration: 0.5, delay: isVisible ? delay : 0 },
-              scale: { duration: 0.5, delay: isVisible ? delay : 0 },
+              opacity: { duration: 0.5, delay },
+              scale: { duration: 0.5, delay },
               rotate: { duration: 12, repeat: Infinity, ease: "linear" },
             }
       }
