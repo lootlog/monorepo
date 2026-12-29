@@ -30,7 +30,7 @@ const packagesWithScript = (manifests, scripts) =>
   );
 
 const isolatedWorkspaceTestShards = new Map([
-  ["@lootlog/api", 1],
+  ["@lootlog/api", 2],
   ["@lootlog/game-client", 2],
   ["@lootlog/web", 1],
 ]);

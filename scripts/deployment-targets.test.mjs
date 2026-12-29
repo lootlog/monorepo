@@ -93,6 +93,7 @@ describe("deployment targets", () => {
     const sharedPlan = await createDeploymentPlan({
       mode: "ci",
       affectedPackages: [
+        "@lootlog/api",
         "@lootlog/domain",
         "@lootlog/game-client",
         "@lootlog/wiki",
@@ -100,17 +101,23 @@ describe("deployment targets", () => {
       changedFiles: ["packages/domain/src/index.ts"],
     });
 
-    expect(sharedPlan.workspaceShards.map(({ id }) => id)).toEqual([
-      "game-client",
-      "game-client-test-1-of-2",
-      "game-client-test-2-of-2",
-      "wiki",
-      "other",
-    ]);
+    const ids = sharedPlan.workspaceShards.map(({ id }) => id);
 
-    expect(
-      sharedPlan.workspaceShards.flatMap(({ testShard }) => testShard ?? []),
-    ).toEqual(["1/2", "2/2"]);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const name of ["@lootlog/api", "@lootlog/game-client"]) {
+      const checks = sharedPlan.workspaceShards.filter(({ filters }) =>
+        filters.includes(name),
+      );
+
+      expect(
+        checks.map(({ tasks, testShard }) => ({ tasks, testShard })),
+      ).toEqual([
+        { tasks: ["lint", "typecheck", "doctor", "test:e2e", "build"] },
+        { tasks: ["test"], testShard: "1/2" },
+        { tasks: ["test"], testShard: "2/2" },
+      ]);
+    }
 
     expect(sharedPlan.workspaceShards.at(-2)).toEqual({
       id: "wiki",
@@ -127,18 +134,6 @@ describe("deployment targets", () => {
         "!@lootlog/wiki",
       ],
       tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
-    });
-
-    const apiPlan = await createDeploymentPlan({
-      mode: "ci",
-      affectedPackages: ["@lootlog/api"],
-      changedFiles: ["apps/api/src/main.ts"],
-    });
-
-    expect(apiPlan.workspaceShards.at(-1)).toEqual({
-      id: "api-test",
-      filters: ["@lootlog/api"],
-      tasks: ["test"],
     });
   });
 
