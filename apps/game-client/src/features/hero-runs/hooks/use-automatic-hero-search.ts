@@ -4,7 +4,10 @@ import {
   getHeroSightingKey,
   isSightedHeroTimer,
 } from "@lootlog/domain/hero-sightings";
-import { getHeroRunState, HERO_RUN_REPEAT_MS } from "@lootlog/domain/hero-runs";
+import {
+  getHeroRunState,
+  isRecentHeroRunCompletion,
+} from "@lootlog/domain/hero-runs";
 import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
 import { isSignedOut } from "@/lib/auth-client";
@@ -149,11 +152,7 @@ export function useAutomaticHeroSearch(
     const mapIds = [mapId];
 
     if (mode === "start") {
-      if (
-        state.kind !== "none" &&
-        state.run.endedAt &&
-        now - Date.parse(state.run.endedAt) < HERO_RUN_REPEAT_MS
-      )
+      if (state.kind !== "none" && isRecentHeroRunCompletion(state.run, now))
         return;
 
       const previous = first.current.get(key);

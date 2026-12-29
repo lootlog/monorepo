@@ -7,6 +7,7 @@ import {
   HERO_RUN_LATE_FIND_MS,
   HERO_RUN_REPEAT_MS,
   isHeroRunIdle,
+  isRecentHeroRunCompletion,
 } from "@lootlog/domain/hero-runs";
 import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
 import {
@@ -250,12 +251,6 @@ const closeInactiveMemberships = (transaction: Transaction, run: HeroRun) =>
       ),
     );
 
-const isRecentCompletion = (run: HeroRun, now: Date) =>
-  run.endedAt !== null &&
-  (run.outcome === HeroRunOutcome.EMPTY ||
-    run.outcome === HeroRunOutcome.FOUND) &&
-  now.getTime() - run.endedAt.getTime() < HERO_RUN_REPEAT_MS;
-
 const openRun = Effect.fnUntraced(function* (
   transaction: Transaction,
   scope: HeroRunScope,
@@ -272,7 +267,7 @@ const openRun = Effect.fnUntraced(function* (
   const current = yield* lockLatestRun(transaction, scope);
 
   const recentCompletion =
-    detection && current && isRecentCompletion(current, now);
+    detection && current && isRecentHeroRunCompletion(current, now.getTime());
 
   if (
     current &&
@@ -525,7 +520,8 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
         if (detection) {
           yield* validateRunMaps(run, detection.mapIds);
 
-          if (isRecentCompletion(run, now)) return { runId, left: [] };
+          if (isRecentHeroRunCompletion(run, now.getTime()))
+            return { runId, left: [] };
 
           count = yield* insertVisits(transaction, run, {
             mapIds: detection.mapIds,
