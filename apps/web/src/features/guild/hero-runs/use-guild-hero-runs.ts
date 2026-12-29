@@ -7,6 +7,7 @@ import {
 import { HERO_RUN_HISTORY_LIMIT } from "@lootlog/domain/hero-runs";
 import { combineWorldQueries } from "@/hooks/api/combine-world-queries";
 import { useGuildWorldScope } from "@/hooks/context/use-guild-world-scope";
+import { heroRunEndTime } from "./hero-run-time";
 
 const REQUEST_OPTIONS = { query: { staleTime: 15_000 } };
 
@@ -41,7 +42,11 @@ export const useGuildHeroRunHistory = () => {
         ...state,
         data: data
           ?.flat()
-          .sort((left, right) => right.id - left.id)
+          .sort(
+            (left, right) =>
+              Date.parse(heroRunEndTime(right)) -
+                Date.parse(heroRunEndTime(left)) || right.id - left.id,
+          )
           .slice(0, HERO_RUN_HISTORY_LIMIT),
       };
     },

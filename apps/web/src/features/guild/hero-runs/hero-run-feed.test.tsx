@@ -11,7 +11,9 @@ import {
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  getGetHeroRunHistoryQueryKey,
   getGetHeroSpotVisitsQueryKey,
+  getGetWorldsByGuildIdQueryKey,
   useGetHeroRunHistory,
   useGetHeroRuns,
   type HeroRunResponseDto,
@@ -39,6 +41,7 @@ import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { HeroRunsNow } from "./hero-runs-now";
 import { HeroSpotVisits } from "./hero-spot-visits";
 import { HERO_RUN_FEED } from "./hero-run-feed";
+import { useGuildHeroRunHistory } from "./use-guild-hero-runs";
 
 const run: HeroRunResponseDto = {
   id: 3,
@@ -556,6 +559,45 @@ it("keeps the maps checked by a departed runner accessible after an interruption
   expect(remaining.queryByText("(5, 6)")).toBeNull();
   expect(checked.queryByText("(4, 9)")).toBeNull();
   expect(requests).toEqual(["/maps/world"]);
+});
+
+it("keeps the most recently finished run when combining 50 entries across worlds", async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+
+  onTestFinished(() => client.clear());
+  const path = { guildId: "alias" };
+  const Wrapper = await createOrganizationTestWrapper("/alias");
+  client.setQueryData(getGetWorldsByGuildIdQueryKey(path), [
+    "luvia",
+    "tempest",
+  ]);
+  client.setQueryData(
+    getGetHeroRunHistoryQueryKey(path, { world: "luvia" }),
+    Array.from({ length: 50 }, (_, i) => ({
+      ...finished,
+      id: 54 - i,
+      world: "luvia",
+      endedAt: "2026-12-21T10:04:00.000Z",
+    })),
+  );
+  client.setQueryData(
+    getGetHeroRunHistoryQueryKey(path, { world: "tempest" }),
+    [finished],
+  );
+
+  const { result } = renderHook(useGuildHeroRunHistory, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>
+        <Wrapper>{children}</Wrapper>
+      </QueryClientProvider>
+    ),
+  });
+
+  expect(result.current.data).toHaveLength(50);
+  expect(result.current.data?.[0]?.id).toBe(finished.id);
+  expect(result.current.data?.[1]?.id).toBe(54);
 });
 
 it("removes a resumed search from history and ignores delayed updates after a later interruption", async () => {

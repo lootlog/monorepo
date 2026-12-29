@@ -12,6 +12,7 @@ import { getFinishedHeroRunStatus } from "./hero-run-status-appearance";
 import { HeroRunsEmpty } from "./hero-runs-empty";
 import { HeroRunsQueryState } from "./hero-runs-query-state";
 import { useGuildHeroRunHistory } from "./use-guild-hero-runs";
+import { heroRunEndTime } from "./hero-run-time";
 
 export const HeroRunsHistory = ({
   search,
@@ -54,7 +55,7 @@ export const HeroRunsHistory = ({
                 now={now}
               >
                 <span className="flex flex-col gap-0.5 text-xs text-muted-foreground tabular-nums">
-                  {timestampToDate(run.startedAt)}
+                  {timestampToDate(heroRunEndTime(run))}
                   {run.outcome === "EMPTY" && !run.scored && (
                     <span title={t("heroRuns.unscoredDescription")}>
                       {t("heroRuns.unscored")}

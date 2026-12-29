@@ -16,6 +16,7 @@ import {
   HERO_RUN_STATUS_APPEARANCE,
   type HeroRunStatus,
 } from "./hero-run-status-appearance";
+import { heroRunEndTime } from "./hero-run-time";
 
 type HeroRunRowProps = {
   hero: { name: string; lvl: number };
@@ -86,9 +87,7 @@ export const HeroRunRow = ({
                   <span aria-hidden="true">·</span>
                   <RelativeTime
                     at={
-                      status === "running"
-                        ? run.startedAt
-                        : (run.endedAt ?? run.lastActivityAt)
+                      status === "running" ? run.startedAt : heroRunEndTime(run)
                     }
                     now={now}
                   />
