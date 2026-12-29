@@ -3,6 +3,7 @@ import {
   fireEvent,
   render as renderUi,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
@@ -155,6 +156,126 @@ describe("OnlinePlayersList", () => {
     expect(screen.getByText("Karka-han")).toBeVisible();
     expect(screen.getByText("Scout (80h)")).toBeVisible();
     expect(screen.queryByText("Discord User")).not.toBeInTheDocument();
+  });
+
+  const mountLargeOrganization = async () => {
+    harness.fetchPresence.mockResolvedValue({
+      ...createPresenceSnapshot(
+        Array.from({ length: 528 }, (_, index) =>
+          person(
+            `Gracz ${index}`,
+            index < 264 ? 300 : 100,
+            "w",
+            `${1_000 + index}`,
+          ),
+        ),
+      ),
+      world: "luvia",
+    });
+
+    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
+
+    const [firstRow] = await screen.findAllByRole("listitem");
+
+    const viewport = firstRow?.closest<HTMLElement>(
+      "[data-ll-scroll-area-viewport]",
+    );
+
+    if (!viewport) throw new Error("Expected the online players viewport");
+
+    return {
+      readPosition: (row: HTMLElement) =>
+        Number.parseInt(row.style.top, 10) - viewport.scrollTop,
+      scrollTo: (top: number) => {
+        viewport.scrollTop = top;
+        fireEvent.scroll(viewport);
+      },
+    };
+  };
+
+  it("mounts only the rows around the viewport and reaches the last player by scrolling", async () => {
+    const { scrollTo } = await mountLargeOrganization();
+
+    expect(screen.getAllByRole("listitem").length).toBeLessThanOrEqual(20);
+    scrollTo(528 * 36 - 320);
+    expect(screen.getAllByRole("listitem").length).toBeLessThanOrEqual(20);
+    expect(screen.getAllByRole("listitem").at(-1)).toHaveAttribute(
+      "aria-posinset",
+      "528",
+    );
+    expect(screen.getAllByRole("listitem").at(-1)).toHaveAttribute(
+      "aria-setsize",
+      "528",
+    );
+  });
+
+  it("keeps the rows being read in place while players above them come and go", async () => {
+    const { readPosition, scrollTo } = await mountLargeOrganization();
+    scrollTo(300 * 36 + 10);
+    const reading = screen.getAllByRole("listitem")[6];
+    const name = reading?.textContent;
+
+    if (!reading) throw new Error("Expected a row inside the viewport");
+    const position = readPosition(reading);
+    const arrival = person("Nowy", 400, "w", "9000", "discord-2");
+
+    await harness.receive({
+      v: 1,
+      type: "presence.delta",
+      data: {
+        organizationId: "guild-1",
+        revision: 2,
+        changes: [{ action: "upsert", presence: arrival }],
+      },
+    });
+    await waitFor(() => expect(reading).toHaveAttribute("aria-setsize", "529"));
+    expect(reading).toHaveTextContent(name ?? "");
+    expect(readPosition(reading)).toBe(position);
+
+    await harness.receive({
+      v: 1,
+      type: "presence.delta",
+      data: {
+        organizationId: "guild-1",
+        revision: 3,
+        changes: [
+          {
+            action: "upsert",
+            presence: { ...arrival, status: "offline" },
+          },
+        ],
+      },
+    });
+    await waitFor(() => expect(reading).toHaveAttribute("aria-setsize", "528"));
+    expect(readPosition(reading)).toBe(position);
+  });
+
+  it("keeps the focused player and an open context menu while the list scrolls away", async () => {
+    const user = userEvent.setup();
+    const { scrollTo } = await mountLargeOrganization();
+    const rows = screen.getAllByRole("listitem").slice(0, 2);
+
+    const [focused, next] = rows.map((row) =>
+      row.querySelector<HTMLElement>("[tabindex]"),
+    );
+
+    if (!focused || !next) throw new Error("Expected focusable rows");
+
+    act(() => focused.focus());
+    scrollTo(300 * 36);
+    expect(focused).toHaveFocus();
+    await user.tab();
+    await user.tab();
+    expect(next).toHaveFocus();
+
+    scrollTo(0);
+    await user.pointer({
+      keys: "[MouseRight]",
+      target: screen.getByText(/^Gracz 10 /),
+    });
+    expect(await screen.findByRole("menu")).toBeVisible();
+    scrollTo(300 * 36);
+    expect(screen.getByRole("menu")).toBeVisible();
   });
 
   it("shows a delayed spinner instead of an empty state while presence loads", async () => {
