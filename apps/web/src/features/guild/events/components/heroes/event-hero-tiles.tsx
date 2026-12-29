@@ -7,12 +7,15 @@ import {
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_HOVER_CLASS,
   LIST_TILE_RULE_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { EventHeroNpc } from "@/lib/api/event-types";
 import { HeroAvatar } from "../shared/hero-avatar";
 import { EventHeroActionsMenu } from "./event-hero-actions-menu";
 import { getHeroMaps } from "../../utils/hero-map-coverage";
 import type { EventHeroTableRow } from "./event-heroes-table-columns";
+import { formatPoints } from "../../utils/format-points";
 import { HeroTimerDisplay } from "./hero-timer-display";
 
 type EventHeroTilesProps = {
@@ -47,18 +50,13 @@ export const EventHeroTiles = ({
           ? formatLevel(hero.npcLvl, stats?.npcProf)
           : null;
 
-        const details = [
+        const maps =
           coverage?.known && mapCount > 0
             ? t("events.heroes.coverage", {
                 covered: coverage.covered,
                 count: mapCount,
               })
-            : t("events.maps.mapCount", { count: mapCount }),
-          t("events.heroes.killCount", { count: stats?.killCount ?? 0 }),
-          showStandings && score?.place !== undefined
-            ? t("events.score.place", { place: score.place })
-            : null,
-        ].filter(Boolean);
+            : t("events.maps.mapCount", { count: mapCount });
 
         return (
           <li
@@ -73,34 +71,57 @@ export const EventHeroTiles = ({
             <Link
               to="/$guildId/events/$eventId/heroes/$heroId"
               params={{ guildId, eventId, heroId: hero.id }}
-              className={getListTileLinkClassName(true)}
+              className={getListTileLinkClassName(canManage)}
             >
-              <HeroAvatar hero={hero} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
+              <HeroAvatar passive hero={hero} />
+              <span className="grid min-w-0 flex-1 items-center gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <span
+                  className={cn(WORKSPACE_LIST_TITLE_CLASS, "text-balance")}
+                >
                   {hero.npcName}
                   {npcLevel && (
-                    <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                    <span className="ml-1.5 inline-block text-xs font-normal whitespace-nowrap text-muted-foreground">
                       {npcLevel}
                     </span>
                   )}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground tabular-nums">
-                  {details.join(" · ")}
+                <span
+                  className={cn(
+                    WORKSPACE_LIST_META_CLASS,
+                    "tabular-nums sm:col-start-1",
+                  )}
+                >
+                  {maps} ·{" "}
+                  {t("events.heroes.killCount", {
+                    count: stats?.killCount ?? 0,
+                  })}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:flex-col sm:items-end">
+                  <HeroTimerDisplay timer={timer} t={t} />
+                  {showStandings && score?.place !== undefined && (
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      <span className="sr-only">
+                        {t("events.heroes.columns.mine")}{" "}
+                      </span>
+                      {t("events.score.place", { place: score.place })} ·{" "}
+                      {t("events.score.pointsValue", {
+                        points: formatPoints(score.points),
+                      })}
+                    </span>
+                  )}
                 </span>
               </span>
             </Link>
-            <div className={LIST_TILE_ACTIONS_CLASS}>
-              <HeroTimerDisplay timer={timer} t={t} />
-              {canManage && (
+            {canManage && (
+              <div className={LIST_TILE_ACTIONS_CLASS}>
                 <EventHeroActionsMenu
                   hero={hero}
                   onEditHero={onEditHero}
                   onManageMaps={onManageMaps}
                   onRequestDeleteHero={onRequestDeleteHero}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </li>
         );
       })}

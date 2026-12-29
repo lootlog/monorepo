@@ -23,7 +23,7 @@ on paths that run for every connected Game client.
 - **`getPingScopes`** (`apps/gateway/src/realtime/ping-routing.ts`): loot split choices reuse ping scopes, because a new topic would appear in `session.joined` for older clients that cannot decode it.
 - **`CharacterAurasChangedSchema`** (`packages/schema/src/character-aura.ts`): aura ids are plain strings, so a client skips an unknown aura instead of rejecting the frame.
 - **`PresenceSnapshot`** (`packages/protocol/src/realtime/protocol.ts`): presence unions list `PresenceWithLocation` before `BasicPresence`, so decoding does not strip location.
-- **`RealtimeLogicalTopic`** (`packages/protocol/src/realtime/protocol.ts`): world global chat has its own `global.chat.world` topic, because a scope without a world matches every world.
+- **`CommandHandler`** (`apps/gateway/src/realtime/command-handler.ts`) rejects retired global chat subscriptions without closing v1 sockets. This keeps Organization traffic working for older Game clients.
 - **`OrganizationEventPayloads`** (`packages/protocol/src/realtime/protocol.ts`, `packages/protocol/src/realtime/organization-events.ts`): the gateway forwards Organization payloads as `Schema.Unknown` without reading them; receivers trust them as the API's own, and payloads also served over HTTP mirror that response.
 - **`PingCommand`** (`packages/protocol/src/realtime/protocol.ts`): `connection.ping` is answered without I/O, so its round trip measures only the connection.
 - **`getScopeKey`** (`apps/gateway/src/realtime/realtime-audiences.ts`): the scope key format travels in federated messages, so it stays stable across releases.
@@ -49,7 +49,6 @@ on paths that run for every connected Game client.
 - **`diffAccessPolicies`** (`packages/protocol/src/realtime/access-policy.ts`): clients diff their local snapshot, also after reconnect, instead of applying an event's delta, which may refer to a newer baseline.
 - **`joinSession`** (`apps/gateway/src/realtime/session-join.ts`): a join without Organization access still sends an empty `permissions.updated`, because a new connection has no baseline while the client may hold cached data.
 - **`publishesPresenceTo`** (`apps/gateway/src/realtime/subscription-policy.ts`) and **`publishPresence`** (`apps/gateway/src/realtime/session-routes.ts`): a game session reads presence only where it publishes its own, so nobody watches an Organization incognito; a failed presence write opens none of the requested Organizations, and partial records expire.
-- **`canSubscribe`** (`apps/gateway/src/realtime/subscription-policy.ts`): any Member may read shared global chat, while a world channel must name its world and is followed one world at a time.
 - **`isPingEvent`** (`apps/gateway/src/realtime/realtime-delivery-policy.ts`) and **`prepareApiKeyEventVisibility`** (`apps/gateway/src/realtime/api-key-event-visibility.ts`): events without an Organization in their payload (pings, loot split choices, `loot-split.auto-accepted`) reach sockets only through authorized routing scopes, while API key visibility checks the payload's Organization even for direct user delivery.
 - **`npc-event-visibility.ts`** (`apps/gateway/src/realtime/npc-event-visibility.ts`): an envelope for another Organization yields null, `canReadFeatureEvent` uses the shared `@lootlog/domain` rule behind REST `canReadChatNpcSource` and denies undecodable envelopes, and a ready-room removal (`isReadyRoomRemoval`) reaches former members too.
 - **`canReadSourceEvent`** (`apps/gateway/src/realtime/source-event-visibility.ts`): kill aggregates bypass source visibility for ADMIN and OWNER; loot only for owners.
@@ -77,7 +76,7 @@ on paths that run for every connected Game client.
 
 ### RabbitMQ delivery semantics
 
-- **`makeEventEmitter`** (`apps/api/src/events/event-emitter.ts`): change events are refresh hints, so a failed publication is logged and never fails the caller; aura changes (`announce` in `apps/api/src/character-auras/character-auras.data-layer.ts`) and global chat (`apps/api/src/global-chat/global-chat.data-layer.ts`) publish after commit on the same terms.
+- **`makeEventEmitter`** (`apps/api/src/events/event-emitter.ts`): change events are refresh hints, so a failed publication is logged and never fails the caller; aura changes (`announce` in `apps/api/src/character-auras/character-auras.data-layer.ts`) publish after commit on the same terms.
 - **`event-hero-kill-recording.ts`** (`apps/api/src/events/kills/event-hero-kill-recording.ts`): hero kill events on separate routing keys carry no ordering guarantee; only the read cache invalidation must precede them.
 - **`makeGuildSightingWriter`** (`apps/api/src/hero-sightings/hero-sightings.data-layer.ts`): publishes the current sighting even when unchanged, so a retried request still reaches every client.
 - **`gateway-queues.ts`** (`apps/gateway/src/rabbit/gateway-queues.ts`): notification-going and kill-stats queues nack without retry or DLQ because the next event heals them; member-access rebalances use `MEMBER_ACCESS_PREFETCH` 8 without ordering because they are idempotent; `deadLetterIdentifiers` logs identifiers only and decodes each field independently.
@@ -93,7 +92,7 @@ on paths that run for every connected Game client.
 - **`relayWithRateLimit`** (`apps/gateway/src/realtime/ping-routing.ts`): relay failures answer "temporarily unavailable" without closing the socket, and the path avoids generators.
 - **`air-tag-service.ts`** (`apps/gateway/src/realtime/air-tag-service.ts`): metric attributes are derived at module load and log annotations only when a log is written.
 - **`PresenceExpiry`** (`apps/gateway/src/realtime/presence-expiry.ts`): the due index scores entries at `lastSeen + PRESENCE_EXPIRY_MS`, so an idle sweep reads no payloads.
-- **`gateway-metrics.ts`** (`apps/gateway/src/realtime/gateway-metrics.ts`): every replica reads cluster chat totals and notifies only its own subscribers.
+- **Gateway metrics** (`apps/gateway/src/realtime/gateway-metrics.ts`) retain empty listener and world maps in Redis v2 snapshots because older replicas iterate both fields during a rolling deployment.
 
 ### Drain, readiness and liveness
 

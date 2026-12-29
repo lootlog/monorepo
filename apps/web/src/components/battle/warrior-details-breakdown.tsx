@@ -107,7 +107,7 @@ export const WarriorDetailsBreakdown: FC<WarriorDetailsBreakdownProps> = ({
       <h4 className="font-semibold mb-3 text-sm">
         {t("battleUi.breakdowns.details.title", { name: warrior.name })}
       </h4>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 @lg:grid-cols-2 @4xl:grid-cols-3 gap-4">
         {sections.map((section, sectionIndex) => (
           <div key={sectionIndex}>
             <h5 className="font-medium text-xs mb-2 text-muted-foreground">

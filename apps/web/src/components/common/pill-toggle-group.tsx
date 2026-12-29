@@ -10,6 +10,7 @@ type PillOption<T extends string> = {
 };
 
 type PillToggleGroupProps<T extends string> = {
+  disabled?: boolean;
   label: string;
   options: readonly PillOption<T>[];
   value: T;
@@ -17,12 +18,14 @@ type PillToggleGroupProps<T extends string> = {
 };
 
 export const PillToggleGroup = <T extends string>({
+  disabled,
   label,
   options,
   value,
   onValueChange,
 }: PillToggleGroupProps<T>) => (
   <ToggleGroup
+    disabled={disabled}
     variant="outline"
     size="sm"
     spacing={1.5}

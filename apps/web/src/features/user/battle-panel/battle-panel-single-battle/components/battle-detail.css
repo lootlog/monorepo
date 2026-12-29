@@ -1,0 +1,25 @@
+[data-slot="battle-detail"] {
+  --battle-friendly: var(--signal-ready);
+  --battle-enemy: var(--destructive);
+  --color-green-500: var(--battle-friendly);
+  --color-red-500: var(--battle-enemy);
+
+  [data-battle-turn] {
+    --color-green-500: color-mix(
+      in srgb,
+      var(--battle-friendly) 24%,
+      transparent
+    );
+    --color-red-500: color-mix(in srgb, var(--battle-enemy) 24%, transparent);
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
+
+    > span {
+      padding-top: 0.5rem;
+    }
+    > div {
+      --color-green-500: var(--battle-friendly);
+      --color-red-500: var(--battle-enemy);
+      padding-block: 0.375rem;
+    }
+  }
+}

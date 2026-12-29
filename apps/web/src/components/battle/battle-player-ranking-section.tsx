@@ -49,7 +49,7 @@ export const BattlePlayerRankingSection: FC<
         </TabsList>
         <TabsContent value={metric}>
           <ol
-            className={cn("flex flex-col gap-1.5 py-4", LIST_TILE_INSET_CLASS)}
+            className={cn("flex flex-col gap-2.5 py-3", LIST_TILE_INSET_CLASS)}
           >
             {ranking.map((entry, index) => (
               <BattlePlayerRankingRow

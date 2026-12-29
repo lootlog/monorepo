@@ -28,8 +28,6 @@ export const RabbitRoutingKey = {
   EVENT_RESPAWN_WINDOW_CLOSED: "event.respawn-window.closed",
   EVENT_RESPAWN_WINDOW_OPENED: "event.respawn-window.opened",
   CHARACTER_AURAS_CHANGED: "character-auras.changed",
-  GLOBAL_CHAT_CHANNEL_UPDATE: "global-chat.channel.update",
-  GLOBAL_CHAT_SEND_MESSAGE: "global-chat.send.message",
   GUILDS_CLEAR_MESSAGES: "guilds.clear.messages",
   GUILDS_CREATE: "guilds.create",
   GUILDS_CREATE_ROLE: "guilds.create.role",

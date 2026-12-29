@@ -5,7 +5,10 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
 
 const badgeSkeleton = (
-  <Skeleton render={<span />} className="block h-5.5 w-24 rounded-full" />
+  <Skeleton
+    render={<span />}
+    className="block h-5 w-24 rounded-(--badge-radius)"
+  />
 );
 
 const DISCORD_PERMISSIONS = [
@@ -16,7 +19,7 @@ const DISCORD_PERMISSIONS = [
   "ReadMessageHistory",
 ];
 
-const valueSkeleton = <SkeletonLine className="h-3.5 w-40" />;
+const valueSkeleton = <SkeletonLine className="h-3.5 w-40 max-w-full" />;
 
 export const InfoSettingsSkeletonSections = () => {
   const { t } = useTranslation();
@@ -26,49 +29,33 @@ export const InfoSettingsSkeletonSections = () => {
       <BandSection
         id="guild-info-sync-skeleton"
         title={t("settings.guildInfo.syncStatus")}
-        trailing=<Skeleton className="h-8 w-37.5 rounded-lg" />
+        trailing=<Skeleton className="h-8 w-8 min-[23rem]:w-37.5 rounded-lg" />
       >
-        <dl className="divide-y divide-border/60">
+        <dl className="-my-2.5 divide-y divide-border/60 tabular-nums">
           <DetailField label={t("settings.guildInfo.fields.status")}>
             {badgeSkeleton}
           </DetailField>
           <DetailField label={t("settings.guildInfo.fields.channels")}>
             {valueSkeleton}
           </DetailField>
-          <DetailField label={t("settings.guildInfo.fields.permissions")}>
-            {badgeSkeleton}
-          </DetailField>
         </dl>
       </BandSection>
       <BandSection
         id="guild-info-permissions-skeleton"
         title={t("settings.guildInfo.permissionSection.title")}
-        description={t("settings.guildInfo.permissionSection.description")}
+        trailing={badgeSkeleton}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-x-4 gap-y-3 min-[23rem]:grid-cols-2 sm:grid-cols-3">
           {DISCORD_PERMISSIONS.map((permission) => (
-            <Skeleton
-              key={permission}
-              className="inline-flex h-5.5 items-center rounded-full border border-transparent px-2.5 text-xs font-semibold"
-            >
-              <span className="invisible">
-                {t(`settings.guildInfo.discordPermissions.${permission}`)}
-              </span>
-            </Skeleton>
+            <Skeleton key={permission} className="h-4 w-40 max-w-full" />
           ))}
         </div>
-        <span className="text-sm">
-          <SkeletonLine className="h-3.5 w-96 max-w-full" />
-          <span className="sm:hidden">
-            <SkeletonLine className="h-3.5 w-40" />
-          </span>
-        </span>
       </BandSection>
       <BandSection
         id="guild-info-activity-skeleton"
         title={t("settings.guildInfo.activity.title")}
       >
-        <dl className="divide-y divide-border/60">
+        <dl className="-my-2.5 divide-y divide-border/60 tabular-nums">
           <DetailField label={t("settings.guildInfo.fields.lastAttempt")}>
             {valueSkeleton}
           </DetailField>

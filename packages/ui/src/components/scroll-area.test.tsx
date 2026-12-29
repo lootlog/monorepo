@@ -17,25 +17,6 @@ beforeEach(() => {
 });
 
 describe("ScrollArea", () => {
-  it("renders both scrollbars by default", async () => {
-    const { container } = render(<ScrollArea>Content</ScrollArea>);
-
-    await waitFor(() =>
-      expect(
-        container.querySelector(
-          '[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]',
-        ),
-      ).not.toBeNull(),
-    );
-    await waitFor(() =>
-      expect(
-        container.querySelector(
-          '[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]',
-        ),
-      ).not.toBeNull(),
-    );
-  });
-
   it("omits the horizontal scrollbar in vertical mode", async () => {
     const { container } = render(
       <ScrollArea orientation="vertical">Content</ScrollArea>,

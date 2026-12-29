@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <radialGradient id="light" cx=".35" cy=".35" r=".7">
+      <stop stop-color="#ffe4cf"/>
+      <stop offset=".78" stop-color="#eebdcc"/>
+      <stop offset="1" stop-color="#cba3bf"/>
+    </radialGradient>
+    <clipPath id="disc"><circle cx="50" cy="50" r="48"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="50" cy="50" r="48" fill="url(#light)"/>
+    <g fill="#81678e" opacity=".35">
+      <path d="M2 32 18 9 44 2 38 11 23 16 32 21 28 31 16 34 14 48 6 54ZM34 27 48 21 58 26 61 39 52 42 46 37 39 40 30 35ZM60 15 77 19 75 29 89 32 97 55 74 50 71 42 63 43 67 34 57 29Z"/>
+      <path d="M21 43 31 39 38 49 34 56 48 66 40 70 34 66 32 77 25 74 22 63 12 61ZM78 63 86 55 98 62 81 83 75 78 69 84 60 79 65 69Z"/>
+      <circle cx="49" cy="52" r="5"/><circle cx="65" cy="55" r="3"/><circle cx="50" cy="86" r="4"/>
+    </g>
+    <path d="M0 65Q27 60 46 69T100 64V100H0Z" fill="#70558c" opacity=".22"/>
+  </g>
+</svg>

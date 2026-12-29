@@ -53,6 +53,9 @@ describe("deployment targets", () => {
       "@lootlog/api",
       "@lootlog/database",
     ]);
+    expect(
+      sourcePlan.integrationShards.flatMap(({ filters }) => filters).sort(),
+    ).toEqual(sourcePlan.integrationPackages);
 
     const manifestPlan = await createDeploymentPlan({
       mode: "ci",
@@ -84,37 +87,45 @@ describe("deployment targets", () => {
         filters: ["@lootlog/web"],
         tasks: ["lint", "typecheck", "doctor", "test:e2e", "build"],
       },
-      {
-        id: "web-test-1-of-2",
-        filters: ["@lootlog/web"],
-        tasks: ["test"],
-        testShard: "1/2",
-      },
-      {
-        id: "web-test-2-of-2",
-        filters: ["@lootlog/web"],
-        tasks: ["test"],
-        testShard: "2/2",
-      },
+      { id: "web-test", filters: ["@lootlog/web"], tasks: ["test"] },
     ]);
 
     const sharedPlan = await createDeploymentPlan({
       mode: "ci",
-      affectedPackages: ["@lootlog/domain", "@lootlog/game-client"],
+      affectedPackages: [
+        "@lootlog/domain",
+        "@lootlog/game-client",
+        "@lootlog/wiki",
+      ],
       changedFiles: ["packages/domain/src/index.ts"],
     });
 
     expect(sharedPlan.workspaceShards.map(({ id }) => id)).toEqual([
       "game-client",
-      "game-client-test-1-of-3",
-      "game-client-test-2-of-3",
-      "game-client-test-3-of-3",
+      "game-client-test-1-of-2",
+      "game-client-test-2-of-2",
+      "wiki",
       "other",
     ]);
 
+    expect(
+      sharedPlan.workspaceShards.flatMap(({ testShard }) => testShard ?? []),
+    ).toEqual(["1/2", "2/2"]);
+
+    expect(sharedPlan.workspaceShards.at(-2)).toEqual({
+      id: "wiki",
+      filters: ["@lootlog/wiki"],
+      tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
+    });
+
     expect(sharedPlan.workspaceShards.at(-1)).toEqual({
       id: "other",
-      filters: ["!@lootlog/api", "!@lootlog/game-client", "!@lootlog/web"],
+      filters: [
+        "!@lootlog/api",
+        "!@lootlog/game-client",
+        "!@lootlog/web",
+        "!@lootlog/wiki",
+      ],
       tasks: ["lint", "typecheck", "doctor", "test:e2e", "build", "test"],
     });
 

@@ -22,6 +22,7 @@
     "version": "Wersja {{version}}"
   },
   "editor": {
+    "content": "Treść dokumentu",
     "titlePlaceholder": "Tytuł dokumentu",
     "readOnly": "Tylko odczyt",
     "history": "Historia",
@@ -84,6 +85,7 @@
     "versions": "Wersje",
     "empty": "Brak historii zapisów.",
     "loadError": "Nie udało się wczytać historii.",
+    "snapshotLoadError": "Nie udało się wczytać tej wersji dokumentu.",
     "preview": "Podgląd wersji {{version}}",
     "version": "Wersja {{version}}",
     "editedBy": "{{action}}: <member/>",

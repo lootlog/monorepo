@@ -18,6 +18,7 @@ export interface LevelRangeInputsProps {
   onMinLevelChange: (value: number | undefined) => void;
   onMaxLevelChange: (value: number | undefined) => void;
   debounceMs?: number;
+  variant?: "default" | "filled";
   size?: "default" | "lg";
   className?: string;
 }
@@ -39,7 +40,10 @@ const useDebouncedCommit = <T,>(
   }, [draft, delayMs]);
 
   return {
-    schedule: (value: T) => setDraft({ value }),
+    schedule: (value: T) => {
+      if (delayMs === 0) onCommit(value);
+      else setDraft({ value });
+    },
     flush: () => {
       if (!draft) return;
       setDraft(null);
@@ -63,6 +67,7 @@ export function LevelRangeInputs({
   onMinLevelChange,
   onMaxLevelChange,
   debounceMs = 500,
+  variant = "default",
   size = "lg",
   className,
 }: LevelRangeInputsProps) {
@@ -108,13 +113,21 @@ export function LevelRangeInputs({
     commitMaxLevel.schedule(level);
   };
 
-  const inputClassName = "min-w-0 flex-1";
+  const inputClassName = cn(
+    "min-w-0 flex-1",
+    variant === "filled" &&
+      "border-0 border-transparent bg-foreground/[0.07] hover:bg-foreground/10 focus-visible:bg-background",
+  );
 
   return (
     <div
       role="group"
       aria-label={labels.group}
-      className={cn("flex w-full min-w-0 items-center gap-2", className)}
+      className={cn(
+        "flex w-full min-w-0 items-center gap-2",
+
+        className,
+      )}
     >
       <Input
         type="number"

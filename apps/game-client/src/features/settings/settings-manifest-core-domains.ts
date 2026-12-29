@@ -1,8 +1,6 @@
-import {
-  getGetOwnAuraQueryKey,
-  type OwnCharacterAuraResponseDto,
-} from "@lootlog/client/main";
+import type { OwnCharacterAuraResponseDto } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
+import { queryKeys } from "@/lib/query-keys";
 import type { SettingsDomainManifestItem } from "./settings-manifest-types";
 
 export const CORE_SETTINGS_DOMAINS = [
@@ -176,10 +174,12 @@ export const CORE_SETTINGS_DOMAINS = [
         labelKey: "settings.subsections.characterAura",
         visible: () => {
           const own = queryClient.getQueryData<OwnCharacterAuraResponseDto>(
-            getGetOwnAuraQueryKey(),
+            queryKeys.ownAura(),
           );
 
-          return Boolean(own?.canChange || own?.auras.length);
+          return Boolean(
+            own?.canChange || own?.personalAuraIds.length || own?.auras.length,
+          );
         },
         controls: [
           {

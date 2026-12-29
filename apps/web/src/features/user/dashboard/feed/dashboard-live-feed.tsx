@@ -1,3 +1,4 @@
+import { ThemeScenery } from "@/themes/theme-scenery";
 import { LiveFeedEmptyState } from "./live-feed-empty-state";
 import { LiveFeedHeaderActions } from "./live-feed-header-actions";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
@@ -155,8 +156,15 @@ export function DashboardLiveFeed() {
           isRetrying={state.isFetching}
         />
       )}
-      <div aria-busy={state.isFetching} className="@container">
+      <div
+        data-slot="dashboard-feed"
+        aria-busy={state.isFetching}
+        className="@container"
+      >
         <div ref={top} className="h-px shrink-0" aria-hidden />
+        {state.items && !state.isError && (
+          <ThemeScenery slot={groups.length ? "feed" : "pond"} />
+        )}
         {state.items === undefined ? (
           !state.isError && <LiveFeedSkeleton />
         ) : (

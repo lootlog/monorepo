@@ -1,3 +1,4 @@
+import { internalServerErrorBody } from "@lootlog/instrumentation";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect, Layer, Struct } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
@@ -104,6 +105,7 @@ export const makeGatewayHttpBoundary = (
   HttpRouter.toWebHandler(
     HttpApiBuilder.layer(GatewayApi).pipe(
       Layer.provide(makeGatewayHandlers(dependencies)),
+      Layer.provide(internalServerErrorBody),
       Layer.provide(HttpServer.layerServices),
     ),
     { disableLogger: true },

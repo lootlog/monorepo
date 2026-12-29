@@ -231,9 +231,6 @@ it("starts an initialized character with one bootstrap request, without repeatin
             revision: 1,
             presences: [],
           };
-        case "subscription.subscribe":
-        case "subscription.unsubscribe":
-          return { scope: frame.data };
         default:
           return undefined;
       }

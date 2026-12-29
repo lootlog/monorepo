@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="paper"><stop stop-color="#fff499"/><stop offset=".3" stop-color="#ff9d47"/><stop offset="1" stop-color="#ff5000" stop-opacity="0"/></radialGradient>
+    <g id="lantern"><circle r="11" fill="url(#paper)"/><path fill="#ffb356" d="M-4-5Q0-7 4-5L2 4H-2Z"/><path fill="#ffec96" d="M-2 4V0L0-2 2 0V4Z"/></g>
+  </defs>
+  <use href="#lantern" transform="translate(151 57) rotate(-8)"/>
+  <use href="#lantern" transform="translate(188 42) scale(.58)"/>
+</svg>

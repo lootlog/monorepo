@@ -44,7 +44,7 @@ export const GuildDocsListPage = () => {
     requestTrash,
   } = useGuildDocsList();
 
-  const documentCount = (
+  const documentCount = limit && (
     <span
       title={t("docs.list.limit", { max: limit.max, used: limit.used })}
       className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium tabular-nums text-muted-foreground"
@@ -66,7 +66,7 @@ export const GuildDocsListPage = () => {
       onClick={() => setTrashOpen(true)}
     >
       <Archive className="size-4" aria-hidden="true" />
-      {limit.trashed > 0
+      {limit && limit.trashed > 0
         ? t("docs.trash.openWithCount", {
             count: limit.trashed,
           })
@@ -74,7 +74,7 @@ export const GuildDocsListPage = () => {
     </Button>
   );
 
-  const createAction = canWrite && (
+  const createAction = canWrite && limit && (
     <CreateButton
       toolbar
       disabled={!limit.canCreate}
@@ -119,6 +119,7 @@ export const GuildDocsListPage = () => {
           <EmptyState
             fill
             icon={FileText}
+            scene="documents"
             title={t("docs.list.emptyTitle")}
             description={t("docs.list.emptyDescription")}
             action={
@@ -138,6 +139,7 @@ export const GuildDocsListPage = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("docs.list.emptySearchTitle")}
             description={t("docs.list.emptySearchDescription")}

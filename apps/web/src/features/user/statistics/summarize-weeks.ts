@@ -1,7 +1,7 @@
 import { sum } from "es-toolkit";
 import { calendarOffset } from "@/components/common/activity-heatmap/activity-calendar";
 
-type KillDay = { date: string; kills: number | null };
+type KillDay = { date: string; kills: number | null; partial?: boolean };
 
 export function summarizeWeeks(daily: readonly KillDay[]) {
   const today = daily[daily.length - 1];
@@ -19,16 +19,20 @@ export function summarizeWeeks(daily: readonly KillDay[]) {
     previous: daily[mondayIndex - 7 + offset]?.kills ?? null,
   }));
 
-  const toDate = days.slice(0, weekday + 1);
+  const total = (start: number) => {
+    if (weekday === 0 || start < 0) return null;
 
-  const total = (kills: (number | null)[]) =>
-    kills.some((value) => value === null)
-      ? null
-      : sum(kills.map((value) => value ?? 0));
+    const completed = daily.slice(start, start + weekday);
+
+    if (completed.some((day) => day.partial || day.kills === null)) return null;
+
+    return sum(completed.map((day) => day.kills ?? 0));
+  };
 
   return {
     days,
-    currentKills: total(toDate.map((day) => day.current)),
-    previousKills: total(toDate.map((day) => day.previous)),
+    isMonday: weekday === 0,
+    currentKills: total(mondayIndex),
+    previousKills: total(mondayIndex - 7),
   };
 }

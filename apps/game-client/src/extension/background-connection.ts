@@ -153,15 +153,6 @@ function executeGameCommand(realtime: RealtimeClient, command: unknown) {
     case "npc-presence.report":
     case "npc-presence.fetch":
       return realtime.request(frame.type, frame.data);
-    case "subscription.subscribe":
-    case "subscription.unsubscribe":
-      if (
-        frame.data.topic !== "global.chat" &&
-        frame.data.topic !== "global.chat.world"
-      )
-        throw new Error("Unsupported game command");
-
-      return realtime.request(frame.type, frame.data);
     default:
       throw new Error("Unsupported game command");
   }

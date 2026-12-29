@@ -1,0 +1,16 @@
+.garden-sample {
+  .garden-pond .garden-art {
+    width: max(100cqw, 80cqh);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    aspect-ratio: 4/5;
+    --landscape: url("../../../../themes/sakura/bridge.webp");
+    background-image: var(--landscape);
+  }
+  .garden-pond[data-view="immersive"] .garden-art {
+    width: max(100cqw, 177.778cqh);
+    aspect-ratio: 16/9;
+    --landscape: url("../../../../themes/sakura/lake.webp");
+  }
+}

@@ -2,31 +2,19 @@ import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { useTranslation } from "react-i18next";
+import { PLAY_TIME_COLUMNS } from "./statistics-play-time-tiles";
 
-export function StatisticsTilesSkeleton({
-  section,
-}: {
-  section: "records" | "playTime";
-}) {
+export function StatisticsTilesSkeleton() {
   const { t } = useTranslation();
 
-  const labels =
-    section === "records"
-      ? [
-          t("statistics.favouriteNpc"),
-          t("kills.records.bestDay"),
-          t("kills.records.streak"),
-          t("statistics.whenYouKill"),
-        ]
-      : [
-          t("statistics.onlineTotal"),
-          t("statistics.onlinePerDay"),
-          t("statistics.killsPerHour"),
-          t("statistics.longestOnline"),
-        ];
+  const labels = [
+    t("statistics.onlineTotal"),
+    t("statistics.onlinePerDay"),
+    t("statistics.killsPerHour"),
+  ];
 
   return (
-    <StatsTileGrid aria-busy className="sm:grid-cols-2 xl:grid-cols-4">
+    <StatsTileGrid aria-busy layout="summary" className={PLAY_TIME_COLUMNS}>
       {labels.map((label) => (
         <StatsTile
           key={label}

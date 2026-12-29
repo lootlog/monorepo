@@ -1,7 +1,6 @@
 import type { PlayerPresence } from "@/lib/online-players-presence";
 import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
-import { GLOBAL_CHAT_SHARED_CHANNEL } from "@/store/global-chat.store";
 import type { CommandSuccess } from "@lootlog/protocol/realtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -88,15 +87,7 @@ describe("game realtime verification and presence selection", () => {
       subscriptionScopes: [],
       accessPolicy: ownerAccessPolicy([]),
     });
-    mocks.request.mockImplementation(async (type, data) => {
-      if (
-        type === "subscription.subscribe" ||
-        type === "subscription.unsubscribe"
-      )
-        return { scope: data };
-
-      return undefined;
-    });
+    mocks.request.mockResolvedValue(undefined);
     const originalSend = wire.send.bind(wire);
     vi.spyOn(wire, "send").mockImplementation((bytes) => {
       originalSend(bytes);
@@ -388,57 +379,6 @@ describe("game realtime verification and presence selection", () => {
     expect(mocks.join).toHaveBeenCalledOnce();
     expect(mocks.join.mock.calls[0]?.[0]).not.toHaveProperty(
       "margonemAccountProof",
-    );
-  });
-
-  it("follows a global chat channel once joined, renewing it on every join", async () => {
-    const globalChatRequests = () =>
-      mocks.request.mock.calls.filter(([type]) =>
-        type.startsWith("subscription."),
-      );
-
-    const subscribed = vi.fn();
-    const socket = createSocket();
-    socket.on("global-chat.subscribed", subscribed);
-    socket.followGlobalChat("gordion");
-    expect(globalChatRequests()).toEqual([]);
-    await socket.join(joinData);
-    await vi.waitFor(() => expect(subscribed).toHaveBeenCalledWith("gordion"));
-
-    socket.disconnect();
-    socket.connect();
-    wire.open();
-    wire.receive({
-      v: 1,
-      type: "session.hello",
-      data: { connectionId: "connection-1" },
-    });
-    await socket.join(joinData);
-    await vi.waitFor(() => expect(subscribed).toHaveBeenCalledTimes(2));
-
-    socket.followGlobalChat(GLOBAL_CHAT_SHARED_CHANNEL);
-    await vi.waitFor(() =>
-      expect(subscribed).toHaveBeenLastCalledWith(GLOBAL_CHAT_SHARED_CHANNEL),
-    );
-    socket.followGlobalChat(undefined);
-
-    await vi.waitFor(() =>
-      expect(globalChatRequests()).toEqual([
-        [
-          "subscription.subscribe",
-          { topic: "global.chat.world", world: "gordion" },
-        ],
-        [
-          "subscription.subscribe",
-          { topic: "global.chat.world", world: "gordion" },
-        ],
-        [
-          "subscription.unsubscribe",
-          { topic: "global.chat.world", world: "gordion" },
-        ],
-        ["subscription.subscribe", { topic: "global.chat" }],
-        ["subscription.unsubscribe", { topic: "global.chat" }],
-      ]),
     );
   });
 

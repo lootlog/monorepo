@@ -5,7 +5,6 @@ import {
   rendererRuntimeAdapter as renderer,
   type RuntimeDrawable,
 } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
-import { useHeroRunProgressStore } from "../hero-run-progress.store";
 import { useHeroRunsStore } from "../hero-runs.store";
 import type { SpawnSpot } from "../spot-check";
 
@@ -51,11 +50,11 @@ const drawSpots = (
   }
 };
 
-export const useHeroRunSpotMarkers = () => {
+export const useHeroRunSpotMarkers = (
+  mapId: number | undefined,
+  unseen: readonly SpawnSpot[],
+) => {
   const showSpots = useHeroRunsStore((state) => state.showSpots);
-  const mapId = useHeroRunProgressStore((state) => state.mapId);
-  const unseen = useHeroRunProgressStore((state) => state.unseen);
-
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- draws the unchecked spawn spots through the game's own renderer
   useEffect(() => {
     if (!showSpots || mapId === undefined || unseen.length === 0) return;

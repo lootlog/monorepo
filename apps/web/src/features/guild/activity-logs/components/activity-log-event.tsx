@@ -6,11 +6,11 @@ import { useTranslation } from "react-i18next";
 const EVENT_PRESENTATION = {
   CONNECT_EVENT: {
     icon: LogIn,
-    className: "bg-signal-ready/10 text-signal-ready",
+    className: "text-signal-ready",
   },
   DISCONNECT_EVENT: {
     icon: LogOut,
-    className: "bg-destructive/10 text-destructive",
+    className: "text-muted-foreground",
   },
 } as const;
 
@@ -23,16 +23,13 @@ export const ActivityLogEvent = ({ type }: ActivityLogEventProps) => {
   const { icon: Icon, className } = EVENT_PRESENTATION[type];
 
   return (
-    <span className="flex min-w-0 items-center gap-3">
-      <span
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-lg",
-          className,
-        )}
-      >
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
-      <span className="truncate text-sm font-medium">
+    <span className="flex shrink-0 items-center gap-1.5 xl:gap-2">
+      <Icon
+        data-activity-event={type}
+        className={cn("size-4 shrink-0", className)}
+        aria-hidden="true"
+      />
+      <span className="truncate text-xs xl:text-sm">
         {t(`activityLogs.list.types.${type}`)}
       </span>
     </span>

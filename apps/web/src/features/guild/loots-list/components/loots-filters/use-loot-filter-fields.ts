@@ -101,6 +101,7 @@ const getLootLevelRanges = (filters: LootsFilters) => ({
 export const useLootFilterFields = (
   filters: LootsFilters,
   updateFilters: (patch: Partial<LootsFilters>) => void,
+  levelDebounceMs?: number,
 ) => {
   const { t } = useTranslation();
 
@@ -215,7 +216,7 @@ export const useLootFilterFields = (
     setNpcsSearchValue: npcs.setValue,
     isNpcsSearching,
     npcsSearchError: npcsQuery.isError,
-    levelRanges,
+    levelRanges: { ...levelRanges, debounceMs: levelDebounceMs },
     itemActiveFilterCount,
     rarityOptions,
     professionOptions,

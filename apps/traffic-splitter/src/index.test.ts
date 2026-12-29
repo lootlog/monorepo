@@ -175,6 +175,7 @@ describe("traffic splitter", () => {
         body: "payload",
         headers: {
           authorization: "Bearer secret",
+          "proxy-authorization": "Basic secret",
           cookie: "session=secret",
           "x-request-id": "request-1",
         },
@@ -185,7 +186,10 @@ describe("traffic splitter", () => {
     const response = await routeRequest(request, environment, upstreamFetch);
     const upstreamRequest = upstreamFetch.mock.calls[0]?.[0];
 
-    expect(response).toBe(upstreamResponse);
+    expect(response.status).toBe(202);
+    expect(response.headers.get("x-upstream")).toBe("web");
+    expect(await response.text()).toBe("upstream");
+    expect(upstreamRequest?.headers.has("proxy-authorization")).toBe(false);
     expect(upstreamRequest?.url).toBe(
       `${environment.WEB_ORIGIN}/@me?returnTo=%2Fsettings`,
     );
@@ -269,7 +273,11 @@ describe("traffic splitter", () => {
 
         const response = await requestAsset(path, method, upstreamResponse);
 
-        expect(response).toBe(upstreamResponse);
+        expect(response.status).toBe(status);
+        expect(response.headers.get("content-type")).toBe(contentType);
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+          new Uint8Array([1]),
+        );
         expect(response.headers.get("cache-control")).toBe(revalidate);
       },
     );

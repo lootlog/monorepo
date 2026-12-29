@@ -6,7 +6,7 @@ import {
   useDeleteWatchedItem,
   type WatchedItemResponseDto,
 } from "@lootlog/client/main";
-import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { invalidateUserNotificationQueries } from "@/lib/user-notifications/invalidate-user-notification-queries";
 
 const UNDO_WINDOW_MS = 5000;
@@ -51,8 +51,11 @@ export const useWatchedItemRemoval = () => {
       } catch (error) {
         setRemoving(watchedItem.id, false);
         toast.error(
-          getUserNotificationsErrorMessage(error, t) ??
+          getNotificationErrorMessage(
+            error,
+            t,
             t("settings.userNotifications.toasts.watchDeleteError"),
+          ),
         );
       }
     };

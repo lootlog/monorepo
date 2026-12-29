@@ -119,31 +119,36 @@ describe("ChatAppearanceSettingsForm", () => {
     expect(screen.getByRole("radio", { name: /^Kompaktowy/ })).toBeChecked();
   });
 
-  it("leaves every preset unselected when the stored values match no preset", () => {
-    const queryClient = harness.queryClient;
-    queryClient.setQueryData(getCurrentSettingsDocumentsQueryKey(), {
-      domains: {
-        appearance: {
-          ...settingsDocuments.domains.appearance,
-          effective: {
-            chat: { ...CHAT_APPEARANCE_READABLE_PRESET, fontScalePercent: 70 },
-            npcColors: DEFAULT_NPC_TYPE_COLORS,
+  it.each([{ fontScalePercent: 70 }, { messageGapPx: 9 }])(
+    "leaves every preset unselected for a custom setting %j",
+    (change) => {
+      const queryClient = harness.queryClient;
+      queryClient.setQueryData(getCurrentSettingsDocumentsQueryKey(), {
+        domains: {
+          appearance: {
+            ...settingsDocuments.domains.appearance,
+            effective: {
+              chat: { ...CHAT_APPEARANCE_READABLE_PRESET, ...change },
+              npcColors: DEFAULT_NPC_TYPE_COLORS,
+            },
           },
         },
-      },
-    });
+      });
 
-    render(
-      <QueryClientProvider client={queryClient}>
-        <ChatAppearanceSettingsForm />
-      </QueryClientProvider>,
-    );
+      render(
+        <QueryClientProvider client={queryClient}>
+          <ChatAppearanceSettingsForm />
+        </QueryClientProvider>,
+      );
 
-    expect(screen.getByRole("radio", { name: /^Czytelny/ })).not.toBeChecked();
-    expect(
-      screen.getByRole("radio", { name: /^Kompaktowy/ }),
-    ).not.toBeChecked();
-  });
+      expect(
+        screen.getByRole("radio", { name: /^Czytelny/ }),
+      ).not.toBeChecked();
+      expect(
+        screen.getByRole("radio", { name: /^Kompaktowy/ }),
+      ).not.toBeChecked();
+    },
+  );
 
   it("keeps slider changes local until the interaction is committed", async () => {
     const queryClient = harness.queryClient;

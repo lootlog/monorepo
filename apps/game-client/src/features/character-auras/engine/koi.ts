@@ -56,7 +56,13 @@ function drawKoiFish(
   ctx.restore();
 }
 
-function splash(b: Brush, x: number, y: number, age: number, color: Rgb) {
+export function splash(
+  b: Brush,
+  x: number,
+  y: number,
+  age: number,
+  color: Rgb,
+) {
   if (age < 0 || age >= 1) return;
   const ctx = b.lit();
   const alpha = b.intensity * (1 - age);

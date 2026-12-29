@@ -1,3 +1,4 @@
+import { getApiErrorStringField } from "@lootlog/client/transport";
 import { findEventError, type EventError } from "@lootlog/domain/event-errors";
 
 export const EVENT_ERROR_LABELS = {
@@ -11,8 +12,8 @@ export const EVENT_ERROR_LABELS = {
   SETTLEMENT_POLICY: "failed",
 } as const satisfies Record<EventError, string>;
 
-export const getEventErrorLabel = (message: string | undefined) => {
-  const code = findEventError(message);
+export const getEventErrorLabel = (cause: unknown) => {
+  const error = findEventError(getApiErrorStringField(cause, "code"));
 
-  return code ? EVENT_ERROR_LABELS[code] : "failed";
+  return error ? EVENT_ERROR_LABELS[error] : "failed";
 };

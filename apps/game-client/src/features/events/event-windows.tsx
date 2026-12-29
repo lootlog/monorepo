@@ -15,7 +15,7 @@ import { useWindowsStore } from "@/store/windows.store";
 import { useGameStore } from "@/store/game.store";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
 import { useEventSelection, type EventTargetRef } from "./event-selection";
-import { EventSelect } from "./event-select";
+import { GuildSwitcherStrip } from "@/components/guild-switcher-strip";
 import { EventTarget } from "./event-target";
 import { EventPanel } from "./event-panel";
 import { useEventUpdates } from "./use-event-updates";
@@ -69,21 +69,6 @@ export function EventWindows({ open }: { open: boolean }) {
         other.eventId === item.eventId &&
         other.heroId !== item.heroId,
     );
-
-  const guildPicker = guild && (
-    <EventSelect
-      label={t("guild")}
-      items={options}
-      value={guildId}
-      onChange={(id) =>
-        useEventSelection.setState({
-          guildId: id,
-          targetId: undefined,
-          secondaryId: undefined,
-        })
-      }
-    />
-  );
 
   const failure = guilds.isError
     ? guilds
@@ -144,7 +129,7 @@ export function EventWindows({ open }: { open: boolean }) {
                 else useWindowsStore.getState().setOpen("events", false);
               }}
               onMerge={() => merge(target?.id)}
-              guildPicker={guildPicker}
+              guildPicker=<GuildSwitcherStrip value={guildId} />
             >
               {!target && status}
             </EventPanel>
@@ -165,7 +150,6 @@ export function EventWindows({ open }: { open: boolean }) {
 }
 
 function useEventGuild() {
-  const { guildId: chosen } = useEventSelection();
   const currentGuild = useSelectedLootlogGuildId();
   const world = useGameStore((state) => state.game?.world ?? "");
 
@@ -176,7 +160,9 @@ function useEventGuild() {
   );
 
   const guild =
-    options.find((g) => g.id === (chosen ?? currentGuild)) ?? options[0];
+    currentGuild && currentGuild !== "all"
+      ? options.find((g) => g.id === currentGuild)
+      : options[0];
 
   const guildId = guild?.id ?? "";
 

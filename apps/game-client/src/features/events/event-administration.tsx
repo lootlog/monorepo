@@ -2,7 +2,6 @@ import { useNow } from "@/hooks/ui/use-now";
 import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getApiErrorMessage } from "@lootlog/client/transport";
 import type { AccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import {
@@ -148,7 +147,7 @@ export function EventAdministration({
           </Button>
           {mutation.isError && (
             <div role="alert" className="ll:w-full ll:text-destructive">
-              {t(getEventErrorLabel(getApiErrorMessage(mutation.error)))}
+              {t(getEventErrorLabel(mutation.error))}
             </div>
           )}
         </>

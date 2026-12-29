@@ -1,3 +1,4 @@
+import { getApiErrorStringField } from "@lootlog/client/transport";
 import { findEventError, type EventError } from "@lootlog/domain/event-errors";
 
 export const EVENT_ERROR_KEYS = {
@@ -12,10 +13,10 @@ export const EVENT_ERROR_KEYS = {
 } as const satisfies Record<EventError, string>;
 
 export const getEventErrorKey = <Fallback extends string>(
-  message: string | undefined,
+  cause: unknown,
   fallback: Fallback,
 ) => {
-  const code = findEventError(message);
+  const error = findEventError(getApiErrorStringField(cause, "code"));
 
-  return code ? EVENT_ERROR_KEYS[code] : fallback;
+  return error ? EVENT_ERROR_KEYS[error] : fallback;
 };

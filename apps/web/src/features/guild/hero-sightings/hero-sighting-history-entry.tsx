@@ -9,7 +9,7 @@ import {
 } from "@/utils/date/parse-timestamp-to-date";
 import { HeroSightingClaimButton } from "./hero-sighting-claim-button";
 import { HeroSightingClaims } from "./hero-sighting-claims";
-import { MemberWithCharacter } from "@/components/common/member-with-character";
+import { HeroSightingObservers } from "./hero-sighting-observers";
 import { getHeroSightingStatus } from "./hero-sighting-status";
 import { HeroSightingStatusIcon } from "./hero-sighting-status-icon";
 import { HeroSightingStatusLabel } from "./hero-sighting-status-label";
@@ -29,9 +29,6 @@ export const HeroSightingHistoryEntry = ({
 }: HeroSightingHistoryEntryProps) => {
   const { t } = useTranslation();
   const status = getHeroSightingStatus(sighting, now, timer);
-
-  const lastSeenByOther =
-    sighting.lastSeenBy.memberId !== sighting.detectedBy.memberId;
 
   const times = [
     { label: t("heroSightings.history.detectedAt"), at: sighting.firstSeenAt },
@@ -74,51 +71,8 @@ export const HeroSightingHistoryEntry = ({
             </div>
           ))}
         </dl>
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="min-w-0">
-            <dt className={`${FACT_LABEL_CLASS} mb-1.5`}>
-              {t(
-                sighting.manual
-                  ? "heroSightings.addedByHand"
-                  : "heroSightings.detectedBy",
-              )}
-            </dt>
-            <dd>
-              <MemberWithCharacter
-                member={{
-                  memberId: sighting.detectedBy.memberId,
-                  name: sighting.detectedBy.displayName,
-                  avatarUrl: sighting.detectedBy.avatarUrl,
-                }}
-                character={sighting.detectorCharacter}
-              />
-            </dd>
-          </div>
-          {lastSeenByOther && (
-            <div className="min-w-0">
-              <dt className={`${FACT_LABEL_CLASS} mb-1.5`}>
-                {t("heroSightings.history.lastSeenBy")}
-              </dt>
-              <dd>
-                <MemberWithCharacter
-                  member={{
-                    memberId: sighting.lastSeenBy.memberId,
-                    name: sighting.lastSeenBy.displayName,
-                    avatarUrl: sighting.lastSeenBy.avatarUrl,
-                  }}
-                />
-              </dd>
-            </div>
-          )}
-          <div className="min-w-0 sm:col-span-2">
-            <dt className={`${FACT_LABEL_CLASS} mb-1.5`}>
-              {t("heroSightings.claims")}
-            </dt>
-            <dd>
-              <HeroSightingClaims sighting={sighting} />
-            </dd>
-          </div>
-        </dl>
+        <HeroSightingObservers sighting={sighting} />
+        <HeroSightingClaims sighting={sighting} />
       </div>
     </article>
   );

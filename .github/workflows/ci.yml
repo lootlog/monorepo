@@ -3,8 +3,8 @@ name: Continuous Integration
 on:
   pull_request:
     branches: [main]
-  # Main runs every workspace check once so pull requests start from its Turbo
-  # cache instead of an empty one.
+  # Main checks only a tree no pull request has passed CI with, such as one
+  # merged from an outdated branch.
   push:
     branches: [main]
 
@@ -20,11 +20,15 @@ jobs:
     name: Plan affected checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
+      tree: ${{ steps.plan.outputs.tree }}
       base-sha: ${{ steps.plan.outputs.base_sha }}
       packages: ${{ steps.plan.outputs.packages }}
       workspace-shards: ${{ steps.plan.outputs.workspace_shards }}
-      integration-packages: ${{ steps.plan.outputs.integration_packages }}
+      integration-shards: ${{ steps.plan.outputs.integration_shards }}
       docker-targets: ${{ steps.plan.outputs.docker_targets }}
       run-client-check: ${{ steps.plan.outputs.run_client_check }}
     steps:
@@ -41,9 +45,17 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          tree="$(git rev-parse 'HEAD^{tree}')"
           if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            affected_packages="$(bunx turbo@2.11.8 ls --output=json | jq -c '[.packages.items[].name]')"
+            passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ci-passed-$tree&per_page=1" --jq '.total_count' || echo 0)"
+            if [[ "$passed" =~ ^[1-9] ]]; then
+              echo "A pull request already passed CI with tree $tree." >> "$GITHUB_STEP_SUMMARY"
+              affected_packages='[]'
+            else
+              affected_packages="$(bunx turbo@2.11.8 ls --output=json | jq -c '[.packages.items[].name]')"
+            fi
             list_changed_files() { :; }
           else
             affected="$(bunx turbo@2.11.8 query affected --base "$BASE_SHA" --head "$HEAD_SHA" --packages)"
@@ -58,10 +70,11 @@ jobs:
               bun scripts/deployment-targets.mjs
           )"
           {
+            echo "tree=$tree"
             echo "base_sha=$BASE_SHA"
             echo "packages=$(jq -c '.packages' <<< "$plan")"
             echo "workspace_shards=$(jq -c '.workspaceShards' <<< "$plan")"
-            echo "integration_packages=$(jq -c '.integrationPackages' <<< "$plan")"
+            echo "integration_shards=$(jq -c '.integrationShards' <<< "$plan")"
             echo "docker_targets=$(jq -c '.dockerTargets' <<< "$plan")"
             echo "run_client_check=$(jq -r '.runClientCheck' <<< "$plan")"
           } >> "$GITHUB_OUTPUT"
@@ -86,6 +99,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: node --test 'tools/oxlint/lootlog/*.node-test.ts'
+      - run: bun run --cwd tools/oxlint/anti-slop test
       - run: bun run format:check
       - run: bun run knip
       - run: bun run lint:ratchet
@@ -106,6 +120,8 @@ jobs:
             echo "::error::A schema change has no committed migration. Run db:generate in the listed app and commit the result."
             exit 1
           fi
+      - name: Check live hero search delivery
+        run: bun run test:hero-search
       - name: Check workflow syntax
         uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
         # actionlint 1.7.12 does not recognize GitHub's documented concurrency queue key.
@@ -130,13 +146,10 @@ jobs:
       - uses: ./.github/actions/setup-bun
         with:
           turbo-cache-scope: ci-workspaces-${{ matrix.id }}
-      # Turbo never evicts entries, so main saves only what this commit produced
-      # instead of growing the restored cache on every push.
-      - name: Start main's Turbo cache from this commit
-        if: github.event_name == 'push'
-        run: rm -rf .turbo
       - name: Run ${{ join(matrix.tasks, ', ') }}
         env:
+          TURBO_CACHE_MAX_AGE: 3d
+          TURBO_CACHE_MAX_SIZE: 30MB
           TURBO_SCM_BASE: ${{ needs.plan.outputs.base-sha }}
           TURBO_SCM_HEAD: ${{ github.sha }}
           FILTERS: ${{ toJSON(matrix.filters) }}
@@ -157,26 +170,26 @@ jobs:
 
   # Each suite starts its own Postgres/Redis/RabbitMQ containers through
   # testcontainers. Two suites on one runner race for it until their 5s test
-  # timeouts expire, so every package gets a runner of its own.
+  # timeouts expire, so the suites of a shard run one after another.
   integration:
-    name: Integration tests (${{ matrix.package }})
+    name: Integration tests (${{ matrix.id }})
     needs: plan
-    if: github.event_name == 'pull_request' && needs.plan.outputs.integration-packages != '[]'
+    if: github.event_name == 'pull_request' && needs.plan.outputs.integration-shards != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJSON(needs.plan.outputs.integration-packages) }}
+        include: ${{ fromJSON(needs.plan.outputs.integration-shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-bun
-        with:
-          turbo-cache-scope: ci-integration-${{ matrix.package }}
       - name: Run self-contained integration tests
         env:
-          PACKAGE: ${{ matrix.package }}
-        run: bunx turbo run test:integration --filter="$PACKAGE"
+          FILTERS: ${{ toJSON(matrix.filters) }}
+        run: |
+          mapfile -t args < <(jq -r '.[] | "--filter=" + .' <<< "$FILTERS")
+          bunx turbo run test:integration --concurrency=1 --continue "${args[@]}"
 
   generated-client:
     name: Generated API client
@@ -214,6 +227,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          cleanup: false
       - name: Build packaging-sensitive image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -247,3 +262,16 @@ jobs:
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         run: jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<< "$JOB_RESULTS"
+      - name: Record the tree that passed
+        if: github.event_name == 'pull_request'
+        env:
+          TREE: ${{ needs.plan.outputs.tree }}
+        run: echo "$TREE" > "$RUNNER_TEMP/tree"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          name: ci-passed-${{ needs.plan.outputs.tree }}
+          path: ${{ runner.temp }}/tree
+          retention-days: 14
+          overwrite: true

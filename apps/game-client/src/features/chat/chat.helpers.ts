@@ -16,15 +16,14 @@ export const CHAT_VISIBLE_MESSAGE_LIMIT = 500;
 const getChatMessageDayKey = (timestamp: string) =>
   format(new Date(timestamp), "yyyy-MM-dd");
 
-export const withChatDateDividers = <Item>(
-  items: Iterable<Item>,
-  getTimestamp: (item: Item) => string,
-) => {
-  const rows: (Item | ChatDateDividerRow)[] = [];
+type ChatMessageRow = Exclude<ChatRenderableMessage, ChatDateDividerRow>;
+
+const withChatDateDividers = (items: ChatMessageRow[]) => {
+  const rows: ChatRenderableMessage[] = [];
   let previousDayKey: string | null = null;
 
   for (const item of items) {
-    const timestamp = getTimestamp(item);
+    const timestamp = item.message.timestamp;
     const dayKey = getChatMessageDayKey(timestamp);
 
     if (dayKey !== previousDayKey) {
@@ -49,7 +48,7 @@ const getChatMessageDedupeKey = (message: ChatMessageType) => {
   return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`;
 };
 
-export type ChatDateDividerRow = {
+type ChatDateDividerRow = {
   kind: "date-divider";
   key: string;
   timestamp: string;
@@ -267,7 +266,7 @@ type ChatNpcGroupRow = Extract<ChatRenderableMessage, { kind: "npc-group" }>;
 export const getChatRenderableMessages = (
   messages: ChatMessageType[],
 ): ChatRenderableMessage[] => {
-  const rows: Exclude<ChatRenderableMessage, ChatDateDividerRow>[] = [];
+  const rows: ChatMessageRow[] = [];
 
   const activeNpcGroups = new Map<
     string,
@@ -302,7 +301,7 @@ export const getChatRenderableMessages = (
     rows.push(row);
   }
 
-  return withChatDateDividers(rows, (row) => row.message.timestamp);
+  return withChatDateDividers(rows);
 };
 
 export const getCurrentChatMessages = (

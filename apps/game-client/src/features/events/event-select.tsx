@@ -22,7 +22,7 @@ export function EventSelect({
       <SelectTrigger size="sm" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="ll-scroll-area-viewport">
         {items.map((item) => (
           <SelectItem key={item.id} value={item.id}>
             {item.name}

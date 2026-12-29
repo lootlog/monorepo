@@ -1,3 +1,4 @@
+import { sum } from "es-toolkit";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { sql, type SQLWrapper } from "drizzle-orm";
 import { DateTime, Effect } from "effect";
@@ -112,7 +113,7 @@ export const createKillHeatmap = () => {
 };
 
 export const fillKillTimeline = (
-  killsByDate: ReadonlyMap<string, number>,
+  killsByDate: ReadonlyMap<string, Record<string, number>>,
   unit: KillTimelineUnit,
   periodStart: Date | undefined,
   now: Date,
@@ -125,10 +126,11 @@ export const fillKillTimeline = (
 
   const last = timelineDate(unit, now);
 
-  const filled: Array<{ date: string; kills: number }> = [];
+  const filled = [];
 
   for (let date = first; date <= last; date = nextTimelineDate(unit, date)) {
-    filled.push({ date, kills: killsByDate.get(date) ?? 0 });
+    const killsByType = killsByDate.get(date) ?? {};
+    filled.push({ date, kills: sum(Object.values(killsByType)), killsByType });
   }
 
   return filled;

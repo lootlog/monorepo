@@ -96,7 +96,7 @@ export const AnnouncementForm = ({
             name="enabled"
             rules={{ deps: ["text"] }}
             render={({ field }) => (
-              <FormItem className="flex max-w-2xl flex-row items-center justify-between gap-4">
+              <FormItem className="flex flex-row items-center justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <FormLabel>
                     {t("settings.announcement.toggleLabel")}
@@ -126,13 +126,18 @@ export const AnnouncementForm = ({
             }}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("settings.announcement.label")}</FormLabel>
-                <p className="max-w-2xl text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-3">
+                  <FormLabel>{t("settings.announcement.label")}</FormLabel>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {field.value.length}/{ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH}
+                  </span>
+                </div>
+                <FormDescription className="text-xs">
                   {t("settings.announcement.hint")}
-                </p>
+                </FormDescription>
                 <FormControl
                   render=<Textarea
-                    className="min-h-28 max-w-2xl resize-y"
+                    className="min-h-28 resize-y"
                     placeholder={t("settings.announcement.placeholder")}
                     maxLength={ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH}
                     {...field}
@@ -141,24 +146,17 @@ export const AnnouncementForm = ({
                     }
                   />
                 />
-                <div className="flex max-w-2xl items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
-                    <FormMessage />
-                    {announcement && (
-                      <FormDescription>
-                        {t("settings.announcement.updatedAt", {
-                          date: timestampToDate(
-                            announcement.updatedAt,
-                            DATE_TIME_WITH_SECONDS_FORMAT,
-                          ),
-                        })}
-                      </FormDescription>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {field.value.length}/{ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH}
-                  </span>
-                </div>
+                <FormMessage />
+                {announcement && (
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {t("settings.announcement.updatedAt", {
+                      date: timestampToDate(
+                        announcement.updatedAt,
+                        DATE_TIME_WITH_SECONDS_FORMAT,
+                      ),
+                    })}
+                  </p>
+                )}
                 <AnnouncementPreview
                   guildName={guildName}
                   text={field.value.trim()}

@@ -23,9 +23,13 @@ export const EventHeaderSkeleton = ({ tab }: { tab?: EventTab }) => {
       <DetailBar
         inlineActions
         meta={
-          <DetailBarFacts className="grid-cols-[auto_minmax(0,1fr)] gap-y-1.5">
-            {FACT_LABEL_KEYS.map((key) => (
-              <DetailBarFact key={key} label={t(key)}>
+          <DetailBarFacts className="gap-y-1.5">
+            {FACT_LABEL_KEYS.map((key, index) => (
+              <DetailBarFact
+                wrap={index > 1 ? "row" : true}
+                key={key}
+                label={t(key)}
+              >
                 <SkeletonLine className="h-3.5 w-20" />
               </DetailBarFact>
             ))}

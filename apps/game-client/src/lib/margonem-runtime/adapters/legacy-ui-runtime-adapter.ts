@@ -27,3 +27,37 @@ export const showRuntimeMessage = (text: string): void => {
     console.warn("[Lootlog] Failed to show game message:", error);
   }
 };
+
+export function observeRuntimeMessages(
+  anchor: HTMLElement,
+  onChange: (boxes: readonly HTMLElement[]) => void,
+) {
+  const boxes = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      ".mAlert-layer .big-messages, .mAlert-layer .big-messages-light-mode",
+    ),
+  );
+
+  if (!boxes.length) return;
+
+  const update = () => onChange(boxes);
+  const sizes = new ResizeObserver(update);
+  const changes = new MutationObserver(update);
+  sizes.observe(anchor);
+
+  for (const box of boxes) {
+    sizes.observe(box);
+    changes.observe(box, { childList: true });
+  }
+
+  changes.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-mga-messages"],
+  });
+  update();
+
+  return () => {
+    sizes.disconnect();
+    changes.disconnect();
+  };
+}

@@ -1,3 +1,4 @@
+import { InteractiveTheme } from "@lootlog/schema/interactive-theme";
 import { Schema } from "effect";
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import {
@@ -44,3 +45,16 @@ export const SharedUserThemeResponse = Schema.Struct({
   name: Schema.String,
   definition: CustomThemeDefinitionSchema,
 }).annotate({ identifier: "SharedUserThemeResponseDto" });
+
+export const InteractiveThemeResponse = Schema.Struct({
+  userId: Schema.String,
+  interactiveTheme: Schema.optionalKey(InteractiveTheme),
+}).annotate({ identifier: "InteractiveThemeResponseDto" });
+
+export const UpdateInteractiveThemeRequest = Schema.Struct({
+  userId: Schema.NonEmptyString,
+  ...InteractiveTheme.fields,
+}).annotate({ identifier: "UpdateInteractiveThemeDto" });
+
+export type UpdateInteractiveThemeRequest =
+  typeof UpdateInteractiveThemeRequest.Type;

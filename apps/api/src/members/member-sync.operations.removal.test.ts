@@ -12,7 +12,7 @@ import {
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { MEMBER_LAST_DISCORD_STATUS } from "./member-discord-status.js";
 import { makeMemberDelivery } from "./member-delivery.operations.js";
-import { makeMemberStore } from "./member.repository.js";
+import { findMemberWithRoles, makeMemberStore } from "./member.repository.js";
 import { makeMemberSync } from "./member-sync.operations.js";
 import { createSyncBoundary } from "./member-sync.operations.fixtures.js";
 
@@ -99,7 +99,7 @@ test("member sync retries invalidation after a committed role change and clears 
     await expect(refresh()).rejects.toThrow();
 
     const persisted = await boundary.run(
-      store.findMemberWithRoles("discord-1", "guild-1"),
+      findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
     );
 
     expect(persisted?.roles).toEqual([]);
@@ -122,7 +122,7 @@ test("member sync retries invalidation after a committed role change and clears 
     expect(invalidated).toHaveLength(4);
 
     const storedRemoval = await boundary.run(
-      store.findMemberWithRoles("discord-1", "guild-1"),
+      findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
     );
 
     expect(storedRemoval?.active).toBe(false);
@@ -143,7 +143,7 @@ test("removal retries without another Discord request and reactivation publishes
     await expect(boundary.refresh()).rejects.toThrow();
 
     const removed = await boundary.run(
-      boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+      findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
     );
 
     expect(removed).toMatchObject({ active: false, roles: [] });
@@ -193,7 +193,7 @@ test("a guild missing from Discord still publishes removal after a cache failure
     await expect(deactivateMissing()).rejects.toThrow();
     expect(
       await boundary.run(
-        boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+        findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
       ),
     ).toMatchObject({ active: false, roles: [] });
     expect(await boundary.pending()).toMatchObject([

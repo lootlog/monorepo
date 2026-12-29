@@ -1,3 +1,9 @@
+import { BingoEmptyCell } from "./bingo-empty-cell";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "cn";
+import { BingoTileDetails } from "./bingo-tile-details";
+import { computeTileViewState } from "./bingo-tile-view";
 import {
   bingoCoordKey,
   bingoGridCoords,
@@ -11,16 +17,7 @@ import type {
   BingoBoardDetailResponseDtoTilesItem,
   BingoBoardSummaryResponseDtoMode,
 } from "@lootlog/client/main";
-import { cn } from "cn";
 import { BingoBoardCell } from "./bingo-board-cell";
-
-const LARGE_SCREEN_COLUMN_CLASS = new Map<number, string>([
-  [3, "lg:grid-cols-3"],
-  [4, "lg:grid-cols-4"],
-  [5, "lg:grid-cols-5"],
-  [6, "lg:grid-cols-6"],
-  [7, "lg:grid-cols-7"],
-]);
 
 type BingoBoardGridProps = {
   readonly tiles: ReadonlyArray<BingoBoardDetailResponseDtoTilesItem>;
@@ -33,6 +30,7 @@ type BingoBoardGridProps = {
     BingoBoardDetailResponseDtoMemberProgressItem
   >;
   readonly lootCollection?: ReadonlyArray<BingoLootCollectionEntry> | null;
+  readonly list?: boolean;
   readonly editable?: boolean;
   readonly selectedCoord?: {
     readonly row: number;
@@ -53,10 +51,14 @@ export const BingoBoardGrid = ({
   selectedMemberId,
   progressByTileId,
   lootCollection = null,
+  list = false,
   editable = false,
   selectedCoord = null,
   onSelectCell,
 }: BingoBoardGridProps) => {
+  const { t } = useTranslation();
+  const [detailId, setDetailId] = useState<string | null>(null);
+
   const tileByCoord = indexBingoTilesByCoord(tiles);
 
   const coordsInCompletedLine = findBingoCompletedLineCoordKeys(
@@ -68,40 +70,87 @@ export const BingoBoardGrid = ({
 
   return (
     <div
-      className={cn(
-        "grid grid-cols-1 gap-2 sm:grid-cols-2",
-        LARGE_SCREEN_COLUMN_CLASS.get(size),
-      )}
+      data-slot="bingo-grid"
+      className={cn("grid gap-2", !list && size > 4 && "max-sm:gap-1")}
+      style={{
+        gridTemplateColumns: `repeat(${list ? 1 : size},minmax(0,1fr))`,
+      }}
     >
       {bingoGridCoords(size).map((coord) => {
         const { row, col } = coord;
         const key = bingoCoordKey(coord);
         const tile = tileByCoord.get(key) ?? null;
 
+        const selected =
+          selectedCoord?.row === row && selectedCoord.col === col;
+
+        const cellClass = "@container/cell min-w-0";
+
+        if (!tile)
+          return (
+            <div key={key} className={cellClass}>
+              <BingoEmptyCell
+                row={row}
+                col={col}
+                editable={editable}
+                isSelected={selected}
+                onSelect={
+                  editable && onSelectCell
+                    ? () => onSelectCell(row, col, null)
+                    : undefined
+                }
+              />
+            </div>
+          );
+
+        const view = computeTileViewState(tile, {
+          mode,
+          pointsPerTile,
+          selectedMemberId,
+          progress: progressByTileId.get(tile.id) ?? null,
+          editable,
+          isInCompletedLine: coordsInCompletedLine.has(key),
+          t,
+        });
+
+        const gap =
+          lootCollection !== null &&
+          tile.condition.kind === "LOOT" &&
+          findBingoLootCollectionGaps(tile.condition, { npcs: lootCollection })
+            .length > 0;
+
+        const select = () => onSelectCell?.(row, col, tile);
+
         return (
-          <BingoBoardCell
-            key={key}
-            row={row}
-            col={col}
-            tile={tile}
-            mode={mode}
-            pointsPerTile={pointsPerTile}
-            selectedMemberId={selectedMemberId}
-            progress={tile ? (progressByTileId.get(tile.id) ?? null) : null}
-            editable={editable}
-            isSelected={
-              selectedCoord?.row === row && selectedCoord?.col === col
-            }
-            isInCompletedLine={coordsInCompletedLine.has(key)}
-            hasLootCollectionGap={
-              lootCollection !== null &&
-              tile?.condition.kind === "LOOT" &&
-              findBingoLootCollectionGaps(tile.condition, {
-                npcs: lootCollection,
-              }).length > 0
-            }
-            onSelectCell={onSelectCell}
-          />
+          <div className={cellClass} key={key}>
+            <BingoBoardCell
+              row={row}
+              col={col}
+              tile={tile}
+              list={list}
+              view={view}
+              editable={editable}
+              isSelected={selected}
+              hasLootCollectionGap={gap}
+              onSelect={editable ? select : () => setDetailId(tile.id)}
+            />
+            {detailId === tile.id && (
+              <BingoTileDetails
+                tile={tile}
+                view={view}
+                hasLootCollectionGap={gap}
+                onClose={() => setDetailId(null)}
+                onCorrect={
+                  onSelectCell
+                    ? () => {
+                        setDetailId(null);
+                        select();
+                      }
+                    : undefined
+                }
+              />
+            )}
+          </div>
         );
       })}
     </div>

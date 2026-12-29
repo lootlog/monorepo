@@ -61,7 +61,7 @@ it("recognizes a saved selection in a different order and toggles it off without
 
   try {
     expect(result.current.isQuickFilterApplied(savedFilters)).toBe(true);
-    expect(result.current.draft.isDuplicate).toBe(true);
+    expect(result.current.draft.duplicateLabel).toBe("High level drops");
     expect(
       result.current.isQuickFilterApplied({
         ...savedFilters,
@@ -156,6 +156,47 @@ it("edits a legacy shortcut without changing the live selection and restores its
     ).toBe(false);
     sidebar.unmount();
   } finally {
+    client.clear();
+  }
+});
+
+it("keeps an inverted range out of saved filters until both bounds are corrected", async () => {
+  vi.stubGlobal("localStorage", new MemoryStorage());
+  const { wrapper, client } = await setup("/guild-1");
+
+  const { result, unmount } = renderHook(
+    () => {
+      const state = useLootFiltersSidebar();
+
+      return { state, draft: useQuickFilterDraft(state, null) };
+    },
+    { wrapper },
+  );
+
+  try {
+    act(() =>
+      result.current.draft.fields.updateFilters({
+        playerLevelMin: "200",
+        playerLevelMax: "90",
+      }),
+    );
+    act(() => result.current.draft.save("Levels", "star", "default"));
+    expect(
+      result.current.state.allQuickFilters.some(
+        ({ label }) => label === "Levels",
+      ),
+    ).toBe(false);
+    act(() =>
+      result.current.draft.fields.updateFilters({ playerLevelMax: "200" }),
+    );
+    act(() => result.current.draft.save("Levels", "star", "default"));
+    expect(
+      result.current.state.allQuickFilters.find(
+        ({ label }) => label === "Levels",
+      )?.filters,
+    ).toEqual({ playerLevelMin: "200", playerLevelMax: "200" });
+  } finally {
+    unmount();
     client.clear();
   }
 });

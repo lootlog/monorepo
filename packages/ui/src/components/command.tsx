@@ -79,8 +79,15 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  selectOnly,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  selectOnly?: boolean;
+}) {
+  if (selectOnly) {
+    return <CommandPrimitive.Input {...props} className="sr-only" readOnly />;
+  }
+
   return (
     <div
       data-slot="command-input-wrapper"

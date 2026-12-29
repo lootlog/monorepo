@@ -14,6 +14,13 @@ describe("extension HTTP boundary", () => {
   it.each([
     [`${API_URL}/timers?world=jaruna`, "GET"],
     [`${API_URL}/maps/world`, "POST"],
+    [`${API_URL}/maps/atlas`, "GET"],
+    [`${API_URL}/hero-runs?world=jaruna`, "GET"],
+    [`${API_URL}/guilds/123/hero-runs`, "POST"],
+    [`${API_URL}/guilds/123/hero-runs/1/visits`, "POST"],
+    [`${API_URL}/guilds/123/hero-runs/1/finish`, "POST"],
+    [`${API_URL}/guilds/123/hero-runs/spot-visits`, "GET"],
+    [`${API_URL}/guilds/123/hero-runs/spot-visits`, "POST"],
     [`${API_URL}/maps/world?npcName=Tanroth`, "GET"],
     [`${API_URL}/guilds/123/events?world=jaruna`, "GET"],
     [`${API_URL}/guilds/123/events/e1/maps`, "GET"],

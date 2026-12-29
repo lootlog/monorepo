@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type RefObject,
 } from "react";
+import { cn } from "cn";
 import { applyRefs, Slot, type SlotProps } from "./slot";
 
 type Orientation = "vertical" | "horizontal";
@@ -250,6 +251,7 @@ export function ScrollAreaViewport({
 
   const viewportProps = {
     ...props,
+    className: cn("ll-scroll-area-viewport", props.className),
     ref: (element: HTMLElement | null) =>
       applyRefs<HTMLElement>(element, viewportRef, ref),
   };

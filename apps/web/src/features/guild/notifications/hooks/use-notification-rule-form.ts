@@ -1,4 +1,7 @@
-import { getNotificationFieldVisibility } from "../utils/notification-field-visibility";
+import {
+  isScheduledTrigger,
+  getNotificationFieldVisibility,
+} from "../utils/notification-field-visibility";
 import { Schema } from "effect";
 import { useEffect, useRef, useState } from "react";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -7,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import {
   CreateNotificationRuleDtoScheduleAnchor as NotificationScheduleAnchor,
   CreateNotificationRuleDtoScheduleStrategy as NotificationScheduleStrategy,
@@ -394,7 +397,6 @@ export const useNotificationRuleForm = () => {
   const {
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule,
     isRecurring,
@@ -513,10 +515,7 @@ export const useNotificationRuleForm = () => {
         : undefined;
 
     const buildPayload = () => {
-      if (
-        values.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
-        values.triggerType === NotificationTriggerType.PERIODIC_DIGEST
-      ) {
+      if (isScheduledTrigger(values.triggerType)) {
         return {
           ...basePayload,
           ...getScheduledMessagePayload(values, rule?.scheduledUntil),
@@ -595,7 +594,7 @@ export const useNotificationRuleForm = () => {
 
       navigateBack();
     } catch (error) {
-      toast.error(getApiErrorMessage(error) ?? saveErrorMessage);
+      toast.error(getNotificationErrorMessage(error, t, saveErrorMessage));
     }
   };
 
@@ -612,7 +611,6 @@ export const useNotificationRuleForm = () => {
     isSubmitting,
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule,
     isRecurring,

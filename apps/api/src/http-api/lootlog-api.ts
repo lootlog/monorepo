@@ -14,7 +14,6 @@ import { LootsGroup } from "#src/contracts/loots/api";
 import { LootlogConfigGroup } from "#src/contracts/lootlog-config/api";
 import { healthGroup } from "@lootlog/instrumentation/service";
 import { ChatGroup } from "#src/contracts/chat/api";
-import { GlobalChatGroup } from "#src/contracts/global-chat/api";
 import { ReservationsGroup } from "#src/contracts/reservations/api";
 import { ReservationSharingGroup } from "#src/contracts/reservation-sharing/api";
 import { NotificationsGroup } from "#src/contracts/notifications/api";
@@ -55,7 +54,6 @@ export class LootlogApi extends HttpApi.make("LootlogApi")
     LootlogConfigGroup,
     healthGroup(),
     ChatGroup,
-    GlobalChatGroup,
     ReservationsGroup,
     ReservationSharingGroup,
     NotificationsGroup,

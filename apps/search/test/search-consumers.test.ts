@@ -272,6 +272,7 @@ test("retries the ordered batch without requeueing or letting newer batches over
     expect(fixture.ack).not.toHaveBeenCalledWith(newest);
     fixture.complete(3);
     await fixture.until(() => fixture.ack.mock.calls.length === 3);
+    expect(fixture.ack).toHaveBeenNthCalledWith(3, newest);
     expect([...(fixture.stored.get("players")?.values() ?? [])]).toEqual([
       expect.objectContaining({ lvl: 303 }),
     ]);

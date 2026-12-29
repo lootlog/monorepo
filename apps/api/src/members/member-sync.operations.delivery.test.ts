@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { Effect } from "effect";
 import { sql } from "drizzle-orm";
 import { memberToRoleTable } from "#src/database/drizzle/organization.schema";
+import { findMemberWithRoles } from "./member.repository.js";
 import { createSyncBoundary } from "./member-sync.operations.fixtures.js";
 
 test("failed permission publication survives later profile changes and a restarted dispatcher", async () => {
@@ -21,7 +22,7 @@ test("failed permission publication survives later profile changes and a restart
     expect(
       (
         await boundary.run(
-          boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+          findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
         )
       )?.roles,
     ).toEqual([]);
@@ -80,7 +81,7 @@ test("a rejected role write rolls back profile and role changes before any publi
     await expect(boundary.refresh()).rejects.toThrow();
 
     const persisted = await boundary.run(
-      boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+      findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
     );
 
     expect(persisted).toEqual(initial.member);
@@ -132,7 +133,7 @@ test("a change queued while an earlier change is being published is delivered af
     expect(
       (
         await boundary.run(
-          boundary.store.findMemberWithRoles("discord-1", "guild-1"),
+          findMemberWithRoles(boundary.database, "discord-1", "guild-1"),
         )
       )?.roles.map(({ id }) => id),
     ).toEqual(["role-3"]);

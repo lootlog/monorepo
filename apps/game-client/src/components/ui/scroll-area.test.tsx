@@ -32,32 +32,6 @@ describe("ScrollArea", () => {
     expect(viewport).toHaveTextContent("Content");
   });
 
-  it("constrains vertical content to the viewport width", () => {
-    const { container } = render(<ScrollArea>Content</ScrollArea>);
-    const viewport = container.querySelector("[data-ll-scroll-area-viewport]");
-    const content = viewport?.firstElementChild;
-
-    expect(content).toHaveStyle({ width: "100%", minWidth: 0 });
-  });
-
-  it.each(["horizontal", "both"] as const)(
-    "lets %s content expand to expose horizontal overflow",
-    (orientation) => {
-      const { container } = render(
-        <ScrollArea orientation={orientation}>Content</ScrollArea>,
-      );
-
-      const viewport = container.querySelector(
-        "[data-ll-scroll-area-viewport]",
-      );
-
-      const content = viewport?.firstElementChild;
-
-      expect(content).toHaveStyle({ minWidth: "fit-content" });
-      expect(content).not.toHaveStyle({ width: "100%" });
-    },
-  );
-
   it("renders overlay scrollbars and overflow for the selected orientation", async () => {
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);

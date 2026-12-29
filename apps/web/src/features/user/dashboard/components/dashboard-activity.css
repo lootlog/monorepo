@@ -1,7 +1,22 @@
 .dashboard-activity-content {
-  --activity-cell: max(
-    20px,
-    calc((100cqw - 58px - var(--activity-weeks) * 4px) / var(--activity-weeks))
+  container-type: inline-size;
+}
+
+.dashboard-activity-content > * {
+  --activity-cell: clamp(
+    11px,
+    calc((100cqw - 2rem - 1px) / var(--activity-weeks) - 0.25rem),
+    24px
   );
-  height: calc(7 * var(--activity-cell) + 112px);
+  min-height: calc(7 * var(--activity-cell) + 5rem);
+}
+
+@media (width >= 80rem) {
+  #dashboard-activity {
+    anchor-name: --activity-title;
+  }
+
+  .tsqd-open-btn-container.tsqd-style-devtools-btn-position-bottom-right {
+    right: calc(anchor(--activity-title left, -12px) + 1.5rem);
+  }
 }

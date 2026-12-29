@@ -191,9 +191,7 @@ export const paginationRow = (options: {
 
   row.addComponents(
     new ButtonBuilder()
-      .setCustomId(
-        `${options.prefix}:${Math.max(0, options.page - 1)}${suffix}`,
-      )
+      .setCustomId(`${options.prefix}:${options.page - 1}${suffix}`)
       .setLabel("◀")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(options.page <= 0),
@@ -204,9 +202,7 @@ export const paginationRow = (options: {
       )
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
-      .setCustomId(
-        `${options.prefix}:${Math.min(options.totalPages - 1, options.page + 1)}${suffix}`,
-      )
+      .setCustomId(`${options.prefix}:${options.page + 1}${suffix}`)
       .setLabel("▶")
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(options.page >= options.totalPages - 1),

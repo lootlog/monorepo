@@ -1,5 +1,15 @@
 import type { ProfessionEnum } from "@lootlog/schema/loot";
-import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getColumns,
+  inArray,
+  isNull,
+  sql,
+} from "drizzle-orm";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   itemSnapshotTable,
@@ -35,21 +45,32 @@ export const makeLootRowReads = (
       .where(inArray(lootTable.id, [...ids]))
       .orderBy(desc(lootTable.id));
 
+  const itemSnapshot = database
+    .select()
+    .from(itemSnapshotTable)
+    .where(eq(itemSnapshotTable.id, lootItemTable.itemSnapshotId))
+    .limit(1)
+    .as("item_snapshot");
+
   const selectItems = (ids: ReadonlyArray<number>) =>
     database
       .select({
         lootId: lootItemTable.lootId,
         hid: lootItemTable.hid,
         instanceStat: lootItemTable.instanceStat,
-        itemSnapshot: itemSnapshotTable,
+        itemSnapshot: getColumns(itemSnapshot),
       })
       .from(lootItemTable)
-      .innerJoin(
-        itemSnapshotTable,
-        eq(itemSnapshotTable.id, lootItemTable.itemSnapshotId),
-      )
+      .innerJoinLateral(itemSnapshot, sql`true`)
       .where(inArray(lootItemTable.lootId, [...ids]))
       .orderBy(asc(lootItemTable.id));
+
+  const playerSnapshot = database
+    .select()
+    .from(playerSnapshotTable)
+    .where(eq(playerSnapshotTable.id, lootPlayerTable.playerSnapshotId))
+    .limit(1)
+    .as("player_snapshot");
 
   const selectPlayers = (ids: ReadonlyArray<number>) =>
     database
@@ -57,13 +78,10 @@ export const makeLootRowReads = (
         lootId: lootPlayerTable.lootId,
         lvl: lootPlayerTable.lvl,
         hpp: lootPlayerTable.hpp,
-        playerSnapshot: playerSnapshotTable,
+        playerSnapshot: getColumns(playerSnapshot),
       })
       .from(lootPlayerTable)
-      .innerJoin(
-        playerSnapshotTable,
-        eq(playerSnapshotTable.id, lootPlayerTable.playerSnapshotId),
-      )
+      .innerJoinLateral(playerSnapshot, sql`true`)
       .where(inArray(lootPlayerTable.lootId, [...ids]))
       .orderBy(asc(lootPlayerTable.id));
 

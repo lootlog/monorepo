@@ -2,6 +2,7 @@ import type { BadgeProps } from "@lootlog/ui/components/badge";
 import type { TFunction } from "i18next";
 import {
   AlertTriangle,
+  Clock3,
   CheckCircle2,
   ShieldCheck,
   UserMinus,
@@ -41,6 +42,12 @@ export const getMemberAccessSummary = (
         description: t("settings.members.access.onlineDescription"),
         icon: CheckCircle2,
         variant: "ready",
+      },
+      unknown: {
+        label: t("settings.members.access.unknown"),
+        description: t("settings.members.access.unknownDescription"),
+        icon: Clock3,
+        variant: "outline",
       },
       problem: {
         label: t("settings.members.access.problem"),

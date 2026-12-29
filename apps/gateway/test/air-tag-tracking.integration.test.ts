@@ -88,13 +88,13 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
 
     const publishThreat = async (sighting: typeof clanEnemy) =>
       expect(
-        Effect.runPromise(
+        await Effect.runPromise(
           sourceAirTags.publishObservations(source.socket, {
             expectedMapId: 7,
             observations: [sighting, observation],
           }),
         ),
-      ).resolves.toMatchObject({ status: "accepted" });
+      ).toMatchObject({ status: "accepted" });
 
     const threatEvents = () =>
       eventsOfType(watcher.frames, "air-tag.map-threat-updated");
@@ -111,14 +111,14 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       ...legacySighting
     } = clanEnemy;
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         sourceAirTags.publishObservations(source.socket, {
           expectedMapId: 7,
           observations: [legacySighting],
         }),
       ),
-    ).resolves.toMatchObject({ status: "accepted" });
+    ).toMatchObject({ status: "accepted" });
     const lastThreatRevision = threatEvents()[1]?.data.revision;
 
     expect(
@@ -156,24 +156,24 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     await publishThreat({ ...clanEnemy, targetId: "unverified" });
     source.socket.data.confidence = "verified";
     const { clan: _clan, ...clanless } = clanEnemy;
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         sourceAirTags.publishObservations(source.socket, {
           expectedMapId: 7,
           observations: [{ ...clanless, targetId: "clanless" }],
         }),
       ),
-    ).resolves.toMatchObject({ status: "accepted" });
+    ).toMatchObject({ status: "accepted" });
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         recipientAirTags.fetchMapThreats(
           watcher.socket,
           "organization-1",
           "classic",
         ),
       ),
-    ).resolves.toMatchObject({
+    ).toMatchObject({
       threats: [
         {
           mapId: 7,
@@ -191,15 +191,15 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
         "air-tag:threat-maps:organization-1:classic",
       ),
     ).toBeWithin(1, 30_001);
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         recipientAirTags.fetchMapThreats(
           locationBlind.socket,
           "organization-1",
           "classic",
         ),
       ),
-    ).resolves.toBeNull();
+    ).toBeNull();
     expect(
       eventsOfType(locationBlind.frames, "air-tag.map-threat-updated"),
     ).toHaveLength(0);
@@ -261,7 +261,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     const wanderer = { ...clanEnemy, targetId: "wanderer" };
     const lurker = { ...observation, targetId: "lurker" };
 
-    const report = (
+    const report = async (
       target: ReturnType<typeof makeSocket>,
       batch: Omit<
         Parameters<AirTagService["publishObservations"]>[1],
@@ -269,13 +269,13 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       >,
     ) =>
       expect(
-        Effect.runPromise(
+        await Effect.runPromise(
           sourceAirTags.publishObservations(target.socket, {
             expectedMapId: 9,
             ...batch,
           }),
         ),
-      ).resolves.toMatchObject({ status: "accepted" });
+      ).toMatchObject({ status: "accepted" });
 
     await report(firstObserver, { observations: [wanderer, lurker] });
     await report(secondObserver, { observations: [wanderer, lurker] });
@@ -344,15 +344,15 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       afterDeparture.socket,
       scopeRecipient.socket.data.presence,
     );
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         recipientAirTags.updateSubscription(afterDeparture.socket, {
           requestId: "after-departure-subscription",
           enabled: true,
           expectedMapId: 9,
         }),
       ),
-    ).resolves.toMatchObject({
+    ).toMatchObject({
       status: "accepted",
       scopes: [{ targets: [{ targetId: "lurker" }] }],
     });
@@ -505,15 +505,15 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     });
     expect(await report(verified)).toEqual(reported);
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         recipientAirTags.fetchMapThreats(
           watcher.socket,
           "organization-1",
           "classic",
         ),
       ),
-    ).resolves.toMatchObject({
+    ).toMatchObject({
       threats: [{ mapId: 11, enemies: [{ targetId: clanEnemy.targetId }] }],
     });
   }, 30_000);

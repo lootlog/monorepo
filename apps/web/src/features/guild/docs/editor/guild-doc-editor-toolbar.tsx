@@ -63,7 +63,7 @@ export const GuildDocEditorToolbar = ({
           LIST_TILE_INSET_CLASS,
         )}
       >
-        <div className="-ml-3 flex min-w-0 flex-1 items-center gap-1 px-1 py-2 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)] sm:flex-wrap max-sm:[&::-webkit-scrollbar]:hidden">
+        <div className="-ml-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-2 max-sm:pr-5 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-1rem),transparent)] sm:flex-wrap sm:gap-x-0 sm:gap-y-1">
           {controls.map((control) => {
             if ("separator" in control) {
               return (

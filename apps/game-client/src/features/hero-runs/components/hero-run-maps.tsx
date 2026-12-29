@@ -1,67 +1,101 @@
 import type { FC } from "react";
-import { cn } from "cn";
-import { Check, Circle } from "lucide-react";
-import type { HeroRunResponseDto } from "@lootlog/client/main";
+import {
+  useGetWorldAtlas,
+  useGetWorldMap,
+  type WorldAtlasArea,
+  type HeroRunResponseDto,
+} from "@lootlog/client/main";
 import { TruncatedText } from "@/components/truncated-text";
-import { IconButton } from "@/components/ui/icon-button";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
-import { orderHeroRunMaps } from "../hero-run-maps";
+import { useObservedWorldMap } from "@/processors/world-map-processor";
+import { catalogSpots } from "@lootlog/domain/hero-runs";
+import { planHeroRunRoute } from "../hero-run-route";
+import { HeroRunMapList } from "./hero-run-map-list";
+import { HeroRunNextMap } from "./hero-run-next-map";
+
+const indexAtlas = (areas: WorldAtlasArea[]) =>
+  new Map(areas.map((area) => [area.mapId, area]));
 
 const t = getFixedT("heroRuns");
 
 export const HeroRunMaps: FC<{
   run: HeroRunResponseDto | undefined;
+  heroName: string;
   sightedMap: string | undefined;
+  expanded: boolean;
   disabled: boolean;
   onCheck: ((mapId: number) => void) | undefined;
-}> = ({ run, sightedMap, disabled, onCheck }) => {
+}> = ({ run, heroName, sightedMap, expanded, disabled, onCheck }) => {
   const currentMapId = useGameStore((state) => state.game?.map.id);
 
-  if (!run)
-    return (
-      <span className="ll:font-normal ll:text-muted-foreground">
-        {t("mapsAfterStart")}
-      </span>
+  const gateways = useObservedWorldMap((state) =>
+    state.map?.mapId === currentMapId ? state.map?.gateways : undefined,
+  );
+
+  const { data: catalog } = useGetWorldMap(
+    { npcName: heroName },
+    { query: { enabled: false } },
+  );
+
+  const searching =
+    !!onCheck && run?.maps.some((map) => map.visitedAt === null);
+
+  const { data: atlas, isLoading } = useGetWorldAtlas({
+    query: {
+      enabled: !!searching && currentMapId !== undefined,
+      select: indexAtlas,
+      staleTime: 60 * 60 * 1000,
+      retry: false,
+    },
+  });
+
+  const maps =
+    run?.maps ??
+    catalog?.flatMap((area) =>
+      area.mapId !== currentMapId && catalogSpots(area, heroName)?.length
+        ? [
+            {
+              mapId: area.mapId,
+              name: area.name,
+              visitedAt: null,
+              visitedById: null,
+            },
+          ]
+        : [],
     );
 
-  return (
-    <ul className="ll:m-0 ll:flex ll:list-none ll:flex-col ll:p-0">
-      {orderHeroRunMaps(run.maps, sightedMap).map(
-        ({ mapId, name, visitedAt }) => {
-          const checked = visitedAt !== null;
-          const Icon = checked ? Check : Circle;
+  if (!maps?.length) return null;
 
-          return (
-            <li
-              key={mapId}
-              className={cn(
-                "ll:flex ll:min-h-6 ll:min-w-0 ll:items-center ll:gap-1 ll:font-normal",
-                checked && "ll:text-muted-foreground",
-                name === sightedMap && "ll:text-amber-300",
-                mapId === currentMapId && "ll:font-semibold",
-              )}
-            >
-              {onCheck && !checked ? (
-                <IconButton
-                  label={t("actions.checkMap", { map: name })}
-                  disabled={disabled}
-                  onClick={() => onCheck(mapId)}
-                >
-                  <Icon aria-hidden="true" className="ll:size-3" />
-                </IconButton>
-              ) : (
-                <Icon
-                  role="img"
-                  aria-label={t(checked ? "map.checked" : "map.unchecked")}
-                  className="ll:mx-1.5 ll:size-3 ll:shrink-0"
-                />
-              )}
-              <TruncatedText>{name}</TruncatedText>
-            </li>
-          );
-        },
-      )}
-    </ul>
+  const route = planHeroRunRoute(maps, {
+    currentMapId,
+    gateways,
+    atlas,
+    sightedMap,
+  });
+
+  return (
+    <>
+      {(searching || !run) && route.next ? (
+        <HeroRunNextMap
+          next={route.next}
+          via={route.via}
+          currentMapId={currentMapId}
+        />
+      ) : searching && !isLoading ? (
+        <TruncatedText>{t("unknownRoute")}</TruncatedText>
+      ) : null}
+      {expanded && run ? (
+        <HeroRunMapList
+          key={`${run.guildId}:${run.id}:${!!onCheck}`}
+          run={run}
+          maps={route.maps}
+          currentMapId={currentMapId}
+          sightedMap={sightedMap}
+          disabled={disabled}
+          onCheck={onCheck}
+        />
+      ) : null}
+    </>
   );
 };

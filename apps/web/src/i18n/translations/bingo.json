@@ -112,7 +112,7 @@
     "tileTitle": "Nazwa pola",
     "tileTitlePlaceholder": "np. Legenda z dowolnego E2",
     "tileDescription": "Opis (opcjonalnie)",
-    "tileDescriptionPlaceholder": "Krótki opis wyświetlany po najechaniu na pole",
+    "tileDescriptionPlaceholder": "Krótki opis widoczny w szczegółach pola",
     "customPoints": "Własna punktacja pola (opcjonalnie)",
     "customPointsPlaceholder": "Domyślna z ustawień planszy",
     "conditionKind": "Typ automatycznego warunku",
@@ -160,6 +160,8 @@
   },
   "board": {
     "title": "Plansza",
+    "grid": "Widok siatki",
+    "list": "Widok listy",
     "fallbackTitle": "Plansza Bingo",
     "emptyCell": "Puste pole",
     "clickToConfigure": "Kliknij, aby skonfigurować",
@@ -196,6 +198,10 @@
     "lines_other": "{{count}} linii"
   },
   "conditionSummary": {
+    "minimum": "Od poziomu {{level}}",
+    "maximum": "Do poziomu {{level}}",
+    "noFlee": "Walki z ucieczką nie liczą się.",
+    "fleeReset": "Ucieczka przerywa serię.",
     "abyss": "Otchłań",
     "streak": "seria {{count}}"
   }

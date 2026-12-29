@@ -64,7 +64,7 @@ export const EventRankingLinkCell = ({
       {...link}
       primary={false}
       className={cn(
-        columnId === "position" && "pl-4",
+        columnId === "position" && "justify-center",
         RIGHT_ALIGNED_COLUMN_IDS.has(columnId) && "justify-end",
       )}
     >

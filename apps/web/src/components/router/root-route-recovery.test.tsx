@@ -20,7 +20,9 @@ import { afterEach, expect, it } from "vitest";
 import { RootRouteError } from "./root-route-error";
 import { RootRouteNotFound } from "./root-route-not-found";
 
-await initializeTestTranslations();
+await initializeTestTranslations({
+  "common.routeErrors.code": "Kod błędu: {{status}}",
+});
 
 afterEach(cleanup);
 
@@ -81,3 +83,24 @@ it.each([
     );
   },
 );
+
+it.each([
+  {
+    cause: "the status the server answered",
+    error: Object.assign(new Error("Unavailable"), { status: 503 }),
+    codes: ["Kod błędu: 503"],
+  },
+  {
+    cause: "no code when the server never answered",
+    error: new TypeError("Failed to fetch"),
+    codes: [],
+  },
+])("shows $cause", async ({ error, codes }) => {
+  await renderRecovery(
+    <RootRouteError error={error} reset={() => undefined} />,
+  );
+
+  expect(
+    screen.queryAllByText(/^Kod błędu/).map((code) => code.textContent),
+  ).toEqual(codes);
+});

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   getRouteErrorMessage,
   getRouteErrorStatus,
-  normalizeRouteErrorStatus,
 } from "@/lib/router/route-errors";
 import { RouteRetryButton } from "./route-retry-button";
 import { RouteErrorState } from "./route-error-state";
@@ -14,19 +13,17 @@ export const RootRouteError = ({ error, reset }: ErrorComponentProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const normalizedStatus = normalizeRouteErrorStatus(
-    getRouteErrorStatus(error),
-  );
+  const status = getRouteErrorStatus(error);
 
   const actionLabel =
-    normalizedStatus === 401
+    status === 401
       ? t("common.routeErrors.actions.goToSignIn")
       : t("common.routeErrors.actions.goToDashboard");
 
   const handleRetry = useRouteErrorRetry(reset);
 
   const handleNavigate = () => {
-    if (normalizedStatus === 401) {
+    if (status === 401) {
       void navigate({ to: "/signin" });
 
       return;
@@ -38,7 +35,7 @@ export const RootRouteError = ({ error, reset }: ErrorComponentProps) => {
   return (
     <div className="flex min-h-dvh bg-background">
       <RouteErrorState
-        status={normalizedStatus}
+        status={status}
         details={getRouteErrorMessage(error)}
         primaryAction=<RouteRetryButton onRetry={handleRetry} />
         secondaryAction={

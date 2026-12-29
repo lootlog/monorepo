@@ -2,7 +2,17 @@ import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { createMemberFixture } from "../../../../test/organization-fixtures.js";
 import { describe, expect, it } from "bun:test";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, FileSystem, Layer, Path, Schema } from "effect";
+import { Etag, HttpPlatform, HttpRouter } from "effect/http";
+import { HttpApiTest } from "effect/http-api";
+import { apiKeyEndpointPolicyLayer } from "@lootlog/protocol/http/api-key-http";
+import {
+  DependencyUnavailableError,
+  InvalidRequestError,
+} from "@lootlog/protocol/http/errors";
+import { SchemaErrorResponseLive } from "@lootlog/protocol/http/schema-error-response";
+import { BearerSecurityMiddleware } from "#src/contracts/api-shared";
+import { LootlogApi } from "../../lootlog-api.js";
 import { Capability } from "@lootlog/schema/permissions";
 import {
   MemberBoundary,
@@ -15,6 +25,7 @@ import {
 } from "#src/contracts/members/schemas";
 import {
   MembersData,
+  MembersOperationError,
   MemberReadData,
   MemberRefreshJobData,
 } from "#src/members/members-data";
@@ -23,6 +34,7 @@ import {
   getCurrentMember,
   MembersAccessDenied,
   MembersAuthorization,
+  MembersHandlers,
   MembersNotFound,
   refreshGuildMember,
 } from "./members.handlers.js";
@@ -272,6 +284,81 @@ describe("Members HttpApi handlers", () => {
     ]);
     expect(deactivated.active).toBe(false);
   });
+});
+
+describe("Members HTTP error responses", () => {
+  it.each([
+    {
+      cause: new InvalidRequestError({ code: "MEMBER_TTL_ACTIVE" }),
+      status: 400,
+      body: { code: "MEMBER_TTL_ACTIVE" },
+      retryAfter: undefined,
+    },
+    {
+      cause: new DependencyUnavailableError({
+        code: "AUTH_SERVICE_UNAVAILABLE",
+        retryAfterMs: 60_000,
+      }),
+      status: 503,
+      body: {
+        code: "AUTH_SERVICE_UNAVAILABLE",
+        message: "Service unavailable",
+      },
+      retryAfter: "60",
+    },
+  ])(
+    "answers a refused refresh with its own $status",
+    async ({ cause, status, body, retryAfter }) => {
+      const services = provideServices(
+        makeAuthorization(),
+        makeData({
+          refreshMember: () =>
+            Effect.fail(new MembersOperationError({ cause })),
+        }),
+      );
+
+      const bearer = BearerSecurityMiddleware.of({
+        bearer: (effect) =>
+          Effect.provideService(effect, ForwardAuthIdentity, identity),
+      });
+
+      const platform = Layer.mergeAll(
+        Path.layer,
+        Etag.layerWeak,
+        HttpPlatform.layer,
+      ).pipe(Layer.provideMerge(FileSystem.layerNoop({})));
+
+      const answer = await Effect.runPromise(
+        Effect.scoped(
+          HttpApiTest.groups(LootlogApi, ["members"]).pipe(
+            Effect.provide(
+              MembersHandlers.pipe(HttpRouter.provideRequest(services)),
+            ),
+            Effect.provideService(BearerSecurityMiddleware, bearer),
+            Effect.provide([
+              apiKeyEndpointPolicyLayer("main"),
+              SchemaErrorResponseLive,
+            ]),
+            Effect.flatMap((client) =>
+              client.refreshMember({
+                params: { guildId: "guild-a", discordId: "discord-member" },
+                responseMode: "response-only",
+              }),
+            ),
+            Effect.flatMap((response) =>
+              Effect.map(response.text, (text) => ({
+                status: response.status,
+                retryAfter: response.headers["retry-after"],
+                body: JSON.parse(text),
+              })),
+            ),
+          ),
+        ).pipe(Effect.provide([services, platform])),
+      );
+
+      expect(answer).toEqual({ status, retryAfter, body });
+    },
+  );
 });
 
 describe("member response projections", () => {

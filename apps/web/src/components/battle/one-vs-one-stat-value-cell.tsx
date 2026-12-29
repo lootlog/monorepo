@@ -2,7 +2,7 @@ import { TableCell } from "@lootlog/ui/components/table";
 import type { BattleStatValue } from "@lootlog/battle-ui/lib/battle-stat-definitions";
 import { cn } from "cn";
 import type { FC } from "react";
-import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleStatBar } from "./battle-stat-bar";
 
 export type OneVsOneStatValueCellProps = {
   compact?: boolean;
@@ -11,11 +11,6 @@ export type OneVsOneStatValueCellProps = {
   side: "friendly" | "enemy";
   value: BattleStatValue;
 };
-
-const BAR_CLASS_NAME_BY_SIDE = {
-  friendly: "right-0 rounded-l-sm bg-green-500/35",
-  enemy: "left-0 rounded-r-sm bg-red-500/35",
-} as const;
 
 const toMagnitude = (value: BattleStatValue) =>
   Number.isFinite(value) ? Math.abs(Number(value)) : null;
@@ -37,22 +32,23 @@ export const OneVsOneStatValueCell: FC<OneVsOneStatValueCellProps> = ({
   return (
     <TableCell
       className={cn(
-        "relative text-center tabular-nums whitespace-nowrap",
-        side === "friendly"
-          ? BATTLE_SURFACE_COLORS.team.friendlyCell
-          : BATTLE_SURFACE_COLORS.team.enemyCell,
-        compact ? "h-auto px-1.5 py-1.5" : "px-2 py-2",
+        "relative px-1.5! text-center tabular-nums whitespace-normal wrap-anywhere",
+        compact ? "h-9 py-1.5" : "py-2",
         isLeading && "font-semibold",
+        magnitude === 0 && "text-muted-foreground",
       )}
     >
-      {share === 0 ? null : (
-        <span
-          aria-hidden
-          className={cn("absolute inset-y-1", BAR_CLASS_NAME_BY_SIDE[side])}
-          style={{ width: `${share * 100}%` }}
+      {label}
+      {isComparable && magnitude !== opposingMagnitude && (
+        <BattleStatBar
+          friendly={side === "friendly"}
+          relative={share}
+          className={cn(
+            "absolute inset-x-2 bottom-1 opacity-75",
+            side === "friendly" && "rotate-180",
+          )}
         />
       )}
-      <span className="relative">{label}</span>
     </TableCell>
   );
 };

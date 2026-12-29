@@ -19,6 +19,7 @@ export function ReservationsEmptyState({
       {isFiltered ? (
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("reservations.empty.noResults")}
           description={t("reservations.empty.noResultsDescription")}
@@ -27,6 +28,7 @@ export function ReservationsEmptyState({
       ) : (
         <EmptyState
           fill
+          scene="calendar"
           icon={CalendarClock}
           title={t("reservations.empty.title")}
         />

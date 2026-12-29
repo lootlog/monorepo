@@ -36,6 +36,7 @@ interface EventMapGridProps {
   assignmentDisabledMessage?: string | null;
   assignmentCap?: number;
   windowStatus?: WindowStatus;
+  fillEmpty?: boolean;
   vertical?: boolean;
   eventEnded?: boolean;
 }
@@ -57,6 +58,7 @@ export const EventMapGrid = ({
   assignmentDisabledMessage,
   assignmentCap,
   windowStatus = "OPEN",
+  fillEmpty = false,
   vertical = false,
   eventEnded = false,
 }: EventMapGridProps) => {
@@ -112,7 +114,15 @@ export const EventMapGrid = ({
   };
 
   if (allMaps.length === 0) {
-    return <EmptyState compact icon={MapPin} title={t("events.maps.noMaps")} />;
+    return (
+      <EmptyState
+        fill={fillEmpty}
+        compact={!fillEmpty}
+        scene="map"
+        icon={MapPin}
+        title={t("events.maps.noMaps")}
+      />
+    );
   }
 
   const common = {

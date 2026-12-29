@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="motion" viewBox="0 0 160 56">
+  <style>
+    :target .back { transform-origin: 60px 42px; animation: breathe 4.8s ease-in-out infinite; }
+    :target .face { transform-origin: 65px 36px; animation: settle 4.8s .18s ease-in-out infinite; }
+    :target .tail { transform-origin: 83px 41px; animation: curl 14.4s ease-in-out infinite; }
+    @keyframes breathe {
+      40% { transform: scale(1.025, 1.075); }
+      88%, 100% { transform: none; }
+    }
+    @keyframes settle {
+      40% { transform: translateY(-1.25px) rotate(-1deg); }
+      88%, 100% { transform: none; }
+    }
+    @keyframes curl {
+      0%, 62%, 85%, 100% { transform: none; }
+      69% { transform: rotate(-4deg); }
+      76% { transform: rotate(1deg); }
+    }
+  </style>
+  <path d="M22 44Q80 36 137 45L85 48Z" fill="#965978" opacity=".45"/>
+  <g class="back">
+    <path d="M43 40Q26 27 44 14Q55 6 77 19L84 29L81 43Z" fill="#d58fa3"/>
+  </g>
+  <g class="tail">
+    <path d="M75 41L84 29Q88 4 120 11Q109 13 106 26Q102 42 75 43Z" fill="#d58fa3"/>
+    <path d="M75 41Q89 39 96 23Q100 14 115 12Q106 16 105 27Q100 44 75 41" fill="#f3c6b8"/>
+    <path d="M96 21Q102 9 123 10Q109 14 106 26L102 21L99 26Z" fill="#fff0d6"/>
+  </g>
+  <g class="face">
+    <path d="M44 29L46 8L59 19L73 17L85 5L82 26L88 29Q79 38 65 39Q50 38 40 30Z" fill="#ffe3cb"/>
+    <path d="M48 13L55 19L49 23ZM75 18L82 11L80 23ZM61 20L65 26L69 19Z" fill="#ce768f"/>
+    <path d="M51 27Q56 31 61 28M69 28Q74 31 79 26" fill="none" stroke="#552e4e" stroke-width="1.5"/>
+    <path d="M62 32H68L65 35Z" fill="#552e4e"/>
+  </g>
+  <path d="M33 36H89V44H33Z" fill="#e3b585"/>
+  <path d="M31 35H36V45H31ZM86 35H91V45H86ZM55 35H60V45H55Z" fill="#b46281"/>
+  <path d="M53 37Q64 32 60 41Q62 37 69 44M19 46H79M88 46H141M52 50H103" fill="none" stroke="#f2adbd"/>
+</svg>

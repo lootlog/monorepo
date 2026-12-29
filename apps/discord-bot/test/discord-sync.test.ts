@@ -366,10 +366,16 @@ describe("Discord SDK to RabbitMQ contracts", () => {
       f.role.permissions = permissions;
       f.role.name = "Updated";
       f.role.color = 0xffffff;
+      const { permissions: previousPermissions } = previous;
       const updated = await f.sdkGuild.roles.fetch(roleId, { force: true });
 
       if (!updated) throw new Error("Missing role");
-      await Effect.runPromise(f.sync.handleGuildRoleUpdate(updated));
+      await Effect.runPromise(
+        f.sync.handleGuildRoleUpdate(
+          { permissions: previousPermissions },
+          updated,
+        ),
+      );
       expect(f.events.at(-2)?.payload).toEqual({
         guildId,
         id: roleId,
@@ -377,6 +383,7 @@ describe("Discord SDK to RabbitMQ contracts", () => {
         color: 0xffffff,
         position: 1,
         admin: permissions === "8",
+        previousAdmin: permissions !== "8",
       });
       previous = updated;
     }

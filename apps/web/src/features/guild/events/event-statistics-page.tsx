@@ -1,3 +1,4 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { Capability } from "@lootlog/schema/permissions";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useShowEventAnalytics } from "@lootlog/client/main";
@@ -81,18 +82,10 @@ export function EventStatisticsPage() {
           })
         : EMPTY_VALUE,
     ],
-    [
-      t("events.statistics.unique"),
-      canReadLoot ? loot.rarityTotals.unique : EMPTY_VALUE,
-    ],
-    [
-      t("events.statistics.heroic"),
-      canReadLoot ? loot.rarityTotals.heroic : EMPTY_VALUE,
-    ],
-    [
-      t("events.statistics.legendary"),
-      canReadLoot ? loot.rarityTotals.legendary : EMPTY_VALUE,
-    ],
+    ...(["unique", "heroic", "legendary"] as const).map((rarity) => [
+      t(`events.statistics.${rarity}`),
+      canReadLoot ? loot.rarityTotals[rarity] : EMPTY_VALUE,
+    ]),
   ];
 
   return (
@@ -119,7 +112,7 @@ export function EventStatisticsPage() {
           .filter(Boolean)
           .join(" ")}
       >
-        <StatsTileGrid className="sm:grid-cols-2 xl:grid-cols-4">
+        <StatsTileGrid layout="summary">
           <StatsTile
             icon={Users}
             label={t("events.participants.title")}
@@ -208,6 +201,14 @@ export function EventStatisticsPage() {
         title={t("events.statistics.target")}
         tiled
       >
+        {selected.length === 0 && (
+          <EmptyState
+            compact
+            scene="event"
+            icon={Swords}
+            title={t("events.heroes.empty")}
+          />
+        )}
         {selected.map((hero) => (
           <div
             key={hero.heroNpcId}
@@ -220,7 +221,9 @@ export function EventStatisticsPage() {
                 params={{ ...routeParams, heroId: hero.heroNpcId }}
               />
             >
-              <span className="truncate">{hero.npcName}</span>
+              <span className="whitespace-normal wrap-anywhere">
+                {hero.npcName}
+              </span>
             </ChevronLink>
             <span>
               {t("events.kills.kpiKills")}{" "}

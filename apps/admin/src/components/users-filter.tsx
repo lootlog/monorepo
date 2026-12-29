@@ -18,6 +18,11 @@ const statusOptions = [
   { value: "no" as const, label: text.filterNotBanned },
 ];
 
+const premiumOptions = [
+  { value: "yes" as const, label: text.premiumOn },
+  { value: "no" as const, label: text.premiumOff },
+];
+
 const auraOptions = [
   { value: "yes" as const, label: text.filterWithAura },
   { value: "no" as const, label: text.filterWithoutAura },
@@ -71,6 +76,16 @@ export function UsersFilter({ search }: { search: UsersSearch }) {
         placeholder={text.filterAura}
         showSearch={false}
         active={search.aura !== undefined}
+      />
+      <FilterPopover
+        options={premiumOptions}
+        value={search.premium}
+        onValueChange={(premium) =>
+          update({ premium: toggleSearchValue(search.premium, premium) })
+        }
+        placeholder={text.premiumHeading}
+        showSearch={false}
+        active={search.premium !== undefined}
       />
       {hasUsersFilters(search) ? (
         <Button

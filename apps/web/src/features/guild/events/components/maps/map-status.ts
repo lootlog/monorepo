@@ -14,13 +14,13 @@ export type MapOccupancy =
 
 export const OCCUPANCY_BACKGROUND_CLASS: Record<MapOccupancy["state"], string> =
   {
-    GUARDED: "bg-signal-ready/10",
-    CHECKED: "bg-signal-timer/10",
-    EMPTY: "bg-signal-alert/10",
-    UNKNOWN: "bg-muted/50",
+    GUARDED: "bg-signal-ready/5",
+    CHECKED: "bg-signal-timer/5",
+    EMPTY: "bg-signal-alert/5",
+    UNKNOWN: "bg-muted/20",
   };
 
-export const WINDOW_CLOSED_CLASS = "bg-muted/50";
+export const WINDOW_CLOSED_CLASS = "bg-muted/20";
 
 export type GuardPolicy = Pick<
   EventHeroNpc,

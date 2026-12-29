@@ -21,7 +21,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 
 - **`createBattleId`** (`apps/battlelog/src/battles/battle-id.ts`): a battle id is a UUIDv7 whose first 48 bits are `createdAt` in Unix milliseconds, enforced by the database, so ordering by id orders battles by save time and the id serves as the hypertable partition key.
 - **`boundaryId`** (`apps/battlelog/src/battles/battle-id.ts`): time bounds on battle ids are the smallest or largest UUIDv7 of a millisecond (`firstBattleIdAt`, `lastBattleIdAt`), because TimescaleDB compares its UUID partition column only with UUIDv7 values.
-- **`BattlePathParams`** (`apps/battlelog/src/http-api/contracts/shared.ts`): validate UUIDv7 at the HTTP boundary so invalid keys never reach the hypertable.
+- **`BattlePathParams`** (`apps/battlelog/src/http-api/contracts/shared.ts`): validate UUIDv7 at the HTTP boundary so invalid keys never reach the hypertable. Such a request answers 400; the Web battle routes (`rethrowBattleRouteError`) show it as not found, because the id is their only input and a retry cannot succeed.
 
 ### Storage layout
 

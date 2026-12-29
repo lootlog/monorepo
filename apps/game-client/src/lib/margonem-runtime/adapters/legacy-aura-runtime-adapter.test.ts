@@ -28,6 +28,7 @@ it("reads the walking frame, map position and row order SI shows for an other", 
   const other = legacyAuraRuntimeAdapter.getOther("42");
 
   expect(other?.element).toBe(element);
+  expect(other?.facing).toBe("right");
   expect(other?.frame).toMatchObject({
     sx: 64,
     sy: 96,
@@ -40,20 +41,22 @@ it("reads the walking frame, map position and row order SI shows for an other", 
   expect(other?.feetHeight).toBe(48);
 });
 
-it("draws only the part above the water of a wading character", () => {
-  map.addOther("42", { sprite: SPRITE, rx: 3, ry: 3, water: 12 });
+it("keeps the original facing when water crops the visible frame", () => {
+  map.addOther("42", { sprite: SPRITE, rx: 3, ry: 3, dir: 3, water: 12 });
 
-  const frame = legacyAuraRuntimeAdapter.getOther("42")?.frame;
-
-  expect(frame).toMatchObject({ sy: 0, sh: 36, dy: 3 * 32 - 16 + 12 });
+  expect(legacyAuraRuntimeAdapter.getOther("42")).toMatchObject({
+    facing: "up",
+    frame: { sy: 144, sh: 36, dy: 3 * 32 - 16 + 12 },
+    feetHeight: 36,
+  });
 });
 
 it("reads the hero from its own element", () => {
   map.addHero({ sprite: SPRITE, rx: 1, ry: 2 });
 
-  expect(legacyAuraRuntimeAdapter.getHero()?.frame).toMatchObject({
-    dx: 32,
-    dy: 48,
+  expect(legacyAuraRuntimeAdapter.getHero()).toMatchObject({
+    facing: "down",
+    frame: { dx: 32, dy: 48 },
   });
 });
 

@@ -151,7 +151,6 @@ export const createSyncBoundary = async () => {
     state,
     events,
     logged,
-    store,
     makeDelivery,
     removal: makeMemberRemoval(boundary.database, delivery),
     syncMember,

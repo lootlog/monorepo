@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { formatLevel } from "@lootlog/domain/profession";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SortableColumnHeader } from "@/components/ui/sortable-column-header";
@@ -31,15 +32,7 @@ export const createKillsColumns = (
     id: "icon",
     header: "",
     cell: ({ row }) =>
-      row.original.npcIcon ? (
-        <NpcTile
-          npc={{
-            name: row.original.npcName,
-            lvl: row.original.npcLvl,
-            icon: row.original.npcIcon,
-          }}
-        />
-      ) : null,
+      row.original.npcIcon ? <NpcTile npc={npcTileData(row.original)} /> : null,
     enableSorting: false,
   },
   {

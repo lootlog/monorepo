@@ -1,3 +1,4 @@
+import { createTestGateway } from "@/lib/testing/gateway";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { BattlesListResponseDto } from "@lootlog/client/battlelog";
 import { createBattle, createBattleWarrior } from "@/lib/testing/battle";
@@ -65,17 +66,22 @@ function renderCard(battles: BattlesListResponseDto["battles"]) {
 
   const queryClient = new QueryClient();
   onTestFinished(() => queryClient.clear());
+  const gateway = createTestGateway();
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
+    { wrapper: gateway.wrapper },
   );
 
-  return requests;
+  return { requests, gateway };
 }
 
 it("shows both characters with level and profession, world and the player-relative outcome with a battle detail link", async () => {
-  const requests = renderCard([
+  const { requests } = renderCard([
     createBattle({
       id: "recent-1",
       characterId: "player",
@@ -115,4 +121,38 @@ it("shows both characters with level and profession, world and the player-relati
   expect(requests[0]?.searchParams.get("size")).toBe("5");
   expect(requests[0]?.searchParams.get("sortOrder")).toBe("desc");
   expect(requests[0]?.searchParams.get("includeTotal")).toBe("false");
+});
+
+it("coalesces battle hints and ignores results from before joining or after disconnect", async () => {
+  const { requests, gateway } = renderCard([
+    createBattle({ id: "first", world: "Luvia" }),
+  ]);
+
+  await screen.findByText(/Luvia/);
+  vi.useFakeTimers();
+  vi.setSystemTime(fixedNow);
+
+  const hint = (id: string) =>
+    gateway.deliver({
+      v: 1,
+      type: "battle.recorded",
+      data: { battleId: id, occurredAt: new Date().toISOString() },
+    });
+
+  gateway.setConnectionState("ready");
+  hint("historical");
+  await vi.runOnlyPendingTimersAsync();
+  expect(requests).toHaveLength(1);
+  vi.setSystemTime(fixedNow.getTime() + 1000);
+  hint("new");
+  hint("new");
+  vi.setSystemTime(fixedNow.getTime() + 1100);
+  hint("newer");
+  await vi.runOnlyPendingTimersAsync();
+  expect(requests).toHaveLength(2);
+  vi.setSystemTime(fixedNow.getTime() + 2000);
+  hint("interrupted");
+  gateway.setConnectionState("disconnected");
+  await vi.runOnlyPendingTimersAsync();
+  expect(requests).toHaveLength(2);
 });

@@ -1,4 +1,3 @@
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import type { Streak } from "@/lib/api/battlelog-types";
 import { Flame, Snowflake } from "lucide-react";
@@ -45,11 +44,7 @@ export function BattleStreakTile({
           "–"
         ) : (
           <span
-            className={
-              isLossStreak
-                ? BATTLE_TEXT_COLORS.metric.lossStreak
-                : BATTLE_TEXT_COLORS.metric.winStreak
-            }
+            className={isLossStreak ? "text-destructive" : "text-signal-ready"}
           >
             {t(countKey, { count: streak.current.count })}
           </span>

@@ -228,16 +228,14 @@ it("rejects a settings patch based on a stale read", async () => {
   const firstWrite = await patch({ allowWorldSelection: true }, null);
   expect(firstWrite).toBeInstanceOf(Date);
 
-  await expect(patch({ allowWorldSelection: false }, null)).resolves.toBe(409);
+  expect(await patch({ allowWorldSelection: false }, null)).toBe(409);
 
   if (!(firstWrite instanceof Date)) throw new Error("No updatedAt");
 
   const secondWrite = await patch({ allowWorldSelection: false }, firstWrite);
   expect(secondWrite).toBeInstanceOf(Date);
 
-  await expect(patch({ allowWorldSelection: true }, firstWrite)).resolves.toBe(
-    409,
-  );
+  expect(await patch({ allowWorldSelection: true }, firstWrite)).toBe(409);
 
   const stored = await runtime.runPromise(
     documents.getPreferences(userId, { domains: ["general"] }),
@@ -289,7 +287,9 @@ it("grants guild settings only for Organizations that are operational", async ()
   );
 
   expect(access).toEqual([true, false, false]);
-  await expect(
-    runtime.runPromise(repository.findActiveGuildMemberships(userId, guildIds)),
-  ).resolves.toEqual([operationalGuildId]);
+  expect(
+    await runtime.runPromise(
+      repository.findActiveGuildMemberships(userId, guildIds),
+    ),
+  ).toEqual([operationalGuildId]);
 });
