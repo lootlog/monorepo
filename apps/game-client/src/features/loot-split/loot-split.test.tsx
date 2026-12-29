@@ -20,8 +20,7 @@ import { lootSplitStore } from "./loot-split-store";
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(fixedNow);
+  freezeDate();
 });
 
 afterEach(() => {
@@ -46,8 +45,15 @@ const CHOICES_SEND_WINDOW_MS = 200;
 const passChoicesSendWindow = () =>
   act(() => vi.advanceTimersByTimeAsync(CHOICES_SEND_WINDOW_MS));
 
-const holdTimers = () =>
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+const freezeDate = () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+};
+
+const holdTimers = () => {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  vi.setSystemTime(fixedNow);
+};
 
 const item = (
   hid: string,
@@ -233,7 +239,7 @@ it("shares the hero's choices with the split's other participants and shows thei
   holdTimers();
   await sendCommand("loot&want=&not=1200653658,1200653660&must=&final=1");
   await passChoicesSendWindow();
-  vi.useRealTimers();
+  freezeDate();
   expect(sentChoices()).toHaveLength(2);
   await receivePacket({
     loot: { source: "fight", states: { "1200653658": 0, "1200653660": 0 } },
@@ -306,7 +312,7 @@ it("keeps a solo loot to itself", async () => {
     ),
   );
   await passChoicesSendWindow();
-  vi.useRealTimers();
+  freezeDate();
 
   expect(
     sentChoices().filter(({ splitId }) => splitId === "1200700001"),

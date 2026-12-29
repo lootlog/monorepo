@@ -1,7 +1,8 @@
-import { afterEach, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFile,
+  cp,
   mkdir,
   mkdtemp,
   readFile,
@@ -26,9 +27,8 @@ afterEach(async () => {
   );
 });
 
-async function repository() {
+async function createTemplate() {
   const root = await mkdtemp(path.join(tmpdir(), "lootlog-source-archive-"));
-  directories.push(root);
   const client = path.join(root, "apps/game-client");
   await mkdir(path.join(client, "extension"), { recursive: true });
   await copyFile(
@@ -61,6 +61,23 @@ async function repository() {
     ],
     { cwd: root, env },
   );
+
+  return root;
+}
+
+let template: string;
+
+beforeAll(async () => {
+  template = await createTemplate();
+});
+
+afterAll(() => rm(template, { recursive: true }));
+
+async function repository() {
+  const root = await mkdtemp(path.join(tmpdir(), "lootlog-source-archive-"));
+  directories.push(root);
+  await cp(template, root, { recursive: true });
+  const client = path.join(root, "apps/game-client");
   await symlink(
     path.resolve(import.meta.dirname, "../../node_modules"),
     path.join(client, "node_modules"),

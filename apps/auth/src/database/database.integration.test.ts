@@ -574,9 +574,9 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
           keysRuntime.runPromise(planKey("Above free limit")),
         ).rejects.toMatchObject({ kind: "conflict" });
         apiKeyLimit = 11;
-        await expect(
-          keysRuntime.runPromise(planKey("Premium slot")),
-        ).resolves.toMatchObject({ name: "Premium slot" });
+        expect(
+          await keysRuntime.runPromise(planKey("Premium slot")),
+        ).toMatchObject({ name: "Premium slot" });
         await expect(
           keysRuntime.runPromise(planKey("Above premium limit")),
         ).rejects.toMatchObject({ kind: "conflict" });
