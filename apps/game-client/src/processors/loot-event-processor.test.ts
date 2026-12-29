@@ -696,16 +696,18 @@ it.each([
 );
 
 it.each([
-  { id: 279097, lvl: 300, name: "Zamrożony czarodziej" },
-  { id: 501, lvl: 0, name: "Nieznany dialog" },
+  { id: 279097, name: "Zamrożony czarodziej", level: 0, expected: 300 },
+  { id: 279097, name: "Zamrożony czarodziej", level: 299, expected: 299 },
+  { id: 502, name: "Pokaźne Złoże", level: 0, expected: 43 },
+  { id: 501, name: "Nieznany dialog", level: 0, expected: 0 },
 ])(
-  "resolves level zero for dialog NPC $id to $lvl",
-  async ({ id, lvl, name }) => {
+  "reports $name at level $expected when the dialog supplies $level",
+  async ({ id, name, level, expected }) => {
     const fixture = createFixture();
-    setDialogNpcContext(id, { ...createRuntimeNpc(id, name), level: 0 });
+    setDialogNpcContext(id, { ...createRuntimeNpc(id, name), level });
     fixture.processor.handleDialogLoot(createLootEvent("dialog", "unique"));
     expect(await fixture.payload()).toMatchObject({
-      npcs: [{ id, lvl, name }],
+      npcs: [{ id, lvl: expected, name }],
     });
   },
 );
