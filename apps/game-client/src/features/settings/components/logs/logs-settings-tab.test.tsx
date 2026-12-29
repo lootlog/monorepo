@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -143,6 +144,32 @@ describe("LogsSettingsTab", () => {
     expect(
       screen.getByText("Żadna akcja nie pasuje do filtrów."),
     ).toBeInTheDocument();
+  });
+
+  it("finds a failed request that arrives during a search", async () => {
+    const user = userEvent.setup();
+    render(<LogsSettingsTab />);
+
+    await user.type(
+      screen.getByPlaceholderText("Szukaj w logach"),
+      "polaczenie",
+    );
+    expect(screen.queryByText("Dodanie timera")).not.toBeInTheDocument();
+
+    act(() => {
+      useLogsStore.getState().appendRequest({
+        actionId: "action-1",
+        method: "POST",
+        endpoint: "/timers/auto",
+        payload: null,
+        response: { message: "Zerwano połączenie" },
+        statusCode: null,
+        status: "error",
+      });
+    });
+
+    expect(screen.getByText("Dodanie timera")).toBeInTheDocument();
+    expect(screen.queryByText("Dodanie łupu")).not.toBeInTheDocument();
   });
 
   it("shows requests only after clicking an action row", async () => {

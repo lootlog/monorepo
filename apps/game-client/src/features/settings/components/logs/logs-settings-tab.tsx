@@ -25,9 +25,9 @@ import {
 } from "@/features/settings/components/logs/logs.constants";
 import { LogsActionRow } from "@/features/settings/components/logs/logs-action-row";
 import {
+  createLogFilter,
   getActionLabel,
   getStatusLabel,
-  matchesActionFilters,
 } from "@/features/settings/components/logs/logs.helpers";
 import {
   useLogsStore,
@@ -63,6 +63,7 @@ export const LogsSettingsTab: FC = () => {
   const [actionTypeFilter, setActionTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<LogStatusFilter>("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [filterLogs] = useState(createLogFilter);
 
   const logStatusOptions = LOG_STATUS_VALUES.map((value) => ({
     value,
@@ -81,11 +82,12 @@ export const LogsSettingsTab: FC = () => {
       })),
   ];
 
-  const filteredActions = [...actions]
-    .reverse()
-    .filter((action) =>
-      matchesActionFilters(action, actionTypeFilter, statusFilter, searchTerm),
-    );
+  const filteredActions = filterLogs(
+    actions.toReversed(),
+    actionTypeFilter,
+    statusFilter,
+    searchTerm,
+  );
 
   const copyLog = async (
     log: LoggedAction | LoggedApiRequest,
