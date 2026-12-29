@@ -1,6 +1,7 @@
 import { IsoDateTime } from "@lootlog/schema/primitives";
 import { Schema } from "effect";
 import {
+  NotificationFiltersSchema,
   NotificationJobKind,
   NotificationJobStatus,
   NotificationOwnerType,
@@ -32,16 +33,6 @@ const NotificationTestTriggerUsageResponse = Schema.Struct({
   remaining: Schema.Int,
   windowSeconds: Schema.Int,
   nextAvailableAt: Schema.NullOr(Schema.String),
-});
-
-export const NotificationFiltersResponse = Schema.Struct({
-  guildIds: Schema.optionalKey(Schema.Array(Schema.String)),
-  world: Schema.optionalKey(Schema.String),
-  npcId: optionalNullable(Schema.Int),
-  npcIds: Schema.optionalKey(Schema.Array(Schema.Int)),
-  npcTemplateIds: Schema.optionalKey(Schema.Array(Schema.Int)),
-  itemId: optionalNullable(Schema.Int),
-  itemIds: Schema.optionalKey(Schema.Array(Schema.Int)),
 });
 
 export const NotificationTargetResponse = Schema.Struct({
@@ -83,7 +74,7 @@ const NotificationRuleSummaryResponse = Schema.Struct({
   guildId: Schema.NullOr(Schema.String),
   world: Schema.NullOr(Schema.String),
   name: Schema.NullOr(Schema.String),
-  filters: Schema.NullOr(NotificationFiltersResponse),
+  filters: Schema.NullOr(NotificationFiltersSchema),
   contentTemplate: Schema.NullOr(Schema.String),
   scheduleStrategy: Schema.NullOr(
     literals(Object.values(NotificationScheduleStrategy)),

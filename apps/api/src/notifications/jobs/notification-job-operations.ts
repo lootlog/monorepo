@@ -13,14 +13,12 @@ import {
   InvalidRequestError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
-import {
-  NotificationFiltersResponse,
-  NotificationJobPayloadSnapshotResponse,
-} from "#src/notifications/notification-response.schema";
+import { NotificationJobPayloadSnapshotResponse } from "#src/notifications/notification-response.schema";
 import { Error as NotificationError } from "#src/notifications/error";
 
 import { NOTIFICATIONS_HISTORY_RESPONSE_LIMIT } from "#src/notifications/jobs/history";
 import {
+  NotificationFiltersSchema,
   NotificationJobStatus,
   NotificationOwnerType,
   type NotificationJobStatus as NotificationJobStatusValue,
@@ -109,7 +107,7 @@ export const makeNotificationJobOperations = (
                 filters:
                   rule.filters === null
                     ? null
-                    : Schema.decodeUnknownSync(NotificationFiltersResponse)(
+                    : Schema.decodeUnknownSync(NotificationFiltersSchema)(
                         rule.filters,
                       ),
               },
