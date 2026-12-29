@@ -1,0 +1,352 @@
+:root[data-theme="sakura"] {
+  --popup-rim: color-mix(in srgb, var(--primary) 36%, var(--separator));
+  --popup-shadow: 0 10px 28px #08041280, inset 0 1px #ffdae810;
+
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="drawer-popup"]
+  ):not([data-garden-preview]) {
+    --corner-size: 2rem;
+    &[data-swipe-direction="down"] {
+      --corner-size: 2rem 2rem 0;
+    }
+    &[data-swipe-direction="up"] {
+      --corner-size: 0 2rem 2rem;
+    }
+  }
+
+  :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="drawer-popup"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
+      [data-slot="editor-suggestions"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="popover-content"]
+    ):not([data-garden-preview])::after,
+  :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
+      > [data-slot="item-detail-header"]
+    )::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("./petal-corners.svg") 44 / var(--corner-size, 1.5rem);
+    pointer-events: none;
+    opacity: var(--garden-ink);
+  }
+
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="context-menu-content"],
+    [data-slot="context-menu-sub-content"],
+    [data-slot="editor-suggestions"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="popover-content"]
+  ) {
+    isolation: isolate;
+    &::after {
+      z-index: -1;
+    }
+    background-color: var(--popover);
+    border-color: var(--popup-rim);
+    box-shadow: var(--popup-shadow);
+    background-image:
+      linear-gradient(
+        110deg,
+        var(--popover) 15%,
+        color-mix(in srgb, var(--popover) 67%, transparent)
+      ),
+      var(--popup-landscape, url("./mountains.svg"));
+    background-position: bottom right;
+    background-size:
+      100% 100%,
+      auto min(5.333rem, 76%);
+    background-repeat: no-repeat;
+  }
+  [data-slot="popover-content"]:has(> [data-slot="calendar"]) {
+    --popup-landscape: none;
+
+    [data-slot="calendar"] + div > [data-slot="label"]::after {
+      content: "";
+      flex: 1;
+      height: 1.25rem;
+      margin-block: -0.25rem;
+      background: var(--sakura-sprig) right center / auto 100% no-repeat;
+    }
+  }
+  [data-slot="popover-content"]:has([data-slot="loot-filter-heading"]),
+  [data-slot="dropdown-menu-content"]:has([data-slot="item-detail-header"]) {
+    --popup-landscape: none;
+  }
+  [data-slot="combobox-content"]:not(.rounded-none) {
+    box-shadow:
+      var(--popup-shadow),
+      0 0 0 1px var(--popup-rim);
+  }
+  [data-slot="editor-suggestions"],
+  [data-slot="popover-content"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./rooftops.svg");
+    background-size:
+      100% 100%,
+      auto min(5.333rem, 55%);
+  }
+  [data-slot="editor-suggestions"]:has(> [data-slot="command"]) {
+    --popup-landscape: url("./crane.svg?no-inline");
+    background-position: center bottom;
+    background-size:
+      100% 100%,
+      auto min(2.375rem, 45%);
+    --muted-foreground: var(--text-supporting, var(--foreground));
+  }
+  :is([data-slot="popover-content"], [data-slot="editor-suggestions"])
+    > [data-slot="command"] {
+    background-color: transparent;
+
+    [data-slot="command-input-wrapper"] {
+      container-type: inline-size;
+    }
+
+    @container (min-width: 14rem) {
+      [data-slot="command-input"]:placeholder-shown {
+        --sprig-width: min(100% - 10.5rem, 4.5rem);
+        min-width: 0;
+        padding-inline-end: var(--sprig-width);
+        background: var(--sakura-sprig) right center / var(--sprig-width) auto
+          no-repeat;
+      }
+    }
+
+    [data-slot="command-empty"] {
+      background-color: color-mix(in srgb, var(--popover) 45%, transparent);
+    }
+  }
+  :is(
+    [data-slot="dropdown-menu-separator"],
+    [data-slot="context-menu-separator"],
+    [data-slot="select-separator"],
+    [data-slot="combobox-separator"]
+  ) {
+    position: relative;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--popup-rim) calc(50% - 2.5rem),
+      transparent calc(50% - 2rem) calc(50% + 2rem),
+      var(--popup-rim) calc(50% + 2.5rem),
+      transparent
+    );
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.25rem 0;
+      background: url("./mizuhiki.svg") center / auto 100% no-repeat;
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
+  }
+  :is(
+      [role="menuitem"],
+      [role="menuitemcheckbox"],
+      [role="menuitemradio"],
+      [data-slot="combobox-item"],
+      [data-slot="select-item"]
+    ):not([data-variant="destructive"])[data-highlighted],
+  [data-slot="editor-suggestions"] [role="option"][aria-selected="true"],
+  [data-slot="command-item"][data-selected="true"] {
+    color: var(--accent-foreground);
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar-accent) 84%,
+      transparent
+    );
+    background-image: linear-gradient(
+      112deg,
+      var(--sakura-petal-light),
+      transparent
+    );
+    box-shadow: inset 0 0 0 1px var(--popup-rim);
+  }
+  :is(
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [data-slot="combobox-item"],
+    [data-slot="select-item"]
+  ):focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: -1px;
+  }
+  [data-slot="select-item"][aria-selected="true"]:not([data-highlighted]) {
+    background-color: var(--sakura-petal-light);
+    color: var(--accent-foreground);
+  }
+  [data-slot="tooltip-content"]:not(:has([data-slot="item-detail-header"])) {
+    color: var(--foreground);
+    background-color: var(--popover);
+    background-image: linear-gradient(
+      120deg,
+      var(--sakura-petal-light),
+      transparent 80%
+    );
+    border-color: var(--popup-rim);
+    box-shadow: var(--popup-shadow);
+    &.px-3 {
+      position: relative;
+      padding-inline-start: 1.85rem;
+      &::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0.5rem;
+        top: 50%;
+        translate: 0 -50%;
+        width: 0.9rem;
+        height: 0.9rem;
+        background: var(--sakura-blossom) center/contain no-repeat;
+      }
+    }
+  }
+
+  :is([data-slot="tooltip-content"], [data-slot="tooltip-content"] .border):has(
+    > [data-slot="item-detail-header"]
+  ) {
+    --corner-size: 1.65rem;
+    background: linear-gradient(142deg, var(--popover), var(--background) 78%);
+    border-color: color-mix(in srgb, var(--item-rarity) 55%, var(--popup-rim));
+    box-shadow: var(--popup-shadow);
+    --muted-foreground: var(--text-supporting);
+  }
+  [data-slot="item-detail-header"] {
+    background:
+      linear-gradient(
+        90deg,
+        var(--popover) 18%,
+        color-mix(in srgb, var(--popover) 65%, transparent)
+      ),
+      url("./lake.webp") right 30% / cover;
+    text-shadow: 0 1px 3px var(--background);
+  }
+  [data-slot="item-detail-divider"] {
+    > span:not(:first-child, :last-child) {
+      display: none;
+    }
+    > span:last-child {
+      order: 2;
+    }
+    &::after {
+      content: "";
+      order: 1;
+      width: 1rem;
+      height: 1rem;
+      margin-block: -0.3125rem;
+      background: var(--sakura-blossom) center/contain no-repeat;
+    }
+  }
+  [data-slot="sidebar-navigation"]
+    a[data-slot="button"]
+    > div:has(> [data-slot="sidebar-nav-label"]) {
+    flex-grow: 1;
+    --sprig-height: 1.75rem;
+    --sprig-motion: none;
+    &::after {
+      content: "";
+      max-width: 5.125rem;
+      margin-inline-start: auto;
+    }
+  }
+  [data-slot="sidebar-navigation"]
+    a[data-slot="button"]:not([aria-current="page"], :hover, :focus-visible)
+    > div:has(> [data-slot="sidebar-nav-label"])::after {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    rotate: 5deg;
+  }
+  :is([data-slot="dropdown-menu-item"], [data-slot="context-menu-item"]):not(
+      [data-variant="destructive"],
+      :has([data-slot$="-shortcut"])
+    )[data-highlighted]::after {
+    content: "";
+  }
+  [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+    > :first-child::after {
+    content: "";
+    max-width: 3.75rem;
+    margin-inline-end: -0.5rem;
+    margin-inline-start: auto;
+    --sprig-size: min(100%, 3.625rem) auto;
+  }
+  [data-slot="dropdown-menu-item"]::after {
+    margin-inline-start: -0.5rem;
+  }
+
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="context-menu-item"],
+    [data-slot="select-item"]:is([aria-selected="true"], :only-child)
+      > :first-child,
+    [data-slot="sidebar-navigation"]
+      a
+      > div:has(> [data-slot="sidebar-nav-label"])
+  )::after {
+    flex: 1 1 0;
+    height: var(--sprig-height, 1.25rem);
+    pointer-events: none;
+    background: var(--sakura-sprig) right center/var(--sprig-size, auto 100%)
+      no-repeat;
+    mask-image: linear-gradient(
+      90deg,
+      transparent min(1.25rem, 100%),
+      black 2.5rem
+    );
+    clip-path: inset(0);
+    transform-origin: right center;
+    animation: var(--sprig-motion, none);
+    animation-play-state: var(--sakura-play-state, running);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-interactions="true"][data-animated="true"] {
+    --sprig-motion: sakura-sprout 480ms ease-out backwards;
+    [data-slot="sidebar-navigation"] a[data-slot="button"] {
+      > div:has(> [data-slot="sidebar-nav-label"])::after {
+        transition:
+          opacity 180ms ease-out,
+          clip-path 380ms ease-out,
+          rotate 460ms cubic-bezier(0.22, 1.65, 0.43, 1),
+          scale 300ms ease-out;
+      }
+      &[aria-current="page"]:is(:hover, :focus-visible)
+        > div:has(> [data-slot="sidebar-nav-label"])::after {
+        rotate: -3deg;
+        scale: 1.05;
+      }
+    }
+    [data-slot="tooltip-content"].px-3::before,
+    [data-slot="item-detail-divider"]::after {
+      animation: sakura-open 360ms ease-out;
+      animation-play-state: var(--sakura-play-state, running);
+    }
+  }
+}
+@keyframes sakura-sprout {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    transform: rotate(6deg);
+  }
+  60% {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: rotate(-2deg);
+  }
+  to {
+    clip-path: inset(0);
+    transform: rotate(0deg);
+  }
+}

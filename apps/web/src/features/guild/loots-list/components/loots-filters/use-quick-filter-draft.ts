@@ -4,7 +4,10 @@ import {
   lootsSearchParams,
   type LootsFilters,
 } from "@/hooks/use-loots-filters";
-import type { LootFiltersState } from "./loot-filter-sections";
+import {
+  LOOT_FILTER_SECTIONS,
+  type LootFiltersState,
+} from "./loot-filter-sections";
 import type { QuickFilterColor } from "./quick-filter-colors";
 import type { QuickFilterIcon } from "./quick-filter-icons";
 import { useLootFilterFields } from "./use-loot-filter-fields";
@@ -18,20 +21,30 @@ export const useQuickFilterDraft = (
     state.allQuickFilters.find((filter) => filter.id === editingId),
   );
 
-  const [filters, setFilters] = useState<LootsFilters>(() => ({
+  const [initialFilters] = useState<LootsFilters>(() => ({
     ...lootsSearchParams.read({}),
     ...(original?.filters ?? state.filters),
     search: "",
   }));
 
-  const fields = useLootFilterFields(filters, (patch) =>
-    setFilters((current) => ({ ...current, ...patch })),
+  const [filters, setFilters] = useState(initialFilters);
+
+  const fields = useLootFilterFields(
+    filters,
+    (patch) => setFilters((current) => ({ ...current, ...patch })),
+    0,
   );
 
   const conditions = quickFilterConditions(filters);
   const isEmpty = Object.keys(conditions).length === 0;
 
-  const isDuplicate = state.allQuickFilters.some(
+  const invalidRange = LOOT_FILTER_SECTIONS.find(({ key }) => {
+    const { min, max } = fields.levelRanges[key];
+
+    return min !== undefined && max !== undefined && min > max;
+  });
+
+  const duplicate = state.allQuickFilters.find(
     (filter) =>
       filter.id !== editingId &&
       isEqual(quickFilterConditions(filter.filters), conditions),
@@ -42,7 +55,7 @@ export const useQuickFilterDraft = (
     icon: QuickFilterIcon,
     color: QuickFilterColor,
   ) => {
-    if (isEmpty || isDuplicate || !label.trim()) return;
+    if (isEmpty || duplicate || invalidRange || !label.trim()) return;
 
     state.saveQuickFilter(editingId, label.trim(), icon, color, conditions);
   };
@@ -54,7 +67,12 @@ export const useQuickFilterDraft = (
     fields,
     save,
     isEmpty,
-    isDuplicate,
+    duplicateLabel: duplicate?.label,
+    invalidRange,
+    changedConditions: !isEqual(
+      conditions,
+      quickFilterConditions(initialFilters),
+    ),
     initialLabel: original?.label ?? "",
     initialIcon,
     initialColor:

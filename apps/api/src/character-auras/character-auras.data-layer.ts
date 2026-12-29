@@ -1,11 +1,23 @@
 import type { RoleHolders } from "#src/platform-roles/role-holders";
-import { and, asc, eq, inArray, isNotNull, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { Clock, Effect, Layer, Schema } from "effect";
 import {
+  type CharacterAuraGrants,
   type CharacterAuraId,
+  type PersonalCharacterAuraId,
   CharacterAuraIdSchema,
   isAdminCharacterAuraId,
   isPersonalCharacterAuraId,
+  PERSONAL_AURA_CATALOG_V2,
   PERSONAL_CHARACTER_AURA_IDS,
   type CharacterAurasChanged,
 } from "@lootlog/schema/character-aura";
@@ -31,6 +43,31 @@ import {
 } from "./character-auras-data.js";
 
 const isCharacterAuraId = Schema.is(CharacterAuraIdSchema);
+
+const sharedAuras: ReadonlySet<PersonalCharacterAuraId> = new Set(
+  PERSONAL_AURA_CATALOG_V2,
+);
+
+const canWear = (
+  auraId: CharacterAuraId,
+  { admin, granted, personalAuraIds }: CharacterAuraGrants,
+) => {
+  if (admin) return true;
+
+  if (isAdminCharacterAuraId(auraId)) return false;
+
+  if (!isPersonalCharacterAuraId(auraId)) return granted;
+
+  if (sharedAuras.has(auraId)) return granted || personalAuraIds.length > 0;
+
+  return personalAuraIds.includes(auraId);
+};
+
+const directAuras = (grants: readonly { auraId: string }[]) => {
+  const ids = new Set(grants.map(({ auraId }) => auraId));
+
+  return PERSONAL_CHARACTER_AURA_IDS.filter((id) => ids.has(id));
+};
 
 const operationError = (cause: unknown) =>
   new CharacterAurasOperationError({ cause });
@@ -99,6 +136,23 @@ export const makeCharacterAurasData = (
       (millis) => new Date(millis),
     );
 
+    const personalByUser = database
+      .select({
+        userId: userPersonalCharacterAuraGrantTable.userId,
+        ids: sql<
+          PersonalCharacterAuraId[]
+        >`array_agg(${userPersonalCharacterAuraGrantTable.auraId})`.as("ids"),
+      })
+      .from(userPersonalCharacterAuraGrantTable)
+      .where(
+        inArray(
+          userPersonalCharacterAuraGrantTable.auraId,
+          PERSONAL_CHARACTER_AURA_IDS,
+        ),
+      )
+      .groupBy(userPersonalCharacterAuraGrantTable.userId)
+      .as("personalByUser");
+
     const shownAuras = (where?: SQL) =>
       Effect.zip(
         now,
@@ -109,7 +163,7 @@ export const makeCharacterAurasData = (
             characterId: characterAuraTable.characterId,
             userId: characterAuraTable.userId,
             auraId: characterAuraTable.auraId,
-            personalHolder: userPersonalCharacterAuraGrantTable.userId,
+            personalAuraIds: personalByUser.ids,
             entitlement: userEntitlementTable,
           })
           .from(characterAuraTable)
@@ -118,24 +172,15 @@ export const makeCharacterAurasData = (
             eq(userEntitlementTable.userId, characterAuraTable.userId),
           )
           .leftJoin(
-            userPersonalCharacterAuraGrantTable,
-            and(
-              eq(
-                userPersonalCharacterAuraGrantTable.userId,
-                characterAuraTable.userId,
-              ),
-              eq(
-                userPersonalCharacterAuraGrantTable.auraId,
-                characterAuraTable.auraId,
-              ),
-            ),
+            personalByUser,
+            eq(personalByUser.userId, characterAuraTable.userId),
           )
           .where(
             and(
               where,
               or(
                 isNotNull(userEntitlementTable.userId),
-                isNotNull(userPersonalCharacterAuraGrantTable.userId),
+                isNotNull(personalByUser.userId),
                 admins.ids().length === 0
                   ? undefined
                   : inArray(characterAuraTable.userId, [...admins.ids()]),
@@ -156,16 +201,16 @@ export const makeCharacterAurasData = (
               characterId,
               userId,
               auraId,
-              personalHolder,
+              personalAuraIds,
               entitlement,
             }) =>
               isCharacterAuraId(auraId) &&
-              (admins.has(userId) ||
-                (isPersonalCharacterAuraId(auraId)
-                  ? personalHolder !== null
-                  : !isAdminCharacterAuraId(auraId) &&
-                    userEntitlements(entitlement ?? undefined, at)
-                      .characterAuras))
+              canWear(auraId, {
+                admin: admins.has(userId),
+                granted: userEntitlements(entitlement ?? undefined, at)
+                  .characterAuras,
+                personalAuraIds: personalAuraIds ?? [],
+              })
                 ? [{ gameVersion, gameAccountId, characterId, auraId }]
                 : [],
           ),
@@ -205,23 +250,20 @@ export const makeCharacterAurasData = (
         ),
     );
 
-    const canChange = (userId: string) =>
-      admins.has(userId) ? Effect.succeed(true) : isGranted(userId);
-
-    const holdsPersonalAura = (userId: string, auraId: string) =>
-      admins.has(userId)
-        ? Effect.succeed(true)
-        : database
-            .select({ userId: userPersonalCharacterAuraGrantTable.userId })
-            .from(userPersonalCharacterAuraGrantTable)
-            .where(
-              and(
-                eq(userPersonalCharacterAuraGrantTable.userId, userId),
-                eq(userPersonalCharacterAuraGrantTable.auraId, auraId),
-              ),
-            )
-            .limit(1)
-            .pipe(Effect.map((rows) => rows.length > 0));
+    const getGrants = (userId: string) =>
+      Effect.zipWith(
+        isGranted(userId),
+        database
+          .select({ auraId: userPersonalCharacterAuraGrantTable.auraId })
+          .from(userPersonalCharacterAuraGrantTable)
+          .where(eq(userPersonalCharacterAuraGrantTable.userId, userId)),
+        (granted, rows) => ({
+          admin: admins.has(userId),
+          granted,
+          personalAuraIds: directAuras(rows),
+        }),
+        { concurrent: true },
+      ).pipe(Effect.mapError(operationError));
 
     const grantQueries = {
       grantedUserIds: generalAuraHolderIds,
@@ -279,20 +321,13 @@ export const makeCharacterAurasData = (
       Effect.gen(function* () {
         const { auras, grantedUserIds, personalGrants } = yield* holders;
 
-        const granted = new Set(
-          personalGrants.flatMap((grant) =>
-            grant.userId === userId ? [grant.auraId] : [],
+        const grants = {
+          admin: admins.has(userId),
+          granted: grantedUserIds.includes(userId),
+          personalAuraIds: directAuras(
+            personalGrants.filter((grant) => grant.userId === userId),
           ),
-        );
-
-        const admin = admins.has(userId);
-        const canChange = admin || grantedUserIds.includes(userId);
-
-        const wears = (auraId: CharacterAuraId) =>
-          admin ||
-          (isPersonalCharacterAuraId(auraId)
-            ? granted.has(auraId)
-            : !isAdminCharacterAuraId(auraId) && canChange);
+        };
 
         return {
           auras: auras
@@ -304,16 +339,18 @@ export const makeCharacterAurasData = (
                 characterId,
                 auraId,
               }) =>
-                holder === userId && isCharacterAuraId(auraId) && wears(auraId)
+                holder === userId &&
+                isCharacterAuraId(auraId) &&
+                canWear(auraId, grants)
                   ? [{ gameVersion, gameAccountId, characterId, auraId }]
                   : [],
             )
             .toSorted(byCharacter),
-          canChange,
-          personalAuraIds: PERSONAL_CHARACTER_AURA_IDS.filter(
-            (auraId) => admins.has(userId) || granted.has(auraId),
+          canChange: grants.admin || grants.granted,
+          personalAuraIds: PERSONAL_CHARACTER_AURA_IDS.filter((id) =>
+            canWear(id, grants),
           ),
-          canGrant: admins.has(userId),
+          canGrant: grants.admin,
         };
       }).pipe(Effect.mapError(operationError));
 
@@ -365,15 +402,8 @@ export const makeCharacterAurasData = (
             return yield* getOwnAura(userId);
           }
 
-          const allowed = yield* (
-            isAdminCharacterAuraId(auraId)
-              ? Effect.succeed(admins.has(userId))
-              : isPersonalCharacterAuraId(auraId)
-                ? holdsPersonalAura(userId, auraId)
-                : canChange(userId)
-          ).pipe(Effect.mapError(operationError));
-
-          if (!allowed) return yield* accessDenied();
+          if (!admins.has(userId) && !canWear(auraId, yield* getGrants(userId)))
+            return yield* accessDenied();
 
           const updatedAt = yield* now;
 
@@ -414,44 +444,14 @@ export const makeCharacterAurasData = (
         const userIds = new Set([...grantedUserIds, ...personal.keys()]);
 
         return {
-          holders: [...userIds].toSorted().map((userId) => {
-            const held = new Set(
-              personal.get(userId)?.map((row) => row.auraId),
-            );
-
-            return {
-              userId,
-              granted: grantedUserIds.has(userId),
-              personalAuraIds: PERSONAL_CHARACTER_AURA_IDS.filter((auraId) =>
-                held.has(auraId),
-              ),
-            };
-          }),
+          holders: [...userIds].toSorted().map((userId) => ({
+            userId,
+            granted: grantedUserIds.has(userId),
+            personalAuraIds: directAuras(personal.get(userId) ?? []),
+          })),
         };
       }),
-      getGrants: (userId) =>
-        Effect.gen(function* () {
-          const [granted, personalGrants] = yield* Effect.all(
-            [
-              isGranted(userId),
-              database
-                .select({ auraId: userPersonalCharacterAuraGrantTable.auraId })
-                .from(userPersonalCharacterAuraGrantTable)
-                .where(eq(userPersonalCharacterAuraGrantTable.userId, userId)),
-            ],
-            { concurrency: 2 },
-          ).pipe(Effect.mapError(operationError));
-
-          const personal = new Set(personalGrants.map((row) => row.auraId));
-
-          return {
-            admin: admins.has(userId),
-            granted,
-            personalAuraIds: PERSONAL_CHARACTER_AURA_IDS.filter((auraId) =>
-              personal.has(auraId),
-            ),
-          };
-        }),
+      getGrants,
       grantPersonalAura: (operatorUserId, userId, auraId) =>
         Effect.gen(function* () {
           const grantedAt = yield* now;

@@ -1,11 +1,10 @@
+import { GuildDocMetadata } from "./components/guild-doc-metadata";
 import { TOOLBAR_ICON_BUTTON } from "@/components/common/toolbar-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { MemberIdentity } from "@/components/common/member-identity";
-import { MetaItem } from "@/components/common/meta-item";
 import { HeaderSlotPortal } from "@/components/layout/header-slot-portal";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -18,14 +17,7 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import {
-  Clock3,
-  FileX2,
-  History,
-  LockKeyhole,
-  PenLine,
-  Trash2,
-} from "lucide-react";
+import { FileX2, History, LockKeyhole, Trash2 } from "lucide-react";
 import { GuildDocHistoryDialog } from "./components/guild-doc-history-dialog";
 import { GuildDocTitleField } from "./components/guild-doc-title-field";
 import { GuildDocEditor } from "./editor/guild-doc-editor";
@@ -99,24 +91,14 @@ export const GuildDocEditorPage = () => {
     date: timestampToDate(document.updatedAt),
   });
 
-  const updatedAt = (
-    <MetaItem icon={Clock3} label={t("docs.list.updatedAtLabel")}>
-      {timestampToDate(document.updatedAt)}
-    </MetaItem>
-  );
-
-  const version = (
-    <MetaItem icon={History}>
-      {t("docs.list.version", { version: document.version })}
-    </MetaItem>
-  );
-
   const toolbarActions = (
     <>
-      <span title={lastEdit} className="mr-2 hidden items-center gap-3 xl:flex">
+      <span
+        title={lastEdit}
+        className="mr-2 hidden items-center gap-3 @min-[68rem]:flex"
+      >
         <span className="sr-only">{lastEdit}</span>
-        {updatedAt}
-        {version}
+        <GuildDocMetadata document={document} compact />
       </span>
       <Tooltip>
         <TooltipTrigger
@@ -156,23 +138,6 @@ export const GuildDocEditorPage = () => {
     </>
   );
 
-  const readerDetails = (
-    <>
-      <MetaItem icon={PenLine} label={t("docs.list.editorLabel")}>
-        <MemberIdentity
-          member={{ discordId: document.updatedBy.memberId }}
-          fallback={{
-            name: document.updatedBy.name ?? t("docs.list.unknownEditor"),
-          }}
-          display="name"
-          nameClassName="text-xs leading-tight font-normal"
-        />
-      </MetaItem>
-      {updatedAt}
-      {version}
-    </>
-  );
-
   const readerBar = !canWrite && (
     <div
       data-list-tile
@@ -187,8 +152,8 @@ export const GuildDocEditorPage = () => {
         <LockKeyhole aria-hidden="true" className="size-4 shrink-0" />
         <span className="max-sm:sr-only">{t("docs.editor.readOnly")}</span>
       </span>
-      <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
-        {readerDetails}
+      <span className="ml-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <GuildDocMetadata document={document} />
       </span>
     </div>
   );

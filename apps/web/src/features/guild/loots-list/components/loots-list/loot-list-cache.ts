@@ -1,5 +1,6 @@
 import type {
   InfiniteData,
+  Query,
   QueryClient,
   QueryKey,
 } from "@tanstack/react-query";
@@ -188,6 +189,11 @@ const placeLoot = (
 
 export const lootListsPath = (guildId: string) => `/guilds/${guildId}/loots`;
 
+const lootListFilters = (guildId: string) => ({
+  queryKey: [lootListsPath(guildId)],
+  predicate: ({ queryKey }: Query) => isLootListKey(queryKey),
+});
+
 const cachedLootLists = (
   queryClient: QueryClient,
   guildId: string,
@@ -195,9 +201,8 @@ const cachedLootLists = (
 ) =>
   queryClient
     .getQueriesData<LootsInfiniteData>({
-      queryKey: [lootListsPath(guildId)],
+      ...lootListFilters(guildId),
       type,
-      predicate: ({ queryKey }) => isLootListKey(queryKey),
     })
     .flatMap(([key, data]) => (data ? [{ key, data }] : []));
 
@@ -261,6 +266,30 @@ export function applyLootSnapshots(
   return needsServer;
 }
 
+function patchLootQuery<Data>(
+  client: QueryClient,
+  query: Query | undefined,
+  patch: (data: Data) => Data | undefined,
+) {
+  if (!query) return;
+
+  const apply = () => {
+    client.setQueryData<Data>(query.queryKey, (old) =>
+      old === undefined ? undefined : patch(old),
+    );
+  };
+
+  const pending = query.promise;
+  apply();
+
+  void pending?.then(
+    () => {
+      if (client.getQueryCache().get(query.queryHash) === query) apply();
+    },
+    () => undefined,
+  );
+}
+
 export function patchLoot(
   queryClient: QueryClient,
   guildId: string,
@@ -269,9 +298,11 @@ export function patchLoot(
 ) {
   const apply = (loot: Loot): Loot => ({ ...loot, ...patch });
 
-  for (const { key } of cachedLootLists(queryClient, guildId)) {
-    queryClient.setQueryData<LootsInfiniteData>(key, (old) =>
-      old?.pages.some((page) => page.items.some((loot) => loot.id === lootId))
+  const cache = queryClient.getQueryCache();
+
+  for (const query of cache.findAll(lootListFilters(guildId))) {
+    patchLootQuery<LootsInfiniteData>(queryClient, query, (old) =>
+      old.pages.some((page) => page.items.some((loot) => loot.id === lootId))
         ? {
             ...old,
             pages: old.pages.map((page) =>
@@ -283,13 +314,14 @@ export function patchLoot(
               ),
             ),
           }
-        : old,
+        : undefined,
     );
   }
 
-  queryClient.setQueryData<Loot | null>(
-    getFetchLootByIdQueryKey({ guildId, lootId }),
-    (old) => (old ? apply(old) : old),
+  patchLootQuery<Loot | null>(
+    queryClient,
+    cache.find({ queryKey: getFetchLootByIdQueryKey({ guildId, lootId }) }),
+    (old) => (old ? apply(old) : undefined),
   );
 }
 

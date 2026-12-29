@@ -47,6 +47,8 @@
         "src/shims/use-sync-external-store-with-selector.ts!",
         "vite.config.ts",
         "vitest.renders.config.ts",
+        "vitest.hero-search.config.ts",
+        "src/features/hero-runs/live-hero-search.e2e.tsx",
         "src/**/*.renders.tsx"
       ],
       "project": [
@@ -75,7 +77,11 @@
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx,css}!", "*.{ts,mts,js,mjs}"],
-      "entry": ["src/loot-slot.css!"]
+      "entry": [
+        "src/loot-slot.css!",
+        "vitest.hero-search.config.ts",
+        "src/features/guild/hero-runs/live-hero-search.e2e.tsx"
+      ]
     },
     "apps/wiki": {
       "project": [

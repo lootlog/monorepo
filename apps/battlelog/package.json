@@ -17,7 +17,7 @@
     "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check -p tsconfig.json",
     "format": "oxfmt src test",
-    "test": "bun test --path-ignore-patterns='**/*.integration.*' src test",
+    "test": "bun ./test/migrated-database.ts && bun test --path-ignore-patterns='**/*.integration.*' src test",
     "test:debug": "bun test --inspect-brk src test",
     "test:watch": "bun test --watch src test",
     "openapi:generate": "bun src/openapi/generate-openapi.ts",

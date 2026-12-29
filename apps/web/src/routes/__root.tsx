@@ -1,19 +1,15 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { QueryClientProvider } from "@tanstack/react-query";
-import {
-  createRootRouteWithContext,
-  HeadContent,
-  Outlet,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { GlobalContextProvider } from "@/contexts/global-provider";
+import { useWorkspaceLayout } from "@/themes/use-workspace-layout";
 import { ThemeProvider } from "@/contexts/theme-provider";
 import type { RouterContext } from "@/App";
 import { DocumentTitleUpdater } from "@/components/router/document-title-updater";
 import { RootRouteError } from "@/components/router/root-route-error";
 import { RootRouteNotFound } from "@/components/router/root-route-not-found";
-import { resolveAppNavigation } from "@/navigation/app-navigation";
-import { ThemeRootEffects, ThemeSpinnerProvider } from "@/themes/adapters";
+import { ThemeRootEffects, ThemeDecorationsProvider } from "@/themes/adapters";
 import { Toaster } from "@lootlog/ui/components/sonner";
 import { TooltipProvider } from "@lootlog/ui/components/tooltip";
 import { useTranslation } from "react-i18next";
@@ -34,6 +30,7 @@ const ReactQueryDevtools = lazy(() =>
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const layout = useWorkspaceLayout();
   const prefersReducedMotion = usePrefersReducedMotion();
   const { t } = useTranslation();
 
@@ -44,16 +41,19 @@ function RootComponent() {
 
   return (
     <>
-      <HeadContent />
       <DocumentTitleUpdater queryClient={queryClient} />
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <ThemeSpinnerProvider>
+        <ThemeProvider layout={layout}>
+          <ThemeDecorationsProvider>
             <GlobalContextProvider>
               <TooltipProvider delay={100}>
                 <Outlet />
               </TooltipProvider>
               <Toaster
+                offset={{ bottom: "calc(var(--tab-bar-offset, 0px) + 24px)" }}
+                mobileOffset={{
+                  bottom: "calc(var(--tab-bar-offset, 0px) + 16px)",
+                }}
                 toastOptions={{ closeButtonAriaLabel: t("common.close") }}
               />
               {!prefersReducedMotion && <ThemeRootEffects />}
@@ -63,7 +63,7 @@ function RootComponent() {
                 </Suspense>
               ) : null}
             </GlobalContextProvider>
-          </ThemeSpinnerProvider>
+          </ThemeDecorationsProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </>
@@ -71,9 +71,6 @@ function RootComponent() {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: ({ matches }) => ({
-    meta: [{ title: resolveAppNavigation({ matches }).documentTitle }],
-  }),
   component: RootComponent,
   errorComponent: RootRouteError,
   notFoundComponent: RootRouteNotFound,

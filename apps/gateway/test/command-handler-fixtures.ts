@@ -10,7 +10,6 @@ import {
   gatewayFeatureRoutes,
 } from "../src/realtime/command-handler.js";
 import type { PresenceStore } from "../src/realtime/presence-store.js";
-import type { GlobalChatCounts } from "../src/realtime/gateway-metrics.js";
 import type { RealtimeHub } from "../src/realtime/realtime-hub.js";
 import type { GatewaySocket, SessionData } from "../src/realtime/session.js";
 import { commandFrame, membership } from "./realtime-fixtures.js";
@@ -70,7 +69,6 @@ class FakeHub {
   readonly responses: unknown[] = [];
   readonly events: unknown[] = [];
   readonly sockets: GatewaySocket[] = [];
-  globalChatCounts?: GlobalChatCounts;
 
   onPermissionRebalance(): void {}
 

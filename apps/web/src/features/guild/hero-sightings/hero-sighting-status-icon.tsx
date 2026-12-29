@@ -16,6 +16,8 @@ export const HeroSightingStatusIcon = ({
   return (
     <span
       aria-hidden="true"
+      data-slot="hero-status"
+      data-npc-type={status === "ROAMING" ? "HERO" : undefined}
       className={cn(
         "relative flex shrink-0 items-center justify-center",
         tileClassName,

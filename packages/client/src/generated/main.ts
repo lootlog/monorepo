@@ -649,6 +649,9 @@ export const OwnCharacterAuraResponseDtoPersonalAuraIdsItem = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kyubi: 'kyubi',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export type CharacterAuraResponseDtoGameVersion = typeof CharacterAuraResponseDtoGameVersion[keyof typeof CharacterAuraResponseDtoGameVersion];
@@ -717,6 +720,9 @@ export const CharacterAuraResponseDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kyubi: 'kyubi',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export interface CharacterAuraResponseDto {
@@ -799,6 +805,9 @@ export const UpdateOwnCharacterAuraDtoAuraId = {
   threefaces: 'threefaces',
   twineyes: 'twineyes',
   tulipwind: 'tulipwind',
+  kyubi: 'kyubi',
+  bladecourt: 'bladecourt',
+  leviathan: 'leviathan',
 } as const;
 
 export interface UpdateOwnCharacterAuraDto {
@@ -1523,6 +1532,93 @@ export interface CreateUserThemeDto {
      */
   name: string;
   definition: CreateUserThemeDtoDefinition;
+}
+
+export type InteractiveThemeSettingsDtoTimeOfDay = typeof InteractiveThemeSettingsDtoTimeOfDay[keyof typeof InteractiveThemeSettingsDtoTimeOfDay];
+
+
+export const InteractiveThemeSettingsDtoTimeOfDay = {
+  moonlight: 'moonlight',
+  dawn: 'dawn',
+  spring: 'spring',
+  'golden-hour': 'golden-hour',
+  twilight: 'twilight',
+  auto: 'auto',
+} as const;
+
+export type InteractiveThemeSettingsDtoVariant = typeof InteractiveThemeSettingsDtoVariant[keyof typeof InteractiveThemeSettingsDtoVariant];
+
+
+export const InteractiveThemeSettingsDtoVariant = {
+  classic: 'classic',
+  immersive: 'immersive',
+} as const;
+
+export type InteractiveThemeSettingsDtoQuality = typeof InteractiveThemeSettingsDtoQuality[keyof typeof InteractiveThemeSettingsDtoQuality];
+
+
+export const InteractiveThemeSettingsDtoQuality = {
+  auto: 'auto',
+  eco: 'eco',
+  full: 'full',
+} as const;
+
+export type InteractiveThemeSettingsDtoFps = typeof InteractiveThemeSettingsDtoFps[keyof typeof InteractiveThemeSettingsDtoFps];
+
+
+export const InteractiveThemeSettingsDtoFps = {
+  NUMBER_15: 15,
+  NUMBER_24: 24,
+  NUMBER_30: 30,
+} as const;
+
+export interface InteractiveThemeSettingsDto {
+  timeOfDay?: InteractiveThemeSettingsDtoTimeOfDay;
+  rain?: boolean;
+  variant: InteractiveThemeSettingsDtoVariant;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  intensity: number;
+  animated: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  petals: number;
+  interactions: boolean;
+  cursor: boolean;
+  rare: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  dimming: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  opacity: number;
+  quality: InteractiveThemeSettingsDtoQuality;
+  fps: InteractiveThemeSettingsDtoFps;
+}
+
+export interface InteractiveThemeDto {
+  active: boolean;
+  settings: InteractiveThemeSettingsDto | null;
+}
+
+export interface InteractiveThemeResponseDto {
+  userId: string;
+  interactiveTheme?: InteractiveThemeDto;
+}
+
+export interface UpdateInteractiveThemeDto {
+  /** @minLength 1 */
+  userId: string;
+  active: boolean;
+  settings: InteractiveThemeSettingsDto | null;
 }
 
 export interface DocsMutationResponseDto {
@@ -2739,10 +2835,13 @@ export type GuildKillStatsResponseDtoMemberRankingItemParticipationsByType = {
   EVENT_HERO?: number;
 };
 
+export type GuildKillStatsResponseDtoMemberRankingItemPreviousRanks = {[key: string]: number};
+
 export type GuildKillStatsResponseDtoMemberRankingItem = {
   member: MemberSummary;
   totalParticipations: number;
   participationsByType: GuildKillStatsResponseDtoMemberRankingItemParticipationsByType;
+  previousRanks?: GuildKillStatsResponseDtoMemberRankingItemPreviousRanks;
 };
 
 export type GuildKillStatsResponseDtoTimelineUnit = typeof GuildKillStatsResponseDtoTimelineUnit[keyof typeof GuildKillStatsResponseDtoTimelineUnit];
@@ -2753,9 +2852,22 @@ export const GuildKillStatsResponseDtoTimelineUnit = {
   day: 'day',
 } as const;
 
+export type GuildKillStatsResponseDtoTimelinePointsItemKillsByType = {
+  COMMON?: number;
+  ELITE?: number;
+  ELITE2?: number;
+  ELITE3?: number;
+  HERO?: number;
+  TITAN?: number;
+  COLOSSUS?: number;
+  NPC?: number;
+  EVENT_HERO?: number;
+};
+
 export type GuildKillStatsResponseDtoTimelinePointsItem = {
   date: string;
   kills: number;
+  killsByType?: GuildKillStatsResponseDtoTimelinePointsItemKillsByType;
 };
 
 export type GuildKillStatsResponseDtoTimeline = {
@@ -10073,120 +10185,6 @@ export type ReservationSpotsResponseDtoItem = {
 
 export type ReservationSpotsResponseDto = ReservationSpotsResponseDtoItem[];
 
-export interface GlobalChatMuteResponse {
-  id: string;
-  displayName: string;
-  mutedUntil: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  createdAt: string;
-}
-
-export type MuteGlobalChatSenderRequestDurationMinutes = typeof MuteGlobalChatSenderRequestDurationMinutes[keyof typeof MuteGlobalChatSenderRequestDurationMinutes] | null;
-
-
-export const MuteGlobalChatSenderRequestDurationMinutes = {
-  NUMBER_5: 5,
-  NUMBER_15: 15,
-  NUMBER_30: 30,
-  NUMBER_60: 60,
-  NUMBER_180: 180,
-  NUMBER_360: 360,
-  NUMBER_720: 720,
-  NUMBER_1440: 1440,
-  NUMBER_4320: 4320,
-  NUMBER_10080: 10080,
-  NUMBER_43200: 43200,
-} as const;
-
-export interface MuteGlobalChatSenderRequest {
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  world?: string;
-  /** @minLength 1 */
-  messageId: string;
-  durationMinutes: MuteGlobalChatSenderRequestDurationMinutes;
-}
-
-export interface GlobalChatMutesResponse {
-  mutes: GlobalChatMuteResponse[];
-}
-
-export interface GlobalChatMessageResponse {
-  /** @minLength 1 */
-  id: string;
-  /** @minLength 1 */
-  displayName: string;
-  /**
-     * @minLength 1
-     * @maxLength 128
-     * @pattern ^\S[\s\S]*\S$|^\S$|^$
-     */
-  message: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
-  timestamp: string;
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  world?: string;
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  originWorld?: string;
-  isAdmin: boolean;
-  isOwn: boolean;
-}
-
-export interface PinGlobalChatMessageRequest {
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  world?: string;
-  /** @minLength 1 */
-  messageId: string;
-}
-
-export interface SendGlobalChatMessageRequest {
-  /**
-     * @minLength 1
-     * @maxLength 128
-     * @pattern ^\S[\s\S]*\S$|^\S$|^$
-     */
-  message: string;
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  world?: string;
-  /**
-     * @minLength 1
-     * @maxLength 64
-     */
-  originWorld?: string;
-  allWorlds?: boolean;
-}
-
-export interface GlobalChatViewer {
-  isAdmin: boolean;
-  muted: boolean;
-  mutedUntil: string | null;
-}
-
-export interface GlobalChatMessagesResponse {
-  messages: GlobalChatMessageResponse[];
-  nextCursor: string | null;
-  pinned: GlobalChatMessageResponse | null;
-  viewer: GlobalChatViewer;
-}
-
-export interface GlobalChatWorldsResponse {
-  worlds: string[];
-}
-
 export interface ChatMessageActionResponseDto {
   success: boolean;
 }
@@ -12800,6 +12798,20 @@ export interface VisitHeroRunMapDto {
   mapId: number;
 }
 
+export type StartHeroRunDtoDetection = {
+  /** @minLength 1 */
+  accountId: string;
+  /** @minLength 1 */
+  characterId: string;
+  /**
+     * @minItems 1
+     * @maxItems 2
+     * @items.minimum 1
+     * @items.maximum 2147483647
+     */
+  mapIds: number[];
+};
+
 export interface StartHeroRunDto {
   /**
      * @minLength 1
@@ -12811,6 +12823,84 @@ export interface StartHeroRunDto {
      * @maxLength 100
      */
   heroName: string;
+  detection?: StartHeroRunDtoDetection;
+}
+
+export type ReportHeroSpotVisitsDtoSpotsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  heroName: string;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+};
+
+export interface ReportHeroSpotVisitsDto {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  world: string;
+  /** @minLength 1 */
+  accountId: string;
+  /** @minLength 1 */
+  characterId: string;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minItems 1
+     * @maxItems 64
+     */
+  spots: ReportHeroSpotVisitsDtoSpotsItem[];
+}
+
+export interface HeroSpotVisitDto {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  heroName: string;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1023
+     */
+  y: number;
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  world: string;
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
+  mapId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  mapName: string;
+  heroLvl: number;
+  member: HeroSightingMemberDto;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
+  visitedAt: string;
 }
 
 export type HeroRunRankingResponseDtoEntriesItem = {
@@ -14224,7 +14314,16 @@ export type GetGameClientBootstrapParams = {
   gameAccountId: string;
   /** @minLength 1 */
   characterId?: string;
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetGameClientBootstrapAuraCatalog;
 };
+
+export type GetGameClientBootstrapAuraCatalog = typeof GetGameClientBootstrapAuraCatalog[keyof typeof GetGameClientBootstrapAuraCatalog];
+
+
+export const GetGameClientBootstrapAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
 
 export type GetCurrentMemberPathParameters = {
  guildId: string,
@@ -14527,6 +14626,25 @@ export const GetHeroRunRankingWeek = {
   PREVIOUS: 'PREVIOUS',
 } as const;
 
+export type GetHeroSpotVisitsPathParameters = {
+ guildId: string,
+ }
+export type GetHeroSpotVisitsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 64
+   */
+  world: string;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  heroName?: string;
+};
+
+export type ReportHeroSpotVisitsPathParameters = {
+ guildId: string,
+ }
 export type VisitHeroRunMapPathParameters = {
  guildId: string,
     runId: string,
@@ -14859,48 +14977,6 @@ export type DeleteChatMessagePathParameters = {
  guildId: string,
     messageId: string,
  }
-export type GetGlobalChatMessagesParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world?: string;
-  before?: string;
-};
-
-export type DeleteGlobalChatMessagePathParameters = {
- messageId: string,
- }
-export type DeleteGlobalChatMessageParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world?: string;
-};
-
-export type UnpinGlobalChatMessageParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world?: string;
-};
-
-export type UnmuteGlobalChatSenderPathParameters = {
- muteId: string,
- }
-export type UnmuteGlobalChatMessageSenderPathParameters = {
- messageId: string,
- }
-export type UnmuteGlobalChatMessageSenderParams = {
-  /**
-   * @minLength 1
-   * @maxLength 64
-   */
-  world?: string;
-};
-
 export type ListReservationSpotsPathParameters = {
  guildId: string,
  }
@@ -15995,6 +16071,42 @@ export type UpdateEquipmentSetPathParameters = {
 export type DeleteEquipmentSetPathParameters = {
  setId: string,
  }
+export type GetAurasParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetAurasAuraCatalog;
+};
+
+export type GetAurasAuraCatalog = typeof GetAurasAuraCatalog[keyof typeof GetAurasAuraCatalog];
+
+
+export const GetAurasAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
+export type GetOwnAuraParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: GetOwnAuraAuraCatalog;
+};
+
+export type GetOwnAuraAuraCatalog = typeof GetOwnAuraAuraCatalog[keyof typeof GetOwnAuraAuraCatalog];
+
+
+export const GetOwnAuraAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
+export type UpdateOwnAuraParams = {
+  /** Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog. */
+  auraCatalog?: UpdateOwnAuraAuraCatalog;
+};
+
+export type UpdateOwnAuraAuraCatalog = typeof UpdateOwnAuraAuraCatalog[keyof typeof UpdateOwnAuraAuraCatalog];
+
+
+export const UpdateOwnAuraAuraCatalog = {
+  NUMBER_2: '2',
+} as const;
+
 export type ListBingoBoardsPathParameters = {
  guildId: string,
  }
@@ -16671,7 +16783,7 @@ export const getGetUserFeaturesUrl = () => {
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const getUserFeatures = async ( options?: Parameters<typeof mainFetch>[1]): Promise<UserFeaturesResponseDto> => {
@@ -16720,7 +16832,7 @@ export type GetUserFeaturesQueryError = ErrorType<RequestValidationError | Reaut
 
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16734,7 +16846,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16748,7 +16860,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16756,7 +16868,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16772,7 +16884,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const prefetchGetUserFeaturesQuery = async <TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -16800,7 +16912,7 @@ export const invalidateGetUserFeatures = async (
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const useSetGetUserFeaturesQueryData = () => {
@@ -16811,7 +16923,7 @@ export const useSetGetUserFeaturesQueryData = () => {
 }
 
 /**
- * Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.
+ * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
  */
 export const useGetGetUserFeaturesQueryData = () => {
@@ -17553,7 +17665,7 @@ export const refreshCurrentMember = async ({ guildId }: RefreshCurrentMemberPath
 
 export const getRefreshCurrentMemberMutationKey = () => ['refreshCurrentMember'] as const;
 
-export const getRefreshCurrentMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshCurrentMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext> => {
 
@@ -17582,11 +17694,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshCurrentMemberMutationResult = NonNullable<Awaited<ReturnType<typeof refreshCurrentMember>>>
 
-    export type RefreshCurrentMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshCurrentMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshCurrentMemberMutationVariables = {pathParams: RefreshCurrentMemberPathParameters}
 
     /** @summary Refresh current member from Discord */
-export const useRefreshCurrentMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshCurrentMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCurrentMember>>, TError,RefreshCurrentMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshCurrentMember>>,
@@ -17627,7 +17739,7 @@ export const refreshMember = async ({ guildId, discordId }: RefreshMemberPathPar
 
 export const getRefreshMemberMutationKey = () => ['refreshMember'] as const;
 
-export const getRefreshMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext> => {
 
@@ -17656,14 +17768,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshMemberMutationResult = NonNullable<Awaited<ReturnType<typeof refreshMember>>>
 
-    export type RefreshMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshMemberMutationVariables = {pathParams: RefreshMemberPathParameters}
 
     /**
  * Admin only.
  * @summary Refresh a member from Discord
  */
-export const useRefreshMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMember>>, TError,RefreshMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshMember>>,
@@ -17704,7 +17816,7 @@ export const deactivateMember = async ({ guildId, discordId }: DeactivateMemberP
 
 export const getDeactivateMemberMutationKey = () => ['deactivateMember'] as const;
 
-export const getDeactivateMemberMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getDeactivateMemberMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext> => {
 
@@ -17733,14 +17845,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeactivateMemberMutationResult = NonNullable<Awaited<ReturnType<typeof deactivateMember>>>
 
-    export type DeactivateMemberMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type DeactivateMemberMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type DeactivateMemberMutationVariables = {pathParams: DeactivateMemberPathParameters}
 
     /**
  * Admin only.
  * @summary Deactivate member
  */
-export const useDeactivateMember = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useDeactivateMember = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deactivateMember>>, TError,DeactivateMemberMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deactivateMember>>,
@@ -18437,7 +18549,7 @@ export const refreshAllMembers = async ({ guildId }: RefreshAllMembersPathParame
 
 export const getRefreshAllMembersMutationKey = () => ['refreshAllMembers'] as const;
 
-export const getRefreshAllMembersMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const getRefreshAllMembersMutationOptions = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext> => {
 
@@ -18466,14 +18578,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshAllMembersMutationResult = NonNullable<Awaited<ReturnType<typeof refreshAllMembers>>>
 
-    export type RefreshAllMembersMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type RefreshAllMembersMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
     export type RefreshAllMembersMutationVariables = {pathParams: RefreshAllMembersPathParameters}
 
     /**
  * Starts a refresh job; admin only.
  * @summary Refresh all members
  */
-export const useRefreshAllMembers = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+export const useRefreshAllMembers = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshAllMembers>>, TError,RefreshAllMembersMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof refreshAllMembers>>,
@@ -21479,7 +21591,7 @@ export const getGetAllHeroRunsUrl = (params: GetAllHeroRunsParams,) => {
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const getAllHeroRuns = async (params: GetAllHeroRunsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto[]> => {
@@ -21528,7 +21640,7 @@ export type GetAllHeroRunsQueryError = ErrorType<RequestValidationError | Reauth
 
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21542,7 +21654,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21556,7 +21668,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21564,7 +21676,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21580,7 +21692,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const prefetchGetAllHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21608,7 +21720,7 @@ export const invalidateGetAllHeroRuns = async (
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const useSetGetAllHeroRunsQueryData = () => {
@@ -21619,7 +21731,7 @@ export const useSetGetAllHeroRunsQueryData = () => {
 }
 
 /**
- * The latest run of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
+ * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
  */
 export const useGetGetAllHeroRunsQueryData = () => {
@@ -21647,7 +21759,7 @@ export const getGetHeroRunsUrl = ({ guildId }: GetHeroRunsPathParameters,
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const getHeroRuns = async ({ guildId }: GetHeroRunsPathParameters,
@@ -21699,7 +21811,7 @@ export type GetHeroRunsQueryError = ErrorType<RequestValidationError | Reauthent
 
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21714,7 +21826,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21729,7 +21841,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21738,7 +21850,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21755,7 +21867,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const prefetchGetHeroRunsQuery = async <TData = Awaited<ReturnType<typeof getHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
@@ -21785,7 +21897,7 @@ export const invalidateGetHeroRuns = async (
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const useSetGetHeroRunsQueryData = () => {
@@ -21797,7 +21909,7 @@ export const useSetGetHeroRunsQueryData = () => {
 }
 
 /**
- * The latest run of each hero from the last day.
+ * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
  */
 export const useGetGetHeroRunsQueryData = () => {
@@ -21818,8 +21930,8 @@ export const getStartHeroRunUrl = ({ guildId }: StartHeroRunPathParameters,) => 
 }
 
 /**
- * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
- * @summary Start or join a hero run
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Organization and world. Automatic detection requires the Organization on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.
+ * @summary Start, join or resume a hero run
  */
 export const startHeroRun = async ({ guildId }: StartHeroRunPathParameters,
     startHeroRunDto: StartHeroRunDto, options?: Parameters<typeof mainFetch>[1]): Promise<HeroRunResponseDto> => {
@@ -21873,8 +21985,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartHeroRunMutationVariables = {pathParams: StartHeroRunPathParameters;data: BodyType<StartHeroRunDto>}
 
     /**
- * Start checking the maps a hero spawns on, or join the run in progress. The caller leaves any other run in the Organization.
- * @summary Start or join a hero run
+ * Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Organization and world. Automatic detection requires the Organization on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.
+ * @summary Start, join or resume a hero run
  */
 export const useStartHeroRun = <TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startHeroRun>>, TError,StartHeroRunMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
@@ -22244,6 +22356,263 @@ export const useGetGetHeroRunRankingQueryData = () => {
 }
 
 
+
+export const getGetHeroSpotVisitsUrl = ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/guilds/${guildId}/hero-runs/spot-visits?${stringifiedParams}` : `/guilds/${guildId}/hero-runs/spot-visits`
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const getHeroSpotVisits = async ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: Parameters<typeof mainFetch>[1]): Promise<HeroSpotVisitDto[]> => {
+
+  return mainFetch<HeroSpotVisitDto[]>(getGetHeroSpotVisitsUrl({ guildId },params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is HeroSpotVisitDto[] => responds_GetHeroSpotVisits(v)
+);}
+
+
+
+
+
+export const getGetHeroSpotVisitsQueryKey = ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params?: GetHeroSpotVisitsParams,) => {
+    return [
+    `/guilds/${guildId}/hero-runs/spot-visits`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetHeroSpotVisitsQueryOptions = <TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHeroSpotVisitsQueryKey({ guildId },params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHeroSpotVisits>>> = ({ signal }) => getHeroSpotVisits({ guildId },params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHeroSpotVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroSpotVisits>>>
+export type GetHeroSpotVisitsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroSpotVisits>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroSpotVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHeroSpotVisits>>,
+          TError,
+          Awaited<ReturnType<typeof getHeroSpotVisits>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ pathParams: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHeroSpotVisitsQueryOptions({ guildId },params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const prefetchGetHeroSpotVisitsQuery = async <TData = Awaited<ReturnType<typeof getHeroSpotVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient, { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetHeroSpotVisitsQueryOptions({ guildId },params,options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetHeroSpotVisits} query
+ */
+export const invalidateGetHeroSpotVisits = async (
+ queryClient: QueryClient, { guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams, options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetHeroSpotVisitsQueryKey({ guildId },params) }, options);
+
+  return queryClient;
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const useSetGetHeroSpotVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams | undefined,updater: Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined | ((old: Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined) => Awaited<ReturnType<typeof getHeroSpotVisits>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getHeroSpotVisits>>>({ exact: $exactMatch, queryKey: getGetHeroSpotVisitsQueryKey({ guildId },params) }, updater);
+  };
+}
+
+/**
+ * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+ * @summary Get the latest visit to each visible hero spawn spot
+ */
+export const useGetGetHeroSpotVisitsQueryData = () => {
+  const queryClient = useQueryClient();
+  return ({ guildId }: GetHeroSpotVisitsPathParameters,
+    params: GetHeroSpotVisitsParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getHeroSpotVisits>>>(getGetHeroSpotVisitsQueryKey({ guildId },params));
+}
+
+
+
+export const getReportHeroSpotVisitsUrl = ({ guildId }: ReportHeroSpotVisitsPathParameters,) => {
+
+
+
+
+  return `/guilds/${guildId}/hero-runs/spot-visits`
+}
+
+/**
+ * Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+ * @summary Record visible hero spawn spots on one map
+ */
+export const reportHeroSpotVisits = async ({ guildId }: ReportHeroSpotVisitsPathParameters,
+    reportHeroSpotVisitsDto: ReportHeroSpotVisitsDto, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
+
+  return mainFetch<void>(getReportHeroSpotVisitsUrl({ guildId }),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportHeroSpotVisitsDto)
+  },
+  (v): v is void => is_empty(v)
+);}
+
+
+
+
+
+export const getReportHeroSpotVisitsMutationKey = () => ['reportHeroSpotVisits'] as const;
+
+export const getReportHeroSpotVisitsMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext> => {
+
+const mutationKey = getReportHeroSpotVisitsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportHeroSpotVisits>>, ReportHeroSpotVisitsMutationVariables> = (props) => {
+          const {pathParams,data} = props ?? {};
+
+          return  reportHeroSpotVisits(pathParams,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportHeroSpotVisitsMutationResult = NonNullable<Awaited<ReturnType<typeof reportHeroSpotVisits>>>
+    export type ReportHeroSpotVisitsMutationBody = BodyType<ReportHeroSpotVisitsDto>
+    export type ReportHeroSpotVisitsMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type ReportHeroSpotVisitsMutationVariables = {pathParams: ReportHeroSpotVisitsPathParameters;data: BodyType<ReportHeroSpotVisitsDto>}
+
+    /**
+ * Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+ * @summary Record visible hero spawn spots on one map
+ */
+export const useReportHeroSpotVisits = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportHeroSpotVisits>>, TError,ReportHeroSpotVisitsMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportHeroSpotVisits>>,
+        TError,
+        ReportHeroSpotVisitsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportHeroSpotVisitsMutationOptions(options), queryClient);
+    }
 
 export const getVisitHeroRunMapUrl = ({ guildId, runId }: VisitHeroRunMapPathParameters,) => {
 
@@ -27308,1057 +27677,6 @@ export const useDeleteChatMessage = <TError = ErrorType<RequestValidationError |
         TContext
       > => {
       return useMutation(getDeleteChatMessageMutationOptions(options), queryClient);
-    }
-
-export const getGetGlobalChatWorldsUrl = () => {
-
-
-
-
-  return `/global-chat/worlds`
-}
-
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export const getGlobalChatWorlds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatWorldsResponse> => {
-
-  return mainFetch<GlobalChatWorldsResponse>(getGetGlobalChatWorldsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is GlobalChatWorldsResponse => matches_GlobalChatWorldsResponse(v)
-);}
-
-
-
-
-
-export const getGetGlobalChatWorldsQueryKey = () => {
-    return [
-    `/global-chat/worlds`
-    ] as const;
-    }
-
-
-export const getGetGlobalChatWorldsQueryOptions = <TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetGlobalChatWorldsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGlobalChatWorlds>>> = ({ signal }) => getGlobalChatWorlds({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetGlobalChatWorldsQueryResult = NonNullable<Awaited<ReturnType<typeof getGlobalChatWorlds>>>
-export type GetGlobalChatWorldsQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-
-
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export function useGetGlobalChatWorlds<TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatWorlds>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatWorlds>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export function useGetGlobalChatWorlds<TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatWorlds>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatWorlds>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export function useGetGlobalChatWorlds<TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export function useGetGlobalChatWorlds<TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetGlobalChatWorldsQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export const prefetchGetGlobalChatWorldsQuery = async <TData = Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatWorlds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-
-  ): Promise<QueryClient> => {
-
-  const queryOptions = getGetGlobalChatWorldsQueryOptions(options)
-
-  await queryClient.query(queryOptions).catch(() => {});
-
-  return queryClient;
-}
-
-/**
- * @summary Invalidates the {@link useGetGlobalChatWorlds} query
- */
-export const invalidateGetGlobalChatWorlds = async (
- queryClient: QueryClient,  options?: InvalidateOptions
-  ): Promise<QueryClient> => {
-
-  await queryClient.invalidateQueries({ queryKey: getGetGlobalChatWorldsQueryKey() }, options);
-
-  return queryClient;
-}
-
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export const useSetGetGlobalChatWorldsQueryData = () => {
-  const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getGlobalChatWorlds>> | undefined | ((old: Awaited<ReturnType<typeof getGlobalChatWorlds>> | undefined) => Awaited<ReturnType<typeof getGlobalChatWorlds>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getGlobalChatWorlds>>>({ exact: $exactMatch, queryKey: getGetGlobalChatWorldsQueryKey() }, updater);
-  };
-}
-
-/**
- * List the worlds that have their own global chat channel
- * @summary Get global chat worlds
- */
-export const useGetGetGlobalChatWorldsQueryData = () => {
-  const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getGlobalChatWorlds>>>(getGetGlobalChatWorldsQueryKey());
-}
-
-
-
-export const getGetGlobalChatMessagesUrl = (params?: GetGlobalChatMessagesParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/global-chat/messages?${stringifiedParams}` : `/global-chat/messages`
-}
-
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export const getGlobalChatMessages = async (params?: GetGlobalChatMessagesParams, options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatMessagesResponse> => {
-
-  return mainFetch<GlobalChatMessagesResponse>(getGetGlobalChatMessagesUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is GlobalChatMessagesResponse => matches_GlobalChatMessagesResponse(v)
-);}
-
-
-
-
-
-export const getGetGlobalChatMessagesQueryKey = (params?: GetGlobalChatMessagesParams,) => {
-    return [
-    `/global-chat/messages`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getGetGlobalChatMessagesQueryOptions = <TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params?: GetGlobalChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetGlobalChatMessagesQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGlobalChatMessages>>> = ({ signal }) => getGlobalChatMessages(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetGlobalChatMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof getGlobalChatMessages>>>
-export type GetGlobalChatMessagesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-
-
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export function useGetGlobalChatMessages<TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- params: undefined |  GetGlobalChatMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatMessages>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatMessages>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export function useGetGlobalChatMessages<TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- params?: GetGlobalChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatMessages>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatMessages>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export function useGetGlobalChatMessages<TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- params?: GetGlobalChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export function useGetGlobalChatMessages<TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- params?: GetGlobalChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetGlobalChatMessagesQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export const prefetchGetGlobalChatMessagesQuery = async <TData = Awaited<ReturnType<typeof getGlobalChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient, params?: GetGlobalChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-
-  ): Promise<QueryClient> => {
-
-  const queryOptions = getGetGlobalChatMessagesQueryOptions(params,options)
-
-  await queryClient.query(queryOptions).catch(() => {});
-
-  return queryClient;
-}
-
-/**
- * @summary Invalidates the {@link useGetGlobalChatMessages} query
- */
-export const invalidateGetGlobalChatMessages = async (
- queryClient: QueryClient, params?: GetGlobalChatMessagesParams, options?: InvalidateOptions
-  ): Promise<QueryClient> => {
-
-  await queryClient.invalidateQueries({ queryKey: getGetGlobalChatMessagesQueryKey(params) }, options);
-
-  return queryClient;
-}
-
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export const useSetGetGlobalChatMessagesQueryData = () => {
-  const queryClient = useQueryClient();
-  return (params: GetGlobalChatMessagesParams | undefined,updater: Awaited<ReturnType<typeof getGlobalChatMessages>> | undefined | ((old: Awaited<ReturnType<typeof getGlobalChatMessages>> | undefined) => Awaited<ReturnType<typeof getGlobalChatMessages>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getGlobalChatMessages>>>({ exact: $exactMatch, queryKey: getGetGlobalChatMessagesQueryKey(params) }, updater);
-  };
-}
-
-/**
- * Read one page of a global chat channel shared by every Member of any Organization
- * @summary Get global chat messages
- */
-export const useGetGetGlobalChatMessagesQueryData = () => {
-  const queryClient = useQueryClient();
-  return (params?: GetGlobalChatMessagesParams,) =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getGlobalChatMessages>>>(getGetGlobalChatMessagesQueryKey(params));
-}
-
-
-
-export const getSendGlobalChatMessageUrl = () => {
-
-
-
-
-  return `/global-chat/messages`
-}
-
-/**
- * Send a plain-text message to a global chat channel; muted senders are refused, and only global chat admins may send it to every channel at once
- * @summary Send global chat message
- */
-export const sendGlobalChatMessage = async (sendGlobalChatMessageRequest: SendGlobalChatMessageRequest, options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatMessageResponse> => {
-
-  return mainFetch<GlobalChatMessageResponse>(getSendGlobalChatMessageUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sendGlobalChatMessageRequest)
-  },
-  (v): v is GlobalChatMessageResponse => matches_GlobalChatMessageResponse(v)
-);}
-
-
-
-
-
-export const getSendGlobalChatMessageMutationKey = () => ['sendGlobalChatMessage'] as const;
-
-export const getSendGlobalChatMessageMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGlobalChatMessage>>, TError,SendGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof sendGlobalChatMessage>>, TError,SendGlobalChatMessageMutationVariables, TContext> => {
-
-const mutationKey = getSendGlobalChatMessageMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendGlobalChatMessage>>, SendGlobalChatMessageMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  sendGlobalChatMessage(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SendGlobalChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendGlobalChatMessage>>>
-    export type SendGlobalChatMessageMutationBody = BodyType<SendGlobalChatMessageRequest>
-    export type SendGlobalChatMessageMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type SendGlobalChatMessageMutationVariables = {data: BodyType<SendGlobalChatMessageRequest>}
-
-    /**
- * Send a plain-text message to a global chat channel; muted senders are refused, and only global chat admins may send it to every channel at once
- * @summary Send global chat message
- */
-export const useSendGlobalChatMessage = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGlobalChatMessage>>, TError,SendGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sendGlobalChatMessage>>,
-        TError,
-        SendGlobalChatMessageMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSendGlobalChatMessageMutationOptions(options), queryClient);
-    }
-
-export const getDeleteGlobalChatMessageUrl = ({ messageId }: DeleteGlobalChatMessagePathParameters,
-    params?: DeleteGlobalChatMessageParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/global-chat/messages/${messageId}?${stringifiedParams}` : `/global-chat/messages/${messageId}`
-}
-
-/**
- * Remove a message from a global chat channel; global chat admins only
- * @summary Delete global chat message
- */
-export const deleteGlobalChatMessage = async ({ messageId }: DeleteGlobalChatMessagePathParameters,
-    params?: DeleteGlobalChatMessageParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
-
-  return mainFetch<void>(getDeleteGlobalChatMessageUrl({ messageId },params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  },
-  (v): v is void => is_empty(v)
-);}
-
-
-
-
-
-export const getDeleteGlobalChatMessageMutationKey = () => ['deleteGlobalChatMessage'] as const;
-
-export const getDeleteGlobalChatMessageMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGlobalChatMessage>>, TError,DeleteGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteGlobalChatMessage>>, TError,DeleteGlobalChatMessageMutationVariables, TContext> => {
-
-const mutationKey = getDeleteGlobalChatMessageMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteGlobalChatMessage>>, DeleteGlobalChatMessageMutationVariables> = (props) => {
-          const {pathParams,params} = props ?? {};
-
-          return  deleteGlobalChatMessage(pathParams,params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteGlobalChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGlobalChatMessage>>>
-
-    export type DeleteGlobalChatMessageMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type DeleteGlobalChatMessageMutationVariables = {pathParams: DeleteGlobalChatMessagePathParameters;params?: DeleteGlobalChatMessageParams}
-
-    /**
- * Remove a message from a global chat channel; global chat admins only
- * @summary Delete global chat message
- */
-export const useDeleteGlobalChatMessage = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGlobalChatMessage>>, TError,DeleteGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteGlobalChatMessage>>,
-        TError,
-        DeleteGlobalChatMessageMutationVariables,
-        TContext
-      > => {
-      return useMutation(getDeleteGlobalChatMessageMutationOptions(options), queryClient);
-    }
-
-export const getPinGlobalChatMessageUrl = () => {
-
-
-
-
-  return `/global-chat/pinned-message`
-}
-
-/**
- * Pin one message above a global chat channel, replacing any pinned one; global chat admins only
- * @summary Pin global chat message
- */
-export const pinGlobalChatMessage = async (pinGlobalChatMessageRequest: PinGlobalChatMessageRequest, options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatMessageResponse> => {
-
-  return mainFetch<GlobalChatMessageResponse>(getPinGlobalChatMessageUrl(),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(pinGlobalChatMessageRequest)
-  },
-  (v): v is GlobalChatMessageResponse => matches_GlobalChatMessageResponse(v)
-);}
-
-
-
-
-
-export const getPinGlobalChatMessageMutationKey = () => ['pinGlobalChatMessage'] as const;
-
-export const getPinGlobalChatMessageMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinGlobalChatMessage>>, TError,PinGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof pinGlobalChatMessage>>, TError,PinGlobalChatMessageMutationVariables, TContext> => {
-
-const mutationKey = getPinGlobalChatMessageMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pinGlobalChatMessage>>, PinGlobalChatMessageMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  pinGlobalChatMessage(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PinGlobalChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof pinGlobalChatMessage>>>
-    export type PinGlobalChatMessageMutationBody = BodyType<PinGlobalChatMessageRequest>
-    export type PinGlobalChatMessageMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type PinGlobalChatMessageMutationVariables = {data: BodyType<PinGlobalChatMessageRequest>}
-
-    /**
- * Pin one message above a global chat channel, replacing any pinned one; global chat admins only
- * @summary Pin global chat message
- */
-export const usePinGlobalChatMessage = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinGlobalChatMessage>>, TError,PinGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof pinGlobalChatMessage>>,
-        TError,
-        PinGlobalChatMessageMutationVariables,
-        TContext
-      > => {
-      return useMutation(getPinGlobalChatMessageMutationOptions(options), queryClient);
-    }
-
-export const getUnpinGlobalChatMessageUrl = (params?: UnpinGlobalChatMessageParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/global-chat/pinned-message?${stringifiedParams}` : `/global-chat/pinned-message`
-}
-
-/**
- * Remove the pinned message of a global chat channel; global chat admins only
- * @summary Unpin global chat message
- */
-export const unpinGlobalChatMessage = async (params?: UnpinGlobalChatMessageParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
-
-  return mainFetch<void>(getUnpinGlobalChatMessageUrl(params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  },
-  (v): v is void => is_empty(v)
-);}
-
-
-
-
-
-export const getUnpinGlobalChatMessageMutationKey = () => ['unpinGlobalChatMessage'] as const;
-
-export const getUnpinGlobalChatMessageMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpinGlobalChatMessage>>, TError,UnpinGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof unpinGlobalChatMessage>>, TError,UnpinGlobalChatMessageMutationVariables, TContext> => {
-
-const mutationKey = getUnpinGlobalChatMessageMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unpinGlobalChatMessage>>, UnpinGlobalChatMessageMutationVariables> = (props) => {
-          const {params} = props ?? {};
-
-          return  unpinGlobalChatMessage(params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UnpinGlobalChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof unpinGlobalChatMessage>>>
-
-    export type UnpinGlobalChatMessageMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type UnpinGlobalChatMessageMutationVariables = {params?: UnpinGlobalChatMessageParams}
-
-    /**
- * Remove the pinned message of a global chat channel; global chat admins only
- * @summary Unpin global chat message
- */
-export const useUnpinGlobalChatMessage = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unpinGlobalChatMessage>>, TError,UnpinGlobalChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof unpinGlobalChatMessage>>,
-        TError,
-        UnpinGlobalChatMessageMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUnpinGlobalChatMessageMutationOptions(options), queryClient);
-    }
-
-export const getGetGlobalChatMutesUrl = () => {
-
-
-
-
-  return `/global-chat/mutes`
-}
-
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export const getGlobalChatMutes = async ( options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatMutesResponse> => {
-
-  return mainFetch<GlobalChatMutesResponse>(getGetGlobalChatMutesUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  },
-  (v): v is GlobalChatMutesResponse => matches_GlobalChatMutesResponse(v)
-);}
-
-
-
-
-
-export const getGetGlobalChatMutesQueryKey = () => {
-    return [
-    `/global-chat/mutes`
-    ] as const;
-    }
-
-
-export const getGetGlobalChatMutesQueryOptions = <TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetGlobalChatMutesQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGlobalChatMutes>>> = ({ signal }) => getGlobalChatMutes({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetGlobalChatMutesQueryResult = NonNullable<Awaited<ReturnType<typeof getGlobalChatMutes>>>
-export type GetGlobalChatMutesQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-
-
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export function useGetGlobalChatMutes<TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatMutes>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatMutes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export function useGetGlobalChatMutes<TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getGlobalChatMutes>>,
-          TError,
-          Awaited<ReturnType<typeof getGlobalChatMutes>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export function useGetGlobalChatMutes<TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export function useGetGlobalChatMutes<TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetGlobalChatMutesQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export const prefetchGetGlobalChatMutesQuery = async <TData = Awaited<ReturnType<typeof getGlobalChatMutes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGlobalChatMutes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
-
-  ): Promise<QueryClient> => {
-
-  const queryOptions = getGetGlobalChatMutesQueryOptions(options)
-
-  await queryClient.query(queryOptions).catch(() => {});
-
-  return queryClient;
-}
-
-/**
- * @summary Invalidates the {@link useGetGlobalChatMutes} query
- */
-export const invalidateGetGlobalChatMutes = async (
- queryClient: QueryClient,  options?: InvalidateOptions
-  ): Promise<QueryClient> => {
-
-  await queryClient.invalidateQueries({ queryKey: getGetGlobalChatMutesQueryKey() }, options);
-
-  return queryClient;
-}
-
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export const useSetGetGlobalChatMutesQueryData = () => {
-  const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getGlobalChatMutes>> | undefined | ((old: Awaited<ReturnType<typeof getGlobalChatMutes>> | undefined) => Awaited<ReturnType<typeof getGlobalChatMutes>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getGlobalChatMutes>>>({ exact: $exactMatch, queryKey: getGetGlobalChatMutesQueryKey() }, updater);
-  };
-}
-
-/**
- * List senders who may not write in the global chat; global chat admins only
- * @summary Get global chat mutes
- */
-export const useGetGetGlobalChatMutesQueryData = () => {
-  const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getGlobalChatMutes>>>(getGetGlobalChatMutesQueryKey());
-}
-
-
-
-export const getMuteGlobalChatSenderUrl = () => {
-
-
-
-
-  return `/global-chat/mutes`
-}
-
-/**
- * Stop the sender of a kept message from writing in every global chat channel; global chat admins only
- * @summary Mute global chat sender
- */
-export const muteGlobalChatSender = async (muteGlobalChatSenderRequest: MuteGlobalChatSenderRequest, options?: Parameters<typeof mainFetch>[1]): Promise<GlobalChatMuteResponse> => {
-
-  return mainFetch<GlobalChatMuteResponse>(getMuteGlobalChatSenderUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(muteGlobalChatSenderRequest)
-  },
-  (v): v is GlobalChatMuteResponse => matches_GlobalChatMuteResponse(v)
-);}
-
-
-
-
-
-export const getMuteGlobalChatSenderMutationKey = () => ['muteGlobalChatSender'] as const;
-
-export const getMuteGlobalChatSenderMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof muteGlobalChatSender>>, TError,MuteGlobalChatSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof muteGlobalChatSender>>, TError,MuteGlobalChatSenderMutationVariables, TContext> => {
-
-const mutationKey = getMuteGlobalChatSenderMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof muteGlobalChatSender>>, MuteGlobalChatSenderMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  muteGlobalChatSender(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type MuteGlobalChatSenderMutationResult = NonNullable<Awaited<ReturnType<typeof muteGlobalChatSender>>>
-    export type MuteGlobalChatSenderMutationBody = BodyType<MuteGlobalChatSenderRequest>
-    export type MuteGlobalChatSenderMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type MuteGlobalChatSenderMutationVariables = {data: BodyType<MuteGlobalChatSenderRequest>}
-
-    /**
- * Stop the sender of a kept message from writing in every global chat channel; global chat admins only
- * @summary Mute global chat sender
- */
-export const useMuteGlobalChatSender = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof muteGlobalChatSender>>, TError,MuteGlobalChatSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof muteGlobalChatSender>>,
-        TError,
-        MuteGlobalChatSenderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getMuteGlobalChatSenderMutationOptions(options), queryClient);
-    }
-
-export const getUnmuteGlobalChatSenderUrl = ({ muteId }: UnmuteGlobalChatSenderPathParameters,) => {
-
-
-
-
-  return `/global-chat/mutes/${muteId}`
-}
-
-/**
- * Lift a global chat mute; global chat admins only
- * @summary Unmute global chat sender
- */
-export const unmuteGlobalChatSender = async ({ muteId }: UnmuteGlobalChatSenderPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
-
-  return mainFetch<void>(getUnmuteGlobalChatSenderUrl({ muteId }),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  },
-  (v): v is void => is_empty(v)
-);}
-
-
-
-
-
-export const getUnmuteGlobalChatSenderMutationKey = () => ['unmuteGlobalChatSender'] as const;
-
-export const getUnmuteGlobalChatSenderMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatSender>>, TError,UnmuteGlobalChatSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatSender>>, TError,UnmuteGlobalChatSenderMutationVariables, TContext> => {
-
-const mutationKey = getUnmuteGlobalChatSenderMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unmuteGlobalChatSender>>, UnmuteGlobalChatSenderMutationVariables> = (props) => {
-          const {pathParams} = props ?? {};
-
-          return  unmuteGlobalChatSender(pathParams,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UnmuteGlobalChatSenderMutationResult = NonNullable<Awaited<ReturnType<typeof unmuteGlobalChatSender>>>
-
-    export type UnmuteGlobalChatSenderMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type UnmuteGlobalChatSenderMutationVariables = {pathParams: UnmuteGlobalChatSenderPathParameters}
-
-    /**
- * Lift a global chat mute; global chat admins only
- * @summary Unmute global chat sender
- */
-export const useUnmuteGlobalChatSender = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatSender>>, TError,UnmuteGlobalChatSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof unmuteGlobalChatSender>>,
-        TError,
-        UnmuteGlobalChatSenderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUnmuteGlobalChatSenderMutationOptions(options), queryClient);
-    }
-
-export const getUnmuteGlobalChatMessageSenderUrl = ({ messageId }: UnmuteGlobalChatMessageSenderPathParameters,
-    params?: UnmuteGlobalChatMessageSenderParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/global-chat/messages/${messageId}/sender-mute?${stringifiedParams}` : `/global-chat/messages/${messageId}/sender-mute`
-}
-
-/**
- * Lift the mute of the sender of a kept message; 404 when the sender is not muted; global chat admins only
- * @summary Unmute global chat message sender
- */
-export const unmuteGlobalChatMessageSender = async ({ messageId }: UnmuteGlobalChatMessageSenderPathParameters,
-    params?: UnmuteGlobalChatMessageSenderParams, options?: Parameters<typeof mainFetch>[1]): Promise<void> => {
-
-  return mainFetch<void>(getUnmuteGlobalChatMessageSenderUrl({ messageId },params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  },
-  (v): v is void => is_empty(v)
-);}
-
-
-
-
-
-export const getUnmuteGlobalChatMessageSenderMutationKey = () => ['unmuteGlobalChatMessageSender'] as const;
-
-export const getUnmuteGlobalChatMessageSenderMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>, TError,UnmuteGlobalChatMessageSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>, TError,UnmuteGlobalChatMessageSenderMutationVariables, TContext> => {
-
-const mutationKey = getUnmuteGlobalChatMessageSenderMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>, UnmuteGlobalChatMessageSenderMutationVariables> = (props) => {
-          const {pathParams,params} = props ?? {};
-
-          return  unmuteGlobalChatMessageSender(pathParams,params,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UnmuteGlobalChatMessageSenderMutationResult = NonNullable<Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>>
-
-    export type UnmuteGlobalChatMessageSenderMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type UnmuteGlobalChatMessageSenderMutationVariables = {pathParams: UnmuteGlobalChatMessageSenderPathParameters;params?: UnmuteGlobalChatMessageSenderParams}
-
-    /**
- * Lift the mute of the sender of a kept message; 404 when the sender is not muted; global chat admins only
- * @summary Unmute global chat message sender
- */
-export const useUnmuteGlobalChatMessageSender = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>, TError,UnmuteGlobalChatMessageSenderMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof unmuteGlobalChatMessageSender>>,
-        TError,
-        UnmuteGlobalChatMessageSenderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUnmuteGlobalChatMessageSenderMutationOptions(options), queryClient);
     }
 
 export const getListReservationSpotsUrl = ({ guildId }: ListReservationSpotsPathParameters,) => {
@@ -43972,6 +43290,217 @@ export const usePurgeGuildDocument = <TError = ErrorType<RequestValidationError 
       return useMutation(getPurgeGuildDocumentMutationOptions(options), queryClient);
     }
 
+export const getGetInteractiveThemeUrl = () => {
+
+
+
+
+  return `/users/@me/interactive-theme`
+}
+
+/**
+ * @summary Read the current user's interactive theme
+ */
+export const getInteractiveTheme = async ( options?: Parameters<typeof mainFetch>[1]): Promise<InteractiveThemeResponseDto> => {
+
+  return mainFetch<InteractiveThemeResponseDto>(getGetInteractiveThemeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  },
+  (v): v is InteractiveThemeResponseDto => matches_InteractiveThemeResponseDto(v)
+);}
+
+
+
+
+
+export const getGetInteractiveThemeQueryKey = () => {
+    return [
+    `/users/@me/interactive-theme`
+    ] as const;
+    }
+
+
+export const getGetInteractiveThemeQueryOptions = <TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetInteractiveThemeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getInteractiveTheme>>> = ({ signal }) => getInteractiveTheme({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetInteractiveThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getInteractiveTheme>>>
+export type GetInteractiveThemeQueryError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+
+
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInteractiveTheme>>,
+          TError,
+          Awaited<ReturnType<typeof getInteractiveTheme>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getInteractiveTheme>>,
+          TError,
+          Awaited<ReturnType<typeof getInteractiveTheme>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read the current user's interactive theme */
+export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetInteractiveThemeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/** @summary Read the current user's interactive theme */
+export const prefetchGetInteractiveThemeQuery = async <TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetInteractiveThemeQueryOptions(options)
+
+  await queryClient.query(queryOptions).catch(() => {});
+
+  return queryClient;
+}
+
+/**
+ * @summary Invalidates the {@link useGetInteractiveTheme} query
+ */
+export const invalidateGetInteractiveTheme = async (
+ queryClient: QueryClient,  options?: InvalidateOptions
+  ): Promise<QueryClient> => {
+
+  await queryClient.invalidateQueries({ queryKey: getGetInteractiveThemeQueryKey() }, options);
+
+  return queryClient;
+}
+
+/** @summary Read the current user's interactive theme */
+export const useSetGetInteractiveThemeQueryData = () => {
+  const queryClient = useQueryClient();
+  return (updater: Awaited<ReturnType<typeof getInteractiveTheme>> | undefined | ((old: Awaited<ReturnType<typeof getInteractiveTheme>> | undefined) => Awaited<ReturnType<typeof getInteractiveTheme>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getInteractiveTheme>>>({ exact: $exactMatch, queryKey: getGetInteractiveThemeQueryKey() }, updater);
+  };
+}
+
+/** @summary Read the current user's interactive theme */
+export const useGetGetInteractiveThemeQueryData = () => {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getInteractiveTheme>>>(getGetInteractiveThemeQueryKey());
+}
+
+
+
+export const getUpdateInteractiveThemeUrl = () => {
+
+
+
+
+  return `/users/@me/interactive-theme`
+}
+
+/**
+ * @summary Save an available interactive theme
+ */
+export const updateInteractiveTheme = async (updateInteractiveThemeDto: UpdateInteractiveThemeDto, options?: Parameters<typeof mainFetch>[1]): Promise<InteractiveThemeResponseDto> => {
+
+  return mainFetch<InteractiveThemeResponseDto>(getUpdateInteractiveThemeUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateInteractiveThemeDto)
+  },
+  (v): v is InteractiveThemeResponseDto => matches_InteractiveThemeResponseDto(v)
+);}
+
+
+
+
+
+export const getUpdateInteractiveThemeMutationKey = () => ['updateInteractiveTheme'] as const;
+
+export const getUpdateInteractiveThemeMutationOptions = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateInteractiveThemeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateInteractiveTheme>>, UpdateInteractiveThemeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateInteractiveTheme(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateInteractiveThemeMutationResult = NonNullable<Awaited<ReturnType<typeof updateInteractiveTheme>>>
+    export type UpdateInteractiveThemeMutationBody = BodyType<UpdateInteractiveThemeDto>
+    export type UpdateInteractiveThemeMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
+    export type UpdateInteractiveThemeMutationVariables = {data: BodyType<UpdateInteractiveThemeDto>}
+
+    /** @summary Save an available interactive theme */
+export const useUpdateInteractiveTheme = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInteractiveTheme>>, TError,UpdateInteractiveThemeMutationVariables, TContext>, request?: SecondParameter<typeof mainFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateInteractiveTheme>>,
+        TError,
+        UpdateInteractiveThemeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateInteractiveThemeMutationOptions(options), queryClient);
+    }
+
 export const getGetThemesUrl = () => {
 
 
@@ -45174,21 +44703,28 @@ export const useDeleteEquipmentSet = <TError = ErrorType<RequestValidationError 
       return useMutation(getDeleteEquipmentSetMutationOptions(options), queryClient);
     }
 
-export const getGetAurasUrl = () => {
+export const getGetAurasUrl = (params?: GetAurasParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/character-auras`
+  return stringifiedParams.length > 0 ? `/character-auras?${stringifiedParams}` : `/character-auras`
 }
 
 /**
  * List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user
  * @summary Get character auras
  */
-export const getAuras = async ( options?: Parameters<typeof mainFetch>[1]): Promise<CharacterAurasResponseDto> => {
+export const getAuras = async (params?: GetAurasParams, options?: Parameters<typeof mainFetch>[1]): Promise<CharacterAurasResponseDto> => {
 
-  return mainFetch<CharacterAurasResponseDto>(getGetAurasUrl(),
+  return mainFetch<CharacterAurasResponseDto>(getGetAurasUrl(params),
   {
     ...options,
     method: 'GET'
@@ -45202,23 +44738,23 @@ export const getAuras = async ( options?: Parameters<typeof mainFetch>[1]): Prom
 
 
 
-export const getGetAurasQueryKey = () => {
+export const getGetAurasQueryKey = (params?: GetAurasParams,) => {
     return [
-    `/character-auras`
+    `/character-auras`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetAurasQueryOptions = <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getGetAurasQueryOptions = <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAurasQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetAurasQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuras>>> = ({ signal }) => getAuras({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuras>>> = ({ signal }) => getAuras(params, { signal, ...requestOptions });
 
 
 
@@ -45236,7 +44772,7 @@ export type GetAurasQueryError = ErrorType<RequestValidationError | Reauthentica
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
+ params: undefined |  GetAurasParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAuras>>,
           TError,
@@ -45250,7 +44786,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAuras>>,
           TError,
@@ -45264,7 +44800,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -45272,11 +44808,11 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetAurasQueryOptions(options)
+  const queryOptions = getGetAurasQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -45288,11 +44824,11 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
  * @summary Get character auras
  */
 export const prefetchGetAurasQuery = async <TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetAurasQueryOptions(options)
+  const queryOptions = getGetAurasQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -45303,10 +44839,10 @@ export const prefetchGetAurasQuery = async <TData = Awaited<ReturnType<typeof ge
  * @summary Invalidates the {@link useGetAuras} query
  */
 export const invalidateGetAuras = async (
- queryClient: QueryClient,  options?: InvalidateOptions
+ queryClient: QueryClient, params?: GetAurasParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getGetAurasQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetAurasQueryKey(params) }, options);
 
   return queryClient;
 }
@@ -45317,8 +44853,8 @@ export const invalidateGetAuras = async (
  */
 export const useSetGetAurasQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getAuras>> | undefined | ((old: Awaited<ReturnType<typeof getAuras>> | undefined) => Awaited<ReturnType<typeof getAuras>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getAuras>>>({ exact: $exactMatch, queryKey: getGetAurasQueryKey() }, updater);
+  return (params: GetAurasParams | undefined,updater: Awaited<ReturnType<typeof getAuras>> | undefined | ((old: Awaited<ReturnType<typeof getAuras>> | undefined) => Awaited<ReturnType<typeof getAuras>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getAuras>>>({ exact: $exactMatch, queryKey: getGetAurasQueryKey(params) }, updater);
   };
 }
 
@@ -45328,27 +44864,34 @@ export const useSetGetAurasQueryData = () => {
  */
 export const useGetGetAurasQueryData = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getAuras>>>(getGetAurasQueryKey());
+  return (params?: GetAurasParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getAuras>>>(getGetAurasQueryKey(params));
 }
 
 
 
-export const getGetOwnAuraUrl = () => {
+export const getGetOwnAuraUrl = (params?: GetOwnAuraParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/users/@me/character-aura`
+  return stringifiedParams.length > 0 ? `/users/@me/character-aura?${stringifiedParams}` : `/users/@me/character-aura`
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
-export const getOwnAura = async ( options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
+export const getOwnAura = async (params?: GetOwnAuraParams, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
 
-  return mainFetch<OwnCharacterAuraResponseDto>(getGetOwnAuraUrl(),
+  return mainFetch<OwnCharacterAuraResponseDto>(getGetOwnAuraUrl(params),
   {
     ...options,
     method: 'GET'
@@ -45362,23 +44905,23 @@ export const getOwnAura = async ( options?: Parameters<typeof mainFetch>[1]): Pr
 
 
 
-export const getGetOwnAuraQueryKey = () => {
+export const getGetOwnAuraQueryKey = (params?: GetOwnAuraParams,) => {
     return [
-    `/users/@me/character-aura`
+    `/users/@me/character-aura`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetOwnAuraQueryOptions = <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+export const getGetOwnAuraQueryOptions = <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetOwnAuraQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnAuraQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnAura>>> = ({ signal }) => getOwnAura({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnAura>>> = ({ signal }) => getOwnAura(params, { signal, ...requestOptions });
 
 
 
@@ -45392,11 +44935,11 @@ export type GetOwnAuraQueryError = ErrorType<RequestValidationError | Reauthenti
 
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
+ params: undefined |  GetOwnAuraParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOwnAura>>,
           TError,
@@ -45406,11 +44949,11 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getOwnAura>>,
           TError,
@@ -45420,23 +44963,23 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetOwnAuraQueryOptions(options)
+  const queryOptions = getGetOwnAuraQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -45444,15 +44987,15 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const prefetchGetOwnAuraQuery = async <TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
- queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
+ queryClient: QueryClient, params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetOwnAuraQueryOptions(options)
+  const queryOptions = getGetOwnAuraQueryOptions(params,options)
 
   await queryClient.query(queryOptions).catch(() => {});
 
@@ -45463,52 +45006,60 @@ export const prefetchGetOwnAuraQuery = async <TData = Awaited<ReturnType<typeof 
  * @summary Invalidates the {@link useGetOwnAura} query
  */
 export const invalidateGetOwnAura = async (
- queryClient: QueryClient,  options?: InvalidateOptions
+ queryClient: QueryClient, params?: GetOwnAuraParams, options?: InvalidateOptions
   ): Promise<QueryClient> => {
 
-  await queryClient.invalidateQueries({ queryKey: getGetOwnAuraQueryKey() }, options);
+  await queryClient.invalidateQueries({ queryKey: getGetOwnAuraQueryKey(params) }, options);
 
   return queryClient;
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const useSetGetOwnAuraQueryData = () => {
   const queryClient = useQueryClient();
-  return (updater: Awaited<ReturnType<typeof getOwnAura>> | undefined | ((old: Awaited<ReturnType<typeof getOwnAura>> | undefined) => Awaited<ReturnType<typeof getOwnAura>> | undefined), $exactMatch: boolean = true) => {
-    queryClient.setQueriesData<Awaited<ReturnType<typeof getOwnAura>>>({ exact: $exactMatch, queryKey: getGetOwnAuraQueryKey() }, updater);
+  return (params: GetOwnAuraParams | undefined,updater: Awaited<ReturnType<typeof getOwnAura>> | undefined | ((old: Awaited<ReturnType<typeof getOwnAura>> | undefined) => Awaited<ReturnType<typeof getOwnAura>> | undefined), $exactMatch: boolean = true) => {
+    queryClient.setQueriesData<Awaited<ReturnType<typeof getOwnAura>>>({ exact: $exactMatch, queryKey: getGetOwnAuraQueryKey(params) }, updater);
   };
 }
 
 /**
- * Retrieve the auras the characters of the authenticated user wear and whether they may choose one
+ * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
  */
 export const useGetGetOwnAuraQueryData = () => {
   const queryClient = useQueryClient();
-  return () =>
-    queryClient.getQueryData<Awaited<ReturnType<typeof getOwnAura>>>(getGetOwnAuraQueryKey());
+  return (params?: GetOwnAuraParams,) =>
+    queryClient.getQueryData<Awaited<ReturnType<typeof getOwnAura>>>(getGetOwnAuraQueryKey(params));
 }
 
 
 
-export const getUpdateOwnAuraUrl = () => {
+export const getUpdateOwnAuraUrl = (params?: UpdateOwnAuraParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/users/@me/character-aura`
+  return stringifiedParams.length > 0 ? `/users/@me/character-aura?${stringifiedParams}` : `/users/@me/character-aura`
 }
 
 /**
- * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
  * @summary Update own character aura
  */
-export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
+export const updateOwnAura = async (updateOwnCharacterAuraDto: UpdateOwnCharacterAuraDto,
+    params?: UpdateOwnAuraParams, options?: Parameters<typeof mainFetch>[1]): Promise<OwnCharacterAuraResponseDto> => {
 
-  return mainFetch<OwnCharacterAuraResponseDto>(getUpdateOwnAuraUrl(),
+  return mainFetch<OwnCharacterAuraResponseDto>(getUpdateOwnAuraUrl(params),
   {
     ...options,
     method: 'PUT',
@@ -45539,9 +45090,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOwnAura>>, UpdateOwnAuraMutationVariables> = (props) => {
-          const {data} = props ?? {};
+          const {data,params} = props ?? {};
 
-          return  updateOwnAura(data,requestOptions)
+          return  updateOwnAura(data,params,requestOptions)
         }
 
 
@@ -45554,10 +45105,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateOwnAuraMutationResult = NonNullable<Awaited<ReturnType<typeof updateOwnAura>>>
     export type UpdateOwnAuraMutationBody = BodyType<UpdateOwnCharacterAuraDto>
     export type UpdateOwnAuraMutationError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>
-    export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>}
+    export type UpdateOwnAuraMutationVariables = {data: BodyType<UpdateOwnCharacterAuraDto>;params?: UpdateOwnAuraParams}
 
     /**
- * Choose the aura the Margonem character the authenticated user plays wears, replacing any aura chosen for it before, or remove their own with null; fails with 403 when choosing one without access to auras or a personal aura not granted to the user
+ * Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
  * @summary Update own character aura
  */
 export const useUpdateOwnAura = <TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>,
@@ -46247,8 +45798,8 @@ const one_of_10: ResponseCheck = /*#__PURE__*/ is_one_of("USER", "GAME_ACCOUNT",
 const one_of_11: ResponseCheck = /*#__PURE__*/ is_one_of("DEFAULT");
 const one_of_12: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "LOOTLOG_MANAGE", "LOOTLOG_ACCESS", "LOOTLOG_LOOTS_READ", "LOOTLOG_LOOTS_WRITE", "LOOTLOG_LOOTS_ARCHIVE", "LOOTLOG_LOOTS_DRAW", "LOOTLOG_LOOTS_TITANS_READ", "LOOTLOG_LOOTS_HEROES_READ", "LOOTLOG_TIMERS_READ", "LOOTLOG_TIMERS_WRITE", "LOOTLOG_TIMERS_RESET", "LOOTLOG_TIMERS_DELETE", "LOOTLOG_TIMERS_TITANS_READ", "LOOTLOG_TIMERS_HEROES_READ", "LOOTLOG_HERO_SIGHTINGS_READ", "LOOTLOG_HERO_SIGHTINGS_WRITE", "LOOTLOG_RESERVATIONS_READ", "LOOTLOG_RESERVATIONS_WRITE", "LOOTLOG_ONLINE_PLAYERS_READ", "LOOTLOG_PRESENCE_LOCATION_READ", "LOOTLOG_CHAT_READ", "LOOTLOG_CHAT_WRITE", "LOOTLOG_CHAT_TITANS_READ", "LOOTLOG_CHAT_HEROES_READ", "LOOTLOG_NOTIFICATIONS_READ", "LOOTLOG_NOTIFICATIONS_SEND", "LOOTLOG_NOTIFICATIONS_TITANS_READ", "LOOTLOG_NOTIFICATIONS_HEROES_READ", "LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS", "LOOTLOG_EVENTS_MANAGE_WINDOWS", "LOOTLOG_EVENTS_SETTLE_WINDOWS", "LOOTLOG_EVENTS_MANAGE_POINTS", "LOOTLOG_EVENTS_MANAGE_SCORING", "LOOTLOG_EVENTS_DELETE", "LOOTLOG_EVENTS_MANAGE", "LOOTLOG_EVENTS_READ", "LOOTLOG_EVENTS_WRITE", "LOOTLOG_DOCS_READ", "LOOTLOG_DOCS_WRITE");
 const one_of_13: ResponseCheck = /*#__PURE__*/ is_one_of("en", "pl");
-const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
-const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind");
+const one_of_14: ResponseCheck = /*#__PURE__*/ is_one_of("divine", "hellfire", "frost", "void", "storm", "venom", "bloodmoon", "astral", "prism", "spirit", "sakura", "sandstorm", "necro", "tide", "arcane", "aurora", "conqueror", "heavenly", "halo", "dragon", "crown", "wings", "hearts", "koi", "shadowcat", "nightbloom", "sovereign", "seraph", "eclipse", "thunderlord", "phoenix", "emperor", "quake", "starlight", "seal", "cosmos", "timelord", "winterlord", "architect", "absolute", "ascendant", "ascendant2", "ascendant3", "ascendant4", "skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
+const one_of_15: ResponseCheck = /*#__PURE__*/ is_one_of("skyborne", "joker", "nightowl", "sunder", "fortyfour", "thirteenth", "ninepins", "threefaces", "twineyes", "tulipwind", "kyubi", "bladecourt", "leviathan");
 const one_of_16: ResponseCheck = /*#__PURE__*/ is_one_of("OWNER", "ADMIN", "USER", "BOT");
 const one_of_17: ResponseCheck = /*#__PURE__*/ is_one_of("resolved", "missing_snapshot", "invalid_character_ref");
 const one_of_18: ResponseCheck = /*#__PURE__*/ is_one_of("PENDING", "PROCESSING", "COMPLETED", "FAILED");
@@ -46307,20 +45858,24 @@ const one_of_70: ResponseCheck = /*#__PURE__*/ is_one_of("OK");
 const one_of_71: ResponseCheck = /*#__PURE__*/ is_one_of("hour", "day");
 const one_of_72: ResponseCheck = /*#__PURE__*/ is_one_of("complete", "partial", "unavailable");
 const one_of_73: ResponseCheck = /*#__PURE__*/ is_one_of("SAVE", "DELETE", "RESTORE");
-const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
-const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
-const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
-const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
-const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
-const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
-const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
-const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
-const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
-const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
-const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
-const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
-const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
-const one_of_87: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
+const one_of_74: ResponseCheck = /*#__PURE__*/ is_one_of("moonlight", "dawn", "spring", "golden-hour", "twilight", "auto");
+const one_of_75: ResponseCheck = /*#__PURE__*/ is_one_of("classic", "immersive");
+const one_of_76: ResponseCheck = /*#__PURE__*/ is_one_of("auto", "eco", "full");
+const one_of_77: ResponseCheck = /*#__PURE__*/ is_one_of(15, 24, 30);
+const one_of_78: ResponseCheck = /*#__PURE__*/ is_one_of("default", "muted", "cyberpunk", "pastel", "fantasy", "shonen", "onepiece", "anime", "waguri", "goth", "halloween", "realmadrid", "realmadrid-3rd", "barcelona", "rukia", "rias", "cat-pink", "cat-purple", "cat-blue", "cat-random");
+const one_of_79: ResponseCheck = /*#__PURE__*/ is_one_of("geist", "inter", "mona-sans", "ibm-plex-sans", "nunito", "space-grotesk", "lexend", "atkinson-hyperlegible");
+const one_of_80: ResponseCheck = /*#__PURE__*/ is_one_of("sharp", "soft", "default", "round", "pill");
+const one_of_81: ResponseCheck = /*#__PURE__*/ is_one_of("RACE", "LOCKOUT");
+const one_of_82: ResponseCheck = /*#__PURE__*/ is_one_of("DRAFT", "ACTIVE", "FINISHED");
+const one_of_83: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT", "KILL", "HERO_SIGHTING", "BATTLE", "MANUAL");
+const one_of_84: ResponseCheck = /*#__PURE__*/ is_one_of("LOOT");
+const one_of_85: ResponseCheck = /*#__PURE__*/ is_one_of("UNIQUE", "HEROIC", "LEGENDARY");
+const one_of_86: ResponseCheck = /*#__PURE__*/ is_one_of("KILL");
+const one_of_87: ResponseCheck = /*#__PURE__*/ is_one_of("HERO_SIGHTING");
+const one_of_88: ResponseCheck = /*#__PURE__*/ is_one_of("BATTLE");
+const one_of_89: ResponseCheck = /*#__PURE__*/ is_one_of("WINS", "WIN_STREAK");
+const one_of_90: ResponseCheck = /*#__PURE__*/ is_one_of("MANUAL");
+const one_of_91: ResponseCheck = /*#__PURE__*/ is_one_of("diag-main", "diag-anti");
 const matches_UserFeedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"generatedAt": is_string, "windowStart": is_string, "items": is_array_of(is_any_of(is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), "type": one_of_1, "count": Number.isInteger}, {"groupKey": is_string}), is_object({"id": is_string, "version": Number.isInteger, "occurredAt": is_string, "world": is_string, "guild": is_object({"id": is_string, "name": is_string, "vanityUrl": is_any_of(is_string, is_null)}), "npc": is_any_of(is_object({"id": Number.isFinite, "name": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}, {"prof": is_any_of(is_string, is_null)}), is_null), "type": one_of_2, "lootId": Number.isInteger, "additionalItemsCount": Number.isFinite, "items": is_array_of(is_object({"id": Number.isFinite, "name": is_string, "icon": is_string, "rarity": is_any_of(is_string, is_null)}, {"stat": is_string, "type": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null)}))}, {"groupKey": is_string, "summary": is_object({"items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "location": is_string})})))}));
 const matches_LootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "rarity": is_any_of(one_of_3, is_null), "lvl": Number.isFinite, "prof": is_array_of(one_of_4)}));
 const matches_LootPlayerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_any_of(is_string, Number.isFinite), "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "characterId": is_any_of(Number.isFinite, is_null), "accountId": is_any_of(Number.isFinite, is_null), "hpp": is_any_of(Number.isFinite, is_null)}));
@@ -46375,6 +45930,8 @@ const responds_GetAllHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is
 const responds_GetHeroRuns: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
 const responds_GetHeroRunHistory: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroRunResponseDto));
 const matches_HeroRunRankingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"from": is_string, "to": is_string, "entries": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "laps": Number.isFinite, "finds": Number.isFinite, "points": Number.isFinite}))}));
+const matches_HeroSpotVisitDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"heroName": is_string, "x": Number.isInteger, "y": Number.isInteger, "world": is_string, "mapId": Number.isInteger, "mapName": is_string, "heroLvl": Number.isFinite, "member": matches_HeroSightingMemberDto, "visitedAt": is_string}));
+const responds_GetHeroSpotVisits: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSpotVisitDto));
 const matches_CreateHeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string}, {"sighting": matches_HeroSightingResponseDto})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_25}))}));
 const matches_HeroSightingResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "world": is_string, "hero": is_object({"key": is_string, "name": is_string, "lvl": Number.isFinite, "prof": is_any_of(one_of_4, is_null)}), "state": one_of_23, "mapName": is_string, "manual": is_boolean, "firstSeenAt": is_string, "lastSeenAt": is_string, "spawnedAt": is_any_of(is_string, is_null), "closedAt": is_any_of(is_string, is_null), "closeReason": is_any_of(one_of_24, is_null), "detectedBy": matches_HeroSightingMemberDto, "detectorCharacter": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "lastSeenBy": matches_HeroSightingMemberDto, "claims": is_array_of(is_object({"member": matches_HeroSightingMemberDto, "character": is_any_of(is_object({"name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}), is_null), "createdAt": is_string}))}));
 const responds_GetAllHeroSightings: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_HeroSightingResponseDto));
@@ -46411,12 +45968,6 @@ const matches_LootlogConfigNpcResponseDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const matches_ChatMessageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "message": is_string, "senderId": is_string, "timestamp": is_string, "type": one_of_32, "characterData": is_object({"nick": is_string, "id": Number.isFinite, "acc": Number.isFinite, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}), "canDelete": is_boolean}, {"npc": is_object({"id": Number.isFinite, "name": is_string, "location": is_string, "lvl": Number.isFinite, "wt": Number.isFinite, "icon": is_string, "type": Number.isFinite}, {"world": is_string, "prof": is_string, "hpp": Number.isFinite, "isHeroFromEvent": is_boolean, "x": Number.isFinite, "y": Number.isFinite}), "partyGathering": is_object({"notificationId": is_string, "discordId": is_string, "world": is_string}, {"description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite}), "replyTo": is_object({"messageId": is_string, "senderNick": is_string, "message": is_string, "type": one_of_33})}));
 const responds_GetChatMessages: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ChatMessageResponseDto));
 const matches_ChatMessageActionResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_GlobalChatWorldsResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"worlds": is_array_of(is_string)}));
-const matches_GlobalChatMessagesResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"messages": is_array_of(matches_GlobalChatMessageResponse), "nextCursor": is_any_of(is_string, is_null), "pinned": is_any_of(matches_GlobalChatMessageResponse, is_null), "viewer": matches_GlobalChatViewer}));
-const matches_GlobalChatMessageResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "displayName": is_string, "message": is_string, "timestamp": is_string, "isAdmin": is_boolean, "isOwn": is_boolean}, {"world": is_string, "originWorld": is_string}));
-const matches_GlobalChatViewer: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"isAdmin": is_boolean, "muted": is_boolean, "mutedUntil": is_any_of(is_string, is_null)}));
-const matches_GlobalChatMutesResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"mutes": is_array_of(matches_GlobalChatMuteResponse)}));
-const matches_GlobalChatMuteResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "displayName": is_string, "mutedUntil": is_any_of(is_string, is_null), "createdAt": is_string}));
 const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null)})));
 const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
 const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}));
@@ -46499,7 +46050,7 @@ const matches_MapTemplateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check((
 const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MapTemplateResponseDto));
 const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_70}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
-const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_71, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
+const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}, {"previousRanks": is_object({}, {}, Number.isFinite)})), "timeline": is_object({"unit": one_of_71, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}, {"killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
 const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
 const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_72}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
 const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));
@@ -46517,13 +46068,16 @@ const matches_GuildDocumentTrashResponseDto: ResponseCheck = /*#__PURE__*/ lazy_
 const matches_GuildDocumentHistoryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string}))}));
 const matches_GuildDocumentHistorySnapshotResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "documentId": is_string, "guildId": is_string, "version": Number.isFinite, "title": is_string, "action": one_of_73, "actorMemberId": is_string, "actor": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "editedAt": is_string, "content": matches_JsonValue}));
 const matches_DocsMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
+const matches_InteractiveThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"userId": is_string}, {"interactiveTheme": matches_InteractiveThemeDto}));
+const matches_InteractiveThemeDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"active": is_boolean, "settings": is_any_of(matches_InteractiveThemeSettingsDto, is_null)}));
+const matches_InteractiveThemeSettingsDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"variant": one_of_75, "intensity": Number.isInteger, "animated": is_boolean, "petals": Number.isInteger, "interactions": is_boolean, "cursor": is_boolean, "rare": is_boolean, "dimming": Number.isInteger, "opacity": Number.isInteger, "quality": one_of_76, "fps": one_of_77}, {"timeOfDay": one_of_74, "rain": is_boolean}));
+const matches_UserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "definition": is_object({"baseThemeId": one_of_78, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_79, "radius": one_of_80}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger}), "shareToken": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetThemes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserThemeResponseDto));
-const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_74, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_75, "radius": one_of_76}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
+const matches_SharedUserThemeResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"name": is_string, "definition": is_object({"baseThemeId": one_of_78, "overrides": is_object({}, {"background": is_string, "foreground": is_string, "card": is_string, "card-foreground": is_string, "popover": is_string, "popover-foreground": is_string, "primary": is_string, "primary-foreground": is_string, "secondary": is_string, "secondary-foreground": is_string, "muted": is_string, "muted-foreground": is_string, "accent": is_string, "accent-foreground": is_string, "destructive": is_string, "destructive-foreground": is_string, "border": is_string, "separator": is_string, "ring": is_string, "chart-1": is_string, "chart-2": is_string, "chart-3": is_string, "chart-4": is_string, "chart-5": is_string, "signal-live": is_string, "signal-ready": is_string, "signal-timer": is_string, "signal-alert": is_string, "text-supporting": is_string, "sidebar": is_string, "sidebar-foreground": is_string, "sidebar-primary": is_string, "sidebar-primary-foreground": is_string, "sidebar-accent": is_string, "sidebar-accent-foreground": is_string, "sidebar-ring": is_string}), "wallpaper": is_string, "font": one_of_79, "radius": one_of_80}, {"accent": is_string, "surface": is_object({"hue": Number.isFinite, "lightness": Number.isFinite, "chroma": Number.isFinite}), "wallpaperVisibility": Number.isInteger})}));
 const matches_UserEquipmentSetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "description": is_string, "code": is_string, "createdAt": is_string, "updatedAt": is_string}));
 const responds_GetEquipmentSets: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserEquipmentSetResponseDto));
 const matches_BingoBoardListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(matches_BingoBoardSummaryResponseDto)}));
-const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_77, "size": Number.isInteger, "status": one_of_78, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
-const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_79, "condition": is_any_of(is_object({"kind": one_of_80, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_81), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_82, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_83, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_84, "targetCount": Number.isInteger, "metric": one_of_85, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_86, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_87)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_79, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
+const matches_BingoBoardSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "description": is_any_of(is_string, is_null), "world": is_any_of(is_string, is_null), "mode": one_of_81, "size": Number.isInteger, "status": one_of_82, "pointsPerTile": Number.isFinite, "pointsPerLine": Number.isFinite, "firstCompleterBonus": Number.isFinite, "blackoutBonus": Number.isFinite, "startsAt": is_any_of(is_string, is_null), "endsAt": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string, "configuredTileCount": Number.isFinite, "participantCount": Number.isFinite, "viewerCompletedTiles": Number.isFinite, "viewerCompletedLines": Number.isFinite, "viewerTotalPoints": Number.isFinite}));
+const matches_BingoBoardDetailResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"board": matches_BingoBoardSummaryResponseDto, "viewerMemberId": Number.isFinite, "tiles": is_array_of(is_object({"id": is_string, "boardId": is_string, "row": Number.isInteger, "col": Number.isInteger, "title": is_string, "description": is_any_of(is_string, is_null), "points": is_any_of(Number.isFinite, is_null), "conditionKind": one_of_83, "condition": is_any_of(is_object({"kind": one_of_84, "targetCount": Number.isInteger, "rarities": is_array_of(one_of_85), "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "itemNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_86, "targetCount": Number.isInteger, "npcTypes": is_array_of(one_of_5)}, {"npcNamePattern": is_any_of(is_string, is_null), "minNpcLvl": is_any_of(Number.isInteger, is_null), "maxNpcLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_87, "targetCount": Number.isInteger, "includeManual": is_boolean}, {"heroNamePattern": is_any_of(is_string, is_null), "minHeroLvl": is_any_of(Number.isInteger, is_null), "maxHeroLvl": is_any_of(Number.isInteger, is_null)}), is_object({"kind": one_of_88, "targetCount": Number.isInteger, "metric": one_of_89, "matchmakingOnly": is_boolean, "battleTypes": is_array_of(is_string), "excludeFlee": is_boolean}), is_object({"kind": one_of_90, "targetCount": Number.isInteger})), "lockedByMemberId": is_any_of(Number.isFinite, is_null), "lockedByMember": is_any_of(is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), is_null), "lockedAt": is_any_of(is_string, is_null), "completedByCount": Number.isFinite, "viewerProgress": is_any_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string}), is_null)})), "memberProgress": is_array_of(is_object({"tileId": is_string, "memberId": Number.isFinite, "currentCount": Number.isFinite, "targetCount": Number.isFinite, "completedAt": is_any_of(is_string, is_null), "manualOverride": is_boolean, "updatedAt": is_string})), "leaderboard": is_array_of(is_object({"rank": Number.isFinite, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "completedTileIds": is_array_of(is_string), "completedTileCount": Number.isFinite, "completedLines": is_array_of(is_any_of(is_string, is_string, one_of_91)), "tilePoints": Number.isFinite, "linePoints": Number.isFinite, "firstCompleterPoints": Number.isFinite, "blackoutPoints": Number.isFinite, "totalPoints": Number.isFinite, "isBlackout": is_boolean, "lastCompletedAt": is_any_of(is_string, is_null)})), "recentActivity": is_array_of(is_object({"id": is_string, "boardId": is_string, "tileId": is_string, "tileTitle": is_string, "row": Number.isInteger, "col": Number.isInteger, "member": is_object({"id": Number.isFinite, "userId": is_string, "name": is_string, "avatar": is_any_of(is_string, is_null)}), "sourceKind": one_of_83, "delta": Number.isFinite, "previousCount": Number.isFinite, "newCount": Number.isFinite, "completedTile": is_boolean, "completedLineCount": Number.isFinite, "summary": is_string, "occurredAt": is_string})), "lootCollection": is_any_of(is_array_of(matches_BingoLootCollectionEntry), is_null)}));
 const matches_BingoLootCollectionEntry: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npcConfigId": Number.isFinite, "npcType": one_of_5, "allowedRarities": is_array_of(one_of_3)}));
 const matches_BingoMutationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"ok": is_boolean}));

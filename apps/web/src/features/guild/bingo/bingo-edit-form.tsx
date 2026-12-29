@@ -1,5 +1,5 @@
 import { BingoEditRulesSection } from "./bingo-edit-rules-section";
-import { BingoEditGeneralSection } from "./bingo-edit-general-section";
+import { BingoGeneralFields } from "./bingo-general-fields";
 import { buildStarterBingoTiles } from "@lootlog/domain/bingo";
 import {
   useReplaceBingoTiles,
@@ -26,8 +26,8 @@ import {
   toSettingsDefaults,
   type BingoSettingsFormValues,
 } from "./bingo-settings-form";
-import { BINGO_POINT_FIELDS } from "./bingo-points";
-import { BingoPointsField } from "./bingo-points-field";
+
+import { BingoPointsFields } from "./bingo-points-fields";
 import { BingoTileEditorDialog } from "./bingo-tile-editor-dialog";
 
 const toEditableTiles = (
@@ -183,7 +183,19 @@ export const BingoEditForm = ({
         </h1>
 
         <form className="pb-24" onSubmit={form.handleSubmit(onSubmit)}>
-          <BingoEditGeneralSection form={form} fieldId={fieldId} />
+          <BandSection
+            id="bingo-settings-general"
+            title={t("bingo.editSections.general")}
+          >
+            <BingoGeneralFields
+              name={form.register("name", {
+                required: true,
+                validate: (value) => value.trim().length > 0,
+              })}
+              world={form.register("world")}
+              description={form.register("description")}
+            />
+          </BandSection>
 
           <BingoEditRulesSection
             form={form}
@@ -196,16 +208,9 @@ export const BingoEditForm = ({
             id="bingo-settings-scoring"
             title={t("bingo.editSections.scoring")}
           >
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {BINGO_POINT_FIELDS.map((name) => (
-                <BingoPointsField
-                  key={name}
-                  id={`${fieldId}-${name}`}
-                  label={t(`bingo.createDialog.${name}`)}
-                  {...form.register(name, { valueAsNumber: true })}
-                />
-              ))}
-            </div>
+            <BingoPointsFields
+              inputFor={(name) => form.register(name, { valueAsNumber: true })}
+            />
           </BandSection>
 
           <BandSection

@@ -1,3 +1,4 @@
+import { useThemeReactions } from "@/themes/use-theme-reactions";
 import { groupBy } from "es-toolkit";
 import { useGetCurrentUserGuilds } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
@@ -43,6 +44,7 @@ export function LiveFeedSections({
   const guildIcons = new Map(guilds?.map(({ id, icon }) => [id, icon]));
   const sections = groupBy(groups, (group) => sectionOf(group, now));
   const animated = new Set(animatedKeys);
+  const { arrivalLimit, recentOnly } = useThemeReactions();
 
   return TIME_SECTIONS.map(({ key }) => {
     const sectionGroups = sections[key];
@@ -58,10 +60,14 @@ export function LiveFeedSections({
           {t(`statistics.feedSection.${key}`)}
         </h3>
         <ol>
-          {sectionGroups.map((group) => (
+          {sectionGroups.map((group, index) => (
             <AnimatedLiveFeedRow
               key={group.key}
-              animateEntry={animated.has(group.key)}
+              animateEntry={
+                index < arrivalLimit &&
+                (!recentOnly || key === "recent") &&
+                animated.has(group.key)
+              }
               group={group}
               guildIcons={guildIcons}
               now={now}

@@ -6,17 +6,13 @@ import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 
-const TYPE_COUNT_WIDTHS = ["w-12", "w-14", "w-14", "w-16", "w-16"];
-
 type StatsMobileListSkeletonProps = {
-  media: "avatar" | "npcTile" | "item";
-  withTypeCounts?: boolean;
+  media: "name" | "npcTile" | "item";
   rows?: number;
 };
 
 export const StatsMobileListSkeleton = ({
   media,
-  withTypeCounts = false,
   rows = 10,
 }: StatsMobileListSkeletonProps) => (
   <ul aria-hidden="true">
@@ -24,16 +20,22 @@ export const StatsMobileListSkeleton = ({
       <li
         key={index}
         data-list-tile
-        className={cn("py-3", LIST_TILE_RULE_CLASS, LIST_TILE_INSET_CLASS)}
+        className={cn(
+          media === "item"
+            ? "py-3"
+            : "flex min-h-14 flex-col justify-center py-2",
+          LIST_TILE_RULE_CLASS,
+          LIST_TILE_INSET_CLASS,
+        )}
       >
         <div className="flex min-w-0 items-center gap-3">
           <Skeleton className="size-6 shrink-0 rounded-md" />
           {media === "item" ? (
             <Skeleton className="size-8 shrink-0 rounded-lg" />
-          ) : media === "avatar" ? (
-            <Skeleton className="size-8 shrink-0 rounded-full" />
           ) : (
-            <Skeleton className="h-10 w-8 shrink-0 rounded-lg" />
+            media === "npcTile" && (
+              <Skeleton className="h-10 w-8 shrink-0 rounded-lg" />
+            )
           )}
           <div className="flex min-w-0 flex-1 flex-col">
             <div
@@ -41,7 +43,7 @@ export const StatsMobileListSkeleton = ({
             >
               <SkeletonLine className="h-3.5 w-32 max-w-full" />
             </div>
-            {media !== "avatar" && (
+            {media !== "name" && (
               <div className="text-xs">
                 <SkeletonLine className="h-3 w-24 max-w-full" />
               </div>
@@ -51,13 +53,6 @@ export const StatsMobileListSkeleton = ({
             <SkeletonLine className="h-3.5 w-10" />
           </div>
         </div>
-        {withTypeCounts && (
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 pl-9 text-xs">
-            {TYPE_COUNT_WIDTHS.map((width, countIndex) => (
-              <SkeletonLine key={countIndex} className={cn("h-3", width)} />
-            ))}
-          </div>
-        )}
       </li>
     ))}
   </ul>

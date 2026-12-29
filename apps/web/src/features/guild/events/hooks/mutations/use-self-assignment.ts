@@ -3,7 +3,6 @@ import {
   useSelfAssignEventMember,
   useSelfUnassignEventMember,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
 import { mapAsync } from "es-toolkit/array";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -42,7 +41,7 @@ export function useSelfAssignment(guildId: string, eventId: string) {
 
     setPending((count) => count + 1);
 
-    let failure: string | undefined;
+    let failure: unknown;
 
     const outcomes = await mapAsync(
       mapIds,
@@ -54,7 +53,7 @@ export function useSelfAssignment(guildId: string, eventId: string) {
 
           return null;
         } catch (error) {
-          failure = getApiErrorMessage(error);
+          failure = error;
 
           return mapId;
         }

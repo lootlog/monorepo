@@ -10,12 +10,8 @@ import { useWindowsStore } from "@/store/windows.store";
 import { useSettingsUiStore } from "@/features/settings/settings-ui.store";
 import { SETTINGS_MANIFEST } from "@/features/settings/settings-manifest";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import {
-  getGetOwnAuraQueryKey,
-  type OwnCharacterAuraResponseDto,
-} from "@lootlog/client/main";
-import { queryClient } from "@/lib/query-client";
-
+import type { OwnCharacterAuraResponseDto } from "@lootlog/client/main";
+import { queryKeys } from "@/lib/query-keys";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { createSoundSettings } from "@/test/sound-settings-fixtures";
 import {
@@ -61,6 +57,55 @@ describe("SettingsTabs", () => {
 
     expect(soundsTab).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Głośność główna")).toBeInTheDocument();
+  });
+
+  it("offers the shared trio to a personal holder and saves a choice without unlocking general auras", async () => {
+    const user = userEvent.setup();
+    setTestRuntimeGame({ hero: { accountId: "7", characterId: "42" } });
+
+    const own: OwnCharacterAuraResponseDto = {
+      auras: [],
+      canChange: false,
+      canGrant: false,
+      personalAuraIds: ["kyubi", "bladecourt", "leviathan"],
+    };
+
+    const key = queryKeys.ownAura();
+    harness.queryClient.setQueryData(key, own);
+    harness.request.mockImplementation(async (input, init) => {
+      const request = new Request(input, init);
+
+      if (new URL(request.url).searchParams.get("auraCatalog") !== "2")
+        return Response.json({ ...own, personalAuraIds: [] });
+
+      return Response.json(
+        request.method === "PUT"
+          ? { ...own, auras: [await request.json()] }
+          : own,
+      );
+    });
+    render();
+    await user.click(screen.getByRole("tab", { name: "Wygląd" }));
+    await user.click(screen.getByRole("tab", { name: "Aura postaci" }));
+
+    expect(screen.getByRole("radio", { name: "Brak" })).toBeChecked();
+    expect(screen.getAllByRole("radio")).toHaveLength(4);
+    expect(screen.getByRole("radio", { name: "Sąd ostrzy" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "Lewiatan" })).toBeEnabled();
+    await user.click(screen.getByRole("radio", { name: "Kyubi" }));
+    await waitFor(() =>
+      expect(
+        harness.queryClient.getQueryData<OwnCharacterAuraResponseDto>(key)
+          ?.auras,
+      ).toEqual([
+        {
+          gameVersion: "pl",
+          gameAccountId: "7",
+          characterId: "42",
+          auraId: "kyubi",
+        },
+      ]),
+    );
   });
 
   it("groups search results by domain and subsection", async () => {
@@ -264,9 +309,7 @@ describe("SettingsTabs manifest coverage", () => {
       personalAuraIds: [],
     };
 
-    for (const client of [harness.queryClient, queryClient]) {
-      client.setQueryData(getGetOwnAuraQueryKey(), ownAura);
-    }
+    harness.queryClient.setQueryData(queryKeys.ownAura(), ownAura);
 
     useSettingsUiStore.getState().reset();
     useWindowsStore.setState((state) => ({

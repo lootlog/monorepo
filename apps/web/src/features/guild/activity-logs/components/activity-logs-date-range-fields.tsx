@@ -1,12 +1,15 @@
 import { useId } from "react";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
 import { Label } from "@lootlog/ui/components/label";
+import { Button } from "@lootlog/ui/components/button";
 import { startOfDay } from "@/utils/date/calendar-days";
 import { useTranslation } from "react-i18next";
 import type { useActivityLogsFilterModel } from "./use-activity-logs-filter-model";
 
 type ActivityLogsDateRangeFieldsProps = Pick<
   ReturnType<typeof useActivityLogsFilterModel>,
+  | "presets"
+  | "activePreset"
   | "filters"
   | "updateFilters"
   | "startDateValue"
@@ -18,6 +21,8 @@ type ActivityLogsDateRangeFieldsProps = Pick<
 };
 
 export const ActivityLogsDateRangeFields = ({
+  presets,
+  activePreset,
   filters,
   updateFilters,
   startDateValue,
@@ -32,6 +37,31 @@ export const ActivityLogsDateRangeFields = ({
 
   return (
     <>
+      <div className="grid grid-cols-3 gap-1">
+        {presets.map((preset) => {
+          const { label, start, end } = preset;
+          const active = activePreset === preset;
+
+          return (
+            <Button
+              key={label}
+              type="button"
+              size="sm"
+              variant="chip"
+              data-active={active || undefined}
+              aria-pressed={active}
+              onClick={() =>
+                updateFilters({
+                  startDate: active ? "" : start.toISOString(),
+                  endDate: active ? "" : (end?.toISOString() ?? ""),
+                })
+              }
+            >
+              {label}
+            </Button>
+          );
+        })}
+      </div>
       <div className="space-y-2">
         <Label htmlFor={startId} className={labelClassName}>
           {t("activityLogs.filters.startDate")}

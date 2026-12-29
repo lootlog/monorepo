@@ -1,4 +1,4 @@
-import { CalendarClock, MessageSquareText, Trash2 } from "lucide-react";
+import { CalendarClock, Trash2 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
@@ -10,8 +10,8 @@ import {
   ContextMenuTrigger,
 } from "@lootlog/ui/components/context-menu";
 import { cn } from "cn";
-import { MemberIdentity } from "@/components/common/member-identity";
-import { ReservationBlockAvatar } from "./reservation-block-avatar";
+import { ReservationBlockContent } from "./reservation-block-content";
+
 import type { ReservationSegment } from "./types";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
@@ -50,11 +50,6 @@ export function ReservationBlock({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tells the schedule the block's context menu closed when the block unmounts
   useEffect(() => () => notifyContextMenuClosedOnUnmount(), []);
-  const durationMinutes = Math.round(segment.durationHours * 60);
-  const showStackedTime = durationMinutes >= 45;
-  const showInlineTime = durationMinutes < 45 && segment.laneCount === 1;
-  const showDetails = durationMinutes >= 90;
-
   const isPartner = !reservation.sourceOrganization.isCurrent;
   const time = `${timestampToDate(segment.segmentStart, "time")}–${timestampToDate(segment.segmentEnd, "time")}`;
 
@@ -63,6 +58,7 @@ export function ReservationBlock({
       type="button"
       onClick={onSelect}
       onPointerDown={(event) => event.stopPropagation()}
+      data-mine={(!isPartner && reservation.isMine) || undefined}
       style={style}
       aria-label={t("reservations.schedule.block.open", {
         name: reservation.author.displayName,
@@ -70,55 +66,16 @@ export function ReservationBlock({
         organization: reservation.sourceOrganization.name,
       })}
       className={cn(
-        "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-sm focus-ring transition-colors focus-visible:ring-offset-1",
+        "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left focus-ring-inset transition-colors motion-reduce:transition-none",
         isPartner
-          ? "border-border bg-muted/70 hover:bg-muted"
-          : "border-primary/50 bg-primary/20 hover:bg-primary/30",
+          ? "border-border bg-[color-mix(in_srgb,var(--muted)_70%,var(--background))] hover:bg-muted"
+          : reservation.isMine
+            ? "border-primary/60 bg-[color-mix(in_srgb,var(--primary)_28%,var(--background))] hover:bg-[color-mix(in_srgb,var(--primary)_38%,var(--background))]"
+            : "border-primary/30 bg-[color-mix(in_srgb,var(--primary)_13%,var(--background))] hover:bg-[color-mix(in_srgb,var(--primary)_22%,var(--background))]",
         className,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <ReservationBlockAvatar
-          reservation={reservation}
-          compact={!showDetails}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1">
-            <MemberIdentity
-              member={
-                reservation.author.userId
-                  ? { userId: reservation.author.userId }
-                  : undefined
-              }
-              fallback={{ name: reservation.author.displayName }}
-              display="name"
-              interactive={false}
-              nameClassName="text-xs leading-tight font-semibold"
-            />
-            {reservation.comment && showDetails && (
-              <MessageSquareText
-                className="size-3 shrink-0"
-                aria-hidden="true"
-              />
-            )}
-            {showInlineTime && (
-              <span className="ml-auto shrink-0 text-2xs font-normal leading-tight tabular-nums text-muted-foreground">
-                {time}
-              </span>
-            )}
-          </div>
-          {showStackedTime && (
-            <span className="mt-0.5 block truncate text-2xs leading-tight tabular-nums text-muted-foreground">
-              {time}
-            </span>
-          )}
-          {showDetails && isPartner && (
-            <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
-              {reservation.sourceOrganization.name}
-            </span>
-          )}
-        </div>
-      </div>
+      <ReservationBlockContent segment={segment} time={time} />
       {isPartner && (
         <span className="sr-only">
           {t("reservations.schedule.block.partner", {

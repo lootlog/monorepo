@@ -3,11 +3,13 @@ import {
   formatBattleMetric,
   formatSignedBattleMetric,
 } from "@lootlog/battle-ui/lib/value-utils";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { battleRatingClass } from "../components/battle-rating-class";
 import {
   getListTileLinkClassName,
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import {
   FILTERED_TABLE_HEADER_CLASS,
@@ -25,7 +27,7 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "usehooks-ts";
-import { AbyssSeasonRecord } from "./abyss-season-record";
+import { BattleRecord } from "../components/battle-record";
 import {
   formatOptionalBattleMetric,
   getAbyssSeasonRangeLabel,
@@ -40,13 +42,14 @@ type AbyssSeasonsListProps = {
 const getColumnClassName = (columnId: string) => {
   if (columnId === "range") return "";
 
-  return columnId === "open" ? "w-10" : "w-28 text-right";
-};
+  if (columnId === "open") return "w-10";
 
-const getRatingClassName = (season: AbyssSeason) =>
-  season.totalRatingDelta >= 0
-    ? BATTLE_TEXT_COLORS.result.won
-    : BATTLE_TEXT_COLORS.result.lost;
+  if (columnId === "totalBattles") return "w-20 text-right";
+
+  if (columnId === "peakRating") return "w-36 text-right";
+
+  return "w-24 text-right";
+};
 
 export function AbyssSeasonsList({
   characterId,
@@ -64,12 +67,17 @@ export function AbyssSeasonsList({
     }) as const;
 
   const renderRange = (season: AbyssSeason): ReactNode => (
-    <span className="flex min-w-0 items-center gap-2">
-      <span className="truncate font-medium">
+    <span
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+        WORKSPACE_LIST_TITLE_CLASS,
+      )}
+    >
+      <span className="whitespace-normal">
         {getAbyssSeasonRangeLabel(season)}
       </span>
       {season.id === latestSeasonId && (
-        <Badge variant="secondary" className="shrink-0">
+        <Badge variant="secondary" size="sm">
           {t("battlePanel.abyss.latestSeason")}
         </Badge>
       )}
@@ -85,13 +93,14 @@ export function AbyssSeasonsList({
     {
       id: "totalBattles",
       header: () => t("battlePanel.abyss.seasonsTable.totalBattles"),
-      cell: ({ row: { original: season } }) => season.totalBattles,
+      cell: ({ row: { original: season } }) =>
+        formatBattleMetric(season.totalBattles),
     },
     {
       id: "record",
       header: () => t("battlePanel.abyss.seasonsTable.record"),
       cell: ({ row: { original: season } }) => (
-        <AbyssSeasonRecord season={season} />
+        <BattleRecord wins={season.wins} losses={season.losses} />
       ),
     },
     {
@@ -104,7 +113,7 @@ export function AbyssSeasonsList({
       id: "ratingDelta",
       header: () => t("battlePanel.abyss.seasonsTable.ratingDelta"),
       cell: ({ row: { original: season } }) => (
-        <span className={getRatingClassName(season)}>
+        <span className={battleRatingClass(season.totalRatingDelta)}>
           {formatSignedBattleMetric(season.totalRatingDelta)}
         </span>
       ),
@@ -156,21 +165,34 @@ export function AbyssSeasonsList({
                 "group/tile",
               )}
             >
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-sm">{renderRange(season)}</span>
-                <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">
-                  <span className="font-semibold">
-                    <AbyssSeasonRecord season={season} />
-                  </span>
-                  <span>{formatBattleMetric(season.winRate)}%</span>
-                  <span className={getRatingClassName(season)}>
-                    {t("battlePanel.abyss.ratingValue", {
-                      value: formatSignedBattleMetric(season.totalRatingDelta),
-                    })}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 tabular-nums">
+                {renderRange(season)}
+                <span
+                  className={cn(
+                    "flex flex-wrap items-baseline gap-x-2 sm:gap-x-3",
+                    WORKSPACE_LIST_META_CLASS,
+                  )}
+                >
+                  <BattleRecord wins={season.wins} losses={season.losses} />
+                  <span>
+                    <span className="sr-only">
+                      {t("battlePanel.abyss.seasonsTable.winRate")}{" "}
+                    </span>
+                    {formatBattleMetric(season.winRate)}%
                   </span>
                   <span>
                     {t("battlePanel.abyss.stats.totalBattles", {
                       count: season.totalBattles,
+                    })}
+                  </span>
+                  <span
+                    className={cn(
+                      "ml-auto font-medium",
+                      battleRatingClass(season.totalRatingDelta),
+                    )}
+                  >
+                    {t("battlePanel.abyss.ratingValue", {
+                      value: formatSignedBattleMetric(season.totalRatingDelta),
                     })}
                   </span>
                 </span>

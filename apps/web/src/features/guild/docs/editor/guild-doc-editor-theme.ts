@@ -20,8 +20,8 @@ export const guildDocEditorTheme: EditorThemeClasses = {
     variable: "text-orange-400",
   },
   heading: {
-    h1: "mb-3 text-2xl font-semibold leading-tight",
-    h2: "mb-2 text-xl font-semibold leading-tight",
+    h1: "mt-8 mb-3 text-2xl first:mt-0 font-semibold leading-tight",
+    h2: "mt-7 mb-2 text-xl first:mt-0 font-semibold leading-tight",
   },
   hr: "my-4 border-0 border-t border-border",
   link: cn(textLinkClassName, "text-sm"),
@@ -38,14 +38,13 @@ export const guildDocEditorTheme: EditorThemeClasses = {
     olDepth: ["list-decimal", "list-[lower-alpha]", "list-[lower-roman]"],
     ul: "my-2 list-disc",
   },
-  paragraph: "m-0 min-h-5 leading-5",
+  paragraph: "min-h-6 leading-6 [&+p]:mt-2",
   quote:
-    "my-3 rounded-md border border-border bg-muted/30 px-4 py-3 text-muted-foreground",
-  tableScrollableWrapper:
-    "my-4 w-[calc(100cqw-1.5rem)] overflow-x-auto overscroll-x-contain sm:w-[calc(100cqw-2rem)]",
-  table: "min-w-[min(100%,48rem)] border-collapse",
+    "my-4 leading-6 rounded-md border border-border bg-muted/30 px-4 py-3 text-muted-foreground",
+  tableScrollableWrapper: "my-4 w-full overflow-x-auto overscroll-x-contain",
+  table: "min-w-full border-collapse",
   tableCell:
-    "min-w-28 border border-border px-3 py-2 text-left align-top [word-break:normal] break-words",
+    "min-w-18 border border-border px-1.5 py-2 @max-lg:text-[0.8125rem] [word-break:normal] text-left align-top @lg:min-w-28 @lg:px-3 [&_p]:min-h-5 [&_p]:leading-5",
   tableCellHeader: "bg-muted/70 font-semibold",
   text: {
     bold: "font-semibold",

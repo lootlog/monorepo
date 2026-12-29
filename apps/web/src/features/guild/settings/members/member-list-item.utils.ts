@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
 import { getMemberDiscordSyncPresentation } from "@/features/guild/settings/members/member-discord-sync.utils";
 import {
@@ -19,7 +20,12 @@ export type MemberStatusFilter =
   | "online"
   | "problems";
 
-export type MemberAccessState = "active" | "inactive" | "online" | "problem";
+export type MemberAccessState =
+  | "active"
+  | "inactive"
+  | "online"
+  | "problem"
+  | "unknown";
 
 export type MemberListSortValue = {
   rolePosition: number;
@@ -46,7 +52,7 @@ export const getMemberOnlineSources = ({
   return sources;
 };
 
-export const isMemberProblematic = (member: GuildMember) => {
+const isMemberProblematic = (member: GuildMember) => {
   const presentation = getMemberDiscordSyncPresentation(member);
 
   return (
@@ -73,6 +79,9 @@ export const getMemberAccessState = ({
     return "problem";
   }
 
+  if (getMemberDiscordSyncPresentation(member).copyKey === "noHistory")
+    return "unknown";
+
   if (isOnline) {
     return "online";
   }
@@ -87,14 +96,14 @@ export const memberMatchesSearch = ({
   member: GuildMember;
   search: string;
 }) => {
-  const normalizedSearch = search.trim().toLowerCase();
+  const normalizedSearch = normalizeSearchText(search);
 
   if (!normalizedSearch) {
     return true;
   }
 
   return (
-    member.name.toLowerCase().includes(normalizedSearch) ||
+    normalizeSearchText(member.name).includes(normalizedSearch) ||
     member.userId.includes(normalizedSearch)
   );
 };
@@ -210,11 +219,9 @@ export const getFilteredSortedMembers = ({
   guildRolePositionById,
   memberGamePresenceByDiscordId,
   memberWebPresenceByDiscordId,
-  searchValue,
   statusFilter,
 }: MemberPresenceInput & {
   guildRolePositionById: Map<string, number>;
-  searchValue: string;
   statusFilter: MemberStatusFilter;
 }) => {
   if (!members) return [];
@@ -234,20 +241,18 @@ export const getFilteredSortedMembers = ({
     return highestRolePosition;
   };
 
-  const filtered = members.filter(
-    (member) =>
-      memberMatchesSearch({ member, search: searchValue }) &&
-      memberMatchesStatusFilter({
-        member,
-        filter: statusFilter,
-        isOnline: isMemberOnline(member, {
-          memberGamePresenceByDiscordId,
-          memberWebPresenceByDiscordId,
-        }),
+  const filtered = members.filter((member) =>
+    memberMatchesStatusFilter({
+      member,
+      filter: statusFilter,
+      isOnline: isMemberOnline(member, {
+        memberGamePresenceByDiscordId,
+        memberWebPresenceByDiscordId,
       }),
+    }),
   );
 
-  return [...filtered].sort((firstMember, secondMember) =>
+  return filtered.sort((firstMember, secondMember) =>
     compareMemberListSortValues(
       {
         rolePosition: getMemberSortRolePosition(firstMember),

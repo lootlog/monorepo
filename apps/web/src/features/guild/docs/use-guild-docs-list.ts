@@ -51,15 +51,12 @@ export const useGuildDocsList = () => {
   const documents = documentsQuery.data?.items ?? [];
   const filteredDocuments = filterGuildDocuments(documents, searchValue);
 
-  const limit = documentsQuery.data?.limit ?? {
-    canCreate: false,
-    max: 50,
-    trashed: 0,
-    used: documents.length,
-  };
+  const limit = documentsQuery.isSuccess
+    ? documentsQuery.data.limit
+    : undefined;
 
-  const canCreate = canWriteGuildDocs(accessPolicy) && limit.canCreate;
   const canWrite = canWriteGuildDocs(accessPolicy);
+  const canCreate = canWrite && limit?.canCreate === true;
   const canManage = canManageGuild(accessPolicy);
   const hasDocuments = documents.length > 0;
   const hasFilteredDocuments = filteredDocuments.length > 0;

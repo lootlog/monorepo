@@ -2,7 +2,7 @@ import {
   formatBattleMetric,
   formatSignedBattleMetric,
 } from "@lootlog/battle-ui/lib/value-utils";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { battleRatingClass } from "../../components/battle-rating-class";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import type { CombatProfileResponseDto } from "@lootlog/client/battlelog";
 import { Award, TrendingUp } from "lucide-react";
@@ -61,13 +61,7 @@ export function CombatProfileRewardTile({
       icon={icon}
       label={label}
       value={
-        <span
-          className={
-            summary.totalRatingDelta >= 0
-              ? BATTLE_TEXT_COLORS.result.won
-              : BATTLE_TEXT_COLORS.result.lost
-          }
-        >
+        <span className={battleRatingClass(summary.totalRatingDelta)}>
           {formatSignedBattleMetric(summary.totalRatingDelta)}
         </span>
       }

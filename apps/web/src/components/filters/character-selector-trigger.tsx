@@ -60,6 +60,7 @@ export function CharacterSelectorTrigger({
     return (
       <FilterChipTrigger
         {...props}
+        className={className}
         role="combobox"
         aria-label={accessibleName}
         media={selectedCharacter?.icon ? media : undefined}

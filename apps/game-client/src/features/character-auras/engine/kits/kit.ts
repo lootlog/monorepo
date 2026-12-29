@@ -1,19 +1,20 @@
 import type { Brush } from "../decor";
 import type { Rgb } from "../math";
+import type { TrailingSprings } from "../physics";
 import type { AuraPlacement } from "../placement";
 import type { MapScene } from "../sky";
 
-export interface AuraKit {
-  gloom: number;
-  veil: Rgb;
+export type AuraKit = {
   burst: { length: number; release: number };
+  springStiffness?: readonly number[];
   pieces: (
     b: Brush,
     place: AuraPlacement,
     front: boolean,
     burst: number,
+    offsets: TrailingSprings["offsets"] | undefined,
+    burstFacing: AuraPlacement["facing"],
   ) => void;
-  sky: (scene: MapScene) => void;
   doubles?: (
     ctx: CanvasRenderingContext2D,
     place: AuraPlacement,
@@ -22,7 +23,10 @@ export interface AuraKit {
     burst: number,
     intensity: number,
   ) => void;
-}
+} & (
+  | { sky?: never }
+  | { sky: (scene: MapScene) => void; gloom: number; veil: Rgb }
+);
 
 export function span(burst: number, from: number, to: number): number {
   if (burst < from) return 0;

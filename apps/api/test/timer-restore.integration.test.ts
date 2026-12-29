@@ -543,18 +543,16 @@ it("restores a deleted manual timer until cleanup removes it with its history", 
     makeRestoreTimer(database, ports)(access, deletion.id),
   );
 
-  await expect(
-    runtime.runPromise(database.select().from(timerTable).where(scope)),
-  ).resolves.toMatchObject([
-    { deletedAt: null, maxSpawnTime: timer.maxSpawnTime },
-  ]);
+  expect(
+    await runtime.runPromise(database.select().from(timerTable).where(scope)),
+  ).toMatchObject([{ deletedAt: null, maxSpawnTime: timer.maxSpawnTime }]);
 
   await runtime.runPromise(
     makeTimersCleanup(database, { enabled: true, retentionDays: 0 }),
   );
 
-  await expect(
-    runtime.runPromise(database.select().from(timerTable).where(scope)),
-  ).resolves.toEqual([]);
-  await expect(runtime.runPromise(history)).resolves.toEqual([]);
+  expect(
+    await runtime.runPromise(database.select().from(timerTable).where(scope)),
+  ).toEqual([]);
+  expect(await runtime.runPromise(history)).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { CheckboxListTile } from "@/components/common/checkbox-list-tile";
 import { NPC_TYPES_STRONGEST_FIRST } from "@lootlog/domain/npc-type";
@@ -34,23 +35,27 @@ export const LootDrawSettingsSection = ({
             count={`${drawnCount}/${NPC_TYPES_STRONGEST_FIRST.length}`}
             tiled
           >
-            {NPC_TYPES_STRONGEST_FIRST.map((type) => (
-              <CheckboxListTile
-                key={type}
-                checked={!excluded.includes(type)}
-                onCheckedChange={(checked) =>
-                  field.onChange(
-                    checked
-                      ? field.value.filter((other) => other !== type)
-                      : [...field.value, type],
-                  )
-                }
-              >
-                <FormLabel className="flex-1 cursor-pointer text-sm font-medium after:absolute after:inset-0">
-                  {t(`npcType.${type}`)}
-                </FormLabel>
-              </CheckboxListTile>
-            ))}
+            <div className="@container">
+              <div className="grid grid-cols-2 @min-[46rem]:grid-cols-4 [&>*:nth-child(odd)]:border-r @min-[46rem]:[&>*:nth-child(4n+2)]:border-r">
+                {NPC_TYPES_STRONGEST_FIRST.map((type) => (
+                  <CheckboxListTile
+                    key={type}
+                    checked={!excluded.includes(type)}
+                    onCheckedChange={(checked) =>
+                      field.onChange(
+                        checked
+                          ? field.value.filter((other) => other !== type)
+                          : [...field.value, type],
+                      )
+                    }
+                  >
+                    <FormLabel className="min-w-0 flex-1 cursor-pointer text-sm leading-tight font-medium after:absolute after:inset-0">
+                      <NpcTypeLabel type={type} />
+                    </FormLabel>
+                  </CheckboxListTile>
+                ))}
+              </div>
+            </div>
           </BandSection>
         );
       }}

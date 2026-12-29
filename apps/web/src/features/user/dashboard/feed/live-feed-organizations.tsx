@@ -24,7 +24,7 @@ export const LiveFeedOrganizations = ({ organizations, guildIcons }: Props) => {
 
   return (
     <TooltipProvider>
-      <div className="flex items-center justify-end -space-x-1.5">
+      <div className="flex items-center justify-end gap-1 @max-sm:max-w-13 @max-sm:flex-wrap">
         {organizations.slice(0, VISIBLE_ORGANIZATIONS).map((organization) => (
           <Tooltip key={organization.id}>
             <TooltipTrigger
@@ -34,7 +34,7 @@ export const LiveFeedOrganizations = ({ organizations, guildIcons }: Props) => {
                   guildId: organization.vanityUrl ?? organization.id,
                 }}
                 aria-label={organization.name}
-                className="size-6 shrink-0 rounded-md outline-none ring-2 ring-background focus-visible:ring-ring"
+                className="size-6 shrink-0 rounded-md focus-ring"
               />
             >
               <Avatar className="size-6 rounded-md" aria-hidden>
@@ -56,7 +56,7 @@ export const LiveFeedOrganizations = ({ organizations, guildIcons }: Props) => {
               render=<button
                 type="button"
                 aria-label={hidden.map(({ name }) => name).join(", ")}
-                className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-muted px-1 text-[0.625rem] font-semibold tabular-nums text-muted-foreground outline-none ring-2 ring-background focus-visible:ring-ring"
+                className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-muted px-1 text-[0.625rem] font-semibold tabular-nums text-muted-foreground focus-ring"
               />
             >
               +{hidden.length}

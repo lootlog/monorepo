@@ -85,6 +85,14 @@ describe("validateManualTimerForm", () => {
   it("rejects a name and level outside the limits", () => {
     expect(
       validateManualTimerForm({
+        name: "Boss",
+        lvl: "500",
+        minDuration: "1h",
+        maxDuration: "28h",
+      }),
+    ).toEqual([]);
+    expect(
+      validateManualTimerForm({
         name: "",
         lvl: "501",
         minDuration: "1h",
@@ -103,7 +111,7 @@ describe("buildManualTimerRequest", () => {
           lvl: "80",
           type: "HERO",
           minDuration: "1h",
-          maxDuration: "1h 30m",
+          maxDuration: "28h 30m",
         },
         { useDates: false, prof: "w" },
       ),
@@ -113,7 +121,7 @@ describe("buildManualTimerRequest", () => {
       prof: "w",
       type: "HERO",
       minSeconds: 3600,
-      maxSeconds: 5400,
+      maxSeconds: 102_600,
     });
   });
 

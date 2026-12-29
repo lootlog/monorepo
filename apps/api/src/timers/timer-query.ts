@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { NpcTypeEnum } from "@lootlog/schema/npc-type";
+import { eq, inArray, sql } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import { memberTable } from "#src/database/drizzle/organization.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
@@ -17,3 +18,9 @@ export const selectTimersWithActors = (database: ApiDatabaseValue) =>
       playerSnapshotTable,
       eq(playerSnapshotTable.id, timerTable.actorCharacterSnapshotId),
     );
+
+export const heroTimerCondition = () =>
+  inArray(sql`upper(${timerTable.npc}->>'type')`, [
+    NpcTypeEnum.HERO,
+    NpcTypeEnum.EVENT_HERO,
+  ]);

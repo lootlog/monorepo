@@ -46,6 +46,7 @@ export function BattleDetailLog({
   if (isUnavailable) {
     return (
       <EmptyState
+        scene="history"
         icon={History}
         title={t("battleUi.log.unavailable")}
         description={t("battleUi.log.unavailableDescription")}

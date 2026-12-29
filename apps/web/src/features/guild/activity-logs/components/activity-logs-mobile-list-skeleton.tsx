@@ -19,25 +19,20 @@ export const ActivityLogsMobileListSkeleton = ({
         key={index}
         data-list-tile
         className={cn(
-          "flex h-[88px] flex-col justify-center gap-2",
+          "flex h-16 flex-col justify-center gap-2",
           LIST_TILE_RULE_CLASS,
           LIST_TILE_INSET_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Skeleton className="size-8 shrink-0 rounded-lg" />
-            <div className="min-w-0 text-sm">
-              <SkeletonLine className="h-3.5 w-28 max-w-full" />
-            </div>
+          <div className="min-w-0 flex-1 space-y-2">
+            <SkeletonLine className="h-3.5 w-28 max-w-full" />
+            <SkeletonLine className="h-3 w-44 max-w-full" />
           </div>
           <div className="shrink-0 text-xs">
             <SkeletonLine className="h-3 w-16" />
           </div>
           <Skeleton className="size-8 shrink-0 rounded-md" />
-        </div>
-        <div className="min-w-0 pl-11 text-xs">
-          <SkeletonLine className="h-3 w-44 max-w-full" />
         </div>
       </li>
     ))}

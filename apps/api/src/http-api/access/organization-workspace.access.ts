@@ -13,8 +13,6 @@ import { applicationErrorResponse } from "#src/http-api/application-error-respon
 import type { Capability as PermissionValue } from "@lootlog/schema/permissions";
 
 import {
-  ApplicationError,
-  applicationErrorStatus,
   type ReauthenticationRequired,
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
@@ -105,13 +103,6 @@ export const toOrganizationWorkspaceHttpResponse = <A, R>(
     OrganizationWorkspaceAccessDenied: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,
     OrganizationWorkspaceNotFound: statusCodeResponse,
-    OrganizationWorkspaceOperationError: ({ cause }) => {
-      if (Schema.is(ApplicationError)(cause)) {
-        const status = applicationErrorStatus(cause);
-
-        if (status < 500) return applicationErrorResponse(cause);
-      }
-
-      return Effect.die(cause);
-    },
+    OrganizationWorkspaceOperationError: ({ cause }) =>
+      applicationErrorResponse(cause),
   });

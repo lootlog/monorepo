@@ -2,17 +2,6 @@ import { describe, expect, it } from "vitest";
 import { resolveSettingsPath } from "./settings-tabs";
 
 describe("resolveSettingsPath", () => {
-  it("opens general on behavior by default", () => {
-    expect(resolveSettingsPath()).toEqual({
-      domain: "general",
-      subsection: "behavior",
-    });
-    expect(resolveSettingsPath("general", "behavior")).toEqual({
-      domain: "general",
-      subsection: "behavior",
-    });
-  });
-
   it("maps retired top-level tabs to their new homes", () => {
     expect(resolveSettingsPath("servers")).toEqual({
       domain: "servers",

@@ -1,3 +1,4 @@
+import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { useResetScrollTop } from "@/hooks/utils/use-virtual-infinite-scroll";
 import { getPrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { cn } from "cn";
@@ -78,7 +79,10 @@ export const ResultsSurface = ({
       )}
       <TableScroller className="min-w-0 grow">{children}</TableScroller>
       {(selectionBar || footer) && (
-        <div className="sticky bottom-[var(--tab-bar-offset,0px)] z-20 -mt-px bg-sidebar">
+        <div
+          ref={observeScrollAreaInset}
+          className="sticky bottom-[var(--tab-bar-offset,0px)] z-20 -mt-px bg-sidebar"
+        >
           {selectionBar && (
             <div className="border-t border-sidebar-border">{selectionBar}</div>
           )}

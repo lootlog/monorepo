@@ -58,7 +58,7 @@ type FilterPopoverProps<T = string> = FilterPopoverSearchProps &
     icon?: LucideIcon;
     width?: string;
     size?: "sm" | "default" | "lg";
-    variant?: "outline" | "ghost";
+    variant?: "outline" | "ghost" | "toolbar";
     iconClassName?: string;
     align?: "start" | "center" | "end";
     triggerClassName?: string;
@@ -68,6 +68,7 @@ type FilterPopoverProps<T = string> = FilterPopoverSearchProps &
     label?: string;
     active?: boolean;
     indicator?: boolean;
+    iconOnly?: boolean;
   };
 
 function getSelectedValues<T>(value: T | T[] | undefined): T[] {
@@ -126,6 +127,7 @@ export function FilterPopover<T extends string = string>({
   active,
   label,
   indicator,
+  iconOnly,
 }: FilterPopoverProps<T>) {
   const [open, setOpen] = useState(false);
   const inFilterBar = useInFilterBar();
@@ -157,6 +159,8 @@ export function FilterPopover<T extends string = string>({
         <PopoverTrigger
           render={
             <FilterChipTrigger
+              iconOnly={iconOnly}
+              title={iconOnly ? chipLabel : undefined}
               role="combobox"
               aria-label={
                 chipValue === undefined
@@ -204,7 +208,12 @@ export function FilterPopover<T extends string = string>({
       <PopoverContent
         className={cn(
           "overflow-hidden border-border bg-popover p-1 shadow-lg",
-          inFilterBar ? "w-[200px]" : width,
+          inFilterBar
+            ? "w-[200px]"
+            : width === "w-full"
+              ? "w-(--anchor-width)"
+              : width,
+          "max-w-(--available-width)",
           contentClassName,
         )}
         align={align}
@@ -215,13 +224,15 @@ export function FilterPopover<T extends string = string>({
           className="rounded-lg bg-transparent"
           shouldFilter={shouldFilter}
         >
-          {showSearch && (
+          {showSearch ? (
             <CommandInput
               className="h-9 py-2"
               placeholder={searchPlaceholder}
             />
+          ) : (
+            <CommandInput selectOnly hidden={!open} />
           )}
-          <CommandList className="max-h-52">
+          <CommandList label={chipLabel} className="max-h-52">
             {emptyMessage && <CommandEmpty>{emptyMessage}</CommandEmpty>}
             <CommandGroup>
               {options.map((option) => {

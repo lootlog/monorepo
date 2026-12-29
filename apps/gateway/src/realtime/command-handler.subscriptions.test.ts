@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect, Predicate } from "effect";
 import { canReadSourceEvent } from "./source-event-visibility.js";
-import type { ClientCommand, ServerEvent } from "@lootlog/protocol/realtime";
+import type { ServerEvent } from "@lootlog/protocol/realtime";
 import { decodeCommandSuccess } from "@lootlog/protocol/realtime/codec";
 import type { AirTagService } from "#src/realtime/air-tag-service";
 import {
@@ -136,42 +136,34 @@ describe("CommandHandler session lifecycle", () => {
     ]);
   });
 
-  test("a global chat subscriber gets the latest counts instead of waiting for the next sample", async () => {
-    const { send, hub } = makeCommandHandler();
+  test("rejects retired chat subscriptions without disconnecting older game clients", async () => {
+    const { handler, hub } = makeCommandHandler();
 
-    hub.subscribe = () => {};
+    const { socket, closes } = makeTestSocket(
+      makeSession({ platform: "game", guilds: [guild()] }),
+    );
 
-    hub.globalChatCounts = {
-      online: 9,
-      playersByWorld: { gordion: 3 },
-      listeners: { "": 5, gordion: 2 },
-    };
-
-    const subscribe = (
-      data: Extract<ClientCommand, { type: "subscription.subscribe" }>["data"],
-    ) =>
-      send(
-        makeTestSocket(makeSession({ platform: "game", guilds: [guild()] }))
-          .socket,
-        { type: "subscription.subscribe", data },
-        "request-chat",
+    for (const [type, data] of [
+      ["subscription.subscribe", { topic: "global.chat" }],
+      [
+        "subscription.unsubscribe",
+        { topic: "global.chat.world", world: "gordion" },
+      ],
+    ] as const) {
+      await Effect.runPromise(
+        handler.handle(
+          socket,
+          JSON.stringify({ v: 1, type, requestId: type, data }),
+        ),
       );
+      expect(hub.responses.at(-1)).toMatchObject({
+        requestId: type,
+        status: "error",
+        error: { code: "COMMAND_REJECTED", retryable: false },
+      });
+    }
 
-    await subscribe({ topic: "global.chat.world", world: "gordion" });
-    await subscribe({ topic: "global.chat" });
-
-    expect(hub.events).toEqual([
-      {
-        v: 1,
-        type: "global-chat.stats",
-        data: { world: "gordion", online: 3, listeners: 2 },
-      },
-      { v: 1, type: "global-chat.stats", data: { online: 9, listeners: 5 } },
-    ]);
-    expect(hub.responses).toMatchObject([
-      { status: "success" },
-      { status: "success" },
-    ]);
+    expect(closes).toEqual([]);
   });
 });
 

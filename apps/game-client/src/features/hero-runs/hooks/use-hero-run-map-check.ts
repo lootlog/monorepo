@@ -24,7 +24,7 @@ export const useHeroRunMapCheck = ({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- follows the hero's steps in the game store to notice when every spawn spot was in sight
   useEffect(() => {
-    if (runId === undefined || mapId === undefined || !spots) return;
+    if (runId === undefined || mapId === undefined || !spots?.length) return;
 
     let unseen = spots;
     let reportableFrom = 0;

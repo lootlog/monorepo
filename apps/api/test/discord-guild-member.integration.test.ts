@@ -114,13 +114,13 @@ describe("Discord guild member reads against Dragonfly", () => {
     let roles = ["old-role"];
     queueRequest.mockImplementation(async () => memberResponse(roles));
 
-    await expect(client.getGuildMember(identity)).resolves.toMatchObject({
+    expect(await client.getGuildMember(identity)).toMatchObject({
       roles: ["old-role"],
     });
 
     roles = ["new-role"];
 
-    await expect(client.getGuildMember(identity)).resolves.toMatchObject({
+    expect(await client.getGuildMember(identity)).toMatchObject({
       roles: ["new-role"],
     });
   });
@@ -143,7 +143,7 @@ describe("Discord guild member reads against Dragonfly", () => {
     auth.accessToken = "token-after-sign-in";
     queueRequest.mockImplementation(async () => memberResponse(["member"]));
 
-    await expect(client.getGuildMember(identity)).resolves.toMatchObject({
+    expect(await client.getGuildMember(identity)).toMatchObject({
       roles: ["member"],
     });
   });

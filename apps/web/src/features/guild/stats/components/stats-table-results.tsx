@@ -1,13 +1,11 @@
 import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
-import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
-import { SearchX, type LucideIcon } from "lucide-react";
+import { SearchX, Skull, Users } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { useMediaQuery } from "usehooks-ts";
 import { TableRowsSkeleton } from "@/components/ui/table-rows-skeleton";
 
 type StatsTableEmptyState =
-  | { isFiltered: false; icon: LucideIcon; title: string }
+  | { isFiltered: false; subject: "members" | "monsters"; title: string }
   | {
       isFiltered: true;
       title: string;
@@ -20,7 +18,6 @@ type StatsTableResultsProps = {
   rowContent?: ComponentProps<typeof TableRowsSkeleton>["rowContent"];
   emptyState?: StatsTableEmptyState;
   mobileSkeleton?: ReactNode;
-  tiles: ReactNode;
   children: ReactNode;
 };
 
@@ -29,11 +26,8 @@ export const StatsTableResults = ({
   rowContent,
   emptyState,
   mobileSkeleton,
-  tiles,
   children,
 }: StatsTableResultsProps) => {
-  const usesTable = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
-
   if (isLoading) {
     return (
       <div aria-busy="true">
@@ -53,17 +47,23 @@ export const StatsTableResults = ({
         {emptyState.isFiltered ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={emptyState.title}
             description={emptyState.description}
             action={<ClearFiltersButton onClear={emptyState.onClearFilters} />}
           />
         ) : (
-          <EmptyState fill icon={emptyState.icon} title={emptyState.title} />
+          <EmptyState
+            fill
+            scene={emptyState.subject === "monsters" ? "hunt" : "ranking"}
+            icon={emptyState.subject === "monsters" ? Skull : Users}
+            title={emptyState.title}
+          />
         )}
       </div>
     );
   }
 
-  return usesTable ? children : tiles;
+  return children;
 };

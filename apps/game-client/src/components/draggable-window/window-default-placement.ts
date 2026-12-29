@@ -31,7 +31,6 @@ const WINDOW_SLOTS: Record<WindowId, WindowSlot> = {
   "battle-pings": { zone: "alerts" },
   "loot-split": { zone: "alerts" },
   "online-players": { zone: "tools" },
-  "global-chat": { zone: "tools" },
   "party-finder": { zone: "tools" },
   "create-party-gathering": { zone: "tools" },
   "hero-sightings": { zone: "tools" },

@@ -16,6 +16,7 @@ import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
   LIST_TILE_RULE_CLASS,
+  LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { MetaItem } from "@/components/common/meta-item";
 import { ItemTile } from "@/components/tiles/item-tile";
@@ -71,7 +72,10 @@ export const WatchedItemTile = ({
   };
 
   return (
-    <li data-list-tile className={LIST_TILE_RULE_CLASS}>
+    <li
+      data-list-tile
+      className={cn(LIST_TILE_RULE_CLASS, LIST_TILE_HOVER_CLASS)}
+    >
       <div
         className={cn(
           "flex items-center",
@@ -82,11 +86,11 @@ export const WatchedItemTile = ({
           <span className="flex size-9 shrink-0 items-center justify-center">
             {renderItemVisual()}
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-sm font-semibold">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="wrap-anywhere text-sm font-semibold w-full">
               {displayName}
             </span>
-            <span className="flex min-w-0 items-center gap-x-3">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               <MetaItem icon={Hash} className="shrink-0">
                 {watchedItem.itemId}
               </MetaItem>
@@ -98,15 +102,15 @@ export const WatchedItemTile = ({
               <MetaItem
                 icon={Users}
                 label={t("settings.userNotifications.fields.guilds")}
-                className="items-start whitespace-normal"
+                className="min-w-0 items-start whitespace-normal"
               >
-                <span className="min-w-0 break-words">
+                <span className="min-w-0 wrap-anywhere">
                   {guildNames.join(", ")}
                 </span>
               </MetaItem>
             )}
             {hasMissingGuilds && (
-              <span className="flex items-center gap-1 text-xs text-signal-timer">
+              <span className="w-full flex items-center gap-1 text-xs text-signal-timer">
                 <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
                 {t("settings.userNotifications.staleGuildWarning")}
               </span>

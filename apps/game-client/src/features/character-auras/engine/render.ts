@@ -16,7 +16,7 @@ import {
   type EmitterSpec,
   type SpawnFrame,
 } from "./particles";
-import { Spring } from "./physics";
+import { Spring, TrailingSprings } from "./physics";
 import {
   bindLightPixels,
   jagged,
@@ -189,6 +189,7 @@ export class Aura {
   private nextBolt = 0.3;
   private beatIndex = -1;
   private burst = -1;
+  private burstFacing: AuraPlacement["facing"];
   private nextBurst = 2.5;
   private age = 0;
   private quakeSeed = 1;
@@ -198,6 +199,7 @@ export class Aura {
   private realm = 0;
   private shifted = Infinity;
   private spring: Spring | null = null;
+  private kitSprings?: TrailingSprings;
   private lastCenter: { x: number; y: number } | null = null;
   private motion = { vx: 0, vy: 0 };
   private lastPrint: { x: number; y: number; side: number } | null = null;
@@ -233,7 +235,9 @@ export class Aura {
   mapEffect(): { gloom: number; veil: Rgb } | null {
     if (this.preset.sky) return MAP_EFFECTS[this.preset.sky];
 
-    if (this.preset.kit) return KITS[this.preset.kit];
+    const kit = this.preset.kit && KITS[this.preset.kit];
+
+    if (kit?.sky) return kit;
 
     return this.host.realms ? DOMINION_ONLY : null;
   }
@@ -246,7 +250,9 @@ export class Aura {
   ): void {
     const p = this.preset;
 
-    if (!place.ground || !(p.sky || p.kit || this.host.realms)) return;
+    const sky = p.kit && KITS[p.kit].sky;
+
+    if (!place.ground || !(p.sky || sky || this.host.realms)) return;
     const [light, mid, dark] = this.rgb.tones;
     const { bounds } = place.silhouette;
     ctx.save();
@@ -278,7 +284,7 @@ export class Aura {
 
       if (p.sky) MAP_EFFECTS[p.sky].draw(scene);
 
-      if (p.kit) KITS[p.kit].sky(scene);
+      sky?.(scene);
 
       if (this.host.realms) drawDominion(scene, this.shifted);
     } finally {
@@ -321,6 +327,7 @@ export class Aura {
     this.rgb = colorsOf(this.preset);
     this.bolts = [];
     this.dragon = null;
+    this.kitSprings = undefined;
     this.burst = -1;
     this.trail = [];
     this.frozenAt = null;
@@ -418,8 +425,17 @@ export class Aura {
 
     this.headTarget = head;
 
-    if (!this.spring || teleported) this.spring = new Spring(head.x, head.y);
+    if (!this.spring) this.spring = new Spring(head.x, head.y);
+    else if (teleported) this.spring.snap(head.x, head.y);
     else this.spring.step(head.x, head.y, TICK);
+
+    const stiffness = this.preset.kit && KITS[this.preset.kit].springStiffness;
+
+    if (stiffness && place.ground) {
+      this.kitSprings ??= new TrailingSprings(stiffness);
+      this.kitSprings.step(frame.feet, TICK, teleported, place.facing);
+    }
+
     frame.motion = this.motion;
     frame.ground = place.ground;
     frame.wind = this.preset.wind ?? 0;
@@ -746,7 +762,15 @@ export class Aura {
 
     if (fx.includes("power-flame") && front) drawPowerStreaks(b, place, burst);
 
-    if (this.preset.kit) KITS[this.preset.kit].pieces(b, place, front, burst);
+    if (this.preset.kit)
+      KITS[this.preset.kit].pieces(
+        b,
+        place,
+        front,
+        burst,
+        this.kitSprings?.offsets,
+        this.burstFacing,
+      );
 
     if (fx.includes("clockwork") && !front) {
       const clock = this.frozenAt ?? this.time;
@@ -1196,6 +1220,7 @@ export class Aura {
     if (this.nextBurst > 0) return;
     this.nextBurst = 4.5 + this.rng() * 3;
     this.burst = 0;
+    this.burstFacing = place.facing;
     this.startBurst(kind, place, frame, k);
   }
 
@@ -1373,6 +1398,8 @@ export class Aura {
       crossed(KITS[this.preset.kit].burst.release)
     ) {
       this.flash = 1;
+
+      if (!KITS[this.preset.kit].sky) return;
       this.field.emit(
         {
           kind: "spark",

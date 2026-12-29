@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import leagues from "./reference-builds.json";
-import {
-  findReferenceArchetype,
-  REFERENCE_ARCHETYPES,
-} from "./reference-archetypes";
-import { isReferenceKey, referenceRoster } from "./reference-builds";
+import { REFERENCE_ARCHETYPES } from "./reference-archetypes";
+import { decodeEquipmentSet } from "@lootlog/domain/equipment-set";
+import { referenceRoster } from "./reference-builds";
 
 const LEVELS = Object.keys(leagues).map(Number);
 
@@ -19,13 +17,7 @@ describe("reference builds", () => {
         new Set(PROFESSION_SHORTNAMES),
       );
 
-      for (const { archetype, set } of roster) {
-        expect(
-          archetype === null
-            ? set.profession
-            : findReferenceArchetype(archetype)?.profession,
-        ).toBe(set.profession);
-
+      for (const { set } of roster) {
         expect(set.level).toBe(level);
         expect(set.tactics.fallback).toBe("queue");
         expect(set.items.weapon).toBeDefined();
@@ -64,9 +56,21 @@ describe("reference builds", () => {
   it.each(Object.entries<Readonly<Record<string, string>>>(leagues))(
     "names only known archetypes or professions at level %s",
     (_level, league) => {
-      expect(Object.keys(league).filter((key) => !isReferenceKey(key))).toEqual(
+      const allowed = new Set<string>([
+        ...PROFESSION_SHORTNAMES,
+        ...REFERENCE_ARCHETYPES.map(({ id }) => id),
+      ]);
+
+      expect(Object.keys(league).filter((key) => !allowed.has(key))).toEqual(
         [],
       );
+
+      for (const profession of PROFESSION_SHORTNAMES) {
+        const encoded = league[profession];
+
+        if (encoded === undefined) continue;
+        expect(decodeEquipmentSet(encoded).profession).toBe(profession);
+      }
     },
   );
 

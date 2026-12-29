@@ -31,11 +31,16 @@ const packagesWithScript = (manifests, scripts) =>
 
 const isolatedWorkspaceTestShards = new Map([
   ["@lootlog/api", 1],
-  ["@lootlog/game-client", 3],
-  ["@lootlog/web", 2],
+  ["@lootlog/game-client", 2],
+  ["@lootlog/web", 1],
 ]);
 
-const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
+const singleRunnerPackages = ["@lootlog/wiki"];
+
+const isolatedWorkspacePackages = [
+  ...isolatedWorkspaceTestShards.keys(),
+  ...singleRunnerPackages,
+];
 
 const checkTasks = ["lint", "typecheck", "doctor", "test:e2e", "build"];
 
@@ -110,6 +115,16 @@ function createWorkspaceShards(packages) {
       ...createTestShards(name, id, count),
     ];
   });
+
+  for (const name of singleRunnerPackages) {
+    if (!packages.includes(name)) continue;
+
+    shards.push({
+      id: name.replace("@lootlog/", ""),
+      filters: [name],
+      tasks: [...checkTasks, "test"],
+    });
+  }
 
   if (packages.some((name) => !isolatedWorkspacePackages.includes(name))) {
     shards.push({

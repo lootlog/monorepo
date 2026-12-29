@@ -14,14 +14,14 @@ export const getBattleDetailGridClassName = ({
   hasRail: boolean;
 }) => {
   if (hasOverviewRail && hasRail) {
-    return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)_minmax(24rem,30%)]`;
+    return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)_minmax(24rem,34%)]`;
   }
 
   if (hasOverviewRail) {
     return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[20rem_minmax(0,1fr)]`;
   }
 
-  return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[minmax(0,1fr)_minmax(22rem,34%)]`;
+  return `${BATTLE_DETAIL_GRID_CLASS_NAME} grid-cols-[minmax(0,1fr)_minmax(22rem,37%)]`;
 };
 
 const BATTLE_DETAIL_COLUMN_CLASS_NAME =
@@ -30,7 +30,7 @@ const BATTLE_DETAIL_COLUMN_CLASS_NAME =
 export const BATTLE_DETAIL_OVERVIEW_RAIL_CLASS_NAME = `${BATTLE_DETAIL_COLUMN_CLASS_NAME} border-r border-border`;
 
 export const BATTLE_DETAIL_CENTER_CLASS_NAME =
-  "flex h-full min-h-0 min-w-0 flex-col [&>*+*]:border-t [&>*+*]:border-border";
+  "flex h-full min-h-0 min-w-0 flex-col [&>:where(:not(:first-child))]:border-t [&>:where(:not(:first-child))]:border-border";
 
 export const BATTLE_DETAIL_LOG_SCROLLER_CLASS_NAME =
   "min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]]:isolate";

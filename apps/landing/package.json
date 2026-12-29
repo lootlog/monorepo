@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "bun check",
     "lint": "oxlint . --deny-warnings",
-    "doctor": "react-doctor ."
+    "doctor": "react-doctor .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@lootlog/client": "workspace:*",
@@ -31,15 +32,18 @@
     "@lootlog/typescript-config": "workspace:*",
     "@mdx-js/rollup": "^3.1.1",
     "@tailwindcss/vite": "catalog:",
+    "@testing-library/react": "^16.3.3",
     "@types/mdx": "^2.0.14",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "effect": "catalog:",
+    "happy-dom": "^21.0.4",
     "oxc-transform-react": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

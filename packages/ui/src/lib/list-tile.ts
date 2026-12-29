@@ -20,12 +20,24 @@ export const LIST_TILE_GRID_CELL_CLASS = `${LIST_TILE_RULE_CLASS} lg:border-r`;
 export const LIST_TILE_HOVER_CLASS =
   "transition-colors hover:bg-muted/40 motion-reduce:transition-none";
 
-export const getListTileLinkClassName = (hasActions: boolean) =>
+export const getListTileLinkClassName = (
+  hasActions: boolean,
+  density: "default" | "compact" = "default",
+) =>
   cn(
-    "flex min-w-0 flex-1 items-center gap-3 self-stretch py-3 focus-ring-inset",
+    "flex min-w-0 flex-1 items-center self-stretch focus-ring-inset",
+    density === "compact" ? "gap-2 py-1.5" : "gap-3 py-3",
     LIST_TILE_INSET_CLASS,
     hasActions && "pr-1 sm:pr-1",
   );
 
 export const LIST_TILE_ACTIONS_CLASS =
   "flex shrink-0 items-center gap-1 pr-3 sm:pr-4";
+
+export const WORKSPACE_LIST_ROW_CLASS = `min-h-16 gap-3 py-3 ${LIST_TILE_INSET_CLASS}`;
+
+export const WORKSPACE_LIST_TITLE_CLASS =
+  "text-sm font-semibold leading-5 wrap-anywhere";
+
+export const WORKSPACE_LIST_META_CLASS =
+  "text-xs text-muted-foreground leading-5";

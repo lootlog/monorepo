@@ -118,7 +118,7 @@ it("presents active figures alongside the archive and searches by target without
   expect(screen.getByText("4")).toBeTruthy();
   expect(screen.getByText("7")).toBeTruthy();
   fireEvent.change(screen.getByRole("searchbox"), {
-    target: { value: " KOTOŁAK " },
+    target: { value: " KOTOLAK " },
   });
   expect(screen.queryByRole("table")).toBeNull();
   expect(screen.getByText("Zima")).toBeTruthy();

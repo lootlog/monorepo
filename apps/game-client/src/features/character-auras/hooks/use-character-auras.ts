@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import {
   getAuras,
   type CharacterAurasResponseDto,
-  getGetAurasQueryKey,
-  getGetOwnAuraQueryKey,
   type OwnCharacterAuraResponseDto,
   useGetAuras,
 } from "@lootlog/client/main";
@@ -15,6 +13,7 @@ import type {
 } from "@lootlog/schema/character-aura";
 import { useSocket } from "@/contexts/socket-context";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
+import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { legacyAuraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/legacy-aura-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -46,32 +45,20 @@ export const useCharacterAuras = () => {
       : null;
 
   const available = renderer !== null;
-  const heroAccountId = useGameStore((state) => state.game?.hero.accountId);
-
-  const heroCharacterId = useGameStore((state) => state.game?.hero.characterId);
-
-  const gameVersion =
-    useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
-
-  const hero =
-    heroAccountId && heroCharacterId
-      ? { accountId: heroAccountId, characterId: heroCharacterId, gameVersion }
-      : undefined;
-
+  const { hero, heroAura } = useOwnCharacterAura();
   const heroKey = hero && characterAuraKey(hero);
   const othersById = useOthersStore((state) => state.othersById);
-  const { data: own } = useOwnCharacterAura();
   const { socket } = useSocket();
   const queryClient = useQueryClient();
 
-  const listKey = getGetAurasQueryKey();
+  const listKey = queryKeys.auras();
 
-  const { data: list } = useGetAuras({
+  const { data: list } = useGetAuras(AURA_CATALOG, {
     query: {
       queryKey: listKey,
       queryFn: async ({ signal }) =>
         (await readGameClientBootstrap("characterAuras", listKey)) ??
-        getAuras({ signal }),
+        getAuras(AURA_CATALOG, { signal }),
       enabled: available,
       refetchInterval: AURAS_REFRESH_INTERVAL_MS,
       refetchOnWindowFocus: false,
@@ -85,7 +72,7 @@ export const useCharacterAuras = () => {
 
     const onChanged = (change: CharacterAurasChanged) => {
       queryClient.setQueryData<CharacterAurasResponseDto>(
-        getGetAurasQueryKey(),
+        queryKeys.auras(),
         (current) => applyCharacterAuraChanges(current, change),
       );
 
@@ -95,7 +82,7 @@ export const useCharacterAuras = () => {
         ? { ...game.hero, gameVersion: game.gameVersion ?? GameVersion.PL }
         : undefined;
 
-      const ownKey = getGetOwnAuraQueryKey();
+      const ownKey = queryKeys.ownAura();
 
       const own = queryClient.getQueryData<OwnCharacterAuraResponseDto>(ownKey);
 
@@ -120,8 +107,6 @@ export const useCharacterAuras = () => {
       socket.off("character-auras.changed", onChanged);
     };
   }, [available, socket, queryClient]);
-
-  const heroAura = own?.canChange ? ownAuraOf(own, hero) : null;
 
   const mapAuras = resolveMapAuraMode(
     useSettingsStore((state) => state.mapAuras),

@@ -11,7 +11,11 @@ import { Schema, type Types } from "effect";
 import { formatAuditDetails } from "@/lib/audit-details";
 import { UserActionRequest } from "@/lib/user-action";
 import { getAuraGrants, listAuraHolderIds } from "./character-auras.js";
-import { getUserEntitlement } from "./user-plans.js";
+import {
+  getUserEntitlement,
+  getUserPremium,
+  listPremiumHolders,
+} from "./user-plans.js";
 import { adminConfig } from "./config.js";
 import { listUserOrganizations } from "./user-organizations.js";
 import { asOperator } from "./rpc.js";
@@ -43,6 +47,7 @@ const UsersInput = Schema.Struct({
   role: Schema.optional(PlatformRole),
   banned: Schema.optional(Schema.Boolean),
   aura: Schema.optional(Schema.Boolean),
+  premium: Schema.optional(Schema.Boolean),
   page: Page,
 });
 
@@ -91,41 +96,68 @@ export const listUsers = createServerFn({ method: "GET" })
 
     if (data.banned !== undefined) query.banned = data.banned;
 
-    if (data.aura !== undefined) {
-      const holders = await listAuraHolderIds();
+    const [premium, auras] = await Promise.all([
+      listPremiumHolders().then(
+        (ids) => new Set(ids),
+        (error) => {
+          if (data.premium !== undefined) throw error;
 
-      if (data.aura) query.userIds = holders;
-      else query.excludedUserIds = holders;
+          return null;
+        },
+      ),
+      data.aura !== undefined ? listAuraHolderIds() : undefined,
+    ]);
+
+    if (auras) {
+      if (data.aura) query.userIds = auras;
+      else query.excludedUserIds = auras;
     }
 
-    return asOperator(({ auth }, session) =>
+    if (premium && data.premium !== undefined) {
+      if (data.premium)
+        query.userIds = query.userIds?.filter((id) => premium.has(id)) ?? [
+          ...premium,
+        ];
+      else
+        query.excludedUserIds = [
+          ...new Set([...(query.excludedUserIds ?? []), ...premium]),
+        ];
+    }
+
+    const page = await asOperator(({ auth }, session) =>
       auth.searchUsers({ ...session, ...query }),
     );
+
+    return {
+      total: page.total,
+      users: page.users.map((user) => ({
+        ...user,
+        premium: premium?.has(user.id) ?? null,
+      })),
+    };
   });
+
+const optionalDetails = <T>(request: Promise<T>) =>
+  request.then(
+    (value) => ({ status: "ok" as const, value }),
+    () => ({ status: "unavailable" as const }),
+  );
 
 export const getUser = createServerFn({ method: "GET" })
   .validator(Schema.decodeUnknownSync(Schema.NonEmptyString))
   .handler(async ({ data: userId }) => {
     try {
-      const [details, auras, plan] = await Promise.all([
+      const [details, auras, plan, premium] = await Promise.all([
         asOperator(({ auth }, session) =>
           auth.getUserDetails({ ...session, userId }),
         ),
-        getAuraGrants(userId).then(
-          (value) => ({ status: "ok" as const, value }),
-          () => ({ status: "unavailable" as const }),
-        ),
-        getUserEntitlement(userId).then(
-          (value) => ({ status: "ok" as const, value }),
-          () => ({ status: "unavailable" as const }),
-        ),
+        optionalDetails(getAuraGrants(userId)),
+        optionalDetails(getUserEntitlement(userId)),
+        optionalDetails(getUserPremium(userId)),
       ]);
 
-      const organizations = await listUserOrganizations(
-        details.user.discordId,
-      ).then(
-        (value) => ({ status: "ok" as const, value }),
-        () => ({ status: "unavailable" as const }),
+      const organizations = await optionalDetails(
+        listUserOrganizations(details.user.discordId),
       );
 
       return {
@@ -133,6 +165,7 @@ export const getUser = createServerFn({ method: "GET" })
         audit: details.audit.map(toAuditRow),
         auras,
         plan,
+        premium,
         organizations,
       };
     } catch (error) {

@@ -409,7 +409,6 @@ describe("BattleProcessor", () => {
 
       expect(defender?.blocks).toBe(1);
       expect(defender?.blockedDamage).toBe(0);
-      expect(Number.isFinite(defender?.blockedDamage)).toBe(true);
       expect(attacker?.attacksBlocked).toBe(1);
     });
 

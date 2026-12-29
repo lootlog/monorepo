@@ -65,8 +65,24 @@ export const EventHeader = ({
   return (
     <>
       <EventStatusDialogs {...header} event={event} />
-      <h1 className="sr-only">{event.name}</h1>
-      <DetailBar inlineActions meta={meta} actions={actions} />
+      <DetailBar
+        inlineActions
+        meta={
+          <>
+            <h1
+              className={
+                tab === "overview"
+                  ? "sr-only"
+                  : "w-full text-sm font-semibold wrap-anywhere md:sr-only"
+              }
+            >
+              {event.name}
+            </h1>
+            {meta}
+          </>
+        }
+        actions={actions}
+      />
       {tabbed && (
         <EventPageTabs
           guildId={header.queryGuildId}

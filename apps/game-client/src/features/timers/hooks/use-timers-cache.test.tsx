@@ -8,6 +8,7 @@ import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Timer } from "@/api/timers.api";
 import { queryKeys } from "@/lib/query-keys";
+import { createHeroRun } from "@/test/hero-run-fixtures";
 import { useTimersCache } from "./use-timers-cache";
 import {
   createTimerFixture as createTimer,
@@ -264,6 +265,23 @@ describe("useTimersCache", () => {
 
     result.current.removeTimer(timer);
     expect(queryClient.getQueryData(key)).toEqual([otherOrganizationTimer]);
+  });
+
+  it("keeps a superseded search out of the game after the new timer disappears", () => {
+    const run = createHeroRun({ startedAt: "2026-04-22T09:00:00.000Z" });
+    const other = { ...run, id: 2, guildId: "guild-2" };
+    const key = queryKeys.heroRuns(run.world);
+    queryClient.setQueryData(key, [run, other]);
+    queryClient.setQueryData(queryKeys.timers(run.world), []);
+
+    const timer = createTimer({
+      npc: { ...createTimer().npc, name: run.hero.name },
+    });
+
+    const { result } = renderHook(() => useTimersCache(), { wrapper });
+    result.current.upsertTimer(timer);
+    result.current.removeTimer(timer);
+    expect(queryClient.getQueryData(key)).toEqual([other]);
   });
 
   it("prevents an older in-flight history from offering restore after the timer becomes active", async () => {

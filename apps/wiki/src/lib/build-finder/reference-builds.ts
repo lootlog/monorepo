@@ -29,9 +29,6 @@ const REFERENCE_KEYS: readonly {
   ).map(({ id }) => ({ key: id, archetype: id })),
 ]);
 
-export const isReferenceKey = (key: string) =>
-  REFERENCE_KEYS.some((known) => known.key === key);
-
 export const REFERENCE_LEVELS = Object.keys(LEAGUES).map(Number);
 
 export const referenceLevel = (level: number | null) =>

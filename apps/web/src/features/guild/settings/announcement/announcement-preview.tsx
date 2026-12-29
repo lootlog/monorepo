@@ -12,14 +12,11 @@ export const AnnouncementPreview = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex max-w-2xl flex-col gap-2">
+    <div className="mt-3 flex flex-col gap-2">
       <span className="text-sm font-medium">
         {t("settings.announcement.previewLabel")}
       </span>
-      <p
-        className="rounded-md border bg-muted/40 px-3 py-2 text-sm"
-        style={{ overflowWrap: "anywhere" }}
-      >
+      <p className="rounded-lg border bg-muted/40 p-3 text-sm wrap-anywhere">
         {text ? (
           t("settings.announcement.previewLine", { guild: guildName, text })
         ) : (

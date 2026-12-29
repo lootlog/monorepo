@@ -13,6 +13,7 @@ type ListTileSkeletonProps = {
   children?: ReactNode;
   trailing?: ReactNode;
   actions?: number;
+  density?: "default" | "compact";
   className?: string;
 };
 
@@ -21,11 +22,12 @@ export const ListTileSkeleton = ({
   children,
   trailing,
   actions = 0,
+  density,
   className,
 }: ListTileSkeletonProps) => (
   <div data-list-tile className={cn(LIST_TILE_RULE_CLASS, className)}>
     <div className="flex h-full items-center">
-      <div className={getListTileLinkClassName(actions > 0)}>
+      <div className={getListTileLinkClassName(actions > 0, density)}>
         {media !== "none" && (
           <Skeleton
             className={cn(

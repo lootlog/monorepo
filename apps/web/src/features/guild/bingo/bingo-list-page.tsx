@@ -82,6 +82,7 @@ export const BingoListPage = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="bingo"
             icon={Grid3x3}
             title={t("bingo.emptyTitle")}
             description={t("bingo.emptyDescription")}
@@ -96,6 +97,7 @@ export const BingoListPage = () => {
         <div className="p-3">
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("bingo.noResults")}
             description={t("bingo.noResultsDescription")}

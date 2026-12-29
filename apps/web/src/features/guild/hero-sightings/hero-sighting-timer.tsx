@@ -10,8 +10,7 @@ import { useTranslation } from "react-i18next";
 import { RelativeTime } from "@/components/common/relative-time";
 import { TimerCountdown } from "@/features/guild/timers/timer-countdown";
 import { subscribeToSecondClock } from "@/hooks/utils/second-clock";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
-import { isSameDay } from "@/utils/date/calendar-days";
+import { formatSpawnWindow } from "@/features/guild/timers/format-spawn-window";
 
 type HeroSightingTimerProps = {
   timer: TimerResponseDto | undefined;
@@ -19,20 +18,6 @@ type HeroSightingTimerProps = {
   countdownMode: TimerCountdownMode;
   removeTimerAfterMs: number;
   className?: string;
-};
-
-const formatWindow = (from: string, to: string, now: number) => {
-  const start = timestampToDate(
-    from,
-    isSameDay(from, now) ? "time" : "dayMonthTime",
-  );
-
-  const end = timestampToDate(
-    to,
-    isSameDay(from, to) ? "time" : "dayMonthTime",
-  );
-
-  return `${start}–${end}`;
 };
 
 export const HeroSightingTimer = ({
@@ -63,9 +48,9 @@ export const HeroSightingTimer = ({
           phase={livePhase}
           countdownMode={countdownMode}
         />
-        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="text-xs text-muted-foreground tabular-nums">
           {t("heroSightings.spawnWindow", {
-            window: formatWindow(
+            window: formatSpawnWindow(
               liveTimer.minSpawnTime,
               liveTimer.maxSpawnTime,
               now,
@@ -107,7 +92,11 @@ export const HeroSightingTimer = ({
       </span>
       <span className="text-xs text-muted-foreground tabular-nums">
         {t("heroSightings.lastSpawnWindow", {
-          window: formatWindow(ended.minSpawnTime, ended.maxSpawnTime, now),
+          window: formatSpawnWindow(
+            ended.minSpawnTime,
+            ended.maxSpawnTime,
+            now,
+          ),
         })}
       </span>
       <span className="sr-only">

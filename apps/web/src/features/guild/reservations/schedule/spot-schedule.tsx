@@ -1,3 +1,4 @@
+import { getReservationSpotName } from "@/lib/reservation-spot-name";
 import type { GatewayClientEvents, GatewayJoin } from "@/lib/gateway-client";
 import { invalidateReservationQueries } from "./invalidate-reservation-queries";
 import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
@@ -30,10 +31,7 @@ import { MobileDaySchedule } from "./mobile-day-schedule";
 import { normalizeReservation } from "./normalize-reservation";
 import { ReservationDetails } from "./reservation-details";
 import { ReservationFormDialog } from "./reservation-form-dialog";
-import {
-  ceilDateToReservationStep,
-  isReservationStartSelectable,
-} from "./reservation-settings";
+import { isReservationStartSelectable } from "./reservation-settings";
 import { ScheduleHeader } from "./schedule-header";
 import { ScheduleStatus } from "./schedule-status";
 import type { ReservationRange } from "./types";
@@ -46,11 +44,8 @@ import {
 
 type ReservationChangedPayload = GatewayClientEvents["reservation.changed"];
 
-const resolveSpotName = (
-  spots: { id: string; name: string }[] | undefined,
-  spotId: string,
-  fallback: string,
-) => spots?.find((spot) => spot.id === spotId)?.name ?? fallback;
+const scheduleMonth = (date: Date, weekStart: Date, isCompact: boolean) =>
+  (isCompact ? date : addDays(weekStart, 3)).getMonth() + 1;
 
 export function SpotSchedule({
   date,
@@ -68,7 +63,10 @@ export function SpotSchedule({
   const { data: accessPolicy } = useGuildPermissions();
   const { socket } = useGateway();
   const queryClient = useQueryClient();
-  const [createRange, setCreateRange] = useState<ReservationRange | null>(null);
+
+  const [createRange, setCreateRange] = useState<
+    ReservationRange | "nearest" | null
+  >(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -83,11 +81,9 @@ export function SpotSchedule({
   const dayIndex = differenceInCalendarDays(date, weekStart);
   const spotsQuery = useQuery(reservationSpotsQueryOptions(guildId));
 
-  const spotName = resolveSpotName(
-    spotsQuery.data,
-    spotId,
-    t("layout.navigation.reservations"),
-  );
+  const spotName =
+    getReservationSpotName(spotsQuery.data, spotId) ??
+    t("layout.navigation.reservations");
 
   const guildQuery = useGetGuildById({ guildId });
   const settings = resolveReservationSettings(guildQuery.data);
@@ -167,16 +163,6 @@ export function SpotSchedule({
     };
   }, [organizationId, guildId, queryClient, socket, spotId]);
 
-  const openDefaultRange = () => {
-    const startsAt = ceilDateToReservationStep(new Date(), settings);
-    setCreateRange({
-      startsAt,
-      endsAt: new Date(
-        startsAt.getTime() + settings.reservationMinDurationMinutes * 60_000,
-      ),
-    });
-  };
-
   const openSelectedRange = (range: ReservationRange) => {
     if (!canReserve) {
       toast.info(t("reservations.schedule.readOnly"));
@@ -206,13 +192,15 @@ export function SpotSchedule({
       onNext={() => setDate((current) => addDays(current, isCompact ? 1 : 7))}
       onToday={() => setDate(new Date())}
       onFindNearestFreeSlot={() => setSearchOpen(true)}
-      onAddReservation={openDefaultRange}
+      onAddReservation={() => setCreateRange("nearest")}
     />
   );
 
   return (
     <div
       ref={containerRef}
+      data-schedule-month={scheduleMonth(date, weekStart, isCompact)}
+      data-schedule-layout={layout}
       className="relative flex h-full min-h-0 flex-col overflow-hidden max-md:overflow-clip"
     >
       <h1 className="sr-only">{spotName}</h1>
@@ -274,14 +262,12 @@ export function SpotSchedule({
         />
       )}
       <ReservationFormDialog
-        open={createRange !== null}
+        initialRange={createRange}
         onOpenChange={(open) => !open && setCreateRange(null)}
         guildId={guildId}
         spotId={spotId}
         spotName={spotName}
         settings={settings}
-        initialStartsAt={createRange?.startsAt}
-        initialEndsAt={createRange?.endsAt}
       />
       <ReservationDetails
         reservation={selectedReservation}

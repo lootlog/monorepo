@@ -16,6 +16,7 @@ import { AppConfig } from "#src/config/env";
 import { AuthApi } from "#src/http-api/auth-api";
 import { normalizeBetterAuthRequest } from "./application.js";
 import { AuthHandlers } from "./auth-handlers.js";
+import { internalServerErrorResponse } from "@lootlog/protocol/http/errors";
 import { SchemaErrorResponseLive } from "@lootlog/protocol/http/schema-error-response";
 
 const makeBetterAuthHandler = (auth: typeof BetterAuthRuntime.Service) =>
@@ -41,12 +42,7 @@ const makeBetterAuthHandler = (auth: typeof BetterAuthRuntime.Service) =>
     },
     Effect.catchCause(() =>
       Effect.logError("Better Auth raw handler failed").pipe(
-        Effect.as(
-          HttpServerResponse.jsonUnsafe(
-            { message: "Internal server error" },
-            { status: 500 },
-          ),
-        ),
+        Effect.as(internalServerErrorResponse()),
       ),
     ),
   );

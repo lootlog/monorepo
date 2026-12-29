@@ -15,7 +15,6 @@ import { BattlePanelH2hCard } from "@/features/user/battle-panel/components/batt
 import { BattlePanelH2hCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-h2h-card-skeleton";
 import { BattlePanelPaginationFooter } from "@/features/user/battle-panel/components/battle-panel-pagination-footer";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { getRouteErrorMessage } from "@/lib/router/route-errors";
 import { Table } from "@lootlog/ui/components/table";
 import { AlertCircle, SearchX, Swords } from "lucide-react";
 import { StatisticsFilterToolbar } from "./components/statistics-filter-toolbar";
@@ -60,7 +59,6 @@ export function HeadToHeadPageVariant({
     pageSize,
     isLoading,
     isError,
-    error,
     isFetching,
     refetch,
     getOpponentLink,
@@ -124,10 +122,7 @@ export function HeadToHeadPageVariant({
             fill
             icon={AlertCircle}
             title={t("battlePanel.statistics.empty.errorTitle")}
-            description={
-              getRouteErrorMessage(error) ??
-              t("common.routeErrors.status.failed.description")
-            }
+            description={t("common.routeErrors.status.failed.description")}
             action={
               <RetryButton onRetry={() => refetch()} isRetrying={isFetching} />
             }
@@ -142,6 +137,7 @@ export function HeadToHeadPageVariant({
           {activeFilterChips.length > 0 ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("battlePanel.statistics.noResults")}
               description={t("battlePanel.statistics.noResultsDescription")}
@@ -150,6 +146,7 @@ export function HeadToHeadPageVariant({
           ) : (
             <EmptyState
               fill
+              scene="battle"
               icon={Swords}
               title={t(emptyTitleKey)}
               description={t(emptyDescriptionKey)}

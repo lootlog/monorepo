@@ -217,6 +217,12 @@ export const httpErrorResponse = (
         : { "retry-after": String(Math.ceil(retryAfterMs / 1000)) },
   });
 
+export const internalServerErrorResponse = () =>
+  httpErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, {
+    code: "INTERNAL",
+    message: "Internal server error",
+  });
+
 export const applicationErrorHttpResponse = (cause: unknown) => {
   if (!Schema.is(ApplicationError)(cause)) return Effect.die(cause);
   const status = applicationErrorStatus(cause);

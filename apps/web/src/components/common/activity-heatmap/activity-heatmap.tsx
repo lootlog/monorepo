@@ -157,6 +157,12 @@ export function ActivityHeatmap({
                     else buttons.current.delete(index);
                   }}
                   aria-label={describe(day)}
+                  aria-current={
+                    showDetails && day.date === selectedDate
+                      ? "true"
+                      : undefined
+                  }
+                  data-activity-cell=""
                   tabIndex={activeIndex === index ? 0 : -1}
                   className={cn(
                     "block size-full rounded-[3px] focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",

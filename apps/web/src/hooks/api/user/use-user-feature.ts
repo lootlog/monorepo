@@ -5,7 +5,7 @@ const FEATURES_STALE_MS = 5 * 60_000;
 
 export const useUserFeature = (feature: PlatformFeature) => {
   const query = useGetUserFeatures({
-    query: { staleTime: FEATURES_STALE_MS },
+    query: { staleTime: FEATURES_STALE_MS, refetchOnWindowFocus: "always" },
   });
 
   if (query.data !== undefined) return query.data.features.includes(feature);

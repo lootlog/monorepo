@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 64" fill="#f3b2bd">
+  <defs>
+    <linearGradient id="silk" x2="0.3" y2="1">
+      <stop stop-color="#ffe4bd"/>
+      <stop offset=".52" stop-color="#f6afbf"/>
+      <stop offset="1" stop-color="#b35b86"/>
+    </linearGradient>
+    <g id="moon">
+      <circle cx="32" cy="32" r="26" fill="#b1577b" opacity=".14"/>
+      <path d="M56 22C43-3 5 7 7 34Q8 49 24 57C-7 48 1 4 31 4Q50 4 56 22M60 31Q59 55 35 60Q57 54 60 31" fill="#ee94ad" opacity=".7"/>
+      <path fill="#fbd39d" d="M52 9Q52 15 58 16Q52 17 52 23Q51 17 46 16Q51 15 52 9"/>
+    </g>
+    <path id="blade" d="M29 36Q30 15 36 6L35 36Z" fill="#fff1d2"/>
+    <g id="sword">
+      <use href="#blade"/>
+      <path d="M29 36L36 6L32 36M22 35H42L38 39H26ZM30 40H34V54H30Z" fill="url(#silk)"/>
+      <path d="M29 45L35 42M29 50L35 47" stroke="#984c73" stroke-width="2"/>
+    </g>
+    <path id="leaf" d="M32 52Q13 37 32 14Q50 36 32 52L32 27L30 40Z"/>
+  </defs>
+  <g fill="url(#silk)">
+    <use href="#moon"/>
+    <path d="M11 33L32 11L53 33L32 53ZM18 33L32 46L46 33L32 19Z" fill-rule="evenodd"/>
+    <path d="M23 33L32 24L41 33L32 42Z" fill="#ffdca7"/>
+  </g>
+  <g transform="translate(64)" fill="url(#silk)">
+    <use href="#moon"/>
+    <path d="M8 17Q21 27 32 24Q44 27 56 17L45 33L32 28L19 33ZM18 46L16 34L32 30L48 34L46 46L39 42L32 54L25 42ZM19 35L24 40L30 39ZM45 35L40 40L34 39Z" fill-rule="evenodd"/>
+    <path fill="#ffda9f" d="M26 20L32 8L38 20L32 24ZM19 43L27 50L20 48ZM45 43L37 50L44 48Z"/>
+  </g>
+  <g transform="translate(128)" fill="url(#silk)">
+    <use href="#moon"/>
+    <path d="M8 34L23 14L29 21L34 9L55 38L37 29L32 36L25 28ZM12 41L24 33L32 42L40 34L54 43L32 52Z"/>
+    <path fill="#ffdbad" d="M34 9L46 26L37 21L34 26L30 22L26 26Z"/>
+  </g>
+  <g transform="translate(192)" fill="url(#silk)">
+    <use href="#moon"/>
+    <path d="M14 37Q16 16 32 16Q48 16 50 37L32 31ZM16 39L25 37L20 48L9 47ZM48 39L39 37L44 48L55 47ZM25 42L32 36L39 42L32 53Z"/>
+    <path d="M11 10Q32 37 53 10Q37 43 11 10" fill="#ffe1a3"/>
+  </g>
+  <g transform="translate(256)" fill="url(#silk)">
+    <use href="#moon"/>
+    <path fill-rule="evenodd" d="M11 11L30 23H34L53 11L48 34L32 54L16 34ZM18 30Q25 30 29 38Q21 37 18 30M46 30Q39 30 35 38Q43 37 46 30"/>
+    <path fill="#a84367" d="M32 24L36 30L32 35L28 30ZM28 43H36L32 47ZM15 18L24 24L18 26ZM49 18L40 24L46 26Z"/>
+  </g>
+  <g transform="translate(320)" fill="url(#silk)">
+    <use href="#moon"/>
+    <use href="#leaf" transform="rotate(-38 32 52) scale(.8) translate(8 13)"/>
+    <use href="#leaf" transform="rotate(38 32 52) scale(.8) translate(8 13)"/>
+    <use href="#leaf" transform="translate(0 -5)"/>
+  </g>
+  <g transform="translate(384)" fill="url(#silk)">
+    <use href="#moon"/>
+    <use href="#leaf" transform="rotate(-28 32 52)"/>
+    <use href="#leaf" transform="rotate(28 32 52)"/>
+  </g>
+  <g transform="translate(448)">
+    <use href="#moon"/>
+    <use href="#sword" transform="rotate(38 32 32)"/>
+    <path d="M9 33Q17 44 31 44Q14 47 9 33" fill="#f2bc8e"/>
+  </g>
+  <g transform="translate(512)" fill="url(#silk)">
+    <use href="#moon"/>
+    <path d="M13 21L32 11L51 21Q50 45 32 54Q14 45 13 21M18 24Q19 40 32 48Q45 40 46 24L32 17Z" fill-rule="evenodd"/>
+    <path fill="#ffe0a6" d="M32 19Q33 29 43 30Q33 31 32 44Q31 31 21 30Q31 29 32 19"/>
+  </g>
+  <g transform="translate(576) rotate(45 32 32)">
+    <use href="#moon" transform="rotate(-45 32 32)"/>
+    <path d="M13 19L32 49L51 19" fill="none" stroke="#c08199" stroke-width="2"/>
+    <path d="M9 15Q32 38 55 15Q32 29 9 15M30 46V18H25L32 6L39 18H34V46L39 52V57L32 52L25 57V52Z" fill="url(#silk)"/>
+  </g>
+  <g transform="translate(640)">
+    <use href="#moon"/>
+    <path fill="url(#silk)" d="M31 9A23 23 0 1 0 55 35Q28 54 31 9"/>
+    <path fill="#ffdfaa" d="M38 14Q39 25 48 26Q39 27 38 37Q37 27 28 26Q37 25 38 14"/>
+  </g>
+  <g transform="translate(704)">
+    <use href="#moon"/>
+    <use href="#sword" transform="rotate(46 32 32)"/>
+    <use href="#sword" transform="rotate(-46 32 32)"/>
+  </g>
+  <g transform="translate(768)">
+    <use href="#moon"/>
+    <path fill="url(#silk)" d="M10 55L24 35L23 25L31 16L31 25L36 12L49 10L45 26L35 30L43 31L33 38L26 38ZM19 42L42 18L26 31Z" fill-rule="evenodd"/>
+    <path fill="#ffdbac" d="M43 40L48 47L43 53L38 47Z"/>
+  </g>
+</svg>

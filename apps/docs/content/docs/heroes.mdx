@@ -1,6 +1,6 @@
 ---
 title: Wykrywacz NPC i herosi
-description: Wykrywanie potworów na mapie, autowysyłka do Lootloga, wyniki zwoju wykrywającego herosa i wspólne bieganie za herosami.
+description: Wykrywanie potworów na mapie, autowysyłka do Lootloga, wyniki zwoju wykrywającego herosa i wspólne poszukiwania herosów.
 ---
 
 Lootlog wykrywa śledzone potwory na Twojej mapie i może wysłać je do
@@ -68,6 +68,13 @@ mapie kilka miejsc odrodzenia.
 - stan i mapę oraz czas od ostatniego potwierdzenia;
 - kto wykrył herosa jako pierwszy i jaką postacią;
 - kto obstawia herosa.
+
+W panelu **Herosi → Wykryci** pod nazwą herosa znajdziesz mapę i czas od
+ostatniego wykrycia. Rozwiń wpis strzałką po prawej, żeby sprawdzić, kto
+wykrył herosa i kto go obstawia. Jeśli ostatnie wykrycie zgłosił ktoś inny,
+jego nazwę zobaczysz w wierszu **Ostatnio wykrył**. W szczegółach możesz też
+usunąć ręczny wpis, jeśli masz do tego uprawnienia. Ikona historii otwiera
+poprzednie wykrycia tego herosa na danym świecie.
 
 ### Obstawianie
 
@@ -151,6 +158,9 @@ pogrupowani według stanu: **Pojawi się**, **Grasuje**, **Niepotwierdzony**,
   title="Lootlog · Wykryci herosi"
 />
 
+Wyszukaj herosa po nazwie lub wpisz nazwę mapy. Możesz pominąć polskie znaki.
+**Pokaż starsze** rozszerza wyniki o starsze wykrycia. Na telefonie służy do tego ikona historii obok wyszukiwarki.
+
 Przy herosie widać mapę, czas wykrycia i ostatniego potwierdzenia, osobę,
 która go wykryła, obstawiających oraz jego timer. Gdy timer wygasł albo
 został usunięty, wiersz pokazuje, jak dawno, i ostatnie znane okno. Heros
@@ -167,49 +177,133 @@ ręcznym wpisie go usuwa.
 Wiadomość na Discordzie o nowym wykryciu ustawisz regułą **Wykrycie herosa**
 ([Discord](/discord#reguły-powiadomień)).
 
-## Bieganie za herosami
+<span id="bieganie-za-herosami" />
 
-Okienko **Bieganie** w grze pokazuje, kto teraz biegnie za herosem i kiedy
-ostatnio było pusto, więc dwie osoby nie robią tego samego kółka. Kółko to
-wszystkie mapy, na których heros może się pojawić.
+## Poszukiwania herosów
 
-Otworzysz je z paska szybkiego dostępu albo z menu timera herosa. Przyciskiem
-z listą i plusem wybierz herosów, których chcesz widzieć. Przy każdym jest timer i stan, np.
-„smj biegnie · 4/9 map”, „pusto · 2 min temu · smj” albo „ostatni bieg
-25 min temu”. Okienko dotyczy wybranego Lootloga i świata, na którym grasz.
+Otwórz **Poszukiwania** z paska szybkiego dostępu albo z menu timera herosa.
+Kliknij ikonę listy z plusem i wybierz herosów. Przy każdym zobaczysz timer,
+kto go szuka i ile map już sprawdzono. Okno pokazuje dane wybranego Lootloga
+na świecie, na którym grasz.
 
-1. Kliknij **Biegnę**. Jeśli ktoś już biegnie, zobaczysz to przed startem
-   i możesz wybrać **Dołącz**. Wspólny bieg ma jedną listę map.
-2. Chodź po mapach. Dodatek sam zalicza mapę, gdy w zasięgu wzroku były
-   wszystkie znane miejsca respu. Miejsca, których jeszcze nie widziałeś, są
-   zaznaczone na mapie. Znaczniki wyłączysz ikoną pinezki.
-3. **Następna** podpowiada kolejną mapę. Gdy wykrywacz wskazał mapę herosa,
-   to ona jest pierwsza.
+Ikoną ekipy na górze okna wybierz organizację. Potrzebujesz uprawnienia
+do zgłaszania wykryć. Dodatek pamięta wybór organizacji dla każdej postaci
+i używa go również w **Timerach**. Zmiana organizacji nie przenosi trasy.
 
-Rozwiń herosa, żeby zobaczyć całą listę map i ręcznie oznaczyć sprawdzoną.
-Mapy zaliczają się także przy zamkniętym okienku.
+Możesz zacząć **przed najwcześniejszą godziną respu**. Kliknij **Szukam**,
+żeby ekipa od razu widziała Cię w grze i w panelu. Jeśli ktoś już szuka,
+wybierz **Dołącz**. Przerwaną trasę z postępem przejmiesz przyciskiem **Wznów**.
+Obie opcje zachowują sprawdzone mapy.
 
-Bieg kończy się sam:
+Jeśli wolisz szukać bez klikania, w **Ustawieniach → Zakres zbierania**
+włącz zbieranie danych dla tej organizacji na swojej postaci. Automatyczne
+wykrywanie również działa przed otwarciem okna respu.
 
-- po ostatniej mapie jako **pusto**;
-- gdy ktoś z biegnących zobaczy herosa jako **znaleziony**;
-- gdy Lootlog zapisze zabicie herosa. Nowy timer czyści też stan przy herosie;
-- po 15 minutach bez sprawdzonej mapy jako **przerwany**.
+1. **Nowa trasa** zaczyna się, gdy sprawdzisz wszystkie znane miejsca respu
+   wybranego herosa na **dwóch różnych mapach w ciągu 5 minut**. Czas liczy się
+   od sprawdzenia ostatniego miejsca na pierwszej mapie. Ekipa zobaczy obie
+   mapy z godziną zgłoszenia. Dodanie innego herosa do listy nie kasuje postępu.
+2. **Dołączenie do trasy lub jej wznowienie** wymaga sprawdzenia wszystkich
+   miejsc na **jednej mapie z listy „Do sprawdzenia”**. Przy wyniku 31/32
+   wystarczy ostatnia mapa. Powrót na sprawdzone mapy nie dopisze Cię do ekipy.
+   Na każdym świecie możesz szukać niezależnie.
+3. **Koordy** pokazują postęp na bieżącej mapie, a **Mapy** na całej trasie.
+   Dodatek działa także po zamknięciu okna. **Następna mapa** podpowiada,
+   dokąd iść dalej. Jeśli wykrywacz wskazał mapę herosa, ma ona pierwszeństwo.
+   Jeśli po drodze trzeba przejść przez inną mapę, zobaczysz też pierwszy krok.
 
-**Zakończ** wypisuje Cię z biegu. Gdy nie biegnie już nikt, bieg zostaje
-w historii jako przerwany, np. 4/9 map.
+Kółka na mapie i minimapie znikają, gdy miejsce znajdzie się w zasięgu wzroku.
+Ukryjesz je ikoną pinezki. Jeśli brakuje koordów, samo wejście na mapę jej nie zaliczy.
 
-### Bieganie w panelu webowym
+Po znalezieniu herosa lub sprawdzeniu całej trasy dodatek przez 10 minut
+nie rozpocznie automatycznie kolejnej w tym samym cyklu. Jeśli ktoś przerwie
+poszukiwania przed sprawdzeniem pierwszej mapy, możesz od razu rozpocząć
+nowe. Gdy znamy tylko jedną mapę herosa, zacznij przyciskiem **Szukam**.
 
-Na stronie **Herosi** wybierz zakładkę **Bieganie**:
+Dodatek układa listę od Twojej obecnej pozycji. Gdy zostało do 10 map,
+wybiera trasę, która pozwala sprawdzić jak najwięcej z nich przy najmniejszej
+liczbie przejść. Gdy zostało od 11 do 32 map, dodatek porównuje trasy
+z różnymi pierwszymi przystankami i zmienia kolejność map, żeby ograniczyć
+powroty. Przy ponad 32 mapach najpierw kieruje Cię do najbliższej.
 
-- **Teraz** pokazuje biegnących, niedawno sprawdzonych herosów i tych, za
-  którymi nikt ostatnio nie biegł. Zmiany pojawiają się na żywo.
-- **Historia** zawiera 50 ostatnich zakończonych biegów.
-- **Ranking** liczy punkt za pełne kółko i punkt za znalezienie herosa.
-  Kółko dostaje każdy, kto sprawdził w nim choć jedną mapę. Kółko zaczęte
-  w ciągu 10 minut po innym pustym kółku tego samego herosa nie daje punktu.
-  Ranking zeruje się w poniedziałek, a poprzedni tydzień nadal obejrzysz.
+Dodatek uwzględnia tylko znane przejścia i ich kierunek. Dla bieżącej mapy
+korzysta z atlasu, dopóki gra nie poda listy wyjść. Jeśli lista jest pusta,
+dodatek nie podpowiada przejść z atlasu. Mapy bez znanej trasy nadal możesz
+sprawdzić ręcznie.
+
+Kliknij nazwę herosa, żeby rozwinąć listę map. Wybierz **Sprawdzone**, żeby zobaczyć,
+kto i kiedy sprawdził każdą mapę w tych poszukiwaniach. Ostatnio sprawdzona
+mapa jest na górze. Lista zostaje widoczna także po przerwaniu trasy.
+Żeby zaliczyć mapę ręcznie, wybierz **Do sprawdzenia** i kliknij kółko przy jej nazwie.
+
+**Przestań szukać** kończy tylko Twój udział. Pozostali mogą dalej szukać
+herosa. Jeśli wszyscy zrezygnują lub przez 15 minut nikt nie sprawdzi
+kolejnej mapy, w historii pojawi się wynik **Przerwano**.
+
+Jeśli ekipa sprawdziła 9 z 32 map, po wznowieniu zostają 23. Trasę może
+przejąć inny gracz z tej samej organizacji na tym samym świecie, także
+następnego dnia. Wznowienie zachowuje autorów i godziny sprawdzenia map.
+Po znalezieniu lub zabiciu herosa, zapisaniu nowego timera albo sprawdzeniu
+wszystkich map kolejne poszukiwania zaczynają się od zera.
+
+Gdy któryś z uczestników zobaczy herosa, poszukiwania kończą się wynikiem
+**Znaleziono**. Jeśli sprawdzicie wszystkie mapy bez znalezienia herosa,
+zobaczycie **Nie znaleziono**. Poszukiwania kończą się też po zapisaniu
+zabicia herosa. Nowy timer ukrywa poprzedni wynik na liście. Spóźnione
+zgłoszenie sprawdzonej mapy lub znalezienia herosa nie zmieni wyniku
+poprzednich poszukiwań, nawet gdy timer wygaśnie lub ktoś go usunie.
+
+### Kto ostatnio sprawdził resp?
+
+Kliknij nazwę herosa w **Poszukiwaniach** albo otwórz **Herosi → Poszukiwania
+→ Respy** w panelu. Przy każdym odwiedzonym miejscu zobaczysz mapę,
+współrzędne, osobę i czas ostatniej wizyty. Kolejna wizyta zastępuje
+poprzednią tylko na tych samych koordach. W grze widzisz też znane punkty
+bez wizyty. Podgląd pokazuje trzy miejsca, resztę rozwiniesz przyciskiem
+**Pokaż wszystkie koordy**. Rozpoczęcie nowej trasy nie kasuje tych informacji.
+
+Gdy znane miejsce respu znajdzie się w zasięgu wzroku Twojej postaci,
+dodatek zgłosi wizytę nawet przy zamkniętym oknie i poza poszukiwaniami.
+Trafi ona tylko do organizacji wybranej w grze, o ile masz dla niej włączone
+zbieranie danych na tej postaci i uprawnienie do zgłaszania wykryć.
+Jeśli gra pokaże nowy resp, dodatek sprawdzi kilka razy, czy Lootlog
+potwierdził już jego współrzędne. Zgłosi wizytę, jeśli po potwierdzeniu
+miejsce nadal będzie w zasięgu wzroku postaci.
+
+Sama wizyta nie dopisuje Cię do poszukiwań, nie zalicza mapy i nie daje
+punktów. Nie przesądza też, czy heros jest teraz na miejscu.
+
+<span id="bieganie-w-panelu-webowym" />
+
+### Poszukiwania w panelu webowym
+
+Wybierz **Herosi → Poszukiwania**. Wyszukiwarka pamięta nazwę herosa, gdy
+przełączasz się między widokami **Teraz** i **Historia**.
+
+W obu widokach rozwiń licznik **Mapy**. Przy sprawdzonych i pozostałych mapach
+zobaczysz wszystkie znane koordy respu wybranego herosa. Jeśli mapa ma trzy
+miejsca respu, licznik nadal uwzględnia ją tylko raz. Także w historii koordy
+pochodzą z bieżącego katalogu. Ostatnie wizyty na konkretnych koordach
+znajdziesz w zakładce **Respy**.
+
+- **Teraz** pokazuje, kto szuka herosów, ostatnie wyniki i herosów do
+  sprawdzenia. Kliknij licznik, np. **Mapy 9/32**, żeby zobaczyć 9 sprawdzonych
+  map i 23 pozostałe. Przerwane trasy z postępem znajdziesz w sekcji
+  **Do wznowienia**. W grze kliknij **Wznów** lub sprawdź wszystkie respy na jednej z pozostałych map.
+  Lista aktualizuje się na żywo.
+- **Historia** pokazuje 50 ostatnich poszukiwań według czasu zakończenia.
+  Gdy dokończysz wczorajszą trasę, znajdziesz ją wśród dzisiejszych wyników.
+  Także przy przerwanej trasie możesz rozwinąć listę sprawdzonych map i zobaczyć,
+  kto i kiedy je sprawdził.
+- **Ranking** obejmuje wszystkich uczestników w wybranym zakresie, niezależnie
+  od wyszukiwanej nazwy. Wybierz **Ten tydzień** lub **Poprzedni tydzień**.
+  Punkty liczą się od poniedziałku.
+
+Za znalezienie herosa dostajesz **1 punkt**. Jeśli sprawdzicie wszystkie mapy
+bez znalezienia herosa, każdy, kto sprawdził choć jedną mapę, dostaje **1 punkt**
+za pełną trasę. Jeżeli zaczniecie szukać tego samego herosa przed upływem
+10 minut od zakończenia takiej trasy, za kolejną pełną trasę nie dostaniecie
+punktów. Nadal można zdobyć punkt za znalezienie herosa.
 
 ## Uprawnienia
 
@@ -217,5 +311,5 @@ Wykrycia mają własne uprawnienia, niezależne od timerów. Widzisz je z
 `LOOTLOG_HERO_SIGHTINGS_READ`, gdy poziom herosa mieści się w zakresie roli z
 tym uprawnieniem. Zapisywanie wykryć z wykrywacza, obstawianie, ręczne
 dodawanie i usuwanie własnego ręcznego wpisu wymagają
-`LOOTLOG_HERO_SIGHTINGS_WRITE`. Te same uprawnienia dotyczą biegów: pierwsze
-pozwala je oglądać, drugie biegać.
+`LOOTLOG_HERO_SIGHTINGS_WRITE`. Pierwsze z tych uprawnień pozwala też śledzić
+poszukiwania, a drugie rozpocząć je lub do nich dołączyć.

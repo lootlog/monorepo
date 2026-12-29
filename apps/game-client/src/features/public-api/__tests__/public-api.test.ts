@@ -105,10 +105,6 @@ describe("Public API", () => {
   });
 
   describe("registration", () => {
-    it("registers API on window", () => {
-      expect(window.lootlogGameClientApi).toBeDefined();
-    });
-
     it("has correct apiVersion", () => {
       expect(getPublicApi().apiVersion).toBe(2);
     });

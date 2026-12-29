@@ -96,6 +96,7 @@ export const WhatsNew = () => {
           <div className="p-3">
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("layout.whatsNew.noResults")}
               description={t("layout.whatsNew.noResultsDescription")}

@@ -78,7 +78,7 @@ const itemOrder = () =>
   within(screen.getByRole("table"))
     .getAllByRole("row")
     .slice(1)
-    .map((row) => within(row).getAllByRole("cell")[1]?.textContent);
+    .map((row) => within(row).getByRole("rowheader").textContent);
 
 it("orders the legends by the column the player picks, flipping on a second click", () => {
   render(
