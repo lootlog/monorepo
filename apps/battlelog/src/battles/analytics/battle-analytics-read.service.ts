@@ -182,26 +182,20 @@ export const makeBattleAnalyticsRead = (
     query: BattleStatisticsQuery,
     characterIds: string[],
   ): Effect.fn.Return<BattleRecords, unknown> {
-    const { user, opponent, where } = source(userId, query, characterIds, {
-      hasFlee: false,
-    });
-
-    const isWin = sql<boolean>`${user.team} = ${battles.winningTeam}`;
+    const duels = queryModule.duelResults(userId, query, characterIds);
 
     const ranked = db
       .select({
-        id: battles.id,
-        duration: battles.duration,
-        isWin: isWin.as("is_win"),
+        id: duels.id,
+        duration: duels.duration,
+        isWin: duels.isWin,
         oppositeResults:
-          sql<number>`row_number() over (order by ${battles.id} desc) - row_number() over (partition by ${isWin} order by ${battles.id} desc)`.as(
+          sql<number>`row_number() over (order by ${duels.id} desc) - row_number() over (partition by ${duels.isWin} order by ${duels.id} desc)`.as(
             "opposite_results",
           ),
       })
-      .from(battles)
-      .innerJoinLateral(user, sql`true`)
-      .leftJoinLateral(opponent, sql`true`)
-      .where(where)
+      .from(duels)
+      .where(eq(duels.hasUser, true))
       .as("ranked_battles");
 
     const runs = db
