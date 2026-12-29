@@ -17,7 +17,9 @@ import {
 } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { Capability } from "@lootlog/schema/permissions";
+import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { queryKeys } from "@/lib/query-keys";
+import { WorldMapProcessor } from "@/processors/world-map-processor";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
@@ -261,6 +263,26 @@ it("checks a map off only after every spawn spot was in sight, then reports the 
       body: { outcome: "FOUND" },
     }),
   );
+});
+
+it("uses the atlas until the game reports the current map has no exits", async () => {
+  const processor = new WorldMapProcessor();
+  onTestFinished(() => processor.reset());
+  await openRuns(checkedIthan(createHeroRun()));
+  const town = { id: 42, name: "Ithan", x: 64, y: 64, file: "ithan.jpg" };
+
+  act(() => processor.handle(decodeGameEvent({ town })));
+  expect(
+    await screen.findByText("Następna mapa: Torneg przez Las"),
+  ).toBeVisible();
+
+  act(() => processor.handle(decodeGameEvent({ gw2: [] })));
+  expect(
+    screen.getByText("Brak znanej trasy do pozostałych map."),
+  ).toBeVisible();
+
+  act(() => processor.handle(decodeGameEvent({ gw2: [43, 1, 2, 0, 0] })));
+  expect(screen.getByText("Następna mapa: Torneg")).toBeVisible();
 });
 
 it("checks maps off in the selected Organization while a run in another one is still open", async () => {
