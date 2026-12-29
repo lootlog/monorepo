@@ -22,6 +22,18 @@ type FinishedRun = TimedRun & {
   readonly outcome: HeroRunOutcomeValue | null;
 };
 
+export const isRecentHeroRunCompletion = (
+  run: {
+    readonly outcome: HeroRunOutcomeValue | null;
+    readonly endedAt: Date | string | null;
+  },
+  now: number,
+): boolean =>
+  run.endedAt !== null &&
+  (run.outcome === HeroRunOutcome.EMPTY ||
+    run.outcome === HeroRunOutcome.FOUND) &&
+  now - new Date(run.endedAt).getTime() < HERO_RUN_REPEAT_MS;
+
 export const isHeroRunIdle = (lastActivityAt: number, now: number): boolean =>
   now - lastActivityAt >= HERO_RUN_IDLE_MS;
 

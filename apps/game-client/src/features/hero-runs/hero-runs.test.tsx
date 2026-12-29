@@ -498,14 +498,57 @@ it.each(["Szukam", "Dołącz", "Wznów"])(
   },
 );
 
-it("starts automatically before the earliest respawn after two complete maps even if another hero was picked between them", async () => {
-  const test = await openBeforeRespawn();
-
+async function checkAllButLastSpot(test: Awaited<ReturnType<typeof openRuns>>) {
   await waitFor(() => expect(test.reported).toEqual([42]));
   standAt(50, 50);
   await waitFor(() => expect(test.reported).toHaveLength(2));
   standAt(5, 5, 43);
   await waitFor(() => expect(test.reported).toEqual([42, 42, 43]));
+}
+
+it.each([
+  {
+    outcome: "INTERRUPTED",
+    starts: [{ body: { detection: { mapIds: [42, 43] } } }],
+  },
+  { outcome: "FOUND", starts: [] },
+  { outcome: "EMPTY", starts: [] },
+] as const)(
+  "applies the automatic start delay only after completed searches ($outcome)",
+  async ({ outcome, starts }) => {
+    const endedAt = new Date(Date.now() - 60_000).toISOString();
+
+    const previous = createHeroRun({
+      startedAt: endedAt,
+      lastActivityAt: endedAt,
+      endedAt,
+      outcome,
+      members: [
+        {
+          member: createHeroSightingMember({ memberId: 7, userId: "other" }),
+          leftAt: endedAt,
+        },
+      ],
+    });
+
+    const test = await openRuns(
+      outcome === "EMPTY" ? completedSearch(previous) : previous,
+    );
+
+    await checkAllButLastSpot(test);
+    expect(test.posted).toEqual([]);
+    test.server.replies.push(completedSearch(createHeroRun({ id: 2 })));
+    standAt(50, 50, 43);
+    await waitFor(() => expect(test.reported).toEqual([42, 42, 43, 43]));
+
+    expect(test.posted).toMatchObject(starts);
+  },
+);
+
+it("starts automatically before the earliest respawn after two complete maps even if another hero was picked between them", async () => {
+  const test = await openBeforeRespawn();
+
+  await checkAllButLastSpot(test);
   act(() => addPickedHero({ key: "braciszek", name: "Braciszek", lvl: 215 }));
   expect(test.posted).toEqual([]);
   test.server.replies.push(completedSearch(createHeroRun()));
@@ -600,11 +643,7 @@ const las = { mapId: 44, name: "Las", visitedAt: null, visitedById: null };
 
 async function loseStartResponse(snapshot: HeroRunResponseDto | null) {
   const test = await openRuns(null, [], [...createHeroRun().maps, las]);
-  await waitFor(() => expect(test.reported).toEqual([42]));
-  standAt(50, 50);
-  await waitFor(() => expect(test.reported).toHaveLength(2));
-  standAt(5, 5, 43);
-  await waitFor(() => expect(test.reported).toEqual([42, 42, 43]));
+  await checkAllButLastSpot(test);
   test.server.replies.push(new TypeError("Network unavailable"));
   test.server.snapshot = snapshot;
   const before = test.server.reads;
