@@ -58,8 +58,6 @@ export type MasteryQueue = {
   readonly repeat: boolean;
 };
 
-export const NO_MASTERY: MasteryQueue = { steps: [], repeat: false };
-
 export type TacticRuleStep = {
   readonly step: TacticStep;
   readonly groups: readonly TacticConditionGroup[];
@@ -135,12 +133,6 @@ export type Tactics = {
   readonly actives: readonly ActiveSkill[];
   readonly policy?: AiPolicy;
   readonly startingPolicy?: AiPolicy;
-};
-
-export const NO_TACTICS: Tactics = {
-  rules: [],
-  fallback: "queue",
-  actives: [],
 };
 
 export type SkillUserState = {

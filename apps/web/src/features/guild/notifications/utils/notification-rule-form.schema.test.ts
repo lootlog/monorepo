@@ -79,62 +79,28 @@ describe("ruleFormSchema", () => {
     );
   });
 
-  it("requires at least one manual npc id when manual mode is enabled", () => {
-    const result = validate(5, {
-      ...createBaseTimerFormValues(),
-      manualNpcEntry: true,
-      npcIds: [],
-      manualNpcIds: "",
-    });
+  it.each([
+    ["", "manualNpcIdsRequired"],
+    ["101, abc", "manualNpcIdsInvalid"],
+    ["101, 202, 303", "maxNpcCount:2"],
+  ])(
+    "reports %s as invalid manual NPC input with %s",
+    (manualNpcIds, issue) => {
+      const rule = {
+        ...createBaseTimerFormValues(),
+        manualNpcEntry: true,
+        npcIds: [],
+        manualNpcIds,
+      };
 
-    expect(result.issues).toBeDefined();
-    expect(result.issues).toEqual(
-      expect.arrayContaining([
+      expect(validate(2, rule).issues).toEqual([
         expect.objectContaining({
           path: ["manualNpcIds"],
-          message: "settings.notifications.validation.manualNpcIdsRequired",
+          message: `settings.notifications.validation.${issue}`,
         }),
-      ]),
-    );
-  });
-
-  it("rejects invalid manual npc ids", () => {
-    const result = validate(5, {
-      ...createBaseTimerFormValues(),
-      manualNpcEntry: true,
-      npcIds: [],
-      manualNpcIds: "101, abc",
-    });
-
-    expect(result.issues).toBeDefined();
-    expect(result.issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: ["manualNpcIds"],
-          message: "settings.notifications.validation.manualNpcIdsInvalid",
-        }),
-      ]),
-    );
-  });
-
-  it("enforces the same npc limit in manual mode", () => {
-    const result = validate(2, {
-      ...createBaseTimerFormValues(),
-      manualNpcEntry: true,
-      npcIds: [],
-      manualNpcIds: "101, 202, 303",
-    });
-
-    expect(result.issues).toBeDefined();
-    expect(result.issues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          path: ["manualNpcIds"],
-          message: "settings.notifications.validation.maxNpcCount:2",
-        }),
-      ]),
-    );
-  });
+      ]);
+    },
+  );
 
   it("accepts a timer rule for all worlds so saved all-world rules stay editable", () => {
     const result = validate(5, {

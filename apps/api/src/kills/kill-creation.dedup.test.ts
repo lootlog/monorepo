@@ -170,6 +170,8 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
       deduplicated: true,
       updated: 0,
     });
+    expect(keys.has("kill:dedup:user:discord-1:tempest:123")).toBe(true);
+    expect(keys.has("kill:dedup:guild:123:tempest:123")).toBe(true);
     await hinted.promise;
     expect(personalHints).toEqual(["user"]);
 

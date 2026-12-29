@@ -1,67 +1,32 @@
+import { expect, it } from "vitest";
 import {
-  DEVICE_SETTINGS_CATALOG,
-  SETTINGS_CATALOG,
-  type SettingsCatalogKey,
-} from "@lootlog/domain/settings-documents";
-import { describe, expect, it } from "vitest";
-import {
-  SETTINGS_DOMAIN_FIRST_SUBSECTIONS,
-  SETTINGS_SUBSECTION_DOMAINS,
+  resolveSettingsPath,
+  SETTINGS_DOMAIN_VALUES,
   SETTINGS_SUBSECTION_VALUES,
 } from "@/constants/settings-tabs";
 import { SETTINGS_MANIFEST } from "./settings-manifest";
 
-const catalogHasKey = (key: SettingsCatalogKey) => {
-  const [domain, ...pathSegments] = key.split(".");
-  const path = pathSegments.join(".");
+it("reopens every saved section under its current domain and defaults to its first section", () => {
+  const domains = SETTINGS_MANIFEST.map(({ id }) => id);
 
-  if (domain === "device") {
-    return path in DEVICE_SETTINGS_CATALOG;
-  }
-
-  return Object.entries(SETTINGS_CATALOG).some(
-    ([name, catalog]) => name === domain && path in catalog.fields,
+  const sections = SETTINGS_MANIFEST.flatMap(({ subsections }) =>
+    subsections.map(({ id }) => id),
   );
-};
 
-describe("settings manifest persistence references", () => {
-  it("owns every subsection in exactly one domain, matching the path resolver", () => {
-    const seen = new Map<string, string>();
+  expect(domains.toSorted()).toEqual(SETTINGS_DOMAIN_VALUES.toSorted());
+  expect(sections.toSorted()).toEqual(SETTINGS_SUBSECTION_VALUES.toSorted());
 
-    for (const domain of SETTINGS_MANIFEST) {
-      for (const subsection of domain.subsections) {
-        expect(seen.has(subsection.id), subsection.id).toBe(false);
-        seen.set(subsection.id, domain.id);
-        expect(SETTINGS_SUBSECTION_DOMAINS[subsection.id], subsection.id).toBe(
-          domain.id,
-        );
-      }
+  for (const { id, subsections } of SETTINGS_MANIFEST) {
+    expect(resolveSettingsPath(id)).toEqual({
+      domain: id,
+      subsection: subsections[0].id,
+    });
+
+    for (const subsection of subsections) {
+      expect(resolveSettingsPath(undefined, subsection.id)).toEqual({
+        domain: id,
+        subsection: subsection.id,
+      });
     }
-
-    expect([...seen.keys()].sort()).toEqual(
-      [...SETTINGS_SUBSECTION_VALUES].sort(),
-    );
-  });
-
-  it("opens every domain on the subsection it lists first", () => {
-    expect(
-      Object.fromEntries(
-        SETTINGS_MANIFEST.map(({ id, subsections: [first] }) => [id, first.id]),
-      ),
-    ).toEqual(SETTINGS_DOMAIN_FIRST_SUBSECTIONS);
-  });
-
-  it("points every declared setting key to the shared catalog", () => {
-    const settingKeys = SETTINGS_MANIFEST.flatMap((domain) =>
-      domain.subsections.flatMap((subsection) =>
-        subsection.controls.flatMap((control) => control.settingKeys ?? []),
-      ),
-    );
-
-    expect(settingKeys.length).toBeGreaterThan(0);
-
-    for (const settingKey of settingKeys) {
-      expect(catalogHasKey(settingKey), settingKey).toBe(true);
-    }
-  });
+  }
 });

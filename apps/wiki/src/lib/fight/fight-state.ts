@@ -56,34 +56,6 @@ export type PassiveEffects = {
   readonly manaGain: number;
 };
 
-const NO_BOUNDED_EFFECT: BoundedEffect = { value: 0, bound: 0 };
-
-export const NO_PASSIVE_EFFECTS: PassiveEffects = {
-  energyBack: 0,
-  injureChance: 0,
-  critWoundChance: 0,
-  poisonWeakening: 0,
-  poisonResistanceDestruction: 0,
-  thirdAttackChance: 0,
-  crush: NO_BOUNDED_EFFECT,
-  critSpeed: NO_BOUNDED_EFFECT,
-  critPoison: NO_BOUNDED_EFFECT,
-  enemyHealing: 0,
-  allyHealing: 0,
-  allyHealth: 0,
-  vulture: 0,
-  arrowBlockChance: 0,
-  critRage: 0,
-  critPierce: 0,
-  distractChance: 0,
-  lastCrit: NO_BOUNDED_EFFECT,
-  adrenalinEvade: NO_BOUNDED_EFFECT,
-  adrenalinSpeed: NO_BOUNDED_EFFECT,
-  adrenalinDrainReduction: NO_BOUNDED_EFFECT,
-  blockReduction: 0,
-  manaGain: 0,
-};
-
 export type LegendaryBonuses = {
   readonly verycrit: number;
   readonly holytouch: number;

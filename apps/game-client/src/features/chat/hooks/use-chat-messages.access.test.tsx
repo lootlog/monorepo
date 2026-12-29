@@ -40,17 +40,6 @@ describe("useChatMessagesListener access and session lifecycle", () => {
     );
   });
 
-  it("removes every cached chat history after changing the game account", () => {
-    mount();
-    fixture.harness.queryClient.setQueryData(["unrelated"], "kept");
-    loseAccount();
-    expect(cached()).toBeUndefined();
-    expect(cached("guild-2")).toBeUndefined();
-    expect(fixture.harness.queryClient.getQueryData(["unrelated"])).toBe(
-      "kept",
-    );
-  });
-
   it.each([false, true])(
     "clears cached history and queued messages on session logout (queued: %s)",
     async (queued) => {
@@ -83,12 +72,17 @@ describe("useChatMessagesListener access and session lifecycle", () => {
     },
   );
 
-  it("discards pending operations before removing caches on account change", async () => {
+  it("clears every chat history and queued message on a game account change", async () => {
     mount();
+    const { queryClient } = fixture.harness;
+    queryClient.setQueryData(["unrelated"], "kept");
     await fixture.harness.receive(created(message("old-account")));
     loseAccount();
     flushFrame();
+
     expect(cached()).toBeUndefined();
+    expect(cached("guild-2")).toBeUndefined();
+    expect(queryClient.getQueryData(["unrelated"])).toBe("kept");
   });
 
   it("drops pending operations for a guild before removing its cache", async () => {

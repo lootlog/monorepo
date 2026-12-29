@@ -5,10 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createChatMessage } from "@/test/chat-fixtures";
 import { updateChatMessagesCache } from "@/features/chat/chat-query-cache.helpers";
 import { upsertChatMessage } from "@/features/chat/chat.helpers";
-import {
-  type ChatMessageResponseDto as ChatMessageType,
-  getGetChatMessagesQueryKey,
-} from "@lootlog/client/main";
+import { getGetChatMessagesQueryKey } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
@@ -94,12 +91,8 @@ describe("useChatGuildData", () => {
 
   it("merges a socket message received during the initial history request", async () => {
     const queryClient = createQueryClient();
-    let resolveRequest: (messages: ChatMessageType[]) => void = () => undefined;
-    historyRequests.mockReturnValue(
-      new Promise<ChatMessageType[]>((resolve) => {
-        resolveRequest = resolve;
-      }).then((messages) => Response.json(messages)),
-    );
+    const response = Promise.withResolvers<Response>();
+    historyRequests.mockReturnValue(response.promise);
 
     const { result } = renderGuildData(queryClient);
 
@@ -118,7 +111,9 @@ describe("useChatGuildData", () => {
         queryClient,
         updater: (messages) => upsertChatMessage(messages, socketMessage),
       });
-      resolveRequest([createMessage("message-1", "2026-01-01T10:01:00.000Z")]);
+      response.resolve(
+        Response.json([createMessage("message-1", "2026-01-01T10:01:00.000Z")]),
+      );
     });
 
     await waitFor(() => {
@@ -317,12 +312,8 @@ describe("useChatGuildData", () => {
     );
 
     queryClient.setQueryData(chatQueryKey, [initialMessage], { updatedAt: 1 });
-    let resolveRequest: (messages: ChatMessageType[]) => void = () => undefined;
-    historyRequests.mockReturnValue(
-      new Promise<ChatMessageType[]>((resolve) => {
-        resolveRequest = resolve;
-      }).then((messages) => Response.json(messages)),
-    );
+    const response = Promise.withResolvers<Response>();
+    historyRequests.mockReturnValue(response.promise);
 
     const { result } = renderGuildData(queryClient);
 
@@ -343,14 +334,16 @@ describe("useChatGuildData", () => {
 
     act(() => {
       queryClient.setQueryData(chatQueryKey, [socketUpdate, socketMessage]);
-      resolveRequest([
-        createMessage(
-          "message-1",
-          "2026-01-01T10:01:00.000Z",
-          "stale server value",
-        ),
-        createMessage("message-2", "2026-01-01T10:02:00.000Z"),
-      ]);
+      response.resolve(
+        Response.json([
+          createMessage(
+            "message-1",
+            "2026-01-01T10:01:00.000Z",
+            "stale server value",
+          ),
+          createMessage("message-2", "2026-01-01T10:02:00.000Z"),
+        ]),
+      );
     });
     await waitFor(() => {
       expect(

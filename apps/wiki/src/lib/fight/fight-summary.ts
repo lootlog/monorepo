@@ -499,9 +499,3 @@ export const summarizeFights = (
     })),
   };
 };
-
-export const simulateFights = (
-  setup: FightSetup,
-  options: { readonly runs: number; readonly seed: number },
-): FightSummary =>
-  summarizeFights(setup, tallyFights(setup, options.seed, 0, options.runs));

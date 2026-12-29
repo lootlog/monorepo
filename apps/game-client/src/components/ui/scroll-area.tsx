@@ -15,16 +15,14 @@ import {
 
 type ScrollAreaOrientation = "vertical" | "horizontal" | "both";
 
-export type ScrollAreaProps = ComponentProps<"div"> & {
+type ScrollAreaProps = ComponentProps<"div"> & {
   orientation?: ScrollAreaOrientation;
-  viewportStyle?: CSSProperties;
 };
 
 export const ScrollArea = ({
   children,
   className,
   orientation = "vertical",
-  viewportStyle,
   ref,
   ...props
 }: ScrollAreaProps) => {
@@ -85,7 +83,7 @@ export const ScrollArea = ({
         ref={(element) => applyRefs(element, viewportRef, ref)}
         data-ll-scroll-area-viewport=""
         className="ll:h-full ll:w-full ll:max-h-[inherit] ll:rounded-[inherit] ll:select-text"
-        style={{ ...overflowStyle, ...viewportStyle }}
+        style={overflowStyle}
       >
         <ScrollAreaContent className="ll:min-h-full" style={contentStyle}>
           {children}

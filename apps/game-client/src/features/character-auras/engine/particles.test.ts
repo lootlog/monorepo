@@ -52,7 +52,7 @@ describe("ParticleField", () => {
     const field = new ParticleField(mulberry32(2));
 
     for (let i = 0; i < 10; i++) field.update(0.1, [mote], frame, 0.5, i * 0.1);
-    expect(field.particles.length).toBeLessThanOrEqual(6);
+    expect(field.particles).toHaveLength(5);
     const count = field.particles.length;
     field.update(0.1, [mote], null, 1, 1);
     expect(field.particles.length).toBeLessThanOrEqual(count);
@@ -64,7 +64,11 @@ describe("ParticleField", () => {
     field.update(0.1, [], null, 1, 0);
 
     for (let i = 0; i < 12; i++) field.update(0.1, [], null, 1, i * 0.1);
-    expect(field.particles.every((p) => p.kind === "ring")).toBe(true);
+    expect(field.particles.map((p) => p.kind)).toEqual([
+      "ring",
+      "ring",
+      "ring",
+    ]);
 
     for (let i = 0; i < 5; i++) field.update(0.1, [], null, 1, 2 + i * 0.1);
     expect(field.particles).toHaveLength(0);
@@ -113,6 +117,7 @@ describe("ParticleField", () => {
     }
 
     expect(closest).toBeLessThan(start / 2);
+    expect(field.particles).toHaveLength(0);
   });
 });
 
@@ -183,6 +188,8 @@ describe("physics", () => {
 
     for (let i = 0; i < 30; i++) field.update(0.1, [], frame, 1, i * 0.1);
 
+    expect(field.particles).toHaveLength(5);
+
     for (const p of field.particles) {
       expect(p.settled).toBe(true);
       expect(Math.abs(p.y - frame.feet.y)).toBeLessThanOrEqual(frame.feet.ry);
@@ -214,9 +221,17 @@ describe("physics", () => {
     const field = new ParticleField(mulberry32(9));
     field.emit(fall("splash"), frame, 1);
 
-    for (let i = 0; i < 12; i++) field.update(0.1, [], frame, 1, i * 0.1);
-    const kinds = field.particles.map((p) => p.kind);
-    expect(kinds).not.toContain("drop");
+    const drop = field.particles[0]!;
+
+    for (let i = 0; i < 12 && field.particles.includes(drop); i++) {
+      field.update(0.1, [], frame, 1, i * 0.1);
+    }
+
+    expect(field.particles).not.toContain(drop);
+    expect(field.particles.some((p) => p.kind === "ring")).toBe(true);
+    expect(field.particles.some((p) => p.kind === "drop" && p.vy < 0)).toBe(
+      true,
+    );
   });
 
   test("walking through lying things kicks them up", () => {
@@ -235,6 +250,7 @@ describe("physics", () => {
 
     for (let i = 0; i < 20; i++)
       field.update(0.1, [], { ...frame, ground: false }, 1, i * 0.1);
+    expect(field.particles).toHaveLength(3);
     expect(
       field.particles.every((p) => !p.settled && p.y > frame.feet.y + 20),
     ).toBe(true);

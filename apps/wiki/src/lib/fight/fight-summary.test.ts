@@ -1,9 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { fighter, NO_DAMAGE } from "./fight.fixtures";
+import { fighter, NO_DAMAGE, simulateFights } from "./fight.fixtures";
 import { simulateFight } from "./fight-ai";
 import {
   mergeFightTallies,
-  simulateFights,
   summarizeFights,
   tallyFights,
   wilsonInterval,
@@ -72,6 +71,9 @@ describe("simulateFights", () => {
     };
 
     const { fights } = simulateFights(setup, { runs: 30, seed: 11 });
+
+    expect(fights).toHaveLength(30);
+    expect(new Set(fights.map((fight) => fight.seed)).size).toBe(30);
 
     for (const fight of fights) {
       const replay = simulateFight(setup, fight.seed, () => {});

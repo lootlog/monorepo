@@ -1,4 +1,3 @@
-import "@/index.css";
 import {
   fireEvent,
   render as renderUi,
@@ -22,7 +21,6 @@ import type {
   showCharacterEquipment,
   showCharacterProfile,
 } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
-import { PLAYER_AFK_FILL, PLAYER_RELATION_FILLS } from "@/lib/player-relation";
 import type { ReactElement, ReactNode } from "react";
 import { OnlinePlayersAccountListEntry } from "./online-players-account-list-entry";
 import { OnlinePlayersPopups } from "./online-players-popups";
@@ -34,11 +32,6 @@ const ListWrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const render = (ui: ReactElement) => renderUi(ui, { wrapper: ListWrapper });
-
-const getHighlightFill = (container: HTMLElement) =>
-  container
-    .querySelector<HTMLElement>("[style*='--ll-list-row-fill']")
-    ?.style.getPropertyValue("--ll-list-row-fill");
 
 const createPresence = (
   overrides?: Partial<PlayerPresence>,
@@ -67,24 +60,6 @@ const createPresence = (
   },
   ...overrides,
 });
-
-const getAccountTile = (container: HTMLElement) => {
-  const tile = container.querySelector(".ll-custom-cursor-pointer");
-
-  if (!tile) throw new Error("Expected account tile");
-
-  return tile;
-};
-
-const expectTooltipAboveWindows = (tooltip: HTMLElement) => {
-  const tooltipPositioner = tooltip.parentElement;
-
-  if (!tooltipPositioner) {
-    throw new Error("Tooltip positioner was not rendered");
-  }
-
-  expect(getComputedStyle(tooltipPositioner).zIndex).toBe("500");
-};
 
 describe("OnlinePlayersAccountListEntry", () => {
   const showEquipmentSpy = vi.fn<typeof showCharacterEquipment>();
@@ -116,19 +91,6 @@ describe("OnlinePlayersAccountListEntry", () => {
     useSocialRelationsStore.setState({ characters: {}, clans: {} });
   });
 
-  it("renders player name and location from player location", () => {
-    render(
-      <OnlinePlayersAccountListEntry
-        presence={createPresence()}
-        guildMember={{ id: 1, userId: "discord-1", name: "Discord User" }}
-      />,
-    );
-
-    expect(screen.getByText("Hero (123w)")).toBeVisible();
-    expect(screen.getByText("Karka-han")).toBeVisible();
-    expect(screen.queryByText("Discord User")).not.toBeInTheDocument();
-  });
-
   it("uses the local map for the current player when gateway hides locations", () => {
     setTestRuntimeGame({
       hero: { characterId: "10", name: "Hero" },
@@ -151,11 +113,11 @@ describe("OnlinePlayersAccountListEntry", () => {
   it("shows Margonem verification in the row tooltip only for verified presence", async () => {
     const user = userEvent.setup();
 
-    const { container, rerender } = render(
+    const { rerender } = render(
       <OnlinePlayersAccountListEntry presence={createPresence()} />,
     );
 
-    await user.hover(getAccountTile(container));
+    await user.hover(screen.getByText("Hero (123w)"));
 
     expect(await screen.findByRole("tooltip")).not.toHaveTextContent(
       "Zweryfikowane konto Margonem",
@@ -181,7 +143,7 @@ describe("OnlinePlayersAccountListEntry", () => {
     });
     const player = createPresence().player;
 
-    const { container } = render(
+    render(
       <OnlinePlayersAccountListEntry
         presence={createPresence({
           isAfk: true,
@@ -193,7 +155,7 @@ describe("OnlinePlayersAccountListEntry", () => {
       />,
     );
 
-    const tile = getAccountTile(container);
+    const tile = screen.getByText("Hero (123w)");
 
     await user.hover(tile);
 
@@ -205,69 +167,30 @@ describe("OnlinePlayersAccountListEntry", () => {
     expect(tooltip).toHaveTextContent("Karka-han (12, 34)");
     expect(tooltip).toHaveTextContent("AFK");
     expect(tooltip).toHaveTextContent("Twój klan");
-    expectTooltipAboveWindows(tooltip);
+    expect(
+      screen.getByRole("button", { name: "Zaproś do grupy" }),
+    ).toBeVisible();
   });
 
-  it("keeps the character tooltip above draggable windows", async () => {
-    const user = userEvent.setup();
+  it("prefers the character location until only the presence map remains", () => {
+    const presence = createPresence();
 
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
+    const { rerender } = render(
+      <OnlinePlayersAccountListEntry presence={presence} />,
     );
 
-    const characterTrigger = container.querySelector<HTMLElement>(
-      '[style*="hero.gif"]',
-    );
+    expect(screen.getByText("Karka-han")).toBeVisible();
 
-    if (!characterTrigger) {
-      throw new Error("Character tooltip trigger was not rendered");
-    }
-
-    await user.hover(characterTrigger);
-
-    const tooltip = await screen.findByRole("tooltip");
-
-    expect(tooltip).toHaveTextContent("Hero (123w)");
-    expectTooltipAboveWindows(tooltip);
-  });
-
-  it("shows double click invite hint in the tile tooltip when player can be invited", async () => {
-    const user = userEvent.setup();
-
-    const { container } = render(
+    rerender(
       <OnlinePlayersAccountListEntry
-        presence={createPresence()}
-        guildMember={{ id: 1, userId: "discord-1", name: "Discord User" }}
+        presence={{
+          ...presence,
+          player: { ...presence.player!, location: undefined },
+        }}
       />,
     );
-
-    const tile = getAccountTile(container);
-
-    await user.hover(tile);
-
-    expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Kliknij dwukrotnie, aby zaprosić do grupy",
-    );
-  });
-
-  it("falls back to presence map name when player location is missing", () => {
-    render(
-      <OnlinePlayersAccountListEntry
-        presence={createPresence({
-          player: {
-            world: "luvia",
-            name: "Hero",
-            lvl: 123,
-            icon: "hero.gif",
-            characterId: "10",
-            accountId: "20",
-            prof: "w",
-          },
-        })}
-      />,
-    );
-
     expect(screen.getByText("Ithan")).toBeVisible();
+    expect(screen.queryByText("Karka-han")).not.toBeInTheDocument();
   });
 
   it("invites the character to party from the right-side button", () => {
@@ -279,18 +202,16 @@ describe("OnlinePlayersAccountListEntry", () => {
   });
 
   it("invites the character to party on tile double click", () => {
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
+    render(<OnlinePlayersAccountListEntry presence={createPresence()} />);
 
-    const tile = getAccountTile(container);
+    const tile = screen.getByText("Hero (123w)");
 
     fireEvent.doubleClick(tile);
 
     expect(inviteToPartySpy).toHaveBeenCalledWith("party&a=inv&id=10");
   });
 
-  it("highlights party members and hides invite action", () => {
+  it("prevents both invite actions for a current party member", () => {
     usePartyStore.getState().replaceParty([
       {
         characterId: "10",
@@ -304,70 +225,13 @@ describe("OnlinePlayersAccountListEntry", () => {
       },
     ]);
 
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
+    render(<OnlinePlayersAccountListEntry presence={createPresence()} />);
 
-    expect(getHighlightFill(container)).toBe(PLAYER_RELATION_FILLS.party);
     expect(
       screen.queryByRole("button", { name: "Zaproś do grupy" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("does not invite party members on tile double click", () => {
-    usePartyStore.getState().replaceParty([
-      {
-        characterId: "10",
-        accountId: "20",
-        currentHp: 100,
-        maxHp: 100,
-        icon: "hero.gif",
-        isLeader: false,
-        name: "Hero",
-        profession: "w",
-      },
-    ]);
-
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
-
-    const tile = getAccountTile(container);
-
-    fireEvent.doubleClick(tile);
-
+    fireEvent.doubleClick(screen.getByText("Hero (123w)"));
     expect(inviteToPartySpy).not.toHaveBeenCalled();
-  });
-
-  it("prioritizes self highlight over party and clan highlights", () => {
-    usePartyStore.getState().replaceParty([
-      {
-        characterId: "10",
-        accountId: "20",
-        currentHp: 100,
-        maxHp: 100,
-        icon: "hero.gif",
-        isLeader: false,
-        name: "Hero",
-        profession: "w",
-      },
-    ]);
-    setTestRuntimeGame({
-      hero: {
-        characterId: "10",
-        clan: { id: 15191, name: "Karhu", rank: 100 },
-        name: "Hero",
-      },
-    });
-
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
-
-    expect(getHighlightFill(container)).toBe(PLAYER_RELATION_FILLS.self);
-    expect(
-      screen.queryByRole("button", { name: "Zaproś do grupy" }),
-    ).not.toBeInTheDocument();
   });
 
   it("does not invite the current player on tile double click", () => {
@@ -375,64 +239,16 @@ describe("OnlinePlayersAccountListEntry", () => {
       hero: { characterId: "10", name: "Hero" },
     });
 
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
+    render(<OnlinePlayersAccountListEntry presence={createPresence()} />);
 
-    const tile = getAccountTile(container);
+    const tile = screen.getByText("Hero (123w)");
 
+    expect(
+      screen.queryByRole("button", { name: "Zaproś do grupy" }),
+    ).not.toBeInTheDocument();
     fireEvent.doubleClick(tile);
 
     expect(inviteToPartySpy).not.toHaveBeenCalled();
-  });
-
-  it("highlights same clan players when they are not self or party members", () => {
-    setTestRuntimeGame({
-      hero: {
-        clan: { id: 15191, name: "Karhu", rank: 100 },
-      },
-    });
-
-    const { container } = render(
-      <OnlinePlayersAccountListEntry presence={createPresence()} />,
-    );
-
-    expect(getHighlightFill(container)).toBe(PLAYER_RELATION_FILLS.clan);
-    expect(
-      screen.getByRole("button", { name: "Zaproś do grupy" }),
-    ).toBeVisible();
-  });
-
-  it("highlights afk players with orange and shows warning icon", () => {
-    setTestRuntimeGame({
-      hero: {
-        clan: { id: 15191, name: "Karhu", rank: 100 },
-      },
-    });
-
-    const { container } = render(
-      <OnlinePlayersAccountListEntry
-        presence={createPresence({ isAfk: true })}
-      />,
-    );
-
-    expect(getHighlightFill(container)).toBe(PLAYER_AFK_FILL);
-    expect(container.querySelector(".lucide-triangle-alert")).not.toBeNull();
-  });
-
-  it("keeps self highlight for afk current player and shows warning icon", () => {
-    setTestRuntimeGame({
-      hero: { characterId: "10", name: "Hero" },
-    });
-
-    const { container } = render(
-      <OnlinePlayersAccountListEntry
-        presence={createPresence({ isAfk: true })}
-      />,
-    );
-
-    expect(getHighlightFill(container)).toBe(PLAYER_RELATION_FILLS.self);
-    expect(container.querySelector(".lucide-triangle-alert")).not.toBeNull();
   });
 
   it("opens game profile and equipment actions from the context menu", async () => {

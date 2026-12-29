@@ -7,10 +7,18 @@ import {
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
-const getMenuPosition = () =>
-  screen.getByRole("menu").parentElement?.style.transform;
+const getMenuPosition = () => {
+  const positioner = screen.getByRole("menu").parentElement;
 
-it("moves the open menu to a second right-click", () => {
+  if (!positioner) throw new Error("Missing menu positioner");
+
+  return new DOMMatrix(positioner.style.transform);
+};
+
+it("moves the open menu to a second right-click", ({ onTestFinished }) => {
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
     1000,
   );
@@ -37,6 +45,7 @@ it("moves the open menu to a second right-click", () => {
 
   fireEvent.contextMenu(target, { clientX: 300, clientY: 240 });
 
-  expect(firstPosition).toBe("translate(102px, 95px)");
-  expect(getMenuPosition()).toBe("translate(302px, 235px)");
+  const nextPosition = getMenuPosition();
+  expect(nextPosition.e - firstPosition.e).toBe(200);
+  expect(nextPosition.f - firstPosition.f).toBe(140);
 });

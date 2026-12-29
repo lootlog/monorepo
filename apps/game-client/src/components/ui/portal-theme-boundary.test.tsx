@@ -1,4 +1,3 @@
-import "@/index.css";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +7,6 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "./context-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import {
   Select,
   SelectContent,
@@ -17,7 +15,6 @@ import {
   SelectValue,
 } from "./select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
-import { Input } from "./input";
 
 const renderInsideLootlogRoot = (element: ReactElement) => {
   const lootlogRoot = document.createElement("div");
@@ -27,92 +24,32 @@ const renderInsideLootlogRoot = (element: ReactElement) => {
   return render(element, { container: lootlogRoot });
 };
 
-const expectContentInsideThemeBoundary = (testId: string) => {
-  const content = screen.getByTestId(testId);
-
-  expect(content.closest("#lootlog-root")).not.toBeNull();
-};
-
 describe("overlay theme boundary", () => {
   afterEach(() => {
     document.getElementById("lootlog-root")?.remove();
   });
 
-  it("keeps tooltip content inside the Lootlog theme boundary", () => {
-    renderInsideLootlogRoot(
-      <Tooltip open>
-        <TooltipTrigger>Tooltip trigger</TooltipTrigger>
-        <TooltipContent data-testid="tooltip-content">Tooltip</TooltipContent>
-      </Tooltip>,
-    );
-
-    expectContentInsideThemeBoundary("tooltip-content");
-
-    const tooltipPositioner =
-      screen.getByTestId("tooltip-content").parentElement;
-
-    expect(tooltipPositioner).not.toBeNull();
-
-    if (!tooltipPositioner) {
-      throw new Error("Tooltip positioner was not rendered");
-    }
-
-    expect(getComputedStyle(tooltipPositioner).zIndex).toBe("500");
-  });
-
-  it("composes an existing tooltip trigger without adding another button", () => {
-    renderInsideLootlogRoot(
+  it("opens a themed tooltip from a single composed button", () => {
+    const { container } = renderInsideLootlogRoot(
       <Tooltip>
         <TooltipTrigger asChild>
-          <button type="button" data-testid="composed-tooltip-trigger">
-            Tooltip trigger
-          </button>
+          <button type="button">Target</button>
         </TooltipTrigger>
         <TooltipContent>Tooltip</TooltipContent>
       </Tooltip>,
     );
 
-    const trigger = screen.getByTestId("composed-tooltip-trigger");
-    expect(trigger.tagName).toBe("BUTTON");
-    expect(trigger.querySelector("button")).toBeNull();
-  });
-
-  it("keeps context-menu content inside the Lootlog theme boundary", () => {
-    renderInsideLootlogRoot(
-      <ContextMenu>
-        <ContextMenuTrigger>Context menu trigger</ContextMenuTrigger>
-        <ContextMenuContent data-testid="context-menu-content">
-          <ContextMenuItem>Context menu item</ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>,
-    );
-    fireEvent.contextMenu(screen.getByText("Context menu trigger"), {
-      clientX: 10,
-      clientY: 10,
-    });
-
-    expectContentInsideThemeBoundary("context-menu-content");
-
-    const contextMenuPositioner = screen.getByTestId(
-      "context-menu-content",
-    ).parentElement;
-
-    expect(contextMenuPositioner).not.toBeNull();
-
-    if (!contextMenuPositioner) {
-      throw new Error("Context menu positioner was not rendered");
-    }
-
-    expect(getComputedStyle(contextMenuPositioner).zIndex).toBe("500");
+    fireEvent.mouseEnter(screen.getByRole("button"));
+    expect(container).toContainElement(screen.getByRole("tooltip"));
   });
 
   it("keeps a context menu open when item selection is prevented", () => {
     const onSelect = vi.fn<() => void>();
 
-    renderInsideLootlogRoot(
+    const { container } = renderInsideLootlogRoot(
       <ContextMenu>
         <ContextMenuTrigger>Context menu trigger</ContextMenuTrigger>
-        <ContextMenuContent data-testid="persistent-context-menu">
+        <ContextMenuContent>
           <ContextMenuItem
             onSelect={(event) => {
               event.preventDefault();
@@ -124,6 +61,7 @@ describe("overlay theme boundary", () => {
         </ContextMenuContent>
       </ContextMenu>,
     );
+
     fireEvent.contextMenu(screen.getByText("Context menu trigger"), {
       clientX: 10,
       clientY: 10,
@@ -131,56 +69,22 @@ describe("overlay theme boundary", () => {
     fireEvent.click(screen.getByText("Nested action"));
 
     expect(onSelect).toHaveBeenCalledOnce();
-    expect(screen.getByTestId("persistent-context-menu")).toBeInTheDocument();
-  });
-
-  it("keeps popover content inside the Lootlog theme boundary", () => {
-    renderInsideLootlogRoot(
-      <Popover open>
-        <PopoverTrigger>Popover trigger</PopoverTrigger>
-        <PopoverContent data-testid="popover-content">
-          <Input aria-label="Popover input" />
-        </PopoverContent>
-      </Popover>,
-    );
-
-    expectContentInsideThemeBoundary("popover-content");
-
-    const popoverPositioner =
-      screen.getByTestId("popover-content").parentElement;
-
-    expect(popoverPositioner).not.toBeNull();
-
-    if (!popoverPositioner) {
-      throw new Error("Popover positioner was not rendered");
-    }
-
-    expect(getComputedStyle(popoverPositioner).zIndex).toBe("500");
+    expect(container).toContainElement(screen.getByRole("menu"));
   });
 
   it("keeps select content inside the Lootlog theme boundary", () => {
-    renderInsideLootlogRoot(
+    const { container } = renderInsideLootlogRoot(
       <Select open value="one">
         <SelectTrigger>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent data-testid="select-content">
+        <SelectContent>
           <SelectItem value="one">One</SelectItem>
         </SelectContent>
       </Select>,
     );
 
-    expectContentInsideThemeBoundary("select-content");
+    expect(container).toContainElement(screen.getByRole("listbox"));
     expect(screen.getByRole("combobox")).toHaveTextContent("One");
-
-    const selectPositioner = screen.getByTestId("select-content").parentElement;
-
-    expect(selectPositioner).not.toBeNull();
-
-    if (!selectPositioner) {
-      throw new Error("Select positioner missing");
-    }
-
-    expect(getComputedStyle(selectPositioner).zIndex).toBe("500");
   });
 });

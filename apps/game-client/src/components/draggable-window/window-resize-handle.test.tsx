@@ -93,52 +93,23 @@ describe("WindowResizeHandle", () => {
     }
   });
 
-  it("blocks vertical resizing when vertical axis is disabled", () => {
-    const { handleResize, resizeHandle } = renderResizeHandle({
-      allowVerticalResize: false,
-    });
+  it.each([
+    { horizontal: true, vertical: false, width: 240, height: 130 },
+    { horizontal: false, vertical: true, width: 200, height: 180 },
+    { horizontal: true, vertical: true, width: 240, height: 180 },
+  ])(
+    "constrains a diagonal drag to allowed axes (horizontal $horizontal, vertical $vertical)",
+    ({ horizontal, vertical, width, height }) => {
+      const { handleResize, resizeHandle } = renderResizeHandle({
+        allowHorizontalResize: horizontal,
+        allowVerticalResize: vertical,
+      });
 
-    expect(resizeHandle.style.cursor).toBe("ew-resize");
+      fireEvent.mouseDown(resizeHandle, { clientX: 100, clientY: 100 });
+      fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 150 });
+      fireEvent.mouseUp(document);
 
-    fireEvent.mouseDown(resizeHandle, { clientX: 100, clientY: 100 });
-    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 150 });
-    fireEvent.mouseUp(document);
-
-    expect(handleResize).toHaveBeenLastCalledWith({
-      width: 240,
-      height: 130,
-    });
-  });
-
-  it("blocks horizontal resizing when horizontal axis is disabled", () => {
-    const { handleResize, resizeHandle } = renderResizeHandle({
-      allowHorizontalResize: false,
-    });
-
-    expect(resizeHandle.style.cursor).toBe("ns-resize");
-
-    fireEvent.mouseDown(resizeHandle, { clientX: 100, clientY: 100 });
-    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 150 });
-    fireEvent.mouseUp(document);
-
-    expect(handleResize).toHaveBeenLastCalledWith({
-      width: 200,
-      height: 180,
-    });
-  });
-
-  it("resizes both axes when both directions are enabled", () => {
-    const { handleResize, resizeHandle } = renderResizeHandle({});
-
-    expect(resizeHandle.style.cursor).toBe("se-resize");
-
-    fireEvent.mouseDown(resizeHandle, { clientX: 100, clientY: 100 });
-    fireEvent.mouseMove(document, { buttons: 1, clientX: 140, clientY: 150 });
-    fireEvent.mouseUp(document);
-
-    expect(handleResize).toHaveBeenLastCalledWith({
-      width: 240,
-      height: 180,
-    });
-  });
+      expect(handleResize).toHaveBeenLastCalledWith({ width, height });
+    },
+  );
 });

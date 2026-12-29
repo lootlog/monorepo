@@ -1,5 +1,7 @@
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
-import { afterAll, beforeAll, expect, it } from "bun:test";
+import { afterAll, beforeAll, expect, it, mock } from "bun:test";
+import { Redis } from "effect/persistence";
+import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import {
   HeadToHeadPaginatedResponseDto,
@@ -50,6 +52,10 @@ const characters = ["hero-1", "hero-2"];
 
 const cachedValues = new Map<string, string>();
 
+const failInvalidation = mock(() =>
+  Effect.fail(new Redis.RedisError({ cause: new Error("Redis unavailable") })),
+);
+
 const query = (overrides: Partial<HeadToHeadQuery> = {}): HeadToHeadQuery => ({
   size: 20,
   includeTotal: false,
@@ -68,6 +74,7 @@ beforeAll(async () => {
 
   const cache = makeBattleAnalyticsCache({
     ...unusedRedisStore,
+    del: failInvalidation,
     evalScript: <TResult>() =>
       // SAFETY: the analytics cache reads its generation script as a string.
       Effect.succeed("generation" as TResult),
@@ -164,6 +171,69 @@ beforeAll(async () => {
 });
 
 afterAll(() => runtime.dispose());
+
+it("separates profession statistics by character, level and matchmaking in a warm cache", async () => {
+  cachedValues.clear();
+
+  const total = async (filters: Partial<HeadToHeadQuery>) => {
+    const rows = await runtime.runPromise(
+      service.calculateProfessionWinRate(
+        { world: "alpha", ...filters },
+        "owner",
+      ),
+    );
+
+    return rows.reduce((count, row) => count + row.totalBattles, 0);
+  };
+
+  expect(await total({})).toBe(8);
+  await expect(total({ characterId: "all" })).rejects.toThrow(
+    ResourceNotFoundError,
+  );
+  expect(await total({ minLevel: 95 })).toBe(4);
+  expect(await total({ matchmaking: false })).toBe(1);
+  expect(await total({ matchmaking: true })).toBe(7);
+  expect(await total({})).toBe(8);
+});
+
+it("returns empty metrics and pages to a user without characters", async () => {
+  const user = "no-characters";
+  const filters = query({ size: 10 });
+
+  expect(
+    await runtime.runPromise(service.calculateProfessionWinRate(filters, user)),
+  ).toEqual([]);
+  expect(
+    await runtime.runPromise(service.getPhGrowthTimeSeries(filters, user)),
+  ).toEqual([]);
+  expect(
+    await runtime.runPromise(service.getRatingGrowthTimeSeries(filters, user)),
+  ).toEqual([]);
+  expect(
+    await runtime.runPromise(service.getHeadToHead(filters, user)),
+  ).toMatchObject({
+    records: [],
+    pagination: { size: 10, hasNext: false },
+  });
+  expect(
+    await runtime.runPromise(
+      service.getPlayerVsPlayerBattles(
+        { ...filters, opponentId: "opponent-1" },
+        user,
+      ),
+    ),
+  ).toMatchObject({
+    battles: [],
+    pagination: { size: 10, hasNext: false },
+  });
+});
+
+it("keeps analytics invalidation best effort when Redis is down", async () => {
+  await expect(
+    runtime.runPromise(service.invalidateAnalyticsCache("owner")),
+  ).resolves.toBeUndefined();
+  expect(failInvalidation).toHaveBeenCalledTimes(1);
+});
 
 it("shares opponent aggregates across pages and navigates PvP history in both directions", async () => {
   cachedValues.clear();

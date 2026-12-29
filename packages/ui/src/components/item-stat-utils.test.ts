@@ -249,13 +249,22 @@ describe("item stat utilities", () => {
       }),
     );
 
-    const stats = SUPPORTED_ITEM_STAT_KEYS.map((key) => ({
+    const keys = new Set([...SUPPORTED_ITEM_STAT_KEYS, ...sampleValues.keys()]);
+    keys.delete("permbound");
+
+    const stats = [...keys].map((key) => ({
       key,
       value: sampleValues.get(key) ?? "1",
     }));
 
-    const sections = mapStatsToDisplaySections(stats);
+    const sections = [
+      ...mapStatsToDisplaySections(stats),
+      ...mapStatsToDisplaySections([{ key: "permbound", value: true }]),
+    ];
+
     const displayValues = sections.flatMap(({ values }) => values);
+
+    expect(displayValues).toHaveLength(stats.length + 1);
 
     expect(sections.find(({ index }) => index === 10)).toBeUndefined();
     displayValues.forEach(expectTranslated);

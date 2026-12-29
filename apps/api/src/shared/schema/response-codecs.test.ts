@@ -31,9 +31,13 @@ describe("response codecs", () => {
     ).toThrow();
   });
 
-  it("validates nested JSON values", () => {
-    expect(
-      Schema.decodeSync(jsonValueSchema)({ nested: [true, null, 1] }),
-    ).toEqual({ nested: [true, null, 1] });
+  it("rejects non-finite numbers inside nested response metadata", () => {
+    const encode = Schema.encodeSync(jsonValueSchema);
+    const metadata = { nested: [true, null, 1] };
+
+    expect(encode(Schema.decodeSync(jsonValueSchema)(metadata))).toEqual(
+      metadata,
+    );
+    expect(() => encode({ nested: [true, null, Number.NaN] })).toThrow();
   });
 });

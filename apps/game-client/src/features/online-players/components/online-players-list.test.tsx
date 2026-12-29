@@ -150,14 +150,6 @@ describe("OnlinePlayersList", () => {
     return view;
   };
 
-  it("renders account entries with locations in accounts view", async () => {
-    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
-    expect(await screen.findByText("Hero (123w)")).toBeVisible();
-    expect(screen.getByText("Karka-han")).toBeVisible();
-    expect(screen.getByText("Scout (80h)")).toBeVisible();
-    expect(screen.queryByText("Discord User")).not.toBeInTheDocument();
-  });
-
   const mountLargeOrganization = async () => {
     harness.fetchPresence.mockResolvedValue({
       ...createPresenceSnapshot(
@@ -278,22 +270,6 @@ describe("OnlinePlayersList", () => {
     expect(screen.getByRole("menu")).toBeVisible();
   });
 
-  it("shows a delayed spinner instead of an empty state while presence loads", async () => {
-    vi.useFakeTimers();
-    harness.fetchPresence.mockReturnValue(
-      new Promise<PresenceSnapshotData>(() => {}),
-    );
-    await render(
-      <OnlinePlayersList viewMode="accounts" filtersVisible />,
-      false,
-    );
-    expect(
-      screen.queryByText("Nikt nie jest teraz online"),
-    ).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(200));
-    expect(screen.getByRole("status", { busy: true })).toBeVisible();
-  });
-
   it("loads during the first gateway connection, explains a failed one instead of loading forever, then loads once joined", async () => {
     vi.useFakeTimers();
 
@@ -334,6 +310,10 @@ describe("OnlinePlayersList", () => {
       <OnlinePlayersList viewMode="accounts" filtersVisible />,
       false,
     );
+    expect(screen.getByRole("status", { busy: true })).toBeVisible();
+    expect(
+      screen.queryByText("Nikt nie jest teraz online"),
+    ).not.toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(13_000));
     expect(
       screen.getByRole("button", { name: "Spróbuj ponownie" }),
@@ -347,66 +327,32 @@ describe("OnlinePlayersList", () => {
     expect(screen.getByText("Hero (123w)")).toBeVisible();
   });
 
-  it("renders account entries sorted by level descending", async () => {
-    harness.fetchPresence.mockResolvedValue(
-      createPresenceSnapshot([
-        person("Low", 80, "h", "80"),
-        person("High", 300, "w", "300", "discord-2"),
-      ]),
-    );
-    setMembers([
-      { id: 1, userId: "discord-1", name: "First" },
-      { id: 2, userId: "discord-2", name: "Second" },
-    ]);
-    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
-    const high = await screen.findByText("High (300w)");
-    expect(
-      high.compareDocumentPosition(screen.getByText("Low (80h)")) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
+  it("keeps the active map search when the player hides the filters", async () => {
+    useSettingsStore.setState({ allowWorldSelection: true });
 
-  it("renders member entries sorted by highest visible character level", async () => {
-    setMembers([
-      { id: 1, userId: "discord-low", name: "Low Member" },
-      { id: 2, userId: "discord-high", name: "High Member" },
-    ]);
-    harness.fetchPresence.mockResolvedValue(
-      createPresenceSnapshot([
-        person("Low", 80, "h", "80", "discord-low"),
-        person("High", 300, "w", "300", "discord-high"),
-      ]),
-    );
-    await render(<OnlinePlayersList viewMode="members" filtersVisible />);
-    const high = await screen.findByText("(1) High Member");
-    expect(
-      high.compareDocumentPosition(screen.getByText("(1) Low Member")) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("shows warning icon for afk characters in members view", async () => {
-    harness.fetchPresence.mockResolvedValue(
-      createPresenceSnapshot([
-        { ...person("Afk Hero", 123, "w", "10"), isAfk: true },
-      ]),
+    const accounts = (filtersVisible: boolean) => (
+      <OnlinePlayersList viewMode="accounts" filtersVisible={filtersVisible} />
     );
 
-    const { container } = await render(
-      <OnlinePlayersList viewMode="members" filtersVisible />,
-    );
+    const { rerender } = await render(accounts(true));
+    expect(await screen.findByText("Hero (123w)")).toBeVisible();
+    expect(screen.getByText("Karka-han")).toBeVisible();
+    expect(screen.getByText("Scout (80h)")).toBeVisible();
+    expect(screen.queryByText("Discord User")).not.toBeInTheDocument();
 
-    await screen.findByText("(1) Discord User");
-    expect(container.querySelector(".lucide-triangle-alert")).not.toBeNull();
-  });
-
-  it("filters account entries by location", async () => {
-    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
-    await screen.findByText("Hero (123w)");
     fireEvent.change(screen.getByPlaceholderText(/Szukaj/), {
       target: { value: "karka" },
     });
+
+    rerender(accounts(false));
+    expect(screen.queryByPlaceholderText(/Szukaj/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Poziom od")).not.toBeInTheDocument();
     expect(screen.getByText("Hero (123w)")).toBeVisible();
+    expect(screen.queryByText("Scout (80h)")).not.toBeInTheDocument();
+
+    rerender(accounts(true));
+    expect(screen.getByPlaceholderText(/Szukaj/)).toHaveValue("karka");
     fireEvent.change(screen.getByPlaceholderText(/Szukaj/), {
       target: { value: "werbin" },
     });
@@ -545,17 +491,6 @@ describe("OnlinePlayersList", () => {
     });
     expect(screen.queryByText("(2) Discord User")).not.toBeInTheDocument();
     expect(screen.getByText("Żaden gracz nie pasuje do filtrów")).toBeVisible();
-  });
-
-  it("hides guild, world and filters controls when filters are hidden", async () => {
-    useSettingsStore.setState({ allowWorldSelection: true });
-    await render(
-      <OnlinePlayersList viewMode="accounts" filtersVisible={false} />,
-    );
-    expect(await screen.findByText("Hero (123w)")).toBeVisible();
-    expect(screen.queryByPlaceholderText(/Szukaj/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Poziom od")).not.toBeInTheDocument();
   });
 
   it("shows the empty presence state when nobody is online", async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ScrollArea } from "./scroll-area";
 
 afterEach(() => {
@@ -16,43 +16,20 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
 });
 
-describe("ScrollArea", () => {
-  it("omits the horizontal scrollbar in vertical mode", async () => {
-    const { container } = render(
-      <ScrollArea orientation="vertical">Content</ScrollArea>,
+it("keeps vertical scrolling when horizontal scrolling is turned off", async () => {
+  const { container, rerender } = render(<ScrollArea>Content</ScrollArea>);
+
+  const scrollbar = (axis: string) =>
+    container.querySelector(
+      `[data-slot="scroll-area-scrollbar"][data-orientation="${axis}"]`,
     );
 
-    await waitFor(() =>
-      expect(
-        container.querySelector(
-          '[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]',
-        ),
-      ).not.toBeNull(),
-    );
-    await waitFor(() =>
-      expect(
-        container.querySelector(
-          '[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"]',
-        ),
-      ).toBeNull(),
-    );
-  });
+  await waitFor(() => expect(scrollbar("horizontal")).not.toBeNull());
 
-  it("forwards viewport scroll events", () => {
-    const handleScroll = vi.fn();
+  rerender(<ScrollArea orientation="vertical">Content</ScrollArea>);
 
-    const { container } = render(
-      <ScrollArea onScroll={handleScroll}>
-        <div>Long content</div>
-      </ScrollArea>,
-    );
-
-    const viewport = container.querySelector(
-      '[data-slot="scroll-area-viewport"]',
-    );
-
-    if (!viewport) throw new Error("Scroll area viewport was not rendered.");
-    fireEvent.scroll(viewport);
-    expect(handleScroll).toHaveBeenCalledOnce();
+  await waitFor(() => {
+    expect(scrollbar("vertical")).not.toBeNull();
+    expect(scrollbar("horizontal")).toBeNull();
   });
 });

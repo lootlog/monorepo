@@ -40,7 +40,10 @@ describe("searchSettings", () => {
   });
 
   it("matches explicit aliases and preserves manifest order for ties", () => {
-    expect(searchSettings(searchItems, "discord")).toEqual([searchItems[1]]);
+    const first = { ...searchItems[0]!, keywords: ["discord"] };
+    const second = searchItems[1]!;
+
+    expect(searchSettings([second, first], "discord")).toEqual([first, second]);
   });
 
   it("allows two typos in a long word but none in a short one", () => {
