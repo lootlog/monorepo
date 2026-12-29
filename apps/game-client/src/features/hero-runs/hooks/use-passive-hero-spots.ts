@@ -2,10 +2,13 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetHeroSpotVisitsQueryKey,
+  getGetWorldMapQueryKey,
   reportHeroSpotVisits,
   useGetWorldMap,
+  type WorldMapSnapshot,
   type WorldMapSnapshotSpawnsItem,
 } from "@lootlog/client/main";
+import { catalogSpots } from "@lootlog/domain/hero-runs";
 import { Capability } from "@lootlog/schema/permissions";
 import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import {
@@ -23,6 +26,8 @@ const MAX_BATCH = 64;
 
 const REVISIT_MS = 30_000;
 
+const CATALOG_RETRY_MS = [2_000, 8_000, 20_000];
+
 const heroSpots = (spawns: readonly WorldMapSnapshotSpawnsItem[]) =>
   spawns.flatMap(({ name, kind, pos }) =>
     kind === "HERO"
@@ -31,6 +36,62 @@ const heroSpots = (spawns: readonly WorldMapSnapshotSpawnsItem[]) =>
         )
       : [],
   );
+
+type HeroSpot = ReturnType<typeof heroSpots>[number];
+
+function trackConfirmedSpots(
+  spots: HeroSpot[],
+  mapId: number,
+  initial: WorldMapSnapshot[] | undefined,
+  read: () => Promise<{ data: WorldMapSnapshot[] | undefined }>,
+) {
+  function confirmedSpots(maps: WorldMapSnapshot[] | undefined) {
+    const area = maps?.find((item) => item.mapId === mapId);
+
+    return new Set(
+      spots.filter(
+        ({ heroName, x, y }) =>
+          area &&
+          catalogSpots(area, heroName)?.some(
+            ([px, py]) => px === x && py === y,
+          ),
+      ),
+    );
+  }
+
+  let confirmed = confirmedSpots(initial);
+  let active = true;
+  let nextRead = 0;
+  let attempt = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+
+  return {
+    has: (spot: HeroSpot) => confirmed.has(spot),
+    canRefresh: (now: number) => now >= nextRead,
+    refresh(check: () => void) {
+      nextRead = Infinity;
+      clearTimeout(retry);
+
+      void read().then(({ data }) => {
+        if (!active) return;
+
+        confirmed = confirmedSpots(data);
+        const delay = CATALOG_RETRY_MS[attempt];
+        attempt += 1;
+        nextRead = Date.now() + (delay ?? REVISIT_MS);
+
+        if (delay !== undefined && confirmed.size < spots.length)
+          retry = setTimeout(check, delay);
+
+        check();
+      });
+    },
+    dispose() {
+      active = false;
+      clearTimeout(retry);
+    },
+  };
+}
 
 export const usePassiveHeroSpots = () => {
   const client = useQueryClient();
@@ -51,7 +112,7 @@ export const usePassiveHeroSpots = () => {
     state.map?.mapId === mapId ? state.map?.spawns : undefined,
   );
 
-  const catalog = useGetWorldMap(
+  const { data, refetch } = useGetWorldMap(
     { ids: String(mapId) },
     {
       query: {
@@ -65,7 +126,7 @@ export const usePassiveHeroSpots = () => {
 
   const spawns = observed?.length
     ? observed
-    : catalog.data?.find((area) => area.mapId === mapId)?.spawns;
+    : data?.find((area) => area.mapId === mapId)?.spawns;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observes movement in the game runtime only while the current map has hero spots
   useEffect(() => {
@@ -73,8 +134,17 @@ export const usePassiveHeroSpots = () => {
     const spots = heroSpots(spawns);
 
     if (!spots.length) return;
-    const inside = new Set<(typeof spots)[number]>();
-    const lastSent = new Map<(typeof spots)[number], number>();
+    const inside = new Set<HeroSpot>();
+    const lastSent = new Map<HeroSpot, number>();
+
+    const catalog = observed?.length
+      ? trackConfirmedSpots(
+          spots,
+          mapId,
+          client.getQueryData(getGetWorldMapQueryKey({ ids: String(mapId) })),
+          () => refetch({ cancelRefetch: false }),
+        )
+      : undefined;
 
     const check = () => {
       const { game } = useGameStore.getState();
@@ -89,6 +159,8 @@ export const usePassiveHeroSpots = () => {
         return;
       const now = Date.now();
 
+      let missing = false;
+
       const seen = spots.filter((spot) => {
         if (!isNpcInSight("HERO", spot, game.hero, game.map.visibility, 0)) {
           inside.delete(spot);
@@ -96,13 +168,20 @@ export const usePassiveHeroSpots = () => {
           return false;
         }
 
-        return (
-          !inside.has(spot) && now - (lastSent.get(spot) ?? 0) >= REVISIT_MS
-        );
+        if (inside.has(spot) || now - (lastSent.get(spot) ?? 0) < REVISIT_MS)
+          return false;
+
+        if (!catalog || catalog.has(spot)) return true;
+        missing = true;
+
+        return false;
       });
 
+      const pendingCatalog =
+        missing && catalog?.canRefresh(now) ? catalog : undefined;
+
       if (
-        !seen.length ||
+        (!seen.length && !pendingCatalog) ||
         isSignedOut() ||
         !getFreshCharacterCatchingGuildIds(
           game.hero.accountId,
@@ -110,6 +189,8 @@ export const usePassiveHeroSpots = () => {
         )?.includes(guildId)
       )
         return;
+
+      pendingCatalog?.refresh(check);
 
       for (let i = 0; i < seen.length; i += MAX_BATCH) {
         const batch = seen.slice(i, i + MAX_BATCH);
@@ -146,8 +227,23 @@ export const usePassiveHeroSpots = () => {
 
     check();
 
-    return useGameStore.subscribe(check);
-  }, [enabled, guildId, world, mapId, ready, spawns, client]);
+    const unsubscribe = useGameStore.subscribe(check);
+
+    return () => {
+      catalog?.dispose();
+      unsubscribe();
+    };
+  }, [
+    enabled,
+    guildId,
+    world,
+    mapId,
+    ready,
+    spawns,
+    observed,
+    client,
+    refetch,
+  ]);
 
   return { spawns, enabled, world, mapId, guildId, ready };
 };
