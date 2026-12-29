@@ -1,15 +1,17 @@
 import type { AccessPolicyChange } from "@lootlog/protocol/realtime/access-policy";
-import type { GatewayClient, PlayerPresence } from "@/lib/gateway-client";
+import type {
+  GatewayClient,
+  PlayerPresence,
+  PresenceDelta,
+} from "@/lib/gateway-client";
 import {
-  applyGamePresenceUpdate,
+  applyGamePresenceUpdates,
   mapMemberGamePresenceByDiscordId,
-  type GamePresenceUpdatePayload,
 } from "@/lib/game-presence";
 import {
-  applyMemberWebPresenceUpdate,
+  applyMemberWebPresenceUpdates,
   mapMemberWebPresenceByDiscordId,
   type MemberWebPresenceByDiscordId,
-  type MemberWebPresenceUpdatePayload,
 } from "@/lib/web-presence";
 
 type AvailablePresence = {
@@ -34,29 +36,17 @@ type PresenceSnapshot =
       accessState: "forbidden";
     };
 
-type PresenceUpdate =
-  | {
-      platform: "game";
-      payload: GamePresenceUpdatePayload;
-    }
-  | {
-      platform: "web";
-      payload: MemberWebPresenceUpdatePayload;
-    };
-
-const applyPresenceUpdate = (
+const applyPresenceChanges = (
   snapshot: AvailablePresence,
-  update: PresenceUpdate,
-): AvailablePresence =>
-  update.platform === "game"
-    ? {
-        ...snapshot,
-        game: applyGamePresenceUpdate(snapshot.game, update.payload),
-      }
-    : {
-        ...snapshot,
-        web: applyMemberWebPresenceUpdate(snapshot.web, update.payload),
-      };
+  changes: PresenceDelta["changes"],
+): AvailablePresence => {
+  const game = applyGamePresenceUpdates(snapshot.game, changes);
+  const web = applyMemberWebPresenceUpdates(snapshot.web, changes);
+
+  return game === snapshot.game && web === snapshot.web
+    ? snapshot
+    : { ...snapshot, game, web };
+};
 
 const emptySnapshot = {
   status: "loading",
@@ -73,7 +63,7 @@ export class OrganizationPresence {
   private requestId = 0;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private subscribed = false;
-  private pendingUpdates: PresenceUpdate[] | undefined;
+  private pendingUpdates: PresenceDelta["changes"][number][] | undefined;
 
   private constructor(
     private readonly socket: GatewayClient,
@@ -105,8 +95,7 @@ export class OrganizationPresence {
 
     if (!this.subscribed) {
       this.subscribed = true;
-      this.socket.on("game-presence.changed", this.handleGameUpdate);
-      this.socket.on("web-presence.changed", this.handleWebUpdate);
+      this.socket.on("presence.delta", this.handleDelta);
       this.socket.on("access.updated", this.handlePermissions);
       this.socket.on("join", this.handlePermissions);
       this.socket.on("disconnect", this.handleDisconnect);
@@ -123,8 +112,7 @@ export class OrganizationPresence {
         this.cancelRetry();
         this.snapshot = emptySnapshot;
         this.pendingUpdates = undefined;
-        this.socket.off("game-presence.changed", this.handleGameUpdate);
-        this.socket.off("web-presence.changed", this.handleWebUpdate);
+        this.socket.off("presence.delta", this.handleDelta);
         this.socket.off("access.updated", this.handlePermissions);
         this.socket.off("join", this.handlePermissions);
         this.socket.off("disconnect", this.handleDisconnect);
@@ -159,10 +147,8 @@ export class OrganizationPresence {
             }
           : { ...emptySnapshot, accessState: "forbidden", status: "forbidden" };
 
-      if (snapshot.status === "ready") {
-        for (const update of this.pendingUpdates ?? []) {
-          snapshot = applyPresenceUpdate(snapshot, update);
-        }
+      if (snapshot.status === "ready" && this.pendingUpdates?.length) {
+        snapshot = applyPresenceChanges(snapshot, this.pendingUpdates);
       }
 
       this.pendingUpdates = undefined;
@@ -217,20 +203,16 @@ export class OrganizationPresence {
     this.refetch();
   };
 
-  private handleGameUpdate = (payload: GamePresenceUpdatePayload) =>
-    this.handleUpdate({ platform: "game", payload });
-
-  private handleWebUpdate = (payload: MemberWebPresenceUpdatePayload) =>
-    this.handleUpdate({ platform: "web", payload });
-
-  private handleUpdate(update: PresenceUpdate) {
-    if (update.payload.guildId !== this.guildId) return;
-    this.pendingUpdates?.push(update);
+  private handleDelta = ({ organizationId, changes }: PresenceDelta) => {
+    if (organizationId !== this.guildId) return;
+    this.pendingUpdates?.push(...changes);
 
     if (this.snapshot.status !== "ready" && this.snapshot.status !== "stale")
       return;
-    this.update(applyPresenceUpdate(this.snapshot, update));
-  }
+    const next = applyPresenceChanges(this.snapshot, changes);
+
+    if (next !== this.snapshot) this.update(next);
+  };
 }
 
 const disconnectedSnapshot: PresenceSnapshot = {

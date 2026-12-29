@@ -1,10 +1,10 @@
-import { createTestAccessPolicy } from "@/lib/testing/gateway";
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { OrganizationPresence } from "./organization-presence";
 import {
-  RealtimeClient,
-  type BasicPresence,
-  type ServerEvent,
-} from "@lootlog/client/realtime";
+  createTestAccessPolicy,
+  createTestGateway,
+} from "@/lib/testing/gateway";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
+import { RealtimeClient, type BasicPresence } from "@lootlog/client/realtime";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { GatewayClient } from "./gateway-client";
@@ -23,87 +23,77 @@ const presence: BasicPresence = {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("gateway presence identity", () => {
-  it("ignores legacy snapshots and preserves Discord identity through live updates", () => {
-    const subscribe = vi.spyOn(RealtimeClient.prototype, "subscribe");
-    const client = new GatewayClient();
-    const deliver = subscribe.mock.calls[0]?.[0];
-    const webUpdates = vi.fn();
-    const gameUpdates = vi.fn();
-    client.on("web-presence.changed", webUpdates);
-    client.on("game-presence.changed", gameUpdates);
+it("publishes each live frame atomically under the Discord identity and ignores legacy snapshots", async () => {
+  const gateway = createTestGateway();
+  const store = OrganizationPresence.for(gateway.socket, "organization-1");
 
-    deliver?.({
-      v: 1,
-      type: "presence.snapshot",
-      data: {
-        organizationId: "organization-1",
-        revision: 1,
-        presences: [presence, { ...presence, platform: "game" }],
-      },
-    });
-    expect(webUpdates).not.toHaveBeenCalled();
-    expect(gameUpdates).not.toHaveBeenCalled();
+  const game = {
+    ...presence,
+    platform: "game",
+    sessionId: "game-1",
+    character: {
+      world: "alpha",
+      name: "Hero",
+      lvl: 100,
+      icon: "hero.gif",
+      characterId: "10",
+      accountId: "20",
+      prof: "w",
+    },
+  } satisfies BasicPresence;
 
-    const events: ServerEvent[] = [
-      {
-        v: 1,
-        type: "presence.delta",
-        data: {
-          organizationId: "organization-1",
-          revision: 1,
-          changes: [{ action: "upsert", presence }],
-        },
-      },
-      {
-        v: 1,
-        type: "presence.delta",
-        data: {
-          organizationId: "organization-1",
-          revision: 1,
-          changes: [
-            { action: "upsert", presence: { ...presence, platform: "game" } },
-          ],
-        },
-      },
-      {
-        v: 1,
-        type: "presence.delta",
-        data: {
-          organizationId: "organization-1",
-          revision: 1,
-          changes: [
-            {
-              action: "remove",
-              userId: presence.userId,
-              discordId: presence.discordId,
-              sessionId: presence.sessionId,
-            },
-          ],
-        },
-      },
-    ];
+  const snapshot = {
+    organizationId: "organization-1",
+    revision: 1,
+    presences: [presence, game],
+  };
 
-    for (const event of events) deliver?.(event);
+  gateway.request.mockResolvedValueOnce({ ...snapshot, presences: [] });
+  const listener = vi.fn(store.getSnapshot);
+  const unsubscribe = store.subscribe(listener);
+  await vi.waitFor(() => expect(store.getSnapshot().status).toBe("ready"));
+  listener.mockClear();
 
-    for (const updates of [webUpdates, gameUpdates]) {
-      expect(updates).toHaveBeenCalledTimes(2);
-      expect(updates).toHaveBeenNthCalledWith(
-        1,
-        expect.objectContaining({
-          discordId: "discord-member",
-          status: "online",
-        }),
-      );
-      expect(updates).toHaveBeenNthCalledWith(
-        2,
-        expect.objectContaining({
-          discordId: "discord-member",
-          status: "offline",
-        }),
-      );
-    }
+  gateway.deliver({ v: 1, type: "presence.snapshot", data: snapshot });
+  expect(listener).not.toHaveBeenCalled();
+
+  gateway.deliver({
+    v: 1,
+    type: "presence.delta",
+    data: {
+      organizationId: "organization-1",
+      revision: 2,
+      changes: [
+        { action: "upsert", presence },
+        { action: "upsert", presence: game },
+      ],
+    },
   });
+  const online = store.getSnapshot();
+  expect(listener).toHaveBeenCalledTimes(1);
+  expect(online.web?.get("discord-member")).toEqual(new Set(["session-1"]));
+  expect(online.game?.get("discord-member")?.[0]?.sessionId).toBe("game-1");
+
+  gateway.deliver({
+    v: 1,
+    type: "presence.delta",
+    data: {
+      organizationId: "organization-1",
+      revision: 3,
+      changes: snapshot.presences.map(({ userId, discordId, sessionId }) => ({
+        action: "remove",
+        userId,
+        discordId,
+        sessionId,
+      })),
+    },
+  });
+  expect(listener).toHaveBeenCalledTimes(2);
+  expect(store.getSnapshot().web?.size).toBe(0);
+  expect(store.getSnapshot().game?.size).toBe(0);
+  expect(online.web?.get("discord-member")).toEqual(new Set(["session-1"]));
+  expect(online.game?.get("discord-member")?.[0]?.sessionId).toBe("game-1");
+  unsubscribe();
 });
 
 it("delivers complete feed entries without turning them into loot invalidation signals", () => {

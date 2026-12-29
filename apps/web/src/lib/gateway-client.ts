@@ -16,6 +16,7 @@ import {
   KILL_STATS_FEATURE,
   type ServerEventPayload,
 } from "@lootlog/protocol/realtime";
+import { toPlayerPresence } from "@/lib/game-presence";
 import { GATEWAY_SOCKET_PATH, GATEWAY_URL } from "@/config/gateway";
 import {
   isOrganizationAccessDenied,
@@ -24,29 +25,8 @@ import {
   type PresenceWithLocation,
   type ServerEvent,
 } from "@lootlog/client/realtime";
-import type { GamePresenceUpdatePayload } from "@/lib/game-presence";
-import type { MemberWebPresenceUpdatePayload } from "@/lib/web-presence";
 
-const toPlayerPresence = (
-  presence: BasicPresence | PresenceWithLocation,
-): PlayerPresence | undefined => {
-  if (!presence.character) return undefined;
-  const location = "location" in presence ? presence.location : undefined;
-
-  return {
-    ...presence.character,
-    userId: presence.userId,
-    margonemAccountVerified: presence.confidence === "verified",
-    dropDestroyLevel: location?.dropDestroyLevel,
-    mapId: location?.mapId,
-    x: location?.x,
-    y: location?.y,
-    mapName: location?.map,
-    isAfk: presence.isAfk,
-    updatedAt: presence.lastSeen,
-    sessionId: presence.sessionId,
-  };
-};
+export type PresenceDelta = ServerEventPayload<"presence.delta">;
 
 export interface PlayerPresence {
   userId?: string;
@@ -97,10 +77,7 @@ const groupPresence = <TValue>(
   return grouped;
 };
 
-type ConsumedEventType =
-  | "session.joined"
-  | "permissions.updated"
-  | "presence.delta";
+type ConsumedEventType = "session.joined" | "permissions.updated";
 
 export type GatewayJoin = {
   readonly guildIds: readonly string[];
@@ -122,8 +99,6 @@ export type GatewayClientEvents = {
   readonly disconnect: undefined;
   readonly join: GatewayJoin;
   readonly "access.updated": GatewayAccessUpdate;
-  readonly "game-presence.changed": GamePresenceUpdatePayload;
-  readonly "web-presence.changed": MemberWebPresenceUpdatePayload;
 };
 
 export type GatewayClientEvent = keyof GatewayClientEvents;
@@ -282,65 +257,7 @@ export class GatewayClient {
       return;
     }
 
-    if (event.type === "presence.delta") {
-      for (const change of event.data.changes) {
-        if (change.action === "upsert") {
-          this.dispatchPresence(event.data.organizationId, change.presence);
-        } else {
-          this.dispatchPresenceRemoval(
-            event.data.organizationId,
-            change.discordId ?? change.userId,
-            change.sessionId,
-          );
-        }
-      }
-
-      return;
-    }
-
     this.listeners.emit(event.type, unwrapOrganizationEvent(event));
-  }
-
-  private dispatchPresence(
-    guildId: string,
-    presence: BasicPresence | PresenceWithLocation,
-  ): void {
-    const base = {
-      guildId,
-      discordId: presence.discordId ?? presence.userId,
-      sessionId: presence.sessionId,
-      status: presence.status,
-    };
-
-    if (presence.platform === "web-app") {
-      this.listeners.emit(
-        "web-presence.changed",
-        base satisfies MemberWebPresenceUpdatePayload,
-      );
-
-      return;
-    }
-
-    this.listeners.emit("game-presence.changed", {
-      ...base,
-      player: toPlayerPresence(presence),
-    } satisfies GamePresenceUpdatePayload);
-  }
-
-  private dispatchPresenceRemoval(
-    guildId: string,
-    discordId: string,
-    sessionId: string,
-  ): void {
-    const payload = {
-      guildId,
-      discordId,
-      sessionId,
-      status: "offline",
-    } as const;
-
-    this.listeners.emit("web-presence.changed", payload);
-    this.listeners.emit("game-presence.changed", payload);
   }
 }
 
