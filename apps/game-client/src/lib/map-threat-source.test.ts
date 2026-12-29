@@ -233,8 +233,8 @@ describe("map threat source", () => {
     release();
   });
 
-  it("hydrates sightings made before it connected", async () => {
-    const { harness, source, release } = await setup();
+  it("shows a complete threat list when a snapshot includes maps with the same name", async () => {
+    const { harness, source, release, changed } = await setup();
 
     const request = harness.wire.frames.findLast(
       (frame) => "type" in frame && frame.type === "air-tag.map-threats.fetch",
@@ -246,14 +246,20 @@ describe("map threat source", () => {
       v: 1,
       requestId: request.requestId,
       status: "success",
-      data: { threats: [threatData([{ targetId: "1", ageMs: 15_000 }])] },
+      data: {
+        threats: [
+          threatData([{ targetId: "1", ageMs: 15_000 }]),
+          threatData([{ targetId: "2", ageMs: 1_000 }], { mapId: 8 }),
+        ],
+      },
     });
     await vi.waitFor(() =>
       expect(source.getMapThreat("Karka-han")).toMatchObject({
-        freshCount: 0,
-        enemies: [{ targetId: "1" }],
+        freshCount: 1,
+        enemies: [{ targetId: "2" }, { targetId: "1" }],
       }),
     );
+    expect(changed).toHaveBeenCalledTimes(1);
     release();
   });
 
