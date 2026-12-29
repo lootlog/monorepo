@@ -114,7 +114,9 @@ export type HeroRunState<Run extends FinishedRun> =
       readonly run: Run;
     };
 
-export const getHeroRunState = <Run extends FinishedRun>(
+export const getHeroRunState = <
+  Run extends FinishedRun & { readonly startedAt: string },
+>(
   run: Run | undefined,
   timer: RespawnTimer | undefined,
   now: number,
@@ -122,7 +124,7 @@ export const getHeroRunState = <Run extends FinishedRun>(
   if (
     !run ||
     run.outcome === HeroRunOutcome.KILLED ||
-    (timer && Date.parse(run.lastActivityAt) < Date.parse(timer.updatedAt))
+    (timer && Date.parse(run.startedAt) < Date.parse(timer.updatedAt))
   )
     return { kind: "none" };
 

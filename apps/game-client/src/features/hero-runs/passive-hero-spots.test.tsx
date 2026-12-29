@@ -41,7 +41,7 @@ function prepareSpots() {
       [58, 5],
     ],
     reads: 0,
-    uploaded: false,
+    uploaded: Promise.withResolvers<void>(),
   };
 
   onTestFinished(
@@ -54,7 +54,7 @@ function prepareSpots() {
 
           if (path === "/maps/world") {
             if (request.method === "POST") {
-              catalog.uploaded = true;
+              catalog.uploaded.resolve();
 
               return new Response(null);
             }
@@ -171,7 +171,7 @@ it("reports a newly confirmed spawn while still in sight without replaying known
   expect(catalog.reads).toBe(0);
   stand(45);
   await act(() => vi.advanceTimersByTimeAsync(1_000));
-  expect(catalog.uploaded).toBe(true);
+  await catalog.uploaded.promise;
 
   const visit = (x: number) =>
     expect.objectContaining({
