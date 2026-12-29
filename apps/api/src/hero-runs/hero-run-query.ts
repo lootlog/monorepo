@@ -1,4 +1,21 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gt,
+  inArray,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
+import {
+  timerHistoryEntryTable,
+  timerTable,
+} from "#src/database/drizzle/timer.schema";
+import { heroTimerCondition } from "#src/timers/timer-query";
+import { TimerHistoryAction } from "#src/timers/timers.types";
 import { Clock, Effect } from "effect";
 import { settleHeroRun } from "@lootlog/domain/hero-runs";
 import type { HeroRunResponse } from "#src/contracts/hero-runs/schemas";
@@ -45,6 +62,45 @@ export const heroRunScopeCondition = (scope: HeroRunScope) =>
     eq(heroRunTable.world, scope.world),
     eq(heroRunTable.heroKey, scope.heroKey),
   );
+
+export const newerHeroTimers = (
+  database: QueryDatabase,
+  run: typeof heroRunTable | (HeroRunScope & { readonly startedAt: Date }),
+) =>
+  database
+    .select({ id: timerTable.npcId })
+    .from(timerTable)
+    .where(
+      and(
+        eq(timerTable.guildId, run.guildId),
+        eq(timerTable.world, run.world),
+        gt(timerTable.updatedAt, run.startedAt),
+        heroTimerCondition(),
+        sql`starts_with(${timerTable.timerKey}, ${timerTable.npcId}::text || ':')`,
+        eq(
+          sql<string>`substr(${timerTable.timerKey}, length(${timerTable.npcId}::text) + 2)`,
+          run.heroKey,
+        ),
+        or(
+          isNull(timerTable.deletedAt),
+          gt(timerTable.createdAt, run.startedAt),
+          exists(
+            database
+              .select({ id: timerHistoryEntryTable.id })
+              .from(timerHistoryEntryTable)
+              .where(
+                and(
+                  eq(timerHistoryEntryTable.guildId, timerTable.guildId),
+                  eq(timerHistoryEntryTable.world, timerTable.world),
+                  eq(timerHistoryEntryTable.timerKey, timerTable.timerKey),
+                  ne(timerHistoryEntryTable.action, TimerHistoryAction.DELETE),
+                  gt(timerHistoryEntryTable.createdAt, run.startedAt),
+                ),
+              ),
+          ),
+        ),
+      ),
+    );
 
 export const loadHeroRuns = Effect.fnUntraced(function* (
   database: QueryDatabase,

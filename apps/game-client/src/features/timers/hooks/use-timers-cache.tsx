@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { Timer } from "@/api/timers.api";
+import { removeSupersededHeroRun } from "@/hooks/api/hero-runs-cache";
 import { queryKeys } from "@/lib/query-keys";
 import { invalidateTimerHistory } from "@lootlog/client/timer-history";
 import {
@@ -36,6 +37,7 @@ export const useTimersCache = () => {
     updateTimerCache(timer.world, (old) =>
       upsertTimerInCollection(old, { ...timer, isPending: false }),
     );
+    removeSupersededHeroRun(queryClient, timer);
     void invalidateTimerHistory(queryClient, timer);
   };
 

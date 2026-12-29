@@ -1,5 +1,3 @@
-import { timerTable } from "#src/database/drizzle/timer.schema";
-import { heroTimerCondition } from "#src/timers/timer-query";
 import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect } from "effect";
@@ -41,6 +39,7 @@ import {
   heroRunScopeCondition,
   type HeroRunScope,
   loadHeroRuns,
+  newerHeroTimers,
   requireHeroCatching,
 } from "./hero-run-query.js";
 
@@ -206,23 +205,7 @@ const hasNewRespawn = Effect.fnUntraced(function* (
   transaction: Transaction,
   run: HeroRun,
 ) {
-  const [timer] = yield* transaction
-    .select({ id: timerTable.npcId })
-    .from(timerTable)
-    .where(
-      and(
-        eq(timerTable.guildId, run.guildId),
-        eq(timerTable.world, run.world),
-        isNull(timerTable.deletedAt),
-        gt(timerTable.updatedAt, run.lastActivityAt),
-        heroTimerCondition(),
-        eq(
-          timerTable.timerKey,
-          sql`${timerTable.npcId}::text || ':' || ${run.heroKey}`,
-        ),
-      ),
-    )
-    .limit(1);
+  const [timer] = yield* newerHeroTimers(transaction, run).limit(1);
 
   return timer !== undefined;
 });
@@ -590,7 +573,8 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
 
         yield* validateRunMaps(run, [mapId]);
 
-        if (!isOpen(run, now)) return yield* ended();
+        if (!isOpen(run, now) || (yield* hasNewRespawn(transaction, run)))
+          return yield* ended();
 
         const visit = { memberId: access.member.id, at: now };
 
@@ -626,7 +610,8 @@ export const makeHeroRunWrites = (database: Database, ports: HeroRunPorts) => {
 
         if (run.outcome === HeroRunOutcome.FOUND) return;
 
-        if (!acceptsFind(run, now)) return yield* ended();
+        if (!acceptsFind(run, now) || (yield* hasNewRespawn(transaction, run)))
+          return yield* ended();
 
         yield* transaction
           .update(heroRunTable)

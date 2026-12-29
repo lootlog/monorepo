@@ -15,6 +15,8 @@ import { timerTable } from "#src/database/drizzle/timer.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";
+import { makeResetTimer } from "#src/timers/timer-reset.data-layer";
+import { makeDeleteTimer } from "#src/timers/timer-delete.data-layer";
 import { buildTimerKey } from "#src/timers/timer-key";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
@@ -357,10 +359,10 @@ it("starts from zero after a kill ends a paused search", async () => {
   expect(countVisitedMaps(next)).toBe(0);
 });
 
-it("resets on a new timer and never resurfaces an older pause after the latest run ages out", async () => {
-  const { access, boundary, database, reads, writes, started } =
-    await pausePartialRun("last runner leaves");
-
+const setHeroTimer = async ({
+  boundary,
+  database,
+}: Awaited<ReturnType<typeof setup>>) => {
   minutesLater(2);
   await boundary.run(
     database.insert(timerTable).values({
@@ -372,9 +374,94 @@ it("resets on a new timer and never resurfaces an older pause after the latest r
       createdById: 1,
       minSpawnTime: new Date(startedAt + 180_000),
       maxSpawnTime: new Date(startedAt + 240_000),
+      latestRespBaseSeconds: 60,
+      latestRespawnRandomness: 10,
+      createdAt: new Date(),
       updatedAt: new Date(),
     }),
   );
+};
+
+it("keeps a reset search off the board after its timer expires or is deleted", async () => {
+  const fixtures = await setup();
+  const { access, boundary, database, reads, writes } = fixtures;
+  const runner = access(1);
+  const teammate = access(2);
+  const timerKey = buildTimerKey(1, run.heroName);
+
+  const ports = {
+    invalidateList: () => Effect.void,
+    publish: () => Effect.void,
+  };
+
+  await setHeroTimer(fixtures);
+  minutesLater(3);
+  const started = await boundary.run(writes.start(runner, run));
+  await boundary.run(writes.visit(runner, started.id, 1));
+  minutesLater(4);
+  await boundary.run(
+    makeResetTimer(database, {
+      ...ports,
+      withLock: (_key, operation) => operation,
+    })(teammate, timerKey, { world }),
+  );
+
+  minutesLater(6);
+  const board = () => boundary.run(reads.getGuildRuns(teammate, world));
+  expect(await board()).toEqual([]);
+  await boundary.run(
+    makeDeleteTimer(database, ports)(teammate, timerKey, world),
+  );
+  expect(await board()).toEqual([]);
+
+  const next = await boundary.run(writes.start(teammate, run));
+  expect(next.id).not.toBe(started.id);
+  expect(countVisitedMaps(next)).toBe(0);
+  expect(await board()).toMatchObject([{ id: next.id }]);
+});
+
+it.each(["map visit", "late find"] as const)(
+  "rejects a %s from the previous respawn without changing its progress",
+  async (report) => {
+    const fixtures = await setup();
+    const { access, boundary, reads, writes } = fixtures;
+    const runner = access(1);
+    const started = await boundary.run(writes.start(runner, run));
+
+    if (report === "late find") {
+      await boundary.run(writes.visit(runner, started.id, 1));
+      await boundary.run(writes.visit(runner, started.id, 2));
+    }
+
+    await setHeroTimer(fixtures);
+    minutesLater(3);
+
+    const rejected = await boundary.run(
+      Effect.flip(
+        report === "map visit"
+          ? writes.visit(runner, started.id, 1)
+          : writes.finish(runner, started.id, "FOUND"),
+      ),
+    );
+
+    expect(rejected).toMatchObject({ body: { code: "HERO_RUN_ENDED" } });
+
+    const next = await boundary.run(writes.start(access(2), run));
+    expect(next.id).not.toBe(started.id);
+    expect(countVisitedMaps(next)).toBe(0);
+    const [previous] = await boundary.run(reads.getHistory(runner, world));
+    expect(previous).toMatchObject({
+      id: started.id,
+      outcome: report === "map visit" ? "INTERRUPTED" : "EMPTY",
+      foundById: null,
+    });
+  },
+);
+
+it("resets on a new timer and never resurfaces an older pause after the latest run ages out", async () => {
+  const fixtures = await pausePartialRun("last runner leaves");
+  const { access, boundary, reads, writes, started } = fixtures;
+  await setHeroTimer(fixtures);
 
   minutesLater(3);
   const next = await boundary.run(writes.start(access(2), run));

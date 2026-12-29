@@ -12,6 +12,7 @@ const at = (minute: number) =>
 const now = Date.parse(at(30));
 
 const run = (endedAt: string | null, outcome: "EMPTY" | "KILLED" | null) => ({
+  startedAt: at(15),
   lastActivityAt: endedAt ?? at(20),
   endedAt,
   outcome,
@@ -35,12 +36,19 @@ describe("what the last run says about a hero", () => {
     );
     expect(
       getHeroRunState(
-        { ...run(null, null), lastActivityAt: at(26) },
+        { ...run(null, null), lastActivityAt: at(27) },
+        nextRespawn,
+        now,
+      ).kind,
+    ).toBe("none");
+    expect(
+      getHeroRunState(
+        { ...run(null, null), startedAt: at(26), lastActivityAt: at(26) },
         nextRespawn,
         now,
       ).kind,
     ).toBe("running");
-    expect(getHeroRunState(run(at(26), "KILLED"), nextRespawn, now).kind).toBe(
+    expect(getHeroRunState(run(at(26), "KILLED"), undefined, now).kind).toBe(
       "none",
     );
   });
@@ -51,7 +59,7 @@ describe("what the last run says about a hero", () => {
       { mapId: 8, visitedAt: null, visitedById: null },
     ];
 
-    const idle = { lastActivityAt: at(15), endedAt: null, outcome: null, maps };
+    const idle = { ...run(null, null), lastActivityAt: at(15), maps };
 
     const settled = getHeroRunState(idle, undefined, now);
     expect(settled.kind !== "none" && isHeroRunResumable(settled.run)).toBe(
@@ -62,11 +70,7 @@ describe("what the last run says about a hero", () => {
       run: { ...idle, endedAt: at(15), outcome: "INTERRUPTED" },
     });
     expect(
-      getHeroRunState(
-        { lastActivityAt: at(16), endedAt: null, outcome: null },
-        undefined,
-        now,
-      ).kind,
+      getHeroRunState({ ...idle, lastActivityAt: at(16) }, undefined, now).kind,
     ).toBe("running");
   });
 });

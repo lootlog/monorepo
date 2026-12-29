@@ -418,8 +418,8 @@ it("joins an active search only on the remaining map, even after farming two che
   expect(test.posted).toHaveLength(1);
 });
 
-async function openBeforeRespawn() {
-  const test = await openRuns(null);
+async function openBeforeRespawn(run: HeroRunResponseDto | null = null) {
+  const test = await openRuns(run);
   const timer = createTimerFixture();
 
   act(() => {
@@ -437,6 +437,29 @@ async function openBeforeRespawn() {
 
   return test;
 }
+
+it("starts from zero after a timer reset instead of reporting visits to a hidden run", async () => {
+  const earlier = new Date(Date.now() - 120_000).toISOString();
+
+  const test = await openBeforeRespawn(
+    createHeroRun({ startedAt: earlier, lastActivityAt: earlier }),
+  );
+
+  await screen.findByRole("button", { name: "Szukam" });
+  await checkAllButLastSpot(test);
+  expect(test.posted).toEqual([]);
+
+  test.server.replies.push(completedSearch(createHeroRun({ id: 2 })));
+  standAt(50, 50, 43);
+  await waitFor(() =>
+    expect(test.posted).toMatchObject([
+      {
+        path: "/guilds/guild-1/hero-runs",
+        body: { detection: { mapIds: [42, 43] } },
+      },
+    ]),
+  );
+});
 
 it.each(["Szukam", "Dołącz", "Wznów"])(
   "lets a player sign up with %s without claiming any map",

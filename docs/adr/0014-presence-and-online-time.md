@@ -119,7 +119,7 @@ must not reveal more than the Organization's policy allows.
 - **`settleHeroRun`** (`packages/domain/src/hero-runs.ts`): a run without activity for 15 minutes reads as interrupted at its last activity, so an abandoned run needs no scheduled job.
 - **`HERO_RUN_LATE_FIND_MS`** (`packages/domain/src/hero-runs.ts`): a find is accepted for five minutes after the last map closed the lap as empty, because the hero can appear just behind the runner.
 - **`HERO_RUN_REPEAT_MS`** (`packages/domain/src/hero-runs.ts`): a lap started within ten minutes of another empty lap of that hero gives no ranking point, so repeating a lap does not pay.
-- **`getHeroRunState`** (`packages/domain/src/hero-runs.ts`): a newer respawn timer hides the previous run, because the run says nothing about the next spawn.
+- **`getHeroRunState`** (`packages/domain/src/hero-runs.ts`): a newer respawn timer hides the previous run, because the run says nothing about the next spawn. Compare the timer with the start of the run so delayed visits and finds cannot move the run into another cycle. For a deleted timer, `newerHeroTimers` checks creation and non-delete history because deleting a timer changes its update time without starting a new cycle.
 
 ## Consequences
 

@@ -1,15 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { HeroRunResponseDto } from "@lootlog/client/main";
-import {
-  getHeroSightingKey,
-  isSightedHeroTimer,
-} from "@lootlog/domain/hero-sightings";
+import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
+import { findHeroRunTimer } from "@lootlog/domain/hero-run-rows";
 import {
   getHeroRunState,
   isRecentHeroRunCompletion,
 } from "@lootlog/domain/hero-runs";
 import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
-import { useLoadedTimers } from "@/hooks/api/use-timers";
+import type { Timer } from "@/api/timers.api";
 import { isSignedOut } from "@/lib/auth-client";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
@@ -39,7 +37,7 @@ type Nearby = ReturnType<typeof usePassiveHeroSpots>;
 
 const searchMap = (
   runs: readonly HeroRunResponseDto[],
-  timers: ReturnType<typeof useLoadedTimers>,
+  timers: readonly Timer[],
   {
     guildId,
     world,
@@ -54,11 +52,7 @@ const searchMap = (
     now: number;
   },
 ) => {
-  const timer = timers?.find(
-    (item) =>
-      !item.deletedAt &&
-      isSightedHeroTimer(item, { guildId, world, hero: { key } }),
-  );
+  const timer = findHeroRunTimer(timers, { guildId, world, hero: { key } });
 
   const run = runs.find(
     (item) =>
@@ -83,11 +77,11 @@ const searchMap = (
 export function useAutomaticHeroSearch(
   { guildId, world, mapId, enabled, ready, spawns }: Nearby,
   runs: readonly HeroRunResponseDto[],
+  timers: readonly Timer[],
   active: boolean,
   loaded: boolean,
 ) {
   const heroes = useHeroRunsStore((state) => state.heroes);
-  const timers = useLoadedTimers(world ?? "");
   const { start } = useHeroRunActions();
   const first = useRef(new Map<string, Observation>());
   const remaining = useRef(new Map<string, readonly SpawnSpot[]>());

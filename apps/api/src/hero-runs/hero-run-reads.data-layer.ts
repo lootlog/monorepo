@@ -8,6 +8,7 @@ import {
   isNull,
   lt,
   lte,
+  notExists,
   or,
   sql,
 } from "drizzle-orm";
@@ -38,7 +39,7 @@ import type {
   HeroSightingsIdentity,
 } from "#src/hero-sightings/hero-sightings-data";
 import { selectAccessibleGuildRoles } from "#src/members/member-access-query";
-import { loadHeroRuns } from "./hero-run-query.js";
+import { loadHeroRuns, newerHeroTimers } from "./hero-run-query.js";
 
 type Database = typeof ApiDatabase.Service;
 
@@ -69,6 +70,7 @@ const readBoard = Effect.fnUntraced(function* (
     .where(
       and(
         inArray(heroRunTable.id, latest),
+        notExists(newerHeroTimers(database, heroRunTable)),
         or(
           isNull(heroRunTable.endedAt),
           gte(heroRunTable.endedAt, new Date(now - HERO_RUN_BOARD_MS)),
