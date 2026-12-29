@@ -19,7 +19,6 @@ import {
   normalizeEventScoringRules,
 } from "@lootlog/domain/scoring-normalization";
 
-import { getApiErrorMessage } from "@lootlog/client/transport";
 import { ScoringRulesEditor } from "./components/scoring/scoring-rules-editor";
 import { ScoringModeSelector } from "./components/scoring/scoring-mode-selector";
 import {
@@ -135,8 +134,8 @@ export const EventEditScoringForm = ({
         scoringRules: normalizedScoringRules,
       });
       toast.success(t("events.scoring.saveSuccess"));
-    } catch (error) {
-      toast.error(getApiErrorMessage(error) ?? t("events.scoring.saveError"));
+    } catch {
+      toast.error(t("events.scoring.saveError"));
     }
   };
 

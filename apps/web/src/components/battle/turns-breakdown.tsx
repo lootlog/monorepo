@@ -60,7 +60,7 @@ export const TurnsBreakdown: FC<TurnsBreakdownProps> = ({ warrior }) => {
       <h4 className="font-semibold mb-3 text-sm">
         {t("battleUi.breakdowns.turns.title", { name: warrior.name })}
       </h4>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @lg:grid-cols-2 gap-4">
         <div>
           <BattleBreakdownTable
             rows={turnsBreakdown}

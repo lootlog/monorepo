@@ -1,12 +1,11 @@
 import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
-  LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import type { KillHistoryMemberEntry } from "@lootlog/client/main";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import { KillMonsterCell } from "../kills/kill-monster-cell";
+import { KillHistoryRow } from "../kills/kill-history-row";
 import { MemberKillBreakdown } from "./member-kill-breakdown";
 import { MemberKillBreakdownToggle } from "./member-kill-breakdown-toggle";
 import { MemberKillPoints } from "./member-kill-points";
@@ -44,29 +43,8 @@ export const MemberKillTiles = ({
             data-list-tile
             className={cn(LIST_TILE_RULE_CLASS, isExpanded && "bg-primary/12")}
           >
-            <div
-              className={cn(
-                "relative flex h-16 items-center gap-3",
-                LIST_TILE_HOVER_CLASS,
-                LIST_TILE_INSET_CLASS,
-              )}
-            >
-              <span
-                title={t("events.kills.killNumber")}
-                className="w-6 shrink-0 text-xs font-semibold text-muted-foreground tabular-nums"
-              >
-                {kill.killNumber}
-              </span>
-              <div className="min-w-0 flex-1">
-                <KillMonsterCell
-                  eventId={eventId}
-                  guildId={guildId}
-                  kill={kill}
-                  alwaysShowsDate
-                  linksTile
-                />
-              </div>
-              <div className="relative z-10 flex shrink-0 flex-col items-end gap-0.5 text-sm">
+            <KillHistoryRow eventId={eventId} guildId={guildId} kill={kill}>
+              <div className="relative z-10 flex max-w-[32%] shrink-0 flex-col items-end gap-0.5 text-right text-sm">
                 <MemberKillPoints kill={kill} />
                 <span
                   title={`${t("events.kills.timeCoverage")} · ${t("events.kills.trackingDurationTime")}`}
@@ -82,7 +60,7 @@ export const MemberKillTiles = ({
                   onToggle={() => onExpandedToggle(kill.id)}
                 />
               </div>
-            </div>
+            </KillHistoryRow>
             {isExpanded && (
               <div className={cn("pb-3", LIST_TILE_INSET_CLASS)}>
                 <MemberKillBreakdown kill={kill} />

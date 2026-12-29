@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { getFetchLootByIdQueryKey } from "@lootlog/client/main";
+import { createLoot } from "@/lib/testing/loot";
+import { findCachedLoot } from "./loot-list-cache";
 import {
   listState,
   loot,
@@ -84,6 +87,87 @@ it("delivered duplicate, share and reconnect events reconcile once through the f
     });
     await vi.advanceTimersByTimeAsync(35_000);
   });
+  expect(listRequests).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the latest live recipient when earlier list and detail reads finish", async () => {
+  const item = createLoot();
+
+  const prior = {
+    ...item,
+    lootShare: {},
+    players: [
+      ...item.players,
+      { ...item.players[0], id: "player-2", name: "Second" },
+    ],
+  };
+
+  let finishReads!: () => void;
+
+  const earlier = new Promise<void>((resolve) => {
+    finishReads = resolve;
+  });
+
+  const page = () => Response.json({ items: [prior], nextCursor: null });
+
+  const listRequests = vi
+    .fn(async () => {
+      await earlier;
+
+      return page();
+    })
+    .mockResolvedValueOnce(page());
+
+  const { client, gateway } = await mount(listRequests, undefined, "");
+
+  const detailKey = getFetchLootByIdQueryKey({
+    guildId: "alias",
+    lootId: item.id,
+  });
+
+  const detail = client.fetchQuery({
+    queryKey: detailKey,
+    queryFn: async () => {
+      await earlier;
+
+      return prior;
+    },
+  });
+
+  await act(async () => {
+    gateway.deliver({
+      v: 1,
+      type: "loot.created",
+      data: { version: 2, guildId: "one", lootId: 2, npcs: [] },
+    });
+    await vi.advanceTimersByTimeAsync(35_000);
+  });
+  expect(listRequests).toHaveBeenCalledTimes(2);
+  const latest = { "player-2": ["item-1"] };
+  await act(async () => {
+    for (const lootShare of [item.lootShare, latest])
+      gateway.deliver({
+        v: 1,
+        type: "loot.share-updated",
+        data: {
+          version: 2,
+          guildId: "one",
+          lootId: item.id,
+          npcs: [],
+          lootShare,
+        },
+      });
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(findCachedLoot(client, "alias", item.id)?.lootShare).toEqual(latest);
+  await act(async () => {
+    finishReads();
+    await detail;
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  expect(client.isFetching()).toBe(0);
+  expect(findCachedLoot(client, "alias", item.id)?.lootShare).toEqual(latest);
+  expect(client.getQueryData(detailKey)).toMatchObject({ lootShare: latest });
   expect(listRequests).toHaveBeenCalledTimes(2);
 });
 

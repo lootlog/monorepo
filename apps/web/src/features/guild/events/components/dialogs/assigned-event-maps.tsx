@@ -88,6 +88,7 @@ export function AssignedEventMaps({
       ) : (
         <EmptyState
           compact
+          scene="map"
           icon={MapPin}
           title={t("events.maps.noMapsAssigned")}
         />

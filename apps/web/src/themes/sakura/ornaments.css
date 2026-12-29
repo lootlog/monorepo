@@ -1,0 +1,68 @@
+@import "./results.css";
+@import "./live-results.css";
+@import "./legend-landscapes.css";
+
+:root[data-theme="sakura"] {
+  :is([data-rank="1"], [data-rank="2"], [data-rank="3"]) {
+    isolation: isolate;
+    position: relative;
+    background: transparent;
+    color: #fff1cf;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -0.225rem;
+      background: url("./medal.svg") center/contain no-repeat;
+      z-index: -1;
+    }
+  }
+  [data-rank="2"]::before {
+    filter: grayscale(0.85) hue-rotate(210deg);
+  }
+  [data-rank="3"]::before {
+    filter: sepia(0.48) brightness(0.83);
+  }
+}
+
+:root[data-theme="sakura"] {
+  [data-slot="empty-icon"][data-variant="icon"] {
+    border-radius: 45% 45% 50% 50%;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--sakura-lantern) 48%, transparent),
+      0 0 0 3px var(--background),
+      0 0 0 4px var(--sidebar-accent);
+  }
+  [data-legendary] {
+    --legend-mark: url("./control-blossom.svg");
+  }
+  .loot-legendary {
+    &:not([data-legends-only]) {
+      --legend-horizon: #fb71971e;
+    }
+
+    .ember-spark:nth-child(odd) {
+      border-radius: 90% 15% 80% 10%;
+      background: linear-gradient(130deg, #fff2cc, #ffa1b8 55%, #de5882);
+      box-shadow: 0 0 5px #ff8bad70;
+      scale: 1.65 2.45;
+      rotate: -42deg;
+      animation-direction: reverse;
+    }
+
+    .ember-spark:nth-child(4n + 1) {
+      rotate: 36deg;
+    }
+  }
+}
+:root[data-theme="sakura"]:is([data-animated="false"], [data-decoration-paused])
+  .loot-legendary
+  .ember-spark,
+:root[data-theme="sakura"]
+  .loot-legendary[data-decoration-offscreen]
+  .ember-spark {
+  animation-play-state: paused;
+}
+
+:root[data-theme="sakura"] [data-slot="loot-filter-heading"] > svg {
+  color: var(--primary);
+}

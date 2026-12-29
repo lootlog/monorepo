@@ -109,10 +109,19 @@ export function ReservationFormFields({
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={commentId}>
-          {t("reservations.schedule.dialog.comment")}
-        </Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={commentId}>
+            {t("reservations.schedule.dialog.comment")}
+          </Label>
+          <span
+            id={`${commentId}-count`}
+            className="text-xs text-muted-foreground tabular-nums"
+          >
+            {comment.length}/128
+          </span>
+        </div>
         <Textarea
+          aria-describedby={`${commentId}-count`}
           id={commentId}
           value={comment}
           onChange={(event) => setComment(event.target.value)}
@@ -121,9 +130,6 @@ export function ReservationFormFields({
           placeholder={t("reservations.schedule.dialog.commentPlaceholder")}
           className="resize-none"
         />
-        <p className="text-right text-xs text-muted-foreground">
-          {comment.length}/128
-        </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor={reminderId}>

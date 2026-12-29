@@ -22,7 +22,10 @@ import {
   sum,
 } from "drizzle-orm";
 import { Effect, Schema } from "effect";
-import type { ApiDatabase } from "#src/database/drizzle/database";
+import {
+  planPerExecution,
+  type ApiDatabase,
+} from "#src/database/drizzle/database";
 import { containsPattern } from "#src/shared/sql-like";
 import { makeLootRowReads } from "#src/loots/query/loot-query-rows";
 import {
@@ -189,7 +192,10 @@ export const makeLootQueryPersistence = (
                 )
                 .orderBy(desc(organizationLootRecordTable.lootId))
                 .limit(options.limit)
-                .pipe(Effect.map((rows) => rows.map(({ id }) => id))),
+                .pipe(
+                  planPerExecution,
+                  Effect.map((rows) => rows.map(({ id }) => id)),
+                ),
             ),
       ),
     );
@@ -278,6 +284,7 @@ export const makeLootQueryPersistence = (
             .innerJoinLateral(matches, sql`true`)
             .groupBy(matches.heroId)
             .pipe(
+              planPerExecution,
               Effect.map((rows) => ({
                 lootCount: rows[0]?.lootCount ?? 0,
                 rarityTotals: {

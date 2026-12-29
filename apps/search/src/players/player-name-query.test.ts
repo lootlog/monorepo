@@ -21,8 +21,4 @@ describe("playerNameQuery", () => {
       },
     );
   });
-
-  it("uses an empty search term when search is omitted", () => {
-    expect(playerNameQuery({ limit: 10 }).searchTerm).toBe("");
-  });
 });

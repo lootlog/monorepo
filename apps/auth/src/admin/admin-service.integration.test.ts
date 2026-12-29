@@ -1,5 +1,6 @@
 import { testRpcUpstream } from "@lootlog/rpc/testing";
 import { PgClient } from "@effect/sql-pg";
+import type { PlatformRole } from "@lootlog/schema/platform-roles";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import {
   PostgreSqlContainer,
@@ -309,16 +310,14 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
 
     expect(user.roles).toEqual(["admin", "wiki-moderator"]);
 
-    const ids = async (
-      role: "admin" | "wiki-moderator" | "global-chat-admin",
-    ) =>
+    const ids = async (role: PlatformRole) =>
       (await admin((service) => service.listUsers({ role }))).users.map(
         ({ id }) => id,
       );
 
     expect(await ids("wiki-moderator")).toEqual([moderator.id]);
     expect(await ids("admin")).toEqual([moderator.id]);
-    expect(await ids("global-chat-admin")).toEqual([]);
+    expect(await ids("tester")).toEqual([]);
 
     await admin((service) => service.setRoles(ACTOR, moderator.id, []));
     expect(await ids("admin")).toEqual([]);
@@ -348,15 +347,17 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
   });
 
   it("lists a role's holders, admins among them", async () => {
-    const chatAdmin = await createUser("Chat admin", "global-chat-admin");
+    const tester = await createUser("Tester", "global-chat-admin,tester");
+    const { user } = await admin((service) => service.getUser(tester.id));
+    expect(user.roles).toEqual(["tester"]);
     const superAdmin = await createUser("Super admin", "wiki-moderator,admin");
     await createUser("Wiki only", "wiki-moderator");
 
     const { userIds } = await admin((service) =>
-      service.listRoleHolders("global-chat-admin"),
+      service.listRoleHolders("tester"),
     );
 
-    expect(userIds).toContain(chatAdmin.id);
+    expect(userIds).toContain(tester.id);
     expect(userIds).toContain(superAdmin.id);
     expect(userIds).toHaveLength(2);
   });

@@ -41,7 +41,7 @@ export const EventHeroSkeleton = () => {
           sidebar={
             <>
               <StatsLeaderboardSection
-                title={t("events.ranking.title")}
+                title={t("events.tabs.ranking")}
                 loadingRows={5}
                 isLoading
               >

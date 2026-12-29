@@ -1,4 +1,9 @@
-import { cn } from "cn";
+import {
+  sortStatisticsRows,
+  statisticsTableSorting,
+} from "@/components/common/statistics-sort";
+import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
+import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
 import { upperFirst } from "es-toolkit";
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 import type { UserLootStatsResponseDtoLegendsItem } from "@lootlog/client/main";
@@ -17,21 +22,14 @@ import {
   STATS_TABLE_POSITION_COLUMN_ID,
   StatsTable,
 } from "@/components/common/stats-table";
-import {
-  LIST_TILE_INSET_CLASS,
-  LIST_TILE_RULE_CLASS,
-} from "@lootlog/ui/lib/list-tile";
 import { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { StatisticsSortableHeader } from "./statistics-sortable-header";
 import { StatisticsLegendCharacters } from "./statistics-legend-characters";
 import { StatisticsLegendItem } from "./statistics-legend-item";
-import {
-  sortStatisticsRows,
-  statisticsTableSorting,
-  type StatisticsSortColumn,
-  type StatisticsSortValue,
+import type {
+  StatisticsSortColumn,
+  StatisticsSortValue,
 } from "./statistics-sort";
-import { formatNumber } from "@lootlog/domain/locale";
 
 type Legend = UserLootStatsResponseDtoLegendsItem;
 
@@ -76,24 +74,26 @@ export function StatisticsLegendsTable({
     sort.asc,
   );
 
+  const legendBackdrop = (legend: Legend) => (
+    <LootSurface
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10"
+      legendaryId={legend.itemId}
+      decoration="compact"
+    />
+  );
+
   const itemCell = (legend: Legend) => (
     <span className="flex min-w-0 items-center gap-3">
       <StatisticsLegendItem legend={legend} />
-      <span className="truncate font-medium">{legend.name}</span>
+      <span className="wrap-anywhere whitespace-normal font-medium">
+        {legend.name}
+      </span>
     </span>
   );
 
   const npcCell = (legend: Legend, subtitle: string) => (
-    <StatsNpcCell
-      npc={{
-        id: legend.npc.id,
-        name: legend.npc.name,
-        lvl: legend.npc.lvl ?? 0,
-        icon: legend.npc.icon,
-      }}
-      name={legend.npc.name}
-      subtitle={subtitle}
-    />
+    <StatsNpcCell npc={legend.npc} name={legend.npc.name} subtitle={subtitle} />
   );
 
   const columns: ColumnDef<typeof coreTableFeatures, Legend>[] = [
@@ -101,7 +101,12 @@ export function StatisticsLegendsTable({
       id: STATS_TABLE_POSITION_COLUMN_ID,
       enableSorting: false,
       header: () => t("kills.memberRanking.position"),
-      cell: ({ row }) => <RankBadge rank={row.index + 1} />,
+      cell: ({ row }) => (
+        <>
+          {legendBackdrop(row.original)}
+          <RankBadge rank={row.index + 1} />
+        </>
+      ),
     },
     {
       id: "item",
@@ -126,7 +131,7 @@ export function StatisticsLegendsTable({
               original.caughtBy.length ? (
                 <StatisticsLegendCharacters
                   characters={original.caughtBy}
-                  className="max-w-64"
+                  className="max-w-56 text-sm"
                 />
               ) : (
                 "—"
@@ -187,6 +192,7 @@ export function StatisticsLegendsTable({
         {onClearSearch ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("statistics.noMatchingLegends")}
             description={t("statistics.noMatchingLegendsDescription")}
@@ -195,6 +201,7 @@ export function StatisticsLegendsTable({
         ) : (
           <EmptyState
             fill
+            scene="loot"
             icon={Crown}
             title={t("loots.stats.topItems.noData")}
           />
@@ -205,53 +212,47 @@ export function StatisticsLegendsTable({
   return (
     <ResultsSurface>
       {usesTable ? (
-        <StatsTable table={table} className="border-b" />
+        <StatsTable
+          table={table}
+          rowHeaderColumnId="item"
+          className="border-b [&_tbody_tr]:relative [&_tbody_tr]:isolate"
+        />
       ) : (
         <ul>
           {sorted.map((legend, index) => (
-            <li
+            <StatsLeaderboardRow
               key={legendKey(legend)}
-              data-list-tile
-              className={cn(
-                "flex min-w-0 items-center gap-3 py-3",
-                LIST_TILE_RULE_CLASS,
-                LIST_TILE_INSET_CLASS,
-              )}
-            >
-              <RankBadge rank={index + 1} />
-              <StatisticsLegendItem legend={legend} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">
-                  {legend.name}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {[
-                    legend.npc.name,
-                    upperFirst(legend.world),
-                    t("statistics.legendsTable.killsDetail", {
-                      count: legend.npcKills,
-                    }),
-                  ].join(" · ")}
-                </span>
-                {showCharacters && legend.caughtBy.length > 0 && (
-                  <StatisticsLegendCharacters
-                    characters={legend.caughtBy}
-                    label={(characters) =>
-                      t("statistics.legend.caughtBy", { characters })
-                    }
-                    className="text-xs text-muted-foreground"
-                  />
-                )}
-              </span>
-              <span className="flex shrink-0 flex-col items-end">
-                <span className="text-sm font-semibold tabular-nums">
-                  {formatNumber(legend.count)}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {t("statistics.legend.caught", { count: legend.caught })}
-                </span>
-              </span>
-            </li>
+              fullList
+              rank={index + 1}
+              media={<StatisticsLegendItem legend={legend} />}
+              title={legend.name}
+              subtitle={
+                <>
+                  <span className="block">
+                    {legend.npc.name} · {upperFirst(legend.world)}
+                  </span>
+                  {showCharacters && legend.caughtBy.length > 0 && (
+                    <StatisticsLegendCharacters
+                      characters={legend.caughtBy}
+                      label={(characters) =>
+                        t("statistics.legend.caughtBy", { characters })
+                      }
+                    />
+                  )}
+                </>
+              }
+              value={legend.count}
+              valueDetail={
+                <>
+                  <span className="block">
+                    {t("statistics.legend.caught", { count: legend.caught })}
+                  </span>
+                  {t("statistics.legendsTable.killsDetail", {
+                    count: legend.npcKills,
+                  })}
+                </>
+              }
+            />
           ))}
         </ul>
       )}

@@ -1,3 +1,4 @@
+import "./battle-replay.css";
 import { DETAIL_BAR_BUTTON } from "@/components/common/detail-bar-buttons";
 import type { Battle, RawBattle } from "@/lib/api/battlelog-types";
 import { Button } from "@lootlog/ui/components/button";
@@ -38,8 +39,8 @@ export function BattleReplayDialog({
           </Button>
         }
       />
-      <DialogContent className="flex h-[90dvh] max-h-[920px] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(100vw-2rem)] xl:max-w-[1360px] max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none">
-        <DialogHeader className="shrink-0 flex-row items-center justify-between gap-2 border-b px-4 py-3 pr-12">
+      <DialogContent className="battle-replay-dialog flex flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="shrink-0 flex-row items-center justify-between gap-2 border-b min-h-14 px-4 py-3 pr-12">
           <DialogTitle className="px-0 pt-0 text-base">
             {t("battlePanel.single.replay.dialogTitle")}
           </DialogTitle>

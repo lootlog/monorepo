@@ -31,7 +31,6 @@ export const WINDOW_DEFAULTS = {
   settings: { open: false, size: { width: 820, height: 560 } },
   timers: { open: true, size: DEFAULT_SIZE },
   chat: { open: true, size: DEFAULT_SIZE },
-  "global-chat": { open: false, size: DEFAULT_SIZE },
   command: { open: false, size: DEFAULT_SIZE },
   "online-players": { open: false, size: DEFAULT_SIZE },
   "npc-detector": { open: false, size: { width: 300, height: 300 } },

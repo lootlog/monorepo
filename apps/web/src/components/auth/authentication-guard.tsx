@@ -1,3 +1,4 @@
+import { ThemeLoadingArt } from "@/themes/adapters";
 import { useAuthScopes } from "@/hooks/api/use-auth-scopes";
 import { useDiscordSignIn } from "@lootlog/client/auth-session";
 import { authClient } from "@/lib/auth-client";
@@ -46,10 +47,14 @@ export const AuthenticationGuard = ({ children }: Props) => {
   if (isPending && !authFailure) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <LoaderCircle
-          aria-label={t("auth.loading")}
-          className="size-8 animate-spin text-muted-foreground"
-        />
+        <span role="status" aria-label={t("auth.loading")}>
+          <ThemeLoadingArt>
+            <LoaderCircle
+              aria-hidden="true"
+              className="size-8 animate-spin text-muted-foreground"
+            />
+          </ThemeLoadingArt>
+        </span>
       </div>
     );
   }

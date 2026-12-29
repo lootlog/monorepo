@@ -58,14 +58,7 @@ export function GuardSection({
 
   return (
     <DisclosureSection
-      title={
-        <>
-          {hero.npcName}
-          <span className="ml-2 text-xs font-normal text-muted-foreground">
-            {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)}
-          </span>
-        </>
-      }
+      title={<>{hero.npcName}</>}
       count={
         hero.maps.length +
         hero.locations.reduce((sum, location) => sum + location.maps.length, 0)
@@ -75,32 +68,37 @@ export function GuardSection({
     >
       <div
         className={cn(
-          "flex min-h-10 flex-wrap items-center justify-between gap-2 border-b border-sidebar-border py-2 text-sm",
+          "grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-sidebar-border py-2 text-sm",
           LIST_TILE_INSET_CLASS,
         )}
       >
-        {timer && <HeroTimerDisplay timer={timer} t={t} />}
-        {status === "OPEN" ? (
-          <span className="text-signal-ready">
-            {t("events.guard.openWindow")}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {timer && <HeroTimerDisplay timer={timer} t={t} />}
+          {status === "OPEN" ? (
+            <span className="text-signal-ready">
+              {t("events.guard.openWindow")}
+            </span>
+          ) : (
+            <span
+              className={
+                status === "OVERDUE"
+                  ? "text-signal-alert"
+                  : "text-muted-foreground"
+              }
+            >
+              {t(
+                status === "OVERDUE"
+                  ? "events.guard.overdue"
+                  : status === "WAITING"
+                    ? "events.guard.waiting"
+                    : "events.guard.missing",
+              )}
+            </span>
+          )}
+          <span className="text-xs text-muted-foreground">
+            {t(`events.guard.${hero.guardMode ?? "ASSIGNED"}`)}
           </span>
-        ) : (
-          <span
-            className={
-              status === "OVERDUE"
-                ? "text-signal-alert"
-                : "text-muted-foreground"
-            }
-          >
-            {t(
-              status === "OVERDUE"
-                ? "events.guard.overdue"
-                : status === "WAITING"
-                  ? "events.guard.waiting"
-                  : "events.guard.missing",
-            )}
-          </span>
-        )}
+        </div>
         <ChevronLink
           render=<Link
             to="/$guildId/events/$eventId/heroes/$heroId"

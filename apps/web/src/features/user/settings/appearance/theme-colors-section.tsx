@@ -130,7 +130,7 @@ export const ThemeColorsSection = () => {
               : () => update(omit(definition, ["wallpaperVisibility"]))
           }
         >
-          <span className="flex w-44 items-center gap-3">
+          <span className="flex w-40 items-center gap-3">
             <Slider
               aria-labelledby={transparencyLabelId}
               disabled={!hasWallpaper}

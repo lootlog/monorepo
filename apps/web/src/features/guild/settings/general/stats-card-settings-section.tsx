@@ -119,7 +119,6 @@ export const StatsCardSettingsSection = ({
     <BandSection
       id="settings-stats-card"
       title={t("settings.general.statsCard.title")}
-      description={t("settings.general.statsCard.description")}
     >
       <FormField
         control={form.control}
@@ -144,63 +143,60 @@ export const StatsCardSettingsSection = ({
         )}
       />
 
-      <div className="flex flex-col gap-3">
-        <div className="w-full max-w-xl overflow-hidden rounded-lg border border-border">
-          {savedEnabled && !imageError ? (
+      {needsSaveBeforePreview && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t("settings.general.statsCard.saveToEnablePreview")}
+        </p>
+      )}
+      {savedEnabled && (
+        <div className="flex flex-col gap-3">
+          {imageError ? (
+            <p
+              role="status"
+              className="flex items-center gap-2 text-sm text-signal-timer"
+            >
+              <ImageOff aria-hidden className="size-4 shrink-0" />
+              {t("settings.general.statsCard.previewError")}
+            </p>
+          ) : (
             <img
               src={previewUrl}
               alt={t("settings.general.statsCard.previewAlt")}
-              className="aspect-[1200/630] w-full object-cover"
+              className="aspect-[1200/630] w-full max-w-xl rounded-lg border object-cover"
               onError={() => setImageError(true)}
             />
-          ) : (
-            <div className="flex aspect-[1200/630] w-full flex-col items-center justify-center gap-2 p-6 text-center">
-              <ImageOff className="size-7 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                {needsSaveBeforePreview
-                  ? t("settings.general.statsCard.saveToEnablePreview")
-                  : t("settings.general.statsCard.disabledPreview")}
-              </p>
-              <p className="max-w-sm text-xs text-muted-foreground">
-                {imageError
-                  ? t("settings.general.statsCard.previewError")
-                  : t("settings.general.statsCard.disabledPreviewDescription")}
-              </p>
-            </div>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!savedEnabled}
-            loading={isCopying}
-            icon=<Copy className="size-4" />
-            onClick={handleCopyLink}
-          >
-            {t("settings.general.statsCard.copyLink")}
-          </Button>
-          <CooldownAnnouncement countdown={refreshCooldown} />
-          {refreshCooldown.isExpired ? (
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
-              disabled={!savedEnabled || refreshStatsCard.isPending}
-              loading={refreshStatsCard.isPending}
-              icon=<RefreshCw className="size-4" />
-              onClick={handleRefresh}
+              loading={isCopying}
+              icon=<Copy className="size-4" />
+              onClick={handleCopyLink}
             >
-              {t("settings.general.statsCard.refresh")}
+              {t("settings.general.statsCard.copyLink")}
             </Button>
-          ) : (
-            <RefreshCooldown time={refreshCooldown.label} />
-          )}
-          <p className="text-xs text-muted-foreground">
-            {t("settings.general.statsCard.refreshHint")}
-          </p>
+            <CooldownAnnouncement countdown={refreshCooldown} />
+            {refreshCooldown.isExpired ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={refreshStatsCard.isPending}
+                loading={refreshStatsCard.isPending}
+                icon=<RefreshCw className="size-4" />
+                onClick={handleRefresh}
+              >
+                {t("settings.general.statsCard.refresh")}
+              </Button>
+            ) : (
+              <RefreshCooldown time={refreshCooldown.label} />
+            )}
+            <p className="text-xs text-muted-foreground">
+              {t("settings.general.statsCard.refreshHint")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
     </BandSection>
   );
 };

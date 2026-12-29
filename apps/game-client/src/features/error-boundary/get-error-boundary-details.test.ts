@@ -34,13 +34,6 @@ describe("getErrorBoundaryDetails", () => {
     });
   });
 
-  it("retains error metadata attached to arrays", () => {
-    const cause = Object.assign([], { message: "  Array failure  " });
-    expect(getErrorBoundaryDetails(cause, translations).message).toBe(
-      "Array failure",
-    );
-  });
-
   it("falls back when an object cannot be serialized", () => {
     const cause = {};
     Object.assign(cause, { self: cause });

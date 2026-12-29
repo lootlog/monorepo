@@ -45,7 +45,7 @@ export const EventRankingPreview = ({
   return (
     <BandSection
       id="event-ranking-preview"
-      title={t("events.ranking.title")}
+      title={t("events.tabs.ranking")}
       tiled
       trailing={
         <div className="flex items-center gap-3">
@@ -93,6 +93,7 @@ export const EventRankingPreview = ({
         {filteredRankings.length === 0 ? (
           <EmptyState
             compact
+            scene="ranking"
             icon={Trophy}
             title={t("events.ranking.noRanking")}
           />

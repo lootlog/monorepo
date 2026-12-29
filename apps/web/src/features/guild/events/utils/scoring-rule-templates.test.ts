@@ -2,7 +2,11 @@ import { expect, it } from "vitest";
 import { SCORING_RULE_TEMPLATES } from "./scoring-rule-templates";
 
 it("creates every template rule with a unique generated id", () => {
-  const ruleIds = SCORING_RULE_TEMPLATES.map((t) => t.createRule().id);
+  const ruleIds = SCORING_RULE_TEMPLATES.flatMap((template) => [
+    template.createRule().id,
+    template.createRule().id,
+  ]);
+
   expect(new Set(ruleIds).size).toBe(ruleIds.length);
 });
 

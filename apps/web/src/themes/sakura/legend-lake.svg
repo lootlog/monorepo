@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="halo"><stop stop-color="#ffbe67"/><stop offset="1" stop-color="#f75827" stop-opacity="0"/></radialGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#f47e45"/><stop offset="1" stop-color="#773248" stop-opacity="0"/></linearGradient>
+  </defs>
+  <circle cx="163" cy="67" r="67" fill="url(#halo)"/>
+  <circle cx="163" cy="65" r="26" fill="#ffcd84"/>
+  <path fill="#fcb676" d="m93 61 48-3 15 3zm71-12 30-1 16-5 25 6z"/>
+  <path fill="#a14a43" d="M12 86 87 76 101 68 108 70 123 61 156 78 194 74 226 53 239 56 280 29V88Z"/>
+  <path fill="#592e41" d="m97 88 51-10 15 4 41-15 12 3 19-9 13 3 32-16v40Z"/>
+  <path fill="url(#water)" d="M0 85H280V126H0Z"/>
+  <path fill="#ffce80" d="M116 85h78l-55 2zm19 4h52l-23 2zm16 4h38l-28 2zm-15 4h37l-9 2zm13 5h31l-24 2zm4 6h12l-7 2z"/>
+  <path fill="#28192d" d="M232 113l48-21v34H127Z"/>
+  <path d="M114 38q6-2 10 3 1-6 7-7m-39 17q4-1 6 2 2-4 6-4" fill="none" stroke="#ffb874" stroke-width="1.5"/>
+</svg>

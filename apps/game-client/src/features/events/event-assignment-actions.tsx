@@ -1,7 +1,6 @@
 import {
   acceptEventRelief,
   cancelEventRelief,
-  requestEventRelief,
   selfAssignEventMember,
   selfUnassignEventMember,
   type EventMapResponseDto,
@@ -82,7 +81,7 @@ export function EventAssignmentActions({
           );
         })}
       {canJoin && (
-        <div className="ll:flex ll:flex-wrap ll:gap-1">
+        <div className="ll:flex ll:flex-wrap ll:items-center ll:gap-1">
           {mine?.reconfirmBy && deadline && (
             <Button
               size="xs"
@@ -92,23 +91,29 @@ export function EventAssignmentActions({
               {t("renew", { at: deadline })}
             </Button>
           )}
-          {mine && (
+          {relief && (
+            <EventMemberPicker
+              map={map}
+              targetRef={targetRef}
+              relief
+              submit={submit}
+              pending={pending}
+            />
+          )}
+          {own && (
             <Button
-              variant="outline"
               size="xs"
+              variant="outline"
               disabled={pending}
               onClick={() =>
-                submit(() =>
-                  own
-                    ? cancelEventRelief(params, { requestId: own.id })
-                    : requestEventRelief(params, {}),
-                )
+                submit(() => cancelEventRelief(params, { requestId: own.id }))
               }
             >
-              {t(own ? "cancelRequest" : "help")}
+              {t("cancelRequest")}
             </Button>
           )}
           <Button
+            className="ll:text-[11px]"
             variant={mine ? "quiet-destructive" : "outline"}
             size="xs"
             disabled={pending || (!mine && signupBlocked)}
@@ -124,12 +129,11 @@ export function EventAssignmentActions({
           </Button>
         </div>
       )}
-      {(manage || relief) && (
+      {manage && (
         <EventMemberPicker
           map={map}
           targetRef={targetRef}
-          manage={manage}
-          relief={relief}
+          relief={false}
           submit={submit}
           pending={pending}
         />

@@ -1,6 +1,47 @@
 import { Schema } from "effect";
 import { GameVersionSchema } from "./game-version.js";
 
+export const PERSONAL_AURA_CATALOG_V2 = [
+  "kyubi",
+  "bladecourt",
+  "leviathan",
+] as const;
+
+export const PERSONAL_CHARACTER_AURA_IDS = [
+  "skyborne",
+  "joker",
+  "nightowl",
+  "sunder",
+  "fortyfour",
+  "thirteenth",
+  "ninepins",
+  "threefaces",
+  "twineyes",
+  "tulipwind",
+  ...PERSONAL_AURA_CATALOG_V2,
+] as const;
+
+const ADMIN_CHARACTER_AURA_IDS = [
+  "sovereign",
+  "seraph",
+  "eclipse",
+  "thunderlord",
+  "phoenix",
+  "emperor",
+  "quake",
+  "starlight",
+  "seal",
+  "cosmos",
+  "timelord",
+  "winterlord",
+  "architect",
+  "absolute",
+  "ascendant",
+  "ascendant2",
+  "ascendant3",
+  "ascendant4",
+] as const;
+
 export const CHARACTER_AURA_IDS = [
   "divine",
   "hellfire",
@@ -28,60 +69,13 @@ export const CHARACTER_AURA_IDS = [
   "koi",
   "shadowcat",
   "nightbloom",
-  "sovereign",
-  "seraph",
-  "eclipse",
-  "thunderlord",
-  "phoenix",
-  "emperor",
-  "quake",
-  "starlight",
-  "seal",
-  "cosmos",
-  "timelord",
-  "winterlord",
-  "architect",
-  "absolute",
-  "ascendant",
-  "ascendant2",
-  "ascendant3",
-  "ascendant4",
-  "skyborne",
-  "joker",
-  "nightowl",
-  "sunder",
-  "fortyfour",
-  "thirteenth",
-  "ninepins",
-  "threefaces",
-  "twineyes",
-  "tulipwind",
+  ...ADMIN_CHARACTER_AURA_IDS,
+  ...PERSONAL_CHARACTER_AURA_IDS,
 ] as const;
 
 export const CharacterAuraIdSchema = Schema.Literals(CHARACTER_AURA_IDS);
 
 export type CharacterAuraId = typeof CharacterAuraIdSchema.Type;
-
-const ADMIN_CHARACTER_AURA_IDS = [
-  "sovereign",
-  "seraph",
-  "eclipse",
-  "thunderlord",
-  "phoenix",
-  "emperor",
-  "quake",
-  "starlight",
-  "seal",
-  "cosmos",
-  "timelord",
-  "winterlord",
-  "architect",
-  "absolute",
-  "ascendant",
-  "ascendant2",
-  "ascendant3",
-  "ascendant4",
-] as const satisfies ReadonlyArray<CharacterAuraId>;
 
 const adminCharacterAuraIds: ReadonlySet<string> = new Set(
   ADMIN_CHARACTER_AURA_IDS,
@@ -89,19 +83,6 @@ const adminCharacterAuraIds: ReadonlySet<string> = new Set(
 
 export const isAdminCharacterAuraId = (id: CharacterAuraId): boolean =>
   adminCharacterAuraIds.has(id);
-
-export const PERSONAL_CHARACTER_AURA_IDS = [
-  "skyborne",
-  "joker",
-  "nightowl",
-  "sunder",
-  "fortyfour",
-  "thirteenth",
-  "ninepins",
-  "threefaces",
-  "twineyes",
-  "tulipwind",
-] as const satisfies ReadonlyArray<CharacterAuraId>;
 
 export const PersonalCharacterAuraIdSchema = Schema.Literals(
   PERSONAL_CHARACTER_AURA_IDS,

@@ -14,12 +14,12 @@ import { BattlePanelPaginationFooter } from "@/features/user/battle-panel/compon
 import { BattlePanelPvpBattleCard } from "@/features/user/battle-panel/components/battle-panel-pvp-battle-card";
 import { BattlePanelPvpBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-pvp-battle-card-skeleton";
 import { ResultsSurface } from "@/components/common/results-surface";
-import { getRouteErrorMessage } from "@/lib/router/route-errors";
 import { Table } from "@lootlog/ui/components/table";
-import { AlertCircle, SearchX } from "lucide-react";
+import { AlertCircle, SearchX, Swords } from "lucide-react";
 import { usePlayerVsPlayerPage } from "./use-player-vs-player-page";
 import { StatisticsFilterToolbar } from "./components/statistics-filter-toolbar";
 import { StatisticsStackedFilters } from "./components/statistics-stacked-filters";
+import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { RetryButton } from "@/components/common/retry-button";
 import { TableRowLinkCell } from "@/components/common/table-row-link-cell";
 
@@ -41,7 +41,6 @@ export function PlayerVsPlayerFullPage() {
     visibleCount,
     isLoading,
     isError,
-    error,
     isFetching,
     refetch,
     getBattleLink,
@@ -98,10 +97,7 @@ export function PlayerVsPlayerFullPage() {
             fill
             icon={AlertCircle}
             title={t("battlePanel.statistics.empty.errorTitle")}
-            description={
-              getRouteErrorMessage(error) ??
-              t("common.routeErrors.status.500.description")
-            }
+            description={t("common.routeErrors.status.failed.description")}
             action={
               <RetryButton onRetry={() => refetch()} isRetrying={isFetching} />
             }
@@ -111,15 +107,21 @@ export function PlayerVsPlayerFullPage() {
     }
 
     if (!data || data.battles.length === 0) {
+      const isFiltered = activeFilterChips.length > 0;
+
       return (
         <div className="p-3">
           <EmptyState
             fill
-            icon={SearchX}
+            scene={isFiltered ? "search" : "battle"}
+            icon={isFiltered ? SearchX : Swords}
             title={t("battlePanel.statistics.playerVsPlayer.emptyTitle")}
             description={t(
               "battlePanel.statistics.playerVsPlayer.emptyDescription",
             )}
+            action={
+              isFiltered && <ClearFiltersButton onClear={handleClearFilters} />
+            }
           />
         </div>
       );

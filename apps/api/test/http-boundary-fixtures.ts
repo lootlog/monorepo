@@ -14,7 +14,13 @@ import { TEST_RPC_TOKEN, testRpcUpstream } from "@lootlog/rpc/testing";
 import { DISCORD_AUTH_SCOPES } from "@lootlog/schema/discord";
 import { Capability } from "@lootlog/schema/permissions";
 import { BunRedis, BunHttpServer } from "@effect/platform-bun";
-import { Effect, Layer, ManagedRuntime, type Redacted } from "effect";
+import {
+  ConfigProvider,
+  Effect,
+  Layer,
+  ManagedRuntime,
+  type Redacted,
+} from "effect";
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
 import { Redis } from "effect/persistence";
 import { fingerprintAccessToken } from "#src/auth/auth.service";
@@ -45,6 +51,8 @@ export const caller = {
   discordId: "discord-1",
 } as const;
 
+export const platformAdminId = "platform-admin";
+
 export const authorizedGuildId = "guild-authorized";
 
 export const forbiddenGuildId = "guild-forbidden";
@@ -67,7 +75,9 @@ type IdpTokenAnswer = Effect.Effect<
   RpcUnauthorizedError | RpcUnavailableError
 >;
 
-export const makeHttpBoundaryFixture = () => {
+export const makeHttpBoundaryFixture = (live?: {
+  rabbit: RabbitMessagingService;
+}) => {
   const publishedMessages: Parameters<RabbitMessagingService["publish"]>[0][] =
     [];
 
@@ -81,6 +91,7 @@ export const makeHttpBoundaryFixture = () => {
     nack: () => Effect.void,
   };
 
+  const tokenRequests: { userId: string; discordId: string }[] = [];
   let authServiceAnswer: (() => IdpTokenAnswer) | null = null;
 
   const authRpcBoundary = HttpRouter.toWebHandler(
@@ -88,11 +99,17 @@ export const makeHttpBoundaryFixture = () => {
       serviceRpcRoutes({
         group: AuthRpcGroup,
         handlers: AuthRpcGroup.toLayer({
-          getIdpToken: () =>
-            authServiceAnswer
+          getIdpToken: (identity) => {
+            tokenRequests.push(identity);
+
+            return authServiceAnswer
               ? authServiceAnswer()
-              : Effect.fail(new RpcUnavailableError()),
-          listPlatformRoleHolders: () => Effect.succeed({ userIds: [] }),
+              : Effect.fail(new RpcUnavailableError());
+          },
+          listPlatformRoleHolders: ({ role }) =>
+            Effect.succeed({
+              userIds: role === "admin" ? [platformAdminId] : [],
+            }),
           getApiKeyStatuses: () => Effect.succeed({ keys: [] }),
         }),
         callerTokens: { api: TEST_RPC_TOKEN },
@@ -114,13 +131,39 @@ export const makeHttpBoundaryFixture = () => {
     { preconnect: globalThis.fetch.preconnect },
   );
 
+  const authServer =
+    live &&
+    Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch: (request) => authRpcBoundary.handler(request),
+    });
+
+  const configuration = authServer
+    ? ApiRuntimeConfig.layer.pipe(
+        Layer.provide(
+          ConfigProvider.layer(
+            ConfigProvider.fromEnvRecord({
+              ...process.env,
+              AUTH_RPC_URL: authServer.url.origin,
+            }),
+          ),
+        ),
+      )
+    : ApiRuntimeConfig.layer;
+
   const RuntimeBoundaries = Layer.mergeAll(
-    ApiRuntimeConfig.layer,
-    ApiRedis.layer.pipe(Layer.provide(ApiRuntimeConfig.layer)),
-    Layer.succeed(RabbitMessaging, RabbitMessaging.of(rabbitBoundary)),
-    FetchHttpClient.layer.pipe(
-      Layer.provide(Layer.succeed(FetchHttpClient.Fetch, fetchBoundary)),
+    configuration,
+    ApiRedis.layer.pipe(Layer.provide(configuration)),
+    Layer.succeed(
+      RabbitMessaging,
+      RabbitMessaging.of(live?.rabbit ?? rabbitBoundary),
     ),
+    live
+      ? FetchHttpClient.layer
+      : FetchHttpClient.layer.pipe(
+          Layer.provide(Layer.succeed(FetchHttpClient.Fetch, fetchBoundary)),
+        ),
   );
 
   const issueRevokedDiscordToken = async (
@@ -255,6 +298,7 @@ export const makeHttpBoundaryFixture = () => {
   };
 
   const reset = async () => {
+    tokenRequests.length = 0;
     publishedMessages.length = 0;
     authServiceAnswer = null;
     await redisRuntime.runPromise(
@@ -330,21 +374,24 @@ export const makeHttpBoundaryFixture = () => {
   };
 
   const close = async () => {
-    await redisRuntime.dispose();
+    await redisRuntime?.dispose();
     await databaseRuntime.dispose();
     await boundary.dispose();
     await rpcBoundary.dispose();
+    await authServer?.stop(true);
     await authRpcBoundary.dispose();
   };
 
   return {
     publishedMessages,
+    tokenRequests,
     answerAuthService,
     callRpc,
     callOperatorRpc,
     requestRpcPort,
     issueRevokedDiscordToken,
     boundary,
+    rpcBoundary,
     request,
     databaseRuntime,
     countTimers,

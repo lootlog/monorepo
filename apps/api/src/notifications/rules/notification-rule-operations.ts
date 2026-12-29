@@ -23,7 +23,6 @@ import {
   notificationRuleTargetTable,
   notificationTargetTable,
 } from "#src/database/drizzle/notification.schema";
-import { NotificationFiltersResponse } from "#src/notifications/notification-response.schema";
 import type { JsonObject } from "#src/database/json";
 import type {
   CreateNotificationRuleRequest,
@@ -31,6 +30,7 @@ import type {
 } from "#src/contracts/notifications/schemas";
 import { Error as NotificationError } from "#src/notifications/error";
 import {
+  NotificationFiltersSchema,
   NotificationJobKind,
   NotificationOwnerType,
 } from "@lootlog/schema/notifications";
@@ -123,9 +123,7 @@ export const makeNotificationRuleOperations = (
         filters:
           rule.filters === null
             ? null
-            : Schema.decodeUnknownSync(NotificationFiltersResponse)(
-                rule.filters,
-              ),
+            : Schema.decodeUnknownSync(NotificationFiltersSchema)(rule.filters),
         targets: targetsByRule.get(rule.id) ?? [],
       }));
     }).pipe(

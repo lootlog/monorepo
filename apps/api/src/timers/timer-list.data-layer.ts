@@ -1,4 +1,4 @@
-import { selectTimersWithActors } from "./timer-query.js";
+import { heroTimerCondition, selectTimersWithActors } from "./timer-query.js";
 import { selectAccessibleGuildRoles } from "#src/members/member-access-query";
 import {
   and,
@@ -20,7 +20,6 @@ import { timerTable } from "#src/database/drizzle/timer.schema";
 import { userSettingDocumentTable } from "#src/database/drizzle/user.schema";
 import { TIMER_TYPES } from "@lootlog/domain/npc-identity";
 import { Capability } from "@lootlog/schema/permissions";
-import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import { getTimerListCacheScope } from "#src/shared/cache";
 import type { TimersGuildAccess } from "./timers-data.js";
@@ -181,8 +180,6 @@ export const makeAllTimerList = (database: typeof ApiDatabase.Service) => {
   ) => operation(identity, world).pipe(Effect.mapError(toTimersDataFailure));
 };
 
-const HERO_TIMER_TYPES = [NpcTypeEnum.HERO, NpcTypeEnum.EVENT_HERO];
-
 export const makeGuildHeroTimerList = (
   database: typeof ApiDatabase.Service,
 ) => {
@@ -195,7 +192,7 @@ export const makeGuildHeroTimerList = (
         and(
           eq(timerTable.guildId, access.guild.id),
           eq(timerTable.world, world),
-          inArray(sql`upper(${timerTable.npc}->>'type')`, HERO_TIMER_TYPES),
+          heroTimerCondition(),
         ),
       )
       .orderBy(desc(timerTable.maxSpawnTime));

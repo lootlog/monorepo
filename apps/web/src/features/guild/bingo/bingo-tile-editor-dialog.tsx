@@ -15,7 +15,13 @@ import { Dialog, DialogFooter } from "@lootlog/ui/components/dialog";
 import { Input } from "@lootlog/ui/components/input";
 import { Label } from "@lootlog/ui/components/label";
 import { Textarea } from "@lootlog/ui/components/textarea";
-import { SlidersHorizontal, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@lootlog/ui/components/dropdown-menu";
+import { SlidersHorizontal, Trash2, ChevronDown, Sparkles } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { BingoConditionFields } from "./bingo-condition-fields";
@@ -120,58 +126,44 @@ export const BingoTileEditorDialog = ({
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
           <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
             <div className="space-y-2">
-              <Label id={`${fieldId}-presets`}>
-                {t("bingo.tileEditor.presets")}
-              </Label>
-              <div
-                role="group"
-                aria-labelledby={`${fieldId}-presets`}
-                className="flex flex-wrap gap-1.5"
-              >
-                {BINGO_TILE_PRESETS.map((preset) => (
-                  <Button
-                    key={preset.id}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => applyPreset(preset)}
-                  >
-                    {preset.title}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5 sm:col-span-2">
+              <div className="flex items-center justify-between gap-2">
                 <Label htmlFor={`${fieldId}-tileTitle`}>
                   {t("bingo.tileEditor.tileTitle")}
                 </Label>
-                <Input
-                  id={`${fieldId}-tileTitle`}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder={t("bingo.tileEditor.tileTitlePlaceholder")}
-                  maxLength={80}
-                  required
-                />
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button type="button" size="sm" variant="outline">
+                        <Sparkles
+                          aria-hidden
+                          className="size-4 max-[23rem]:hidden"
+                        />
+                        {t("bingo.tileEditor.presets")}
+                        <ChevronDown aria-hidden className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <DropdownMenuContent align="end">
+                    {BINGO_TILE_PRESETS.map((preset) => (
+                      <DropdownMenuItem
+                        key={preset.id}
+                        onClick={() => applyPreset(preset)}
+                      >
+                        {preset.title}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor={`${fieldId}-customPoints`}>
-                  {t("bingo.tileEditor.customPoints")}
-                </Label>
-                <Input
-                  id={`${fieldId}-customPoints`}
-                  type="number"
-                  min={0}
-                  max={1000}
-                  value={pointsText}
-                  onChange={(event) => setPointsText(event.target.value)}
-                  placeholder={t("bingo.tileEditor.customPointsPlaceholder")}
-                />
-              </div>
+              <Input
+                id={`${fieldId}-tileTitle`}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder={t("bingo.tileEditor.tileTitlePlaceholder")}
+                maxLength={80}
+                required
+              />
             </div>
-
             <div className="space-y-1.5">
               <Label htmlFor={`${fieldId}-tileDescription`}>
                 {t("bingo.tileEditor.tileDescription")}
@@ -182,6 +174,7 @@ export const BingoTileEditorDialog = ({
                 onChange={(event) => setDescription(event.target.value)}
                 placeholder={t("bingo.tileEditor.tileDescriptionPlaceholder")}
                 maxLength={240}
+                className="min-h-16"
                 rows={2}
               />
             </div>
@@ -210,25 +203,41 @@ export const BingoTileEditorDialog = ({
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`${fieldId}-targetCount`}>
-                {t("bingo.tileEditor.targetCount")}
-              </Label>
-              <Input
-                id={`${fieldId}-targetCount`}
-                type="number"
-                min={1}
-                max={100000}
-                value={condition.targetCount}
-                onChange={(event) =>
-                  setCondition({
-                    ...condition,
-                    targetCount: Math.max(1, Number(event.target.value) || 1),
-                  })
-                }
-              />
+            <div className="grid items-end gap-3 sm:grid-cols-2">
+              {" "}
+              <div className="space-y-1.5">
+                <Label htmlFor={`${fieldId}-targetCount`}>
+                  {t("bingo.tileEditor.targetCount")}
+                </Label>
+                <Input
+                  id={`${fieldId}-targetCount`}
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={condition.targetCount}
+                  onChange={(event) =>
+                    setCondition({
+                      ...condition,
+                      targetCount: Math.max(1, Number(event.target.value) || 1),
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={`${fieldId}-customPoints`}>
+                  {t("bingo.tileEditor.customPoints")}
+                </Label>
+                <Input
+                  id={`${fieldId}-customPoints`}
+                  type="number"
+                  min={0}
+                  max={1000}
+                  value={pointsText}
+                  onChange={(event) => setPointsText(event.target.value)}
+                  placeholder={t("bingo.tileEditor.customPointsPlaceholder")}
+                />
+              </div>
             </div>
-
             <BingoConditionFields
               condition={condition}
               onChange={setCondition}
@@ -248,8 +257,8 @@ export const BingoTileEditorDialog = ({
             {initialTile ? (
               <Button
                 type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive sm:mr-auto"
+                variant="ghost-destructive"
+                className="sm:mr-auto"
                 icon={<Trash2 className="size-4" />}
                 onClick={() => {
                   onClear();

@@ -4,7 +4,6 @@ import {
   makeTestSocket,
   startHubs,
   unusedFederationStore,
-  withApiKey,
   hubConfig,
   startPair,
   makeAdminSession,
@@ -12,10 +11,6 @@ import {
 import { describe, expect, spyOn, test } from "bun:test";
 import { decodeRealtimeFrame } from "@lootlog/protocol/realtime/codec";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import type {
-  GlobalChatChannelUpdate,
-  GlobalChatMessage,
-} from "@lootlog/schema/chat";
 import { Effect } from "effect";
 import { RealtimeHub } from "./realtime-hub.js";
 
@@ -167,121 +162,6 @@ describe("RealtimeHub federation", () => {
         data: { payload: { type: "REMOVE" } },
       },
     ]);
-  });
-
-  test("routes global chat messages and moderation to the channel's subscribers only", async () => {
-    const [local, remote] = await startPair();
-
-    const session = (id: string) => makeAdminSession(id, { platform: "game" });
-
-    const gordion = makeTestSocket(session("remote-gordion"));
-    const shared = makeTestSocket(session("remote-shared"));
-    const localShared = makeTestSocket(session("local-shared"));
-    remote.register(gordion.socket);
-    remote.subscribe(gordion.socket, {
-      topic: "global.chat.world",
-      world: "gordion",
-    });
-    remote.register(shared.socket);
-    remote.subscribe(shared.socket, { topic: "global.chat" });
-    local.register(localShared.socket);
-    local.subscribe(localShared.socket, { topic: "global.chat" });
-
-    const excluded = [local, remote].flatMap((hub, index) => {
-      const recipients = {
-        unsubscribed: makeTestSocket(session(`${index}-unsubscribed`)),
-        webApp: makeTestSocket(makeAdminSession(`${index}-web-app`)),
-        apiKey: makeTestSocket(
-          withApiKey(makeAdminSession(`${index}-api-key`), ["organization-1"]),
-        ),
-        noOrganization: makeTestSocket(
-          makeAdminSession(`${index}-former-member`, {
-            platform: "game",
-            guilds: [],
-          }),
-        ),
-      };
-
-      for (const [role, target] of Object.entries(recipients)) {
-        hub.register(target.socket);
-
-        if (role !== "unsubscribed")
-          hub.subscribe(target.socket, { topic: "global.chat" });
-      }
-
-      return Object.values(recipients);
-    });
-
-    const { bridge, deliver } = makeRabbitBridgeHarness(local);
-
-    const sharedMessage = {
-      id: "in-shared",
-      displayName: "Author",
-      message: "Hello",
-      timestamp: "2026-10-06T12:00:00.000Z",
-      isAdmin: false,
-    };
-
-    const inGordion = { ...sharedMessage, id: "in-gordion", world: "gordion" };
-
-    const deliveries: ReadonlyArray<
-      readonly [string, string, GlobalChatMessage | GlobalChatChannelUpdate]
-    > = [
-      [RabbitRoutingKey.GLOBAL_CHAT_SEND_MESSAGE, inGordion.id, inGordion],
-      [
-        RabbitRoutingKey.GLOBAL_CHAT_SEND_MESSAGE,
-        sharedMessage.id,
-        sharedMessage,
-      ],
-      [
-        RabbitRoutingKey.GLOBAL_CHAT_CHANNEL_UPDATE,
-        "delete",
-        { type: "deleted", world: "gordion", id: "in-gordion" },
-      ],
-      [
-        RabbitRoutingKey.GLOBAL_CHAT_CHANNEL_UPDATE,
-        "pin",
-        { type: "pinned", message: sharedMessage },
-      ],
-    ];
-
-    await Effect.runPromise(
-      Effect.scoped(
-        Effect.gen(function* () {
-          yield* bridge.start();
-
-          for (const [routingKey, messageId, payload] of deliveries)
-            yield* deliver(routingKey, payload, { messageId });
-        }),
-      ),
-    );
-
-    const received = (frames: string[]) =>
-      frames.map((text) => decodeRealtimeFrame(text));
-
-    expect(received(gordion.sent)).toEqual([
-      {
-        v: 1,
-        type: "global-chat.created",
-        data: inGordion,
-      },
-      {
-        v: 1,
-        type: "global-chat.deleted",
-        data: { world: "gordion", id: "in-gordion" },
-      },
-    ]);
-    expect(received(shared.sent)).toEqual([
-      { v: 1, type: "global-chat.created", data: sharedMessage },
-      {
-        v: 1,
-        type: "global-chat.pinned",
-        data: { message: sharedMessage },
-      },
-    ]);
-    expect(received(localShared.sent)).toEqual(received(shared.sent));
-
-    for (const target of excluded) expect(target.sent).toHaveLength(0);
   });
 
   test("routes aura changes to every replica's aura readers only", async () => {

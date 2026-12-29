@@ -26,7 +26,10 @@ import {
 import { QueryBuilder } from "drizzle-orm/pg-core";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { Clock, Effect, Schema, Struct } from "effect";
-import type { ApiDatabase } from "#src/database/drizzle/database";
+import {
+  planPerExecution,
+  type ApiDatabase,
+} from "#src/database/drizzle/database";
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
 import {
   lootTable,
@@ -412,9 +415,7 @@ const LootFeedRowItem = LootFeedItem.mapFields(
 const UserFeedRowItem = Schema.Union([KillFeedItem, LootFeedRowItem]);
 
 const decodeUserFeedRows = Schema.decodeUnknownEffect(
-  Schema.Struct({
-    rows: Schema.Array(Schema.Struct({ item: UserFeedRowItem })),
-  }),
+  Schema.Array(Schema.Struct({ item: UserFeedRowItem })),
 );
 
 const toUserFeedItem = (item: typeof UserFeedRowItem.Type): UserFeedItem =>
@@ -427,6 +428,17 @@ const toUserFeedItem = (item: typeof UserFeedRowItem.Type): UserFeedItem =>
           stat: joinItemStat(statRaw, instanceStat),
         })),
       };
+
+const readFeedItems = Effect.fnUntraced(function* (
+  database: Pick<typeof ApiDatabase.Service, "execute">,
+  query: ReturnType<typeof buildUserFeedQuery>,
+) {
+  const rows = yield* database
+    .execute(query, "objects")
+    .pipe(planPerExecution, Effect.flatMap(decodeUserFeedRows));
+
+  return rows.map(({ item }) => toUserFeedItem(item));
+});
 
 const enrichFeedLoots = Effect.fn("feed.enrich-loots")(function* (
   database: Pick<typeof ApiDatabase.Service, "select">,
@@ -468,19 +480,15 @@ export const makeUserFeed = (database: typeof ApiDatabase.Service) =>
     if (!scopes.length)
       return { generatedAt, windowStart, items: [] } satisfies UserFeedResponse;
 
-    const result = yield* database.execute(
+    const items = yield* readFeedItems(
+      database,
       buildUserFeedQuery(scopes, discordId, windowStart, undefined, query),
     );
-
-    const decoded = yield* decodeUserFeedRows(result);
 
     return {
       generatedAt,
       windowStart,
-      items: yield* enrichFeedLoots(
-        database,
-        decoded.rows.map((row) => toUserFeedItem(row.item)),
-      ),
+      items: yield* enrichFeedLoots(database, items),
     } satisfies UserFeedResponse;
   });
 
@@ -501,7 +509,8 @@ export const readPublishedFeedEntry = Effect.fn("feed.read-published-entry")(
       (yield* Clock.currentTimeMillis) - 86400000,
     ).toISOString();
 
-    const result = yield* database.execute(
+    const items = yield* readFeedItems(
+      database,
       buildUserFeedQuery(
         [{ guild, roles: [] }],
         guild.ownerId,
@@ -510,11 +519,6 @@ export const readPublishedFeedEntry = Effect.fn("feed.read-published-entry")(
       ),
     );
 
-    const decoded = yield* decodeUserFeedRows(result);
-
-    return (yield* enrichFeedLoots(
-      database,
-      decoded.rows.map((row) => toUserFeedItem(row.item)),
-    ))[0];
+    return (yield* enrichFeedLoots(database, items))[0];
   },
 );

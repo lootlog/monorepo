@@ -6,7 +6,7 @@ import type { coreTableFeatures } from "@/lib/tanstack-table-features";
 import type { BattleStatValue } from "@lootlog/battle-ui/lib/battle-stat-definitions";
 import { OneVsOneStatValueCell } from "./one-vs-one-stat-value-cell";
 import type { OneVsOneStatsRow } from "./one-vs-one-stats-rows";
-import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+
 import { formatNumber } from "@lootlog/domain/locale";
 import { BattleStatLabel } from "@lootlog/battle-ui/components/battle-stat-label";
 import { withStatRate } from "@lootlog/battle-ui/lib/battle-stat-rate";
@@ -26,27 +26,18 @@ const ONE_VS_ONE_STATS_COLUMN_IDS = {
 
 export const getOneVsOneStatsHeadClassName = ({
   columnId,
-  compact,
   topClassName,
 }: {
   columnId: string;
-  compact: boolean | undefined;
   topClassName: string;
 }) =>
-  columnId === ONE_VS_ONE_STATS_COLUMN_IDS.stat
-    ? cn(
-        "sticky left-0 z-20 border-r border-b border-border bg-sidebar",
-        topClassName,
-        compact && "h-8 px-2",
-      )
-    : cn(
-        "sticky z-10 border-b border-border text-center whitespace-wrap px-2",
-        topClassName,
-        columnId === ONE_VS_ONE_STATS_COLUMN_IDS.user
-          ? BATTLE_SURFACE_COLORS.team.friendlyHeader
-          : BATTLE_SURFACE_COLORS.team.enemyHeader,
-        compact && "h-8 px-1.5",
-      );
+  cn(
+    "sticky z-10 border-b border-border bg-sidebar py-1 whitespace-normal wrap-anywhere",
+    topClassName,
+
+    columnId !== ONE_VS_ONE_STATS_COLUMN_IDS.stat &&
+      "px-1.5! text-center text-foreground",
+  );
 
 const formatValue = (
   value: BattleStatValue,
@@ -54,7 +45,9 @@ const formatValue = (
   booleanLabels?: { yes: string; no: string },
 ): string => {
   if (formatter) {
-    return formatter(value);
+    return formatter(
+      Number.isFinite(value) ? formatNumber(Number(value)) : value,
+    );
   }
 
   if (Number.isFinite(value)) {
@@ -92,14 +85,23 @@ export const getOneVsOneStatsColumns = ({
     opposingWarrior: BattleWarrior,
   ): OneVsOneStatsColumn => ({
     id,
-    header: () => warrior.name,
+    header: () => (
+      <>
+        <span
+          aria-hidden
+          className={cn(
+            "mr-1.5 inline-block size-1.5 rounded-full align-middle",
+            side === "friendly"
+              ? "bg-[var(--battle-friendly,var(--signal-ready))]"
+              : "bg-[var(--battle-enemy,var(--destructive))]",
+          )}
+        />
+        {warrior.name}
+      </>
+    ),
     cell: ({ row: { original: row } }) => {
       if (row.kind === "category") {
-        return (
-          <TableCell
-            className={cn("bg-muted/50", compact && "h-auto px-1.5 py-1.5")}
-          />
-        );
+        return null;
       }
 
       const value = warrior[row.stat.key];
@@ -128,10 +130,9 @@ export const getOneVsOneStatsColumns = ({
         if (row.kind === "category") {
           return (
             <TableCell
-              className={cn(
-                "sticky left-0 z-10 border-r border-border/70 bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] font-semibold shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]",
-                compact ? "h-auto px-2 py-1.5" : "py-1",
-              )}
+              as="th"
+              colSpan={3}
+              className="h-8 py-1 text-left font-semibold whitespace-normal"
             >
               {row.label}
             </TableCell>
@@ -140,18 +141,15 @@ export const getOneVsOneStatsColumns = ({
 
         return (
           <TableCell
+            as="th"
+            scope="row"
             className={cn(
-              "sticky left-0 z-10 border-r border-border/70 bg-background font-medium shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)] hover:bg-background",
-              compact ? "h-auto px-2 py-1.5" : "py-2",
-              row.stat.color,
+              "text-left font-medium text-muted-foreground whitespace-normal wrap-anywhere",
+              compact && "h-9 py-1",
             )}
-            style={{
-              wordWrap: "break-word",
-              overflowWrap: "break-word",
-              whiteSpace: "normal",
-            }}
           >
             <BattleStatLabel
+              className="min-h-6"
               label={row.stat.label}
               description={row.stat.description}
             />

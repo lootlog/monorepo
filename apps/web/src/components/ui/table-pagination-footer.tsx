@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 type TablePaginationFooterProps = {
   totalLabel: ReactNode;
+  isEmpty?: boolean;
   hasPrev: boolean;
   hasNext: boolean;
   onPreviousPage: () => void;
@@ -15,6 +16,7 @@ type TablePaginationFooterProps = {
 
 export const TablePaginationFooter = ({
   totalLabel,
+  isEmpty = false,
   hasPrev,
   hasNext,
   onPreviousPage,
@@ -22,8 +24,11 @@ export const TablePaginationFooter = ({
 }: TablePaginationFooterProps) => {
   const { t } = useTranslation();
 
+  if (isEmpty && !hasPrev && !hasNext) return null;
+
   return (
     <div
+      data-slot="results-pagination"
       className={cn(
         "box-content flex h-14 shrink-0 items-center justify-between border-t border-sidebar-border",
         LIST_TILE_INSET_CLASS,

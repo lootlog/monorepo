@@ -1,3 +1,4 @@
+import type { SakuraSettings } from "@lootlog/schema/interactive-theme";
 import {
   timestampMs,
   timestampWithZone,
@@ -59,10 +60,36 @@ export const userSettingsTable = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    premium: boolean("premium").default(false).notNull(),
+    interactiveThemeActive: boolean("interactiveThemeActive")
+      .default(false)
+      .notNull(),
+    interactiveThemeSettings: jsonb(
+      "interactiveThemeSettings",
+    ).$type<SakuraSettings>(),
     theme: text("theme").default("default").notNull(),
     ...auditTimestamps(),
   },
-  (table) => [uniqueIndex("UserSettings_userId_key").on(table.userId)],
+  (table) => [
+    uniqueIndex("UserSettings_userId_key").on(table.userId),
+    index("UserSettings_premium_idx")
+      .on(table.userId)
+      .where(sql`${table.premium}`),
+  ],
+);
+
+export const userPremiumAuditTable = pgTable(
+  "UserPremiumAudit",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("userId").notNull(),
+    operatorUserId: text("operatorUserId").notNull(),
+    granted: boolean("granted").notNull(),
+    createdAt: timestampMs("createdAt").defaultNow().notNull(),
+  },
+  (table) => [
+    index("UserPremiumAudit_userId_id_idx").on(table.userId, table.id),
+  ],
 );
 
 export const characterAuraTable = pgTable(

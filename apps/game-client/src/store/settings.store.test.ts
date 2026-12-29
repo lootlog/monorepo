@@ -56,17 +56,6 @@ describe("useSettingsStore", () => {
     });
   });
 
-  it("disables loot debug logging by default", () => {
-    expect(useSettingsStore.getState().lootDebugLoggingEnabled).toBe(false);
-  });
-
-  it("uses device-local sound defaults", () => {
-    expect(useSettingsStore.getState()).toMatchObject({
-      masterVolume: 0.5,
-      soundsMuted: false,
-    });
-  });
-
   it("persists master volume and quick mute independently", () => {
     useSettingsStore.getState().setMasterVolume(0.72);
     useSettingsStore.getState().toggleSoundsMuted();

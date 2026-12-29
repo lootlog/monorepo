@@ -119,12 +119,12 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
           title={t("settings.roles.levelRangeTitle")}
           description={t("settings.roles.levelRangeDescription")}
         >
-          <div className="flex items-start gap-3">
+          <div className="grid grid-cols-[1fr_auto_1fr] max-w-sm items-start gap-3">
             <FormField
               control={form.control}
               name="lvlRangeFrom"
               render={({ field }) => (
-                <FormItem className="w-25">
+                <FormItem className="min-w-0">
                   <FormLabel className="sr-only">
                     {t("settings.roles.levelRangeFrom")}
                   </FormLabel>
@@ -148,7 +148,7 @@ export const RolesForm: FC<RolesFormProps> = ({ role }) => {
               control={form.control}
               name="lvlRangeTo"
               render={({ field }) => (
-                <FormItem className="w-25">
+                <FormItem className="min-w-0">
                   <FormLabel className="sr-only">
                     {t("settings.roles.levelRangeTo")}
                   </FormLabel>

@@ -15,12 +15,14 @@ import { canClaimHeroSightings } from "@/lib/hero-sightings-permissions";
 import { useHeroSightingClaim } from "./use-hero-sighting-claim";
 
 type HeroSightingClaimButtonProps = {
+  className?: string;
   now: number;
   timer: TimerResponseDto | undefined;
   sighting: HeroSightingResponseDto;
 };
 
 export const HeroSightingClaimButton = ({
+  className,
   now,
   timer,
   sighting,
@@ -50,6 +52,7 @@ export const HeroSightingClaimButton = ({
   return (
     <Button
       type="button"
+      className={className}
       size="sm"
       variant={isClaimed ? "outline" : "secondary"}
       loading={isPending}

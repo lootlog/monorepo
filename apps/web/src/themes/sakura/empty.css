@@ -1,0 +1,85 @@
+:root[data-theme="sakura"] {
+  [data-empty-scene] {
+    [data-slot="empty-icon"] {
+      display: none;
+    }
+    [data-slot="empty-header"] {
+      width: 100%;
+    }
+    [data-slot="empty-header"]::before {
+      content: "";
+      width: min(100%, 8.5rem);
+      aspect-ratio: 2;
+      background: var(--empty-art) center / contain no-repeat;
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
+    &[data-empty-compact] {
+      padding-block: 1.125rem;
+    }
+  }
+  [data-empty-scene="battle"] {
+    --empty-art: url("./katana.svg?no-inline");
+    --empty-motion: url("./katana.svg?no-inline#motion");
+  }
+  [data-empty-scene="bell"] {
+    --empty-art: url("./furin.svg?no-inline");
+    --empty-motion: url("./furin.svg?no-inline#motion");
+  }
+  [data-empty-scene="bingo"] {
+    --empty-art: url("./daruma.svg?no-inline");
+    --empty-motion: url("./daruma.svg?no-inline#motion");
+  }
+  [data-empty-scene="calendar"] {
+    --empty-art: url("./almanac.svg?no-inline");
+    --empty-motion: url("./almanac.svg?no-inline#motion");
+  }
+  [data-empty-scene="default"] {
+    --empty-art: url("./skiff.svg?no-inline");
+    --empty-motion: url("./skiff.svg?no-inline#motion");
+  }
+  [data-empty-scene="documents"] {
+    --empty-art: url("./fox-scroll.svg?no-inline");
+    --empty-motion: url("./fox-scroll.svg?no-inline#motion");
+  }
+  [data-empty-scene="event"] {
+    --empty-art: url("./torii.svg?no-inline");
+    --empty-motion: url("./torii.svg?no-inline#motion");
+  }
+  [data-empty-scene="history"] {
+    --empty-art: url("./inkwell.svg?no-inline");
+    --empty-motion: url("./inkwell.svg?no-inline#motion");
+  }
+  [data-empty-scene="hunt"] {
+    --empty-art: url("./mist.svg?no-inline");
+    --empty-motion: url("./mist.svg?no-inline#motion");
+  }
+  [data-empty-scene="loot"] {
+    --empty-art: url("./pouch.svg?no-inline");
+    --empty-motion: url("./pouch.svg?no-inline#motion");
+  }
+  [data-empty-scene="map"] {
+    --empty-art: url("./star-chart.svg?no-inline");
+    --empty-motion: url("./star-chart.svg?no-inline#motion");
+  }
+  [data-empty-scene="ranking"] {
+    --empty-art: url("./crane.svg?no-inline");
+    --empty-motion: url("./crane.svg?no-inline#motion");
+  }
+  [data-empty-scene="search"] {
+    --empty-art: url("./search-lens.svg?no-inline");
+    --empty-motion: url("./search-lens.svg?no-inline#motion");
+  }
+  [data-empty-scene="timer"] {
+    --empty-art: url("./hourglass.svg?no-inline");
+    --empty-motion: url("./hourglass.svg?no-inline#motion");
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"]:not([data-decoration-paused])
+    [data-empty-scene]
+    [data-sketch-active]::before {
+    background-image: var(--empty-motion);
+  }
+}

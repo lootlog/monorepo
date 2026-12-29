@@ -8,7 +8,12 @@ import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventSelect } from "../shared/event-select";
-import { reportViews, type ReportView } from "../../utils/activity-projection";
+import {
+  memberMeasures,
+  type MemberMeasure,
+  reportViews,
+  type ReportView,
+} from "../../utils/activity-projection";
 import { ActivityMembers } from "./activity-members";
 import { ActivityLocations } from "./activity-locations";
 import { CoverageGrid } from "./coverage-grid";
@@ -21,6 +26,7 @@ type Props = {
 export function ActivityReport({ params, query }: Props) {
   const { t } = useTranslation();
   const [chosenView, setView] = useState<ReportView>();
+  const [metric, setMetric] = useState<MemberMeasure>("windows");
   const result = useGetEventActivityReport(params, query);
   const report = result.data;
 
@@ -48,15 +54,27 @@ export function ActivityReport({ params, query }: Props) {
       tiled
     >
       <div className="grid min-w-0 gap-3 p-3 text-sm sm:px-4">
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(2,minmax(0,14rem))_minmax(0,1fr)] sm:items-end">
           <EventSelect
             label={t("events.contributions.view")}
             value={view}
             values={reportViews}
-            onChange={setView}
+            onChange={(next) => {
+              setView(next);
+              setMetric("windows");
+            }}
             describe={(item) => t(`events.contributions.${item}`)}
           />
-          <p className="min-w-48 flex-1 text-muted-foreground tabular-nums">
+          {view === "members" && report.members.length > 0 && (
+            <EventSelect
+              label={t("events.period.metric")}
+              values={memberMeasures}
+              value={metric}
+              onChange={setMetric}
+              describe={(measure) => t("events.contributions." + measure)}
+            />
+          )}
+          <p className="col-span-full text-xs leading-5 text-muted-foreground tabular-nums xl:col-span-1 xl:col-start-3 xl:pb-2">
             {t("events.contributions.incomplete", {
               maps: report.summaries,
               hours: report.hourlySamples,
@@ -65,7 +83,7 @@ export function ActivityReport({ params, query }: Props) {
           </p>
         </div>
         {view === "members" && (
-          <ActivityMembers report={report} params={params} />
+          <ActivityMembers metric={metric} report={report} params={params} />
         )}
         {view === "hours" && <CoverageGrid hours={report.hours} />}
         {(view === "maps" || view === "targets") && (

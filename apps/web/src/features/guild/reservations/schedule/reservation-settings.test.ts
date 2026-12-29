@@ -82,16 +82,24 @@ describe("reservation settings helpers", () => {
     ).toBe("startTooOld");
   });
 
-  it("matches the authoritative 60-second grace for a past start", () => {
-    expect(
-      validateReservationDateRange({
-        fromDate: new Date(2026, 0, 1, 11, 45),
-        toDate: new Date(2026, 0, 1, 12, 30),
-        settings,
-        now,
-      }),
-    ).toBe("startTooOld");
-  });
+  it.each([
+    { secondsLate: 60, expected: null },
+    { secondsLate: 61, expected: "startTooOld" },
+  ])(
+    "judges a start $secondsLate seconds ago as $expected",
+    ({ secondsLate, expected }) => {
+      const fromDate = new Date(2026, 0, 1, 12, 0);
+
+      expect(
+        validateReservationDateRange({
+          fromDate,
+          toDate: new Date(2026, 0, 1, 13, 0),
+          settings,
+          now: new Date(fromDate.getTime() + secondsLate * 1000),
+        }),
+      ).toBe(expected);
+    },
+  );
 
   it("allows an unchanged past start while editing an active reservation", () => {
     expect(

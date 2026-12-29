@@ -73,6 +73,7 @@ export const LootNpcFilters = ({
       />
 
       <FilterPills
+        layout="four-columns"
         label={t("loots.filtersPanel.npcSection.npcTypesLabel")}
         options={npcTypeOptions.map((option) =>
           isAppearanceNpcType(option.value)
@@ -88,6 +89,7 @@ export const LootNpcFilters = ({
       />
 
       <LootLevelRangeFilter
+        debounceMs={levelRanges.debounceMs}
         min={levelRanges.npc.min}
         max={levelRanges.npc.max}
         onChange={({ min, max }) =>

@@ -23,11 +23,11 @@ describe("Read cache Dragonfly single-flight fills", () => {
     await Effect.runPromise(cache.set("corrupt", "{bad-json", 30));
     await Effect.runPromise(cache.setJson("fourth", { value: 4 }, 30));
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         cache.getJsonMany(["missing", "second", "corrupt", "fourth"], codec),
       ),
-    ).resolves.toEqual([null, { value: 2 }, null, { value: 4 }]);
+    ).toEqual([null, { value: 2 }, null, { value: 4 }]);
     expect(await Effect.runPromise(cache.get("corrupt"))).toBeNull();
     expect(await Effect.runPromise(cache.getJson("fourth", codec))).toEqual({
       value: 4,

@@ -12,7 +12,7 @@ export const WrappedUserTitle = () => {
     { query: { staleTime: WRAPPED_STALE_MS, enabled: hasWrapped } },
   ).data?.title;
 
-  if (!title) return null;
+  if (!hasWrapped || !title) return null;
 
   return (
     <span className="truncate text-xs leading-none text-sidebar-foreground/60">

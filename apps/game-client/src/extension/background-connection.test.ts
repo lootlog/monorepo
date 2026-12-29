@@ -193,21 +193,6 @@ describe("background connection", () => {
     bridge.socket.respond(snapshot);
     await presence;
 
-    const follow = bridge.receive({
-      type: "command",
-      id: "follow",
-      command: {
-        v: 1,
-        requestId: "page-command",
-        type: "subscription.subscribe",
-        data: { topic: "global.chat.world", world: "jaruna" },
-      },
-    });
-
-    bridge.socket.respond({
-      scope: { topic: "global.chat.world", world: "jaruna" },
-    });
-    await follow;
     expect(bridge.messages).toContainEqual({
       type: "result",
       id: "presence",
@@ -234,10 +219,6 @@ describe("background connection", () => {
           world: "jaruna",
           delivery: "response",
         },
-      }),
-      expect.objectContaining({
-        type: "subscription.subscribe",
-        data: { topic: "global.chat.world", world: "jaruna" },
       }),
     ]);
   });

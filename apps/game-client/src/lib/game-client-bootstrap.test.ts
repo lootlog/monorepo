@@ -44,14 +44,14 @@ afterEach(() => {
 });
 
 it("leaves an unavailable part, and every later refetch, to the query's own endpoint", async () => {
-  const requests: string[] = [];
+  const requests: Record<string, string>[] = [];
 
   const restore = configureApiClients({
     main: {
       baseUrl: "https://api.example.test",
       fetch: async (input, init) => {
         const request = new Request(input, init);
-        requests.push(new URL(request.url).search);
+        requests.push(Object.fromEntries(new URL(request.url).searchParams));
 
         return Response.json(bootstrap);
       },
@@ -73,7 +73,9 @@ it("leaves an unavailable part, and every later refetch, to the query's own endp
     useGlobalStore.setState({ gameState: { gameInitialized: true } });
 
     expect(await startup).toEqual([[guild], undefined]);
-    expect(requests).toEqual(["?gameAccountId=202&characterId=7"]);
+    expect(requests).toEqual([
+      { gameAccountId: "202", characterId: "7", auraCatalog: "2" },
+    ]);
     expect(client.getQueryData(guildsKey)).toEqual([guild]);
     expect(client.getQueryData(preferencesKey)).toBeUndefined();
     expect(

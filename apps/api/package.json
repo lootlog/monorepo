@@ -27,7 +27,7 @@
     "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
     "typecheck": "bun check -p tsconfig.json",
     "format": "oxfmt src test",
-    "test": "bun --conditions=development test --parallel --no-isolate --timeout=30000 --path-ignore-patterns=dist --path-ignore-patterns='**/*.integration.*' --path-ignore-patterns='**/*.e2e.*'",
+    "test": "bun ./test/migrated-database.ts && bun --conditions=development test --parallel --no-isolate --timeout=30000 --path-ignore-patterns=dist --path-ignore-patterns='**/*.integration.*' --path-ignore-patterns='**/*.e2e.*'",
     "test:integration": "bun --conditions=development test --preload ./test/bun.e2e.setup.ts --max-concurrency 1 .integration.",
     "test:debug": "bun --conditions=development test --inspect-brk src",
     "test:e2e": "bun --conditions=development test --preload ./test/bun.e2e.setup.ts --max-concurrency 1 .e2e.test.",

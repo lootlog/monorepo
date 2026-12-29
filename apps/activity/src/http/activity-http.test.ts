@@ -572,7 +572,7 @@ it("keeps liveness healthy during a database outage and recovers readiness witho
 });
 
 for (const stalledOperation of ["connection", "query"] as const) {
-  it(`bounds a stalled database ${stalledOperation} without delaying liveness or retaining the pending probe`, async () => {
+  it.concurrent(`bounds a stalled database ${stalledOperation} without delaying liveness or retaining the pending probe`, async () => {
     let stalled = true;
     let pending = 0;
     const started = Promise.withResolvers<void>();
@@ -628,7 +628,7 @@ for (const stalledOperation of ["connection", "query"] as const) {
   });
 }
 
-it("answers readiness before slow PostgreSQL cancellation and rejects overlapping probes until cleanup completes", async () => {
+it.concurrent("answers readiness before slow PostgreSQL cancellation and rejects overlapping probes until cleanup completes", async () => {
   const cleanupStarted = Promise.withResolvers<void>();
   const releaseCleanup = Promise.withResolvers<void>();
   const cleanupFinished = Promise.withResolvers<void>();

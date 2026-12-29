@@ -26,6 +26,7 @@ export const UserAction = Schema.Union([
     duration: Schema.Literals(BAN_DURATIONS),
   }),
   Schema.Struct({ action: Schema.Literal("unban") }),
+  Schema.Struct({ action: Schema.Literal("premium"), granted: Schema.Boolean }),
   Schema.Struct({ action: Schema.Literal("revoke-sessions") }),
   Schema.Struct({
     action: Schema.Literal("revoke-session"),

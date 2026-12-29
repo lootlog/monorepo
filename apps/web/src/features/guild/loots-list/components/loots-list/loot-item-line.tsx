@@ -1,6 +1,5 @@
 import { WatchableItemTile } from "@/components/tiles/watchable-item-tile";
 import type { WatchedItemScope } from "@/lib/user-notifications/watched-item-scope";
-import { cn } from "cn";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { IdenticalItems } from "./group-identical-items";
@@ -11,24 +10,20 @@ export const LootItemLine = ({
   entry: { item, hids },
   watchContext,
   catchChance,
-  showIdButton = true,
   action,
-  className,
 }: {
   entry: IdenticalItems;
   watchContext: WatchedItemScope;
   catchChance?: number;
-  showIdButton?: boolean;
   action?: ReactNode;
-  className?: string;
 }) => {
   const { t } = useTranslation();
 
   return (
-    <div className={cn("flex min-w-0 items-center gap-3", className)}>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
       <WatchableItemTile item={item} watchContext={watchContext} />
-      <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 min-w-0 break-words text-sm font-medium leading-tight">
+      <div className="min-w-0 flex-1 basis-28">
+        <p className="min-w-0 wrap-anywhere text-sm font-medium leading-5">
           {item.name}
           {hids.length > 1 && (
             <span className="ml-1.5 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-semibold tabular-nums text-foreground">
@@ -50,10 +45,10 @@ export const LootItemLine = ({
           </p>
         )}
       </div>
-      {action}
-      {showIdButton && (
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+        {action}
         <LootItemIdButton hids={hids} world={watchContext.world} />
-      )}
+      </div>
     </div>
   );
 };

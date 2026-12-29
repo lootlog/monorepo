@@ -496,6 +496,17 @@ describe("API client transport", () => {
     expect(isApiError(error)).toBe(true);
     expect(getApiErrorStatus(error)).toBe(400);
     expect(getApiErrorMessage(error)).toBe("Invalid request");
+    expect(
+      getApiErrorMessage(
+        new ApiError({
+          data: { code: "CONFLICT" },
+          message: "Conflict",
+          method: "POST",
+          status: 409,
+          url: "https://api.example.test/users",
+        }),
+      ),
+    ).toBeUndefined();
     expect(getApiErrorStatus({ statusCode: 409 })).toBe(409);
     expect(getApiErrorMessage(new Error("Fallback"))).toBe("Fallback");
   });

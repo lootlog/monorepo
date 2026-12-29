@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { cn } from "cn";
 import {
   LIST_TILE_INSET_CLASS,
@@ -31,14 +32,7 @@ export const KillsMobileList = ({ npcs, startRank }: KillsMobileListProps) => {
               {startRank + index + 1}
             </div>
             {npc.npcIcon ? (
-              <NpcTile
-                className="shrink-0"
-                npc={{
-                  name: npc.npcName,
-                  lvl: npc.npcLvl,
-                  icon: npc.npcIcon,
-                }}
-              />
+              <NpcTile className="shrink-0" npc={npcTileData(npc)} />
             ) : null}
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-semibold">

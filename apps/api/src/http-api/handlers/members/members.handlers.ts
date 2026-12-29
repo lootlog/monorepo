@@ -18,7 +18,6 @@ import { Context, Effect, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { applicationErrorResponse } from "#src/http-api/application-error-response";
 import {
-  applicationErrorStatusOrUndefined,
   type ReauthenticationRequired,
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
@@ -113,42 +112,15 @@ type MembersFailure =
   | MembersOperationError
   | ReauthenticationRequired;
 
-const orDieHttpFailure = <A, R>(effect: Effect.Effect<A, MembersFailure, R>) =>
+const toMembersHttpResponse = <A, R>(
+  effect: Effect.Effect<A, MembersFailure, R>,
+) =>
   Effect.catchTags(effect, {
     MembersAccessDenied: statusCodeResponse,
     MembersNotFound: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,
-    MembersOperationError: (error) => {
-      const status = applicationErrorStatusOrUndefined(error.cause);
-
-      return status === undefined
-        ? Effect.die(error.cause)
-        : applicationErrorResponse(error.cause);
-    },
+    MembersOperationError: ({ cause }) => applicationErrorResponse(cause),
   });
-
-const declaredEmptyError = <A, R>(
-  effect: Effect.Effect<A, MembersFailure, R>,
-  statuses: ReadonlyArray<number>,
-) => {
-  const respond = (error: MembersAccessDenied | MembersNotFound) =>
-    statuses.includes(error.status)
-      ? statusCodeResponse(error)
-      : Effect.die(error);
-
-  return Effect.catchTags(effect, {
-    MembersAccessDenied: respond,
-    MembersNotFound: respond,
-    ReauthenticationRequired: reauthenticationRequiredResponse,
-    MembersOperationError: (error) => {
-      const status = applicationErrorStatusOrUndefined(error.cause);
-
-      return status !== undefined && statuses.includes(status)
-        ? applicationErrorResponse(error.cause)
-        : Effect.die(error.cause);
-    },
-  });
-};
 
 export const getCurrentMember = Effect.fn("getCurrentMember")(function* (
   guildId: string,
@@ -198,29 +170,27 @@ export const MembersHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("getCurrentMember", ({ params }) =>
-        declaredEmptyError(getCurrentMember(params.guildId), [404]),
+        toMembersHttpResponse(getCurrentMember(params.guildId)),
       )
       .handle("refreshCurrentMember", ({ params }) =>
-        orDieHttpFailure(getCurrentMember(params.guildId, true)),
+        toMembersHttpResponse(getCurrentMember(params.guildId, true)),
       )
       .handle("refreshMember", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             refreshGuildMember(guildId, params.discordId),
           ),
-          [403, 404],
         ),
       )
       .handle("deactivateMember", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
             deactivateGuildMember(guildId, params.discordId),
           ),
-          [403, 404],
         ),
       )
       .handle("getMemberLootlogConfigSummary", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -235,11 +205,10 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(MemberLootlogConfigSummaryResponse, value);
           }),
-          [403, 404],
         ),
       )
       .handle("getGuildMembers", ({ params, query }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -260,11 +229,10 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(Schema.Array(MemberBoundary), value);
           }),
-          [403, 404],
         ),
       )
       .handle("getGuildMemberReferences", ({ params, query }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -281,11 +249,10 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(MemberReferencesResponse, value);
           }),
-          [403, 404],
         ),
       )
       .handle("getGuildMembersSummary", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -299,11 +266,10 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(MemberSummariesResponse, value);
           }),
-          [403, 404],
         ),
       )
       .handle("refreshAllMembers", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -318,11 +284,10 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(MemberRefreshJobBoundary, value);
           }),
-          [403, 404],
         ),
       )
       .handle("getLatestRefreshJob", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -340,11 +305,10 @@ export const MembersHandlers = HttpApiBuilder.group(
               value,
             ).pipe(membersOperation);
           }),
-          [403, 404],
         ),
       )
       .handle("getRefreshJobStatus", ({ params }) =>
-        declaredEmptyError(
+        toMembersHttpResponse(
           Effect.gen(function* () {
             const guildId = yield* pathString(params.guildId, "guildId");
 
@@ -359,7 +323,6 @@ export const MembersHandlers = HttpApiBuilder.group(
 
             return yield* decode(MemberRefreshJobBoundary, value);
           }),
-          [403, 404],
         ),
       ),
 );

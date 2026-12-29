@@ -4,6 +4,7 @@ import {
   LIST_TILE_HOVER_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
+import type { RankingMetric } from "./event-ranking-selection";
 import { RankBadge } from "@/components/common/rank-badge";
 import { VIEWER_ROW_CLASS } from "@/components/common/viewer-row";
 import { Link } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ import { RankingMemberName } from "./ranking-member-name";
 import { formatDuration } from "@/utils/date/format-duration";
 
 type EventRankingTilesProps = {
+  metric: RankingMetric;
   rankings: { ranking: EventRanking; place: number }[];
   guildId: string;
   eventId: string;
@@ -29,6 +31,7 @@ type EventRankingTilesProps = {
 
 export const EventRankingTiles = ({
   rankings,
+  metric,
   guildId,
   eventId,
   canEdit,
@@ -84,15 +87,35 @@ export const EventRankingTiles = ({
                       ranking={ranking}
                       guildId={guildId}
                       eventId={eventId}
-                      nameClassName="text-sm font-semibold"
+                      nameClassName="text-sm font-semibold whitespace-normal wrap-anywhere"
                     />
                   </span>
-                  <span className="block truncate text-xs text-muted-foreground tabular-nums">
-                    {t("events.ranking.kills")} {ranking.totalKills} ·{" "}
-                    {t("events.ranking.time")}{" "}
-                    {formatDuration(ranking.totalTimeSeconds, "human")}
-                    {afkPercentage > 0 &&
-                      ` · ${t("events.kills.afkTime")} ${afkPercentage}%`}
+                  <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs leading-5 @sm/ranking:gap-x-3 text-muted-foreground tabular-nums">
+                    <span
+                      className={cn(
+                        "whitespace-nowrap",
+                        metric === "totalKills" && "font-bold text-primary",
+                      )}
+                    >
+                      {t("events.period.totalKills")} {ranking.totalKills}
+                    </span>
+                    <span
+                      className={cn(
+                        "whitespace-nowrap",
+                        metric === "totalTimeSeconds" &&
+                          "font-bold text-primary",
+                      )}
+                    >
+                      <span className="sr-only">
+                        {t("events.ranking.time")}{" "}
+                      </span>
+                      {formatDuration(ranking.totalTimeSeconds, "human")}
+                    </span>
+                    {afkPercentage > 0 && (
+                      <span className="whitespace-nowrap">
+                        {t("events.kills.afkTime")} {afkPercentage}%
+                      </span>
+                    )}
                   </span>
                 </span>
               </div>
@@ -100,6 +123,7 @@ export const EventRankingTiles = ({
             <div data-ranking-actions className={LIST_TILE_ACTIONS_CLASS}>
               <EventRankingPoints
                 ranking={ranking}
+                highlighted={metric === "totalPoints"}
                 canViewHistory={canViewHistory}
               />
               <EventRankingActions

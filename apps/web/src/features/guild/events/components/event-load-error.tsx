@@ -1,7 +1,10 @@
 import { RouteErrorState } from "@/components/router/route-error-state";
 import { RouteRetryButton } from "@/components/router/route-retry-button";
-import { normalizeRouteErrorStatus } from "@/lib/router/route-errors";
-import { getApiErrorStatus } from "@lootlog/client/transport";
+import {
+  getRouteErrorKind,
+  getRouteErrorStatus,
+  type RouteErrorKind,
+} from "@/lib/router/route-errors";
 import { Button } from "@lootlog/ui/components/button";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -15,23 +18,23 @@ type EventLoadErrorBack =
 type EventLoadErrorProps = EventLoadErrorBack & {
   guildId: string;
   error?: unknown;
-  status?: 403 | 404 | 500;
-  titles?: Partial<Record<403 | 404 | 500, string>>;
+  status?: 404;
+  titles?: Partial<Record<Exclude<RouteErrorKind, 401>, string>>;
   onRetry?: () => Promise<object>;
 };
 
 const TITLE_KEYS = {
   403: "events.accessDenied",
   404: "events.loadError.notFound",
-  500: "events.loadError.title",
+  failed: "events.loadError.title",
 } as const;
 
 export const EventLoadError = (props: EventLoadErrorProps) => {
   const { t } = useTranslation();
   const { guildId, error, titles, onRetry } = props;
 
-  const status =
-    props.status ?? normalizeRouteErrorStatus(getApiErrorStatus(error));
+  const status = props.status ?? getRouteErrorStatus(error);
+  const kind = getRouteErrorKind(status);
 
   const backLink = (() => {
     switch (props.backTo) {
@@ -67,11 +70,9 @@ export const EventLoadError = (props: EventLoadErrorProps) => {
   return (
     <RouteErrorState
       status={status}
-      title={
-        status === 401 ? undefined : (titles?.[status] ?? t(TITLE_KEYS[status]))
-      }
+      title={kind === 401 ? undefined : (titles?.[kind] ?? t(TITLE_KEYS[kind]))}
       primaryAction={
-        onRetry && status === 500 ? (
+        onRetry && kind === "failed" ? (
           <RouteRetryButton
             onRetry={async () => {
               await onRetry();

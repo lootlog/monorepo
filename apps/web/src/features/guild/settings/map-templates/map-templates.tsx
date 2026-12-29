@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@lootlog/domain/text-fold";
 import { CreateButton } from "@/components/common/create-button";
 
 import { useState } from "react";
@@ -57,10 +58,16 @@ export const MapTemplatesSettings = () => {
     useState<MapTemplateResponseDto | null>(null);
 
   const [searchValue, setSearchValue] = useState("");
-  const normalizedSearchValue = searchValue.trim().toLowerCase();
+  const normalizedSearchValue = normalizeSearchText(searchValue);
 
-  const filteredTemplates = (templates ?? []).filter((template) =>
-    template.name.toLowerCase().includes(normalizedSearchValue),
+  const filteredTemplates = (templates ?? []).filter(
+    (template) =>
+      normalizeSearchText(template.name).includes(normalizedSearchValue) ||
+      template.maps.some(
+        (map) =>
+          normalizeSearchText(map.name).includes(normalizedSearchValue) ||
+          String(map.id).includes(normalizedSearchValue),
+      ),
   );
 
   const handleEdit = (template: MapTemplateResponseDto) => {
@@ -118,6 +125,7 @@ export const MapTemplatesSettings = () => {
     if (!hasTemplates) {
       return (
         <SettingsListEmpty
+          scene="map"
           icon={FileText}
           title={t("settings.mapTemplates.noTemplates")}
           description={t("settings.mapTemplates.noTemplatesDescription")}
@@ -129,6 +137,7 @@ export const MapTemplatesSettings = () => {
     if (filteredTemplates.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.mapTemplates.noResults")}
           description={t("settings.mapTemplates.noResultsDescription")}
@@ -154,6 +163,8 @@ export const MapTemplatesSettings = () => {
   return (
     <SettingsTabPage title={t("settings.mapTemplates.title")}>
       <ResultsSurface
+        filtersLabel={t("settings.mapTemplates.title")}
+        scrollResetKey={normalizedSearchValue}
         search={
           <KillStatsSearch
             value={searchValue}

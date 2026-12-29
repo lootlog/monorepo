@@ -64,6 +64,8 @@ export default defineConfig({
   test: {
     env: { VITE_AUTH_SERVICE_URL: "http://auth.test" },
     setupFiles: "./src/test/setup.ts",
+    pool: "vmForks",
+    vmMemoryLimit: "1GB",
   },
   server: {
     hmr: { path: "/web-hmr" },

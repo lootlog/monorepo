@@ -7,6 +7,7 @@ import {
   CreateNotificationRuleDtoTriggerType as NotificationTriggerType,
 } from "@lootlog/client/main";
 
+import { isScheduledTrigger } from "./notification-field-visibility";
 import { parseDateTimeLocalInputToIsoString } from "./notification-schedule-time.utils";
 import { parseManualNotificationRuleNpcIds } from "./notification-rule-form-npc.utils";
 
@@ -325,7 +326,7 @@ export const ruleFormSchema = (t: Translator, maxNpcCount: number) =>
           validateTimerRule(data, issues, t, maxNpcCount);
         }
 
-        if (data.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+        if (isScheduledTrigger(data.triggerType)) {
           validateScheduledRule(data, issues, t);
         }
 

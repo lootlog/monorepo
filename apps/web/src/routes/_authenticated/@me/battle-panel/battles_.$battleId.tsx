@@ -6,10 +6,8 @@ import {
   getGetBattleQueryOptions,
   getGetBattleRawDataQueryOptions,
 } from "@lootlog/client/battlelog";
-import {
-  rethrowNotFoundOrError,
-  withRouteLoaderCancellation,
-} from "@/lib/router/route-errors";
+import { rethrowBattleRouteError } from "@/lib/battle/battle-route-error";
+import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { getBattleRouteLabel } from "@/lib/battle/battle-route-label";
 
 export const Route = createFileRoute(
@@ -42,7 +40,7 @@ export const Route = createFileRoute(
 
         return { battle };
       } catch (error) {
-        rethrowNotFoundOrError(error);
+        rethrowBattleRouteError(error);
       }
     }),
   component: BattlePanelSingleBattle,

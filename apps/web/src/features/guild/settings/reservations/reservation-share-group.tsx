@@ -1,6 +1,4 @@
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
-import { ListTileEmpty } from "@/components/common/list-tile-empty";
-import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { ReservationShareTileSkeleton } from "./reservation-share-tile-skeleton";
 
@@ -9,16 +7,14 @@ export const ReservationShareGroup = ({
   title,
   count,
   isPending,
-  emptyLabel,
-  emptyIcon,
+  empty,
   children,
 }: {
   id: string;
   title: string;
   count: number | undefined;
   isPending: boolean;
-  emptyLabel: string;
-  emptyIcon: LucideIcon;
+  empty: ReactNode;
   children: ReactNode;
 }) => (
   <section aria-labelledby={id} aria-busy={isPending}>
@@ -32,7 +28,7 @@ export const ReservationShareGroup = ({
     ) : count ? (
       <ul>{children}</ul>
     ) : (
-      <ListTileEmpty icon={emptyIcon}>{emptyLabel}</ListTileEmpty>
+      empty
     )}
   </section>
 );

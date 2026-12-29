@@ -20,14 +20,14 @@ export const UserNotificationsPageSkeleton = () => {
           status={<Skeleton className="h-4 w-20" />}
           actions={<Skeleton className="h-8 w-44 max-w-full rounded-control" />}
         >
-          <Skeleton className="h-4 w-96 max-w-full" />
+          <Skeleton className="h-4 w-32 max-w-full" />
           <Skeleton className="h-3 w-36 max-w-full" />
         </DmTargetLayout>
       </BandSection>
       <BandSection
         id="user-notifications-watched-items-skeleton"
         title={t("settings.userNotifications.watchList.title")}
-        description={t("settings.userNotifications.description")}
+
         tiled
         trailing={
           <div className="flex items-center gap-1">
@@ -36,6 +36,9 @@ export const UserNotificationsPageSkeleton = () => {
           </div>
         }
       >
+        <div className="flex h-12 items-center px-4">
+          <Skeleton className="h-4 w-44" />
+        </div>
         <CardListSkeleton rows={4} card={<ListTileSkeleton actions={1} />} />
       </BandSection>
     </UserNotificationsLayout>

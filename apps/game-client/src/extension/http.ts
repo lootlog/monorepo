@@ -26,6 +26,11 @@ const encoder = new TextEncoder();
 const mainRoutes: ReadonlyArray<readonly [string, RegExp]> = [
   ["GET", /^\/guilds\/[^/]+\/events\/[^/]+\/heroes\/[^/]+\/kills\/[^/]+$/],
   ["GET POST", /^\/maps\/world$/],
+  ["GET", /^\/maps\/atlas$/],
+  ["GET", /^\/hero-runs$/],
+  ["POST", /^\/guilds\/[^/]+\/hero-runs$/],
+  ["POST", /^\/guilds\/[^/]+\/hero-runs\/\d+\/(?:visits|finish)$/],
+  ["GET POST", /^\/guilds\/[^/]+\/hero-runs\/spot-visits$/],
   ["GET", /^\/guilds\/[^/]+\/events(?:\/[^/]+\/(?:maps|timers))?$/],
   [
     "POST DELETE",

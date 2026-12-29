@@ -31,11 +31,9 @@ export function BattleReplayStage({
   return (
     <div
       ref={stageContainerRef}
-      style={{
-        contentVisibility: "auto",
-        containIntrinsicSize: "auto none auto 420px",
-      }}
-      className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl max-lg:min-h-64 border border-border/60 bg-slate-950/90 p-3"
+      data-slot="battle-replay-stage"
+      data-layout={layout}
+      className="relative flex min-h-0 w-full items-center justify-center overflow-hidden bg-muted/40 [container-type:size]"
     >
       <canvas
         ref={canvasRef}
@@ -48,10 +46,10 @@ export function BattleReplayStage({
           total: totalTurns,
         })}
         className={cn(
-          "block max-h-full max-w-full rounded-lg shadow-2xl",
+          "block h-auto object-contain",
           isVertical
-            ? "aspect-[9/16] h-full w-auto"
-            : "aspect-video w-full h-auto",
+            ? "w-[min(100cqw,56.25cqh)]"
+            : "w-[min(100cqw,177.7778cqh)]",
         )}
       />
       {isLoadingSprites ? (

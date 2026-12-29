@@ -1,3 +1,4 @@
+import { types } from "node:util";
 import {
   createCanvas,
   Image,
@@ -19,7 +20,7 @@ const toBrowserImageData = (imageData: SkiaImageData): ImageData => {
 const hasArrayBufferData = <TImageData extends { data: Uint8ClampedArray }>(
   imageData: TImageData,
 ): imageData is TImageData & { data: Uint8ClampedArray<ArrayBuffer> } =>
-  imageData.data.buffer instanceof ArrayBuffer;
+  types.isArrayBuffer(imageData.data.buffer);
 
 export const installTestCanvas = () => {
   const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();

@@ -17,9 +17,9 @@ type SortableColumnHeaderProps = {
 };
 
 const JUSTIFY_BY_ALIGN = {
-  start: "justify-start text-left",
-  center: "justify-center text-center",
-  end: "justify-end text-right",
+  start: "-ml-1.5 justify-start text-left",
+  center: "mx-auto justify-center text-center",
+  end: "ml-auto -mr-1.5 justify-end text-right",
 } as const;
 
 export const SortableColumnHeader = ({
@@ -49,7 +49,7 @@ export const SortableColumnHeader = ({
     <button
       type="button"
       className={cn(
-        "flex w-full cursor-pointer select-none items-center gap-1 rounded-sm focus-ring transition-colors hover:text-foreground",
+        "relative flex min-h-6 min-w-6 w-fit cursor-pointer px-1.5 before:absolute before:inset-x-0 before:-inset-y-1 select-none items-center gap-1 rounded-sm focus-ring transition-colors hover:text-foreground",
         sortDirection && "text-foreground",
         JUSTIFY_BY_ALIGN[align],
         className,
