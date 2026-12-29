@@ -37,6 +37,38 @@ describe("runtime membership stores", () => {
     unsubscribe();
   });
 
+  it("applies a map's relation changes in order without changing the prior snapshot", () => {
+    const scopes = { character: "hero", clan: "hero-clan" };
+    const { observePlayers } = useSocialRelationsStore.getState();
+
+    observePlayers(scopes, [
+      { characterId: "2", relation: MARGONEM_RELATION.FRIEND },
+      { characterId: "3", relation: MARGONEM_RELATION.ENEMY },
+      { characterId: "4", clanId: 7, relation: MARGONEM_RELATION.CLAN_ALLY },
+    ]);
+    const previous = useSocialRelationsStore.getState();
+
+    observePlayers(scopes, [
+      { characterId: "2", relation: MARGONEM_RELATION.ENEMY },
+      { characterId: "3", relation: MARGONEM_RELATION.FRIEND },
+      { characterId: "4", clanId: 7, relation: MARGONEM_RELATION.CLAN_ENEMY },
+      { characterId: "5", clanId: 8, relation: MARGONEM_RELATION.CLAN_ALLY },
+      { characterId: "6", clanId: 8, relation: MARGONEM_RELATION.NONE },
+    ]);
+
+    const current = useSocialRelationsStore.getState();
+    expect(current.characters.hero).toEqual({
+      friends: { "3": true },
+      enemies: { "2": true },
+    });
+    expect(current.clans["hero-clan"]).toEqual({ "7": "enemy" });
+    expect(previous.characters.hero).toEqual({
+      friends: { "2": true },
+      enemies: { "3": true },
+    });
+    expect(previous.clans["hero-clan"]).toEqual({ "7": "ally" });
+  });
+
   it("does not publish when players met on the map confirm known relations", () => {
     const scopes = { character: "hero", clan: "hero-clan" };
 
