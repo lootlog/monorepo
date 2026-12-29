@@ -15,10 +15,15 @@ export function placeRankings<Ranking extends MetricValues>(
       valueOf(right) - valueOf(left) || right.totalPoints - left.totalPoints,
   );
 
-  return sorted.map((ranking) => ({
-    ranking,
-    place: sorted.findIndex((other) => valueOf(other) === valueOf(ranking)) + 1,
-  }));
+  let place = 0;
+
+  return sorted.map((ranking, index) => {
+    const previous = sorted[index - 1];
+
+    if (!previous || valueOf(previous) !== valueOf(ranking)) place = index + 1;
+
+    return { ranking, place };
+  });
 }
 
 export const getRankingSelection = <
@@ -61,11 +66,13 @@ export const getRankingLeaders = <
   currentMemberId: number | undefined,
 ) => {
   const placed = placeRankings(rankings);
+  const leaders = placed.slice(0, limit);
 
   return {
-    leaders: placed.slice(0, limit),
-    own: placed
-      .slice(limit)
-      .find(({ ranking }) => ranking.memberId === currentMemberId),
+    leaders,
+    own: placed.find(
+      ({ ranking }, index) =>
+        index >= leaders.length && ranking.memberId === currentMemberId,
+    ),
   };
 };
