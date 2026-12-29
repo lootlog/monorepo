@@ -1,3 +1,4 @@
+import type { InteractiveTheme } from "@lootlog/schema/interactive-theme";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Clock, Context, Effect, Layer, Schema } from "effect";
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
@@ -40,6 +41,10 @@ export type Persisted<A> = Effect.Effect<A, UserThemesPersistenceError>;
 export class UserThemesData extends Context.Service<
   UserThemesData,
   {
+    readonly interactive: (
+      userId: string,
+      change?: InteractiveTheme,
+    ) => Persisted<InteractiveTheme | undefined>;
     readonly findMany: (
       userId: string,
     ) => Persisted<ReadonlyArray<StoredUserTheme>>;
@@ -90,7 +95,50 @@ export class UserThemesData extends Context.Service<
         (millis) => new Date(millis),
       );
 
+      const interactiveFields = {
+        active: userSettingsTable.interactiveThemeActive,
+        settings: userSettingsTable.interactiveThemeSettings,
+      };
+
       return UserThemesData.of({
+        interactive: (userId, change) =>
+          persisted(
+            Effect.gen(function* () {
+              if (!change) {
+                const [theme] = yield* database
+                  .select(interactiveFields)
+                  .from(userSettingsTable)
+                  .where(eq(userSettingsTable.userId, userId));
+
+                return theme ?? { active: false, settings: null };
+              }
+
+              const updatedAt = yield* now;
+
+              const [saved] = yield* database
+                .insert(userSettingsTable)
+                .values({
+                  userId,
+                  interactiveThemeActive: change.active,
+                  interactiveThemeSettings: change.settings,
+                  updatedAt,
+                })
+                .onConflictDoUpdate({
+                  target: userSettingsTable.userId,
+                  set: {
+                    interactiveThemeActive: change.active,
+                    interactiveThemeSettings:
+                      change.settings === null
+                        ? null
+                        : sql`coalesce(${interactiveFields.settings}, '{}'::jsonb) || ${sql.param(change.settings, interactiveFields.settings)}::jsonb`,
+                    updatedAt,
+                  },
+                })
+                .returning(interactiveFields);
+
+              return saved;
+            }),
+          ),
         findMany: (userId) =>
           persisted(
             database

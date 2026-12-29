@@ -119,7 +119,6 @@ export const GeneralForm = () => {
         <BandSection
           id="settings-vanity-url"
           title={t("settings.general.vanityUrl.title")}
-          description={t("settings.general.vanityUrl.description")}
         >
           <FormField
             control={form.control}
@@ -130,13 +129,13 @@ export const GeneralForm = () => {
                 <FormControl
                   render=<Input
                     placeholder={t("settings.general.vanityUrl.placeholder")}
-                    className="max-w-xs"
+                    className="sm:max-w-sm"
                     {...field}
                   />
                 />
-                <FormDescription>
+                <FormDescription className="text-xs">
                   {t("settings.general.vanityUrl.example")}{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="wrap-anywhere font-medium text-foreground">
                     {window.location.origin}/
                     {normalizeVanityUrl(field.value) ||
                       t("settings.general.vanityUrl.exampleSlug")}

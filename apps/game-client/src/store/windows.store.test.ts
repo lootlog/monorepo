@@ -176,12 +176,13 @@ describe("windows store", () => {
     expect(useWindowsStore.getState().settings).toStrictEqual(initial.settings);
   });
 
-  it("never restores Quick chat open, even from a payload saved with the console open", async () => {
+  it("preserves Organization chat while retiring global chat and closing Quick chat", async () => {
     localStorage.setItem(
       storageKey("ll-windows-state"),
       JSON.stringify({
-        version: 20,
+        version: 21,
         state: {
+          "global-chat": { open: true },
           command: { open: true },
           chat: { open: true },
         },
@@ -189,6 +190,7 @@ describe("windows store", () => {
     );
     await useWindowsStore.persist.rehydrate();
 
+    expect(useWindowsStore.getState()).not.toHaveProperty("global-chat");
     expect(useWindowsStore.getState().command.open).toBe(false);
     expect(useWindowsStore.getState().chat.open).toBe(true);
   });

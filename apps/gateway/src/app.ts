@@ -1,3 +1,4 @@
+import { RealtimeLive } from "#src/realtime-live";
 import {
   GatewayMetrics,
   GatewayRuntimeMetrics,
@@ -7,7 +8,6 @@ import {
   InboundLiveness,
   type LivenessSocket,
 } from "#src/realtime/inbound-liveness";
-import { OnlineHistories } from "#src/realtime/online-history";
 import { reconnectingBunRedisLayer } from "@lootlog/database/bun-redis";
 import { recordHttpServerMetrics } from "@lootlog/instrumentation";
 import { promiseOperation } from "@lootlog/instrumentation/operation";
@@ -21,7 +21,6 @@ import { API_KEY_HEADER } from "@lootlog/schema/api-key-access";
 import { Headers, HttpTraceContext } from "effect/http";
 import { Auth, type GatewayAuth } from "#src/auth/auth-service";
 import { ApiKeyLeases } from "#src/auth/api-key-leases";
-import { ProofVerifier } from "#src/auth/margonem-proof";
 import {
   GatewayConfig,
   type GatewayConfiguration,
@@ -37,22 +36,14 @@ import {
   Background,
   type BackgroundTaskRunner,
 } from "#src/platform/background-tasks";
-import { GatewayRedis } from "#src/platform/redis-store";
 import { gatewayQueueDefinitions } from "#src/rabbit/gateway-queues";
 import { RabbitBridge } from "#src/rabbit/rabbit-bridge";
 import {
   Activity,
   type ActivityPublisher,
 } from "#src/rabbit/activity-publisher";
-import { Coverage } from "#src/rabbit/coverage-publisher";
 import { Commands, type CommandHandler } from "#src/realtime/command-handler";
 import { Ingress, type CommandIngress } from "#src/realtime/command-ingress";
-import { CommandAdmissions } from "#src/realtime/command-admission";
-import { AirTags } from "#src/realtime/air-tag-service";
-import { MapPings } from "#src/realtime/map-ping-service";
-import { BattlePings } from "#src/realtime/battle-ping-service";
-import { LootSplits } from "#src/realtime/loot-split-service";
-import { NpcPresence } from "#src/realtime/npc-presence-service";
 import { Presence, type PresenceStore } from "#src/realtime/presence-store";
 import { Hub, type RealtimeHub } from "#src/realtime/realtime-hub";
 import { closeGradually } from "#src/realtime/close-gradually";
@@ -71,34 +62,6 @@ export interface GatewayApplicationService {
   readonly runBackground: BackgroundTaskRunner;
   readonly runPromise: <A, E>(effect: Effect.Effect<A, E>) => Promise<A>;
 }
-
-const PlatformLive = GatewayRedis.layer.pipe(
-  Layer.provideMerge(Background.layer),
-);
-
-const DependenciesLive = Layer.mergeAll(
-  Auth.layer,
-  ProofVerifier.layer,
-  Coverage.layer,
-  Activity.layer,
-  OnlineHistories.layer,
-  Guilds.layer,
-  CommandAdmissions.layer,
-).pipe(Layer.provideMerge(Hub.layer), Layer.provideMerge(PlatformLive));
-
-const FeaturesLive = Layer.mergeAll(
-  Presence.layer,
-  MapPings.layer,
-  BattlePings.layer,
-  LootSplits.layer,
-  AirTags.layer,
-  NpcPresence.layer,
-).pipe(Layer.provideMerge(DependenciesLive));
-
-const RealtimeLive = Ingress.layer.pipe(
-  Layer.provideMerge(Commands.layer),
-  Layer.provideMerge(FeaturesLive),
-);
 
 const ReplicaTasksLive = Layer.mergeAll(
   GatewayMetrics.layer,

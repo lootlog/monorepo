@@ -65,16 +65,6 @@ export const gatewayRoutes = [
     { failure: "retry" },
   ),
   consumerRoute(
-    "gateway-global-chat-channel-update",
-    RabbitRoutingKey.GLOBAL_CHAT_CHANNEL_UPDATE,
-    { failure: "retry" },
-  ),
-  consumerRoute(
-    "gateway-global-chat-send-message",
-    RabbitRoutingKey.GLOBAL_CHAT_SEND_MESSAGE,
-    { failure: "retry" },
-  ),
-  consumerRoute(
     "gateway-guilds-send-message",
     RabbitRoutingKey.GUILDS_SEND_MESSAGE,
     { failure: "retry" },
@@ -102,6 +92,11 @@ export const gatewayRoutes = [
   consumerRoute(
     "gateway-guilds-notifications-going",
     RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING,
+    { failure: "nack" },
+  ),
+  consumerRoute(
+    "gateway-battle-recorded-v1",
+    RabbitRoutingKey.BATTLELOG_BATTLE_RECORDED_V1,
     { failure: "nack" },
   ),
   consumerRoute(

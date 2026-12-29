@@ -7,6 +7,7 @@ import { ApiKeysList } from "@/components/api-keys-list";
 import { AuraGrants } from "@/components/aura-grants";
 import { AuditTable } from "@/components/audit-table";
 import { BanForm } from "@/components/ban-form";
+import { PremiumAccess } from "@/components/premium-access";
 import { RolesForm } from "@/components/roles-form";
 import { Section } from "@/components/section";
 import { SessionsList } from "@/components/sessions-list";
@@ -23,8 +24,16 @@ export const Route = createFileRoute("/users/$userId")({
 });
 
 function UserPage() {
-  const { user, sessions, apiKeys, audit, auras, plan, organizations } =
-    Route.useLoaderData();
+  const {
+    user,
+    sessions,
+    apiKeys,
+    audit,
+    auras,
+    plan,
+    premium,
+    organizations,
+  } = Route.useLoaderData();
 
   const { operator } = Route.useRouteContext();
 
@@ -52,6 +61,19 @@ function UserPage() {
           <BanForm user={user} own={operator?.userId === user.id} />
         </Section>
       </div>
+      <Section
+        id="premium"
+        title={text.premiumHeading}
+        description={text.premiumDescription}
+      >
+        {premium.status === "ok" ? (
+          <PremiumAccess userId={user.id} access={premium.value} />
+        ) : (
+          <Alert variant="destructive">
+            <AlertDescription>{text.premiumUnavailable}</AlertDescription>
+          </Alert>
+        )}
+      </Section>
       <Section
         id="plan"
         title={text.planHeading}

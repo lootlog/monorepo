@@ -1,61 +1,37 @@
 import type { HeroRunResponseDto } from "@lootlog/client/main";
+import type { Timer } from "@/api/timers.api";
+import { findHeroRunTimer } from "@lootlog/domain/hero-run-rows";
 import {
+  getHeroRunState,
   HERO_RUN_LATE_FIND_MS,
   isRunningHero,
+  isHeroRunResumable,
+  type HeroRunState,
 } from "@lootlog/domain/hero-runs";
-
-type HeroRunMap = HeroRunResponseDto["maps"][number];
-
-export const orderHeroRunMaps = (
-  maps: readonly HeroRunMap[],
-  sightedMap: string | undefined,
-): HeroRunMap[] =>
-  maps.toSorted(
-    (a, b) => Number(b.name === sightedMap) - Number(a.name === sightedMap),
-  );
-
-export const getNextHeroRunMap = (
-  maps: readonly HeroRunMap[],
-  {
-    sightedMap,
-    currentMapId,
-    nearbyMapIds,
-  }: {
-    readonly sightedMap: string | undefined;
-    readonly currentMapId: number | undefined;
-    readonly nearbyMapIds: readonly number[];
-  },
-): HeroRunMap | undefined => {
-  const left = maps.filter(({ visitedAt }) => visitedAt === null);
-
-  return (
-    left.find(({ name }) => name === sightedMap) ??
-    left.find(({ mapId }) => mapId === currentMapId) ??
-    left.find(({ mapId }) => nearbyMapIds.includes(mapId)) ??
-    left[0]
-  );
-};
 
 export const findTrackedHeroRun = (
   runs: readonly HeroRunResponseDto[],
   {
     userId,
     selectedGuildId,
+    timers,
     now,
   }: {
     readonly userId: string | undefined;
     readonly selectedGuildId: string | undefined;
+    readonly timers: readonly Timer[];
     readonly now: number;
   },
 ): HeroRunResponseDto | undefined => {
-  const candidates = runs.toSorted(
-    (a, b) =>
-      Number(b.guildId === selectedGuildId) -
-      Number(a.guildId === selectedGuildId),
-  );
+  const candidates = runs.filter((run) => run.guildId === selectedGuildId);
+
+  const isCurrent = (run: HeroRunResponseDto) =>
+    getHeroRunState(run, findHeroRunTimer(timers, run), now).kind !== "none";
 
   return (
-    candidates.find((run) => isRunningHero(run, userId, now)) ??
+    candidates.find(
+      (run) => isRunningHero(run, userId, now) && isCurrent(run),
+    ) ??
     candidates.find(
       (run) =>
         run.outcome === "EMPTY" &&
@@ -64,7 +40,16 @@ export const findTrackedHeroRun = (
         userId !== undefined &&
         run.members.some(
           ({ member, leftAt }) => leftAt === null && member.userId === userId,
-        ),
+        ) &&
+        isCurrent(run),
     )
   );
+};
+
+export const getContinuableRun = (state: HeroRunState<HeroRunResponseDto>) => {
+  if (state.kind === "none") return undefined;
+
+  return state.kind === "running" || isHeroRunResumable(state.run)
+    ? state.run
+    : undefined;
 };

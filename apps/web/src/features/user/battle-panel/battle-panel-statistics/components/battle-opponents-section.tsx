@@ -1,7 +1,5 @@
-import {
-  LEADERBOARD_SIZE,
-  StatsLeaderboardSection,
-} from "@/components/common/stats-leaderboard-section";
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
+import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import { BattleOpponentRow } from "@/features/user/battle-panel/components/battle-opponent-row";
 import type { HeadToHeadRecord } from "@/lib/api/battlelog-types";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
@@ -29,6 +27,7 @@ export function BattleOpponentsSection({
     <StatsLeaderboardSection
       title={t("battlePanel.statistics.opponents.title")}
       isLoading={isLoading}
+      loadingRows={PROFESSION_SHORTNAMES.length}
       emptyMessage={
         records.length === 0
           ? t("battlePanel.statistics.directMatchups.emptyTitle")
@@ -40,7 +39,7 @@ export function BattleOpponentsSection({
         </ChevronLink>
       }
     >
-      {records.slice(0, LEADERBOARD_SIZE).map((record) => (
+      {records.slice(0, PROFESSION_SHORTNAMES.length).map((record) => (
         <BattleOpponentRow
           key={record.opponentId}
           record={record}

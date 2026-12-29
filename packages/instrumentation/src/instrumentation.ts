@@ -1,3 +1,4 @@
+import { internalServerErrorResponse } from "@lootlog/protocol/http/errors";
 import { readForwardAuthIdentity } from "@lootlog/schema/api-key-policy";
 import {
   Cause,
@@ -8,6 +9,7 @@ import {
   FiberSet,
   Metric,
   Option,
+  Predicate,
   Schema,
 } from "effect";
 import {
@@ -150,6 +152,23 @@ export const httpServerRouteMetrics = HttpRouter.middleware(
 
       return yield* httpApp;
     }),
+).layer;
+
+const isEmptyInternalError = (
+  response: HttpServerResponse.HttpServerResponse,
+) => response.status === 500 && Predicate.isTagged(response.body, "Empty");
+
+export const internalServerErrorBody = HttpRouter.middleware(
+  <E, R>(httpApp: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>) =>
+    Effect.catchCause(httpApp, (cause) =>
+      Effect.flatMap(HttpServerError.causeResponse(cause), ([response]) =>
+        Effect.failCause(
+          isEmptyInternalError(response)
+            ? Cause.combine(cause, Cause.die(internalServerErrorResponse()))
+            : cause,
+        ),
+      ),
+    ),
 ).layer;
 
 export const isHealthcheck = (url: string) =>

@@ -61,6 +61,7 @@ export function WindowHistory({
       <div className="p-3">
         <EmptyState
           fill
+          scene="search"
           icon={SearchX}
           title={t("events.contributions.noWindows")}
           action={<ClearFiltersButton onClear={onClearFilters} />}

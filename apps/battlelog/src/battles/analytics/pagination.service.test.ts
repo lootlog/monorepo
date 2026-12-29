@@ -1,18 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it, mock } from "bun:test";
-import { PgliteClient } from "@effect/sql-pglite";
 import { eq } from "drizzle-orm";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
-import { migrate } from "drizzle-orm/effect-pglite/migrator";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import { createBattleId } from "#src/battles/battle-id";
 import { BattlePagination } from "#src/http-api/contracts/shared";
 import { relations } from "#src/database/relations";
+import { migratedDatabaseLayer } from "../../../test/migrated-database.js";
 import { battles } from "#src/database/schema";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 import type { SortOrder } from "#src/battles/catalog/query-battles";
 import { makeBattlePagination } from "./pagination.service.js";
 
-const runtime = ManagedRuntime.make(PgliteClient.layer({}));
+const runtime = ManagedRuntime.make(migratedDatabaseLayer);
 
 const databaseEffect = makeWithDefaults({ relations });
 
@@ -26,11 +25,6 @@ const ownerBattleIds: string[] = [];
 
 beforeAll(async () => {
   database = await runtime.runPromise(databaseEffect);
-  await runtime.runPromise(
-    migrate(database, {
-      migrationsFolder: new URL("../../../drizzle", import.meta.url).pathname,
-    }),
-  );
 
   const insert = (userId: string, offset: number) => {
     const battleId = createBattleId(FIRST_BATTLE_AT + offset);

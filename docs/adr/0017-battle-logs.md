@@ -21,7 +21,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 
 - **`createBattleId`** (`apps/battlelog/src/battles/battle-id.ts`): a battle id is a UUIDv7 whose first 48 bits are `createdAt` in Unix milliseconds, enforced by the database, so ordering by id orders battles by save time and the id serves as the hypertable partition key.
 - **`boundaryId`** (`apps/battlelog/src/battles/battle-id.ts`): time bounds on battle ids are the smallest or largest UUIDv7 of a millisecond (`firstBattleIdAt`, `lastBattleIdAt`), because TimescaleDB compares its UUID partition column only with UUIDv7 values.
-- **`BattlePathParams`** (`apps/battlelog/src/http-api/contracts/shared.ts`): validate UUIDv7 at the HTTP boundary so invalid keys never reach the hypertable.
+- **`BattlePathParams`** (`apps/battlelog/src/http-api/contracts/shared.ts`): validate UUIDv7 at the HTTP boundary so invalid keys never reach the hypertable. Such a request answers 400; the Web battle routes (`rethrowBattleRouteError`) show it as not found, because the id is their only input and a retry cannot succeed.
 
 ### Storage layout
 
@@ -40,6 +40,7 @@ statistics and UUIDv7 links. Pre-UUIDv7 links are retired.
 ### Query planning
 
 - **`makeBattleReadBudget`** (`apps/battlelog/src/database/battle-read-budget.ts`): use a parameterized `SELECT set_config` to set the transaction timeout. Drizzle requires a FROM source for a select query and PostgreSQL SET does not bind parameters.
+- **`findReadableBattle`** (`apps/battlelog/src/battles/catalog/battle-catalog.ts`): compressed `battles` chunks are segmented by owner, so a lookup by ID alone filters the batches of every owner in the chunk and its cost grows with the number of owners. Look first under the reader and the owner recorded in `battle_timelines`, whose primary key is the battle ID. Battles saved before `battle_timelines` have no recorded owner, so a reader other than the owner needs the second, ID-only lookup, as does a missing battle. A private battle read through a public link also falls through to it, so both 404 answers run the same queries.
 - **`paginateBattles`** counts the authenticated owner's matching rows only on request. The page and requested total use one repeatable-read snapshot so concurrent writes cannot change the count between the two reads.
 
 - **`source`** (`apps/battlelog/src/battles/analytics/battle-analytics-query.service.ts`): resolve both participants from the owner's covering index on `battle_warrior_filters`. The user lateral inner join already requires a selected participant. Only the PH filter needs a separate existence check because any selected character can earn PH. Profession statistics read the opponent's profession from the same covering index as the combat profile. Adding profession cost 7 MiB on the local history and avoids scattered heap reads.

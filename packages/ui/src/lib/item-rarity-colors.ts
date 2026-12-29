@@ -1,6 +1,9 @@
 import type { DisplayItemRarity } from "@lootlog/domain/item-rarity";
 import { mapValues } from "es-toolkit";
 
+export const ITEM_TOOLTIP_FRAME_CLASS =
+  "w-80 max-w-[calc(100vw-1rem)] p-0 rounded-xl border-[color-mix(in_oklab,var(--item-rarity)_40%,var(--border))] bg-popover/95 text-left text-wrap backdrop-blur-md";
+
 type ItemRarityTokens = {
   hex: string | undefined;
   frame: string;

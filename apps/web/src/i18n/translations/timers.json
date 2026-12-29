@@ -17,7 +17,15 @@
     "manual": "Dodane ręcznie"
   },
   "entranceOpen": "Wejście do kolosa otwarte, odliczanie do zamknięcia",
+  "phase": {
+    "entrance": "Wejście otwarte",
+    "waiting": "Przed oknem",
+    "window": "W oknie",
+    "overdue": "Po czasie",
+    "expired": "Wygasł"
+  },
   "details": {
+    "window": "Okno odrodzenia",
     "entranceClosesAt": "Wejście do kolosa otwarte do",
     "minSpawnTime": "Min. czas respawnu",
     "maxSpawnTime": "Max. czas respawnu",

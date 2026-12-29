@@ -47,13 +47,11 @@ export interface RecordsServices {
   readonly loots: LootsOperations;
   readonly lootStats: LootStatsService;
   readonly userLootStats: ReturnType<typeof makeUserLootStats>;
-  readonly requireWrapped: (userId: string) => Effect.Effect<void, unknown>;
+  readonly requireWrapped: Effect.Effect<void, unknown>;
   readonly userWrapped: UserWrappedOperations;
   readonly guildWrapped: GuildWrapped;
   readonly wrappedTitles: WrappedTitles;
-  readonly wrappedTitlesShownTo: (
-    userId: string,
-  ) => Effect.Effect<boolean, unknown>;
+  readonly wrappedTitlesEnabled: Effect.Effect<boolean, unknown>;
   readonly lootSubmissionAcceptance: LootSubmissionAcceptance;
   readonly lootAllocation: LootAllocationOperations;
   readonly recordNpcSpawnPositions: (
@@ -101,18 +99,15 @@ const mutableLootQuery = <
 export const recordsDataLayer = (services: RecordsServices) => {
   const wrappedOperation = <A>(
     operationId: string,
-    caller: { readonly userId: string },
     year: number,
     effect: Effect.Effect<A, unknown>,
   ) =>
     lootOperation(
       operationId,
-      services
-        .requireWrapped(caller.userId)
-        .pipe(
-          Effect.andThen(requireStartedWrappedYear(year)),
-          Effect.andThen(effect),
-        ),
+      services.requireWrapped.pipe(
+        Effect.andThen(requireStartedWrappedYear(year)),
+        Effect.andThen(effect),
+      ),
     );
 
   return RecordsData.layer({
@@ -238,21 +233,18 @@ export const recordsDataLayer = (services: RecordsServices) => {
     getUserWrapped: (caller, year) =>
       wrappedOperation(
         "getUserWrapped",
-        caller,
         year,
         services.userWrapped.get(caller, year),
       ),
     getUserWrappedTitle: (caller, year) =>
       wrappedOperation(
         "getUserWrappedTitle",
-        caller,
         year,
         services.userWrapped.title(caller, year),
       ),
     getGuildWrapped: (caller, year) =>
       wrappedOperation(
         "getGuildWrapped",
-        caller,
         year,
         services.guildWrapped(
           caller.guild.id,
@@ -264,31 +256,28 @@ export const recordsDataLayer = (services: RecordsServices) => {
     shareUserWrapped: (caller, year, style) =>
       wrappedOperation(
         "shareUserWrapped",
-        caller,
         year,
         services.userWrapped.share(caller, year, style),
       ),
     unshareUserWrapped: (caller, year) =>
       wrappedOperation(
         "unshareUserWrapped",
-        caller,
         year,
         services.userWrapped.unshare(caller, year),
       ),
     showUserWrappedTitle: (caller, year, shown) =>
       wrappedOperation(
         "showUserWrappedTitle",
-        caller,
         year,
         Effect.tap(
           services.userWrapped.showTitle(caller, year, shown),
           () => services.wrappedTitles.invalidate,
         ),
       ),
-    getWrappedTitles: (caller) =>
+    getWrappedTitles: () =>
       lootOperation(
         "getWrappedTitles",
-        Effect.flatMap(services.wrappedTitlesShownTo(caller.userId), (shown) =>
+        Effect.flatMap(services.wrappedTitlesEnabled, (shown) =>
           shown ? services.wrappedTitles.list : Effect.succeed({ titles: [] }),
         ),
       ),

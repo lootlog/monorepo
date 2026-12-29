@@ -1,0 +1,47 @@
+[data-slot="dialog-content"].battle-replay-dialog {
+  width: calc(100vw - 2rem);
+  max-width: 85rem;
+  height: min(90dvh, 57.5rem);
+
+  @media (width < 40rem), (height <= 32rem) {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+@media (width >= 64rem), (width >= 48rem) and (orientation: landscape) {
+  .battle-replay-studio {
+    flex-direction: row;
+    overflow: hidden;
+
+    > aside {
+      width: 20rem;
+      overflow-y: auto;
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  .battle-replay-player {
+    min-height: 0;
+    flex: 1;
+  }
+
+  [data-slot="battle-replay-stage"] {
+    flex: 1;
+  }
+}
+
+@media (width < 48rem), (width < 64rem) and (orientation: portrait) {
+  [data-slot="battle-replay-stage"] {
+    aspect-ratio: 16 / 9;
+    max-height: 56dvh;
+
+    &[data-layout="9:16"] {
+      aspect-ratio: 9 / 16;
+    }
+  }
+}

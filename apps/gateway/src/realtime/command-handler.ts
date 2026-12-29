@@ -101,26 +101,45 @@ const commandRejected = (
 
 const invalidPayloadRejection = Function.compose(
   Schema.decodeUnknownOption(
-    Schema.Struct({
-      v: Schema.Literal(1),
-      requestId: Schema.NonEmptyString,
-      type: Schema.Literals([
-        "map-ping.send",
-        "battle-ping.send",
-        "loot-split.send",
-        "loot-split.auto-accept",
-        "air-tag.observation",
-      ]),
-    }),
+    Schema.Union([
+      Schema.Struct({
+        v: Schema.Literal(1),
+        requestId: Schema.NonEmptyString,
+        type: Schema.Literals([
+          "subscription.subscribe",
+          "subscription.unsubscribe",
+        ]),
+        data: Schema.Struct({
+          topic: Schema.Literals(["global.chat", "global.chat.world"]),
+        }),
+      }),
+      Schema.Struct({
+        v: Schema.Literal(1),
+        requestId: Schema.NonEmptyString,
+        type: Schema.Literals([
+          "map-ping.send",
+          "battle-ping.send",
+          "loot-split.send",
+          "loot-split.auto-accept",
+          "air-tag.observation",
+        ]),
+      }),
+    ]),
   ),
   Option.match({
     onNone: (): RealtimeResponse | null => null,
-    onSome: (input): RealtimeResponse => ({
-      v: 1,
-      requestId: input.requestId,
-      status: "success",
-      data: { status: "rejected", code: "invalid-payload" },
-    }),
+    onSome: (input): RealtimeResponse =>
+      "data" in input
+        ? commandRejected(
+            input.requestId,
+            commandFailureDetails(new OrganizationAccessDenied()),
+          )
+        : {
+            v: 1,
+            requestId: input.requestId,
+            status: "success",
+            data: { status: "rejected", code: "invalid-payload" },
+          },
   }),
 );
 
@@ -159,7 +178,6 @@ export class CommandHandler {
     private readonly hub: Pick<
       RealtimeHub,
       | "onPermissionRebalance"
-      | "globalChatCounts"
       | "sendResponse"
       | "sendEvent"
       | "replaceSubscriptions"

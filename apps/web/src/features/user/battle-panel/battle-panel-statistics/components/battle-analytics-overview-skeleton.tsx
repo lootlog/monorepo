@@ -1,3 +1,4 @@
+import { PROFESSION_SHORTNAMES } from "@lootlog/domain/profession";
 import { ChartSection } from "@/components/common/chart-section";
 import { StatsLeaderboardSection } from "@/components/common/stats-leaderboard-section";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
@@ -21,6 +22,7 @@ export function BattleAnalyticsOverviewSkeleton({
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <StatsLeaderboardSection
           title={t("battlePanel.statistics.opponents.title")}
+          loadingRows={PROFESSION_SHORTNAMES.length}
           isLoading
         >
           {null}
@@ -28,7 +30,7 @@ export function BattleAnalyticsOverviewSkeleton({
         <StatsLeaderboardSection
           title={t("battlePanel.statistics.professionWinRate.title")}
           isLoading
-          loadingRows={6}
+          loadingRows={PROFESSION_SHORTNAMES.length}
         >
           {null}
         </StatsLeaderboardSection>

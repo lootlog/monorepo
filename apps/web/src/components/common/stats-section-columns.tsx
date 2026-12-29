@@ -24,7 +24,7 @@ export const StatsSectionColumns = ({
       ref={setElement}
       style={minHeight === undefined ? undefined : { minHeight }}
       className={cn(
-        "grid min-w-0 grid-cols-1 *:min-w-0 xl:*:border-border xl:[&>*+*]:border-l",
+        "grid min-w-0 grid-cols-1 *:min-w-0 xl:*:border-border xl:[&>:where(:not(:first-child))]:border-l",
         className,
       )}
     >

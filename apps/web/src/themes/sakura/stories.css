@@ -1,0 +1,84 @@
+@media (width < 48rem) {
+  :root[data-theme="sakura"] [data-search-page][data-selected="true"] {
+    > span:last-of-type {
+      flex-basis: auto;
+    }
+    &::after {
+      content: "";
+      flex: 0 1 8rem;
+      height: 2.5rem;
+      margin-block: -0.25rem;
+      background: url("./koi.svg?no-inline") right center / contain no-repeat;
+      opacity: var(--garden-ink);
+      pointer-events: none;
+    }
+  }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"][data-interactions="true"]
+    [data-search-page][data-selected="true"]::after {
+    animation: koi-arrival 480ms cubic-bezier(0.18, 0.7, 0.25, 1) both;
+    animation-play-state: var(--sakura-play-state, running);
+  }
+}
+
+@keyframes koi-arrival {
+  from {
+    opacity: 0;
+    transform: translateX(-5%) rotate(3deg);
+  }
+  65% {
+    transform: translateX(1%) rotate(-1deg);
+  }
+}
+
+:root[data-theme="sakura"] {
+  [data-duel-result="won"] {
+    --duel-print: url("./summit.webp");
+  }
+  [data-duel-result="lost"] {
+    --duel-print: url("./pass.webp");
+    --duel-delay: 110ms;
+  }
+  :is([data-duel-result="won"], [data-duel-result="lost"])::after {
+    content: "";
+    flex: 1 1 0;
+    max-width: 24rem;
+    margin-block: -0.5rem -1rem;
+    background: var(--duel-print) 76% center / cover no-repeat;
+    mask-image: radial-gradient(
+      ellipse 66% 82% at 57% 60%,
+      black 38%,
+      transparent 85%
+    );
+    pointer-events: none;
+    opacity: var(--garden-ink);
+  }
+
+  @container (width >= 28rem) {
+    [data-duel-result][data-align="end"]::after {
+      order: -1;
+      scale: -1 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="sakura"][data-animated="true"]
+    :is([data-duel-result="won"], [data-duel-result="lost"])::after {
+    animation: duel-print 850ms cubic-bezier(0.18, 0.65, 0.26, 1)
+      var(--duel-delay, 0ms) backwards;
+    animation-play-state: var(--sakura-play-state, running);
+  }
+}
+
+@keyframes duel-print {
+  from {
+    opacity: 0;
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%);
+  }
+}

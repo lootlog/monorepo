@@ -4,16 +4,17 @@ import {
   LIST_TILE_RULE_CLASS,
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleMatchup } from "./battle-matchup";
+import { BattleTime } from "./battle-time";
+import { battleRatingClass } from "./battle-rating-class";
+import { formatDuration } from "@/utils/date/format-duration";
 import type { PlayerVsPlayerBattle } from "@/lib/api/battlelog-types";
-import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 import { getPlayerVsPlayerBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import { BattlePanelPvpWarriorSummary } from "./battle-panel-pvp-warrior-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
-import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type BattlePanelPvpBattleCardProps = {
   battle: PlayerVsPlayerBattle;
@@ -26,13 +27,7 @@ export const BattlePanelPvpBattleCard = ({
 }: BattlePanelPvpBattleCardProps) => {
   const { t } = useTranslation();
   const result = getPlayerVsPlayerBattleResult(battle);
-  const exactTime = timestampToDate(battle.createdAt);
-  const ratingDelta = battle.ratingDelta;
-  let ratingDeltaLabel = t("battlePanel.single.recentOpponent.noRating");
-
-  if (ratingDelta !== null) {
-    ratingDeltaLabel = formatSignedBattleMetric(ratingDelta);
-  }
+  const { ratingDelta } = battle;
 
   return (
     <Link
@@ -45,53 +40,63 @@ export const BattlePanelPvpBattleCard = ({
         LIST_TILE_INSET_CLASS,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <BattleResultStatus result={result} showLabel />
-        <span className="text-xs text-muted-foreground">
-          {getRelativeTime(battle.createdAt)}
+        <span className="text-xs tabular-nums text-muted-foreground">
+          <span className="sr-only">
+            {t("battlePanel.statistics.columns.duration")}
+          </span>
+          {formatDuration(Math.floor(battle.duration), "compact")}
         </span>
+        <BattleTime createdAt={battle.createdAt} />
       </div>
-      <div className="mt-3 grid min-w-0 grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <p className="mb-1 text-xs text-muted-foreground">
-            {t("battlePanel.list.columns.yourTeam")}
-          </p>
-          <BattlePanelPvpWarriorSummary
-            warrior={battle.userWarrior}
-            opposingWarrior={battle.opponentWarrior}
-            className="max-w-full"
-          />
-        </div>
-        <div className="min-w-0">
-          <p className="mb-1 text-xs text-muted-foreground">
-            {t("battlePanel.list.columns.opponents")}
-          </p>
-          <BattlePanelPvpWarriorSummary
-            warrior={battle.opponentWarrior}
-            opposingWarrior={battle.userWarrior}
-            className="max-w-full"
-          />
-        </div>
-      </div>
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <p className="text-xs text-muted-foreground">{exactTime}</p>
-        <div className="text-right">
-          <p
-            className={cn(
-              "text-sm font-semibold tabular-nums",
-              ratingDelta !== null &&
-                (ratingDelta >= 0
-                  ? BATTLE_TEXT_COLORS.result.won
-                  : BATTLE_TEXT_COLORS.result.lost),
+      <BattleMatchup
+        team={
+          <>
+            <BattlePanelPvpWarriorSummary
+              warrior={battle.userWarrior}
+              opposingWarrior={battle.opponentWarrior}
+              className="max-w-full"
+            />
+            {(battle.userRating !== null || ratingDelta !== null) && (
+              <div className="ml-8 flex flex-wrap items-baseline gap-x-1 text-xs tabular-nums text-muted-foreground">
+                <span>
+                  {t("battlePanel.abyss.seasonsTable.ratingDelta")}{" "}
+                  {battle.userRating}
+                </span>
+                {ratingDelta !== null && (
+                  <span
+                    className={cn(
+                      "text-xs font-semibold tabular-nums",
+                      battleRatingClass(ratingDelta),
+                    )}
+                  >
+                    <span className="sr-only">
+                      {t("battlePanel.statistics.columns.ratingDelta")}
+                    </span>
+                    ({formatSignedBattleMetric(ratingDelta)})
+                  </span>
+                )}
+              </div>
             )}
-          >
-            {ratingDeltaLabel}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t("battlePanel.statistics.columns.ratingDelta")}
-          </p>
-        </div>
-      </div>
+          </>
+        }
+        opponents={
+          <>
+            <BattlePanelPvpWarriorSummary
+              warrior={battle.opponentWarrior}
+              opposingWarrior={battle.userWarrior}
+              className="max-w-full"
+            />
+            {battle.opponentRating !== null && (
+              <div className="ml-8 text-xs tabular-nums text-muted-foreground">
+                {t("battlePanel.abyss.seasonsTable.ratingDelta")}{" "}
+                {battle.opponentRating}
+              </div>
+            )}
+          </>
+        }
+      />
     </Link>
   );
 };

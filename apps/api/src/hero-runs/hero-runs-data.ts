@@ -1,6 +1,9 @@
 import { Context } from "effect";
 import type {
   FinishHeroRunRequest,
+  HeroSpotVisitsQuery,
+  HeroSpotVisit,
+  ReportHeroSpotVisitsRequest,
   HeroRunRankingResponse,
   HeroRunRankingWeek,
   HeroRunResponse,
@@ -33,6 +36,14 @@ export class HeroRunsData extends Context.Service<
       world: string,
       week?: HeroRunRankingWeek,
     ) => DataEffect<HeroRunRankingResponse>;
+    readonly getSpotVisits: (
+      access: HeroSightingsGuildAccess,
+      query: HeroSpotVisitsQuery,
+    ) => DataEffect<ReadonlyArray<HeroSpotVisit>>;
+    readonly reportSpotVisits: (
+      access: HeroSightingsGuildAccess,
+      payload: ReportHeroSpotVisitsRequest,
+    ) => DataEffect<void>;
     readonly start: (
       access: HeroSightingsGuildAccess,
       payload: StartHeroRunRequest,

@@ -9,7 +9,6 @@ import { Context, Effect, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { applicationErrorResponse } from "#src/http-api/application-error-response";
 import {
-  applicationErrorStatusOrUndefined,
   type ReauthenticationRequired,
   reauthenticationRequiredResponse,
 } from "@lootlog/protocol/http/errors";
@@ -87,17 +86,10 @@ type ChatFailure =
 
 const declaredHttpFailure = <A, R>(effect: Effect.Effect<A, ChatFailure, R>) =>
   Effect.catchTags(effect, {
-    ChatAccessDenied: (error) =>
-      error.status === 403 ? statusCodeResponse(error) : Effect.die(error),
+    ChatAccessDenied: statusCodeResponse,
     ReauthenticationRequired: reauthenticationRequiredResponse,
     ChatNotFound: statusCodeResponse,
-    ChatOperationError: (error) => {
-      const status = applicationErrorStatusOrUndefined(error.cause);
-
-      return status === 403 || status === 404
-        ? applicationErrorResponse(error.cause)
-        : Effect.die(error.cause);
-    },
+    ChatOperationError: ({ cause }) => applicationErrorResponse(cause),
   });
 
 const ChatMessageDomainResponse = Schema.Struct({

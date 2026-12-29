@@ -1,3 +1,4 @@
+import { EMPTY_VALUE } from "@/constants/empty-value";
 import { cn } from "cn";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
@@ -13,7 +14,7 @@ const percentFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
 });
 
 type StatisticsDeltaProps = {
-  delta: number;
+  delta: number | null;
   percent: number | null;
   className?: string;
 };
@@ -23,13 +24,19 @@ export function StatisticsDelta({
   percent,
   className,
 }: StatisticsDeltaProps) {
+  if (delta === null)
+    return (
+      <span className={cn("flex text-muted-foreground", className)}>
+        {EMPTY_VALUE}
+      </span>
+    );
+
   const Icon = delta < 0 ? TrendingDown : TrendingUp;
 
   return (
     <span
       className={cn(
-        "flex items-center gap-1 tabular-nums",
-        delta === 0 ? "text-muted-foreground/50" : "text-muted-foreground",
+        "flex items-center gap-1 tabular-nums text-muted-foreground",
         className,
       )}
     >

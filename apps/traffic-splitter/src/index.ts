@@ -102,6 +102,38 @@ function createUpstreamRequest(request: Request, origin: string): Request {
   return upstreamRequest;
 }
 
+function isBuildAssetResponse(pathname: string, response: Response): boolean {
+  if (
+    !pathname.startsWith("/assets/") &&
+    !pathname.startsWith("/landing-assets/")
+  ) {
+    return false;
+  }
+
+  if (response.status === 304) {
+    return true;
+  }
+
+  const contentType = response.headers.get("content-type");
+
+  return (
+    response.status === 200 &&
+    contentType !== null &&
+    !contentType.toLowerCase().startsWith("text/html")
+  );
+}
+
+function keepImmutable(response: Response): Response {
+  const immutableResponse = new Response(response.body, response);
+
+  immutableResponse.headers.set(
+    "cache-control",
+    "public, max-age=31536000, immutable",
+  );
+
+  return immutableResponse;
+}
+
 function createLinkPreviewResponse(
   requestUrl: URL,
   environment: TrafficSplitterEnvironment,
@@ -178,7 +210,13 @@ export async function routeRequest(
     environment,
   );
 
-  return upstreamFetch(createUpstreamRequest(request, upstreamOrigin));
+  const response = await upstreamFetch(
+    createUpstreamRequest(request, upstreamOrigin),
+  );
+
+  return isReadRequest && isBuildAssetResponse(requestUrl.pathname, response)
+    ? keepImmutable(response)
+    : response;
 }
 
 export default {

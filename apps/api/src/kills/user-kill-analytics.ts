@@ -147,7 +147,7 @@ export const buildKillActivity = (
   return {
     meta: {
       characterId: scope.characterId ?? null,
-      trackedSince: raw.trackedSince,
+      trackedSince: historyStart ?? null,
       endDate: range.endDate,
       coverage,
     },

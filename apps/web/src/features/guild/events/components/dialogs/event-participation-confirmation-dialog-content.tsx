@@ -1,3 +1,4 @@
+import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { NpcTile } from "@/components/tiles/npc-tile";
@@ -83,12 +84,7 @@ export const EventParticipationConfirmationDialogContent = ({
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2 min-w-0">
                           {item.heroNpc.npcIcon ? (
-                            <NpcTile
-                              npc={{
-                                name: item.heroNpc.npcName,
-                                icon: item.heroNpc.npcIcon,
-                              }}
-                            />
+                            <NpcTile npc={npcTileData(item.heroNpc)} />
                           ) : null}
                           <div className="min-w-0">
                             <p className="text-sm font-semibold truncate">
@@ -144,12 +140,7 @@ export const EventParticipationConfirmationDialogContent = ({
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           {item.heroNpc.npcIcon ? (
-                            <NpcTile
-                              npc={{
-                                name: item.heroNpc.npcName,
-                                icon: item.heroNpc.npcIcon,
-                              }}
-                            />
+                            <NpcTile npc={npcTileData(item.heroNpc)} />
                           ) : null}
                           <div className="min-w-0">
                             <p className="text-sm font-semibold truncate">

@@ -7,7 +7,11 @@ import type { TimerCountdownMode } from "@lootlog/domain/timers";
 
 import { useTranslation } from "react-i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
-import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
+import {
+  LIST_TILE_RULE_CLASS,
+  LIST_TILE_HOVER_CLASS,
+} from "@lootlog/ui/lib/list-tile";
 import { findHeroSightingTimer } from "./find-timer-hero-sighting";
 import { HeroSightingRow } from "./hero-sighting-row";
 import {
@@ -62,7 +66,7 @@ export const HeroSightingsBoard = ({
             <li
               key={sighting.id}
               data-list-tile
-              className={LIST_TILE_RULE_CLASS}
+              className={cn(LIST_TILE_RULE_CLASS, LIST_TILE_HOVER_CLASS)}
             >
               <HeroSightingRow
                 sighting={sighting}

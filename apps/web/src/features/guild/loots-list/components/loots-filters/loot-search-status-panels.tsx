@@ -44,6 +44,7 @@ export const lootSearchStatusPanels = ({
     >
       <EmptyState
         compact
+        scene="search"
         icon={PackageSearch}
         title={t("loots.searchCommand.idleTitle")}
         description={t("loots.searchCommand.startTyping")}
@@ -73,6 +74,7 @@ export const lootSearchStatusPanels = ({
     >
       <EmptyState
         compact
+        scene="search"
         icon={PackageSearch}
         title={t("loots.searchCommand.keepTyping")}
         className="flex-1"
@@ -161,6 +163,7 @@ export const lootSearchStatusPanels = ({
     >
       <EmptyState
         compact
+        scene="search"
         icon={SearchX}
         title={t("loots.searchCommand.hidNotFoundTitle")}
         description={t("loots.searchCommand.hidNotFoundDescription")}

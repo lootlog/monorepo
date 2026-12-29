@@ -11,6 +11,8 @@ export const HERO_RUN_LATE_FIND_MS = 5 * 60_000;
 
 export const HERO_RUN_HISTORY_LIMIT = 50;
 
+export const HERO_RUN_BOARD_MS = 24 * 60 * 60_000;
+
 type TimedRun = {
   readonly lastActivityAt: string;
   readonly endedAt: string | null;
@@ -19,6 +21,18 @@ type TimedRun = {
 type FinishedRun = TimedRun & {
   readonly outcome: HeroRunOutcomeValue | null;
 };
+
+export const isRecentHeroRunCompletion = (
+  run: {
+    readonly outcome: HeroRunOutcomeValue | null;
+    readonly endedAt: Date | string | null;
+  },
+  now: number,
+): boolean =>
+  run.endedAt !== null &&
+  (run.outcome === HeroRunOutcome.EMPTY ||
+    run.outcome === HeroRunOutcome.FOUND) &&
+  now - new Date(run.endedAt).getTime() < HERO_RUN_REPEAT_MS;
 
 export const isHeroRunIdle = (lastActivityAt: number, now: number): boolean =>
   now - lastActivityAt >= HERO_RUN_IDLE_MS;
@@ -38,9 +52,12 @@ export const settleHeroRun = <Run extends FinishedRun>(
       }
     : run;
 
-export const countVisitedMaps = (run: {
+type RunProgress = {
   readonly maps: readonly { readonly visitedAt: string | null }[];
-}): number => run.maps.filter(({ visitedAt }) => visitedAt !== null).length;
+};
+
+export const countVisitedMaps = (run: RunProgress): number =>
+  run.maps.filter(({ visitedAt }) => visitedAt !== null).length;
 
 type RunIdentity = {
   readonly id: number;
@@ -97,7 +114,9 @@ export type HeroRunState<Run extends FinishedRun> =
       readonly run: Run;
     };
 
-export const getHeroRunState = <Run extends FinishedRun>(
+export const getHeroRunState = <
+  Run extends FinishedRun & { readonly startedAt: string },
+>(
   run: Run | undefined,
   timer: RespawnTimer | undefined,
   now: number,
@@ -105,7 +124,7 @@ export const getHeroRunState = <Run extends FinishedRun>(
   if (
     !run ||
     run.outcome === HeroRunOutcome.KILLED ||
-    (timer && Date.parse(run.lastActivityAt) < Date.parse(timer.updatedAt))
+    (timer && Date.parse(run.startedAt) < Date.parse(timer.updatedAt))
   )
     return { kind: "none" };
 
@@ -134,3 +153,62 @@ export const getActiveHeroRunners = <
 
   return present.length > 0 ? present : [...run.members];
 };
+
+export const getHeroRunVisits = <
+  Member extends { readonly memberId: number },
+>(run: {
+  readonly members: readonly { readonly member: Member }[];
+  readonly maps: readonly {
+    readonly mapId: number;
+    readonly name: string;
+    readonly visitedAt: string | null;
+    readonly visitedById: number | null;
+  }[];
+}) => {
+  const members = new Map(
+    run.members.map(({ member }) => [member.memberId, member]),
+  );
+
+  return run.maps
+    .flatMap(({ mapId, name, visitedAt, visitedById }) =>
+      visitedAt === null
+        ? []
+        : [
+            {
+              mapId,
+              name,
+              visitedAt,
+              visitor:
+                visitedById === null ? undefined : members.get(visitedById),
+            },
+          ],
+    )
+    .sort((a, b) => Date.parse(b.visitedAt) - Date.parse(a.visitedAt));
+};
+
+export const isHeroRunResumable = (
+  run: Pick<FinishedRun, "outcome"> & RunProgress,
+): boolean => {
+  if (run.outcome !== HeroRunOutcome.INTERRUPTED) return false;
+  const checked = countVisitedMaps(run);
+
+  return checked > 0 && checked < run.maps.length;
+};
+
+export const isHeroRunOnBoard = (run: FinishedRun & RunProgress, now: number) =>
+  run.endedAt === null ||
+  Date.parse(run.endedAt) >= now - HERO_RUN_BOARD_MS ||
+  isHeroRunResumable(run);
+
+export const catalogSpots = (
+  area: {
+    readonly spawns: readonly {
+      readonly name: string;
+      readonly kind: string;
+      readonly pos: readonly (readonly number[])[];
+    }[];
+  },
+  heroName: string,
+) =>
+  area.spawns.find((spawn) => spawn.name === heroName && spawn.kind === "HERO")
+    ?.pos;

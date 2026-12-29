@@ -1,7 +1,6 @@
 import type { BattlesListResponseDtoBattlesItem } from "@lootlog/client/battlelog";
 import type { useBattleTableActions } from "@/features/user/battle-panel/battle-panel-battles-list/hooks/use-battle-table-actions";
 import { Button } from "@lootlog/ui/components/button";
-import { Separator } from "@lootlog/ui/components/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -9,7 +8,6 @@ import {
 } from "@lootlog/ui/components/tooltip";
 import { Copy, Lock, Share2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { cn } from "cn";
 import { LIST_TILE_ACTIONS_CLASS } from "@lootlog/ui/lib/list-tile";
 
 export function DashboardRecentBattleActions({
@@ -52,27 +50,23 @@ export function DashboardRecentBattleActions({
   ];
 
   return (
-    <div className={cn("gap-0.5", LIST_TILE_ACTIONS_CLASS)}>
-      <Separator
-        orientation="vertical"
-        className="mr-1 self-center data-[orientation=vertical]:h-8"
-      />
+    <div className={LIST_TILE_ACTIONS_CLASS}>
       {buttons.map(({ key, icon: Icon, onClick }) => (
         <Tooltip key={key}>
           <TooltipTrigger
             render={
               <Button
                 type="button"
-                variant="ghost"
+                variant={key === "delete" ? "ghost-destructive" : "ghost"}
                 size="icon-sm"
                 aria-label={t(`battlePanel.actions.${key}`)}
                 disabled={actions.isRowActionBusy}
                 onClick={onClick}
-                className={cn(
+                className={
                   key === "delete"
-                    ? "text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    : "text-muted-foreground hover:bg-primary/10 hover:text-primary",
-                )}
+                    ? undefined
+                    : "text-muted-foreground hover:text-primary"
+                }
               >
                 <Icon className="size-3.5" />
               </Button>

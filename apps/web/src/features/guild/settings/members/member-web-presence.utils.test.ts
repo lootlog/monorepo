@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyMemberWebPresenceUpdate,
-  isMemberOnlineOnWeb,
-  mapMemberWebPresenceByDiscordId,
-} from "@/lib/web-presence";
+import { mapMemberWebPresenceByDiscordId } from "@/lib/web-presence";
 
 describe("member web presence utils", () => {
   it("maps web sessions by Discord ID and skips empty entries", () => {
@@ -16,24 +12,5 @@ describe("member web presence utils", () => {
       new Set(["session-1", "session-2"]),
     );
     expect(mapped.has("discord-2")).toBe(false);
-  });
-
-  it("adds and removes web presence sessions from live updates", () => {
-    const added = applyMemberWebPresenceUpdate(undefined, {
-      guildId: "guild-1",
-      discordId: "discord-1",
-      sessionId: "session-1",
-      status: "online",
-    });
-
-    const updated = applyMemberWebPresenceUpdate(added, {
-      guildId: "guild-1",
-      discordId: "discord-1",
-      sessionId: "session-1",
-      status: "offline",
-    });
-
-    expect(isMemberOnlineOnWeb(added, "discord-1")).toBe(true);
-    expect(isMemberOnlineOnWeb(updated, "discord-1")).toBe(false);
   });
 });

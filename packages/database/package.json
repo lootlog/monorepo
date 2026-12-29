@@ -16,7 +16,8 @@
     "./returned-row": "./src/returned-row.ts",
     "./outbox": "./src/outbox.ts",
     "./wait-for": "./src/wait-for.ts",
-    "./redis-command-calls": "./src/redis-command-calls.ts"
+    "./redis-command-calls": "./src/redis-command-calls.ts",
+    "./migrated-pglite": "./src/migrated-pglite.ts"
   },
   "scripts": {
     "lint": "oxlint src test --deny-warnings && effect-tsgo diagnostics --project tsconfig.json --severity error,warning --strict",
@@ -27,6 +28,7 @@
   "dependencies": {
     "@effect/platform-bun": "catalog:",
     "@effect/sql-pg": "catalog:",
+    "@effect/sql-pglite": "catalog:",
     "@lootlog/domain": "workspace:*",
     "@lootlog/schema": "workspace:*",
     "bullmq": "^6.7.13",

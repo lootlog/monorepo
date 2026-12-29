@@ -47,7 +47,7 @@ export const EventRankingLeaderboard = ({
           guildId={guildId}
           eventId={eventId}
           className="flex"
-          nameClassName="font-semibold leading-tight"
+          nameClassName="font-semibold leading-tight whitespace-normal wrap-anywhere"
         />
       }
       subtitle={[

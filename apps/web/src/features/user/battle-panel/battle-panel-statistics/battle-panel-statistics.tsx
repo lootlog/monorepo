@@ -71,12 +71,19 @@ export function BattlePanelStatistics() {
     onPhChange: (newPh: boolean) => setFilters({ ph: newPh ? true : null }),
   };
 
+  const heading = (
+    <h1 className="sr-only">{t("battlePanel.statistics.title")}</h1>
+  );
+
   if (!selectedCharacterId) {
     return (
-      <BattleCharacterFallback
-        query={charactersQuery}
-        loading={<BattlePanelStatisticsSkeleton />}
-      />
+      <>
+        {heading}
+        <BattleCharacterFallback
+          query={charactersQuery}
+          loading={<BattlePanelStatisticsSkeleton />}
+        />
+      </>
     );
   }
 
@@ -93,7 +100,7 @@ export function BattlePanelStatistics() {
 
   return (
     <div className="min-w-0">
-      <h1 className="sr-only">{t("battlePanel.statistics.title")}</h1>
+      {heading}
       <FilterBar
         ariaLabel={t("battlePanel.filters.title")}
         search={

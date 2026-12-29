@@ -156,6 +156,70 @@ test("Discord role revocation and deletion rebalance only active holders, surviv
   }
 });
 
+test("a role edited on Discord keeps the administrator access granted in Lootlog until Discord revokes it", async () => {
+  const boundary = await createDatabaseBoundary();
+
+  try {
+    const granted = [Capability.ADMIN, Capability.LOOTLOG_ACCESS];
+
+    await boundary.run(
+      boundary.database.insert(guildTable).values(createGuildFixture()),
+    );
+    await boundary.run(
+      boundary.database.insert(roleTable).values({
+        id: "role-1",
+        guildId: "guild-1",
+        name: "Officer",
+        permissions: granted,
+        updatedAt: new Date(0),
+      }),
+    );
+
+    const lifecycle = makeGuildLifecycle(boundary.database, {
+      invalidateUserGuildPermissions: () => Effect.void,
+      clearCacheKey: () => Effect.void,
+      clearCachePattern: () => Effect.void,
+      deliverMemberChanges: () => Effect.void,
+    });
+
+    const edited = {
+      guildId: "guild-1",
+      id: "role-1",
+      name: "Renamed",
+      color: 0xff0000,
+      position: 3,
+      admin: false,
+    };
+
+    const storedRole = async () =>
+      (
+        await boundary.run(
+          boundary.database
+            .select({
+              name: roleTable.name,
+              permissions: roleTable.permissions,
+            })
+            .from(roleTable),
+        )
+      )[0];
+
+    await boundary.run(
+      lifecycle.upsertRole({ ...edited, previousAdmin: false }),
+    );
+    expect(await storedRole()).toEqual({
+      name: "Renamed",
+      permissions: granted,
+    });
+
+    await boundary.run(
+      lifecycle.upsertRole({ ...edited, previousAdmin: true }),
+    );
+    expect(await storedRole()).toEqual({ name: "Renamed", permissions: [] });
+  } finally {
+    await boundary.dispose();
+  }
+});
+
 test("Organization removal revokes members through the outbox and the owner's aggregate projection", async () => {
   const boundary = await createDatabaseBoundary();
 

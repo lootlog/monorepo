@@ -2,7 +2,7 @@ import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
 import { Effect, Metric } from "effect";
-import { HttpServerResponse } from "effect/http";
+import { HttpEffect, HttpServerResponse } from "effect/http";
 import type {
   LootsQuery,
   CreateLootCommentRequest,
@@ -106,10 +106,25 @@ const showUserWrappedTitle = Effect.fn("loots.showUserWrappedTitle")(function* (
   );
 });
 
+const WRAPPED_TITLES_CACHE_CONTROL = "private, max-age=240";
+
 const getWrappedTitles = Effect.fn("loots.getWrappedTitles")(function* () {
   const caller = yield* requireCaller;
+  const titles = yield* data((service) => service.getWrappedTitles(caller));
 
-  return yield* data((service) => service.getWrappedTitles(caller));
+  yield* HttpEffect.appendPreResponseHandler((_request, response) =>
+    Effect.succeed(
+      response.status === 200
+        ? HttpServerResponse.setHeader(
+            response,
+            "cache-control",
+            WRAPPED_TITLES_CACHE_CONTROL,
+          )
+        : response,
+    ),
+  );
+
+  return titles;
 });
 
 const resolveLootItem = Effect.fn("loots.resolveLootItem")(function* (

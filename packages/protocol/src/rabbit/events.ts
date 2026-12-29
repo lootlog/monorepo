@@ -34,10 +34,6 @@ import {
 import { NonNegativeInt } from "@lootlog/schema/primitives";
 import { PartyGatheringUpdateEnvelopeSchema } from "@lootlog/schema/party-ready-room";
 import { CharacterAurasChangedSchema } from "@lootlog/schema/character-aura";
-import {
-  GlobalChatChannelUpdateSchema,
-  GlobalChatMessageSchema,
-} from "@lootlog/schema/chat";
 import { Schema } from "effect";
 import { RabbitRoutingKey } from "./topology.js";
 import {
@@ -126,6 +122,7 @@ export type GuildDeleted = typeof GuildDeleted.Type;
 export const GuildRoleChanged = Schema.Struct({
   guildId: Schema.NonEmptyString,
   ...GuildRole.fields,
+  previousAdmin: Schema.optionalKey(Schema.Boolean),
 });
 
 export const GuildRoleDeleted = Schema.Struct({
@@ -396,8 +393,6 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED]: EventRespawnWindowChanged,
   [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED]: EventRespawnWindowChanged,
   [RabbitRoutingKey.CHARACTER_AURAS_CHANGED]: CharacterAurasChangedSchema,
-  [RabbitRoutingKey.GLOBAL_CHAT_CHANNEL_UPDATE]: GlobalChatChannelUpdateSchema,
-  [RabbitRoutingKey.GLOBAL_CHAT_SEND_MESSAGE]: GlobalChatMessageSchema,
   [RabbitRoutingKey.GUILDS_LOOTS_CREATE]: GuildLootCreatedMessageV2,
   [RabbitRoutingKey.GUILDS_LOOTS_SHARE_UPDATE]: GuildLootShareUpdatedEventV2,
   [RabbitRoutingKey.GUILDS_CREATE]: GuildCreated,

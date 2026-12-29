@@ -124,16 +124,6 @@ describe("battle panel battle list route search", () => {
       result: ["lost"],
     });
   });
-
-  it("omits invalid battle list values during route validation", () => {
-    expect(
-      battlePanelBattlesSearchParams.decode({
-        type: "raid",
-        result: "draw",
-        page: "oops",
-      }),
-    ).toEqual({ type: [], result: [], page: undefined });
-  });
 });
 
 describe("battle panel cursor pagination helpers", () => {

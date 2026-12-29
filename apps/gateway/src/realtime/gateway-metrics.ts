@@ -1,5 +1,4 @@
 import { PRESENCE_EXPIRY_MS } from "@lootlog/protocol/realtime";
-import type { GlobalChatStats } from "@lootlog/schema/chat";
 import { Effect, Layer, Metric, Schedule, Schema } from "effect";
 import {
   GatewayRedis,
@@ -12,10 +11,6 @@ import {
   type CommandAdmission,
 } from "#src/realtime/command-admission";
 import { Hub, type RealtimeHub } from "#src/realtime/realtime-hub";
-import {
-  globalChatScope,
-  isGlobalChatTopic,
-} from "#src/realtime/global-chat-scope";
 
 const SNAPSHOTS = "realtime:metrics:instances:v2";
 
@@ -29,24 +24,6 @@ redis.call('EXPIRE', KEYS[1], 60)
 local snapshots = redis.call('HGETALL', KEYS[1])
 local connections, sessions, count = 0, 0, 0
 local players = {}
-local listeners, listenerIds = {}, {}
-local worldPlayers, worldPlayerIds = {}, {}
-local function addUsers(counts, seen, key, users)
-  seen[key] = seen[key] or {}
-  for _, user in ipairs(users) do
-    if not seen[key][user] then
-      seen[key][user] = true
-      counts[key] = (counts[key] or 0) + 1
-    end
-  end
-end
-local function addAll(counts, seen, ids, legacy)
-  if ids then
-    for key, users in pairs(ids) do addUsers(counts, seen, key, users) end
-  else
-    for key, users in pairs(legacy) do counts[key] = (counts[key] or 0) + users end
-  end
-end
 for i = 1, #snapshots, 2 do
   local value = cjson.decode(snapshots[i + 1])
   if now - value.at >= 30000 then
@@ -57,58 +34,14 @@ for i = 1, #snapshots, 2 do
     for _, player in ipairs(value.players) do
       if not players[player] then players[player] = true; count = count + 1 end
     end
-    addAll(listeners, listenerIds, value.globalChatListenerIds, value.globalChatListeners)
-    addAll(worldPlayers, worldPlayerIds, value.worldPlayerIds, value.worldPlayers)
   end
 end
-return {connections, sessions, count, cjson.encode(listeners), cjson.encode(worldPlayers)}
+return {connections, sessions, count}
 `;
 
 const decodeCounts = Schema.decodeUnknownSync(
-  Schema.Tuple([
-    Schema.Finite,
-    Schema.Finite,
-    Schema.Finite,
-    Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite)),
-    Schema.fromJsonString(Schema.Record(Schema.String, Schema.Finite)),
-  ]),
+  Schema.Tuple([Schema.Finite, Schema.Finite, Schema.Finite]),
 );
-
-const addUser = (
-  sets: Map<string, Set<string>>,
-  key: string,
-  userId: string,
-) => {
-  const users = sets.get(key) ?? new Set<string>();
-
-  users.add(userId);
-  sets.set(key, users);
-};
-
-const countUsers = (sets: Map<string, Set<string>>) =>
-  Object.fromEntries([...sets].map(([key, users]) => [key, users.size]));
-
-const listUsers = (sets: Map<string, Set<string>>) =>
-  Object.fromEntries([...sets].map(([key, users]) => [key, [...users]]));
-
-const SHARED_CHANNEL = "";
-
-export type GlobalChatCounts = {
-  online: number;
-  playersByWorld: Record<string, number>;
-  listeners: Record<string, number>;
-};
-
-export const getGlobalChatStats = (
-  counts: GlobalChatCounts,
-  world: string | undefined,
-): GlobalChatStats => {
-  const listeners = counts.listeners[world ?? SHARED_CHANNEL] ?? 0;
-
-  return world === undefined
-    ? { online: counts.online, listeners }
-    : { world, online: counts.playersByWorld[world] ?? 0, listeners };
-};
 
 const observedAt = Metric.gauge("lootlog_gateway_cluster_observed_at_seconds", {
   attributes: { unit: "s" },
@@ -246,27 +179,17 @@ export class GatewayMetrics {
 
   constructor(
     private readonly redis: Pick<RedisGatewayCommands, "eval">,
-    private readonly hub: Pick<
-      RealtimeHub,
-      "instanceId" | "getLocalSockets" | "globalChatCounts" | "publishToScopes"
-    >,
+    private readonly hub: Pick<RealtimeHub, "instanceId" | "getLocalSockets">,
     private readonly now: () => number = Date.now,
   ) {}
 
   readonly sample = Effect.fnUntraced(function* (this: GatewayMetrics) {
     const sockets = this.hub.getLocalSockets();
     const players = new Set<string>();
-    const chatListeners = new Map<string, Set<string>>();
-    const worldPlayers = new Map<string, Set<string>>();
     let sessions = 0;
     const now = this.now();
 
     for (const { data } of sockets) {
-      for (const scope of data.subscriptions.values()) {
-        if (!isGlobalChatTopic(scope.topic)) continue;
-        addUser(chatListeners, scope.world ?? SHARED_CHANNEL, data.userId);
-      }
-
       const presence = data.presence;
 
       if (
@@ -277,9 +200,6 @@ export class GatewayMetrics {
         continue;
       sessions += 1;
       players.add(data.discordId);
-
-      if (presence.character)
-        addUser(worldPlayers, presence.character.world, data.userId);
     }
 
     const sampleStartedAt = performance.now();
@@ -294,10 +214,8 @@ export class GatewayMetrics {
           connections: sockets.length,
           sessions,
           players: [...players],
-          globalChatListeners: countUsers(chatListeners),
-          globalChatListenerIds: listUsers(chatListeners),
-          worldPlayers: countUsers(worldPlayers),
-          worldPlayerIds: listUsers(worldPlayers),
+          globalChatListeners: {},
+          worldPlayers: {},
         }),
       ),
     );
@@ -307,39 +225,11 @@ export class GatewayMetrics {
       (performance.now() - sampleStartedAt) / 1_000,
     );
 
-    const [
-      connectionCount,
-      sessionCount,
-      playerCount,
-      listeners,
-      playersByWorld,
-    ] = decodeCounts(counts);
-
-    const chatCounts = { online: playerCount, playersByWorld, listeners };
-    this.hub.globalChatCounts = chatCounts;
+    const [connectionCount, sessionCount, playerCount] = decodeCounts(counts);
     yield* Metric.update(connections, connectionCount);
     yield* Metric.update(gameSessions, sessionCount);
     yield* Metric.update(uniquePlayers, playerCount);
     yield* Metric.update(observedAt, this.now() / 1_000);
-
-    yield* Effect.forEach(
-      chatListeners.keys(),
-      (channel) => {
-        const stats = getGlobalChatStats(
-          chatCounts,
-          channel === SHARED_CHANNEL ? undefined : channel,
-        );
-
-        return Effect.tryPromise(() =>
-          this.hub.publishToScopes(
-            [globalChatScope(stats.world)],
-            { v: 1, type: "global-chat.stats", data: stats },
-            { localOnly: true },
-          ),
-        );
-      },
-      { discard: true },
-    );
 
     return {
       connections: connectionCount,

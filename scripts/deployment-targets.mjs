@@ -31,11 +31,16 @@ const packagesWithScript = (manifests, scripts) =>
 
 const isolatedWorkspaceTestShards = new Map([
   ["@lootlog/api", 1],
-  ["@lootlog/game-client", 3],
-  ["@lootlog/web", 2],
+  ["@lootlog/game-client", 2],
+  ["@lootlog/web", 1],
 ]);
 
-const isolatedWorkspacePackages = [...isolatedWorkspaceTestShards.keys()];
+const singleRunnerPackages = ["@lootlog/wiki"];
+
+const isolatedWorkspacePackages = [
+  ...isolatedWorkspaceTestShards.keys(),
+  ...singleRunnerPackages,
+];
 
 const checkTasks = ["lint", "typecheck", "doctor", "test:e2e", "build"];
 
@@ -55,8 +60,36 @@ const developmentPipelineInputs = new Set([
   "scripts/development-deployment-base.mjs",
 ]);
 
+const integrationShardPackages = [
+  ["@lootlog/battlelog", "@lootlog/auth"],
+  ["@lootlog/activity", "@lootlog/catalog", "@lootlog/messaging"],
+  ["@lootlog/gateway", "@lootlog/database"],
+];
+
 const isWorkspaceManifest = (file) =>
   /^(?:apps|packages)\/[^/]+\/package\.json$/u.test(file);
+
+function createIntegrationShards(packages) {
+  const grouped = new Set(integrationShardPackages.flat());
+
+  const shards = [
+    ...integrationShardPackages,
+    ...packages.flatMap((name) => (grouped.has(name) ? [] : [[name]])),
+  ];
+
+  return shards.flatMap((shard) => {
+    const filters = shard.filter((name) => packages.includes(name));
+
+    if (filters.length === 0) return [];
+
+    return [
+      {
+        id: filters.map((name) => name.replace("@lootlog/", "")).join(", "),
+        filters,
+      },
+    ];
+  });
+}
 
 function createTestShards(name, id, count) {
   if (count === 1) {
@@ -82,6 +115,16 @@ function createWorkspaceShards(packages) {
       ...createTestShards(name, id, count),
     ];
   });
+
+  for (const name of singleRunnerPackages) {
+    if (!packages.includes(name)) continue;
+
+    shards.push({
+      id: name.replace("@lootlog/", ""),
+      filters: [name],
+      tasks: [...checkTasks, "test"],
+    });
+  }
 
   if (packages.some((name) => !isolatedWorkspacePackages.includes(name))) {
     shards.push({
@@ -344,12 +387,15 @@ export async function createDeploymentPlan(input) {
 
     const changedFiles = input.changedFiles ?? [];
 
+    const affectedIntegrationPackages = packages.filter((name) =>
+      integrationPackages.has(name),
+    );
+
     return {
       packages,
       workspaceShards: createWorkspaceShards(packages),
-      integrationPackages: packages.filter((name) =>
-        integrationPackages.has(name),
-      ),
+      integrationPackages: affectedIntegrationPackages,
+      integrationShards: createIntegrationShards(affectedIntegrationPackages),
       runClientCheck: packages.some((name) => clientProducers.has(name)),
       dockerTargets: targets.filter(
         (target) =>

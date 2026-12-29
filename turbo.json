@@ -39,8 +39,13 @@
       ]
     },
     "doctor": {
-      "cache": false,
-      "outputs": []
+      "dependsOn": ["transit"],
+      "outputs": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.oxlintrc.json",
+        "$TURBO_ROOT$/.oxlintrc.react.json"
+      ]
     },
     "dev": {
       "dependsOn": ["^build"],

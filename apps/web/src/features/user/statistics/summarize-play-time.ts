@@ -1,43 +1,46 @@
-import { maxBy, sum } from "es-toolkit";
-
 type OnlineDay = {
   date: string;
   onlineSeconds: number | null;
   partial?: boolean;
 };
 
-type KillDay = { date: string; kills: number | null };
+type KillDay = { date: string; kills: number | null; partial?: boolean };
 
 export function summarizePlayTime(
   onlineDays: readonly OnlineDay[],
   killDays: readonly KillDay[],
 ) {
-  const known = onlineDays.filter(
-    (day): day is OnlineDay & { onlineSeconds: number } =>
-      day.onlineSeconds !== null,
-  );
+  const killsByDate = new Map(killDays.map((day) => [day.date, day]));
+  let totalSeconds = 0;
+  let playedDays = 0;
+  let ratedSeconds = 0;
+  let ratedKills = 0;
+  let knownDays = 0;
 
-  const played = known.filter((day) => day.onlineSeconds > 0);
-  const totalSeconds = sum(played.map((day) => day.onlineSeconds));
-  const rated = played.filter((day) => !day.partial);
-  const ratedSeconds = sum(rated.map((day) => day.onlineSeconds));
-  const ratedDates = new Set(rated.map((day) => day.date));
+  const points = onlineDays.map(({ date, onlineSeconds, partial }) => {
+    const day = killsByDate.get(date);
+    const kills = day?.kills ?? null;
 
-  const killsWhileOnline = sum(
-    killDays.map((day) => (ratedDates.has(day.date) ? (day.kills ?? 0) : 0)),
-  );
+    if (onlineSeconds !== null) knownDays++;
 
-  const longest = maxBy(played, (day) => day.onlineSeconds);
+    if (onlineSeconds !== null && onlineSeconds > 0) {
+      totalSeconds += onlineSeconds;
+      playedDays++;
+
+      if (!partial && !day?.partial && kills !== null) {
+        ratedSeconds += onlineSeconds;
+        ratedKills += kills;
+      }
+    }
+
+    return { date, seconds: onlineSeconds, kills };
+  });
 
   return {
-    totalSeconds,
-    playedDays: played.length,
-    averageSeconds: played.length ? totalSeconds / played.length : null,
-    killsPerHour: ratedSeconds
-      ? killsWhileOnline / (ratedSeconds / 3600)
-      : null,
-    longest: longest
-      ? { date: longest.date, seconds: longest.onlineSeconds }
-      : null,
+    points,
+    totalSeconds: knownDays ? totalSeconds : null,
+    playedDays,
+    averageSeconds: playedDays ? totalSeconds / playedDays : null,
+    killsPerHour: ratedSeconds ? ratedKills / (ratedSeconds / 3600) : null,
   };
 }

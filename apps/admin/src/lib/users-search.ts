@@ -10,6 +10,7 @@ export type UsersSearch = {
   search?: string | undefined;
   role?: PlatformRole | undefined;
   banned?: "yes" | "no" | undefined;
+  premium?: "yes" | "no" | undefined;
   aura?: "yes" | "no" | undefined;
   page?: number | undefined;
 };
@@ -21,16 +22,18 @@ export const validateUsersSearch = (search: {
   role?: unknown;
   banned?: unknown;
   aura?: unknown;
+  premium?: unknown;
   page?: unknown;
 }): UsersSearch => ({
   search: readText(search.search),
   role: readRole(search.role),
   banned: readYesNo(search.banned),
+  premium: readYesNo(search.premium),
   aura: readYesNo(search.aura),
   page: readPage(search.page),
 });
 
 export const hasUsersFilters = (search: UsersSearch) =>
-  [search.search, search.role, search.banned, search.aura].some(
+  [search.search, search.role, search.banned, search.aura, search.premium].some(
     (value) => value !== undefined,
   );

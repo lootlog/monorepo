@@ -15,6 +15,7 @@ import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import { TRANSFORMERS } from "@lexical/markdown";
 import { cn } from "cn";
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { GuildDocEditorEditablePlugin } from "./guild-doc-editor-editable-plugin";
 import { GuildDocLinkOpenPlugin } from "./guild-doc-link-open-plugin";
@@ -35,7 +36,7 @@ type GuildDocEditorProps = {
   contentClassName?: string;
   header?: ReactNode;
   toolbarActions?: ReactNode;
-  content: GuildDocEditorContent;
+  content: GuildDocEditorContent | null;
   editable: boolean;
   namespace: string;
   onChange?: (content: GuildDocEditorContent) => void;
@@ -63,6 +64,7 @@ export const GuildDocEditor = ({
   namespace,
   onChange,
 }: GuildDocEditorProps) => {
+  const { t } = useTranslation();
   const normalizedContent = normalizeGuildDocEditorContent(content);
 
   return (
@@ -83,9 +85,13 @@ export const GuildDocEditor = ({
         {header}
         <RichTextPlugin
           contentEditable=<ContentEditable
+            data-slot="guild-doc-content"
+            aria-label={t("docs.editor.content")}
             className={cn(
-              "text-sm outline-none selection:bg-primary/20",
-              editable ? "cursor-text" : "cursor-default",
+              "min-w-0 text-sm break-words selection:bg-primary/20",
+              editable
+                ? "cursor-text rounded-md focus-ring-inset"
+                : "cursor-default",
               contentClassName,
             )}
           />

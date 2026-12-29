@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "./information-settings-tab";
 
 const commitSha = "1234567890abcdef1234567890abcdef12345678";
 

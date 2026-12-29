@@ -21,6 +21,7 @@ are shaped the way they are.
 
 - **`ConfirmDialog`** (`packages/ui/src/components/confirm-dialog.tsx`): click propagation stops at the content, because React events bubble through the portal to the trigger's ancestors, such as a clickable row.
 - **`DialogContent`** (`packages/ui/src/components/dialog.tsx`): `DialogOverlay` renders with `forceRender`, because Base UI skips a nested dialog's backdrop and its fallback sits under the parent's, so outside clicks never closed a nested dialog.
+- **Resizable bottom drawers** (`packages/ui/src/components/drawer.tsx`) size the popup from its full content, then limit the scrollable grid cell to the visible portion. Base UI translates the popup and registers `--drawer-snap-point-offset` without inheritance, so the content explicitly inherits that offset. This keeps centered messages and the last action reachable at the medium detent without changing the snap points.
 - **Drawer `onFocus`** (`packages/ui/src/components/drawer.tsx`): a resizable drawer expands on content focus only for `:focus-visible` focus, because the focus a tap leaves when opening must not skip the medium detent.
 - **`HorizontalMenu`** (`packages/ui/src/components/horizontal-menu.tsx`): reading `highlight.offsetWidth` forces a reflow that commits the snapped position before transitions return; without it the highlight flies in from the list origin.
 - **`PageMarkdownActions`** (`packages/ui/src/components/page-markdown-actions.tsx`): `ClipboardItem` receives a promised Blob that fetches inside the promise, because Safari keeps the user activation only for a promised clipboard item.
@@ -79,6 +80,8 @@ are shaped the way they are.
 - **Chart modules** (`apps/web/src/components/common/loot-stats/loot-timeline-chart.tsx`, `apps/web/src/features/user/statistics/statistics-play-time-chart-content.tsx`, `statistics-week-chart-content.tsx`): Recharts is imported statically despite `prefer-dynamic-import`, because each module is itself the lazily loaded boundary and Recharts must live in the same chunk as the chart that composes it.
 - **`AppErrorBoundary`** (`apps/web/src/components/router/app-error-boundary.tsx`): `componentDidCatch` calls `releaseStartupScreen()`, because the router never resolves after a crash and the startup screen would cover the recovery actions.
 - **`useLottieAnimation`** (`apps/web/src/themes/cat/use-lottie-animation.ts`): the `queryClient` is passed explicitly, because loading indicators can render before the root route mounts `QueryClientProvider`.
+
+- **`isBuildAssetResponse`** (`apps/traffic-splitter/src/index.ts`): files under `/assets/` and `/landing-assets/` are cached as `immutable`, because their names carry a content hash. A missing Web chunk gets the HTML application shell with status 200, so HTML and untyped responses keep the upstream header; otherwise a browser would keep the shell in place of the chunk for a year. A 304 has no content type, but the shell has no `ETag`, so only a real file answers with one.
 
 ### Browser and Base UI constraints
 

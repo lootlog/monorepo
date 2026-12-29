@@ -25,7 +25,7 @@ export const NotificationJobDeliverySection = ({
         title={t("settings.notifications.jobDetail.sectionDelivery")}
         className="px-0"
       />
-      <div className="mt-2 flex flex-col gap-3 py-3">
+      <div className="mt-3 flex flex-col gap-2.5">
         {job.attemptCount > 0 ? (
           <NotificationJobDetailRow
             label={t("settings.notifications.jobDetail.attemptCount")}
@@ -36,7 +36,7 @@ export const NotificationJobDeliverySection = ({
           <NotificationJobDetailRow
             label={t("settings.notifications.jobDetail.providerMessageId")}
             value={
-              <span className="max-w-48 truncate font-mono text-xs">
+              <span className="select-all font-mono text-xs">
                 {job.providerMessageId}
               </span>
             }

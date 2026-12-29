@@ -35,7 +35,7 @@ export const publicSystemData = Layer.unwrap(
       );
 
     const features = yield* PlatformFeaturesData;
-    const requireWrapped = features.require("wrapped", null);
+    const requireWrapped = features.require("wrapped");
     const readSharedWrapped = makeSharedWrappedReader(database);
 
     const wrappedCard = makeWrappedCard({

@@ -1,3 +1,4 @@
+import type { RankingSort } from "../utils/filter-ranked-members";
 import type { AnySchema } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
@@ -73,6 +74,15 @@ export const useStatsSettings = () => {
 
   return {
     settings: toStatsSettings(search, world),
+    rankingSort: {
+      field: search.sort ?? "total",
+      asc: search.asc === true,
+    } as const,
+    setRankingSort: ({ field, asc }: RankingSort) =>
+      updateFilters({
+        sort: field === "total" ? null : field,
+        asc: asc || null,
+      }),
     searchDraft,
     hasActiveFilters: hasActiveStatsFilters(search),
     pageIndex: Math.max((search.page ?? 1) - 1, 0),

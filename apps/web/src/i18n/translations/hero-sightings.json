@@ -3,11 +3,12 @@
   "tabs": {
     "label": "Sekcje herosów",
     "detected": "Wykryci",
-    "runs": "Bieganie"
+    "runs": "Poszukiwania"
   },
   "title": "Wykryci herosi",
-  "searchPlaceholder": "Szukaj herosa…",
+  "searchPlaceholder": "Heros lub mapa…",
   "noRecent": "Brak najnowszych wykryć",
+  "showOlderCount": "Pokaż starsze ({{count}})",
   "showOlder": "Pokaż starsze",
   "filtersLabel": "Filtry wykrytych herosów",
   "loadError": "Nie udało się wczytać wykrytych herosów.",
@@ -33,10 +34,9 @@
     "CLOSED": "Nieaktualne"
   },
   "staleDescription": "Nikt nie potwierdził herosa od ponad 30 minut. Mógł już zostać zbity.",
+  "details": "Szczegóły wykrycia herosa {{hero}}",
+  "manual": "Dodano ręcznie",
   "lastDetected": "ostatnio wykryty",
-  "detectedByShort": "wykrył",
-  "addedByHandShort": "dodał ręcznie",
-  "lastSeenByShort": "ostatnio",
   "respawn": "Respawn herosa",
   "noTimer": "Brak timera",
   "spawnWindow": "okno {{window}}",

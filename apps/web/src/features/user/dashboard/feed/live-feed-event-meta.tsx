@@ -19,23 +19,27 @@ export function LiveFeedEventMeta({
   occurredAt,
   now,
 }: Props) {
-  const place = [upperFirst(world), location].filter(Boolean).join(" · ");
-
   return (
-    <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+    <div className="mt-0.5 wrap-anywhere text-xs leading-4 text-muted-foreground">
       {type && (
         <>
-          <span className={cn("shrink-0 font-medium", typeClassName)}>
-            {type}
-          </span>
-          <span aria-hidden>·</span>
+          <span className={cn("font-medium", typeClassName)}>{type}</span>
+          {" · "}
         </>
       )}
-      <span className="min-w-0 truncate" title={place}>
-        {place}
+      {upperFirst(world)}
+      <span className="whitespace-nowrap tabular-nums @2xl:absolute @2xl:col-start-4 @2xl:col-end-5 @2xl:row-start-1 @2xl:row-end-2 @2xl:inset-0 @2xl:flex @2xl:items-center @2xl:justify-end">
+        <span aria-hidden className="@2xl:hidden">
+          {" "}
+          ·{" "}
+        </span>
+        <RelativeTime at={occurredAt} now={now} />
       </span>
-      <span aria-hidden>·</span>
-      <RelativeTime at={occurredAt} now={now} />
-    </p>
+      {location && (
+        <span className="block @2xl:inline @2xl:before:content-['·'] @2xl:before:mx-1">
+          {location}
+        </span>
+      )}
+    </div>
   );
 }

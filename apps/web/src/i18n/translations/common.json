@@ -24,6 +24,10 @@
   "searchUnavailable": "Wyszukiwarka jest chwilowo niedostępna. Spróbuj ponownie.",
   "clear": "Wyczyść",
   "leaderboard": {
+    "movement": "Zmiana",
+    "new": "Nowy",
+    "unchanged": "Bez zmian",
+    "comparison": "{{change}} względem poprzedniego okresu",
     "rankUp_one": "Awans o {{count}} miejsce",
     "rankUp_few": "Awans o {{count}} miejsca",
     "rankUp_many": "Awans o {{count}} miejsc",
@@ -179,7 +183,7 @@
         "title": "Nie znaleziono strony",
         "description": "Adres jest nieprawidłowy albo zasób został usunięty."
       },
-      "500": {
+      "failed": {
         "title": "Wystąpił błąd",
         "description": "Nie udało się wczytać tej strony. Spróbuj ponownie za chwilę."
       }

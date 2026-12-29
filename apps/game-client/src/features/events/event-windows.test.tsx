@@ -8,6 +8,7 @@ import {
 import { expect, it, onTestFinished } from "vitest";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
+  getGetUserPreferencesQueryKey,
   getGetGuildPermissionsQueryKey,
   getListEventHeroTimersQueryKey,
   getListEventMapsQueryKey,
@@ -145,7 +146,12 @@ it("keeps the chosen monster on merge without duplicating a second assignment li
     true,
   );
 
-  fireEvent.click(await screen.findByRole("button", { name: "Obok siebie" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Ustawienia i zarządzanie" }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Otwórz drugie okno" }),
+  );
   expect(await screen.findByText("Śnieżna Knieja")).toBeVisible();
   expect(screen.getAllByText("Grota")).toHaveLength(1);
   const second = screen.getAllByRole("button", { name: "Połącz okna" })[1];
@@ -266,4 +272,32 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
   await waitFor(() => expect(messages).toHaveLength(1));
   expect(messages[0]).toContain("Grota");
   fireEvent.click(alerts);
+});
+
+it("switches the event list with the character's organization even when the other list is empty", async () => {
+  const { queryClient } = await openEvents([Capability.LOOTLOG_EVENTS_READ]);
+  const guildId = "guild-2";
+  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
+    guildsOrder: [],
+    hiddenGuildIds: [],
+  });
+  queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
+    { id: targetRef.guildId, name: "Clan", hasLootlogAccess: true },
+    { id: guildId, name: "Beta", hasLootlogAccess: true },
+  ]);
+  queryClient.setQueryData(getGetGuildPermissionsQueryKey({ guildId }), [
+    Capability.LOOTLOG_EVENTS_READ,
+  ]);
+  queryClient.setQueryData(
+    getListEventsQueryKey({ guildId }, { world: targetRef.world }),
+    [],
+  );
+  expect(await screen.findByText("Grota")).toBeVisible();
+  fireEvent.click(await screen.findByRole("button", { name: "Beta" }));
+  expect(
+    await screen.findByText("Brak aktywnych eventów na tym świecie."),
+  ).toBeVisible();
+  expect(screen.queryByText("Grota")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Clan" }));
+  expect(await screen.findByText("Grota")).toBeVisible();
 });

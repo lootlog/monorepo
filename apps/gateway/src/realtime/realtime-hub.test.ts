@@ -1,3 +1,5 @@
+import { makeRabbitBridgeHarness } from "../../test/rabbit-fixtures.js";
+import { Effect } from "effect";
 import {
   makeTestSocket,
   withApiKey,
@@ -50,6 +52,75 @@ describe("RealtimeHub federation", () => {
       }
     },
   );
+
+  test("isolates battle hints to the owner's opted-in Web sessions across replicas", async () => {
+    const [local, remote] = await startPair();
+
+    const targets = [local, remote].map((hub, index) => {
+      const owner = makeAdminSession("owner-" + index, {
+        userId: "owner",
+        platform: "web-app",
+        features: ["battle-results"],
+      });
+
+      return [
+        owner,
+        { ...owner, connectionId: "legacy", features: [] },
+        { ...owner, connectionId: "other", userId: "other" },
+        { ...owner, connectionId: "game", platform: "game" as const },
+        withApiKey({ ...owner, connectionId: "key" }, ["organization-1"], {
+          personalData: true,
+        }),
+      ].map((session) => {
+        const target = makeTestSocket(session);
+        hub.register(target.socket);
+
+        return target;
+      });
+    });
+
+    const { bridge, deliver } = makeRabbitBridgeHarness(local);
+
+    const result = {
+      version: 1,
+      battleId: "battle",
+      userId: "owner",
+      accountId: "account",
+      characterId: "character",
+      world: "world",
+      battleType: "PVP",
+      matchmaking: false,
+      won: true,
+      hasFlee: false,
+      unfinished: false,
+      occurredAt: "2026-12-01T10:00:00Z",
+    };
+
+    await Effect.runPromise(
+      Effect.scoped(
+        bridge.start().pipe(
+          Effect.andThen(() =>
+            deliver("battlelog.battle.recorded.v1", {
+              ...result,
+              unfinished: true,
+            }),
+          ),
+          Effect.andThen(() => deliver("battlelog.battle.recorded.v1", result)),
+        ),
+      ),
+    );
+
+    for (const group of targets) {
+      expect(group.map((target) => target.sent.length)).toEqual([
+        1, 0, 0, 0, 0,
+      ]);
+      expect(JSON.parse(group[0]?.sent[0] ?? "null")).toEqual({
+        v: 1,
+        type: "battle.recorded",
+        data: { battleId: result.battleId, occurredAt: result.occurredAt },
+      });
+    }
+  });
 
   test("delivers kill-stats.changed only to the user's clients that joined with the feature, on every replica", async () => {
     const [local, remote] = await startPair();

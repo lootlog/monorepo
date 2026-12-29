@@ -120,12 +120,7 @@ export const NpcsForm: FC<NpcsFormProps> = ({ npc }) => {
                       className={cn("size-4", rarity.color)}
                     />
                   </span>
-                  <FormLabel
-                    className={cn(
-                      "flex-1 cursor-pointer text-sm font-medium after:absolute after:inset-0",
-                      rarity.color,
-                    )}
-                  >
+                  <FormLabel className="flex-1 cursor-pointer text-sm font-medium after:absolute after:inset-0">
                     {t(`itemRarity.${rarity.key}`)}
                   </FormLabel>
                   <FormMessage />

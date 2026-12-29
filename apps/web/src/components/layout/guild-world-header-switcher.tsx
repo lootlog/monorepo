@@ -16,12 +16,12 @@ export const GuildWorldHeaderSwitcher = () => {
           onValueChange={setWorld}
           showAllOption
           size="default"
-          variant={isMobile ? "ghost" : "outline"}
+          variant={isMobile ? "ghost" : "toolbar"}
           indicator={!isMobile}
           align="end"
-          width="w-auto max-w-52 max-md:max-w-[30vw]"
+          width="w-48"
+          triggerClassName="w-auto max-w-52 max-md:max-w-[30vw]"
           iconClassName="text-primary"
-          contentClassName="w-48 max-w-none"
         />
       </TopBarItemGroup>
     </HeaderSlotPortal>

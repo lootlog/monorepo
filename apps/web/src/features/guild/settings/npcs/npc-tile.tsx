@@ -1,3 +1,4 @@
+import { SettingsTileContent } from "../components/settings-tile-content";
 import { MetaItem } from "@/components/common/meta-item";
 import {
   getListTileLinkClassName,
@@ -7,7 +8,7 @@ import {
 import type { LootlogConfigNpcResponseDto as LootlogConfigNpc } from "@lootlog/client/main";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Gem } from "lucide-react";
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 import { useTranslation } from "react-i18next";
 import { NPC_RARITY_CONFIG } from "./npc-rarity-config";
 import { NpcRarityMarks } from "./npc-rarity-marks";
@@ -29,13 +30,21 @@ export const NpcTile = ({ guildId, npc }: NpcTileProps) => {
       <Link
         to="/$guildId/settings/npcs/$npcId"
         params={{ guildId, npcId: String(npc.id) }}
-        className={cn(getListTileLinkClassName(false), LIST_TILE_HOVER_CLASS)}
+        className={cn(
+          getListTileLinkClassName(false),
+          LIST_TILE_HOVER_CLASS,
+          "group/tile",
+        )}
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="truncate text-sm font-semibold">
-            {t(`npcType.${npc.npcType}`)}
-          </span>
-          <MetaItem icon={Gem}>
+        <SettingsTileContent
+          title={<NpcTypeLabel type={npc.npcType} />}
+          marks={
+            <span className="flex shrink-0 items-center gap-1">
+              <NpcRarityMarks rarities={enabledRarities} side="top" />
+            </span>
+          }
+        >
+          <MetaItem className="whitespace-normal leading-5">
             {enabledRarities.length > 0
               ? t("settings.npcs.rarityCountCompact", {
                   count: enabledRarities.length,
@@ -43,10 +52,7 @@ export const NpcTile = ({ guildId, npc }: NpcTileProps) => {
                 })
               : t("settings.npcs.noRarities")}
           </MetaItem>
-        </span>
-        <span className="flex shrink-0 items-center gap-1">
-          <NpcRarityMarks rarities={enabledRarities} side="top" />
-        </span>
+        </SettingsTileContent>
       </Link>
     </div>
   );

@@ -40,7 +40,9 @@ export const WhatsNewFilterFields = ({
   const renderSelectedCount = (placeholder: string) => (count: number) =>
     count > 0
       ? t("layout.whatsNew.filters.selectedCount", { count })
-      : placeholder;
+      : stacked
+        ? t("layout.whatsNew.filters.all")
+        : placeholder;
 
   const surfaceLabel = t("layout.whatsNew.filters.surface");
   const typeLabel = t("layout.whatsNew.filters.type");

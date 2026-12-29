@@ -859,6 +859,29 @@ const OrganizationByOperator = {
 const OperatorReadError = Schema.Union([RpcNotFoundError, RpcUnavailableError]);
 
 export class ApiOperatorRpcGroup extends RpcGroup.make(
+  Rpc.make("listPremiumHolders", {
+    success: Schema.Array(Schema.String),
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["admin"]),
+  Rpc.make("getUserPremium", {
+    payload: OperatorUser,
+    success: Schema.Struct({
+      granted: Schema.Boolean,
+      history: Schema.Array(
+        Schema.Struct({
+          id: Schema.Int,
+          operatorUserId: Schema.String,
+          granted: Schema.Boolean,
+          at: Schema.String,
+        }),
+      ),
+    }),
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["admin"]),
+  Rpc.make("setUserPremium", {
+    payload: { ...UserByOperator, granted: Schema.Boolean },
+    error: RpcUnavailableError,
+  }).annotate(RpcCallers, ["admin"]),
   Rpc.make("listCharacterAuraGrantHolders", {
     success: CharacterAuraGrantHolders,
     error: RpcUnavailableError,

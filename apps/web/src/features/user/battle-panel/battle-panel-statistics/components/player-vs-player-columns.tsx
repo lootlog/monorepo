@@ -1,6 +1,8 @@
 import { formatSignedBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
 import i18n from "@/i18n/config";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { battleRatingClass } from "../../components/battle-rating-class";
+import { formatDuration } from "@/utils/date/format-duration";
+import { EMPTY_VALUE } from "@/constants/empty-value";
 import { getPlayerVsPlayerBattleResult } from "@lootlog/battle-ui/lib/battle-result";
 import { BattlePanelPvpWarriorSummary } from "@/features/user/battle-panel/components/battle-panel-pvp-warrior-summary";
 import { BattleResultStatus } from "@/components/battle/battle-result-status";
@@ -16,7 +18,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import type { coreTableFeatures } from "@/lib/tanstack-table-features";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
-export const playerVsPlayerColumns: ColumnDef<
+const playerVsPlayerColumns: ColumnDef<
   typeof coreTableFeatures,
   PlayerVsPlayerBattle
 >[] = [
@@ -31,6 +33,7 @@ export const playerVsPlayerColumns: ColumnDef<
       return (
         <div className="flex justify-center">
           <BattleResultStatus
+            showLabel
             result={getPlayerVsPlayerBattleResult(row.original)}
           />
         </div>
@@ -74,22 +77,13 @@ export const playerVsPlayerColumns: ColumnDef<
 
       if (delta === null) {
         return (
-          <div className="text-center text-muted-foreground">
-            {i18n.t("battlePanel.single.recentOpponent.noRating")}
-          </div>
+          <div className="text-center text-muted-foreground">{EMPTY_VALUE}</div>
         );
       }
 
       return (
         <div className="text-center">
-          <span
-            className={cn(
-              "font-medium",
-              delta >= 0
-                ? BATTLE_TEXT_COLORS.result.won
-                : BATTLE_TEXT_COLORS.result.lost,
-            )}
-          >
+          <span className={cn("font-medium", battleRatingClass(delta))}>
             {formatSignedBattleMetric(delta)}
           </span>
         </div>
@@ -106,8 +100,7 @@ export const playerVsPlayerColumns: ColumnDef<
     ),
     cell: ({ row }) => (
       <div className="text-center font-medium">
-        {row.original.userRating ??
-          i18n.t("battlePanel.single.recentOpponent.noRating")}
+        {row.original.userRating ?? EMPTY_VALUE}
       </div>
     ),
     enableSorting: false,
@@ -121,8 +114,7 @@ export const playerVsPlayerColumns: ColumnDef<
     ),
     cell: ({ row }) => (
       <div className="text-center font-medium">
-        {row.original.opponentRating ??
-          i18n.t("battlePanel.single.recentOpponent.noRating")}
+        {row.original.opponentRating ?? EMPTY_VALUE}
       </div>
     ),
     enableSorting: false,
@@ -135,7 +127,9 @@ export const playerVsPlayerColumns: ColumnDef<
       </div>
     ),
     cell: ({ row }) => (
-      <div className="text-center">{Math.floor(row.original.duration)}s</div>
+      <div className="text-center">
+        {formatDuration(Math.floor(row.original.duration), "compact")}
+      </div>
     ),
     enableSorting: false,
   },
@@ -167,3 +161,20 @@ export const playerVsPlayerColumns: ColumnDef<
     enableSorting: false,
   },
 ];
+
+export const getPlayerVsPlayerColumns = (battles: PlayerVsPlayerBattle[]) =>
+  playerVsPlayerColumns.filter((column) => {
+    if (!("accessorKey" in column)) return true;
+    const key = column.accessorKey;
+
+    switch (key) {
+      case "ratingDelta":
+        return battles.some((battle) => battle.ratingDelta !== null);
+      case "userRating":
+        return battles.some((battle) => battle.userRating !== null);
+      case "opponentRating":
+        return battles.some((battle) => battle.opponentRating !== null);
+      default:
+        return true;
+    }
+  });

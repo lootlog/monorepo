@@ -23,12 +23,13 @@ const STATE_COLORS = {
 const describeState = (
   state: HeroRunState<HeroRunResponseDto>,
   now: number,
+  resumable: boolean,
 ) => {
   if (state.kind === "none") return t("status.none");
   const { run } = state;
   const runners = getActiveHeroRunners(run);
 
-  return t(`status.${state.kind}`, {
+  return t(resumable ? "status.paused" : `status.${state.kind}`, {
     count: runners.length,
     names: runners.map(({ member }) => member.displayName).join(", "),
     checked: countVisitedMaps(run),
@@ -43,10 +44,11 @@ const describeState = (
 export const HeroRunStatus: FC<{
   state: HeroRunState<HeroRunResponseDto>;
   now: number;
-}> = ({ state, now }) => (
+  resumable: boolean;
+}> = ({ state, now, resumable }) => (
   <TruncatedText
     className={`ll:flex-1 ll:font-normal ${STATE_COLORS[state.kind]}`}
   >
-    {describeState(state, now)}
+    {describeState(state, now, resumable)}
   </TruncatedText>
 );

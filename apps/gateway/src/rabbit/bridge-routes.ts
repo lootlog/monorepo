@@ -6,11 +6,9 @@ import type {
   ServerEvent,
   SubscriptionScope,
 } from "@lootlog/protocol/realtime";
-import type { GlobalChatChannelUpdate } from "@lootlog/schema/chat";
 import { Effect, Option, Schema, type Types } from "effect";
 import type { CommandHandler } from "#src/realtime/command-handler";
 import type { RealtimeHub } from "#src/realtime/realtime-hub";
-import { globalChatScope } from "#src/realtime/global-chat-scope";
 import type { PresenceStore } from "#src/realtime/presence-store";
 import { RealtimeDependencyError } from "#src/realtime/realtime-errors";
 import type { CoveragePublisher } from "#src/rabbit/coverage-publisher";
@@ -19,18 +17,6 @@ import type { ConsumedRoutingKey } from "#src/rabbit/gateway-queues";
 type Event = ServerEvent;
 
 type Scope = SubscriptionScope;
-
-const globalChatChannelEvent = (update: GlobalChatChannelUpdate): Event => {
-  if (update.type === "deleted") {
-    const { type: _type, ...data } = update;
-
-    return { v: 1, type: "global-chat.deleted", data };
-  }
-
-  const { type: _type, ...data } = update;
-
-  return { v: 1, type: "global-chat.pinned", data };
-};
 
 type BridgeRoute<Key extends ConsumedRoutingKey> = (
   payload: CanonicalRabbitEvent<Key>,
@@ -365,6 +351,21 @@ export const gatewayBridgeRoutes = ({
           ),
         { concurrency: "unbounded", discard: true },
       ),
+    [RabbitRoutingKey.BATTLELOG_BATTLE_RECORDED_V1]: ({
+      userId,
+      battleId,
+      occurredAt,
+      unfinished,
+    }) =>
+      unfinished
+        ? Effect.void
+        : hubCall("publishToUser", () =>
+            hub.publishToUser(userId, {
+              v: 1,
+              type: "battle.recorded",
+              data: { battleId, occurredAt },
+            }),
+          ),
     [RabbitRoutingKey.USERS_KILL_STATS_CHANGED]: (data) =>
       hubCall("publishToUser", () =>
         hub.publishToUser(data.recipientUserId, {
@@ -383,22 +384,10 @@ export const gatewayBridgeRoutes = ({
           ),
         { concurrency: "unbounded", discard: true },
       ),
-    [RabbitRoutingKey.GLOBAL_CHAT_SEND_MESSAGE]: (data) =>
-      publish(
-        globalChatScope(data.world),
-        { v: 1, type: "global-chat.created", data },
-        data.id,
-      ),
     [RabbitRoutingKey.CHARACTER_AURAS_CHANGED]: (data, messageId) =>
       publish(
         { topic: "global.character-auras" },
         { v: 1, type: "character-auras.changed", data },
-        messageId,
-      ),
-    [RabbitRoutingKey.GLOBAL_CHAT_CHANNEL_UPDATE]: (data, messageId) =>
-      publish(
-        globalChatScope(data.world),
-        globalChatChannelEvent(data),
         messageId,
       ),
     [RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED]: (data, messageId) =>

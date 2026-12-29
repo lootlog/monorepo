@@ -59,6 +59,7 @@ describe("personal kill analytics calendar semantics", () => {
     );
 
     expect(result.meta.coverage).toBe("partial");
+    expect(result.meta.trackedSince).toBe("2026-10-23T10:00:00Z");
     expect(result.daily[0]).toEqual({
       date: "2026-10-19",
       kills: null,

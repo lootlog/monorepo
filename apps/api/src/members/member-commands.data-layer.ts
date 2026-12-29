@@ -1,4 +1,7 @@
-import { withAdapterSpan } from "@lootlog/instrumentation/operation";
+import {
+  OperationError,
+  withAdapterSpan,
+} from "@lootlog/instrumentation/operation";
 import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect, Layer, Schema } from "effect";
@@ -10,7 +13,6 @@ import {
   memberRefreshJobTable,
   memberTable,
   memberToRoleTable,
-  roleTable,
 } from "#src/database/drizzle/organization.schema";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import {
@@ -21,7 +23,10 @@ import {
 } from "./member-cache.js";
 import { MEMBER_LAST_DISCORD_STATUS } from "./member-discord-status.js";
 import { MEMBER_REFRESH_PRIORITY } from "./member-refresh-queue.js";
-import { queueMemberDeliveries } from "./member.repository.js";
+import {
+  findMemberWithRoles,
+  queueMemberDeliveries,
+} from "./member.repository.js";
 import type { MemberDelivery } from "./member-delivery.operations.js";
 import { ErrorKey } from "./error-key.js";
 import { isTransientMemberSyncStatus } from "./member-discord-sync-status.js";
@@ -34,6 +39,7 @@ import type {
 import {
   ApplicationError,
   ApplicationErrorKind,
+  DependencyUnavailableError,
   InvalidRequestError,
   ResourceConflictError,
   ResourceNotFoundError,
@@ -84,38 +90,13 @@ const callerFailure = (cause: unknown) =>
       })
     : failure(cause);
 
-type MemberReadDatabase = Pick<typeof ApiDatabase.Service, "select">;
+const unavailableDependency = (cause: unknown) => {
+  let origin = cause;
 
-const memberWithRoles = (
-  database: MemberReadDatabase,
-  discordId: string,
-  guildId: string,
-) =>
-  Effect.gen(function* () {
-    const members = yield* database
-      .select()
-      .from(memberTable)
-      .where(
-        and(
-          eq(memberTable.userId, discordId),
-          eq(memberTable.guildId, guildId),
-        ),
-      )
-      .limit(1);
+  while (origin instanceof OperationError) origin = origin.cause;
 
-    const member = members[0];
-
-    if (!member) return null;
-
-    const roleRows = yield* database
-      .select({ role: roleTable })
-      .from(memberToRoleTable)
-      .innerJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
-      .where(eq(memberToRoleTable.A, member.id))
-      .orderBy(desc(roleTable.position));
-
-    return { ...member, roles: roleRows.map(({ role }) => role) };
-  });
+  return origin instanceof DependencyUnavailableError ? origin : undefined;
+};
 
 const isFresh = (member: StoredMemberWithRoles | null, cacheExpiry: Date) =>
   Boolean(
@@ -177,7 +158,7 @@ export const makeMembersDataLayer = (
             ? getRefreshPermissionsTtl(environment)
             : getMemberCacheSoftTtl(environment);
 
-          const stored = yield* memberWithRoles(
+          const stored = yield* findMemberWithRoles(
             database,
             options.identity.discordId,
             desiredGuildId,
@@ -193,16 +174,20 @@ export const makeMembersDataLayer = (
 
           if (fresh) return stored;
 
-          const refreshAttempt = yield* ports.refreshGuildMember({
-            discordId: options.identity.discordId,
-            guildId: desiredGuildId,
-            userId: options.identity.userId,
-            priority: options.refresh
-              ? MEMBER_REFRESH_PRIORITY.MANUAL
-              : MEMBER_REFRESH_PRIORITY.BACKGROUND,
-            reason: options.refresh ? "manual-refresh" : "member-read",
-            throwOnUnexpectedError: options.refresh,
-          });
+          const refreshAttempt = yield* ports
+            .refreshGuildMember({
+              discordId: options.identity.discordId,
+              guildId: desiredGuildId,
+              userId: options.identity.userId,
+              priority: options.refresh
+                ? MEMBER_REFRESH_PRIORITY.MANUAL
+                : MEMBER_REFRESH_PRIORITY.BACKGROUND,
+              reason: options.refresh ? "manual-refresh" : "member-read",
+              throwOnUnexpectedError: options.refresh,
+            })
+            .pipe(
+              Effect.mapError((cause) => unavailableDependency(cause) ?? cause),
+            );
 
           if (
             refreshAttempt.status === "UNAUTHORIZED" &&
@@ -241,7 +226,7 @@ export const makeMembersDataLayer = (
         database
           .transaction((transaction) =>
             Effect.gen(function* () {
-              const stored = yield* memberWithRoles(
+              const stored = yield* findMemberWithRoles(
                 transaction,
                 discordId,
                 guildId,
@@ -426,7 +411,7 @@ export const makeMembersDataLayer = (
             callerFailure,
           ),
         findStoredMember: (discordId, guildId) =>
-          operation(memberWithRoles(database, discordId, guildId), failure),
+          operation(findMemberWithRoles(database, discordId, guildId), failure),
         refreshMember: (guildId, discordId) =>
           operation(
             Effect.gen(function* () {

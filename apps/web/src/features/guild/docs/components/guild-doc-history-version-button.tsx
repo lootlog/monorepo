@@ -27,7 +27,7 @@ export const GuildDocHistoryVersionButton = ({
   return (
     <div
       className={cn(
-        "relative rounded-md border transition-colors",
+        "relative rounded-md border motion-safe:transition-colors",
         isSelected
           ? "border-primary/80 bg-primary/10"
           : "border-border/80 bg-card/35 hover:border-primary/40 hover:bg-card",
@@ -38,6 +38,7 @@ export const GuildDocHistoryVersionButton = ({
         type="button"
         className="absolute inset-0 rounded-md focus-ring"
         aria-label={versionLabel}
+        aria-pressed={isSelected}
         onClick={onSelect}
       />
       <div className="pointer-events-none relative px-2.5 py-1.5 text-left">
@@ -49,7 +50,7 @@ export const GuildDocHistoryVersionButton = ({
             {editedAt}
           </span>
         </div>
-        <p className="mt-1 truncate pl-1 text-xs text-muted-foreground">
+        <p className="mt-1 flex flex-wrap gap-x-1 pl-1 text-xs text-muted-foreground">
           <Trans
             i18nKey="docs.history.editedBy"
             values={{ action: actionLabel }}
@@ -59,8 +60,8 @@ export const GuildDocHistoryVersionButton = ({
                   member={{ discordId: history.actor.memberId }}
                   fallback={{ name: actorName }}
                   display="name"
-                  className="pointer-events-auto"
-                  nameClassName="text-xs font-normal"
+                  className="pointer-events-auto min-w-0"
+                  nameClassName="text-xs font-normal whitespace-normal wrap-anywhere"
                 />
               ),
             }}

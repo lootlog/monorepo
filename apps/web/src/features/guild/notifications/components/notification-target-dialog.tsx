@@ -137,6 +137,12 @@ export const NotificationTargetDialog = (
                   </FormItem>
                 )}
               />
+            ) : target ? (
+              <span className="block text-xs text-muted-foreground tabular-nums select-all">
+                {t("settings.notifications.rows.channelId", {
+                  id: target.externalId,
+                })}
+              </span>
             ) : null}
 
             <FormField
@@ -166,7 +172,7 @@ export const NotificationTargetDialog = (
                 name="active"
                 render={({ field }) => (
                   <FormItem className="flex flex-col gap-2">
-                    <div className="flex flex-row items-center justify-between border-b border-border/70 py-3">
+                    <div className="flex flex-row items-center justify-between gap-4">
                       <div>
                         <FormLabel className="text-sm font-medium">
                           {t("settings.notifications.fields.active")}

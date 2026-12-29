@@ -33,7 +33,7 @@ export const FiltersOverlay = ({
           <FiltersPanel
             {...panelProps}
             titleAs={DrawerTitle}
-            hasCloseButton={false}
+            hasSheetClose={false}
           />
         </DrawerContent>
       </Drawer>
@@ -46,7 +46,7 @@ export const FiltersOverlay = ({
         closeLabel={t("common.close")}
         className="w-[min(400px,calc(100vw-12px))] gap-0 border-sidebar-border bg-sidebar p-0 sm:max-w-[400px]"
       >
-        <FiltersPanel {...panelProps} titleAs={SheetTitle} hasCloseButton />
+        <FiltersPanel {...panelProps} titleAs={SheetTitle} hasSheetClose />
       </SheetContent>
     </Sheet>
   );

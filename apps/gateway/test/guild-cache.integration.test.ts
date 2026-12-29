@@ -51,9 +51,9 @@ describe("realtime Dragonfly integration: guild cache", () => {
       getUserGuildPermissions: () => Effect.succeed([]),
     });
 
-    await expect(
-      Effect.runPromise(store.getUserGuilds(options)),
-    ).resolves.toEqual(lastGuilds);
+    expect(await Effect.runPromise(store.getUserGuilds(options))).toEqual(
+      lastGuilds,
+    );
     expect(
       Number(
         await first.runtime.runPromise(
@@ -65,19 +65,15 @@ describe("realtime Dragonfly integration: guild cache", () => {
     available = false;
 
     await Effect.runPromise(remote.invalidate(options));
-    await expect(
-      Effect.runPromise(store.getUserGuilds(options).pipe(Effect.flip)),
-    ).resolves.toMatchObject({
+    expect(
+      await Effect.runPromise(store.getUserGuilds(options).pipe(Effect.flip)),
+    ).toMatchObject({
       reason: "status",
       retryable: true,
     });
 
-    await expect(
-      Effect.runPromise(remote.getUserGuilds(options)),
-    ).resolves.toEqual([]);
-    await expect(
-      Effect.runPromise(store.getUserGuilds(options)),
-    ).resolves.toEqual([]);
+    expect(await Effect.runPromise(remote.getUserGuilds(options))).toEqual([]);
+    expect(await Effect.runPromise(store.getUserGuilds(options))).toEqual([]);
   });
 
   test("a revisioned guild projection that no longer decodes is replaced by a fresh response", async () => {
@@ -96,9 +92,9 @@ describe("realtime Dragonfly integration: guild cache", () => {
       getUserGuildPermissions: () => Effect.succeed(guilds),
     });
 
-    await expect(
-      Effect.runPromise(guildStore.getUserGuilds(options)),
-    ).resolves.toEqual(guilds);
+    expect(await Effect.runPromise(guildStore.getUserGuilds(options))).toEqual(
+      guilds,
+    );
     expect(
       JSON.parse((await redis.store.command.get(cacheKey)) ?? "null"),
     ).toMatchObject({ guilds, revision: "revision-1" });
@@ -167,14 +163,12 @@ describe("realtime Dragonfly integration: guild cache", () => {
         await Effect.runPromise(secondStore.getUserGuilds(options));
         response.resolve(guilds);
 
-        await expect(request).resolves.toEqual(
-          cacheState === "populated" ? guilds : [],
-        );
+        expect(await request).toEqual(cacheState === "populated" ? guilds : []);
         await waitFor(() => commits.length === 1);
         expect(commits).toEqual([0]);
-        await expect(
-          Effect.runPromise(firstStore.getUserGuilds(options)),
-        ).resolves.toEqual([]);
+        expect(
+          await Effect.runPromise(firstStore.getUserGuilds(options)),
+        ).toEqual([]);
       } finally {
         response.resolve([]);
       }

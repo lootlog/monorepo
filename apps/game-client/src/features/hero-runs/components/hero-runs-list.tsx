@@ -42,8 +42,6 @@ export const HeroRunsList = ({
           <li key={row.hero.key}>
             <HeroRunItem
               row={row}
-              guildId={guildId}
-              world={world}
               now={now}
               canRun={canRun}
               expanded={focusedKey === row.hero.key}

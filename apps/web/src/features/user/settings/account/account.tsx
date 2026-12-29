@@ -1,4 +1,4 @@
-import { BandSection } from "@lootlog/ui/components/band-section";
+import { AccountSections } from "./account-sections";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,12 +36,9 @@ export const AccountSettings: FC = () => {
 
   return (
     <SettingsTabPage title={t("settings.account.title")}>
-      <BandSection
-        id="account-session"
-        title={t("settings.account.session.title")}
-        description={t("settings.account.session.description")}
-      >
-        <div className="flex flex-wrap items-center gap-2">
+      <AccountSections
+        user={user}
+        logout={
           <Button
             variant="outline"
             loading={isLoggingOut}
@@ -50,15 +47,8 @@ export const AccountSettings: FC = () => {
           >
             {t("settings.account.session.logout")}
           </Button>
-        </div>
-      </BandSection>
-
-      <BandSection
-        id="account-delete"
-        title={t("settings.account.dangerZone.title")}
-        description={t("settings.account.dangerZone.description")}
-      >
-        <div className="flex flex-wrap items-center gap-2">
+        }
+        deleteAccount={
           <ConfirmDialog
             onConfirm={handleDeleteAccount}
             title={t("settings.account.dangerZone.deleteConfirmTitle")}
@@ -75,14 +65,14 @@ export const AccountSettings: FC = () => {
             cancelButtonLabel={t("common.cancel")}
             disabled={isDeleteDisabled}
             trigger={
-              <Button variant="destructive" disabled={isDeleteDisabled}>
-                <Trash2 className="size-4" />
+              <Button variant="outline" disabled={isDeleteDisabled}>
+                <Trash2 className="size-4 text-destructive" />
                 {t("settings.account.dangerZone.deleteAccount")}
               </Button>
             }
           />
-        </div>
-      </BandSection>
+        }
+      />
     </SettingsTabPage>
   );
 };

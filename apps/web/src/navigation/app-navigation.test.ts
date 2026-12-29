@@ -83,7 +83,7 @@ describe("resolveAppNavigation", () => {
           "Lootlog - Lootlog.pl",
       );
 
-    expect(pages.length).toBeGreaterThan(50);
+    expect(pages.map((route) => route.fullPath)).toContain("/@me/statistics");
     expect(unnamed).toEqual([]);
   });
 

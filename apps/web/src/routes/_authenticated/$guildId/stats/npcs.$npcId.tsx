@@ -77,7 +77,7 @@ export const Route = createFileRoute(
   pendingComponent: () => (
     <StatsDetailPageSkeleton
       rowContent="text"
-      mobileSkeleton={<StatsMobileListSkeleton media="avatar" />}
+      mobileSkeleton={<StatsMobileListSkeleton media="name" />}
     />
   ),
 });

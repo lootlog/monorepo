@@ -1,9 +1,11 @@
 import { clamp } from "es-toolkit";
+import type { CharacterFacing } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import type { SpawnFrame } from "./particles";
 import type { AuraSilhouette } from "./silhouette";
 
 export interface AuraPlacement {
   silhouette: AuraSilhouette;
+  facing?: CharacterFacing;
   x: number;
   y: number;
   viewX: number;

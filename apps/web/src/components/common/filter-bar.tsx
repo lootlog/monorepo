@@ -44,12 +44,14 @@ export const FilterBar = ({
   const isWide = useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
   const usesPanel = stackedFilters !== undefined && !isWide;
 
+  const metaInPanel = usesPanel && !search && !createAction;
+
   return (
     <>
       <FilterToolbar
         mobileLayout={isMobile}
         createAction={createAction}
-        toolbarMeta={toolbarMeta}
+        toolbarMeta={metaInPanel ? undefined : toolbarMeta}
         ariaLabel={ariaLabel}
         search={search}
         footer={
@@ -84,6 +86,9 @@ export const FilterBar = ({
             activeFilterCount={activeFilterCount}
             onClear={onClearFilters}
           >
+            {metaInPanel && toolbarMeta && (
+              <div className="px-4 pt-3">{toolbarMeta}</div>
+            )}
             {stackedFilters}
           </FiltersOverlay>
         </>
