@@ -58,27 +58,8 @@ export const getStatusLabel = (
   return translate(STATUS_LABEL_KEYS[status]);
 };
 
-export const matchesActionFilters = (
-  action: LoggedAction,
-  actionTypeFilter: string,
-  statusFilter: LogStatusFilter,
-  searchTerm: string,
-): boolean => {
-  if (actionTypeFilter !== "all" && action.actionType !== actionTypeFilter) {
-    return false;
-  }
-
-  if (statusFilter !== "all" && action.status !== statusFilter) {
-    return false;
-  }
-
-  const normalizedSearchTerm = normalizeSearchText(searchTerm);
-
-  if (!normalizedSearchTerm) {
-    return true;
-  }
-
-  const searchableText = normalizeSearchText(
+const getActionSearchText = (action: LoggedAction) =>
+  normalizeSearchText(
     [
       action.actionType,
       getActionLabel(action.actionType),
@@ -95,5 +76,38 @@ export const matchesActionFilters = (
     ].join(" "),
   );
 
-  return searchableText.includes(normalizedSearchTerm);
+export const createLogFilter = () => {
+  let searchText: WeakMap<LoggedAction, string> | undefined;
+
+  return (
+    actions: readonly LoggedAction[],
+    actionTypeFilter: string,
+    statusFilter: LogStatusFilter,
+    searchTerm: string,
+  ) => {
+    const query = normalizeSearchText(searchTerm);
+
+    if (!query) searchText = undefined;
+
+    const filtered = actions.filter((action) => {
+      if (actionTypeFilter !== "all" && action.actionType !== actionTypeFilter)
+        return false;
+
+      if (statusFilter !== "all" && action.status !== statusFilter)
+        return false;
+
+      if (!query) return true;
+      searchText ??= new WeakMap();
+      let text = searchText.get(action);
+
+      if (text === undefined) {
+        text = getActionSearchText(action);
+        searchText.set(action, text);
+      }
+
+      return text.includes(query);
+    });
+
+    return filtered.length === actions.length ? actions : filtered;
+  };
 };
