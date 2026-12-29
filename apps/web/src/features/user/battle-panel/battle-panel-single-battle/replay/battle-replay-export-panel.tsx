@@ -10,13 +10,16 @@ import {
   ProgressValue,
 } from "@lootlog/ui/components/progress";
 import { Separator } from "@lootlog/ui/components/separator";
-import { Download, Film, ImageIcon, X } from "lucide-react";
+import { Film, ImageIcon, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type {
   ReplayExportFormat,
   ReplayExportProgress,
 } from "./replay-export-types";
-import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
+import {
+  REPLAY_VIDEO_DIMENSIONS,
+  REPLAY_GIF_DIMENSIONS,
+} from "./replay-canvas-types";
 
 type BattleReplayExportPanelProps = {
   readonly layout: ReplayLayout;
@@ -43,6 +46,9 @@ export function BattleReplayExportPanel({
 }: BattleReplayExportPanelProps) {
   const { t } = useTranslation();
   const isExporting = exportFormat !== null;
+
+  const video = REPLAY_VIDEO_DIMENSIONS[layout];
+  const gif = REPLAY_GIF_DIMENSIONS[layout];
 
   const layoutOptions = [
     {
@@ -77,9 +83,9 @@ export function BattleReplayExportPanel({
           });
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-4 border-t border-border/60 p-4 lg:w-80 lg:border-t-0 lg:border-l">
+    <aside className="flex w-full shrink-0 flex-col gap-4 border-t bg-background px-3 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-4">
       <div className="flex flex-col gap-3">
-        <h3 className={OVERLINE_CLASS}>
+        <h3 className="text-sm font-semibold">
           {t("battlePanel.single.replay.settingsTitle")}
         </h3>
 
@@ -88,12 +94,11 @@ export function BattleReplayExportPanel({
             {t("battlePanel.single.replay.layoutLabel")}
           </span>
           <PillToggleGroup
+            disabled={isExporting}
             label={t("battlePanel.single.replay.layoutLabel")}
             options={layoutOptions}
             value={layout}
-            onValueChange={(nextLayout) => {
-              if (!isExporting) onLayoutChange(nextLayout);
-            }}
+            onValueChange={onLayoutChange}
           />
         </div>
 
@@ -102,12 +107,11 @@ export function BattleReplayExportPanel({
             {t("battlePanel.single.replay.pacingLabel")}
           </span>
           <PillToggleGroup
+            disabled={isExporting}
             label={t("battlePanel.single.replay.pacingLabel")}
             options={pacingOptions}
             value={pacingMode}
-            onValueChange={(nextPacing) => {
-              if (!isExporting) onPacingChange(nextPacing);
-            }}
+            onValueChange={onPacingChange}
           />
         </div>
       </div>
@@ -116,48 +120,12 @@ export function BattleReplayExportPanel({
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className={OVERLINE_CLASS}>
+          <h3 className="text-sm font-semibold">
             {t("battlePanel.single.replay.exportTitle")}
           </h3>
           <p className="text-xs text-muted-foreground">
             {t("battlePanel.single.replay.exportHint")}
           </p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Button
-            size="lg"
-            variant="default"
-            className="w-full justify-between"
-            disabled={isExporting || isLoadingAssets}
-            loading={exportFormat === "mp4"}
-            onClick={() => onExport("mp4")}
-          >
-            <span className="flex items-center gap-2">
-              <Film className="size-4" />
-              {t("battlePanel.single.replay.exportMp4")}
-            </span>
-            <span className="text-xs opacity-75">
-              {t("battlePanel.single.replay.exportMp4Detail")}
-            </span>
-          </Button>
-
-          <Button
-            size="lg"
-            variant="outline"
-            className="w-full justify-between"
-            disabled={isExporting || isLoadingAssets}
-            loading={exportFormat === "gif"}
-            onClick={() => onExport("gif")}
-          >
-            <span className="flex items-center gap-2">
-              <ImageIcon className="size-4" />
-              {t("battlePanel.single.replay.exportGif")}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {t("battlePanel.single.replay.exportGifDetail")}
-            </span>
-          </Button>
         </div>
 
         {isExporting && exportProgress ? (
@@ -179,13 +147,40 @@ export function BattleReplayExportPanel({
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Download className="size-3.5 shrink-0" />
-            <span>
-              {layout === "9:16"
-                ? "1080×1920 MP4 · 360×640 GIF"
-                : "1280×720 MP4 · 640×360 GIF"}
-            </span>
+          <div className="flex flex-col gap-2">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full justify-between"
+              disabled={isExporting || isLoadingAssets}
+              onClick={() => onExport("mp4")}
+            >
+              <span className="flex items-center gap-2">
+                <Film className="size-4" />
+                {t("battlePanel.single.replay.exportMp4")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {video.width}×{video.height} ·{" "}
+                {t("battlePanel.single.replay.exportMp4Detail")}
+              </span>
+            </Button>
+
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full justify-between"
+              disabled={isExporting || isLoadingAssets}
+              onClick={() => onExport("gif")}
+            >
+              <span className="flex items-center gap-2">
+                <ImageIcon className="size-4" />
+                {t("battlePanel.single.replay.exportGif")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {gif.width}×{gif.height} ·{" "}
+                {t("battlePanel.single.replay.exportGifDetail")}
+              </span>
+            </Button>
           </div>
         )}
       </div>

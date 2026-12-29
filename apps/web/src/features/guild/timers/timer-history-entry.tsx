@@ -1,3 +1,10 @@
+import {
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
+  WORKSPACE_LIST_META_CLASS,
+} from "@lootlog/ui/lib/list-tile";
+import { cn } from "cn";
+import { TimerSpawnTimes } from "./timer-spawn-times";
 import type { TimerHistoryResponseDto } from "@lootlog/client/main";
 import { Button } from "@lootlog/ui/components/button";
 import { upperFirst } from "es-toolkit";
@@ -15,8 +22,6 @@ const ACTION_ICONS = {
   DELETE: Trash2,
   RESTORE: Undo2,
 } satisfies Record<TimerHistoryResponseDto["action"], typeof Plus>;
-
-const FACT_LABEL_CLASS = "text-xs text-muted-foreground";
 
 type TimerHistoryEntryProps = {
   entry: TimerHistoryResponseDto;
@@ -37,11 +42,6 @@ export const TimerHistoryEntry = ({
   const ActionIcon = ACTION_ICONS[entry.action];
   const action = t(`timers.history.actions.${entry.action}`);
 
-  const spawnTimes = [
-    { label: t("timers.details.minSpawnTime"), at: entry.minSpawnTime },
-    { label: t("timers.details.maxSpawnTime"), at: entry.maxSpawnTime },
-  ].filter((time): time is { label: string; at: string } => time.at !== null);
-
   const restoreLabel = t(
     entry.action === "RESET"
       ? "timers.history.undoReset"
@@ -49,19 +49,24 @@ export const TimerHistoryEntry = ({
   );
 
   return (
-    <article className="flex items-start gap-3 px-4 py-4 sm:px-5">
+    <article className={cn(WORKSPACE_LIST_ROW_CLASS, "flex items-start")}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <ActionIcon aria-hidden="true" className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h3 className="text-sm leading-5 font-semibold break-words">
+        <div className="flex min-w-0 flex-wrap items-start gap-2">
+          <div className="flex min-w-0 flex-auto basis-36 flex-col">
+            <h3 className={WORKSPACE_LIST_TITLE_CLASS}>
               {showTimer
                 ? `${action}: ${entry.npc?.name ?? entry.timerKey}`
                 : action}
             </h3>
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span
+              className={cn(
+                WORKSPACE_LIST_META_CLASS,
+                "tabular-nums wrap-anywhere",
+              )}
+            >
               {timestampToDate(entry.createdAt, DATE_TIME_WITH_SECONDS_FORMAT)}
               {showWorld && ` · ${upperFirst(entry.world)}`}
             </span>
@@ -81,6 +86,7 @@ export const TimerHistoryEntry = ({
           )}
         </div>
         <MemberWithCharacter
+          compact
           member={{
             memberId: entry.member.id,
             name: entry.member.name,
@@ -88,18 +94,10 @@ export const TimerHistoryEntry = ({
           }}
           character={entry.actorCharacter}
         />
-        {spawnTimes.length > 0 && (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-            {spawnTimes.map((time) => (
-              <div key={time.label} className="min-w-0">
-                <dt className={FACT_LABEL_CLASS}>{time.label}</dt>
-                <dd className="text-xs font-medium tabular-nums">
-                  {timestampToDate(time.at, DATE_TIME_WITH_SECONDS_FORMAT)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <TimerSpawnTimes
+          minSpawnTime={entry.minSpawnTime}
+          maxSpawnTime={entry.maxSpawnTime}
+        />
       </div>
     </article>
   );

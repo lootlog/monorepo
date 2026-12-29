@@ -15,6 +15,7 @@ import { count } from "drizzle-orm";
 import { getCompleteUserGuildsCacheKey } from "#src/discord/discord-cache.util";
 import { itemSnapshotTable } from "../src/database/drizzle/loot.schema.js";
 import {
+  notificationRuleTable,
   notificationTargetTable,
   watchedItemTable,
 } from "../src/database/drizzle/notification.schema.js";
@@ -26,6 +27,7 @@ import {
   makeHttpBoundaryFixture,
   world,
 } from "./http-boundary-fixtures.js";
+import { createNotificationRuleFixture } from "./notification-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -65,8 +67,6 @@ describe("API HTTP boundary notifications", () => {
     const event = publishedMessages.find(
       ({ routingKey }) => routingKey === "guilds.notifications.send",
     );
-
-    expect(event).toBeDefined();
 
     if (!event) throw new Error("Notification was not published");
 
@@ -181,6 +181,36 @@ describe("API HTTP boundary notifications", () => {
     expect(await listed.json()).toMatchObject([
       { itemId, itemSnapshot: { name: "Watched item" } },
     ]);
+  });
+
+  it("returns every stored filter of a notification rule, so saving the form keeps them", async () => {
+    const filters = {
+      npcLevelMin: 100,
+      npcLevelMax: 200,
+      rarities: ["LEGENDARY"],
+      npcTypes: ["HERO"],
+      createThread: true,
+    };
+
+    await databaseRuntime.runPromise(
+      database.insert(notificationRuleTable).values(
+        createNotificationRuleFixture({
+          ownerType: "GUILD",
+          ownerId: authorizedGuildId,
+          guildId: authorizedGuildId,
+          triggerType: "GUILD_LOOT_DROPPED",
+          world,
+          filters,
+        }),
+      ),
+    );
+
+    const listed = await request(
+      `/guilds/${authorizedGuildId}/notifications/rules`,
+    );
+
+    expect(listed.status).toBe(200);
+    expect((await listed.json()).items[0].filters).toEqual(filters);
   });
 
   it("enforces Organization access for events and notifications", async () => {

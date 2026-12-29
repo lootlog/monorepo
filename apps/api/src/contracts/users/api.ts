@@ -58,7 +58,7 @@ export class UsersGroup extends apiGroup("users")
       .annotate(OpenApi.Summary, "Get the features available to the user")
       .annotate(
         OpenApi.Description,
-        "Lists the switchable platform features the authenticated user may use. A feature that is switched off is listed only for platform administrators, and its endpoints answer 404 to everyone else.",
+        "Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.",
       ),
     HttpApiEndpoint.get("getCurrentUserGuilds", "/users/@me/guilds", {
       success: CurrentOrganizationsResponse,

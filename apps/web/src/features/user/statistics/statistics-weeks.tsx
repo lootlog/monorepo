@@ -18,7 +18,8 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
     { query: { staleTime: 60_000 } },
   );
 
-  const weeks = activity.data && summarizeWeeks(activity.data.daily);
+  const weeks =
+    !activity.isError && activity.data && summarizeWeeks(activity.data.daily);
 
   const totals =
     weeks && weeks.currentKills !== null && weeks.previousKills !== null
@@ -29,13 +30,19 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
 
   return (
     <ChartSection
+      emptyScene="history"
       title={t("statistics.weeks")}
       description={
         totals
-          ? t("statistics.weeksSummary", { count: totals.current })
-          : weeks
-            ? t("statistics.weeksIncomplete")
-            : undefined
+          ? t("statistics.weeksSummary", {
+              count: totals.current,
+              previous: t("statistics.count", { count: totals.previous }),
+            })
+          : weeks && weeks.isMonday
+            ? t("statistics.weeksMonday")
+            : weeks
+              ? t("statistics.weeksIncomplete")
+              : undefined
       }
       actions={
         totals && (
@@ -47,7 +54,13 @@ export function StatisticsWeeks({ world, characterId }: StatisticsWeeksProps) {
       }
       loadingDescription
       isLoading={activity.isPending}
-      emptyMessage={activity.isError ? t("statistics.loadError") : undefined}
+      emptyMessage={
+        activity.isError
+          ? t("statistics.loadError")
+          : weeks
+            ? undefined
+            : t("statistics.noData")
+      }
     >
       {weeks && <StatisticsWeekChart days={weeks.days} />}
     </ChartSection>

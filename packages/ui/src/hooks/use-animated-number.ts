@@ -25,7 +25,7 @@ export function useAnimatedNumber(target: number) {
     const start = performance.now();
 
     const step = (now: number) => {
-      const progress = Math.min((now - start) / DURATION_MS, 1);
+      const progress = Math.min(Math.max(now - start, 0) / DURATION_MS, 1);
 
       shown.current = from + (target - from) * easeOutCubic(progress);
       setValue(shown.current);

@@ -8,6 +8,8 @@ import {
   desc,
   sql,
   eq,
+  exists,
+  lt,
   gte,
   ilike,
   inArray,
@@ -288,8 +290,35 @@ export const makeKillStatsPersistence = (
     );
   };
 
-  const groupMemberStats = (filter: KillStatsFilter) => {
+  const groupMemberStats = (filter: KillStatsFilter, periodEnd?: Date) => {
     const source = memberSource(filter);
+
+    const history = memberKillBucketTable;
+
+    const covered =
+      periodEnd && filter.periodStart
+        ? exists(
+            database
+              .select({ memberId: history.memberId })
+              .from(history)
+              .innerJoin(
+                memberTable,
+                and(
+                  eq(memberTable.id, history.memberId),
+                  eq(memberTable.guildId, history.guildId),
+                ),
+              )
+              .where(
+                and(
+                  buildKillStatsCondition(history, {
+                    ...filter,
+                    periodStart: undefined,
+                  }),
+                  lte(history.periodStart, filter.periodStart),
+                ),
+              ),
+          )
+        : undefined;
 
     const grouped = database
       .select({
@@ -299,7 +328,13 @@ export const makeKillStatsPersistence = (
         memberKills: groupSum(source.kills).as("memberKills"),
       })
       .from(source)
-      .where(buildKillStatsCondition(source, filter))
+      .where(
+        and(
+          buildKillStatsCondition(source, filter),
+          periodEnd ? lt(history.periodStart, periodEnd) : undefined,
+          covered,
+        ),
+      )
       .groupBy(source.guildId, source.memberId, source.npcType)
       .as("grouped");
 
@@ -342,12 +377,26 @@ export const makeKillStatsPersistence = (
     protect(
       "kills.stats.guild-charts",
       Effect.gen(function* () {
-        const timeline = new Map<string, number>();
+        const timeline = new Map<string, Record<string, number>>();
+
+        const addKills = ({
+          date,
+          npcType,
+          kills,
+        }: {
+          date: string;
+          npcType: string;
+          kills: number;
+        }) => {
+          const counts = timeline.get(date) ?? {};
+          counts[npcType] = (counts[npcType] ?? 0) + kills;
+          timeline.set(date, counts);
+        };
 
         const { cells, add: addHour } = createKillHeatmap();
 
         if (filter.periodStart) {
-          const { periodStart, kills } = guildKillBucketTable;
+          const { periodStart, kills, npcType } = guildKillBucketTable;
 
           const rows = yield* database
             .select({
@@ -357,19 +406,20 @@ export const makeKillStatsPersistence = (
                   : sql<string>`to_char(${warsawTime}, 'YYYY-MM-DD')`,
               weekday: sql<number>`extract(isodow from ${warsawTime})::int`,
               hour: sql<number>`extract(hour from ${warsawTime})::int`,
+              npcType,
               kills: groupSum(kills),
             })
             .from(guildKillBucketTable)
             .where(buildKillStatsCondition(guildKillBucketTable, filter))
-            .groupBy(periodStart)
+            .groupBy(periodStart, npcType)
             .orderBy(periodStart);
 
           for (const row of rows) {
-            timeline.set(row.date, (timeline.get(row.date) ?? 0) + row.kills);
+            addKills(row);
             addHour(row.weekday, row.hour, row.kills);
           }
         } else {
-          const { day, kills, hours } = guildKillDayTable;
+          const { day, kills, hours, npcType } = guildKillDayTable;
 
           const sums = Array.from({ length: 24 }, (_, hour) =>
             groupSum(sql`${hours}[${hour + 1}]`),
@@ -379,6 +429,7 @@ export const makeKillStatsPersistence = (
             .select({
               date: day,
               weekday: sql<number>`extract(isodow from ${day})::int`,
+              npcType,
               kills: groupSum(kills),
               hours: sql<
                 number[]
@@ -386,11 +437,11 @@ export const makeKillStatsPersistence = (
             })
             .from(guildKillDayTable)
             .where(buildKillStatsCondition(guildKillDayTable, filter))
-            .groupBy(day)
+            .groupBy(day, npcType)
             .orderBy(day);
 
           for (const row of rows) {
-            timeline.set(row.date, row.kills);
+            addKills(row);
             row.hours.forEach((value, hour) =>
               addHour(row.weekday, hour, value),
             );

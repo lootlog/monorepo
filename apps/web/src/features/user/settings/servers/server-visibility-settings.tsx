@@ -1,7 +1,19 @@
+import { FilterPanelField } from "@/components/filters/filter-panel-field";
+import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@lootlog/ui/components/toggle-group";
+import { FILTER_PILL_CLASS } from "@lootlog/ui/lib/filter-pill";
+import { SETTINGS_GRID } from "../settings-grid";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
 import {
   LIST_TILE_INSET_CLASS,
+  LIST_TILE_HOVER_CLASS,
+  WORKSPACE_LIST_ROW_CLASS,
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { ListTileSkeleton } from "@lootlog/ui/components/list-tile-skeleton";
@@ -52,6 +64,7 @@ const showPreferencesSaved = ({
 
 export const ServerVisibilitySettings = () => {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const guildsQuery = useGetCurrentUserGuilds();
   const preferencesQuery = useUserPreferences();
   const updatePreferences = useUpdateUserPreferences();
@@ -91,12 +104,15 @@ export const ServerVisibilitySettings = () => {
     hiddenGuildIdSet.has(guild.id),
   ).length;
 
-  const filteredGuilds = filterGuildsByVisibility(
-    orderedGuilds,
-    hiddenGuildIds,
-    visibilityFilter,
-    query,
-  );
+  const filteredGuilds =
+    visibilityFilter === "all"
+      ? searchedGuilds
+      : filterGuildsByVisibility(
+          searchedGuilds,
+          hiddenGuildIds,
+          visibilityFilter,
+          "",
+        );
 
   const accessibleGuildIdSet = new Set(orderedGuilds.map((guild) => guild.id));
   const isLoading = guildsQuery.isLoading || preferencesQuery.isLoading;
@@ -130,11 +146,25 @@ export const ServerVisibilitySettings = () => {
   const visibilityLabel = (filter: GuildVisibilityFilter) =>
     t(`settings.servers.filters.${filter}`);
 
+  const options = GUILD_VISIBILITY_FILTERS.filter(
+    (filter) => filter !== "all",
+  ).map((filter) => ({
+    value: filter,
+    label: visibilityLabel(filter),
+    render: () => (
+      <FilterOptionCount
+        label={visibilityLabel(filter)}
+        count={filterCounts[filter]}
+      />
+    ),
+  }));
+
   const renderContent = () => {
     if (isLoading) {
       return (
         <div role="status" aria-label={t("settings.servers.loading")}>
           <CardListSkeleton
+            className={SETTINGS_GRID}
             rows={6}
             card={
               <ListTileSkeleton
@@ -166,6 +196,7 @@ export const ServerVisibilitySettings = () => {
     if (orderedGuilds.length === 0) {
       return (
         <SettingsListEmpty
+          scene="default"
           icon={Server}
           title={t("settings.servers.noGuilds")}
           description={t("settings.servers.noGuildsDescription")}
@@ -176,6 +207,7 @@ export const ServerVisibilitySettings = () => {
     if (filteredGuilds.length === 0) {
       return (
         <SettingsListEmpty
+          scene="search"
           icon={SearchX}
           title={t("settings.servers.noResults")}
           description={t("settings.servers.noResultsDescription")}
@@ -185,7 +217,7 @@ export const ServerVisibilitySettings = () => {
     }
 
     return (
-      <ul>
+      <ul className={SETTINGS_GRID}>
         {filteredGuilds.map((guild) => {
           const isHidden = hiddenGuildIdSet.has(guild.id);
 
@@ -194,22 +226,29 @@ export const ServerVisibilitySettings = () => {
               key={guild.id}
               data-list-tile
               className={cn(
-                "flex items-center gap-3 py-3",
+                "relative flex items-center focus-within:bg-muted/40",
+                WORKSPACE_LIST_ROW_CLASS,
+                LIST_TILE_HOVER_CLASS,
+                isHidden && "bg-muted/20",
                 LIST_TILE_RULE_CLASS,
-                LIST_TILE_INSET_CLASS,
               )}
             >
-              <Avatar className="size-9 rounded-lg">
+              <Avatar
+                className={cn("size-9 rounded-lg", isHidden && "grayscale")}
+              >
                 <AvatarImage src={guild.icon ?? undefined} alt="" />
                 <AvatarFallback className="rounded-none text-sm font-semibold">
                   {guild.name.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="truncate text-sm font-semibold">
-                  {guild.name}
-                </span>
-                <span className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={WORKSPACE_LIST_TITLE_CLASS}>{guild.name}</span>
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    WORKSPACE_LIST_META_CLASS,
+                  )}
+                >
                   {isHidden ? (
                     <EyeOff aria-hidden className="size-3.5 shrink-0" />
                   ) : (
@@ -221,6 +260,7 @@ export const ServerVisibilitySettings = () => {
                 </span>
               </span>
               <Switch
+                className="after:absolute after:inset-0"
                 checked={!isHidden}
                 disabled={updatePreferences.isPending}
                 aria-label={t("settings.servers.switchLabel", {
@@ -242,6 +282,7 @@ export const ServerVisibilitySettings = () => {
         {isSaved ? t("settings.servers.saved") : null}
       </span>
       <ResultsSurface
+        scrollResetKey={JSON.stringify([query, visibilityFilter])}
         search={
           <KillStatsSearch
             value={query}
@@ -249,44 +290,66 @@ export const ServerVisibilitySettings = () => {
             onChange={setQuery}
           />
         }
-        filters={
-          <>
-            <FilterPopover
-              options={GUILD_VISIBILITY_FILTERS.filter(
-                (filter) => filter !== "all",
-              ).map((filter) => ({
-                value: filter,
-                label: visibilityLabel(filter),
-                render: () => (
-                  <FilterOptionCount
-                    label={visibilityLabel(filter)}
-                    count={filterCounts[filter]}
-                  />
-                ),
-              }))}
-              value={visibilityFilter === "all" ? undefined : visibilityFilter}
-              onValueChange={(filter) =>
-                setVisibilityFilter(
-                  filter === visibilityFilter ? "all" : filter,
-                )
-              }
-              placeholder={t("settings.servers.visibilityFilterLabel")}
-              icon={Eye}
-              showSearch={false}
-              active={visibilityFilter !== "all"}
-            />
-            <Button
-              {...TOOLBAR_BUTTON}
-              icon=<Eye />
-              disabled={hiddenCount === 0 || updatePreferences.isPending}
-              loading={isShowingAll}
-              onClick={showAll}
+        stackedFilters={
+          isMobile ? (
+            <FilterPanelField
+              label={t("settings.servers.visibilityFilterLabel")}
             >
-              {t("settings.servers.showAll")}
-            </Button>
-          </>
+              <ToggleGroup
+                aria-label={t("settings.servers.visibilityFilterLabel")}
+                className="grid w-full grid-cols-2"
+                size="sm"
+                variant="outline"
+                value={visibilityFilter === "all" ? [] : [visibilityFilter]}
+                onValueChange={([value]) =>
+                  setVisibilityFilter(
+                    options.find((option) => option.value === value)?.value ??
+                      "all",
+                  )
+                }
+              >
+                {options.map((option) => (
+                  <ToggleGroupItem
+                    key={option.value}
+                    value={option.value}
+                    className={FILTER_PILL_CLASS}
+                  >
+                    {option.render()}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <p className="text-xs text-muted-foreground">
+                {t("settings.servers.description")}
+              </p>
+            </FilterPanelField>
+          ) : undefined
         }
-        filtersLabel={t("settings.servers.visibilityFilterLabel")}
+        filters={
+          <FilterPopover
+            options={options}
+            value={visibilityFilter === "all" ? undefined : visibilityFilter}
+            onValueChange={(filter) =>
+              setVisibilityFilter(filter === visibilityFilter ? "all" : filter)
+            }
+            placeholder={t("settings.servers.visibilityFilterLabel")}
+            icon={Eye}
+            showSearch={false}
+            active={visibilityFilter !== "all"}
+          />
+        }
+        createAction={
+          <Button
+            {...TOOLBAR_BUTTON}
+            icon=<Eye />
+            aria-label={t("settings.servers.showAll")}
+            disabled={hiddenCount === 0 || updatePreferences.isPending}
+            loading={isShowingAll}
+            onClick={showAll}
+          >
+            {t("settings.servers.showAll")}
+          </Button>
+        }
+        filtersLabel={t("common.filters.title")}
         chips={
           visibilityFilter === "all"
             ? []

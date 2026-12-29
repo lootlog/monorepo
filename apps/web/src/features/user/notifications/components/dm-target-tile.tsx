@@ -24,7 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import { getUserNotificationsErrorMessage } from "@/lib/user-notifications/get-user-notifications-error-message";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { NotificationTargetType } from "@lootlog/schema/notifications";
 import {
   DATE_TIME_WITH_SECONDS_FORMAT,
@@ -123,8 +123,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmEnabled"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmEnableError"),
+        ),
       );
     }
   };
@@ -142,8 +145,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmDisabled"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmDisableError"),
+        ),
       );
     }
   };
@@ -160,8 +166,11 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       toast.success(t("settings.userNotifications.toasts.dmTestTriggered"));
     } catch (error) {
       toast.error(
-        getUserNotificationsErrorMessage(error, t) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.userNotifications.toasts.dmTestTriggerError"),
+        ),
       );
     }
   };
@@ -181,7 +190,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
       needsSetup={!hasActiveDm}
       status={
         hasActiveDm ? (
-          <span className="flex shrink-0 items-center gap-1 text-xs text-primary">
+          <span className="flex shrink-0 items-center gap-1 text-xs text-signal-ready">
             <CircleCheck aria-hidden className="size-3.5" />
             {t("settings.userNotifications.dm.active")}
           </span>
@@ -196,7 +205,7 @@ export const DmTargetTile = ({ dmTarget }: DmTargetTileProps) => {
         hasActiveDm ? (
           <>
             <Button
-              variant="outline"
+              variant="chip"
               aria-label={t("settings.userNotifications.dm.test")}
               size="sm"
               disabled={isDmActionPending || testTrigger?.remaining === 0}

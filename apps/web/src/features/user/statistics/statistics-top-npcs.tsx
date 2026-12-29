@@ -1,7 +1,9 @@
-import { upperFirst } from "es-toolkit";
+import { npcTileData } from "@/components/tiles/npc-tile-data";
+import { StatisticsDelta } from "./statistics-delta";
+import { maxBy } from "es-toolkit";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { formatLevel } from "@lootlog/domain/profession";
+import { StatisticsNpcDetails } from "./statistics-npc-details";
 import type { UserKillAnalyticsResponseDto } from "@lootlog/client/main";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { StatsLeaderboardRow } from "@/components/common/stats-leaderboard-row";
@@ -12,15 +14,22 @@ import type { StatisticsSearch } from "./statistics-search";
 export const STATISTICS_PREVIEW_SIZE = 5;
 
 type StatisticsTopNpcsProps = {
+  canCompare: boolean;
   npcs: UserKillAnalyticsResponseDto["npcs"];
   search: StatisticsSearch;
 };
 
-export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
+export function StatisticsTopNpcs({
+  npcs,
+  search,
+  canCompare,
+}: StatisticsTopNpcsProps) {
   const { t } = useTranslation();
+  const growth = canCompare ? maxBy(npcs, (npc) => npc.deltaKills) : undefined;
 
   return (
     <StatsLeaderboardSection
+      emptyScene="hunt"
       title={t("statistics.ranking")}
       emptyMessage={npcs.length ? undefined : t("statistics.noData")}
       actions={
@@ -39,18 +48,24 @@ export function StatisticsTopNpcs({ npcs, search }: StatisticsTopNpcsProps) {
           key={`${npc.world}:${npc.npcId}`}
           rank={index + 1}
           media={
-            npc.npcIcon && (
-              <StatsLeaderboardNpcMedia
-                npc={{
-                  name: npc.npcName,
-                  lvl: npc.npcLvl,
-                  icon: npc.npcIcon,
-                }}
-              />
-            )
+            npc.npcIcon && <StatsLeaderboardNpcMedia npc={npcTileData(npc)} />
           }
-          title={npc.npcName}
-          subtitle={`${t(`npcType.${npc.npcType}`)} · ${t("kills.level", { level: formatLevel(npc.npcLvl, npc.npcProf) })} · ${upperFirst(npc.world)}`}
+          title={
+            <span className="flex items-center gap-2 whitespace-normal">
+              <span className="wrap-anywhere">{npc.npcName}</span>
+              {npc === growth && npc.deltaKills > 0 && (
+                <span className="shrink-0" title={t("statistics.topGrowth")}>
+                  <span className="sr-only">{t("statistics.topGrowth")} </span>
+                  <StatisticsDelta
+                    delta={npc.deltaKills}
+                    percent={null}
+                    className="text-xs text-signal-ready"
+                  />
+                </span>
+              )}
+            </span>
+          }
+          subtitle={<StatisticsNpcDetails npc={npc} showWorld />}
           value={npc.totalKills}
         />
       ))}

@@ -5,7 +5,8 @@ import {
   RabbitRoutingKey,
 } from "@lootlog/protocol/rabbit/topology";
 import { Deferred, Effect, Schema } from "effect";
-import { GenericContainer, type StartedTestContainer } from "testcontainers";
+import type { StartedTestContainer } from "testcontainers";
+import { startTestBroker, brokerUri } from "./rabbit-fixtures.js";
 import {
   makeRabbitConsumer,
   orderedHandlerRetry,
@@ -15,18 +16,12 @@ import { apiRabbitRoutes } from "#src/runtime/infrastructure/api-rabbit";
 let broker: StartedTestContainer;
 
 beforeAll(async () => {
-  broker = await new GenericContainer("rabbitmq:4.4.0-alpine")
-    .withExposedPorts(5672)
-    .withStartupTimeout(120_000)
-    .start();
+  broker = await startTestBroker();
 }, 150_000);
 
 afterAll(async () => {
   await broker.stop();
 });
-
-const brokerUri = () =>
-  `amqp://${broker.getHost()}:${broker.getMappedPort(5672)}`;
 
 const readQueues = Effect.promise(async () => {
   const result = await broker.exec([
@@ -154,7 +149,7 @@ test("API backlog shares handler capacity across queues while ordered failures r
     }).pipe(
       Effect.provide(
         RabbitMessaging.layer({
-          uri: brokerUri(),
+          uri: brokerUri(broker),
           queues: routes.flatMap((route) => route.queues),
         }),
       ),
@@ -246,7 +241,7 @@ test("presence facts retry in place, in order, then dead-letter without blocking
     }).pipe(
       Effect.provide(
         RabbitMessaging.layer({
-          uri: brokerUri(),
+          uri: brokerUri(broker),
           queues: route.queues,
         }),
       ),

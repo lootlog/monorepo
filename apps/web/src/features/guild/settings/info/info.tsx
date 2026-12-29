@@ -3,6 +3,8 @@ import { InfoSyncSection } from "./info-sync-section";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { GuildDiscordSyncNotice } from "@/components/common/guild-discord-sync-notice";
 import { useGuildDiscordSync } from "@/hooks/api/use-guild-discord-sync";
+import { MetaItem } from "@/components/common/meta-item";
+import { Check, Dot } from "lucide-react";
 import { Badge } from "@lootlog/ui/components/badge";
 import { useTranslation } from "react-i18next";
 import type { DiscordGuildSyncStateResponseDto } from "@lootlog/client/main";
@@ -12,6 +14,12 @@ import {
 } from "@/utils/date/parse-timestamp-to-date";
 import { SettingsTabPage } from "@/components/common/settings-tab-page";
 import { InfoSettingsSkeletonSections } from "./info-skeleton-sections";
+
+const permissionVariants = {
+  ok: "ready",
+  missing: "alert",
+  unknown: "outline",
+} as const;
 
 const getGuildSyncPresentation = (
   data: DiscordGuildSyncStateResponseDto | undefined,
@@ -74,22 +82,33 @@ export const InfoSettings = () => {
           <BandSection
             id="guild-info-permissions"
             title={t("settings.guildInfo.permissionSection.title")}
-            description={t("settings.guildInfo.permissionSection.description")}
+            trailing={
+              <Badge variant={permissionVariants[permissionStatus]}>
+                {t(`settings.guildInfo.permissions.${permissionStatus}`)}
+              </Badge>
+            }
           >
-            <ul className="flex flex-wrap gap-2">
-              {requiredPermissions.map((permission) => (
-                <li key={permission} className="flex">
-                  <Badge variant="outline">
-                    {t(`settings.guildInfo.discordPermissions.${permission}`, {
-                      defaultValue: permission,
-                    })}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-            {hasRequiredPermissions && (
+            {requiredPermissions.length > 0 ? (
+              <ul className="grid gap-x-4 gap-y-3 min-[23rem]:grid-cols-2 sm:grid-cols-3">
+                {requiredPermissions.map((permission) => (
+                  <li key={permission}>
+                    <MetaItem
+                      icon={hasRequiredPermissions ? Check : Dot}
+                      className="whitespace-normal wrap-anywhere"
+                    >
+                      <span className="text-foreground">
+                        {t(
+                          `settings.guildInfo.discordPermissions.${permission}`,
+                          { defaultValue: permission },
+                        )}
+                      </span>
+                    </MetaItem>
+                  </li>
+                ))}
+              </ul>
+            ) : (
               <p className="text-sm text-muted-foreground">
-                {t("settings.guildInfo.reinstall.notNeeded")}
+                {t("settings.guildInfo.notAvailable")}
               </p>
             )}
           </BandSection>

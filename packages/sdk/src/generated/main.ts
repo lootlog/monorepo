@@ -8737,10 +8737,13 @@ export type GuildKillStatsResponseDtoMemberRankingItemParticipationsByType = {
   EVENT_HERO?: number;
 };
 
+export type GuildKillStatsResponseDtoMemberRankingItemPreviousRanks = {[key: string]: number};
+
 export type GuildKillStatsResponseDtoMemberRankingItem = {
   member: MemberSummary;
   totalParticipations: number;
   participationsByType: GuildKillStatsResponseDtoMemberRankingItemParticipationsByType;
+  previousRanks?: GuildKillStatsResponseDtoMemberRankingItemPreviousRanks;
 };
 
 export type GuildKillStatsResponseDtoTimelineUnit = typeof GuildKillStatsResponseDtoTimelineUnit[keyof typeof GuildKillStatsResponseDtoTimelineUnit];
@@ -8751,9 +8754,22 @@ export const GuildKillStatsResponseDtoTimelineUnit = {
   day: 'day',
 } as const;
 
+export type GuildKillStatsResponseDtoTimelinePointsItemKillsByType = {
+  COMMON?: number;
+  ELITE?: number;
+  ELITE2?: number;
+  ELITE3?: number;
+  HERO?: number;
+  TITAN?: number;
+  COLOSSUS?: number;
+  NPC?: number;
+  EVENT_HERO?: number;
+};
+
 export type GuildKillStatsResponseDtoTimelinePointsItem = {
   date: string;
   kills: number;
+  killsByType?: GuildKillStatsResponseDtoTimelinePointsItemKillsByType;
 };
 
 export type GuildKillStatsResponseDtoTimeline = {
@@ -15233,7 +15249,7 @@ const matches_MapTemplateResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check((
 const responds_GetMapTemplates: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MapTemplateResponseDto));
 const matches_StatusOkResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_53}));
 const matches_CreateKillResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"updated": Number.isFinite}, {"deduplicated": is_boolean}));
-const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})})), "timeline": is_object({"unit": one_of_54, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
+const matches_GuildKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"guildUniqueKills": Number.isFinite, "totalMemberParticipations": Number.isFinite, "killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite}), "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}), "memberRanking": is_array_of(is_object({"member": matches_MemberSummary, "totalParticipations": Number.isFinite, "participationsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}, {"previousRanks": is_object({}, {}, Number.isFinite)})), "timeline": is_object({"unit": one_of_54, "untimedKills": Number.isFinite, "points": is_array_of(is_object({"date": is_string, "kills": Number.isFinite}, {"killsByType": is_object({}, {"COMMON": Number.isFinite, "ELITE": Number.isFinite, "ELITE2": Number.isFinite, "ELITE3": Number.isFinite, "HERO": Number.isFinite, "TITAN": Number.isFinite, "COLOSSUS": Number.isFinite, "NPC": Number.isFinite, "EVENT_HERO": Number.isFinite})}))}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isFinite, "hour": Number.isFinite, "kills": Number.isFinite})), "computedAt": is_string}));
 const matches_UserKillStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"totalKills": Number.isFinite, "worlds": is_array_of(is_string)}));
 const matches_UserKillAnalyticsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"meta": is_object({"characterId": is_any_of(is_string, is_null), "trackedSince": is_any_of(is_string, is_null), "endDate": is_string, "coverage": one_of_55}), "overview": is_object({"totalKills": Number.isInteger, "averagePerDay": is_any_of(Number.isFinite, is_null), "currentStreak": Number.isInteger, "longestStreak": Number.isInteger}), "daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean})), "comparison": is_object({"deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)}), "records": is_object({"bestDay": is_any_of(is_object({"startDate": is_string, "kills": Number.isInteger}), is_null)}), "hourlyWeekday": is_array_of(is_object({"weekday": Number.isInteger, "hour": Number.isInteger, "kills": Number.isInteger})), "types": is_array_of(is_object({"npcType": is_string, "totalKills": Number.isInteger})), "npcs": is_array_of(is_object({"world": is_string, "npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null)})), "worlds": is_array_of(is_object({"world": is_string, "totalKills": Number.isInteger, "deltaKills": Number.isFinite, "deltaPercent": is_any_of(Number.isFinite, is_null), "share": Number.isFinite}))}));
 const matches_UserKillActivityResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"daily": is_array_of(is_object({"date": is_string, "kills": is_any_of(Number.isFinite, is_null), "partial": is_boolean, "worlds": is_array_of(is_string)}))}));

@@ -1,9 +1,10 @@
+import { PREVIEW_SIZE } from "@/components/common/leaderboard-preview";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
 import { useMediaQuery } from "usehooks-ts";
-import { KillStatsTimeline } from "./components/kill-stats-timeline";
+import { KillAnalyticsTrendSkeleton } from "@/components/common/kill-analytics/kill-analytics-trend-skeleton";
 import { useStatsNpcType } from "./hooks/use-stats-npc-type";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
+import "@/components/common/ranking-previews.css";
 import { useTranslation } from "react-i18next";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
@@ -18,23 +19,24 @@ export const KillStatsPageSkeleton = () => {
 
   return (
     <div aria-busy="true">
-      <FilterBar ariaLabel={t("kills.filters.title")}>
+      <FilterBar
+        toolbarMeta={<StatsComputedAt isLoading />}
+        ariaLabel={t("kills.filters.title")}
+      >
         {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
-      <StatsComputedAt isLoading />
       <KillStatsOverview
         isLoading
         selectedType={npcType}
         types={TRACKABLE_NPC_TYPES.map((type) => ({
           type,
           kills: 0,
-          detail: null,
         }))}
       />
-      <StatsSectionColumns className="xl:grid-cols-2">
+      <div className="ranking-previews kill-rankings">
         <StatsLeaderboardSection
-          title={t("kills.memberRanking.title")}
-          description={t("kills.memberRanking.description", {
+          loadingRows={PREVIEW_SIZE}
+          title={t("kills.memberRanking.title", {
             type: t(`npcType.${npcType}`),
           })}
           isLoading
@@ -42,16 +44,16 @@ export const KillStatsPageSkeleton = () => {
           {null}
         </StatsLeaderboardSection>
         <StatsLeaderboardSection
-          title={t("kills.topNpcs.title")}
-          description={t("kills.topNpcs.description", {
+          loadingRows={PREVIEW_SIZE}
+          title={t("kills.topNpcs.title", {
             type: t(`npcType.${npcType}`),
           })}
           isLoading
         >
           {null}
         </StatsLeaderboardSection>
-      </StatsSectionColumns>
-      <KillStatsTimeline isLoading />
+      </div>
+      <KillAnalyticsTrendSkeleton title={t("statistics.daily")} />
     </div>
   );
 };

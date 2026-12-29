@@ -30,6 +30,8 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
     css: true,
+    pool: "vmForks",
+    vmMemoryLimit: "1GB",
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });

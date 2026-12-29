@@ -56,6 +56,7 @@ export function GrowthChartSection({
 
           return (
             <ChartContainer
+              data-battle-growth
               config={chartConfig}
               className="h-full min-w-0 w-full"
             >

@@ -46,8 +46,21 @@ describe("outboundHttpRequest", () => {
           retryTimes: 3,
         }),
       ),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ reason: "transport", retryable: false });
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the entire body at the configured byte limit", async () => {
+    const bytes = new TextEncoder().encode("0123456789abcdef");
+
+    const result = await Effect.runPromise(
+      outboundHttpRequest(
+        httpClientFromResponses(() => Effect.succeed(response(bytes))),
+        request,
+      ),
+    );
+
+    expect(new Uint8Array(result.body)).toEqual(bytes);
   });
 
   it("rejects responses beyond the configured byte limit", async () => {
@@ -59,7 +72,7 @@ describe("outboundHttpRequest", () => {
       Effect.runPromise(
         outboundHttpRequest(httpClientFromResponses(get), request),
       ),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ reason: "response-too-large", retryable: false });
     expect(get).toHaveBeenCalledTimes(1);
   });
 

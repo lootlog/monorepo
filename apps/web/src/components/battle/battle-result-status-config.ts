@@ -1,4 +1,4 @@
-import { BATTLE_BADGE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import type { BadgeProps } from "@lootlog/ui/components/badge";
 import {
   CircleDashed,
   Equal,
@@ -18,33 +18,33 @@ export type BattleResultStatusValue =
 export const BATTLE_RESULT_STATUS_CONFIG: Record<
   BattleResultStatusValue,
   {
-    className: string;
+    variant: BadgeProps["variant"];
     icon: LucideIcon;
     labelKey: string;
   }
 > = {
   won: {
-    className: BATTLE_BADGE_COLORS.result.won,
+    variant: "ready",
     icon: Trophy,
     labelKey: "battlePanel.list.results.won",
   },
   lost: {
-    className: BATTLE_BADGE_COLORS.result.lost,
+    variant: "alert",
     icon: XCircle,
     labelKey: "battlePanel.list.results.lost",
   },
   draw: {
-    className: BATTLE_BADGE_COLORS.result.draw,
+    variant: "live",
     icon: Equal,
     labelKey: "battlePanel.list.results.draw",
   },
   flee: {
-    className: BATTLE_BADGE_COLORS.result.flee,
+    variant: "timer",
     icon: Flag,
     labelKey: "battlePanel.list.results.flee",
   },
   unfinished: {
-    className: BATTLE_BADGE_COLORS.result.unfinished,
+    variant: "secondary",
     icon: CircleDashed,
     labelKey: "battlePanel.list.results.unfinished",
   },

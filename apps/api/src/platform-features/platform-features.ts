@@ -9,34 +9,23 @@ import { eq } from "drizzle-orm";
 import { Clock, Context, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { platformFeatureTable } from "#src/database/drizzle/platform.schema";
-import type { RoleHolders } from "#src/platform-roles/role-holders";
 
 type FeatureOperator = {
   readonly operatorUserId: string;
   readonly operatorName: string;
 };
 
-export const featuresAvailable = (
-  enabled: ReadonlySet<string>,
-  isAdministrator: boolean,
-): ReadonlyArray<PlatformFeature> =>
-  PLATFORM_FEATURES.filter(
-    (feature) => isAdministrator || enabled.has(feature),
-  );
-
-export const makePlatformFeatures = (
-  database: typeof ApiDatabase.Service,
-  admins: Pick<RoleHolders, "has">,
-) => {
-  const enabledFeatures = database
+export const makePlatformFeatures = (database: typeof ApiDatabase.Service) => {
+  const enabled = database
     .select({ feature: platformFeatureTable.feature })
     .from(platformFeatureTable)
     .where(eq(platformFeatureTable.enabled, true))
-    .pipe(Effect.map((rows) => new Set(rows.map(({ feature }) => feature))));
+    .pipe(
+      Effect.map((rows) => {
+        const active = new Set(rows.map((row) => row.feature));
 
-  const availableTo = (userId: string | null) =>
-    Effect.map(enabledFeatures, (enabled) =>
-      featuresAvailable(enabled, userId !== null && admins.has(userId)),
+        return PLATFORM_FEATURES.filter((feature) => active.has(feature));
+      }),
     );
 
   return {
@@ -78,9 +67,9 @@ export const makePlatformFeatures = (
             set: state,
           });
       }),
-    availableTo,
-    require: (feature: PlatformFeature, userId: string | null) =>
-      Effect.flatMap(availableTo(userId), (features) =>
+    enabled,
+    require: (feature: PlatformFeature) =>
+      Effect.flatMap(enabled, (features) =>
         features.includes(feature)
           ? Effect.void
           : Effect.fail(new ResourceNotFoundError("Feature not available")),

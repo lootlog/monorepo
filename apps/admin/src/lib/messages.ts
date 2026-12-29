@@ -27,11 +27,6 @@ export const roleText: Record<
     description:
       "Przegląda zgłoszenia błędów na stronach wiki: zatwierdza je, odrzuca i otwiera ponownie.",
   },
-  "global-chat-admin": {
-    name: "Administrator czatu globalnego",
-    description:
-      "Usuwa i przypina wiadomości, wycisza graczy i pisze ogłoszenia na wszystkie światy. Zmiana działa w ciągu minuty.",
-  },
   tester: {
     name: "Tester",
     description:
@@ -54,10 +49,11 @@ export const noticeText: Record<UserAction["action"], string> = {
   "revoke-sessions": "Zakończono wszystkie sesje użytkownika.",
   "revoke-session": "Zakończono sesję.",
   "revoke-api-key": "Usunięto klucz API.",
+  premium: "Zapisano dostęp do motywów Premium.",
   plan: "Zapisano plan i limity.",
   "grant-personal-aura":
     "Użytkownik może teraz wybrać aurę osobistą w ustawieniach Lootloga.",
-  "revoke-personal-auras": "Odebrano aury osobiste.",
+  "revoke-personal-auras": "Cofnięto indywidualne nadania aur.",
 };
 
 export const planText: Record<Plan, string> = {
@@ -90,6 +86,9 @@ export const personalAuraText: Record<PersonalCharacterAuraId, string> = {
   threefaces: "Trzy twarze",
   twineyes: "Dwoje oczu",
   tulipwind: "Tulipanowy wiatr",
+  kyubi: "Kyubi",
+  bladecourt: "Sąd ostrzy",
+  leviathan: "Lewiatan",
 };
 
 export const auditActionText: Record<AdminAuditAction, string> = {
@@ -178,13 +177,13 @@ export const featureText: Record<
     description:
       "Podsumowanie roku gracza i Lootloga razem z publicznymi linkami i kartą na Discorda.",
     whenEnabled:
-      "Widzą je wszyscy: wejście jest na dashboardzie i w statystykach Lootloga, a publiczne linki działają.",
+      "Każdy widzi własne Wrapped. Osoby z odczytem łupów widzą też podsumowanie Lootloga. Publiczne linki działają.",
     whenDisabled:
-      "Widzą je tylko administratorzy platformy. Pozostali nie mają wejścia, a publiczne linki nie działają.",
+      "Nikt nie ma dostępu do podsumowań. Publiczne linki nie działają.",
     enableConfirm:
-      "Wejście do Wrapped pojawi się wszystkim przy następnym otwarciu aplikacji, a udostępnione linki zaczną działać od razu.",
+      "Wejście do Wrapped pojawi się wszystkim po powrocie do karty lub ponownym otwarciu aplikacji, a udostępnione linki zaczną działać od razu.",
     disableConfirm:
-      "Wejście zniknie wszystkim poza administratorami, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
+      "Wejście zniknie wszystkim po powrocie do karty lub ponownym otwarciu aplikacji, a udostępnione linki przestaną działać. Zapisane podsumowania i linki zostają i wrócą po włączeniu.",
   },
   wrappedTitles: {
     name: "Tytuły Wrapped w grze",
@@ -193,9 +192,9 @@ export const featureText: Record<
     whenEnabled:
       "Gracze mogą włączyć pokazywanie tytułu we Wrapped, a dodatek rysuje tytuły przy postaciach.",
     whenDisabled:
-      "Tytuły w grze widzą tylko administratorzy platformy. Przełącznik we Wrapped jest ukryty.",
+      "Nikt nie widzi tytułów w grze. Przełącznik we Wrapped jest ukryty.",
     enableConfirm:
-      "Tytuły pojawią się w grze w ciągu kilku minut u graczy, którzy je włączyli, a przełącznik stanie się widoczny we Wrapped.",
+      "Po odświeżeniu listy w grze pojawią się tytuły graczy, którzy je włączyli. Przełącznik będzie widoczny w dostępnym podsumowaniu.",
     disableConfirm:
       "Tytuły znikną z gry w ciągu kilku minut. Wybory graczy zostają zapisane i wrócą po włączeniu.",
   },
@@ -211,7 +210,7 @@ export const text = {
   navFeatures: "Funkcje",
   featuresHeading: "Funkcje",
   featuresDescription:
-    "Funkcje, które włączasz dla wszystkich dopiero w wybranym momencie. Wyłączoną funkcję widzą tylko administratorzy platformy.",
+    "Przełączniki dotyczą wszystkich, także administratorów platformy.",
   featureEnabled: "Włączona",
   featureDisabled: "Wyłączona",
   featureEnable: "Włącz",
@@ -245,6 +244,17 @@ export const text = {
   filterStatus: "Status",
   filterBanned: "Zbanowani",
   filterNotBanned: "Bez bana",
+  premiumHeading: "Motywy Premium",
+  premiumDescription:
+    "Ten dostęp nie zmienia planu, limitów ani aur. Po odebraniu dostępu użytkownik zachowa ustawienia motywu.",
+  premiumOn: "Z dostępem Premium",
+  premiumOff: "Bez dostępu Premium",
+  premiumUnavailable: "Status Premium niedostępny",
+  premiumGrant: "Nadaj Premium",
+  premiumRevoke: "Odbierz Premium",
+  premiumHistory: "Ostatnie zmiany dostępu",
+  premiumChange: (granted: boolean, operator: string, date: string) =>
+    `${date} · ${granted ? "Nadano" : "Odebrano"} · ${operator}`,
   filterAura: "Aury",
   filterWithAura: "Z nadanymi aurami",
   filterWithoutAura: "Bez nadanych aur",
@@ -337,19 +347,20 @@ export const text = {
     "Administrator: wybiera każdą aurę bez nadania, a odebranie nadań nie zdejmuje jego aur.",
   aurasGeneral: (allowed: boolean) =>
     allowed
-      ? "Może wybrać każdą aurę poza aurami administratorów i osobistymi. Wybór aur daje plan albo nadpisanie w sekcji Plan."
-      : "Nie może wybierać aur ogólnych. Wybór aur daje plan Premium albo nadpisanie w sekcji Plan.",
+      ? "Plan lub nadpisanie daje dostęp do aur ogólnych."
+      : "Plan i nadpisania nie dają dostępu do aur ogólnych.",
   aurasGranted: "Nadane",
   aurasNotGranted: "Brak",
   aurasPersonalHeading: "Aury osobiste",
-  aurasPersonalDescription: "Każdą nadaje się osobno i nie zależy od planu.",
+  aurasPersonalDescription:
+    "Lista pokazuje tylko indywidualne nadania. Dostęp do aur ogólnych lub nadanie dowolnej aury osobistej odblokowuje też Kyubi, Sąd ostrzy i Lewiatana.",
   aurasGrantPersonal: "Nadaj",
   aurasGrantPersonalLabel: (aura: string) => `Nadaj aurę osobistą: ${aura}`,
-  aurasRevoke: "Odbierz aury osobiste",
+  aurasRevoke: "Cofnij nadania aur osobistych",
   aurasRevokeConfirmTitle: (name: string) =>
-    `Odebrać aury osobiste użytkownikowi ${name}?`,
+    `Cofnąć nadania aur osobistych użytkownikowi ${name}?`,
   aurasRevokeConfirmDescription:
-    "Postacie użytkownika od razu przestaną nosić aury osobiste. Aury ogólne zależą od planu i zostają.",
+    "Cofniesz wszystkie indywidualne nadania. Użytkownik z dostępem do aur ogólnych zachowa też Kyubi, Sąd ostrzy i Lewiatana. Administrator zachowa wszystkie aury.",
 
   planHeading: "Plan",
   planUserDescription:

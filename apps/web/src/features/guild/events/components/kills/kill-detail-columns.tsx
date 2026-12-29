@@ -1,3 +1,4 @@
+import { EventActivityColumn } from "../shared/event-activity-column";
 import type { ReactNode } from "react";
 import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 
@@ -19,9 +20,10 @@ export const KillDetailColumns = ({
       <div className="min-w-0 max-xl:order-1">{participants}</div>
       <div className="min-w-0 max-xl:order-4">{maps}</div>
     </div>
-    <div className="min-w-0 max-xl:contents">
-      <div className="min-w-0 max-xl:order-2">{rules}</div>
-      <div className="min-w-0 max-xl:order-3">{loots}</div>
-    </div>
+    <EventActivityColumn
+      above={<div className="min-w-0 max-xl:order-2">{rules}</div>}
+    >
+      {loots}
+    </EventActivityColumn>
   </StatsSectionColumns>
 );

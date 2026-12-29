@@ -159,8 +159,8 @@ describe("realtime Dragonfly integration: realtime federation", () => {
     const mapPings = new MapPingService(first.store, first.hub);
 
     for (let index = 0; index < 5; index += 1) {
-      await expect(
-        Effect.runPromise(
+      expect(
+        await Effect.runPromise(
           mapPings.send(source.socket, {
             expectedMapId: 7,
             type: "enemy",
@@ -168,7 +168,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
             y: index,
           }),
         ),
-      ).resolves.toMatchObject({ status: "accepted" });
+      ).toMatchObject({ status: "accepted" });
 
       if (index === 2) {
         await waitFor(
@@ -186,8 +186,8 @@ describe("realtime Dragonfly integration: realtime federation", () => {
       }
     }
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         mapPings.send(source.socket, {
           expectedMapId: 7,
           type: "enemy",
@@ -195,7 +195,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
           y: 6,
         }),
       ),
-    ).resolves.toMatchObject({ status: "rejected", code: "rate-limited" });
+    ).toMatchObject({ status: "rejected", code: "rate-limited" });
     await waitFor(
       () => eventsOfType(recipient.frames, "map-ping.received").length >= 5,
     );
@@ -234,8 +234,8 @@ describe("realtime Dragonfly integration: realtime federation", () => {
       });
     }
 
-    await expect(
-      Effect.runPromise(
+    expect(
+      await Effect.runPromise(
         new BattlePingService(first.store, first.hub).send(source.socket, {
           expectedMapId: 7,
           type: "attack",
@@ -243,7 +243,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
           recipientCharacterIds: ["100"],
         }),
       ),
-    ).resolves.toMatchObject({ status: "accepted" });
+    ).toMatchObject({ status: "accepted" });
     await waitFor(
       () =>
         eventsOfType(battleRecipient.frames, "battle-ping.received").length ===

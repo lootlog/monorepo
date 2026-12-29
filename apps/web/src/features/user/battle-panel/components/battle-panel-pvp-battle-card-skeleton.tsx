@@ -5,7 +5,7 @@ import {
 } from "@lootlog/ui/lib/list-tile";
 import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
-import { BattlePanelTeamColumnSkeleton } from "./battle-panel-team-column-skeleton";
+import { BattleMatchupSkeleton } from "./battle-matchup-skeleton";
 
 export const BattlePanelPvpBattleCardSkeleton = () => (
   <div
@@ -18,22 +18,6 @@ export const BattlePanelPvpBattleCardSkeleton = () => (
         <SkeletonLine className="h-3 w-16" />
       </div>
     </div>
-    <div className="mt-3 grid grid-cols-2 gap-3">
-      <BattlePanelTeamColumnSkeleton />
-      <BattlePanelTeamColumnSkeleton />
-    </div>
-    <div className="mt-3 flex items-end justify-between gap-3">
-      <div className="text-xs">
-        <SkeletonLine className="h-2.5 w-24" />
-      </div>
-      <div className="flex flex-col items-end">
-        <div className="text-sm">
-          <SkeletonLine className="h-3.5 w-8" />
-        </div>
-        <div className="text-xs">
-          <SkeletonLine className="h-2.5 w-16" />
-        </div>
-      </div>
-    </div>
+    <BattleMatchupSkeleton />
   </div>
 );

@@ -4,7 +4,7 @@ import {
   parseItemStatEntries,
   withoutItemStat,
 } from "@lootlog/domain/item-stat";
-import { and, eq, sql } from "drizzle-orm";
+import { eq, gt, sql } from "drizzle-orm";
 import { groupBy, maxBy, minBy, sortBy } from "es-toolkit";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
@@ -14,27 +14,34 @@ import {
 } from "#src/database/drizzle/loot.schema";
 
 export const buildItemRevisionsQuery = (database: ApiDatabaseValue) => {
-  const revised = database.$with("revised_items").as(
+  const snapshots = database.$with("item_snapshots").as(
     database
       .select({
         gameVersion: itemSnapshotTable.gameVersion,
         itemId: itemSnapshotTable.itemId,
+        snapshotId: itemSnapshotTable.id,
+        name: itemSnapshotTable.name,
+        icon: itemSnapshotTable.icon,
+        lvl: itemSnapshotTable.lvl,
+        stat: itemSnapshotTable.statRaw,
+        revisionCount:
+          sql<number>`count(*) over (partition by ${itemSnapshotTable.gameVersion}, ${itemSnapshotTable.itemId})`.as(
+            "revision_count",
+          ),
       })
-      .from(itemSnapshotTable)
-      .groupBy(itemSnapshotTable.gameVersion, itemSnapshotTable.itemId)
-      .having(sql`count(*) > 1`),
+      .from(itemSnapshotTable),
   );
 
   return database
-    .with(revised)
+    .with(snapshots)
     .select({
-      gameVersion: itemSnapshotTable.gameVersion,
-      itemId: itemSnapshotTable.itemId,
-      snapshotId: itemSnapshotTable.id,
-      name: itemSnapshotTable.name,
-      icon: itemSnapshotTable.icon,
-      lvl: itemSnapshotTable.lvl,
-      stat: itemSnapshotTable.statRaw,
+      gameVersion: snapshots.gameVersion,
+      itemId: snapshots.itemId,
+      snapshotId: snapshots.snapshotId,
+      name: snapshots.name,
+      icon: snapshots.icon,
+      lvl: snapshots.lvl,
+      stat: snapshots.stat,
       firstLootedAt: sql<Date>`min(${lootTable.createdAt})`.mapWith(
         (value: string | Date) => new Date(value),
       ),
@@ -42,20 +49,22 @@ export const buildItemRevisionsQuery = (database: ApiDatabaseValue) => {
         (value: string | Date) => new Date(value),
       ),
     })
-    .from(itemSnapshotTable)
-    .innerJoin(
-      revised,
-      and(
-        eq(revised.gameVersion, itemSnapshotTable.gameVersion),
-        eq(revised.itemId, itemSnapshotTable.itemId),
-      ),
-    )
+    .from(snapshots)
     .innerJoin(
       lootItemTable,
-      eq(lootItemTable.itemSnapshotId, itemSnapshotTable.id),
+      eq(lootItemTable.itemSnapshotId, snapshots.snapshotId),
     )
     .innerJoin(lootTable, eq(lootTable.id, lootItemTable.lootId))
-    .groupBy(itemSnapshotTable.id);
+    .where(gt(snapshots.revisionCount, 1))
+    .groupBy(
+      snapshots.snapshotId,
+      snapshots.gameVersion,
+      snapshots.itemId,
+      snapshots.name,
+      snapshots.icon,
+      snapshots.lvl,
+      snapshots.stat,
+    );
 };
 
 export type LootedItemRevision = {

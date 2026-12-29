@@ -7,10 +7,7 @@ import { EmergencyExitIcon } from "@/components/battle/emergency-exit-icon";
 import type { TFunction } from "i18next";
 import type { sortedTableFeatures } from "@/lib/tanstack-table-features";
 import { BattleStatsExpandButton } from "./battle-stats-expand-button";
-import {
-  BATTLE_SURFACE_COLORS,
-  BATTLE_TEXT_COLORS,
-} from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleStatBar } from "./battle-stat-bar";
 import { formatNumber } from "@lootlog/domain/locale";
 import { withStatRate } from "@lootlog/battle-ui/lib/battle-stat-rate";
 
@@ -60,24 +57,16 @@ export const getBattleStatsTableColumns = ({
     cell: ({ row }) => {
       const rankingMax = rankingMaxima[accessorKey];
 
+      const value = withStatRate(
+        formatNumber(row.original[accessorKey]),
+        row.original,
+        accessorKey,
+      );
+
       return (
-        <div className="relative flex justify-end">
-          {rankingMax ? (
-            <span
-              aria-hidden
-              className={cn(
-                "absolute inset-y-0.5 right-0 rounded-sm",
-                row.original.team === userTeam
-                  ? BATTLE_SURFACE_COLORS.team.friendlyCell
-                  : BATTLE_SURFACE_COLORS.team.enemyCell,
-              )}
-              style={{
-                width: `${(row.original[accessorKey] / rankingMax) * 100}%`,
-              }}
-            />
-          ) : null}
+        <div className="relative text-left @[44rem]:text-right">
           <BattleStatsExpandButton
-            className="relative"
+            label={`${row.original.name}, ${header}, ${value}`}
             dense
             expanded={
               expandedRows.get(row.original.originalId) === expansionType
@@ -86,12 +75,15 @@ export const getBattleStatsTableColumns = ({
               onToggleExpansion(row.original.originalId, expansionType)
             }
           >
-            {withStatRate(
-              formatNumber(row.original[accessorKey]),
-              row.original,
-              accessorKey,
-            )}
+            {value}
           </BattleStatsExpandButton>
+          {rankingMax ? (
+            <BattleStatBar
+              friendly={row.original.team === userTeam}
+              relative={row.original[accessorKey] / rankingMax}
+              className="pointer-events-none absolute inset-x-1 bottom-0"
+            />
+          ) : null}
         </div>
       );
     },
@@ -110,7 +102,7 @@ export const getBattleStatsTableColumns = ({
     header,
     enableSorting: true,
     cell: ({ row }) => (
-      <div className="pr-1 text-right tabular-nums">
+      <div className="flex min-h-8 items-center justify-start pl-1 @[44rem]:pl-0 @[44rem]:justify-end @[44rem]:pr-1 @[44rem]:text-right tabular-nums">
         {withStatRate(
           formatNumber(row.original[accessorKey]),
           row.original,
@@ -134,15 +126,17 @@ export const getBattleStatsTableColumns = ({
             expanded={expandedRows.get(warrior.originalId) === "details"}
             onToggle={() => onToggleExpansion(warrior.originalId, "details")}
           >
-            <span className="min-w-0">
+            <span className="min-w-0 @max-[44rem]:flex @max-[44rem]:items-baseline @max-[44rem]:gap-1.5">
               <span
                 className={cn(
                   "flex items-center gap-1 font-semibold",
                   warrior.originalId === characterId &&
-                    BATTLE_TEXT_COLORS.team.friendly,
+                    "text-[color:var(--battle-friendly,var(--signal-ready))]",
                 )}
               >
-                <span className="truncate">{warrior.name}</span>
+                <span className="whitespace-normal wrap-anywhere">
+                  {warrior.name}
+                </span>
                 {warrior.isDead && <Skull className="size-3.5 shrink-0" />}
                 {warrior.surrendered && <Flag className="size-3.5 shrink-0" />}
                 {warrior.fled && (

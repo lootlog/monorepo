@@ -7,6 +7,7 @@ type RankBadgeProps = {
 
 export const RankBadge = ({ rank, className }: RankBadgeProps) => (
   <span
+    data-rank={rank}
     className={cn(
       "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums",
       rank === 1 && "bg-primary text-primary-foreground",

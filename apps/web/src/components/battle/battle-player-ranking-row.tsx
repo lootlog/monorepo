@@ -2,7 +2,7 @@ import { DENSE_TEXT_CLASS } from "@lootlog/ui/lib/typography";
 import { formatLevel } from "@lootlog/domain/profession";
 import { cn } from "cn";
 import type { FC } from "react";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleStatBar } from "./battle-stat-bar";
 import type { BattlePlayerRankingEntry } from "./utils/battle-player-ranking";
 import { formatNumber } from "@lootlog/domain/locale";
 
@@ -19,19 +19,19 @@ export const BattlePlayerRankingRow: FC<BattlePlayerRankingRowProps> = ({
 }) => (
   <li
     className={cn(
-      "grid grid-cols-[1.25rem_minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-2",
+      "grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-baseline gap-x-2 gap-y-1",
       DENSE_TEXT_CLASS,
     )}
   >
     <span className="text-right text-xs tabular-nums text-muted-foreground">
       {position}
     </span>
-    <span className="flex min-w-0 items-baseline gap-1.5">
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
       <span
         className={cn(
-          "truncate font-medium",
+          "wrap-anywhere font-medium",
           isCurrentCharacter &&
-            cn("font-semibold", BATTLE_TEXT_COLORS.team.friendly),
+            "font-semibold text-[color:var(--battle-friendly,var(--signal-ready))]",
         )}
       >
         {entry.warrior.name}
@@ -40,23 +40,16 @@ export const BattlePlayerRankingRow: FC<BattlePlayerRankingRowProps> = ({
         {formatLevel(entry.warrior.lvl, entry.warrior.prof)}
       </span>
     </span>
-    <span
-      className="h-2.5 overflow-hidden rounded-full bg-muted/50"
-      aria-hidden
-    >
-      <span
-        className={cn(
-          "block h-full rounded-full",
-          entry.isFriendly ? "bg-green-500/80" : "bg-red-500/80",
-        )}
-        style={{ width: `${entry.relative * 100}%` }}
-      />
-    </span>
     <span className="flex items-baseline justify-end gap-1.5 tabular-nums">
       <span className="font-semibold">{formatNumber(entry.value)}</span>
       <span className="w-9 text-right text-xs text-muted-foreground">
         {Math.round(entry.share * 100)}%
       </span>
     </span>
+    <BattleStatBar
+      friendly={entry.isFriendly}
+      relative={entry.relative}
+      className="col-start-2 col-span-2"
+    />
   </li>
 );

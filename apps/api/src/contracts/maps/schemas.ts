@@ -22,12 +22,12 @@ const id = Schema.Int.check(
 
 const label = Schema.NonEmptyString.check(Schema.isMaxLength(160));
 
-const coordinate = Schema.Int.check(
+export const mapCoordinate = Schema.Int.check(
   Schema.isBetween({ minimum: 0, maximum: 1023 }),
 );
 
 const gates = Schema.Array(
-  Schema.Struct({ id, x: coordinate, y: coordinate }),
+  Schema.Struct({ id, x: mapCoordinate, y: mapCoordinate }),
 ).check(Schema.isMaxLength(128));
 
 export const WorldAtlasArea = Schema.Struct({
@@ -64,7 +64,7 @@ export const WorldMapObservation = Schema.Struct({
         "ELITE2",
       ]),
       pos: Schema.Array(
-        Schema.Array(coordinate).check(
+        Schema.Array(mapCoordinate).check(
           Schema.isMinLength(2),
           Schema.isMaxLength(2),
         ),

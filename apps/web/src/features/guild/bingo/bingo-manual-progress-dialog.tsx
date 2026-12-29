@@ -125,7 +125,7 @@ export const BingoManualProgressDialog = ({
 
   const tileItems = tiles.map((tile) => ({
     value: tile.id,
-    label: `R${tile.row + 1}C${tile.col + 1} · ${tile.title}`,
+    label: `${t("bingo.board.coord", { row: tile.row + 1, col: tile.col + 1 })} · ${tile.title}`,
   }));
 
   const completedItems = [

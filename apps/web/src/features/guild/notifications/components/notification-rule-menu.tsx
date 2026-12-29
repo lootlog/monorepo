@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkOptions } from "@tanstack/react-router";
 import {
   Ban,
   FlaskConical,
@@ -25,7 +25,7 @@ import {
 type NotificationRuleMenuProps = {
   rule: GuildNotificationRulesResponseDto["items"][number];
   displayName: string;
-  editLink: string;
+  editLink: LinkOptions;
   isActionDisabled: boolean;
   hasTestableTargets: boolean;
   hasNextJob: boolean;
@@ -68,7 +68,7 @@ export const NotificationRuleMenu = ({
         }
       />
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuItem render={<Link to={editLink} />}>
+        <DropdownMenuItem render={<Link {...editLink} />}>
           <Pencil />
           {t("settings.notifications.actions.editRule")}
         </DropdownMenuItem>

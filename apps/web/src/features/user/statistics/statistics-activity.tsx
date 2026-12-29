@@ -10,20 +10,18 @@ import { StatisticsPlayTimeTiles } from "./statistics-play-time-tiles";
 import { StatisticsWeeks } from "./statistics-weeks";
 import { summarizePlayTime } from "./summarize-play-time";
 import { useFormatOnlineDuration } from "@/utils/date/format-duration";
+import { calendarRange } from "@/components/common/activity-heatmap/activity-calendar";
 
-const rangeEnding = (to: string, days: number) => {
-  const from = new Date(`${to}T12:00:00Z`);
-  from.setUTCDate(from.getUTCDate() - days + 1);
-
-  return { from: from.toISOString().slice(0, 10), to };
-};
-
-export function StatisticsActivity({ data, search }: StatisticsTabProps) {
+export function StatisticsActivity({
+  data,
+  search,
+  stale: killsStale,
+}: StatisticsTabProps) {
   const { t } = useTranslation();
 
   const online = useGetMyOnlineActivity(
     {
-      ...rangeEnding(data.meta.endDate, search.days),
+      ...calendarRange(new Date(data.meta.endDate), search.days),
       world: search.world,
     },
     { query: { staleTime: 60_000 } },
@@ -32,24 +30,26 @@ export function StatisticsActivity({ data, search }: StatisticsTabProps) {
   const formatOnlineDuration = useFormatOnlineDuration();
 
   const available =
-    online.data !== undefined && online.data.status !== "unavailable";
+    !online.isError &&
+    online.data !== undefined &&
+    online.data.status !== "unavailable";
 
   const days = (online.data?.days ?? []).map((day) =>
     search.world && !day.worldsComplete ? { ...day, onlineSeconds: null } : day,
   );
 
-  const playTime = summarizePlayTime(days, data.daily);
+  const playTime = summarizePlayTime(days, killsStale ? [] : data.daily);
 
-  const killsByDate = new Map(data.daily.map((day) => [day.date, day.kills]));
+  const stale = online.data?.status === "stale";
 
   return (
     <>
       {online.isPending ? (
-        <StatisticsTilesSkeleton section="playTime" />
+        <StatisticsTilesSkeleton />
       ) : (
         <StatisticsPlayTimeTiles
           playTime={playTime}
-          available={available}
+          available={available && !stale}
           world={search.world}
           characterSelected={Boolean(search.characterId)}
           formatDuration={formatOnlineDuration}
@@ -58,26 +58,20 @@ export function StatisticsActivity({ data, search }: StatisticsTabProps) {
       <StatsSectionColumns className="xl:grid-cols-3 xl:*:first:col-span-2">
         <ChartSection
           title={t("statistics.onlineTitle")}
-          description={
-            online.data?.status === "stale"
-              ? t("statistics.onlineStale")
-              : undefined
-          }
+          description={stale ? t("statistics.onlineStale") : undefined}
           isLoading={online.isPending}
           emptyMessage={
             online.isError
               ? t("statistics.loadError")
-              : available && playTime.totalSeconds > 0
+              : available && playTime.totalSeconds !== null
                 ? undefined
-                : t("statistics.onlineUnavailable")
+                : available
+                  ? t("statistics.unknown")
+                  : t("statistics.onlineUnavailable")
           }
         >
           <StatisticsPlayTimeChart
-            points={days.map((day) => ({
-              date: day.date,
-              seconds: day.onlineSeconds,
-              kills: killsByDate.get(day.date) ?? null,
-            }))}
+            points={playTime.points}
             formatDuration={formatOnlineDuration}
           />
         </ChartSection>

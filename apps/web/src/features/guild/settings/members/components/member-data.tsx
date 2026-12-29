@@ -2,7 +2,7 @@ import { Alert, AlertDescription } from "@lootlog/ui/components/alert";
 import type { TOptions } from "i18next";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { DetailField } from "@/components/common/detail-field";
-import { ListTileEmpty } from "@/components/common/list-tile-empty";
+import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { MemberResponseDto as GuildMember } from "@lootlog/client/main";
 import type { MemberActivityStatsResponseDto as MemberActivityStats } from "@lootlog/client/activity";
 import { useTranslation } from "react-i18next";
@@ -15,10 +15,7 @@ import {
   MousePointerClick,
   Shield,
 } from "lucide-react";
-import {
-  getMemberAccessState,
-  isMemberProblematic,
-} from "@/features/guild/settings/members/member-list-item.utils";
+import { getMemberAccessState } from "@/features/guild/settings/members/member-list-item.utils";
 import { getMemberAccessSummary } from "../member-access-summary";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { getMemberDiscordSyncPresentation } from "@/features/guild/settings/members/member-discord-sync.utils";
@@ -126,6 +123,11 @@ export const MemberData = ({
   const { emptyValueLabel, gameLastSeenAt, lastActivityLabel, webLastSeenAt } =
     getMemberActivityPresentation({ gameActivityStats, t, webActivityStats });
 
+  const accessSummary = getMemberAccessSummary(accessState, t);
+
+  const needsAttention =
+    accessState === "inactive" || accessState === "problem";
+
   const syncRows = getMemberSyncRows(member, emptyValueLabel, t);
 
   return (
@@ -133,16 +135,12 @@ export const MemberData = ({
       <BandSection
         id="member-access"
         title={t("settings.members.access.title")}
-        description={getMemberAccessSummary(accessState, t).description}
+        description={needsAttention ? undefined : accessSummary.description}
       >
-        {(!member.active || isMemberProblematic(member)) && (
+        {needsAttention && (
           <Alert variant="alert">
             <AlertTriangle />
-            <AlertDescription>
-              {member.active
-                ? t("settings.members.syncProblemHint")
-                : t("settings.members.reactivateHint")}
-            </AlertDescription>
+            <AlertDescription>{accessSummary.description}</AlertDescription>
           </Alert>
         )}
         <dl className="divide-y divide-border/60">
@@ -244,9 +242,12 @@ export const MemberData = ({
         tiled
       >
         {member.roles.length === 0 ? (
-          <ListTileEmpty icon={Shield}>
-            {t("settings.members.noRoles")}
-          </ListTileEmpty>
+          <EmptyState
+            compact
+            scene="battle"
+            icon={Shield}
+            title={t("settings.members.noRoles")}
+          />
         ) : (
           member.roles.map((role) => (
             <RoleTile key={role.id} guildId={guildId} role={role} />

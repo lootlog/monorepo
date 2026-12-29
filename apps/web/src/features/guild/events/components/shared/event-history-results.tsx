@@ -91,6 +91,7 @@ export const EventHistoryResults = ({
         {onShowAllHeroes ? (
           <EmptyState
             fill
+            scene="search"
             icon={SearchX}
             title={t("events.kills.noHeroKills")}
             description={t("events.kills.noHeroKillsDescription")}
@@ -102,7 +103,12 @@ export const EventHistoryResults = ({
             }
           />
         ) : (
-          <EmptyState fill icon={Skull} title={t("events.kills.noKills")} />
+          <EmptyState
+            fill
+            scene="hunt"
+            icon={Skull}
+            title={t("events.kills.noKills")}
+          />
         )}
       </div>
     );

@@ -1,3 +1,4 @@
+import { formatNumber } from "@lootlog/domain/locale";
 import {
   Tooltip,
   TooltipContent,
@@ -30,8 +31,12 @@ export const EventHeaderMeta = ({
   eventStatusLabel,
   eventDateRangeLabel,
 }: EventHeaderMetaProps) => (
-  <DetailBarFacts className="grid-cols-[auto_minmax(0,1fr)] gap-y-1.5">
-    <DetailBarFact label={t("events.header.status")}>
+  <DetailBarFacts className="gap-y-1 @max-[36rem]/detail-bar:flex @max-[36rem]/detail-bar:flex-wrap @max-[36rem]/detail-bar:gap-x-3">
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:[&>span:first-child]:sr-only"
+      wrap
+      label={t("events.header.status")}
+    >
       <span
         className={cn(
           "flex items-center gap-1.5",
@@ -42,24 +47,34 @@ export const EventHeaderMeta = ({
         {eventStatusLabel}
       </span>
     </DetailBarFact>
-    <DetailBarFact label={t("events.header.world")}>
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:[&>span:first-child]:sr-only"
+      wrap
+      label={t("events.header.world")}
+    >
       {upperFirst(event.world)}
     </DetailBarFact>
     {event.heroNpcs.some((hero) => hero.guardMode !== "AUTOMATIC") && (
-      <DetailBarFact label={t("events.header.assignmentTimeout")}>
+      <DetailBarFact
+        className="@max-[36rem]/detail-bar:w-full"
+        wrap="row"
+        label={t("events.header.assignmentTimeout")}
+      >
         <Tooltip>
           <TooltipTrigger
             render={
               <button
                 type="button"
-                className="truncate rounded-sm underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 focus-ring"
+                className="text-left rounded-sm underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 focus-ring"
               >
                 {event.signupOpensAt
                   ? t("events.header.signupOpensAt", {
                       date: formatDateTimeShort(new Date(event.signupOpensAt)),
                     })
                   : t("events.header.assignmentTimeoutValue", {
-                      minutes: event.assignmentTimeoutMinutes ?? 5,
+                      minutes: formatNumber(
+                        event.assignmentTimeoutMinutes ?? 5,
+                      ),
                     })}
               </button>
             }
@@ -70,7 +85,11 @@ export const EventHeaderMeta = ({
         </Tooltip>
       </DetailBarFact>
     )}
-    <DetailBarFact label={t("events.header.dates")}>
+    <DetailBarFact
+      className="@max-[36rem]/detail-bar:w-full"
+      wrap="row"
+      label={t("events.header.dates")}
+    >
       {eventDateRangeLabel}
     </DetailBarFact>
   </DetailBarFacts>

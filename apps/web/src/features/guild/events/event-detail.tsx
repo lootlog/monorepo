@@ -87,8 +87,10 @@ export const EventDetail = () => {
     );
   }
 
+  const currentMemberId = currentMember.data?.id;
+
   const scores = currentMember.isSuccess
-    ? getMyHeroScores(heroes, rankings, currentMember.data?.id)
+    ? getMyHeroScores(heroes, rankings, currentMemberId)
     : undefined;
 
   const rows = heroes.map((hero, index) => {
@@ -183,7 +185,7 @@ export const EventDetail = () => {
           guildId={queryGuildId}
           eventId={queryEventId}
           rows={rows}
-          memberId={currentMember.data?.id}
+          memberId={currentMemberId}
         />
         <div className="min-w-0">
           {mapsError && (
@@ -219,15 +221,17 @@ export const EventDetail = () => {
               </>
             }
             ranking={
-              <EventRankingPreview
-                rankings={rankings}
-                heroNpcs={heroes}
-                guildId={queryGuildId}
-                eventId={queryEventId}
-                limit={isRail ? Infinity : 10}
-                currentMemberId={currentMember.data?.id}
-                pinViewer={isRail}
-              />
+              heroes.length > 0 && (
+                <EventRankingPreview
+                  rankings={rankings}
+                  heroNpcs={heroes}
+                  guildId={queryGuildId}
+                  eventId={queryEventId}
+                  limit={isRail ? Infinity : 10}
+                  currentMemberId={currentMemberId}
+                  pinViewer={isRail}
+                />
+              )
             }
           />
         </div>

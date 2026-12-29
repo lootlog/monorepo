@@ -1,6 +1,6 @@
-import type { CharacterAuraId } from "@lootlog/schema/character-aura";
+import type { PersonalCharacterAuraId } from "@lootlog/schema/character-aura";
 import type { EmitterSpec } from "../particles";
-import { breathe, type AuraKitId, type AuraPreset } from "./preset";
+import { breathe, type AuraPreset } from "./preset";
 
 const KIT_EMITTERS: readonly EmitterSpec[] = [
   {
@@ -28,8 +28,10 @@ const KIT_EMITTERS: readonly EmitterSpec[] = [
   },
 ];
 
+const LOCAL_EFFECTS = { emitters: [], tipEmitters: KIT_EMITTERS };
+
 function kitAura(
-  id: CharacterAuraId & AuraKitId,
+  id: PersonalCharacterAuraId,
   look: Pick<AuraPreset, "description" | "particles" | "tones" | "tip"> &
     Partial<AuraPreset>,
 ): AuraPreset {
@@ -190,4 +192,31 @@ export const PERSONAL_AURAS = {
     ],
     wind: -22,
   }),
-} satisfies Partial<Record<CharacterAuraId, AuraPreset>>;
+  kyubi: kitAura("kyubi", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Wokół postaci tańczą lisie ogniki. Gdy spotykają się nad głową, ukazuje się maska Kyubi, a za plecami rozkłada się dziewięć ogonów.",
+    particles: ["#fff4c9", "#ffac3a", "#ff354e"],
+    tones: ["#ffdeb0", "#ff6335", "#8d1038"],
+    tip: "kyubi",
+    cycle: 4,
+  }),
+  bladecourt: kitAura("bladecourt", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Sześć mieczy strzeże postaci. Kiedy pieczęć rozbłyska, miecze tworzą koronę i parami wbijają się w ziemię.",
+    particles: ["#f3ffff", "#94bfff", "#bf68ff"],
+    tones: ["#ddeaff", "#946aff", "#371489"],
+    tip: "bladecourt",
+    cycle: 6,
+  }),
+  leviathan: kitAura("leviathan", {
+    ...LOCAL_EFFECTS,
+    description:
+      "Lewiatan zatacza kręgi u Twoich stóp. W ślad za perłą wyskakuje wysoko nad głowę i nurkuje wśród spienionych fal.",
+    particles: ["#fcffda", "#64ffdd", "#08bda9"],
+    tones: ["#b2ffe5", "#17d6bc", "#095479"],
+    tip: "leviathan",
+    cycle: 5,
+  }),
+} satisfies Record<PersonalCharacterAuraId, AuraPreset>;

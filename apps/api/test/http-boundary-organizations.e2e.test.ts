@@ -74,8 +74,17 @@ describe("API HTTP boundary Organizations", () => {
         }),
       });
 
-    for (let index = 0; index < CHAT_MESSAGE_LIMIT + 20; index++)
-      expect((await send(index)).status).toBe(201);
+    const sendAll = async (first: number, count: number) => {
+      const responses = await Promise.all(
+        Array.from({ length: count }, (_, offset) => send(first + offset)),
+      );
+
+      expect(responses.every(({ status }) => status === 201)).toBe(true);
+    };
+
+    await sendAll(0, 20);
+    await sendAll(20, 1);
+    await sendAll(21, CHAT_MESSAGE_LIMIT - 1);
 
     const response = await request(
       `/guilds/${authorizedGuildId}/chat-messages`,

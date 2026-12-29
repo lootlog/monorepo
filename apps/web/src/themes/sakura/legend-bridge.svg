@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="mist"><stop stop-color="#ffd36f"/><stop offset="1" stop-color="#ef672f" stop-opacity="0"/></radialGradient>
+    <g id="lamp"><path stroke="#53222a" stroke-width="2" d="M0 0V23"/><path fill="#ffbd56" d="M-3 0H3V7H-3Z"/><path fill="#813335" d="M-6 0 0-4 6 0Z"/></g>
+  </defs>
+  <ellipse cx="185" cy="64" rx="91" ry="64" fill="url(#mist)"/>
+  <circle cx="216" cy="40" r="20" fill="#ffc585"/>
+  <path fill="#df7853" d="M49 85 123 45 147 69 168 54 198 63 218 51 236 55 280 35V91Z"/>
+  <path fill="#9c4644" d="M0 101 72 77 103 80 125 70 153 85 231 61 280 68V112Z"/>
+  <path fill="#f3a277" d="M83 94H270L145 100 199 103 129 110 154 104 70 99ZM103 49l46-3 35 3zm80-11 26-3 34 3z"/>
+  <path fill="#381e2b" d="M0 126 91 85 123 90 158 126ZM214 126 247 83 280 59V126Z"/>
+  <path d="M100 96Q176 26 257 91" stroke="#61222e" stroke-width="9" fill="none"/>
+  <path d="M100 88Q176 18 257 83M100 92Q176 22 257 87" stroke="#ff9a54" stroke-width="2" fill="none"/>
+  <use href="#lamp" x="130" y="51"/><use href="#lamp" x="177" y="38"/><use href="#lamp" x="223" y="48"/>
+  <path d="M141 95Q176 121 219 94" stroke="#7c3540" opacity=".6" stroke-width="4" fill="none"/>
+</svg>

@@ -61,7 +61,7 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
         <form
           id={prefix}
           noValidate
-          className="min-h-0 space-y-4 overflow-y-auto p-5 text-sm"
+          className="min-h-0 space-y-4 overflow-y-auto p-4 text-sm sm:p-5"
           onSubmit={(event) => {
             event.preventDefault();
 
@@ -107,7 +107,7 @@ export function EventCreateDialog(props: EventCreateDialogProps) {
               }))
             }
           />
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-x-3">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-y-4">
             <div className="space-y-2" data-field="name">
               <Label htmlFor={`${prefix}-name`}>
                 {t("events.createDialog.nameLabel")}

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { observeScrollAreaInset } from "../lib/observe-scroll-area-inset";
 
 import { cn } from "cn";
 
@@ -17,14 +19,20 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   );
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return (
-    <thead
-      data-slot="table-header"
-      className={cn("bg-secondary/45 [&_tr]:border-b", className)}
-      {...props}
-    />
-  );
+function TableHeader({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"thead">) {
+  return useRender({
+    defaultTagName: "thead",
+    ref: [observeScrollAreaInset, ref ?? null],
+    state: { slot: "table-header" },
+    props: {
+      ...props,
+      className: cn("bg-secondary/45 [&_tr]:border-b", className),
+    },
+  });
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {

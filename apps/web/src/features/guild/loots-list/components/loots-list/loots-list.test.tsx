@@ -11,6 +11,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { createTestGateway } from "@/lib/testing/gateway";
+import { stubResultsTableViewport } from "@/lib/testing/viewport";
 import { createLoot } from "@/lib/testing/loot";
 import { createLootTestWrapper } from "@/lib/testing/loot-wrapper";
 import { LOOTS_VIEW_MODE_KEY } from "@/features/guild/loots-list/loots-list-layout";
@@ -41,6 +42,7 @@ const lootWithStack = (id: number) => {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  stubResultsTableViewport();
   vi.stubGlobal("localStorage", new MemoryStorage());
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(480);
@@ -117,6 +119,12 @@ it.each([
   "$viewMode reconciliation keeps the expanded loot when $insertedCount loots are inserted",
   async ({ viewMode, insertedCount }) => {
     const { refresh } = await mountList(viewMode);
+    expect(
+      screen.getByRole("button", {
+        name: viewMode === "grid" ? "Widok siatki" : "Widok listy",
+        pressed: true,
+      }),
+    ).toBeTruthy();
 
     const originalStack = screen.getByRole("button", {
       name: "Loot 2 item 1",

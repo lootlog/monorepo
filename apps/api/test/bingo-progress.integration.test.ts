@@ -5,7 +5,7 @@ import {
 } from "@lootlog/schema/bingo";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { bingoGridCoords } from "@lootlog/domain/bingo";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { Effect, ManagedRuntime } from "effect";
 import {
   makeBingoEvaluator,
@@ -14,6 +14,7 @@ import {
 import {
   bingoBoardTable,
   bingoMilestoneOutboxTable,
+  bingoProgressEventTable,
   bingoTileProgressTable,
   bingoTileTable,
 } from "#src/database/drizzle/bingo.schema";
@@ -26,6 +27,7 @@ import {
   guildTable,
   memberTable,
 } from "#src/database/drizzle/organization.schema";
+import { getBingoBoardDetail } from "#src/bingo/bingo-read";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 
 requireIsolatedTestDatabase();
@@ -121,7 +123,7 @@ const createKillBoard = (options: {
 
     if (!first || !second) throw new Error("Bingo members were not created");
 
-    return { guildId, tileId, first: first.id, second: second.id };
+    return { guildId, boardId, tileId, first: first.id, second: second.id };
   });
 
 const kill = (
@@ -252,4 +254,66 @@ it("announces a blackout once every tile of a smaller board is completed", async
       event: expect.objectContaining({ totalTileCount: 9 }),
     }),
   ]);
+});
+
+it("reads the newest activity without reading the rest of a long board history", async () => {
+  const eventCount = 2_000;
+
+  const { recentActivity, rowsRead } = await databaseRuntime.runPromise(
+    Effect.gen(function* () {
+      const board = yield* createKillBoard({ mode: "RACE", targetCount: 5 });
+
+      yield* database.insert(bingoProgressEventTable).values(
+        Array.from({ length: eventCount }, (_, index) => {
+          const at = new Date(EPOCH + ((index * 7) % eventCount) * 1_000);
+
+          return {
+            id: Bun.randomUUIDv7(),
+            boardId: board.boardId,
+            tileId: board.tileId,
+            memberId: board.first,
+            sourceKind: BingoTileConditionKind.MANUAL,
+            dedupKey: String(index),
+            delta: 1,
+            previousCount: 0,
+            newCount: 1,
+            summary: "Progress",
+            occurredAt: at,
+            createdAt: at,
+          };
+        }),
+      );
+
+      yield* database.execute(sql`analyze ${bingoProgressEventTable}`);
+
+      return yield* database.transaction((transaction) =>
+        Effect.gen(function* () {
+          const detail = yield* getBingoBoardDetail(
+            transaction,
+            board.guildId,
+            board.boardId,
+            { discordId: "viewer", permissions: [] },
+          );
+
+          const reads = yield* transaction.execute<{ rows: number }>(sql`
+            select (coalesce(seq_tup_read, 0) + coalesce(idx_tup_fetch, 0))::int as rows
+            from pg_stat_xact_user_tables
+            where relid = ${'"BingoProgressEvent"'}::regclass
+          `);
+
+          return {
+            recentActivity: detail.recentActivity,
+            rowsRead: reads.rows[0]?.rows,
+          };
+        }),
+      );
+    }),
+  );
+
+  expect(recentActivity.map(({ occurredAt }) => occurredAt)).toEqual(
+    Array.from({ length: 40 }, (_, index) =>
+      new Date(EPOCH + (eventCount - 1 - index) * 1_000).toISOString(),
+    ),
+  );
+  expect(rowsRead).toBeLessThan(eventCount / 10);
 });

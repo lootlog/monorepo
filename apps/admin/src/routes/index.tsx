@@ -24,6 +24,8 @@ export const Route = createFileRoute("/")({
           search: deps.search,
           role: deps.role,
           banned: deps.banned === undefined ? undefined : deps.banned === "yes",
+          premium:
+            deps.premium === undefined ? undefined : deps.premium === "yes",
           aura: deps.aura === undefined ? undefined : deps.aura === "yes",
         },
       }),

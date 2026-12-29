@@ -1,25 +1,15 @@
 import { getMargonemProfileUrl } from "@/constants/margonem";
 import { MARGONEM_CDN_CHARACTERS_URL } from "@lootlog/domain/margonem-cdn";
 import { Button } from "@lootlog/ui/components/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@lootlog/ui/components/popover";
-import { useSharedTooltip } from "@lootlog/ui/components/shared-tooltip-provider";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@lootlog/ui/components/tooltip";
+import { IdentityPopover } from "./identity-popover";
 import { cn } from "cn";
-import { ExternalLink, ListFilter } from "lucide-react";
-import { useState, type FC, type MouseEvent } from "react";
+import { ExternalLink } from "lucide-react";
+import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayerSpriteTile } from "./player-sprite-tile";
 import { PlayerTooltipContent } from "./player-tooltip-content";
 
-type PlayerTilePlayer = {
+export type PlayerTilePlayer = {
   id?: string | number;
   name?: string;
   lvl?: number | null;
@@ -35,8 +25,6 @@ type PlayerTileProps = {
   accountId?: number;
   characterId?: number;
   world?: string;
-  onShowLoots?: () => void;
-  highlighted?: boolean;
   size?: "default" | "compact";
 };
 
@@ -48,14 +36,9 @@ export const PlayerTile: FC<PlayerTileProps> = ({
   accountId,
   characterId,
   world,
-  onShowLoots,
-  highlighted = false,
   size = "default",
 }) => {
-  const sharedTooltip = useSharedTooltip();
   const { t } = useTranslation();
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
   const profileUrl = getMargonemProfileUrl({
     accountId,
@@ -71,46 +54,27 @@ export const PlayerTile: FC<PlayerTileProps> = ({
     />
   );
 
-  const handleMouseEnter = (event: MouseEvent<HTMLElement>) => {
-    if (isPopoverOpen) return;
-
-    sharedTooltip?.showTooltip(
-      details,
-      event.currentTarget.getBoundingClientRect(),
-      {
-        contentClassName: "border-border/50 bg-popover/95",
-        triggerElement: event.currentTarget,
-      },
-    );
-  };
-
-  const handleMouseLeave = () => {
-    sharedTooltip?.hideTooltip();
-  };
-
-  const handlePopoverOpenChange = (open: boolean) => {
-    setIsPopoverOpen(open);
-
-    if (open) {
-      sharedTooltip?.hideTooltip();
-      setIsTooltipOpen(false);
-    }
-  };
-
-  const trigger = (
-    <button
-      type="button"
-      aria-label={t("loots.list.playerActions.label", { name })}
-      className={cn(
-        "inline-flex cursor-pointer appearance-none rounded-lg border-0 bg-transparent p-0 outline-none",
-        size === "compact" && "relative h-9 w-6 shrink-0 rounded-sm",
-        highlighted
-          ? "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-ring"
-          : "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-      )}
-      onClick={(event) => event.stopPropagation()}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+  return (
+    <IdentityPopover
+      label={t("loots.list.playerActions.label", { name })}
+      className={
+        size === "compact" ? "relative h-9 w-6 shrink-0 rounded-sm" : undefined
+      }
+      details={details}
+      actions={
+        profileUrl && (
+          <Button
+            variant="ghost"
+            className="justify-start gap-2 px-2 text-sm font-medium"
+            render={
+              <a href={profileUrl} target="_blank" rel="noopener noreferrer" />
+            }
+          >
+            <ExternalLink className="size-4 text-muted-foreground" />
+            {t("loots.list.playerActions.openMargonemProfile")}
+          </Button>
+        )
+      }
     >
       <PlayerSpriteTile
         icon={icon}
@@ -123,66 +87,6 @@ export const PlayerTile: FC<PlayerTileProps> = ({
         )}
         cdnBaseUrl={MARGONEM_CDN_CHARACTERS_URL}
       />
-    </button>
-  );
-
-  return (
-    <Popover open={isPopoverOpen} onOpenChange={handlePopoverOpenChange}>
-      {sharedTooltip ? (
-        <PopoverTrigger render={trigger} />
-      ) : (
-        <Tooltip
-          open={isTooltipOpen && !isPopoverOpen}
-          onOpenChange={setIsTooltipOpen}
-        >
-          <TooltipTrigger render={<PopoverTrigger render={trigger} />} />
-          <TooltipContent className="border-border/50 bg-popover/95">
-            {details}
-          </TooltipContent>
-        </Tooltip>
-      )}
-      <PopoverContent
-        align="start"
-        sideOffset={6}
-        className="w-60 max-w-[calc(100vw-2rem)] border-border bg-popover p-1.5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="px-2 py-1.5 text-sm">{details}</div>
-        {(onShowLoots || profileUrl) && (
-          <div className="mt-1 flex flex-col gap-0.5 border-t border-border/60 pt-1">
-            {onShowLoots && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="justify-start gap-2 px-2 text-sm font-medium"
-                onClick={() => {
-                  setIsPopoverOpen(false);
-                  onShowLoots();
-                }}
-              >
-                <ListFilter className="size-4 text-primary" />
-                {t("loots.list.playerActions.showLoots")}
-              </Button>
-            )}
-            {profileUrl && (
-              <Button
-                variant="ghost"
-                className="justify-start gap-2 px-2 text-sm font-medium"
-                render={
-                  <a
-                    href={profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                }
-              >
-                <ExternalLink className="size-4 text-muted-foreground" />
-                {t("loots.list.playerActions.openMargonemProfile")}
-              </Button>
-            )}
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
+    </IdentityPopover>
   );
 };

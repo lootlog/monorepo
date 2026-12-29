@@ -1,9 +1,5 @@
-import {
-  createFileRoute,
-  Outlet,
-  redirect,
-  useMatches,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useWorkspaceLayout } from "@/themes/use-workspace-layout";
 import { AuthenticationGuard } from "@/components/auth/authentication-guard";
 import { AppLayout } from "@/components/layout/app-layout";
 import { GatewayProvider } from "@/contexts/gateway-provider";
@@ -21,16 +17,8 @@ import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
 
-const FULLSCREEN_ROUTE_IDS: ReadonlySet<string> = new Set([
-  "/_authenticated/@me/wrapped",
-  "/_authenticated/$guildId/wrapped",
-]);
-
 function AuthenticatedLayout() {
-  const isFullscreen = useMatches({
-    select: (matches) =>
-      matches.some((match) => FULLSCREEN_ROUTE_IDS.has(match.routeId)),
-  });
+  const isFullscreen = useWorkspaceLayout() === "fullscreen";
 
   return (
     <AuthenticationGuard>

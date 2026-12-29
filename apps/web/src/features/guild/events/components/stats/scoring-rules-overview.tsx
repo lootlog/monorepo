@@ -31,6 +31,7 @@ export const ScoringRulesOverview = ({
     return (
       <EmptyState
         compact
+        scene="history"
         icon={Calculator}
         title={t("events.killDetail.multipliers.noRules")}
       />

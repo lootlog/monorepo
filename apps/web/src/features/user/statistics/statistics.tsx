@@ -2,6 +2,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "cn";
 import {
+  type UserKillAnalyticsResponseDtoMeta,
   useGetUserKillAnalytics,
   useGetUserKillStats,
 } from "@lootlog/client/main";
@@ -23,6 +24,31 @@ import {
 import { countActiveStatisticsFilters } from "./count-active-statistics-filters";
 import { StatisticsStackedFilters } from "./statistics-stacked-filters";
 import { StatisticsCharacterHistoryNote } from "./statistics-character-history-note";
+import {
+  addDays,
+  getLocalDate,
+  MARGONEM_TIME_ZONE,
+  toUtcDateFromLocal,
+} from "@lootlog/datetime";
+
+function hasComparisonHistory(
+  meta: UserKillAnalyticsResponseDtoMeta,
+  days: number,
+) {
+  if (meta.coverage === "unavailable") return false;
+
+  if (!meta.characterId && meta.coverage === "complete") return true;
+
+  if (!meta.trackedSince) return false;
+
+  const end = getLocalDate(new Date(meta.endDate), MARGONEM_TIME_ZONE);
+  const start = addDays(end, 1 - 2 * days);
+
+  return (
+    new Date(meta.trackedSince) <=
+    toUtcDateFromLocal(start, 0, 0, MARGONEM_TIME_ZONE)
+  );
+}
 
 export function Statistics() {
   const { t } = useTranslation();
@@ -132,6 +158,11 @@ export function Statistics() {
             >
               {data && (
                 <StatisticsContent
+                  stale={analytics.isError}
+                  canCompare={
+                    !analytics.isError &&
+                    hasComparisonHistory(data.meta, search.days)
+                  }
                   tab={search.tab}
                   data={data}
                   search={search}

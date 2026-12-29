@@ -330,7 +330,6 @@ export function useHeadToHeadPage({
     pageSize,
     isLoading,
     isError,
-    error,
     isFetching,
     refetch,
     getOpponentLink,

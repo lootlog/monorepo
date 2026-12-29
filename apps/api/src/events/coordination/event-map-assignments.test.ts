@@ -157,6 +157,77 @@ it.each([300, null])(
   },
 );
 
+it("refuses an assignment without a window by code, keeping the text older clients match", async () => {
+  const boundary = await createDatabaseBoundary();
+
+  try {
+    await boundary.run(
+      boundary.database.insert(guildTable).values({
+        id: "guild-1",
+        name: "Guild",
+        ownerId: "owner",
+        updatedAt: fixedNow,
+      }),
+    );
+    await boundary.run(
+      boundary.database.insert(eventTable).values({
+        id: "event-1",
+        guildId: "guild-1",
+        name: "Event",
+        world: "world",
+        updatedAt: fixedNow,
+      }),
+    );
+    await boundary.run(
+      boundary.database.insert(eventHeroNpcTable).values({
+        id: "hero-1",
+        eventId: "event-1",
+        npcName: "Hero",
+        npcId: 7,
+      }),
+    );
+    await boundary.run(
+      boundary.database.insert(eventMapTable).values({
+        id: "map-1",
+        heroNpcId: "hero-1",
+        mapId: 1,
+        mapName: "Map",
+        updatedAt: fixedNow,
+      }),
+    );
+    await boundary.run(
+      boundary.database.insert(memberTable).values({
+        id: 1,
+        userId: "member",
+        guildId: "guild-1",
+        name: "Member",
+        active: true,
+        updatedAt: fixedNow,
+      }),
+    );
+
+    const assignments = makeEventMapAssignments(
+      boundary.database,
+      { invalidateScopes: () => Effect.void },
+      { getEventRespawnTimer: () => Effect.succeed(null) },
+      { publish: () => Effect.void },
+    );
+
+    await expect(
+      boundary.run(
+        assignments.assignMember({ id: "guild-1" }, "event-1", "map-1", 1),
+      ),
+    ).rejects.toMatchObject({
+      body: {
+        code: "EVENT_NO_TIMER",
+        message: "Cannot assign members without an active respawn window",
+      },
+    });
+  } finally {
+    await boundary.dispose();
+  }
+});
+
 it("keeps members who left the Discord server off map assignments", async () => {
   const boundary = await createDatabaseBoundary();
   const now = fixedNow.getTime();

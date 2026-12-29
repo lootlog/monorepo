@@ -118,7 +118,7 @@ export const LootItemFilters = ({
           <Label className="text-xs text-muted-foreground">
             {t("loots.filtersPanel.itemSection.filteredItemLabel")}
           </Label>
-          <div className="flex items-center gap-2 rounded-lg border border-input bg-background p-2">
+          <div className="flex items-center gap-2 rounded-lg bg-foreground/5 p-2">
             {hidItem && (
               <ItemImage
                 icon={hidItem.icon}
@@ -153,6 +153,7 @@ export const LootItemFilters = ({
       )}
 
       <LootLevelRangeFilter
+        debounceMs={levelRanges.debounceMs}
         min={levelRanges.item.min}
         max={levelRanges.item.max}
         onChange={({ min, max }) =>

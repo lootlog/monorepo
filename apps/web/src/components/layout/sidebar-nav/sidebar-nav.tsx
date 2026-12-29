@@ -1,3 +1,4 @@
+import { ThemeScenery } from "@/themes/theme-scenery";
 import { SIDEBAR_CATEGORY_CLASS } from "./sidebar-category";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { useId, type ReactNode } from "react";
@@ -158,6 +159,7 @@ export const SidebarNav = ({
           </nav>
         </div>
       </ScrollArea>
+      <ThemeScenery slot="navigation" />
       {footer ? (
         <div className="relative shrink-0 px-2 pt-1.5 pb-2">{footer}</div>
       ) : null}

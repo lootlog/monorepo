@@ -179,13 +179,12 @@ export const recordsServicesLive = Layer.effect(
       layer: recordsDataLayer({
         userFeed: makeUserFeed(database),
         userLootStats: makeUserLootStats(database),
-        requireWrapped: (userId) => features.require("wrapped", userId),
+        requireWrapped: features.require("wrapped"),
         guildWrapped: makeGuildWrapped(database, redis, legendTotals),
         wrappedTitles: makeWrappedTitles(database, redis),
-        wrappedTitlesShownTo: (userId) =>
-          Effect.map(features.availableTo(userId), (available) =>
-            available.includes("wrappedTitles"),
-          ),
+        wrappedTitlesEnabled: Effect.map(features.enabled, (available) =>
+          available.includes("wrappedTitles"),
+        ),
         userWrapped: makeUserWrappedOperations(
           database,
           makeUserWrappedCompute(database, wrappedSections, legendTotals),

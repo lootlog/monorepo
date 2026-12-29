@@ -64,7 +64,6 @@ import {
 } from "#src/realtime/realtime-delivery-policy";
 import { SubscriptionLimitExceeded } from "#src/realtime/realtime-errors";
 import type { PartyGatheringEventSource } from "#src/realtime/npc-event-visibility";
-import type { GlobalChatCounts } from "#src/realtime/gateway-metrics";
 import {
   decodePublishedFrame,
   encodePublishedFrame,
@@ -110,7 +109,6 @@ export class RealtimeHub {
   private federationEpoch = 0;
   private draining = false;
   readonly instanceId = crypto.randomUUID();
-  globalChatCounts?: GlobalChatCounts;
 
   constructor(
     private readonly config: Pick<GatewayConfiguration, "maxBackpressureBytes">,

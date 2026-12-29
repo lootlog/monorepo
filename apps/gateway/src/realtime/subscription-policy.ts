@@ -104,18 +104,8 @@ export const canSubscribe = (session: SessionData, scope: Scope): boolean => {
   if (!organizationId) {
     if (session.apiKeyAccess) return false;
 
-    if (scope.topic === "global.chat")
-      return session.platform === "game" && session.guilds.length > 0;
-
     if (scope.topic === "global.character-auras")
       return session.platform === "game" && session.characterAuras === true;
-
-    if (scope.topic === "global.chat.world")
-      return (
-        session.platform === "game" &&
-        session.guilds.length > 0 &&
-        scope.world !== undefined
-      );
 
     return scope.topic === "party.ready-room";
   }

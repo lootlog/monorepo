@@ -1,7 +1,7 @@
 import { activeEventTarget } from "@lootlog/domain/event-hero-visibility";
 import { SectionCardHeader } from "@lootlog/ui/components/section-card-header";
 import type { TFunction } from "i18next";
-import { Fragment } from "react";
+
 import { useTranslation } from "react-i18next";
 import type { EventHeroNpc } from "@/lib/api/event-types";
 import { formatPoints } from "./utils/format-points";
@@ -62,32 +62,32 @@ export function EventRulesPage() {
       <EventHeader tabbed />
       {event && (
         <>
-          <div className="p-5 space-y-5">
-            <div className="space-y-2">
+          <div className="divide-y border-b">
+            <div className="min-w-0">
               <SectionCardHeader
                 icon={BookOpen}
                 title={t("events.rulesDialog.rulebookTitle")}
               />
               {hasRulebook ? (
-                <div className="p-3">
-                  <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed">
+                <div className="max-w-[50rem] px-3 py-4 sm:px-4">
+                  <pre className="whitespace-pre-wrap wrap-anywhere text-sm font-sans leading-relaxed">
                     {rulebookMarkdown}
                   </pre>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="px-3 py-4 text-sm text-muted-foreground sm:px-4">
                   {t("events.rulesDialog.noRulebook")}
                 </p>
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="min-w-0">
               <SectionCardHeader
                 icon={Scale}
                 title={t("events.rulesDialog.scoringTitle")}
               />
               {scoringMode === "SIMPLE" ? (
-                <p className="p-3 text-sm text-muted-foreground">
+                <p className="px-3 py-4 text-sm sm:px-4">
                   {t("events.scoring.summary.simple")}
                 </p>
               ) : (
@@ -95,16 +95,25 @@ export function EventRulesPage() {
               )}
             </div>
           </div>
-          <section className="px-5 pb-5 divide-y">
+          <section className="@container/rules grid grid-cols-1 divide-y">
             {event.heroNpcs.map(activeEventTarget).map((hero) => (
-              <div key={hero.id} className="space-y-2 py-4">
-                <h2 className="font-semibold">{hero.npcName}</h2>
-                <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+              <div key={hero.id} className="space-y-3 px-3 py-4 sm:px-4">
+                <h2 className="text-sm font-semibold wrap-anywhere">
+                  {hero.npcName}
+                </h2>
+                <dl className="grid gap-x-4 gap-y-2 text-sm @min-[60rem]/rules:grid-cols-5">
                   {getHeroRules(hero, t).map(([label, value]) => (
-                    <Fragment key={label}>
-                      <dt className="text-muted-foreground">{label}</dt>
-                      <dd>{value}</dd>
-                    </Fragment>
+                    <div
+                      key={label}
+                      className="grid grid-cols-2 gap-x-3 @min-[60rem]/rules:grid-cols-1 @min-[60rem]/rules:gap-y-1"
+                    >
+                      <dt className="text-xs leading-5 text-muted-foreground">
+                        {label}
+                      </dt>
+                      <dd className="text-right font-medium tabular-nums @min-[60rem]/rules:text-left">
+                        {value}
+                      </dd>
+                    </div>
                   ))}
                 </dl>
                 {hero.scoringRules ? (
@@ -113,7 +122,7 @@ export function EventRulesPage() {
                     t={t}
                   />
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t("events.guard.inherit")}
                   </p>
                 )}

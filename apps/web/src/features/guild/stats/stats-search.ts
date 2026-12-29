@@ -17,6 +17,8 @@ export const statsSearchParams = defineSearchParams(
     period: searchParamLiteral(KILL_STATS_PERIODS),
     search: SearchParamString,
     page: SearchParamInteger,
+    sort: searchParamLiteral(KILLED_NPC_TYPES),
+    asc: SearchParamBoolean,
   },
   { minLvl: "", maxLvl: "", search: "" },
 );

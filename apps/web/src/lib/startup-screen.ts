@@ -5,8 +5,20 @@ const STARTUP_SCREEN_ID = "startup-screen";
 
 const EXIT_DURATION_MS = 200;
 
+export const getStartupScreen = () =>
+  document.getElementById(STARTUP_SCREEN_ID);
+
+const STARTUP_EXIT = "startup-exit";
+
+export const subscribeToStartupExit = (notify: () => void) => {
+  const screen = getStartupScreen();
+  screen?.addEventListener(STARTUP_EXIT, notify);
+
+  return () => screen?.removeEventListener(STARTUP_EXIT, notify);
+};
+
 export const releaseStartupScreen = () => {
-  const screen = document.getElementById(STARTUP_SCREEN_ID);
+  const screen = getStartupScreen();
 
   if (!screen) return;
 
@@ -27,7 +39,10 @@ export const releaseStartupScreen = () => {
     slot?.animate([{ transform: "scale(1.08)" }], timing);
   }
 
-  screen.animate([{ opacity: 0 }], timing).onfinish = () => screen.remove();
+  screen.animate([{ opacity: 0 }], timing).onfinish = () => {
+    screen.remove();
+    screen.dispatchEvent(new Event(STARTUP_EXIT));
+  };
 };
 
 const isStillHidden = (slot: Element) =>

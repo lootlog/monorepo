@@ -121,8 +121,8 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
           orUnavailable("lootlogConfig"),
         ),
         getPreferences(settingsQuery).pipe(orUnavailable("settingsDocuments")),
-        getOwnCharacterAura.pipe(orUnavailable("characterAura")),
-        getCharacterAuras.pipe(orUnavailable("characterAuras")),
+        getOwnCharacterAura(query).pipe(orUnavailable("characterAura")),
+        getCharacterAuras(query).pipe(orUnavailable("characterAuras")),
       ],
       { concurrency: "unbounded" },
     );

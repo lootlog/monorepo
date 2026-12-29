@@ -1,3 +1,4 @@
+import { isScheduledTrigger } from "../utils/notification-field-visibility";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import {
@@ -8,7 +9,7 @@ import {
   useTriggerGuildRuleTest,
   type GuildNotificationRulesResponseDto,
 } from "@lootlog/client/main";
-import { getApiErrorMessage } from "@lootlog/client/transport";
+import { getNotificationErrorMessage } from "@/lib/notifications/get-notification-error-message";
 import { useQueryClient } from "@tanstack/react-query";
 import { upperFirst } from "es-toolkit";
 import { useTranslation } from "react-i18next";
@@ -39,9 +40,7 @@ type NotificationRule = NotificationRuleTileProps["rule"];
 type Translator = ReturnType<typeof useTranslation>["t"];
 
 const getRecurringScheduleLabel = (rule: NotificationRule, t: Translator) => {
-  if (rule.triggerType !== NotificationTriggerType.SCHEDULED_MESSAGE) {
-    return undefined;
-  }
+  if (!isScheduledTrigger(rule.triggerType)) return undefined;
 
   if (
     !rule.scheduleIntervalType ||
@@ -69,7 +68,7 @@ const getRecurringScheduleLabel = (rule: NotificationRule, t: Translator) => {
 };
 
 const getNpcLabel = (rule: NotificationRule, t: Translator) => {
-  if (rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE) {
+  if (rule.triggerType !== NotificationTriggerType.TIMER_BEFORE_SPAWN) {
     return undefined;
   }
 
@@ -94,7 +93,7 @@ const getRuleSummary = (
     ? upperFirst(rule.world)
     : t("settings.notifications.allWorlds");
 
-  if (rule.triggerType !== NotificationTriggerType.SCHEDULED_MESSAGE) {
+  if (!isScheduledTrigger(rule.triggerType)) {
     return [labels.timerScheduleLabel, world, labels.npcLabel].filter(
       (part) => part !== undefined,
     );
@@ -126,8 +125,7 @@ const getNotificationRuleTileViewModel = (
   const recurringScheduleLabel = getRecurringScheduleLabel(rule, t);
 
   const scheduledAtLabel =
-    rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE &&
-    rule.scheduledAt
+    isScheduledTrigger(rule.triggerType) && rule.scheduledAt
       ? formatNotificationDateInTimeZone(
           rule.scheduledAt,
           rule.scheduleTimezone ?? MARGONEM_TIME_ZONE,
@@ -150,15 +148,10 @@ const getNotificationRuleTileViewModel = (
       timerScheduleLabel,
       npcLabel,
     }),
-    triggerLabel,
     displayName: rule.name ?? triggerLabel,
     enabledLabel: rule.enabled
       ? t("settings.notifications.states.enabled")
       : t("settings.notifications.states.disabled"),
-    recurringScheduleLabel,
-    scheduledAtLabel,
-    timerScheduleLabel,
-    npcLabel,
   };
 };
 
@@ -245,11 +238,7 @@ export const useNotificationRuleActions = ({
 
   const handleRebuildJobs = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleJobsRebuildError"),
-      );
+      toast.error(t("settings.notifications.toasts.ruleJobsRebuildError"));
 
       return;
     }
@@ -261,19 +250,18 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleJobsRebuilt"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleJobsRebuildError"),
+        ),
       );
     }
   };
 
   const handleTriggerTest = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleTestTriggerError"),
-      );
+      toast.error(t("settings.notifications.toasts.ruleTestTriggerError"));
 
       return;
     }
@@ -285,20 +273,19 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleTestTriggered"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleTestTriggerError"),
+        ),
       );
     }
   };
 
   const handleDelete = async () => {
     if (!guildId) {
-      const error = new Error("Missing guild id.");
-      toast.error(
-        getApiErrorMessage(error) ??
-          t("settings.notifications.toasts.ruleDeleteError"),
-      );
-      throw error;
+      toast.error(t("settings.notifications.toasts.ruleDeleteError"));
+      throw new Error("Missing guild id.");
     }
 
     try {
@@ -308,8 +295,11 @@ export const useNotificationRuleActions = ({
       toast.success(t("settings.notifications.toasts.ruleDeleted"));
     } catch (error) {
       toast.error(
-        getApiErrorMessage(error) ??
+        getNotificationErrorMessage(
+          error,
+          t,
           t("settings.notifications.toasts.ruleDeleteError"),
+        ),
       );
       throw error;
     }
