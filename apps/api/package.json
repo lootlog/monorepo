@@ -20,6 +20,7 @@
   "scripts": {
     "dev": "bun --conditions=development --watch src/main.ts",
     "perf:member-identity": "bun --conditions=development test/member-identity.bench.ts",
+    "perf:user-feed": "bun --conditions=development test/user-feed.bench.ts",
     "prebuild": "bun ./tools/clean-build.mjs",
     "build": "tsc -p tsconfig.build.json",
     "start": "bun dist/src/main.js",
